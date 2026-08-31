@@ -29,8 +29,72 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
+      # Attribution reaches a repository through two doors no local hook can
+      # watch. GitHub writes the squash commit after the push, stamped with
+      # whoever opened the pull request, and it assembles that commit's body
+      # out of branch commits written where the hooks are not installed. Both
+      # land after every local guard has already run and passed.
+      #
+      # This is the only check that sees either one, and `check` is the
+      # required context on both branches, so what it refuses cannot merge.
+      - name: No AI attribution
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          OPENED_BY: ${{ github.event.pull_request.user.login }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Every AI vendor is named, so claude[bot] is caught by "claude". A bare
+          # [bot] match is not used: it would refuse dependabot, which authors no
+          # prose and is not what this rule is about.
+          ident='anthropic|claude|openai|codex|copilot|windsurf|devin|bard|githubcopilot|cursor\.(sh|com)'
+          # Anchored on the trailer or the phrase rather than the bare vendor
+          # name, so a commit that discusses a vendor still lands.
+          msg='co-?authored-?by:.*(claude|anthropic|codex|openai|copilot|gpt-|gemini|cursor|devin)'
+          msg+='|generated[[:space:]]+(with|by).*(claude|codex|openai|copilot|chatgpt)'
+          msg+='|(made|written|created|authored)[[:space:]]+(with|by)[[:space:]]+(claude|codex|chatgpt|copilot)'
+          msg+='|claude[-[:space:]]?session:|claude\.ai|anthropic\.com'
+
+          fail=0
+
+          if printf '%s' "$OPENED_BY" | grep -qiE "$ident"; then
+            echo "::error::Opened by $OPENED_BY. The squash commit is stamped with whoever opened the pull request, so this would land on the branch authored by an app. Reopen it with the owner's token."
+            fail=1
+          fi
+
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits" --paginate \
+            --jq '.[] | [.sha, (.commit.author.name + " <" + .commit.author.email + ">"), (.commit.committer.name + " <" + .commit.committer.email + ">"), (.commit.message | gsub("\n"; "\\n"))] | @tsv' > commits.tsv
+
+          while IFS=$'\t' read -r sha author committer message; do
+            [ -n "$sha" ] || continue
+            if printf '%s %s' "$author" "$committer" | grep -qiE "$ident"; then
+              echo "::error::${sha:0:8} is authored or committed by an AI identity: $author / $committer"
+              fail=1
+            fi
+            if printf '%s' "$message" | grep -qiE "$msg"; then
+              echo "::error::${sha:0:8} carries AI attribution in its message."
+              fail=1
+            fi
+            if printf '%s' "$message" | grep -qF $'\U0001F916'; then
+              echo "::error::${sha:0:8} carries a robot mark in its message."
+              fail=1
+            fi
+          done < commits.tsv
+
+          rm -f commits.tsv
+          if [ "$fail" -ne 0 ]; then
+            echo "Attribution is forbidden anywhere on these repos. Nothing here is fixed by editing this check."
+            exit 1
+          fi
+          echo "No attribution in this pull request."
       - name: No credentials in the tracked tree
         shell: bash
         run: |
