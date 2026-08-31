@@ -1,0 +1,26 @@
+# machine-local runtime state and anything secret-bearing — never track
+*.env
+.env
+.credentials.json
+# the filled-in service configs, which carry the Discord webhook and the
+# GitHub token; only the .example.json files are tracked
+error-reporting/services/*/config.json
+error-reporting/services/*/dismissed.json
+.DS_Store
+Thumbs.db
+sessions/
+projects/
+telemetry/
+backups/
+shell-snapshots/
+state/
+plans/
+tasks/
+scheduled-tasks/
+session-env/
+__pycache__/
+*.pyc
+*.bak
+*.orig
+*.rej
+*.tmp

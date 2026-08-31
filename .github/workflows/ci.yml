@@ -1,0 +1,149 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [main]
+    # The config sync pushes here from every machine all day, and most of what
+    # it carries is a ledger, a plan or a profile snapshot rather than code.
+    # Those pushes cost a full run apiece and there is nothing in them for the
+    # case suites to check. A pull request into either branch still runs
+    # whatever it touches, so nothing skipped here can reach a protected branch
+    # unchecked.
+    paths-ignore:
+      - 'ledgers/**'
+      - 'day-plans/**'
+      - 'site-rosters/**'
+      - 'sunday-profile/**'
+      - 'state/**'
+      - 'telemetry/**'
+      - '.config-sync-manifest.json'
+      - '.config-sync-removed.json'
+      - '.config-sync-retired.json'
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No credentials in the tracked tree
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re
+          import subprocess
+          import sys
+
+          # config-sync pushes straight to main from every machine, and its own
+          # gate only protects whichever build is doing the pushing, so this is
+          # the one check that holds regardless. GitHub tokens are deliberately
+          # absent from the list; they belong in settings.json and are not a
+          # finding.
+          PATTERNS = [
+              ("aws-access-key", rb"\bAKIA[0-9A-Z]{16}\b"),
+              ("slack-token", rb"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
+              ("stripe-live-key", rb"\b[sr]k_live_[A-Za-z0-9]{20,}\b"),
+              ("google-api-key", rb"\bAIza[0-9A-Za-z_\-]{35}\b"),
+              ("openai-key", rb"\bsk-(?:proj-)?[A-Za-z0-9_\-]{32,}\b"),
+              ("anthropic-key", rb"\bsk-ant-[A-Za-z0-9_\-]{20,}\b"),
+              ("npm-token", rb"\bnpm_[A-Za-z0-9]{36}\b"),
+              ("sendgrid-key", rb"\bSG\.[A-Za-z0-9_\-]{20,}\.[A-Za-z0-9_\-]{20,}\b"),
+              ("private-key-block",
+               rb"-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY"),
+              ("credentialled-url",
+               rb"\b(?:postgres|postgresql|mysql|mongodb(?:\+srv)?|redis|amqp)://"
+               rb"[^\s:@/\"']+:[^\s:@/\"']{6,}@[A-Za-z0-9.\-]+"),
+          ]
+
+          # Two matches here are deliberate. The Pi hop key in
+          # cloud/bootstrap.sh is a real credential: the mirror is private, and
+          # that key is how a container reaches the Pi before any environment
+          # variable exists. The Google key in with-credential-cases.py is a
+          # fixture reading AIzaSyTHIS-IS-NOT-A-REAL-KEY, and a tool whose job
+          # is handing a key to a child without rendering it needs a key-shaped
+          # value to be tested on. Everything else that matches is a leak.
+          DELIBERATE = {("cloud/bootstrap.sh", "private-key-block"),
+                        ("tools/tests/with-credential-cases.py",
+                         "google-api-key")}
+
+          listing = subprocess.run(["git", "ls-files", "-z"],
+                                   capture_output=True, check=True)
+          found = []
+          for path in listing.stdout.split(b"\0"):
+              if not path:
+                  continue
+              name = path.decode("utf-8", "replace")
+              try:
+                  with open(name, "rb") as handle:
+                      data = handle.read(2_000_000)
+              except OSError:
+                  continue
+              if b"\0" in data[:8192]:
+                  continue
+              for label, pattern in PATTERNS:
+                  if re.search(pattern, data) and (name, label) not in DELIBERATE:
+                      found.append((name, label))
+
+          if found:
+              for name, label in found:
+                  print("%s carries a %s" % (name, label), file=sys.stderr)
+              print("\nA credential in this repository is published: every machine and "
+                    "every cloud container reads it. Take the value out, and rotate it "
+                    "-- removing it here does not un-leak it.", file=sys.stderr)
+              sys.exit(1)
+          print("no credential shapes in the tracked tree")
+          PY
+      - name: Tools hold their cases
+        shell: bash
+        run: |
+          if [ ! -f tools/tests/cases.py ]; then
+            echo "no cases in the tree yet"
+            exit 0
+          fi
+          python3 tools/tests/cases.py all
+      - name: Tools parse
+        shell: bash
+        run: |
+          fail=0
+          while IFS= read -r -d '' f; do
+            python3 -m py_compile "$f" || fail=1
+          done < <(git ls-files -z 'tools/*.py' 'scripts/*.py' 'skills/*/bin/*.py')
+          exit $fail
+      - name: Tree stays clean
+        shell: bash
+        run: |
+          fail=0
+          # The CLI's skill recycling is machine-local; a build of config-sync
+          # that stops ignoring it would fill the mirror with debris again.
+          if git ls-files | grep -q '\.trash/'; then
+            echo "tracked .trash/ paths -- the sync's ignore list has stopped holding" >&2
+            git ls-files | grep '\.trash/' | head >&2
+            fail=1
+          fi
+          # Hooks invoke these by bare path, so a copy stored without the
+          # executable bit fails every session that pulls it. A shebang is what
+          # marks a file as invoked; a module with none is imported and owes no
+          # mode.
+          while IFS= read -r line; do
+            mode=${line%% *}
+            path=${line##*	}
+            head -c2 "$path" 2>/dev/null | grep -q '#!' || continue
+            case "$mode" in *755) ;; *)
+              echo "$path is $mode; hook commands need 100755" >&2; fail=1 ;;
+            esac
+          done < <(git ls-files -s 'tools/*.py' 'scripts/*' 'skills/*/bin/*' \
+                   | grep -v '/tests/' | grep -v 'git-hooks/_chain')
+          # A path that names one machine's home runs on that machine and fails
+          # on every other; the git hooks shipped that way once and blocked
+          # every container commit.
+          if git grep -nE '/Users/[a-z]+/|/home/[a-z]+/\.' -- 'tools/*.py' 'scripts/*' 'skills/*/bin/*' \
+               | grep -v 'tests/' ; then
+            echo "machine-absolute home paths in executables" >&2
+            fail=1
+          fi
+          exit $fail
