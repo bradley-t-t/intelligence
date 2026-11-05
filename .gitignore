@@ -2,12 +2,11 @@
 *.env
 .env
 .credentials.json
-# the filled-in service configs, which carry the GitHub token, and the shared
-# Slack bot token beside them; only the .example.json files are tracked
+# the filled-in service configs, which carry the GitHub token; only the
+# .example.json files are tracked
 error-reporting/services/*/config.json
-error-reporting/services/lib/slack.json
-# the ledgers a service writes beside itself when it runs: what a board has
-# posted, what is held back, and what each fingerprint has already cost
+# the ledgers a service writes beside itself when it runs: what a check last
+# saw, what is held back, and what each fingerprint has already cost
 error-reporting/services/*/state.json
 error-reporting/services/*/dismissed.json
 error-reporting/services/*/history.json
