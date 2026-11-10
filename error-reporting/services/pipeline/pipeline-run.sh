@@ -86,7 +86,7 @@ else
   export ROUTINE_DEADLINE_EPOCH=$(( $(date +%s) + LIMIT ))
   export TETHER=0 PIPELINE_RUN="$RUN"
   say "claude turn"
-  ( cd "$PIPE" && timeout "$LIMIT" claude -p --model "$MODEL" --dangerously-skip-permissions < "$LOGS/$ID.prompt" ) > "$RUN/turn.log" 2>&1
+  ( cd "$PIPE" && timeout "$LIMIT" "$HOME/bin/claude-fallback.py" -p --model "$MODEL" --dangerously-skip-permissions < "$LOGS/$ID.prompt" ) > "$RUN/turn.log" 2>&1
   TURN=$?
   cat "$RUN/turn.log" | grep -v '^ROUTINE-STATUS:' >> "$LOG"
   TURNLINE=$(grep -E '^ROUTINE-STATUS:' "$RUN/turn.log" | tail -1)
