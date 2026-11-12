@@ -17,7 +17,7 @@
 #   4. calendar_sync one "Follow up with <name>" event per open lead on Work.
 #   5. needs.py      what needs Trenton today (due, overdue, replied, paid, expiring),
 #                    with the turn's ready-to-send text, plus anything that failed.
-#   6. build_report  Pipeline Report.pdf, exactly two pages, into ~/Documents on the Mac.
+#   6. build_report  Pipeline Report.pdf, exactly two pages, into ~/Documents/Business on the Mac.
 #                    "Needs you" on page 1, "Possible new leads" on page 2.
 #   7. cursors       committed only now, so a failed run is read again next time.
 #
@@ -112,9 +112,9 @@ python3 "$PIPE/needs.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("needs.py fai
 say "report"
   if python3 "$PIPE/build_report.py" --leads "$PIPE/leads.json" --needs "$RUN/needs.json" --out "$RUN/Pipeline Report.pdf" >> "$LOG" 2>&1 \
      && [ "$(pdfinfo "$RUN/Pipeline Report.pdf" | awk '/^Pages:/{print $2}')" = "2" ]; then
-    scp -q -o BatchMode=yes "$RUN/Pipeline Report.pdf" "trenton-mac:Documents/.Pipeline Report.pdf.tmp" \
-      && ssh -o BatchMode=yes trenton-mac 'mv -f ~/Documents/".Pipeline Report.pdf.tmp" ~/Documents/"Pipeline Report.pdf"' \
-      && say "Pipeline Report.pdf delivered to the Mac" || PROBLEMS+=("could not copy Pipeline Report.pdf to the Mac's Documents")
+    scp -q -o BatchMode=yes "$RUN/Pipeline Report.pdf" "trenton-mac:Documents/Business/.Pipeline Report.pdf.tmp" \
+      && ssh -o BatchMode=yes trenton-mac 'mkdir -p ~/Documents/Business && mv -f ~/Documents/Business/".Pipeline Report.pdf.tmp" ~/Documents/Business/"Pipeline Report.pdf"' \
+      && say "Pipeline Report.pdf delivered to the Mac" || PROBLEMS+=("could not copy Pipeline Report.pdf to the Mac's Documents/Business")
   else
     PROBLEMS+=("report did not build as exactly two pages")
   fi
