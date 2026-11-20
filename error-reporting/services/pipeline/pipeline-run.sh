@@ -7,17 +7,23 @@
 #   0 7 * * *     flock -n /home/sunday/routine-logs/pipeline.lock /home/sunday/bin/pipeline-run.sh
 #
 # Steps, all logged to one file:
-#   1. collect.py    pulls texts, calls, contacts, notes, Apple Calendar and
-#                    Claude transcripts from the Mac over ssh, Outlook through the
-#                    Mac's GUI-session agent, Supabase and Stripe here. The two keys
-#                    reach that one process only.
-#   2. Claude turn   matches it to the leads and updates leads.json, writes drafts.
+#   1. collect.py    pulls Outlook mail (Grok Bot's Outlook connector, through
+#                    claude-fallback.py), Supabase, Stripe and the Pi's Claude
+#                    transcripts, all from here. Contacts, Apple Calendar and the
+#                    Mac's Claude transcripts are added only when the Mac is on;
+#                    when it is off they are skipped, not failed. Texts, calls and
+#                    Apple Notes are not read (they exist only on the Mac). The two
+#                    keys reach that one process only.
+#   2. Claude turn   matches it to the leads and updates leads.json.
 #                    No keys in its environment, nothing it can send with.
 #   3. validate.py   puts back anything Trenton's rules don't allow.
-#   4. calendar_sync one "Follow up with <name>" event per open lead on Work.
+#   4. calendar_sync one "Follow up with <name>" event per open lead on Work (Apple
+#                    Calendar, so only while the Mac is on; intake.py catches up).
 #   5. needs.py      what needs Trenton today (due, overdue, replied, paid, expiring),
-#                    with the turn's ready-to-send text, plus anything that failed.
-#   6. build_report  Pipeline Report.pdf, exactly two pages, into ~/Documents/Business on the Mac.
+#                    plus anything that failed. No ready-to-send drafts.
+#   6. build_report  Pipeline Report.pdf, exactly two pages, into ~/Documents/Business on
+#                    the Pi (the one copy, replaced in place), and copied to the Mac's
+#                    ~/Documents/Business when it is on. The Mac being off is not a problem.
 #                    "Needs you" on page 1, "Possible new leads" on page 2.
 #   7. cursors       committed only now, so a failed run is read again next time.
 #
@@ -69,7 +75,7 @@ say "collect"
 timeout 2400 "$CRED" supabase-service-role-sunday=SUPABASE_SERVICE_ROLE_KEY stripe-restricted-readonly-taylorurl=STRIPE_API_KEY \
   -- python3 "$PIPE/collect.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("collect exited $?")
 if [ ! -s "$RUN/digest.json" ]; then
-  PROBLEMS+=("the collector produced nothing, so today's texts, calls and email weren't read; the leads below are from the last good run")
+  PROBLEMS+=("the collector produced nothing, so today's email and Supabase changes weren't read; the leads below are from the last good run")
 else
   ERRS=$(python3 -c 'import json,sys; e=json.load(open(sys.argv[1])).get("errors",{}); print("; ".join("%s: %s"%(k,str(v)[:160]) for k,v in e.items()))' "$RUN/digest.json")
   [ -n "$ERRS" ] && PROBLEMS+=("sources failed: $ERRS")
@@ -112,9 +118,9 @@ python3 "$PIPE/needs.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("needs.py fai
 say "report"
   if python3 "$PIPE/build_report.py" --leads "$PIPE/leads.json" --needs "$RUN/needs.json" --out "$RUN/Pipeline Report.pdf" >> "$LOG" 2>&1 \
      && [ "$(pdfinfo "$RUN/Pipeline Report.pdf" | awk '/^Pages:/{print $2}')" = "2" ]; then
-    scp -q -o BatchMode=yes "$RUN/Pipeline Report.pdf" "trenton-mac:Documents/Business/.Pipeline Report.pdf.tmp" \
-      && ssh -o BatchMode=yes trenton-mac 'mkdir -p ~/Documents/Business && mv -f ~/Documents/Business/".Pipeline Report.pdf.tmp" ~/Documents/Business/"Pipeline Report.pdf"' \
-      && say "Pipeline Report.pdf delivered to the Mac" || PROBLEMS+=("could not copy Pipeline Report.pdf to the Mac's Documents/Business")
+    OUT=$(python3 "$PIPE/pipelib.py" publish "$RUN/Pipeline Report.pdf" "Pipeline Report.pdf" 2>&1) \
+      || PROBLEMS+=("could not save Pipeline Report.pdf in ~/Documents/Business on the Pi")
+    say "$OUT"
   else
     PROBLEMS+=("report did not build as exactly two pages")
   fi
