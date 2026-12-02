@@ -90,7 +90,7 @@ else
   LIMIT=2400
   export ROUTINE_LIMIT="$LIMIT"
   export ROUTINE_DEADLINE_EPOCH=$(( $(date +%s) + LIMIT ))
-  export TETHER=0 PIPELINE_RUN="$RUN"
+  export PIPELINE_RUN="$RUN"
   say "claude turn"
   ( cd "$PIPE" && timeout "$LIMIT" "$HOME/bin/claude-fallback.py" -p --model "$MODEL" --dangerously-skip-permissions < "$LOGS/$ID.prompt" ) > "$RUN/turn.log" 2>&1
   TURN=$?
