@@ -7,25 +7,19 @@
 #   0 7 * * *     flock -n /home/sunday/routine-logs/pipeline.lock /home/sunday/bin/pipeline-run.sh
 #
 # Steps, all logged to one file:
-#   1. collect.py    pulls Outlook mail (Grok Bot's Outlook connector, through
-#                    claude-fallback.py), Supabase, Stripe and the Pi's Claude
-#                    transcripts, all from here. Contacts, Apple Calendar and the
-#                    Mac's Claude transcripts are added only when the Mac is on;
-#                    when it is off they are skipped, not failed. Texts, calls and
-#                    Apple Notes are not read (they exist only on the Mac). The two
-#                    keys reach that one process only.
+#   1. collect.py    pulls Outlook mail (the Pi's own Claude with the Pi's ms365
+#                    sign-in), Supabase, Stripe and the Pi's Claude transcripts.
+#                    The two keys reach that one process only.
 #   2. Claude turn   matches it to the leads and updates leads.json.
 #                    No keys in its environment, nothing it can send with.
 #   3. validate.py   puts back anything Trenton's rules don't allow.
-#   4. calendar_sync one "Follow up with <name>" event per open lead on Work (Apple
-#                    Calendar, so only while the Mac is on; intake.py catches up).
-#   5. needs.py      what needs Trenton today (due, overdue, replied, paid, expiring),
+#   4. needs.py      what needs Trenton today (due, overdue, replied, paid, expiring),
 #                    plus anything that failed. No ready-to-send drafts.
-#   6. build_report  Pipeline Report.pdf, exactly two pages, into ~/Documents/Business on
+#   5. build_report  Pipeline Report.pdf, exactly two pages, into ~/Documents/Business on
 #                    the Pi (the one copy, replaced in place), and copied to the Mac's
 #                    ~/Documents/Business when it is on. The Mac being off is not a problem.
 #                    "Needs you" on page 1, "Possible new leads" on page 2.
-#   7. cursors       committed only now, so a failed run is read again next time.
+#   6. cursors       committed only now, so a failed run is read again next time.
 #
 # This routine maintains the document and messages no one: not a lead, and not
 # Trenton. It holds no mail key and does not call routine-deliver.py, so a bad
@@ -45,6 +39,7 @@ STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 LOG="$LOGS/$ID-$STAMP.log"
 RUN="$PIPE/runs/$STAMP"
 CRED=/home/sunday/bin/with-credential.py
+CLAUDE=$(command -v claude || echo "$HOME/.local/bin/claude")
 
 mkdir -p "$LOGS" "$RUN" "$PIPE/instructions/pending" "$PIPE/instructions/done" "$PIPE/backups"
 set -a
@@ -92,7 +87,7 @@ else
   export ROUTINE_DEADLINE_EPOCH=$(( $(date +%s) + LIMIT ))
   export PIPELINE_RUN="$RUN"
   say "claude turn"
-  ( cd "$PIPE" && timeout "$LIMIT" "$HOME/bin/claude-fallback.py" -p --model "$MODEL" --dangerously-skip-permissions < "$LOGS/$ID.prompt" ) > "$RUN/turn.log" 2>&1
+  ( cd "$PIPE" && timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions < "$LOGS/$ID.prompt" ) > "$RUN/turn.log" 2>&1
   TURN=$?
   cat "$RUN/turn.log" | grep -v '^ROUTINE-STATUS:' >> "$LOG"
   TURNLINE=$(grep -E '^ROUTINE-STATUS:' "$RUN/turn.log" | tail -1)
@@ -102,19 +97,14 @@ else
   # 3. rules
   say "validate"
   python3 "$PIPE/validate.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("leads.json was broken after the turn and was restored")
-
-  # 4. calendar
-  say "calendar sync"
-  timeout 600 python3 "$PIPE/calendar_sync.py" > "$RUN/calendar.json" 2>> "$LOG" || PROBLEMS+=("calendar sync failed (see $RUN)")
-  cat "$RUN/calendar.json" >> "$LOG"
 fi
 
-# 5. what needs him, written for the page (sends nothing)
+# 4. what needs him, written for the page (sends nothing)
 say "needs"
 printf '%s\n' "${PROBLEMS[@]}" | sed 's/^sources failed: //' > "$RUN/problems.txt"
 python3 "$PIPE/needs.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("needs.py failed; the report has no Needs you items")
 
-# 6. report
+# 5. report
 say "report"
   if python3 "$PIPE/build_report.py" --leads "$PIPE/leads.json" --needs "$RUN/needs.json" --out "$RUN/Pipeline Report.pdf" >> "$LOG" 2>&1 \
      && [ "$(pdfinfo "$RUN/Pipeline Report.pdf" | awk '/^Pages:/{print $2}')" = "2" ]; then
@@ -126,7 +116,7 @@ say "report"
   fi
 
 if [ -s "$RUN/digest.json" ]; then
-  # 7. cursors
+  # 6. cursors
   python3 - "$PIPE/state.json" "$RUN/cursors.json" "$STAMP" <<'PY'
 import json, os, sys, time
 sp, cp, stamp = sys.argv[1:]
