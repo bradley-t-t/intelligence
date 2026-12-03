@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Systems Report</title>
+<style>
+/* Layout: an engineering record. A plate index first, then one sheet per system with its drawings on ruled plates. */
+:root {
+  --paper: #f6f7f4; --plate: #ffffff; --ink: #1c2430; --soft: #5b6675; --line: #8a94a3; --rule: #d9dde3;
+  --stock: #e8eef7; --check: #0b6e63; --checkfill: #e3f3f0; --miss: #b4372f; --missfill: #fbeeec;
+  --display: "Archivo Narrow", "Arial Narrow", sans-serif; --body: "IBM Plex Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper: #14181d; --plate: #1b2027; --ink: #e7ebf0; --soft: #a3adba; --line: #6f7a89; --rule: #2e3540;
+  --stock: #243247; --check: #5fd0c1; --checkfill: #17322f; --miss: #f08a80; --missfill: #3a2220; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --paper: #14181d; --plate: #1b2027; --ink: #e7ebf0; --soft: #a3adba; --line: #6f7a89; --rule: #2e3540;
+  --stock: #243247; --check: #5fd0c1; --checkfill: #17322f; --miss: #f08a80; --missfill: #3a2220; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--body); }
+main { max-width: 1180px; margin: 0 auto; padding: 40px 20px 80px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; }
+h1 { font-size: 44px; line-height: 1.05; letter-spacing: -.01em; }
+h2 { font-size: 30px; padding-top: 22px; border-top: 3px solid var(--ink); }
+h3 { font-size: 17px; text-transform: uppercase; letter-spacing: .06em; color: var(--soft); margin: 26px 0 8px; }
+p { max-width: 68ch; }
+.sub { color: var(--soft); margin: 10px 0 0; }
+.tally { display: flex; flex-wrap: wrap; gap: 10px 34px; margin: 28px 0 8px; padding: 16px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.tally div { font-size: 14px; color: var(--soft); }
+.tally b { display: block; font: 700 30px/1.1 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.key { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; color: var(--soft); margin: 14px 0 0; }
+.key span::before { content: ""; display: inline-block; width: 22px; height: 11px; margin-right: 7px; vertical-align: -1px; border: 2px solid var(--ink); background: var(--stock); }
+.key .k2::before { border: 1.5px solid var(--check); background: var(--checkfill); border-radius: 4px; }
+.key .k3::before { border: 1.5px dashed var(--miss); background: none; border-radius: 4px; }
+.key .k4::before { border: 0; border-top: 2px solid var(--check); height: 0; vertical-align: 4px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin: 22px 0 56px; }
+.card { display: flex; flex-direction: column; gap: 6px; padding: 12px; background: var(--plate); border: 1px solid var(--rule); color: inherit; text-decoration: none; min-width: 0; }
+.card:hover, .card:focus-visible { border-color: var(--ink); outline: none; }
+.thumb { height: 120px; overflow: hidden; display: flex; align-items: center; border-bottom: 1px solid var(--rule); padding-bottom: 8px; }
+.thumb svg { pointer-events: none; }
+.cardname { font: 700 18px/1.2 var(--display); display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.cardstock { font-size: 13px; line-height: 1.4; color: var(--soft); }
+.pill { font: 500 11px/1 var(--body); padding: 3px 7px; border: 1px solid var(--check); color: var(--check); border-radius: 99px; white-space: nowrap; }
+section { margin: 0 0 64px; scroll-margin-top: 12px; }
+.lede { font-size: 18px; margin: 10px 0 18px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0 28px; margin: 0 0 20px; }
+.facts div { padding: 10px 0; border-top: 1px solid var(--rule); }
+dt { font: 700 13px/1.3 var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--soft); }
+dd { margin: 3px 0 0; font-size: 15px; }
+figure { margin: 0 0 18px; }
+.plate { background: var(--plate); border: 1px solid var(--rule); padding: 12px; overflow-x: auto; }
+.plate svg { min-width: 640px; display: block; }
+figure.was .plate { border-style: dashed; }
+figcaption { font-size: 14px; color: var(--soft); margin-top: 7px; max-width: 80ch; }
+figcaption b { color: var(--ink); }
+.loops { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 32px; }
+.loops ul { margin: 0; padding: 0; list-style: none; }
+.loops li { font-size: 15px; padding: 8px 0 8px 14px; border-left: 3px solid var(--check); margin-bottom: 8px; }
+.lacks li { border-left: 3px dashed var(--miss); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 14.5px; }
+th { text-align: left; font: 700 12px/1.3 var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--soft); padding: 6px 12px 6px 0; border-bottom: 1px solid var(--ink); }
+td { vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--rule); }
+td.date { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--soft); }
+td.ref { color: var(--soft); font-size: 13px; }
+.top { font-size: 14px; }
+a { color: inherit; }
+@media (max-width: 520px) { h1 { font-size: 34px; } h2 { font-size: 25px; } main { padding: 24px 16px 60px; } }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;700&family=IBM+Plex+Sans:wght@400;500&display=swap">
+</head>
+<body>
+<main id="top">
+<header>
+<h1>Systems Report</h1>
+<p class="sub">Every system that runs more than once on the Mac, the Pi and the PC: what it manages, what flows in and out, the loops it has, the loops it lacks, and what its checks have changed. Read from the files on 3 December 2026.</p>
+<div class="tally">
+<div><b><!--COUNT--></b>systems</div>
+<div><b><!--REDRAWN--></b>redrawn after a change, shown before and after</div>
+<div><b><!--LOOPS--></b>loops in place</div>
+<div><b><!--MISSING--></b>loops missing</div>
+<div><b><!--CHANGES--></b>changes a check caused</div>
+</div>
+<div class="key"><span>the stock being managed</span><span class="k2">a check</span><span class="k4">feedback</span><span class="k3">a loop it lacks</span></div>
+</header>
+<nav class="grid" aria-label="Directory of system drawings">
+<!--INDEX-->
+</nav>
+<!--SECTIONS-->
+<p class="top"><a href="#top">Back to the directory</a></p>
+</main>
+</body>
+</html>
