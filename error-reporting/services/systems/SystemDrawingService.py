@@ -160,9 +160,12 @@ def drawings_of(system):
     """(file path relative to drawings/, drawing) for the current drawing and each prior one."""
     now = dict(system["now"], slug=system["slug"], title=system["name"])
     yield f'{system["slug"]}.svg', now
+    seen = {}
     for prior in system.get("prior", []):
-        yield (f'prior/{system["slug"]}-{prior["until"]}.svg',
-               dict(prior, slug=f'{system["slug"]}-{prior["until"]}', title=f'{system["name"]}, As It Was Until {prior["until"]}'))
+        # Two priors from the same day get -2, -3 on the older ones, so neither overwrites the other.
+        seen[prior["until"]] = seen.get(prior["until"], 0) + 1
+        name = f'{system["slug"]}-{prior["until"]}' + (f'-{seen[prior["until"]]}' if seen[prior["until"]] > 1 else "")
+        yield (f'prior/{name}.svg', dict(prior, slug=name, title=f'{system["name"]}, As It Was Until {prior["until"]}'))
 
 
 def build():
