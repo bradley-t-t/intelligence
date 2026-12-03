@@ -1,0 +1,29 @@
+{
+  "timeout_seconds": 12,
+  "fail_threshold": 3,
+  "sites": [
+    {
+      "name": "Example",
+      "url": "https://www.example.com/"
+    },
+    {
+      "name": "Example Shop",
+      "url": "https://shop.example.org/"
+    },
+    {
+      "name": "Example Shop Backend",
+      "url": "https://shop.example.org/api/health",
+      "expect_json": {
+        "up": true
+      }
+    },
+    {
+      "name": "Example Assistant Backend",
+      "url": "https://node.example-tailnet.ts.net/agent/healthz",
+      "public_dns": true,
+      "expect_json": {
+        "ok": true
+      }
+    }
+  ]
+}
