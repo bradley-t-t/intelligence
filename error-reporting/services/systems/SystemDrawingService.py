@@ -17,7 +17,7 @@ DRAWINGS = HERE / "drawings"
 CHECK_DAYS = 30
 MAX_SYSTEMS, MAX_PRIOR, MAX_CHANGES = 24, 3, 8
 
-CELL_W, CELL_H, BOX_H, PAD, TITLE_H, LEGEND_H = 214, 104, 54, 24, 46, 34
+CELL_W, CELL_H, BOX_H, PAD, TITLE_H, LEGEND_H = 252, 122, 54, 24, 46, 34
 LIGHT = {"label": "#ffffff", "ink": "#000000", "onink": "#ffffff", "text": "#0b0b0c", "soft": "#707070",
          "hair": "#d4d4d4", "film": "#f7f7f7"}
 
@@ -28,7 +28,7 @@ def color(name, inline):
 
 def box_size(node):
     lines = node["label"].split("\n")
-    width = max(118, min(CELL_W - 50, int(max(len(line) for line in lines) * 6.5) + 24))
+    width = max(124, min(CELL_W - 36, int(max(len(lines[0]) * 7.7, *(len(line) * 6.1 for line in lines))) + 32))
     height = BOX_H if len(lines) <= 2 else BOX_H + 15 * (len(lines) - 2)
     return width, height
 
@@ -129,15 +129,15 @@ def draw(drawing, inline=False):
 
     y, x = height - 13, PAD
     out.append(f'<rect x="{x}" y="{y - 10}" width="18" height="12" rx="6" style="fill:{ink}"/>')
-    out.append(f'<text x="{x + 25}" y="{y}" style="fill:{soft};font-size:10.5px">the stock</text>')
+    out.append(f'<text x="{x + 25}" y="{y}" style="fill:{soft};font-size:10.5px">The Stock</text>')
     x += 92
-    for kind, words in (("flow", "moves the stock"), ("info", "feedback")):
+    for kind, words in (("flow", "A Flow of the Stock"), ("info", "Feedback")):
         out.append(f'<path d="M{x} {y - 4}L{x + 22} {y - 4}" style="{line_style(kind)}" marker-end="url(#{uid}-{kind})"/>')
         out.append(f'<text x="{x + 29}" y="{y}" style="fill:{soft};font-size:10.5px">{words}</text>')
         x += 46 + len(words) * 6
-    out.append(dot(x + 4, y - 4, True) + f'<text x="{x + 14}" y="{y}" style="fill:{soft};font-size:10.5px">a check</text>')
+    out.append(dot(x + 4, y - 4, True) + f'<text x="{x + 14}" y="{y}" style="fill:{soft};font-size:10.5px">A Check</text>')
     x += 72
-    out.append(dot(x + 4, y - 4, False) + f'<text x="{x + 14}" y="{y}" style="fill:{soft};font-size:10.5px">a loop it lacks</text>')
+    out.append(dot(x + 4, y - 4, False) + f'<text x="{x + 14}" y="{y}" style="fill:{soft};font-size:10.5px">A Missing Loop</text>')
     out.append("</svg>")
     return "\n".join(out)
 
@@ -152,7 +152,7 @@ def drawings_of(system):
     yield f'{system["slug"]}.svg', now
     for prior in system.get("prior", []):
         yield (f'prior/{system["slug"]}-{prior["until"]}.svg',
-               dict(prior, slug=f'{system["slug"]}-{prior["until"]}', title=f'{system["name"]}, as it was until {prior["until"]}'))
+               dict(prior, slug=f'{system["slug"]}-{prior["until"]}', title=f'{system["name"]}, As It Was Until {prior["until"]}'))
 
 
 def build():
@@ -168,6 +168,29 @@ def build():
     print(f"drawings: {len(wanted)}")
 
 
+SMALL_WORDS = {"a", "an", "and", "as", "at", "by", "for", "from", "in", "of", "off", "on", "or", "the", "to", "with"}
+
+
+def title_cased(words):
+    parts = words.split()
+    return all(not part[0].isalpha() or part[0].isupper() or (index and part in SMALL_WORDS)
+               for index, part in enumerate(parts))
+
+
+def badly_worded(system):
+    if not title_cased(system["name"]):
+        return True
+    for drawing in [system["now"]] + system.get("prior", []):
+        for node in drawing["nodes"]:
+            heading, _, rest = node[1].partition("\n")
+            if not title_cased(heading) or (rest and not rest.endswith(".")):
+                return True
+        for edge in drawing["edges"]:
+            if len(edge) > 2 and edge[2] and not edge[2][0].isupper():
+                return True
+    return False
+
+
 def check():
     systems = load()
     today = datetime.date.today()
@@ -178,11 +201,13 @@ def check():
                if len(s.get("prior", [])) > MAX_PRIOR or len(s["changes"]) > MAX_CHANGES]
     if len(systems) > MAX_SYSTEMS:
         overcap.append("systems.json")
-    print(f"systems: {len(systems)} undrawn: {len(undrawn)} unchecked: {len(unchecked)} overcap: {len(overcap)}")
-    for label, slugs in (("undrawn", undrawn), ("unchecked", unchecked), ("overcap", overcap)):
+    unworded = [s["slug"] for s in systems if badly_worded(s)]
+    print(f"systems: {len(systems)} undrawn: {len(undrawn)} unchecked: {len(unchecked)} overcap: {len(overcap)} "
+          f"unworded: {len(unworded)}")
+    for label, slugs in (("undrawn", undrawn), ("unchecked", unchecked), ("overcap", overcap), ("unworded", unworded)):
         for slug in slugs:
             print(f"{label} {slug}")
-    return 1 if undrawn or unchecked or overcap else 0
+    return 1 if undrawn or unchecked or overcap or unworded else 0
 
 
 def bullet_list(items):
@@ -197,13 +222,13 @@ def page(out_path):
         slug = system["slug"]
         now = dict(system["now"], slug=slug, title=system["name"])
         priors = system.get("prior", [])
-        changed = f'<span class="pill">redrawn {html.escape(priors[-1]["until"])}</span>' if priors else ""
+        changed = f'<span class="pill">Redrawn {html.escape(priors[-1]["until"])}</span>' if priors else ""
         index.append(f'<a class="card" href="#{slug}"><div class="thumb">{draw(dict(now, slug=slug + "-thumb"), inline=True)}</div>'
                      f'<div class="cardname">{html.escape(system["name"])}{changed}</div>'
                      f'<div class="cardstock">{html.escape(system["stock"])}</div></a>')
         figures = ""
         for prior in priors:
-            drawing = dict(prior, slug=f'{slug}-{prior["until"]}', title=f'{system["name"]}, as it was until {prior["until"]}')
+            drawing = dict(prior, slug=f'{slug}-{prior["until"]}', title=f'{system["name"]}, As It Was Until {prior["until"]}')
             figures += (f'<figure class="was"><div class="plate">{draw(drawing, inline=True)}</div>'
                         f'<figcaption><b>Until {html.escape(prior["until"])}.</b> {html.escape(prior["why"])}</figcaption></figure>')
         figures += (f'<figure><div class="plate">{draw(now, inline=True)}</div>'
@@ -215,14 +240,14 @@ def page(out_path):
             f'<section id="{slug}"><h2>{html.escape(system["name"])}</h2>'
             f'<p class="lede">{html.escape(system["what"])}</p>'
             f'<dl class="facts"><div><dt>Stock</dt><dd>{html.escape(system["stock"])}</dd></div>'
-            f'<div><dt>Count that says done</dt><dd>{html.escape(system["count"])}</dd></div>'
+            f'<div><dt>Count That Says Done</dt><dd>{html.escape(system["count"])}</dd></div>'
             f'<div><dt>Inflow</dt><dd>{html.escape(system["inflow"])}</dd></div>'
             f'<div><dt>Outflow</dt><dd>{html.escape(system["outflow"])}</dd></div></dl>'
             f'{figures}'
-            f'<div class="loops"><div><h3>Loops it has</h3>{bullet_list(system["loops"])}</div>'
-            f'<div class="lacks"><h3>Loops it lacks</h3>{bullet_list(system["missing"])}</div></div>'
-            f'<div class="changes"><h3>What the checks changed</h3><div class="scroll"><table><thead><tr><th>Date</th><th>What caught it</th>'
-            f'<th>What changed</th><th>Where</th></tr></thead><tbody>{changes}</tbody></table></div></div></section>')
+            f'<div class="loops"><div><h3>Loops It Has</h3>{bullet_list(system["loops"])}</div>'
+            f'<div class="lacks"><h3>Loops It Lacks</h3>{bullet_list(system["missing"])}</div></div>'
+            f'<div class="changes"><h3>What the Checks Changed</h3><div class="scroll"><table><thead><tr><th>Date</th><th>What Caught It</th>'
+            f'<th>What Changed</th><th>Where</th></tr></thead><tbody>{changes}</tbody></table></div></div></section>')
     doc = (template.replace("<!--INDEX-->", "\n".join(index)).replace("<!--SECTIONS-->", "\n".join(sections))
            .replace("<!--COUNT-->", str(len(systems)))
            .replace("<!--REDRAWN-->", str(sum(1 for s in systems if s.get("prior"))))
