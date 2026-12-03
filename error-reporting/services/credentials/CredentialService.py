@@ -24,7 +24,8 @@ def _profile_value(key, default=None):
     """One value from the owner's profile (mtoa_config.py), or the default."""
     import importlib.util
     here = Path(__file__).resolve().parent
-    for path in (here / "mtoa_config.py", here.parents[1] / "bin" / "mtoa_config.py",
+    for path in (here / "mtoa_config.py",
+                 here.parents[1] / "constants" / "profiles" / "ProfileConfig.py",
                  Path.home() / "bin" / "mtoa_config.py"):
         if path.is_file():
             spec = importlib.util.spec_from_file_location("mtoa_config", str(path))
