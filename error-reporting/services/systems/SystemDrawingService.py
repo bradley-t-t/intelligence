@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Draws every system in systems.json and counts the ones whose drawing is missing or unchecked.
+"""Draws every system in systems.json, builds the Systems Index page and counts what is out of date.
 
   SystemDrawingService.py build            write drawings/<slug>.svg and drawings/prior/<slug>-<date>.svg
-  SystemDrawingService.py check            print `systems: N undrawn: N unchecked: N overcap: N`; exit 1 unless all three are 0
-  SystemDrawingService.py page <out.html>  write one page holding every system's facts and drawings
+  SystemDrawingService.py check            print `systems: N undrawn: N unchecked: N overcap: N unworded: N unpublished: N`; exit 1 unless every count is 0
+  SystemDrawingService.py page <out.html>  write the Systems Index page: every system's chart with its goal under it
+  SystemDrawingService.py stamp            record that the page as it builds now is the one published
 """
 import datetime
+import hashlib
 import html
 import json
 import pathlib
@@ -15,7 +17,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 DATA = HERE / "systems.json"
 DRAWINGS = HERE / "drawings"
 CHECK_DAYS = 30
-MAX_SYSTEMS, MAX_PRIOR, MAX_CHANGES = 24, 3, 8
+PUBLISHED = HERE / "published.txt"
+MAX_SYSTEMS, MAX_PRIOR = 24, 3
 
 CELL_W, CELL_H, BOX_H, PAD, TITLE_H, LEGEND_H = 252, 122, 54, 24, 46, 34
 LIGHT = {"label": "#ffffff", "ink": "#000000", "onink": "#ffffff", "text": "#0b0b0c", "soft": "#707070",
@@ -178,7 +181,7 @@ def title_cased(words):
 
 
 def badly_worded(system):
-    if not title_cased(system["name"]):
+    if not title_cased(system["name"]) or not system.get("goal", "").endswith("."):
         return True
     for drawing in [system["now"]] + system.get("prior", []):
         for node in drawing["nodes"]:
@@ -198,76 +201,38 @@ def check():
     unchecked = [s["slug"] for s in systems
                  if (today - datetime.date.fromisoformat(s["checked"])).days > CHECK_DAYS]
     overcap = [s["slug"] for s in systems
-               if len(s.get("prior", [])) > MAX_PRIOR or len(s["changes"]) > MAX_CHANGES]
+               if len(s.get("prior", [])) > MAX_PRIOR]
     if len(systems) > MAX_SYSTEMS:
         overcap.append("systems.json")
     unworded = [s["slug"] for s in systems if badly_worded(s)]
+    unpublished = 0 if PUBLISHED.exists() and PUBLISHED.read_text().strip() == page_hash() else 1
     print(f"systems: {len(systems)} undrawn: {len(undrawn)} unchecked: {len(unchecked)} overcap: {len(overcap)} "
-          f"unworded: {len(unworded)}")
+          f"unworded: {len(unworded)} unpublished: {unpublished}")
     for label, slugs in (("undrawn", undrawn), ("unchecked", unchecked), ("overcap", overcap), ("unworded", unworded)):
         for slug in slugs:
             print(f"{label} {slug}")
-    return 1 if undrawn or unchecked or overcap or unworded else 0
+    return 1 if undrawn or unchecked or overcap or unworded or unpublished else 0
 
 
-def bullet_list(items):
-    return "<ul>" + "".join(f"<li>{html.escape(item)}</li>" for item in items) + "</ul>"
-
-
-CHEVRON = ('<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" '
-           'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-
-
-def folded(name, count, inner, kind=""):
-    """One closed row inside a system: its name, how many things it holds, and the content shown when it is opened."""
-    return (f'<details class="sub"><summary>{CHEVRON}<span class="gname">{name}</span><span class="gcount">{count}</span></summary>'
-            f'<div class="inner {kind}">{inner}</div></details>')
-
-
-def page(out_path):
+def page_html():
+    """The Systems Index page: one closed row for each system, holding its chart with its goal under it."""
     systems = load()
     template = (HERE / "SystemsPage.html").read_text()
-    sections = []
+    chevron = ('<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" '
+               'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+    rows = []
     for system in systems:
         slug = system["slug"]
-        now = dict(system["now"], slug=slug, title=system["name"])
-        priors = system.get("prior", [])
-        earlier = ""
-        for prior in priors:
-            drawing = dict(prior, slug=f'{slug}-{prior["until"]}', title=f'{system["name"]}, As It Was Until {prior["until"]}')
-            earlier += (f'<figure><div class="plate">{draw(drawing, inline=True)}</div>'
-                        f'<figcaption><b>Until {html.escape(prior["until"])}.</b> {html.escape(prior["why"])}</figcaption></figure>')
-        changes = "".join(f'<tr><td class="date">{html.escape(c["date"])}</td><td>{html.escape(c["caught"])}</td>'
-                          f'<td>{html.escape(c["changed"])}</td><td class="ref">{html.escape(c.get("ref", ""))}</td></tr>'
-                          for c in system["changes"])
-        table = ('<div class="scroll"><table><thead><tr><th>Date</th><th>What Caught It</th><th>What Changed</th><th>Where</th></tr></thead>'
-                 f'<tbody>{changes}</tbody></table></div>')
-        meta = f'{len(system["loops"])} {"Loop" if len(system["loops"]) == 1 else "Loops"} · {len(system["missing"])} Missing'
-        if priors:
-            meta += f' · Redrawn {html.escape(priors[-1]["until"])}'
-        words = html.escape(f'{system["name"]} {slug} {system["what"]} {system["stock"]}'.lower(), quote=True)
-        sections.append(
-            f'<details class="grp" id="{slug}" data-k="{words}"><summary>{CHEVRON}<span class="gname">{html.escape(system["name"])}</span>'
-            f'<span class="gmeta">{meta}</span><span class="gcount">{len(system["changes"])}</span></summary><div class="body">'
-            f'<p class="lede">{html.escape(system["what"])}</p>'
-            f'<figure><div class="plate">{draw(now, inline=True)}</div>'
-            f'<figcaption><b>As it is now.</b> {html.escape(system["caption"])}</figcaption></figure>'
-            f'<dl class="facts"><div><dt>Stock</dt><dd>{html.escape(system["stock"])}</dd></div>'
-            f'<div><dt>Count That Says Done</dt><dd>{html.escape(system["count"])}</dd></div>'
-            f'<div><dt>Inflow</dt><dd>{html.escape(system["inflow"])}</dd></div>'
-            f'<div><dt>Outflow</dt><dd>{html.escape(system["outflow"])}</dd></div></dl><div>'
-            + (folded("How It Was Before", len(priors), earlier) if priors else "")
-            + folded("Loops It Has", len(system["loops"]), bullet_list(system["loops"]))
-            + folded("Loops It Lacks", len(system["missing"]), bullet_list(system["missing"]), "lacks")
-            + folded("What the Checks Changed", len(system["changes"]), table)
-            + '</div></div></details>')
-    doc = (template.replace("<!--SECTIONS-->", "\n".join(sections))
-           .replace("<!--COUNT-->", str(len(systems)))
-           .replace("<!--LOOPS-->", str(sum(len(s["loops"]) for s in systems)))
-           .replace("<!--MISSING-->", str(sum(len(s["missing"]) for s in systems)))
-           .replace("<!--CHANGES-->", str(sum(len(s["changes"]) for s in systems))))
-    pathlib.Path(out_path).write_text(doc)
-    print(f"page: {out_path}")
+        words = html.escape(f'{system["name"]} {slug} {system["goal"]}'.lower(), quote=True)
+        rows.append(
+            f'<details class="grp" id="{slug}" data-k="{words}"><summary>{chevron}<span class="gname">{html.escape(system["name"])}</span>'
+            f'</summary><div class="body"><div class="plate">{draw(dict(system["now"], slug=slug, title=system["name"]), inline=True)}</div>'
+            f'<p class="goal"><b>Goal.</b> {html.escape(system["goal"])}</p></div></details>')
+    return template.replace("<!--SECTIONS-->", "\n".join(rows)).replace("<!--COUNT-->", str(len(systems)))
+
+
+def page_hash():
+    return hashlib.sha256(page_html().encode()).hexdigest()
 
 
 if __name__ == "__main__":
@@ -277,6 +242,10 @@ if __name__ == "__main__":
     elif command == "check":
         sys.exit(check())
     elif command == "page" and len(sys.argv) == 3:
-        page(sys.argv[2])
+        pathlib.Path(sys.argv[2]).write_text(page_html())
+        print(f"page: {sys.argv[2]}")
+    elif command == "stamp":
+        PUBLISHED.write_text(page_hash() + "\n")
+        print(f"published: {page_hash()[:12]}")
     else:
         sys.exit(__doc__)
