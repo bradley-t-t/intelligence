@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Whether the Pi is alive, judged by how old its status feed is.
+"""Whether the Pi is alive, judged by how old its status feed is and when its routine watchdog last ran.
 Off the tailnet the feed's name does not resolve, so a failed read is retried on the Pi over ssh.
 
   HeartbeatService.py check [--url U] [--max-age-minutes N]
@@ -55,6 +55,9 @@ PI_HOST = os.environ.get("PI_HOST") or setting("host.ssh", "")
 # The reporter rebuilds the feed every two minutes. Fifteen leaves room for a
 # slow rebuild or two without leaving room for an outage.
 MAX_AGE_MINUTES = 15
+
+# The routine watchdog runs every fifteen minutes. An hour leaves room for three missed runs.
+MAX_WATCHDOG_MINUTES = 60
 
 
 def read_feed(url, timeout=20):
@@ -112,8 +115,16 @@ def check(url, limit):
                    "the %d minute mark. The collector and the monitor both "
                    "run on that machine, so an empty ticket queue right now "
                    "says nothing about the sites." % (route, age, limit))
-    return 0, ("the feed rebuilt %.0f minute(s) ago over %d site(s), read %s"
-               % (age, sites, route))
+    watched = feed.get("routines_checked_at")
+    try:
+        gap = age_minutes(watched)
+    except (TypeError, ValueError):
+        return 1, "the feed does not say when the routine watchdog last ran: %r" % watched
+    if gap > MAX_WATCHDOG_MINUTES:
+        return 1, ("the routine watchdog last ran %.0f minutes ago, past the %d minute mark, "
+                   "so a missed routine would not be caught" % (gap, MAX_WATCHDOG_MINUTES))
+    return 0, ("the feed rebuilt %.0f minute(s) ago over %d site(s), read %s; the routine watchdog ran "
+               "%.0f minute(s) ago" % (age, sites, route, gap))
 
 
 def main():

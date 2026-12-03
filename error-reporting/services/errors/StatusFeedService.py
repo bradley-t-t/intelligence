@@ -15,6 +15,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.p
 import mtoa_config  # noqa: E402
 
 MONITOR_DIR = os.path.join(os.path.expanduser("~"), "uptime-monitor")
+# The routine run ledger, written by routine-run.py and routine-watchdog.py.
+LEDGER = os.path.expanduser("~/routine-logs/run-ledger.tsv")
 CACHE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "status-cache.json")
 CACHE_SECONDS = 20
 WINDOW_DAYS = 30
@@ -187,6 +189,21 @@ def uptime_percent(url, state_entry, now):
     return round(max(0.0, 100.0 - down_seconds / measured * 100.0), 2)
 
 
+def routines_checked_at():
+    """When routine-watchdog last wrote an ok row in the run ledger, for the heartbeat check on GitHub."""
+    try:
+        with open(LEDGER, "rb") as handle:
+            handle.seek(max(0, os.path.getsize(LEDGER) - 256 * 1024))
+            lines = handle.read().decode("utf-8", "replace").splitlines()
+    except OSError:
+        return None
+    for line in reversed(lines):
+        fields = line.split("\t")
+        if len(fields) > 2 and fields[1] == "routine-watchdog" and fields[2] == "ok":
+            return fields[0]
+    return None
+
+
 def build(config):
     now = time.time()
     monitor_config = read_json(os.path.join(MONITOR_DIR, "config.json"), {"sites": []})
@@ -345,6 +362,7 @@ def build(config):
     watched_from = min((s["measured_since"] for s in sites if s["measured_since"]), default=None)
     return {
         "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)),
+        "routines_checked_at": routines_checked_at(),
         "measured_since": watched_from,
         "overall": overall,
         "window_days": WINDOW_DAYS,

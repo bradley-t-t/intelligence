@@ -1,0 +1,50 @@
+name: Pi heartbeat
+
+# Watches the Pi from outside it. The Pi watches everything else, so nothing on the
+# Pi can tell when the Pi itself, or its routine watchdog, has stopped.
+
+on:
+  schedule:
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: pi-heartbeat
+
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the Pi
+        id: pi
+        env:
+          STATUS_FEED: https://sunday.tail1f78d7.ts.net/status.json
+        run: |
+          for attempt in 1 2 3; do
+            if why=$(python3 error-reporting/services/uptime/HeartbeatService.py check 2>&1); then
+              echo "$why"; echo "alive=yes" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            echo "attempt $attempt: $why"
+            [ "$attempt" = 3 ] || sleep 120
+          done
+          { echo "alive=no"; echo "why<<EOF"; echo "$why" | tail -c 1500; echo "EOF"; } >> "$GITHUB_OUTPUT"
+      - name: Open or close the ticket
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALIVE: ${{ steps.pi.outputs.alive }}
+          WHY: ${{ steps.pi.outputs.why }}
+          OWNER: ${{ github.repository_owner }}
+          TITLE: The Pi is not answering
+        run: |
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\" author:app/github-actions" --json number --jq '.[0].number // empty')
+          if [ "$ALIVE" = yes ]; then
+            [ -z "$open" ] || gh issue close "$open" --repo "$GITHUB_REPOSITORY" --comment "The Pi answers again."
+            exit 0
+          fi
+          [ -n "$open" ] || gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --assignee "$OWNER" --body "$WHY"
+          exit 1
