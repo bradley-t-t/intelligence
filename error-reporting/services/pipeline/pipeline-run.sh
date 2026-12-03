@@ -13,11 +13,15 @@
 #   2. Claude turn   matches it to the leads and updates leads.json.
 #                    No keys in its environment, nothing it can send with.
 #   3. validate.py   puts back anything Trenton's rules don't allow.
+#   3b. stale        pipelib.py stale: a lead with no recorded touch in 60 days is
+#                    flagged under "Needs you" for Trenton to drop or keep, at most once
+#                    in 14 days counted from a report that showed it; a suggestion whose
+#                    first_seen is over 30 days old is marked expired. It never moves a lead. Skipped when the mail read failed.
 #   4. needs.py      what needs Trenton today (due, overdue, replied, paid, expiring),
 #                    plus anything that failed. No ready-to-send drafts.
-#   5. build_report  Pipeline Report.pdf, exactly two pages, into ~/Documents/Business on
-#                    the Pi (the one copy, replaced in place), and copied to the Mac's
-#                    ~/Documents/Business when it is on. The Mac being off is not a problem.
+#   5. build_report  Pipeline Report.pdf, two pages (more when the lead cards need
+#                    them), into ~/Documents/Business on the Pi (the one copy, replaced
+#                    in place), and copied to the Mac's ~/Documents/Business when it is on. The Mac being off is not a problem.
 #                    "Needs you" on page 1, "Possible new leads" on page 2.
 #   6. cursors       committed only now, so a failed run is read again next time.
 #
@@ -99,6 +103,13 @@ else
   python3 "$PIPE/validate.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("leads.json was broken after the turn and was restored")
 fi
 
+# 3b. stale, by script after the turn and validate, so the turn never grades it.
+#     Its own failure only skips this step.
+say "stale"
+STALE=$(python3 "$PIPE/pipelib.py" stale "$RUN" 2>&1)
+if [ $? -ne 0 ]; then LAST=${STALE##*$'\n'}; PROBLEMS+=("${LAST#stale: }"); fi
+printf '%s\n' "$STALE" >> "$LOG"
+
 # 4. what needs him, written for the page (sends nothing)
 say "needs"
 printf '%s\n' "${PROBLEMS[@]}" | sed 's/^sources failed: //' > "$RUN/problems.txt"
@@ -106,23 +117,30 @@ python3 "$PIPE/needs.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("needs.py fai
 
 # 5. report
 say "report"
+SHOWN=0
   if python3 "$PIPE/build_report.py" --leads "$PIPE/leads.json" --needs "$RUN/needs.json" --out "$RUN/Pipeline Report.pdf" >> "$LOG" 2>&1 \
-     && [ "$(pdfinfo "$RUN/Pipeline Report.pdf" | awk '/^Pages:/{print $2}')" = "2" ]; then
-    OUT=$(python3 "$PIPE/pipelib.py" publish "$RUN/Pipeline Report.pdf" "Pipeline Report.pdf" 2>&1) \
-      || PROBLEMS+=("could not save Pipeline Report.pdf in ~/Documents/Business on the Pi")
+     && [ "$(pdfinfo "$RUN/Pipeline Report.pdf" | awk '/^Pages:/{print $2}')" -ge 2 ]; then
+    if OUT=$(python3 "$PIPE/pipelib.py" publish "$RUN/Pipeline Report.pdf" "Pipeline Report.pdf" 2>&1); then
+      [ -s "$RUN/needs.json" ] && SHOWN=1
+    else
+      PROBLEMS+=("could not save Pipeline Report.pdf in ~/Documents/Business on the Pi")
+    fi
     say "$OUT"
   else
-    PROBLEMS+=("report did not build as exactly two pages")
+    PROBLEMS+=("report did not build")
   fi
 
 if [ -s "$RUN/digest.json" ]; then
-  # 6. cursors
-  python3 - "$PIPE/state.json" "$RUN/cursors.json" "$STAMP" <<'PY'
+  # 6. cursors, and the stale flags' dates once the report that shows them built
+  python3 - "$PIPE/state.json" "$RUN/cursors.json" "$STAMP" "$RUN/stale.json" "$SHOWN" <<'PY'
 import json, os, sys, time
-sp, cp, stamp = sys.argv[1:]
+sp, cp, stamp, stp, shown = sys.argv[1:]
 st = json.load(open(sp)) if os.path.exists(sp) else {}
+st.pop("alerted", None)  # dead since 2026-11-04: nothing reads it
 st.setdefault("cursors", {}).update(json.load(open(cp)) if os.path.exists(cp) else {})
 st["last_run"] = stamp; st["last_run_at"] = time.time()
+if shown == "1" and os.path.exists(stp):
+    st["stale_listed"] = json.load(open(stp)).get("listed", {})
 tmp = sp + ".tmp"; json.dump(st, open(tmp, "w"), indent=1); os.replace(tmp, sp)
 PY
   for f in $(python3 -c 'import json,sys; print(" ".join(i["file"] for i in json.load(open(sys.argv[1]))))' "$RUN/instructions.json"); do
