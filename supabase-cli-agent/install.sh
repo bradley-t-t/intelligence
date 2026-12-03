@@ -1,8 +1,6 @@
 #!/bin/sh
-# Install or update the Supabase CLI agent on this Mac.
-#   supabase-cli-agent/install.sh
-# Safe to run again. `ssh trenton-mac ~/bin/mac-supabase <args>` then runs the
-# Supabase CLI in the GUI session, where its keychain login works.
+# Installs or updates the Supabase CLI agent on this Mac; safe to run again.
+# Then `ssh trenton-mac ~/bin/mac-supabase <args>` runs the Supabase CLI in the GUI session.
 set -eu
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -12,7 +10,7 @@ PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 PY=$( [ -x /opt/homebrew/bin/python3 ] && echo /opt/homebrew/bin/python3 || command -v python3 )
 
 mkdir -p "$APP" "$HOME/bin" "$HOME/Library/Logs" "$HOME/Library/LaunchAgents"
-cp "$HERE/supabase_cli_agent.py" "$APP/supabase_cli_agent.py"
+cp "$HERE/services/supabase/SupabaseCLIAgentService.py" "$APP/supabase_cli_agent.py"
 chmod +x "$APP/supabase_cli_agent.py"
 ln -sfn "$APP/supabase_cli_agent.py" "$HOME/bin/mac-supabase"
 

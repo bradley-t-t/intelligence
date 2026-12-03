@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+"""Runs the Supabase CLI in the Mac's GUI session, where its keychain login works.
+SSH only queues a job. Job files never hold a credential, and command output is never logged."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+import uuid
+from pathlib import Path
+
+HOME = Path.home()
+APP_SUPPORT = HOME / "Library/Application Support/supabase-cli-agent"
+JOBS = APP_SUPPORT / "jobs"
+SUPABASE = os.environ.get("SUPABASE_BIN") or (
+    "/opt/homebrew/bin/supabase" if os.path.exists("/opt/homebrew/bin/supabase") else shutil.which("supabase")
+)
+DEFAULT_TIMEOUT = 15 * 60
+POLL = 0.1
+
+
+def jobs_dir() -> Path:
+    JOBS.mkdir(parents=True, exist_ok=True)
+    try:
+        os.chmod(APP_SUPPORT, 0o700)
+        os.chmod(JOBS, 0o700)
+    except OSError:
+        pass
+    return JOBS
+
+
+def atomic_write(path: Path, data: dict) -> None:
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(data) + "\n")
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, path)
+
+
+def ensure_project_ref(workdir: str) -> None:
+    """If this checkout is linked but missing supabase/.temp/project-ref, write the public ref."""
+    root = Path(workdir)
+    linked = root / "supabase/.temp/linked-project.json"
+    ref_file = root / "supabase/.temp/project-ref"
+    if ref_file.exists() or not linked.exists():
+        return
+    try:
+        ref = json.loads(linked.read_text()).get("ref") or ""
+    except (OSError, ValueError):
+        return
+    if not ref:
+        return
+    ref_file.parent.mkdir(parents=True, exist_ok=True)
+    ref_file.write_text(ref)
+    try:
+        os.chmod(ref_file, 0o600)
+    except OSError:
+        pass
+
+
+def run_supabase(workdir: str, args: list, timeout: int) -> dict:
+    if not SUPABASE:
+        return {"exit": 127, "stdout": "", "stderr": "supabase CLI is not installed on this Mac\n"}
+    workdir = os.path.expanduser(workdir or "") or os.getcwd()
+    ensure_project_ref(workdir)
+    env = os.environ.copy()
+    env["PATH"] = "/opt/homebrew/bin:" + env.get("PATH", "")
+    try:
+        done = subprocess.run(
+            [SUPABASE, *args],
+            cwd=workdir,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            env=env,
+        )
+        return {"exit": done.returncode, "stdout": done.stdout or "", "stderr": done.stderr or ""}
+    except subprocess.TimeoutExpired:
+        return {"exit": 124, "stdout": "", "stderr": "supabase timed out after %d seconds\n" % timeout}
+    except OSError as e:
+        return {"exit": 127, "stdout": "", "stderr": "could not run supabase: %s\n" % e}
+
+
+def daemon_once(path: Path) -> None:
+    if path.suffix != ".json" or path.name.endswith(".tmp"):
+        return
+    result = path.with_suffix(".ok")
+    if result.exists():
+        return
+    try:
+        job = json.loads(path.read_text())
+    except (OSError, ValueError):
+        atomic_write(result, {"exit": 2, "stdout": "", "stderr": "job file was not valid JSON\n"})
+        return
+    workdir = str(job.get("workdir") or "")
+    args = list(job.get("args") or [])
+    if not args:
+        atomic_write(result, {"exit": 2, "stdout": "", "stderr": "job had no supabase arguments\n"})
+        return
+    try:
+        timeout = int(job.get("timeout") or DEFAULT_TIMEOUT)
+    except (TypeError, ValueError):
+        timeout = DEFAULT_TIMEOUT
+    timeout = max(30, min(timeout, 60 * 60))
+    atomic_write(result, run_supabase(workdir, args, timeout))
+
+
+def prune(now: float) -> None:
+    for p in jobs_dir().iterdir():
+        try:
+            age = now - p.stat().st_mtime
+        except OSError:
+            continue
+        if p.suffix == ".ok" and age > 10 * 60:
+            try:
+                p.unlink()
+                p.with_suffix(".json").unlink(missing_ok=True)
+            except OSError:
+                pass
+        elif p.suffix == ".json" and age > 2 * 60 * 60:
+            try:
+                p.unlink()
+            except OSError:
+                pass
+
+
+def daemon() -> int:
+    jobs_dir()
+    while True:
+        now = time.time()
+        for path in sorted(jobs_dir().glob("*.json")):
+            try:
+                daemon_once(path)
+            except Exception as e:  # noqa: BLE001 — keep the agent up; the client sees a failed job
+                try:
+                    atomic_write(path.with_suffix(".ok"), {
+                        "exit": 1, "stdout": "", "stderr": "agent failed: %s\n" % type(e).__name__,
+                    })
+                except OSError:
+                    pass
+        prune(now)
+        time.sleep(POLL)
+
+
+def client(workdir: str, args: list, timeout: int) -> int:
+    if not args:
+        print("usage: mac-supabase [--workdir DIR] [--timeout SEC] <supabase args>", file=sys.stderr)
+        return 2
+    jobs_dir()
+    job_id = uuid.uuid4().hex
+    req = jobs_dir() / (job_id + ".json")
+    res = jobs_dir() / (job_id + ".ok")
+    atomic_write(req, {"workdir": workdir or os.getcwd(), "args": args, "timeout": timeout})
+    deadline = time.time() + timeout + 30
+    while time.time() < deadline:
+        if res.exists():
+            try:
+                data = json.loads(res.read_text())
+            except (OSError, ValueError):
+                time.sleep(POLL)
+                continue
+            sys.stdout.write(data.get("stdout") or "")
+            sys.stderr.write(data.get("stderr") or "")
+            try:
+                res.unlink()
+                req.unlink(missing_ok=True)
+            except OSError:
+                pass
+            return int(data.get("exit") or 0)
+        time.sleep(POLL)
+    print("mac-supabase: the GUI-session agent did not answer in time. "
+          "Is com.taylorurl.supabase-cli-agent loaded?", file=sys.stderr)
+    return 1
+
+
+def main(argv: list | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    parser = argparse.ArgumentParser(add_help=True)
+    parser.add_argument("--daemon", action="store_true")
+    parser.add_argument("--workdir")
+    parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
+    # Everything after the flags, or after --, is forwarded to supabase.
+    args, rest = parser.parse_known_args(argv)
+    if rest and rest[0] == "--":
+        rest = rest[1:]
+    if args.daemon:
+        return daemon()
+    workdir = os.path.expanduser(args.workdir) if args.workdir else os.getcwd()
+    return client(workdir, rest, args.timeout or DEFAULT_TIMEOUT)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
