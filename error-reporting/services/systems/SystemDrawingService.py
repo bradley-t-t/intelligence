@@ -2,7 +2,8 @@
 """Draws every system in systems.json, builds the Systems Index page and counts what is out of date.
 
   SystemDrawingService.py build            write drawings/<slug>.svg and drawings/prior/<slug>-<date>.svg
-  SystemDrawingService.py check            print `systems: N undrawn: N unchecked: N overcap: N unworded: N unpublished: N`; exit 1 unless every count is 0
+  SystemDrawingService.py check            print `systems: N undrawn: N unchecked: N overcap: N unworded: N unpublished: N stale: N untested: N`;
+                                           exit 1 unless every count but untested is 0
   SystemDrawingService.py page <out.html>  write the Systems Index page: every system's chart with its goal under it
   SystemDrawingService.py stamp            record that the page as it builds now is the one published
 """
@@ -11,6 +12,7 @@ import hashlib
 import html
 import json
 import pathlib
+import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -19,6 +21,11 @@ DRAWINGS = HERE / "drawings"
 CHECK_DAYS = 2
 PUBLISHED = HERE / "published.txt"
 MAX_SYSTEMS, MAX_PRIOR = 24, 3
+REPO = HERE.parents[2]
+# Checkouts of the other repos an entry may name as <repo>:<path>, on the Mac or the Pi.
+CHECKOUTS = {"sunday": [pathlib.Path(p).expanduser() for p in ("~/Development/GitHub/AI/sunday", "~/work/sunday")]}
+# A `files` path that a run writes, so it may not exist yet: "<path> (made by a run)".
+RUN_MADE = " (made by a run)"
 
 CELL_W, CELL_H, BOX_H, PAD, TITLE_H, LEGEND_H = 252, 122, 54, 24, 46, 34
 LIGHT = {"label": "#ffffff", "ink": "#000000", "onink": "#ffffff", "text": "#0b0b0c", "soft": "#707070",
@@ -194,6 +201,37 @@ def badly_worded(system):
     return False
 
 
+def stale_paths(systems):
+    """(stale, untested): entries' `files` paths that are gone, and the ones this machine can't test.
+    A path is never passed untested: what can't be looked up here, or is RUN_MADE, counts as untested."""
+    def tracked(root, ref):
+        if root not in listed:
+            out = subprocess.run(["git", "-C", str(root)] + (["ls-files"] if root == REPO else
+                                 ["ls-tree", "-r", "--name-only", ref]), capture_output=True, text=True)
+            listed[root] = set(out.stdout.split()) if out.returncode == 0 else None
+        return listed[root]
+    listed, stale, untested = {}, [], []
+    for system in systems:
+        for name in system["files"]:
+            if name.endswith(RUN_MADE):
+                untested.append(f'{system["slug"]} {name}')
+                continue
+            repo, _, path = name.partition(":") if ":" in name.split("/")[0] else ("", "", name)
+            root, ref = (REPO if repo == "intelligence" else None), "origin/main"
+            if repo in CHECKOUTS:
+                root = next((p for p in CHECKOUTS[repo] if (p / ".git").exists()), None)
+            elif not repo and path.startswith("~/"):
+                full = pathlib.Path(path).expanduser()
+                root = next((p for p in full.parents if p != pathlib.Path.home() and (p / ".git").exists()), None)
+                path = str(full.relative_to(root)) + "/" * path.endswith("/") if root else path
+            files = tracked(root, ref) if root else None
+            if files is None:
+                untested.append(f'{system["slug"]} {name}')
+            elif not (path in files or path.endswith("/") and any(f.startswith(path) for f in files)):
+                stale.append(f'{system["slug"]} {name}')
+    return stale, untested
+
+
 def check():
     systems = load()
     today = datetime.date.today()
@@ -207,12 +245,14 @@ def check():
     overview = json.loads(DATA.read_text())["overview"]
     unworded = [s["slug"] for s in systems + [dict(overview, slug="overview", goal=".", now=overview)] if badly_worded(s)]
     unpublished = 0 if PUBLISHED.exists() and PUBLISHED.read_text().strip() == page_hash() else 1
+    stale, untested = stale_paths(systems)
     print(f"systems: {len(systems)} undrawn: {len(undrawn)} unchecked: {len(unchecked)} overcap: {len(overcap)} "
-          f"unworded: {len(unworded)} unpublished: {unpublished}")
-    for label, slugs in (("undrawn", undrawn), ("unchecked", unchecked), ("overcap", overcap), ("unworded", unworded)):
+          f"unworded: {len(unworded)} unpublished: {unpublished} stale: {len(stale)} untested: {len(untested)}")
+    for label, slugs in (("undrawn", undrawn), ("unchecked", unchecked), ("overcap", overcap), ("unworded", unworded),
+                         ("stale", stale)):
         for slug in slugs:
             print(f"{label} {slug}")
-    return 1 if undrawn or unchecked or overcap or unworded or unpublished else 0
+    return 1 if undrawn or unchecked or overcap or unworded or unpublished or stale else 0
 
 
 def page_html():
