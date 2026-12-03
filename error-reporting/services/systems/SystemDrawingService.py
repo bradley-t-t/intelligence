@@ -16,7 +16,7 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 DATA = HERE / "systems.json"
 DRAWINGS = HERE / "drawings"
-CHECK_DAYS = 30
+CHECK_DAYS = 2
 PUBLISHED = HERE / "published.txt"
 MAX_SYSTEMS, MAX_PRIOR = 24, 3
 
@@ -204,7 +204,8 @@ def check():
                if len(s.get("prior", [])) > MAX_PRIOR]
     if len(systems) > MAX_SYSTEMS:
         overcap.append("systems.json")
-    unworded = [s["slug"] for s in systems if badly_worded(s)]
+    overview = json.loads(DATA.read_text())["overview"]
+    unworded = [s["slug"] for s in systems + [dict(overview, slug="overview", goal=".", now=overview)] if badly_worded(s)]
     unpublished = 0 if PUBLISHED.exists() and PUBLISHED.read_text().strip() == page_hash() else 1
     print(f"systems: {len(systems)} undrawn: {len(undrawn)} unchecked: {len(unchecked)} overcap: {len(overcap)} "
           f"unworded: {len(unworded)} unpublished: {unpublished}")
@@ -221,6 +222,7 @@ def page_html():
     chevron = ('<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" '
                'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
     rows = []
+    overview = json.loads(DATA.read_text())["overview"]
     for system in systems:
         slug = system["slug"]
         words = html.escape(f'{system["name"]} {slug} {system["goal"]}'.lower(), quote=True)
@@ -228,7 +230,8 @@ def page_html():
             f'<details class="grp" id="{slug}" data-k="{words}"><summary>{chevron}<span class="gname">{html.escape(system["name"])}</span>'
             f'</summary><div class="body"><div class="plate">{draw(dict(system["now"], slug=slug, title=system["name"]), inline=True)}</div>'
             f'<p class="goal"><b>Goal.</b> {html.escape(system["goal"])}</p></div></details>')
-    return template.replace("<!--SECTIONS-->", "\n".join(rows)).replace("<!--COUNT-->", str(len(systems)))
+    return (template.replace("<!--SECTIONS-->", "\n".join(rows)).replace("<!--COUNT-->", str(len(systems)))
+            .replace("<!--OVERVIEW-->", draw(dict(overview, slug="overview", title=overview["name"]), inline=True)))
 
 
 def page_hash():

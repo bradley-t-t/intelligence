@@ -34,6 +34,7 @@ h1 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: -0.005em; }
 .search svg { width: 16px; height: 16px; color: var(--muted); flex: none; }
 .search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--fg); font: inherit; }
 .search input::placeholder { color: var(--faint); }
+.over { padding: 0 12px 12px; }
 .list { border-top: 1px solid var(--line); padding: 6px; }
 .rhead { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; padding: 10px 12px 6px; }
 summary { list-style: none; cursor: pointer; border-radius: 7px; transition: background 0.15s; }
@@ -63,6 +64,7 @@ details[open] > summary .chev { transform: rotate(90deg); }
 <body>
 <div class="panel">
 <div class="top"><h1>Systems Index</h1><span class="now"><!--COUNT--> Systems</span></div>
+<div class="over"><div class="plate"><!--OVERVIEW--></div></div>
 <label class="search"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228.24,219.76l-51.38-51.38a86.15,86.15,0,1,0-8.48,8.48l51.38,51.38a6,6,0,0,0,8.48-8.48ZM38,112a74,74,0,1,1,74,74A74.09,74.09,0,0,1,38,112Z"/></svg><input id="q" type="text" placeholder="Search systems" autocomplete="off" aria-label="Search systems"></label>
 <section class="list" aria-label="Systems"><div class="rhead">Systems</div>
 <!--SECTIONS-->
