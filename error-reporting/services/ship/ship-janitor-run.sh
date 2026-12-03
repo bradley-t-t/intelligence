@@ -51,5 +51,13 @@ json.dump(merged, open(out + ".tmp", "w"), indent=1)
 os.replace(out + ".tmp", out)
 print("%s pushed %d, swept %d, left %d, unreachable %s" % (merged["at"], len(merged["pushed"]),
       len(merged["swept"]), len(merged["left"]), ", ".join(merged["unreachable"]) or "none"))
+# A machine asleep is a normal night, so it is named but not attention.
+skipped = " (%s unreachable, skipped)" % ", ".join(merged["unreachable"]) if merged["unreachable"] else ""
+if merged["errors"]:
+    print("ROUTINE-STATUS: attention %d errors%s" % (len(merged["errors"]), skipped))
+else:
+    print("ROUTINE-STATUS: ok" + skipped)
 PY
+# A merge that crashed has printed no status line of its own.
+[ $? -eq 0 ] || echo "ROUTINE-STATUS: attention merge step failed, janitor.json not updated"
 exit 0
