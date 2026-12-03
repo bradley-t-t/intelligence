@@ -2,7 +2,7 @@
 """Draws every system in systems.json, builds the Systems Index page and counts what is out of date.
 
   SystemDrawingService.py build            write drawings/<slug>.svg and drawings/prior/<slug>-<date>.svg
-  SystemDrawingService.py check            print `systems: N undrawn: N unchecked: N overcap: N unworded: N unpublished: N stale: N untested: N`;
+  SystemDrawingService.py check            print `systems: N undrawn: N unchecked: N overcap: N unworded: N crossed: N unpublished: N stale: N untested: N`;
                                            exit 1 unless every count but untested is 0
   SystemDrawingService.py page <out.html>  write the Systems Index page: every system's chart with its goal under it
   SystemDrawingService.py stamp            record that the page as it builds now is the one published
@@ -27,7 +27,7 @@ CHECKOUTS = {"sunday": [pathlib.Path(p).expanduser() for p in ("~/Development/Gi
 # A `files` path that a run writes, so it may not exist yet: "<path> (made by a run)".
 RUN_MADE = " (made by a run)"
 
-CELL_W, CELL_H, BOX_H, PAD, TITLE_H, LEGEND_H = 252, 122, 54, 24, 46, 34
+CELL_W, CELL_H, BOX_H, BOX_MAX, PAD, TITLE_H, LEGEND_H = 300, 122, 54, 216, 24, 46, 34
 LIGHT = {"label": "#ffffff", "ink": "#000000", "onink": "#ffffff", "text": "#0b0b0c", "soft": "#707070",
          "hair": "#d4d4d4", "film": "#f7f7f7"}
 
@@ -38,7 +38,7 @@ def color(name, inline):
 
 def box_size(node):
     lines = node["label"].split("\n")
-    width = max(124, min(CELL_W - 36, int(max(len(lines[0]) * 7.7, *(len(line) * 6.1 for line in lines))) + 32))
+    width = max(124, min(BOX_MAX, int(max(len(lines[0]) * 7.7, *(len(line) * 6.1 for line in lines))) + 32))
     height = BOX_H if len(lines) <= 2 else BOX_H + 15 * (len(lines) - 2)
     return width, height
 
@@ -58,13 +58,51 @@ def edge_of_box(node, toward):
     return cx + dx * scale, cy + dy * scale
 
 
-def draw(drawing, inline=False):
-    """One SVG for one drawing, in Sunday's look: one ink, no hue. inline=True colors it from the page's CSS variables."""
-    uid = drawing["slug"].replace("/", "-")
+def parts(drawing):
+    """The drawing's boxes by id, and its arrows."""
     nodes = {n[0]: {"id": n[0], "label": n[1], "c": n[2], "r": n[3], "kind": n[4] if len(n) > 4 else "part"}
              for n in drawing["nodes"]}
     edges = [{"from": e[0], "to": e[1], "label": e[2] if len(e) > 2 else "", "kind": e[3] if len(e) > 3 else "flow",
               "bend": e[4] if len(e) > 4 else 0} for e in drawing["edges"]]
+    return nodes, edges
+
+
+def route(edge, nodes):
+    """(start, control point, end) of an arrow."""
+    a, b = nodes[edge["from"]], nodes[edge["to"]]
+    (ax, ay), (bx, by) = center(a), center(b)
+    bend = edge["bend"]
+    length = max(1.0, ((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5)
+    middle = (ax + bx) / 2 - (by - ay) / length * bend, (ay + by) / 2 + (bx - ax) / length * bend
+    return edge_of_box(a, middle), middle, edge_of_box(b, middle)
+
+
+def along(curve, t):
+    return tuple((1 - t) ** 2 * s + 2 * t * (1 - t) * m + t * t * e for s, m, e in zip(*curve))
+
+
+def crossings(drawing):
+    """Every arrow that runs through a box it does not join, and every arrow label that sits on a box."""
+    nodes, edges = parts(drawing)
+    found = []
+    for edge in edges:
+        curve = route(edge, nodes)
+        (lx, ly), half = along(curve, 0.5), len(edge["label"]) * 2.85 + 6
+        for name, node in nodes.items():
+            (cx, cy), (w, h) = center(node), box_size(node)
+            w, h = w / 2, h / 2
+            if name not in (edge["from"], edge["to"]) and any(
+                    abs(x - cx) < w and abs(y - cy) < h for x, y in (along(curve, i / 60) for i in range(61))):
+                found.append(f'arrow {edge["from"]} to {edge["to"]} runs through {name}')
+            if edge["label"] and abs(lx - cx) < w + half and abs(ly - cy) < h + 8:
+                found.append(f'label "{edge["label"]}" sits on {name}')
+    return found
+
+
+def draw(drawing, inline=False):
+    """One SVG for one drawing, in Sunday's look: one ink, no hue. inline=True colors it from the page's CSS variables."""
+    uid = drawing["slug"].replace("/", "-")
+    nodes, edges = parts(drawing)
     width = int(PAD * 2 + (max(n["c"] for n in nodes.values()) + 1) * CELL_W)
     height = int(TITLE_H + (max(n["r"] for n in nodes.values()) + 1) * CELL_H + LEGEND_H)
     ink, onink, text, soft, hair, film, label = (color(k, inline) for k in ("ink", "onink", "text", "soft", "hair", "film", "label"))
@@ -95,18 +133,11 @@ def draw(drawing, inline=False):
     labels = []
     for edge in edges:
         kind = edge["kind"]
-        a, b = nodes[edge["from"]], nodes[edge["to"]]
-        (ax, ay), (bx, by) = center(a), center(b)
-        bend = edge["bend"]
-        length = max(1.0, ((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5)
-        mx, my = (ax + bx) / 2 - (by - ay) / length * bend, (ay + by) / 2 + (bx - ax) / length * bend
-        sx, sy = edge_of_box(a, (mx, my))
-        ex, ey = edge_of_box(b, (mx, my))
-        path = f"M{sx:.1f} {sy:.1f}Q{mx:.1f} {my:.1f} {ex:.1f} {ey:.1f}" if bend else f"M{sx:.1f} {sy:.1f}L{ex:.1f} {ey:.1f}"
+        (sx, sy), (mx, my), (ex, ey) = route(edge, nodes)
+        path = f"M{sx:.1f} {sy:.1f}Q{mx:.1f} {my:.1f} {ex:.1f} {ey:.1f}" if edge["bend"] else f"M{sx:.1f} {sy:.1f}L{ex:.1f} {ey:.1f}"
         out.append(f'<path d="{path}" style="{line_style(kind)}" marker-end="url(#{uid}-{kind})"/>')
         if edge["label"]:
-            lx = 0.25 * sx + 0.5 * mx + 0.25 * ex
-            ly = 0.25 * sy + 0.5 * my + 0.25 * ey
+            lx, ly = along(((sx, sy), (mx, my), (ex, ey)), 0.5)
             labels.append((lx, ly, edge["label"], text if kind == "info" else soft))
 
     for node in nodes.values():
@@ -247,15 +278,16 @@ def check():
         overcap.append("systems.json")
     overview = json.loads(DATA.read_text())["overview"]
     unworded = [s["slug"] for s in systems + [dict(overview, slug="overview", goal=".", now=overview)] if badly_worded(s)]
+    crossed = [f'{s["slug"]} {line}' for s in systems + [dict(overview, slug="overview", now=overview)] for line in crossings(s["now"])]
     unpublished = 0 if PUBLISHED.exists() and PUBLISHED.read_text().strip() == page_hash() else 1
     stale, untested = stale_paths(systems)
     print(f"systems: {len(systems)} undrawn: {len(undrawn)} unchecked: {len(unchecked)} overcap: {len(overcap)} "
-          f"unworded: {len(unworded)} unpublished: {unpublished} stale: {len(stale)} untested: {len(untested)}")
-    for label, slugs in (("undrawn", undrawn), ("unchecked", unchecked), ("overcap", overcap), ("unworded", unworded),
+          f"unworded: {len(unworded)} crossed: {len(crossed)} unpublished: {unpublished} stale: {len(stale)} untested: {len(untested)}")
+    for label, slugs in (("undrawn", undrawn), ("unchecked", unchecked), ("overcap", overcap), ("unworded", unworded), ("crossed", crossed),
                          ("stale", stale)):
         for slug in slugs:
             print(f"{label} {slug}")
-    return 1 if undrawn or unchecked or overcap or unworded or unpublished or stale else 0
+    return 1 if undrawn or unchecked or overcap or unworded or crossed or unpublished or stale else 0
 
 
 def page_html():

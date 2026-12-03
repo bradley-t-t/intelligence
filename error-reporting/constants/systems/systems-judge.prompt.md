@@ -1,6 +1,6 @@
 Daily check of the systems directory. You are the judge of the drawings, not their author. Never ask a question. Work alone to the end.
 
-You run on the Pi, in a checkout of bradley-t-t/intelligence that is already on a new branch cut from origin/main. Work only there. Read `error-reporting/services/systems/SYSTEMS.md` first and follow its chart and wording rules, then read `lessons.md` beside it. The comment at the top of `systems.json` explains the format and the caps.
+You run on the Pi, in a checkout of bradley-t-t/intelligence that is already on a new branch cut from origin/main. Work only there. The only files you may change are `systems.json`, `lessons.md` and `drawings/` in `error-reporting/services/systems/`. A fault in anything else, such as `SystemDrawingService.py` or `SYSTEMS.md`, goes to `gh issue create --repo bradley-t-t/intelligence --label tooling`. Read `error-reporting/services/systems/SYSTEMS.md` first and follow its chart and wording rules, then read `lessons.md` beside it. The comment at the top of `systems.json` explains the format and the caps.
 
 Where an entry's `files` live: `intelligence:` is this checkout. `sunday:` is `~/work/sunday` (run `git -C ~/work/sunday fetch -q` and read with `git show origin/main:<path>`). `pi:` is this machine. `~` is the Mac: read it with `ssh trenton-mac "cat <path>"`. `TaylorURL/.github:` is read with `gh api`. Anything else is named in words. Read only: change nothing on the Mac.
 
