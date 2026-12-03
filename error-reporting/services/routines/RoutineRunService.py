@@ -16,6 +16,10 @@ TAIL_BYTES = 64 * 1024
 MARK_BYTES = 256
 # Added to the ledger reason when a trim during the run hid this run's status line.
 LOST = "log trimmed during the run, status line unreadable"
+# Said when nothing the run printed reached the wrapper: neither stdout nor stderr was a file it
+# could read back, and the latest log was never written. Silence then says nothing about the run,
+# so a status line the routine did print is unreadable and exit 0 is not evidence of a clean run.
+UNREAD = "no output reached routine-run.py; read the routine's own log"
 # A deliver call that hangs must not keep the wrapper alive for ever.
 HELPER_SECONDS = 600
 KEEP_RUN_LOGS = 5
@@ -254,6 +258,7 @@ class Run:
         seconds = time.monotonic() - self.clock
         tail, trimmed = self.captured()
         line, found_in = self.status(tail)
+        unread = not tail.strip() and not line and self.latest_state() == self.latest_before
         if code == SKIP_EXIT:
             outcome, reason = "skip", "busy"
         elif code != 0:
@@ -262,7 +267,14 @@ class Run:
         elif re.match(r"^ROUTINE-STATUS:\s*attention", line, re.I):
             outcome, reason = "attention", line
         else:
-            outcome, reason = "ok", ""
+            # An ok the wrapper could not see is still an ok, because from here a quiet routine
+            # and an unreadable one look the same. What it may not do is record it as a clean run
+            # it read: the marker says the grade rests on the exit code alone, and
+            # routine-watchdog.py reads it to find a routine that has never once been readable.
+            outcome, reason = "ok", UNREAD if unread and not self.outputs else ""
+        if unread and not self.outputs and outcome == "fail":
+            # Why "exit 1" arrived with no reason on it, so the next reader looks in the right place.
+            reason = reason + "; " + UNREAD
         if trimmed and not line and code != SKIP_EXIT:
             reason = reason + "; " + LOST if reason else LOST
         try:
