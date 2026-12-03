@@ -1,0 +1,11 @@
+[Unit]
+Description=Sweep every machine at 02:00, and catch up each hour on any that was asleep or in use
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+OnCalendar=*-*-* 03..23:00:00
+Persistent=true
+AccuracySec=1m
+
+[Install]
+WantedBy=timers.target

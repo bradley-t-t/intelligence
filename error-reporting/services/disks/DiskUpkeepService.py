@@ -1,0 +1,1021 @@
+#!/usr/bin/env python3
+"""Cleans every machine once a day from 02:00 and counts caps.json on each run.
+Args: --dry-run, --force, --device <name>, show, caps <machine>; only self-rebuilding junk is deleted."""
+
+import base64
+import fnmatch
+import glob
+import hashlib
+import json
+import os
+import shutil
+import stat
+import subprocess
+import sys
+import time
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+HOME = os.path.expanduser("~")
+CONFIG_PATH = os.path.join(BASE, "config.json")
+STATE_PATH = os.path.join(BASE, "state.json")
+GUARD_CONFIG = os.path.join(HOME, "device-guard", "config.json")
+GUARD_STATE = os.path.join(HOME, "device-guard", "state.json")
+LOG_PATH = os.path.join(HOME, "routine-logs", "disk-upkeep.log")
+CLEANERS = {"mac": "clean_mac.sh", "linux": "clean_linux.sh", "windows": "clean_windows.ps1"}
+CONNECT_WAIT = 20       # seconds ssh waits to connect to a machine that answered last run
+CONNECT_WAIT_MISSED = 5  # and to one that did not, so a machine gone for weeks costs 5 s an hour
+UNREACHED_DAYS = 3      # missed this long in a row, a machine is raised once a day
+REMOTE_PS1 = "disk-upkeep-clean.ps1"
+CAPS_PATH = os.path.join(BASE, "caps.json")
+REMOTE_CAPS = "disk-upkeep-caps.py"
+CAP_UNITS = ("count", "bytes", "days", "lines")
+SLOW_ROW = 5            # seconds: a row slower than this is counted once a day, and carried in between
+DEFER_HOURS = 24        # an item a row cannot act on yet (open, too young) is unfixed only after this long
+DEFER_KEEP = 20         # first-deferred times kept per row; the oldest are kept, so their clocks run on
+DEFERRED = ("open", "recent")  # skip reasons that pass by themselves
+GIB = 1024 ** 3
+
+RUN_HOUR = 2            # the day's clean starts at 02:00; later runs only catch up
+DEEP_WEEKDAY = 6        # Sunday: Windows also clears superseded updates, which is slow
+GONE_AFTER = 20 * 3600  # an app missing this long, over two runs, counts as uninstalled
+HISTORY_DAYS = 30
+
+
+def load(path, default):
+    try:
+        with open(path) as handle:
+            return json.load(handle)
+    except (OSError, ValueError):
+        return default
+
+
+def save_state(state):
+    tmp_path = STATE_PATH + ".tmp"
+    with open(tmp_path, "w") as handle:
+        json.dump(state, handle, indent=2, sort_keys=True)
+    os.replace(tmp_path, STATE_PATH)
+
+
+def gb(n):
+    return "%.0f GB" % (n / GIB) if n >= 10 * GIB else "%.1f GB" % (n / GIB)
+
+
+def cycle_start(now):
+    """Today's 02:00, or yesterday's before then: a machine cleaned since is done for the day."""
+    moment = datetime.fromtimestamp(now)
+    start = moment.replace(hour=RUN_HOUR, minute=0, second=0, microsecond=0)
+    if moment < start:
+        start -= timedelta(days=1)
+    return start.timestamp()
+
+
+def is_low(free, total):
+    """Short of room: under 5% free, or under 15 GB when that is also under 10%."""
+    if total <= 0:
+        return False
+    percent = free * 100.0 / total
+    return percent < 5 or (free < 15 * GIB and percent < 10)
+
+
+def connect_opts(device):
+    """ssh and scp's options for a machine. clean_and_count sets the connect wait."""
+    return ["-o", "BatchMode=yes", "-o", "ConnectTimeout=%d" % device.get("connect_wait", CONNECT_WAIT)]
+
+
+def ssh(device):
+    return ["ssh"] + connect_opts(device) + ["-o", "ServerAliveInterval=15", device["ssh"]]
+
+
+def run_cleaner(device, args, timeout):
+    """Runs a machine's cleaner with the given arguments and returns what it printed."""
+    kind = device["kind"]
+    script_path = os.path.join(BASE, CLEANERS[kind])
+    if kind == "windows":
+        copy = subprocess.run(["scp", "-q"] + connect_opts(device) +
+                              [script_path, "%s:%s" % (device["ssh"], REMOTE_PS1)],
+                              capture_output=True, text=True, timeout=120)
+        if copy.returncode != 0:
+            raise RuntimeError((copy.stderr or "scp failed").strip()[-300:])
+        command = "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File %s %s" % (
+            REMOTE_PS1, " ".join(args))
+        result = subprocess.run(ssh(device) + [command], capture_output=True, text=True,
+                                timeout=timeout)
+    else:
+        with open(script_path) as handle:
+            script = handle.read()
+        shell = ["bash" if kind == "mac" else "sh", "-s", "--"] + args
+        argv = shell if device.get("local") else ssh(device) + [" ".join(shell)]
+        result = subprocess.run(argv, input=script, capture_output=True, text=True, timeout=timeout)
+    if "@" not in result.stdout:
+        raise RuntimeError((result.stderr or "the cleaner printed nothing (exit %d)" % result.returncode)
+                           .strip()[-300:])
+    return result.stdout
+
+
+def parse(output):
+    """The cleaner's lines, as one result."""
+    result = {"freed": {}, "moved": {}, "big": [], "notes": [], "alerts": [], "apps": {}}
+    for raw in output.splitlines():
+        line = raw.rstrip("\r")
+        kind, _, rest = line.partition(" ")
+        try:
+            if kind in ("@before", "@after"):
+                free, total = rest.split()[:2]
+                result[kind[1:]] = (int(float(free)), int(float(total)))
+            elif kind in ("@freed", "@moved"):
+                size, _, what = rest.partition(" ")
+                bucket = result[kind[1:]]
+                bucket[what] = bucket.get(what, 0) + int(float(size))
+            elif kind == "@big":
+                size, _, path = rest.partition(" ")
+                result["big"].append((int(float(size)), path))
+            elif kind == "@note":
+                result["notes"].append(rest)
+            elif kind == "@alert":
+                result["alerts"].append(rest)
+            elif kind == "@app":
+                bundle, _, name = rest.partition("|")
+                result["apps"][bundle] = name
+        except ValueError:
+            continue
+    return result
+
+
+def uninstalled(entry, current, now, record):
+    """The apps missing for two runs a day apart. The first reading is only remembered."""
+    known = entry.get("apps")
+    if known is None:
+        if record:
+            entry["apps"] = {bundle: {"name": name} for bundle, name in current.items()}
+        return []
+    known = json.loads(json.dumps(known))
+    gone = []
+    for bundle, name in current.items():
+        known[bundle] = {"name": name}
+    for bundle, info in known.items():
+        if bundle in current:
+            continue
+        info.setdefault("missing_since", now)
+        info["missing_runs"] = info.get("missing_runs", 0) + 1
+        if info["missing_runs"] >= 2 and now - info["missing_since"] >= GONE_AFTER:
+            gone.append((bundle, info["name"]))
+    if record:
+        entry["apps"] = {b: i for b, i in known.items() if b not in {g[0] for g in gone}}
+    return gone
+
+
+def guard_says_unreachable(name):
+    """The device guard already raises a machine it cannot reach; one alarm is enough."""
+    findings = load(GUARD_STATE, {}).get("devices", {}).get(name, {}).get("findings", {})
+    return "unreachable" in findings
+
+
+def clean(device, entry, now, dry, force):
+    """Cleans one machine and updates its entry. Returns a line for the log, or None when skipped."""
+    if not dry and not force and entry.get("last_ok", 0) >= cycle_start(now):
+        return None
+    kind = device["kind"]
+    deep = kind == "windows" and datetime.fromtimestamp(now).weekday() == DEEP_WEEKDAY
+    timeout = device.get("timeout_seconds", 3600 if deep else 1800)
+    findings = entry.setdefault("findings", {})
+    try:
+        args = ["clean"] if kind != "windows" else []
+        if dry:
+            args.append("dry")
+        elif deep:
+            args.append("deep")
+        gone = []
+        if kind == "mac":
+            current = parse(run_cleaner(device, ["apps"], 120))["apps"]
+            if current:
+                gone = uninstalled(entry, current, now, record=not dry)
+            if gone:
+                spec = "\n".join("%s|%s" % pair for pair in gone)
+                args.append(base64.b64encode(spec.encode()).decode())
+        result = parse(run_cleaner(device, args, timeout))
+        if "before" not in result or "after" not in result:
+            raise RuntimeError("the cleaner did not report the free space")
+    except Exception as error:
+        if dry:
+            return "%s: could not be read (%s)" % (device["name"], str(error)[-200:])
+        entry["misses_since"] = entry.get("misses_since") or now
+        entry["last_error"] = str(error)[-300:]
+        hours = (now - entry["misses_since"]) / 3600
+        if hours >= device.get("offline_ok_hours", 24) and not guard_says_unreachable(device["name"]):
+            findings["unreachable"] = {
+                "text": "Could not clear its junk for %d hours: %s" % (hours, entry["last_error"]),
+                "since": findings.get("unreachable", {}).get("since", now)}
+        return "%s: not reached (%s)" % (device["name"], entry["last_error"][-120:])
+
+    freed = sum(result["freed"].values())
+    moved = sum(result["moved"].values())
+    free, total = result["after"]
+    if dry:
+        return "%s: would free %s%s, %s free of %s" % (
+            device["name"], gb(freed), ", and move %s of leftovers to the Trash" % gb(moved) if moved else "",
+            gb(free), gb(total))
+
+    current = {}
+    if is_low(free, total):
+        where = ", ".join("%s %s" % (p.replace("\\", "/").rstrip("/").split("/")[-1] or p, gb(s))
+                          for s, p in result["big"][:3])
+        current["low-space"] = "Only %s free (%d%%) after clearing the junk%s" % (
+            gb(free), free * 100 / total, "; the biggest folders are " + where if where else "")
+    for text in result["alerts"]:
+        current["alert:%s" % text[:60]] = text
+    entry["findings"] = {key: {"text": text, "since": findings.get(key, {}).get("since", now)}
+                         for key, text in current.items()}
+    entry["last_ok"] = now
+    entry.pop("misses_since", None)
+    entry.pop("last_error", None)
+    entry["last"] = {"at": now, "freed": freed, "moved": moved, "free": free, "total": total,
+                     "items": result["freed"], "leftovers": result["moved"], "notes": result["notes"]}
+    history = [h for h in entry.get("history", []) if h["at"] > now - HISTORY_DAYS * 86400]
+    history.append({"at": now, "freed": freed, "moved": moved, "free": free})
+    entry["history"] = history
+    return "%s: freed %s%s, %s free of %s" % (
+        device["name"], gb(freed), ", moved %s of leftovers to the Trash" % gb(moved) if moved else "",
+        gb(free), gb(total))
+
+
+def shown(path):
+    """A path as caps.json writes it: under ~, with forward slashes."""
+    if path.startswith(HOME):
+        path = "~" + path[len(HOME):]
+    return path.replace("\\", "/")
+
+
+class Gone(Exception):
+    """A path that vanished between listing and measuring (a .tmp, a session key).
+    It is one fewer thing to count, not a failed row, so measurements skip it."""
+
+
+def newest_mtime(path):
+    """When a file last changed, or for a folder the newest file anywhere inside it.
+    Raises Gone when it is no longer there."""
+    try:
+        info = os.lstat(path)
+    except FileNotFoundError:
+        raise Gone(path)
+    newest = info.st_mtime
+    if stat.S_ISDIR(info.st_mode):
+        for root, dirs, files in os.walk(path):
+            for name in dirs + files:
+                try:
+                    newest = max(newest, os.lstat(os.path.join(root, name)).st_mtime)
+                except OSError:
+                    continue
+    return newest
+
+
+def size_of(path):
+    if os.path.isdir(path) and not os.path.islink(path):
+        total = 0
+        for root, _, files in os.walk(path):
+            for name in files:
+                try:
+                    total += os.lstat(os.path.join(root, name)).st_size
+                except OSError:
+                    continue
+        return total
+    try:
+        return os.lstat(path).st_size
+    except FileNotFoundError:
+        raise Gone(path)
+
+
+def line_count(path):
+    count = 0
+    try:
+        handle = open(path, "rb")
+    except FileNotFoundError:
+        raise Gone(path)
+    with handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            count += chunk.count(b"\n")
+    return count
+
+
+def first_line_time(path):
+    """The time in a ledger's first line (ISO date or epoch seconds), or None."""
+    try:
+        handle = open(path, errors="replace")
+    except FileNotFoundError:
+        raise Gone(path)
+    with handle:
+        field = handle.readline().split("\t")[0].split(" ")[0].strip()
+    try:
+        return float(field)
+    except ValueError:
+        pass
+    for size, form in ((19, "%Y-%m-%dT%H:%M:%S"), (16, "%Y-%m-%dT%H:%M"), (10, "%Y-%m-%d")):
+        try:
+            return datetime.strptime(field[:size].replace(" ", "T"), form).timestamp()
+        except ValueError:
+            continue
+    return None
+
+
+def mtimes(items):
+    """Each item's newest mtime, leaving out the ones that have gone since they were listed."""
+    found = {}
+    for path in items:
+        try:
+            found[path] = newest_mtime(path)
+        except Gone:
+            continue
+    return found
+
+
+def cap_items(row):
+    """What a row counts: a folder's top-level entries, or what its glob or file matches."""
+    full = os.path.expanduser(row["path"])
+    if glob.has_magic(full):
+        items = glob.glob(full, recursive=True)
+    elif os.path.isdir(full) and "lines" not in row:
+        items = [os.path.join(full, name) for name in os.listdir(full)]
+    elif os.path.lexists(full):
+        items = [full]
+    else:
+        items = []
+    skip = row.get("skip", [])
+    skipped = [p for p in items if any(fnmatch.fnmatch(os.path.basename(p), s) for s in skip)]
+    # A skipped link (a routine's -latest.log) also keeps the file it points to in the same folder.
+    targets = {os.path.realpath(p) for p in skipped if os.path.islink(p) and
+               os.path.dirname(os.path.realpath(p)) == os.path.realpath(os.path.dirname(p))}
+    # realpath reads every folder on the way, so it is skipped when no link is skipped
+    # (156,000 items in ~/.claude/sessions on the Pi took 3.4 s).
+    skipped = set(skipped)
+    keep = [p for p in items if p not in skipped and not (targets and os.path.realpath(p) in targets)]
+    return sorted(os.path.normpath(p) for p in keep)
+
+
+def measure(row, now):
+    """Each place a row is over its cap: (path shown, count, items past the cap)."""
+    unit = [u for u in CAP_UNITS if u in row]
+    if len(unit) != 1 or row.get("action") not in ("trim", "archive", "report"):
+        raise ValueError("needs one of %s and an action" % "/".join(CAP_UNITS))
+    unit = unit[0]
+    cap = row[unit]
+    if not isinstance(cap, int) or isinstance(cap, bool) or cap < 0 or \
+            (cap == 0 and row["action"] != "report"):
+        raise ValueError("the cap must be a whole number, above 0 unless the row only reports")
+    items = cap_items(row)
+    if unit == "lines" or (unit == "bytes" and row.get("each")):
+        overs = []
+        for path in items:
+            if os.path.isdir(path):
+                continue
+            try:
+                n = line_count(path) if unit == "lines" else size_of(path)
+            except Gone:
+                continue
+            if n > cap:
+                overs.append((shown(path), n, [path]))
+        return unit, cap, overs
+    if unit == "count":
+        # Entries are only counted. Their ages are read (a walk of each folder) only to pick what
+        # an archive row moves, never for a report row or a row under its cap.
+        if len(items) <= cap:
+            return unit, cap, []
+        past = []
+        if row["action"] != "report":
+            ages = mtimes(items)
+            past = sorted(ages, key=ages.get, reverse=True)[cap:]
+        return unit, cap, [(row["path"], len(items), past)]
+    if unit == "bytes":
+        sizes = {}
+        for path in items:
+            try:
+                sizes[path] = size_of(path)
+            except Gone:
+                continue
+        total = sum(sizes.values())
+        if total <= cap or not sizes:
+            return unit, cap, []
+        past, left = [], total
+        ages = mtimes(sizes)
+        for path in sorted(ages, key=ages.get):
+            if left <= cap:
+                break
+            past.append(path)
+            left -= sizes[path]
+        return unit, cap, [(row["path"], total, past)]
+    ages = {}
+    one_file = items == [os.path.normpath(os.path.expanduser(row["path"]))]
+    for path in items:
+        try:
+            when = first_line_time(path) if one_file and os.path.isfile(path) else None
+            ages[path] = (now - (when or newest_mtime(path))) / 86400
+        except Gone:
+            continue
+    past = [p for p, age in ages.items() if age > cap]
+    if not past:
+        return unit, cap, []
+    return unit, cap, [(row["path"], int(max(ages.values())), sorted(past, key=ages.get, reverse=True))]
+
+
+_OPEN = None
+
+
+def is_open(path, fresh=False):
+    """Whether any process holds the file, or a file inside the folder, open right now.
+    fresh re-reads the Linux list instead of using the one read earlier in the run."""
+    global _OPEN
+    if sys.platform.startswith("linux"):
+        if _OPEN is None or fresh:
+            _OPEN = set()
+            for fd_dir in glob.glob("/proc/[0-9]*/fd"):
+                try:
+                    for fd in os.listdir(fd_dir):
+                        _OPEN.add(os.readlink(os.path.join(fd_dir, fd)))
+                except OSError:
+                    continue
+        real = os.path.realpath(path)
+        return any(p == real or p.startswith(real + os.sep) for p in _OPEN)
+    if sys.platform == "darwin":
+        argv = ["lsof", "-t", "+D", path] if os.path.isdir(path) else ["lsof", "-t", "--", path]
+        try:
+            return bool(subprocess.run(argv, capture_output=True, text=True, timeout=120).stdout.strip())
+        except (OSError, subprocess.TimeoutExpired):
+            return True
+    return False  # Windows refuses to move or replace a file in use, which skips it anyway
+
+
+def git_root(path):
+    """The work tree a path is in or is, or None."""
+    probe = path if os.path.isdir(path) else os.path.dirname(path)
+    while probe.startswith(HOME) and probe != HOME:
+        if os.path.exists(os.path.join(probe, ".git")):
+            return probe
+        probe = os.path.dirname(probe)
+    return None
+
+
+def git_holds_work(root):
+    """True when a work tree is dirty, has a stash, or has commits not on a remote, or git cannot tell."""
+    checks = (["status", "--porcelain"], ["stash", "list"],
+              ["log", "--oneline", "--branches", "--not", "--remotes"])
+    try:
+        results = [subprocess.run(["git", "-C", root] + c, capture_output=True, text=True, timeout=120)
+                   for c in checks]
+    except (OSError, subprocess.TimeoutExpired):
+        return True
+    return any(r.returncode != 0 or r.stdout.strip() for r in results)
+
+
+def outside(path):
+    """True for anything caps must not touch: outside home, or already in ~/Archives."""
+    real = os.path.realpath(path)
+    home = os.path.realpath(HOME)
+    return not real.startswith(home + os.sep) or real.startswith(os.path.join(home, "Archives") + os.sep)
+
+
+def trim(path, keep):
+    """Keeps the newest lines of a file, written beside it and renamed over it.
+    Never a link (the rename would turn it into a plain file), never outside home."""
+    if os.path.islink(path):
+        return "link"
+    if outside(path):
+        return "outside"
+    if is_open(path):
+        return "open"
+    with open(path, "rb") as handle:
+        tail = deque(handle, maxlen=keep)
+    tmp_path = "%s.caps-%d.tmp" % (path, os.getpid())
+    with open(tmp_path, "wb") as handle:
+        handle.writelines(tail)
+    try:
+        shutil.copymode(path, tmp_path)
+        if is_open(path, fresh=True):  # a job may have opened it while the tail was read
+            os.remove(tmp_path)
+            return "open"
+        os.replace(tmp_path, path)
+    except OSError:
+        os.remove(tmp_path)
+        raise
+    return None
+
+
+def archive(path, now):
+    """Moves one item past its cap into ~/Archives/caps-<date>/, keeping its place under home.
+    Returns why it was skipped, or None once moved."""
+    store = os.path.join(HOME, "Archives")
+    if outside(path if not os.path.islink(path) else os.path.dirname(path)):
+        return "outside"
+    if newest_mtime(path) > now - 86400:
+        return "recent"
+    if is_open(path):
+        return "open"
+    root = git_root(path)
+    if root and (root != path or git_holds_work(root)):
+        return "git"
+    dest = os.path.join(store, "caps-" + datetime.fromtimestamp(now).strftime("%Y-%m-%d"),
+                        os.path.relpath(path, HOME))
+    base, n = dest, 1
+    while os.path.lexists(dest):
+        dest, n = "%s.%d" % (base, n), n + 1
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    shutil.move(path, dest)
+    return None
+
+
+def keep_lines(row):
+    """How many lines a trim keeps: the row's own "keep", or 80% of its cap, so a busy log is not
+    over again by the next hour."""
+    keep = row.get("keep")
+    if isinstance(keep, int) and not isinstance(keep, bool) and 0 < keep <= row["lines"]:
+        return keep
+    return max(1, row["lines"] * 4 // 5)
+
+
+def enforce(row, overs, now):
+    """Brings one row back under its cap (report rows change nothing). Returns a note or None,
+    the paths deferred for a reason that passes by itself, and the skip count per reason."""
+    action = row["action"]
+    if action == "report" or not overs:
+        return None, [], {}
+    done, skipped, deferred = 0, {}, []
+    for _, _, past in overs:
+        for path in past:
+            try:
+                why = trim(path, keep_lines(row)) if action == "trim" else archive(path, now)
+            except (Gone, FileNotFoundError):
+                why = "gone"
+            except Exception as error:
+                why = "error: %s" % str(error)[-80:]
+            if why in DEFERRED:
+                deferred.append(path)
+            if why:
+                skipped[why] = skipped.get(why, 0) + 1
+            else:
+                done += 1
+    word = "trimmed" if action == "trim" else "archived"
+    skips = ", ".join("%s %d" % kv for kv in sorted(skipped.items()))
+    note = "@note caps %s %d of %s%s" % (word, done, row["path"], "; skipped " + skips if skips else "")
+    return note, deferred, skipped
+
+
+SKIP_WORDS = {"link": "a link", "outside": "outside home", "git": "in a git folder with work"}
+
+
+def unfixed_why(skipped, expired):
+    """Why a row is still over, in a few words for the ticket: each skip reason with its count.
+    A waiting reason is named only once it has waited DEFER_HOURS (expired)."""
+    parts = []
+    for why, n in sorted(skipped.items()):
+        if why == "gone" or (why in DEFERRED and not expired):
+            continue
+        if why in DEFERRED:
+            word = "%s for %d hours" % ("open" if why == "open" else "too new", DEFER_HOURS)
+        elif why.startswith("error"):
+            word = "not allowed" if "denied" in why or "not permitted" in why else "error (%s)" % why[7:47]
+        else:
+            word = SKIP_WORDS.get(why, why)
+        parts.append("%d %s" % (n, word))
+    return ", ".join(parts) or "still over after acting"
+
+
+def clean_deferred(value):
+    """A row's saved first-deferred times ({path: epoch}), with anything damaged left out."""
+    if not isinstance(value, dict):
+        return {}
+    return {p: t for p, t in value.items()
+            if isinstance(p, str) and isinstance(t, (int, float)) and not isinstance(t, bool)}
+
+
+def count_caps(rows, dry, deferred=None):
+    """Counts and, unless dry, enforces this machine's rows; prints @over, @row and @defer lines
+    the Pi parses. Returns the lines and the @caps numbers."""
+    now = time.time()
+    lines, over, unfixed = [], 0, 0
+    for index, row in enumerate(rows):
+        acts = not dry and row.get("action") != "report"
+        started, over_before, unfixed_before, ok = time.time(), over, unfixed, "ok"
+        try:
+            unit, cap, overs = measure(row, now)
+            if acts and overs:
+                if row["action"] == "trim" and unit != "lines":
+                    raise ValueError("trim needs a lines cap")
+                note, waiting, skipped = enforce(row, overs, now)
+                # A file that vanished needs nobody: the count after acting says whether the row is under.
+                stuck = any(why not in DEFERRED + ("gone",) for why in skipped)
+                lines.append(note)
+                unit, cap, overs = measure(row, now)
+                before = clean_deferred((deferred or [])[index] if index < len(deferred or []) else {})
+                since = {p: min(before.get(p, now), now) for p in waiting}
+                kept = sorted(since, key=since.get)[:DEFER_KEEP]
+                for path in kept:
+                    lines.append("@defer %d %.0f %s" % (index, since[path], path))
+                if waiting:
+                    first = min(since.values())
+                    lines.append("@note caps deferred %d of %s, waiting since %s" % (
+                        len(waiting), row["path"], datetime.fromtimestamp(first).strftime("%Y-%m-%d %H:%M")))
+                # Still over is unfixed unless all it waits on passes by itself and has not waited
+                # DEFER_HOURS yet. An item dropped past DEFER_KEEP restarts its clock.
+                expired = bool(waiting) and min(since.values()) <= now - DEFER_HOURS * 3600
+                young = waiting and not stuck and not expired
+                if overs and not young:
+                    unfixed += 1
+                    lines.append("@why %d %s: %s" % (index, row["path"], unfixed_why(skipped, expired)))
+            for path, count, _ in overs:
+                lines.append("@over %s %d %d %s" % (path, count, cap, unit))
+            over += len(overs)
+        except Exception as error:
+            if acts:
+                unfixed += 1
+                lines.append("@why %d %s: failed (%s)" % (index, row.get("path", "?"), str(error)[-60:]))
+            ok = "failed"
+            lines.append("@note caps row %d (%s) failed: %s" % (index + 1, row.get("path", "?"),
+                                                                str(error)[-200:]))
+        lines.append("@row %d %.2f %d %d %s" % (index, time.time() - started, over - over_before,
+                                                unfixed - unfixed_before, ok))
+    lines.append("@caps over=%d of=%d unfixed=%d" % (over, len(rows), unfixed))
+    return lines, over
+
+
+def caps_machine(device):
+    """Which machine's caps.json rows a device takes: the Pi itself, the Mac, the PC."""
+    if device.get("caps"):
+        return device["caps"]
+    if device.get("local"):
+        return "pi"
+    return {"mac": "mac", "windows": "pc"}.get(device["kind"], device["name"].lower())
+
+
+def run_caps(device, rows, dry, deferred=None):
+    """Counts one machine's caps where it lives. Returns the lines it printed."""
+    if device.get("local"):
+        return count_caps(rows, dry, deferred)[0]
+    payload = base64.b64encode(json.dumps({"dry": dry, "caps": rows, "deferred": deferred or []}).encode()).decode()
+    with open(os.path.abspath(__file__), "rb") as handle:
+        source = handle.read()
+
+    def ask(argv, stdin):
+        result = subprocess.run(argv, input=stdin, capture_output=True, timeout=900)
+        if result.returncode == 255:  # ssh itself could not connect
+            raise Asleep()
+        out = result.stdout.decode(errors="replace")
+        return [l.rstrip("\r") for l in out.splitlines() if l.startswith("@")], result
+
+    if device["kind"] == "windows":
+        # The PC keeps its copy; it is sent again only when it is missing or differs from this one.
+        argv = ssh(device) + ["python %s caps --rows %s --expect %s" % (
+            REMOTE_CAPS, payload, hashlib.sha256(source).hexdigest())]
+        lines, result = ask(argv, None)
+        if not any(l.startswith("@caps over=") for l in lines):
+            copy = subprocess.run(["scp", "-q"] + connect_opts(device) +
+                                  [os.path.abspath(__file__), "%s:%s" % (device["ssh"], REMOTE_CAPS)],
+                                  capture_output=True, text=True, timeout=120)
+            if copy.returncode != 0:
+                raise RuntimeError((copy.stderr or "scp failed").strip()[-300:])
+            lines, result = ask(argv, None)
+    else:
+        lines, result = ask(ssh(device) + ["python3 - caps --rows %s" % payload], source)
+    if not any(l.startswith("@caps over=") for l in lines):
+        raise RuntimeError((result.stderr.decode(errors="replace") or
+                            "the counter printed nothing (exit %d)" % result.returncode).strip()[-300:])
+    return lines
+
+
+def unique_keys(pairs):
+    """A JSON object as a dict, refusing a key given twice (json would keep the last one silently)."""
+    seen = {}
+    for key, value in pairs:
+        if key in seen:
+            raise ValueError("duplicate key %r" % key)
+        seen[key] = value
+    return seen
+
+
+def read_caps():
+    """caps.json as (rows, dry). No file means no rows. Raises ValueError saying what is wrong
+    with a file that is there but badly shaped."""
+    if not os.path.exists(CAPS_PATH):
+        return [], True
+    try:
+        with open(CAPS_PATH) as handle:
+            caps = json.load(handle, object_pairs_hook=unique_keys)
+    except (OSError, ValueError) as error:
+        raise ValueError("caps.json cannot be read (%s)" % str(error)[-120:])
+    if not isinstance(caps, dict):
+        raise ValueError("caps.json is not an object")
+    rows, dry = caps.get("caps"), caps.get("dry", True)
+    if not isinstance(rows, list):
+        raise ValueError('"caps" in caps.json is not a list')
+    if not all(isinstance(r, dict) for r in rows):
+        raise ValueError("a row in caps.json is not an object")
+    if not isinstance(dry, bool):
+        raise ValueError('"dry" in caps.json is not true or false')
+    return rows, dry
+
+
+class Asleep(Exception):
+    """The machine did not answer ssh."""
+
+
+def saved_row(last):
+    """A saved row count, or None when any part of it is the wrong type (a damaged or
+    hand-edited state file): that row is then counted again and its entry replaced."""
+    if not isinstance(last, dict) or not isinstance(last.get("lines"), list) or \
+            not all(isinstance(l, str) for l in last["lines"]):
+        return None
+    numbers = [last.get(k) for k in ("secs", "at", "over", "unfixed")]
+    if not all(isinstance(n, (int, float)) and not isinstance(n, bool) for n in numbers):
+        return None
+    return last
+
+
+def row_key(row):
+    """A row's name in the saved counts: the whole row, so an edited row is counted afresh."""
+    return json.dumps(row, sort_keys=True)
+
+
+def caps_for(device, rows, dry, saved, now):
+    """One machine's count: its lines and @caps numbers, or why it failed (never affects the clean).
+    A row slower than SLOW_ROW is counted once a day after 02:00 and carried in between."""
+    rows = [r for r in rows if r.get("machine") == caps_machine(device)]
+    if not rows:
+        return None
+    before = saved.get("rows") if isinstance(saved, dict) and isinstance(saved.get("rows"), dict) else {}
+    since = cycle_start(now)
+    counted = {}
+    for key in {row_key(r) for r in rows}:
+        last = saved_row(before.get(key))
+        # Recount when the dry setting changed (so the row really acts) or items wait (so an open
+        # file is retried next hour).
+        if last and last.get("ok") and last.get("dry") is dry and last["secs"] > SLOW_ROW and \
+                last["at"] >= since and not last.get("deferred"):
+            counted[key] = last
+    todo = [r for r in rows if row_key(r) not in counted]
+    notes = []
+    if todo:
+        waited = [clean_deferred(before.get(row_key(r), {}).get("deferred")
+                                 if isinstance(before.get(row_key(r)), dict) else None) for r in todo]
+        try:
+            lines = run_caps(device, todo, dry, waited)
+        except Asleep:
+            return {"error": "asleep", "of": len(rows)}
+        except Exception as error:
+            return {"error": str(error)[-200:], "of": len(rows)}
+        overs, waiting, whys = [], {}, {}
+        for line in lines:
+            if line.startswith("@why "):
+                fields = line.split(None, 2)
+                if len(fields) == 3 and fields[1].isdigit():
+                    whys[int(fields[1])] = fields[2]
+                continue
+            if line.startswith("@defer "):
+                fields = line.split(None, 3)
+                try:
+                    waiting.setdefault(int(fields[1]), {})[fields[3]] = float(fields[2])
+                except (IndexError, ValueError):
+                    pass
+            elif line.startswith("@over "):
+                overs.append(line)
+            elif line.startswith("@note "):
+                notes.append(line)
+            elif line.startswith("@row "):
+                fields = line.split()
+                try:
+                    row = todo[int(fields[1])]
+                    counted[row_key(row)] = {"lines": overs, "secs": float(fields[2]), "over": int(fields[3]),
+                                             "unfixed": int(fields[4]), "ok": fields[5] == "ok", "at": now,
+                                             "dry": dry, "deferred": waiting.get(int(fields[1]), {}),
+                                             "why": whys.get(int(fields[1]), "")}
+                except (IndexError, ValueError):
+                    pass
+                overs = []
+        for row in todo:  # a counter that printed no @row lines: count the row once, carry nothing
+            counted.setdefault(row_key(row), {"lines": [], "secs": 0, "over": 0, "unfixed": 0,
+                                              "ok": False, "at": now, "dry": dry})
+    result = {"lines": [], "over": 0, "of": len(rows), "unfixed": 0, "notes": notes, "rows": counted,
+              "carried": sorted(r["at"] for r in counted.values() if r["at"] < now)}
+    for key in sorted(counted, key=lambda k: [row_key(r) for r in rows].index(k)):
+        entry = counted[key]
+        mark = "" if entry["at"] >= now else "\tcounted %s" % datetime.fromtimestamp(entry["at"]).strftime(
+            "%Y-%m-%d %H:%M")
+        result["lines"] += [line + mark for line in entry["lines"]]
+        result["over"] += entry["over"]
+        result["unfixed"] += entry["unfixed"]
+    return result
+
+
+def clean_and_count(device, entry, now, dry, force, rows, caps_dry, saved):
+    """Cleans one machine when due, then counts its caps every run. caps_dry alone decides
+    whether caps act (caps.json's dry flag, or True under --dry-run)."""
+    # misses_since means the machine did not answer last run, so it gets the short connect wait;
+    # the 02:00 clean always gives the full wait, so a slow machine is locked out a day at most.
+    missed = entry.get("misses_since") and datetime.fromtimestamp(now).hour != RUN_HOUR
+    device = dict(device, connect_wait=CONNECT_WAIT_MISSED if missed else CONNECT_WAIT)
+    line = clean(device, entry, now, dry, force)
+    if rows is None:
+        return line, None
+    if line and (line.startswith(device["name"] + ": not reached") or
+                 line.startswith(device["name"] + ": could not be read")):
+        mine = [r for r in rows if r.get("machine") == caps_machine(device)]
+        return line, ({"error": "asleep", "of": len(mine)} if mine else None)
+    return line, caps_for(device, rows, caps_dry, saved, now)
+
+
+def caps_main(argv):
+    """`caps <machine>` reads caps.json beside this file; `caps --rows <base64>` is how ssh calls it."""
+    if argv[:1] == ["--rows"] and len(argv) > 1:
+        if argv[2:3] == ["--expect"]:
+            with open(os.path.abspath(__file__), "rb") as handle:
+                mine = hashlib.sha256(handle.read()).hexdigest()
+            if argv[3:4] != [mine]:
+                print("@caps stale: this copy differs from the Pi's")
+                return 0
+        spec = json.loads(base64.b64decode(argv[1]).decode())
+        rows, dry, deferred = spec.get("caps", []), spec.get("dry", True), spec.get("deferred")
+    else:
+        try:
+            rows, dry = read_caps()
+        except ValueError as error:
+            print("@caps skipped: %s" % error)
+            return 0
+        machine = argv[0] if argv else "pi"
+        rows, deferred = [r for r in rows if r.get("machine") == machine], None
+    print("\n".join(count_caps(rows, dry, deferred if isinstance(deferred, list) else None)[0]))
+    return 0
+
+
+def devices():
+    own = load(CONFIG_PATH, {})
+    listed = own.get("devices") or load(GUARD_CONFIG, {}).get("devices", [])
+    skip = set(own.get("skip", []))
+    return [d for d in listed if d.get("kind") in CLEANERS and d["name"] not in skip]
+
+
+def run_all(dry, force, only):
+    machines = [d for d in devices() if not only or d["name"].lower() == only.lower()]
+    if not machines:
+        print("disk upkeep: no machines to clean", file=sys.stderr)
+        return 1
+    state = load(STATE_PATH, {})
+    # A state file of the wrong shape counts as empty, the same as a cut-off one.
+    if not isinstance(state, dict) or not all(isinstance(state.get(k, {}), dict) for k in ("devices", "caps")):
+        state = {}
+    entries = state.setdefault("devices", {})
+    for name, entry in list(entries.items()):
+        numbers = [entry.get(k, 0) for k in ("misses_since", "last_ok")] if isinstance(entry, dict) else [""]
+        if not all(isinstance(n, (int, float)) and not isinstance(n, bool) for n in numbers):
+            entries[name] = {}
+    now = time.time()
+    # caps.json is read once, here. A broken one skips the caps and never touches a clean. Its dry
+    # flag is remembered, so a broken file during the dry period files no ticket and after it does.
+    caps_dry, skipped = state.get("caps_dry", True), None
+    try:
+        caps_rows, caps_dry = read_caps()
+        caps_dry = caps_dry or dry
+        if not dry:
+            state["caps_dry"] = caps_dry
+    except ValueError as error:
+        caps_rows, skipped = None, str(error)
+    # Each machine's last good count is kept, so a run that cannot reach a machine still prints
+    # its last count (marked with its time) instead of nothing, and a slow row is carried.
+    saved = dict(state.get("caps", {}))
+    with ThreadPoolExecutor(max_workers=len(machines)) as pool:
+        jobs = {d["name"]: pool.submit(clean_and_count, d, entries.setdefault(d["name"], {}), now, dry,
+                                       force, caps_rows, caps_dry, saved.get(d["name"]))
+                for d in machines}
+    lines, counted = [], {}
+    for name, job in jobs.items():
+        try:
+            line, caps = job.result()
+            if caps:
+                counted[name] = caps
+        except Exception as error:
+            if dry:
+                line = "%s: the cleaner failed: %s" % (name, error)
+            else:
+                entries[name].setdefault("findings", {})["upkeep-error"] = {
+                    "text": "Disk upkeep failed on it: %s" % error, "since": now}
+                line = "%s: failed: %s" % (name, error)
+        if line:
+            lines.append(line)
+    failed, notes = {}, []
+    for name, caps in counted.items():
+        if "error" in caps:
+            failed[name] = caps
+        else:
+            notes += ["%s (%s)" % (note, name) for note in caps.pop("notes")]
+            saved[name] = dict(caps, at=now)
+    # A machine missed UNREACHED_DAYS in a row is raised in the run's status once a day (the
+    # day starting 02:00), until a clean reaches it again.
+    attention = []
+    if not dry:
+        day = datetime.fromtimestamp(cycle_start(now)).strftime("%Y-%m-%d")
+        for device in machines:
+            entry = entries[device["name"]]
+            since = entry.get("misses_since")
+            if not since:
+                entry.pop("attention_on", None)
+            elif now - since >= UNREACHED_DAYS * 86400 and entry.get("attention_on") != day:
+                entry["attention_on"] = day
+                attention.append("%s not reached since %s" % (
+                    device["name"], datetime.fromtimestamp(since).strftime("%Y-%m-%d")))
+        state["caps"] = saved
+        known = {d["name"] for d in devices()}
+        for table in (entries, state["caps"]):
+            for name in list(table):
+                if name not in known:
+                    del table[name]
+        state["checked_at"] = now
+        save_state(state)
+        if lines:
+            os.makedirs(os.path.dirname(LOG_PATH), exist_ok=True)
+            stamp = datetime.fromtimestamp(now).strftime("%Y-%m-%d %H:%M")
+            with open(LOG_PATH, "a") as log:
+                for line in lines:
+                    log.write("%s %s\n" % (stamp, line))
+    print("disk upkeep%s: %s" % (" (dry run)" if dry else "", "; ".join(lines) or "every machine is done for today"))
+    for name, entry in sorted(entries.items()):
+        for finding in entry.get("findings", {}).values():
+            print("  %s: %s" % (name, finding["text"]))
+    if skipped:
+        print("@caps skipped: %s" % skipped)
+        if not (dry or caps_dry):
+            attention.append("caps skipped: %s" % skipped)
+    elif saved or failed:
+        for note in notes:
+            print(note)
+        over = rows = unfixed = 0
+        for name, caps in sorted(saved.items()):
+            for line in caps["lines"]:
+                line, _, when = line.partition("\t")
+                print("%s (%s%s)" % (line, name, ", " + when if when else ""))
+            over, rows, unfixed = over + caps["over"], rows + caps["of"], unfixed + caps["unfixed"]
+        gaps = []
+        for name, caps in sorted(saved.items()):
+            carried = caps.get("carried") if name not in failed and caps.get("at") == now else None
+            if carried:
+                gaps.append("%s %d slow rows carried from %s" % (
+                    name, len(carried), datetime.fromtimestamp(carried[0]).strftime("%Y-%m-%d %H:%M")))
+        for name, caps in sorted(failed.items()):
+            why = "asleep" if caps["error"] == "asleep" else "not counted"
+            if caps["error"] != "asleep":
+                print("@note caps could not be counted on %s: %s" % (name, caps["error"]))
+            if name in saved:
+                gaps.append("%s %s, its count from %s used" % (
+                    name, why, datetime.fromtimestamp(saved[name]["at"]).strftime("%Y-%m-%d %H:%M")))
+            else:
+                gaps.append("%s %s, %d rows not counted" % (name, why, caps["of"]))
+        print("@caps over=%d of=%d unfixed=%d%s" % (over, rows, unfixed,
+                                                    " (%s)" % "; ".join(gaps) if gaps else ""))
+        # While caps.json is dry nothing is acted on and unfixed stays 0, so no ticket is filed.
+        if unfixed and not caps_dry:
+            whys = ["%s on %s" % (entry["why"], name) for name, caps in sorted(saved.items())
+                    for entry in (caps.get("rows") or {}).values()
+                    if isinstance(entry, dict) and entry.get("unfixed") and isinstance(entry.get("why"), str)
+                    and entry["why"]]
+            said = "caps over=%d%s" % (unfixed, ": " + "; ".join(whys) if whys else "")
+            attention.append(said if len(said) < 200 else said[:196] + "...")
+    # One status line: whoever reads it takes the last ROUTINE-STATUS line only.
+    if attention:
+        print("ROUTINE-STATUS: attention %s" % "; ".join(attention))
+    return 0
+
+
+def show():
+    state = load(STATE_PATH, {})
+    for name, entry in sorted(state.get("devices", {}).items()):
+        last = entry.get("last")
+        if last:
+            when = time.strftime("%Y-%m-%d %H:%M", time.localtime(last["at"]))
+            print("%s: cleaned %s, freed %s, %s free of %s" % (name, when, gb(last["freed"]), gb(last["free"]),
+                                                              gb(last["total"])))
+            for what, size in sorted(last["items"].items(), key=lambda kv: -kv[1]):
+                print("    %8s  %s" % (gb(size), what))
+            for what, size in sorted(last.get("leftovers", {}).items(), key=lambda kv: -kv[1]):
+                print("    %8s  %s (in the Trash)" % (gb(size), what))
+        else:
+            print("%s: never cleaned" % name)
+        if entry.get("last_error"):
+            print("  last try failed: %s" % entry["last_error"])
+        for finding in entry.get("findings", {}).values():
+            print("  - %s" % finding["text"])
+    return 0
+
+
+def main(argv):
+    if argv[:1] == ["show"]:
+        return show()
+    if argv[:1] == ["caps"]:
+        return caps_main(argv[1:])
+    import fcntl  # here, not at the top: the PC runs this file for its caps and has no fcntl
+    only = None
+    if "--device" in argv:
+        at = argv.index("--device")
+        only = argv[at + 1] if at + 1 < len(argv) else None
+    with open(os.path.join(BASE, ".lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return run_all("--dry-run" in argv, "--force" in argv, only)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

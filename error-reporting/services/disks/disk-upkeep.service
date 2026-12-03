@@ -1,0 +1,19 @@
+[Unit]
+Description=Clear the junk off every machine and flag one running out of room
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=@USER@
+# Trims this unit's output log here because the run always holds it open; the leading - keeps
+# a failed trim from stopping the run. KillMode=process lets routine-run.py's hand-off outlive it.
+ExecStartPre=-/bin/sh -c 'f=@HOME@/routine-logs/disk-upkeep-out.log; t=$$f.pre-trim; [ -f "$$f" ] && [ "$$(wc -l < "$$f")" -gt 5000 ] || exit 0; tail -n 4000 "$$f" > "$$t" && mv -f "$$t" "$$f" || rm -f "$$t"'
+ExecStart=@HOME@/bin/routine-run.py disk-upkeep -- /usr/bin/python3 @HOME@/disk-upkeep/disk_upkeep.py
+KillMode=process
+# A regular file, not the journal: the wrapper reads its ROUTINE-STATUS line back from it.
+StandardOutput=append:@HOME@/routine-logs/disk-upkeep-out.log
+StandardError=inherit
+TimeoutStartSec=5400
+Nice=10
+IOSchedulingClass=idle

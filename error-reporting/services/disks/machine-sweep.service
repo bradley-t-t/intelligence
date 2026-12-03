@@ -1,0 +1,9 @@
+[Unit]
+Description=Start every machine sweep on one clock
+# Starts each sweep it wants and ends at once. A host-only sweep joins with a Wants= drop-in in
+# machine-sweep.service.d and After=disk-upkeep.service on its own unit.
+Wants=disk-upkeep.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/true
