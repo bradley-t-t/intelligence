@@ -1,0 +1,31 @@
+# Project
+
+This repo holds the services a Raspberry Pi runs to watch the TaylorURL sites, plus one Mac service.
+
+## What runs where
+
+- The Pi is `sunday-pi` on the LAN and `sunday` over Tailscale. It keeps America/Chicago time.
+- Each live site carries a snippet that sends browser errors to the Pi. Each distinct error becomes a GitHub issue in this repo.
+- The Pi also checks each site every minute and serves the public status feed. It reads client billing in Stripe each morning, checks the owner's machines over SSH, clears junk off them each night, and keeps Claude set up the same on the Mac and the PC.
+- Scheduled Claude Code routines on the Pi work the error tickets, do site maintenance, build preview sites, keep the repos in order, update the sales pipeline, update OneTickBot and review the routines each night.
+- The reporter, the uptime monitor, the device guard and disk upkeep are systemd units and timers. The rest are cron entries.
+- `supabase-cli-agent/services/supabase/SupabaseCLIAgentService.py` runs on the Mac, not the Pi. It lets an SSH session run the Supabase CLI with the Mac's keychain login. `supabase-cli-agent/install.sh` installs it as `~/.local/share/supabase-cli-agent/supabase_cli_agent.py`; keep that installed name, because the LaunchAgent and `~/bin/mac-supabase` name it.
+
+## Installed names never change
+
+- The Pi runs installed copies, not a checkout. Services run from `/home/sunday/<service>/`.
+- `deploy/deploy.map` pairs each repo file with its installed path. A file with no row there does not travel, so a new file the Pi runs needs a row.
+- Never change an installed path. Crontab lines, systemd units, other repos and the routine prompts name installed paths. A repo move changes only the source column of its row.
+- Python modules import each other by installed name (`import server_feed`, `import mtoa_config`). The round check resolves imports in the layout deploy.map builds, not in the repo tree.
+
+## Secrets and config
+
+- Never commit a secret. The GitHub token is in each service's `config.json`. Other keys come from the credential store through `services/credentials/CredentialService.py` when a script runs. Call it as `~/bin/with-credential.py` on every machine: on the Pi, deploy.map copies it there; on the Mac, `~/bin/with-credential.py` is a symlink to this file in the primary checkout, so re-point the link whenever this file moves.
+- The real `config.json` files live only on the Pi. A `config.example.json` beside a service shows the shape.
+- A deploy never touches `config.json`, `state.json` or other data files on the Pi.
+
+## Other files
+
+- Read `Deploy.md` before copying anything to the Pi, or when a service looks broken.
+- Read `Services.md` before changing a service, its schedule or the ticket labels.
+- Read `Sites.md` when adding a site to error reporting or the status page.
