@@ -398,7 +398,7 @@ def installed_differs():
     return out
 
 
-def skip_change_seen(state, mode, notes, refused):
+def skip_change_seen(state, mode, notes, refused, held_by):
     """Holds apply back for one run when skip.txt on main changed, as a note that clears itself;
     SKIP_HOLD_CAP holds in a row make it a finding. The first run only records the list."""
     blob = git_main("rev-parse", MAIN_REF + ":" + SKIP_ON_MAIN).stdout.decode().strip()
@@ -424,6 +424,7 @@ def skip_change_seen(state, mode, notes, refused):
                        "nothing in that time: %s" % (held, said))
     else:
         notes.append(said)
+        held_by.append(commit or "?")
     return "report"
 
 
@@ -623,12 +624,15 @@ def setup_report(label, diff, removable):
     return out
 
 
-def setup_pass(machines, up, dry_run, state):
+def setup_pass(machines, up, dry_run, state, held_by):
     """Compares each machine's skills, hooks, CLAUDE.md and settings hooks with the Mac's. Returns
-    (lines to print, attention); notes go out as @setup lines so the status line is unchanged."""
+    (lines to print, attention); notes go out as @setup lines so the status line is unchanged.
+    A run held back because skip.txt changed on main puts that commit in held_by."""
     listing = read_skiplist(SKIP_PATH)
     if listing is None:
-        return ["@setup note: no skip list at %s, so the setup wasn't compared" % SKIP_PATH], []
+        # A missing list copies nothing, and says so, since every hourly run would otherwise end ok.
+        return (["@setup note: no skip list at %s, so the setup wasn't compared" % SKIP_PATH],
+                ["skip list missing on this machine"])
     mode, skip, remove, shared, skip_notes, unsure = listing
     shared = set(shared)
     refused = []
@@ -646,7 +650,7 @@ def setup_pass(machines, up, dry_run, state):
             name for name in changed if name != "skip.txt"))
         mode = "report"
     if not why:
-        mode = skip_change_seen(state, mode, skip_notes, refused)
+        mode = skip_change_seen(state, mode, skip_notes, refused, held_by)
     if unsure:
         # A skip list that may be cut off or incomplete never copies, and says so in the status
         # line in report mode too, so a broken list on main reaches a person.
@@ -878,7 +882,8 @@ def run(dry_run=False):
 
     # After the settings writes above, so the setup pass reads settings.json fresh
     # rather than writing over them; before the test prompt, so it tries any hook added.
-    setup_lines, setup_attention = setup_pass(machines, pictures, dry_run, state)
+    held_by = []
+    setup_lines, setup_attention = setup_pass(machines, pictures, dry_run, state, held_by)
     attention = setup_attention + attention  # first, so the status line's 900-character cut keeps it
 
     if len(pictures) == 2:
@@ -918,6 +923,11 @@ def run(dry_run=False):
     # a crash and drops the finding. Only a check that breaks exits non-zero, by raising.
     if attention:
         print("ROUTINE-STATUS: attention " + "; ".join(attention)[:900])
+        return 0
+    if held_by:
+        # The planned report-only run after a reviewed change to skip.txt works as designed,
+        # so it says so without opening a ticket. The @setup note keeps it in the log.
+        print("ROUTINE-STATUS: ok skip list changed on main (%s): this run only reports" % held_by[0])
         return 0
     print("ROUTINE-STATUS: ok")
     return 0
