@@ -883,7 +883,7 @@ def run_all(dry, force, only):
         jobs = {d["name"]: pool.submit(clean_and_count, d, entries.setdefault(d["name"], {}), now, dry,
                                        force, caps_rows, caps_dry, saved.get(d["name"]))
                 for d in machines}
-    lines, counted = [], {}
+    lines, counted, crashed = [], {}, []
     for name, job in jobs.items():
         try:
             line, caps = job.result()
@@ -896,6 +896,7 @@ def run_all(dry, force, only):
                 entries[name].setdefault("findings", {})["upkeep-error"] = {
                     "text": "Disk upkeep failed on it: %s" % error, "since": now}
                 line = "%s: failed: %s" % (name, error)
+                crashed.append("disk upkeep failed on %s" % name)
         if line:
             lines.append(line)
     failed, notes = {}, []
@@ -907,7 +908,7 @@ def run_all(dry, force, only):
             saved[name] = dict(caps, at=now)
     # A machine missed UNREACHED_DAYS in a row is raised in the run's status once a day (the
     # day starting 02:00), until a clean reaches it again.
-    attention = []
+    attention = list(crashed)
     if not dry:
         day = datetime.fromtimestamp(cycle_start(now)).strftime("%Y-%m-%d")
         for device in machines:
@@ -978,6 +979,14 @@ def run_all(dry, force, only):
     # One status line: whoever reads it takes the last ROUTINE-STATUS line only.
     if attention:
         print("ROUTINE-STATUS: attention %s" % "; ".join(attention))
+    else:
+        counts = [c for c in saved.values() if isinstance(c, dict)]
+        caps = "caps skipped" if skipped else "caps over=%d of=%d" % (
+            sum(c.get("over", 0) for c in counts), sum(c.get("of", 0) for c in counts))
+        # Each machine line up to its first bracket, so no ssh error or address goes in.
+        said = "%s; %s" % (caps, "; ".join(line.split(" (")[0] for line in lines)
+                           or "every machine is done for today")
+        print("ROUTINE-STATUS: ok %s" % (said if len(said) < 140 else said[:136] + "..."))
     return 0
 
 
