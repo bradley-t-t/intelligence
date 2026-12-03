@@ -1,15 +1,6 @@
 #!/usr/bin/env bash
-# Nightly: push the work that sits on only one disk, and sweep finished worktrees
-# and branches, on the Mac and the PC. ship-janitor.py goes over ssh on stdin, the
-# way claude-sync sends its probe, so nothing is installed on either machine.
-#
-# Installed at /home/sunday/bin/ship-janitor-run.sh, with ship-janitor.py at
-# /home/sunday/ship/, and fired by cron:
-#
-#   30 19 * * *  flock -n /home/sunday/routine-logs/ship-janitor.lock /home/sunday/bin/ship-janitor-run.sh >> /home/sunday/routine-logs/ship-janitor.log 2>&1
-#
-# The merged result goes to ~/ship/janitor.json for the nightly review. A machine
-# that is asleep is written down as unreachable and the night goes on.
+# Nightly: runs ShipJanitorService.py (installed as ~/ship/ship-janitor.py) over ssh on the Mac and
+# the PC, and merges what they print into ~/ship/janitor.json. A machine that is asleep is not an error.
 set -uo pipefail
 
 SHIP=/home/sunday/ship
