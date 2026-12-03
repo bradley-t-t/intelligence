@@ -1,38 +1,6 @@
 #!/usr/bin/env bash
-# Run the TaylorURL sales pipeline routine once.
-#
-# Installed at /home/sunday/bin/pipeline-run.sh, with everything else in
-# /home/sunday/pipeline (leads.json is the source of truth), fired by cron:
-#
-#   0 7 * * *     flock -n /home/sunday/routine-logs/pipeline.lock /home/sunday/bin/pipeline-run.sh
-#
-# Steps, all logged to one file:
-#   1. collect.py    pulls Outlook mail (the Pi's own Claude with the Pi's ms365
-#                    sign-in), Supabase, Stripe and the Pi's Claude transcripts.
-#                    The two keys reach that one process only.
-#   2. Claude turn   matches it to the leads and updates leads.json.
-#                    No keys in its environment, nothing it can send with.
-#   3. validate.py   puts back anything Trenton's rules don't allow.
-#   3b. stale        pipelib.py stale: a lead with no recorded touch in 60 days is
-#                    flagged under "Needs you" for Trenton to drop or keep, at most once
-#                    in 14 days counted from a report that showed it; a suggestion whose
-#                    first_seen is over 30 days old is marked expired. It never moves a lead. Skipped when the mail read failed.
-#   4. needs.py      what needs Trenton today (due, overdue, replied, paid, expiring),
-#                    plus anything that failed. No ready-to-send drafts.
-#   5. build_report  Pipeline Report.pdf, two pages (more when the lead cards need
-#                    them), into ~/Documents/Business on the Pi (the one copy, replaced
-#                    in place), and copied to the Mac's ~/Documents/Business when it is on. The Mac being off is not a problem.
-#                    "Needs you" on page 1, "Possible new leads" on page 2.
-#   6. cursors       committed only now, so a failed run is read again next time.
-#
-# This routine maintains the document and messages no one: not a lead, and not
-# Trenton. It holds no mail key and does not call routine-deliver.py, so a bad
-# run files no ticket, dispatches no repair turn and sends no email. A failure
-# is written into the PDF's "Needs you" panel (as "Routine: ...") and this log,
-# and the run still exits 0 so the next morning simply tries again.
-#
-# Trenton (or an agent for him) can leave instructions as text files in
-# /home/sunday/pipeline/instructions/pending/. The next run applies them and moves them to done/.
+# Daily sales pipeline: collect, a keyless Claude turn, validate, stale, needs, report, cursors.
+# Messages no one: a failure goes on the report's "Needs you" panel and the run still exits 0.
 set -uo pipefail
 
 ID=pipeline
@@ -110,7 +78,7 @@ STALE=$(python3 "$PIPE/pipelib.py" stale "$RUN" 2>&1)
 if [ $? -ne 0 ]; then LAST=${STALE##*$'\n'}; PROBLEMS+=("${LAST#stale: }"); fi
 printf '%s\n' "$STALE" >> "$LOG"
 
-# 4. what needs him, written for the page (sends nothing)
+# 4. what needs attention, written for the page (sends nothing)
 say "needs"
 printf '%s\n' "${PROBLEMS[@]}" | sed 's/^sources failed: //' > "$RUN/problems.txt"
 python3 "$PIPE/needs.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("needs.py failed; the report has no Needs you items")
