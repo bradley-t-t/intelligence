@@ -18,8 +18,8 @@ CHECK_DAYS = 30
 MAX_SYSTEMS, MAX_PRIOR, MAX_CHANGES = 24, 3, 8
 
 CELL_W, CELL_H, BOX_H, PAD, TITLE_H, LEGEND_H = 214, 104, 54, 24, 46, 34
-LIGHT = {"paper": "#ffffff", "ink": "#1c2430", "soft": "#5b6675", "line": "#8a94a3",
-         "stock": "#e8eef7", "check": "#0b6e63", "checkfill": "#e3f3f0", "miss": "#b4372f"}
+LIGHT = {"label": "#ffffff", "ink": "#000000", "onink": "#ffffff", "text": "#0b0b0c", "soft": "#707070",
+         "hair": "#d4d4d4", "film": "#f7f7f7"}
 
 
 def color(name, inline):
@@ -49,7 +49,7 @@ def edge_of_box(node, toward):
 
 
 def draw(drawing, inline=False):
-    """One SVG for one drawing. inline=True colors it from the page's CSS variables."""
+    """One SVG for one drawing, in Sunday's look: one ink, no hue. inline=True colors it from the page's CSS variables."""
     uid = drawing["slug"].replace("/", "-")
     nodes = {n[0]: {"id": n[0], "label": n[1], "c": n[2], "r": n[3], "kind": n[4] if len(n) > 4 else "part"}
              for n in drawing["nodes"]}
@@ -57,82 +57,87 @@ def draw(drawing, inline=False):
               "bend": e[4] if len(e) > 4 else 0} for e in drawing["edges"]]
     width = int(PAD * 2 + (max(n["c"] for n in nodes.values()) + 1) * CELL_W)
     height = int(TITLE_H + (max(n["r"] for n in nodes.values()) + 1) * CELL_H + LEGEND_H)
-    ink, soft, line, paper = (color(k, inline) for k in ("ink", "soft", "line", "paper"))
-    check, miss = color("check", inline), color("miss", inline)
-    font = "font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif"
+    ink, onink, text, soft, hair, film, label = (color(k, inline) for k in ("ink", "onink", "text", "soft", "hair", "film", "label"))
+    font = "font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif"
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" '
            f'aria-label="{html.escape(drawing["title"])}" style="{font};max-width:{width}px;width:100%;height:auto">']
     out.append("<defs>" + "".join(
         f'<marker id="{uid}-{name}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
         f'orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:{fill}"/></marker>'
-        for name, fill in (("flow", ink), ("info", check), ("miss", miss))) + "</defs>")
+        for name, fill in (("flow", ink), ("info", ink), ("miss", soft))) + "</defs>")
     if not inline:
-        out.append(f'<rect width="{width}" height="{height}" style="fill:{paper}"/>')
-    out.append(f'<text x="{PAD}" y="27" style="fill:{ink};font-size:15px;font-weight:700">'
+        out.append(f'<rect width="{width}" height="{height}" style="fill:{label}"/>')
+    out.append(f'<text x="{PAD}" y="27" style="fill:{text};font-size:15px;font-weight:700;letter-spacing:-.01em">'
                f'{html.escape(drawing["title"])}</text>')
+
+    def line_style(kind):
+        if kind == "flow":
+            return f"fill:none;stroke:{ink};stroke-width:2.4"
+        if kind == "info":
+            return f"fill:none;stroke:{ink};stroke-width:1"
+        return f"fill:none;stroke:{soft};stroke-width:1.1;stroke-dasharray:4 4"
+
+    def dot(x, y, solid):
+        if solid:
+            return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.4" style="fill:{ink}"/>'
+        return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" style="fill:none;stroke:{soft};stroke-width:1.3"/>'
 
     labels = []
     for edge in edges:
-        kind = edge.get("kind", "flow")
+        kind = edge["kind"]
         a, b = nodes[edge["from"]], nodes[edge["to"]]
         (ax, ay), (bx, by) = center(a), center(b)
-        bend = edge.get("bend", 0)
+        bend = edge["bend"]
         length = max(1.0, ((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5)
         mx, my = (ax + bx) / 2 - (by - ay) / length * bend, (ay + by) / 2 + (bx - ax) / length * bend
         sx, sy = edge_of_box(a, (mx, my))
         ex, ey = edge_of_box(b, (mx, my))
-        stroke = {"flow": ink, "info": check, "miss": miss}[kind]
-        style = f"fill:none;stroke:{stroke};stroke-width:{2.2 if kind == 'flow' else 1.4}"
-        if kind == "miss":
-            style += ";stroke-dasharray:5 4"
         path = f"M{sx:.1f} {sy:.1f}Q{mx:.1f} {my:.1f} {ex:.1f} {ey:.1f}" if bend else f"M{sx:.1f} {sy:.1f}L{ex:.1f} {ey:.1f}"
-        out.append(f'<path d="{path}" style="{style}" marker-end="url(#{uid}-{kind})"/>')
-        if edge.get("label"):
-            t = edge.get("at", 0.5)
-            lx = (1 - t) ** 2 * sx + 2 * t * (1 - t) * mx + t * t * ex
-            ly = (1 - t) ** 2 * sy + 2 * t * (1 - t) * my + t * t * ey + edge.get("dy", 0)
-            labels.append((lx, ly, edge["label"], stroke if kind != "flow" else soft))
+        out.append(f'<path d="{path}" style="{line_style(kind)}" marker-end="url(#{uid}-{kind})"/>')
+        if edge["label"]:
+            lx = 0.25 * sx + 0.5 * mx + 0.25 * ex
+            ly = 0.25 * sy + 0.5 * my + 0.25 * ey
+            labels.append((lx, ly, edge["label"], text if kind == "info" else soft))
 
     for node in nodes.values():
         cx, cy = center(node)
         w, h = box_size(node)
-        kind = node.get("kind", "part")
-        fill, stroke, sw, dash = paper, line, 1.3, ""
+        kind = node["kind"]
+        fill, stroke, sw, dash, first, second = film, hair, 1, "", text, soft
         if kind == "stock":
-            fill, stroke, sw = color("stock", inline), ink, 2.6
+            fill, stroke, first, second = ink, ink, onink, onink
         elif kind == "check":
-            fill, stroke, sw = color("checkfill", inline), check, 1.6
+            stroke, sw = ink, 1.3
         elif kind == "miss":
-            stroke, dash = miss, ";stroke-dasharray:5 4"
-        elif kind == "outside":
-            stroke, dash = soft, ";stroke-dasharray:2 3"
-        out.append(f'<rect x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w}" height="{h}" rx="{0 if kind == "stock" else 9}" '
+            fill, stroke, dash = "none", soft, ";stroke-dasharray:4 4"
+        out.append(f'<rect x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w}" height="{h}" rx="16" '
                    f'style="fill:{fill};stroke:{stroke};stroke-width:{sw}{dash}"/>')
+        if kind in ("check", "miss"):
+            out.append(dot(cx - w / 2 + 10, cy - h / 2 + 10, kind == "check"))
         lines = node["label"].split("\n")
         top = cy - (len(lines) - 1) * 7.5 + 4
-        for i, text in enumerate(lines):
-            weight = ";font-weight:700" if i == 0 else ""
-            fill_text = ink if i == 0 else soft
-            out.append(f'<text x="{cx:.1f}" y="{top + i * 15:.1f}" text-anchor="middle" '
-                       f'style="fill:{fill_text};font-size:{12 if i == 0 else 11}px{weight}">{html.escape(text)}</text>')
+        for i, line in enumerate(lines):
+            style = f"fill:{first};font-size:12px;font-weight:600" if i == 0 else f"fill:{second};font-size:11px"
+            if i and kind == "stock":
+                style += ";opacity:.72"
+            out.append(f'<text x="{cx:.1f}" y="{top + i * 15:.1f}" text-anchor="middle" style="{style}">{html.escape(line)}</text>')
 
-    for lx, ly, text, fill in labels:
-        w = len(text) * 5.7 + 10
-        out.append(f'<rect x="{lx - w / 2:.1f}" y="{ly - 9:.1f}" width="{w:.1f}" height="16" rx="3" style="fill:{paper};opacity:.93"/>')
-        out.append(f'<text x="{lx:.1f}" y="{ly + 3:.1f}" text-anchor="middle" style="fill:{fill};font-size:10.5px">{html.escape(text)}</text>')
+    for lx, ly, words, fill in labels:
+        w = len(words) * 5.7 + 12
+        out.append(f'<rect x="{lx - w / 2:.1f}" y="{ly - 9:.1f}" width="{w:.1f}" height="17" rx="8.5" style="fill:{label}"/>')
+        out.append(f'<text x="{lx:.1f}" y="{ly + 3.5:.1f}" text-anchor="middle" style="fill:{fill};font-size:10.5px">{html.escape(words)}</text>')
 
-    y = height - 13
-    legend = [("stock", "the stock"), ("flow", "moves the stock"), ("info", "feedback"), ("miss", "loop it lacks")]
-    x = PAD
-    for kind, text in legend:
-        if kind == "stock":
-            out.append(f'<rect x="{x}" y="{y - 9}" width="16" height="11" style="fill:{color("stock", inline)};stroke:{ink};stroke-width:2"/>')
-        else:
-            stroke = {"flow": ink, "info": check, "miss": miss}[kind]
-            dash = ";stroke-dasharray:5 4" if kind == "miss" else ""
-            out.append(f'<path d="M{x} {y - 3}L{x + 22} {y - 3}" style="stroke:{stroke};stroke-width:{2.2 if kind == "flow" else 1.4}{dash}" marker-end="url(#{uid}-{kind})"/>')
-        out.append(f'<text x="{x + 29}" y="{y}" style="fill:{soft};font-size:10.5px">{text}</text>')
-        x += 46 + len(text) * 6
+    y, x = height - 13, PAD
+    out.append(f'<rect x="{x}" y="{y - 10}" width="18" height="12" rx="6" style="fill:{ink}"/>')
+    out.append(f'<text x="{x + 25}" y="{y}" style="fill:{soft};font-size:10.5px">the stock</text>')
+    x += 92
+    for kind, words in (("flow", "moves the stock"), ("info", "feedback")):
+        out.append(f'<path d="M{x} {y - 4}L{x + 22} {y - 4}" style="{line_style(kind)}" marker-end="url(#{uid}-{kind})"/>')
+        out.append(f'<text x="{x + 29}" y="{y}" style="fill:{soft};font-size:10.5px">{words}</text>')
+        x += 46 + len(words) * 6
+    out.append(dot(x + 4, y - 4, True) + f'<text x="{x + 14}" y="{y}" style="fill:{soft};font-size:10.5px">a check</text>')
+    x += 72
+    out.append(dot(x + 4, y - 4, False) + f'<text x="{x + 14}" y="{y}" style="fill:{soft};font-size:10.5px">a loop it lacks</text>')
     out.append("</svg>")
     return "\n".join(out)
 
@@ -216,8 +221,8 @@ def page(out_path):
             f'{figures}'
             f'<div class="loops"><div><h3>Loops it has</h3>{bullet_list(system["loops"])}</div>'
             f'<div class="lacks"><h3>Loops it lacks</h3>{bullet_list(system["missing"])}</div></div>'
-            f'<h3>What the checks changed</h3><div class="scroll"><table><thead><tr><th>Date</th><th>What caught it</th>'
-            f'<th>What changed</th><th>Where</th></tr></thead><tbody>{changes}</tbody></table></div></section>')
+            f'<div class="changes"><h3>What the checks changed</h3><div class="scroll"><table><thead><tr><th>Date</th><th>What caught it</th>'
+            f'<th>What changed</th><th>Where</th></tr></thead><tbody>{changes}</tbody></table></div></div></section>')
     doc = (template.replace("<!--INDEX-->", "\n".join(index)).replace("<!--SECTIONS-->", "\n".join(sections))
            .replace("<!--COUNT-->", str(len(systems)))
            .replace("<!--REDRAWN-->", str(sum(1 for s in systems if s.get("prior"))))
