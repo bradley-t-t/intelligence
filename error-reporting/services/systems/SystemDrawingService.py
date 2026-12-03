@@ -214,43 +214,55 @@ def bullet_list(items):
     return "<ul>" + "".join(f"<li>{html.escape(item)}</li>" for item in items) + "</ul>"
 
 
+CHEVRON = ('<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" '
+           'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
+def folded(name, count, inner, kind=""):
+    """One closed row inside a system: its name, how many things it holds, and the content shown when it is opened."""
+    return (f'<details class="sub"><summary>{CHEVRON}<span class="gname">{name}</span><span class="gcount">{count}</span></summary>'
+            f'<div class="inner {kind}">{inner}</div></details>')
+
+
 def page(out_path):
     systems = load()
     template = (HERE / "SystemsPage.html").read_text()
-    index, sections = [], []
+    sections = []
     for system in systems:
         slug = system["slug"]
         now = dict(system["now"], slug=slug, title=system["name"])
         priors = system.get("prior", [])
-        changed = f'<span class="pill">Redrawn {html.escape(priors[-1]["until"])}</span>' if priors else ""
-        index.append(f'<a class="card" href="#{slug}"><div class="thumb">{draw(dict(now, slug=slug + "-thumb"), inline=True)}</div>'
-                     f'<div class="cardname">{html.escape(system["name"])}{changed}</div>'
-                     f'<div class="cardstock">{html.escape(system["stock"])}</div></a>')
-        figures = ""
+        earlier = ""
         for prior in priors:
             drawing = dict(prior, slug=f'{slug}-{prior["until"]}', title=f'{system["name"]}, As It Was Until {prior["until"]}')
-            figures += (f'<figure class="was"><div class="plate">{draw(drawing, inline=True)}</div>'
+            earlier += (f'<figure><div class="plate">{draw(drawing, inline=True)}</div>'
                         f'<figcaption><b>Until {html.escape(prior["until"])}.</b> {html.escape(prior["why"])}</figcaption></figure>')
-        figures += (f'<figure><div class="plate">{draw(now, inline=True)}</div>'
-                    f'<figcaption><b>As it is now.</b> {html.escape(system["caption"])}</figcaption></figure>')
         changes = "".join(f'<tr><td class="date">{html.escape(c["date"])}</td><td>{html.escape(c["caught"])}</td>'
                           f'<td>{html.escape(c["changed"])}</td><td class="ref">{html.escape(c.get("ref", ""))}</td></tr>'
                           for c in system["changes"])
+        table = ('<div class="scroll"><table><thead><tr><th>Date</th><th>What Caught It</th><th>What Changed</th><th>Where</th></tr></thead>'
+                 f'<tbody>{changes}</tbody></table></div>')
+        meta = f'{len(system["loops"])} {"Loop" if len(system["loops"]) == 1 else "Loops"} · {len(system["missing"])} Missing'
+        if priors:
+            meta += f' · Redrawn {html.escape(priors[-1]["until"])}'
+        words = html.escape(f'{system["name"]} {slug} {system["what"]} {system["stock"]}'.lower(), quote=True)
         sections.append(
-            f'<section id="{slug}"><h2>{html.escape(system["name"])}</h2>'
+            f'<details class="grp" id="{slug}" data-k="{words}"><summary>{CHEVRON}<span class="gname">{html.escape(system["name"])}</span>'
+            f'<span class="gmeta">{meta}</span><span class="gcount">{len(system["changes"])}</span></summary><div class="body">'
             f'<p class="lede">{html.escape(system["what"])}</p>'
+            f'<figure><div class="plate">{draw(now, inline=True)}</div>'
+            f'<figcaption><b>As it is now.</b> {html.escape(system["caption"])}</figcaption></figure>'
             f'<dl class="facts"><div><dt>Stock</dt><dd>{html.escape(system["stock"])}</dd></div>'
             f'<div><dt>Count That Says Done</dt><dd>{html.escape(system["count"])}</dd></div>'
             f'<div><dt>Inflow</dt><dd>{html.escape(system["inflow"])}</dd></div>'
-            f'<div><dt>Outflow</dt><dd>{html.escape(system["outflow"])}</dd></div></dl>'
-            f'{figures}'
-            f'<div class="loops"><div><h3>Loops It Has</h3>{bullet_list(system["loops"])}</div>'
-            f'<div class="lacks"><h3>Loops It Lacks</h3>{bullet_list(system["missing"])}</div></div>'
-            f'<div class="changes"><h3>What the Checks Changed</h3><div class="scroll"><table><thead><tr><th>Date</th><th>What Caught It</th>'
-            f'<th>What Changed</th><th>Where</th></tr></thead><tbody>{changes}</tbody></table></div></div></section>')
-    doc = (template.replace("<!--INDEX-->", "\n".join(index)).replace("<!--SECTIONS-->", "\n".join(sections))
+            f'<div><dt>Outflow</dt><dd>{html.escape(system["outflow"])}</dd></div></dl><div>'
+            + (folded("How It Was Before", len(priors), earlier) if priors else "")
+            + folded("Loops It Has", len(system["loops"]), bullet_list(system["loops"]))
+            + folded("Loops It Lacks", len(system["missing"]), bullet_list(system["missing"]), "lacks")
+            + folded("What the Checks Changed", len(system["changes"]), table)
+            + '</div></div></details>')
+    doc = (template.replace("<!--SECTIONS-->", "\n".join(sections))
            .replace("<!--COUNT-->", str(len(systems)))
-           .replace("<!--REDRAWN-->", str(sum(1 for s in systems if s.get("prior"))))
            .replace("<!--LOOPS-->", str(sum(len(s["loops"]) for s in systems)))
            .replace("<!--MISSING-->", str(sum(len(s["missing"]) for s in systems)))
            .replace("<!--CHANGES-->", str(sum(len(s["changes"]) for s in systems))))
