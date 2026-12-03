@@ -1,0 +1,305 @@
+#!/usr/bin/env python3
+"""Checks every device for a new way in (launch jobs, boot units, accounts, keys) and its defenses.
+A new finding ends the run with `attention`. `show` lists findings; only the owner runs `accept`."""
+
+import fcntl
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+CONFIG_PATH = os.path.join(BASE, "config.json")
+STATE_PATH = os.path.join(BASE, "state.json")
+PROBES = {"mac": "probe_mac.sh", "linux": "probe_linux.sh", "windows": "probe_windows.ps1"}
+SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "-o", "ServerAliveInterval=15"]
+REMOTE_PS1 = "device-guard-probe.ps1"
+
+# How a list is named in a finding.
+LABELS = {
+    "launch-jobs": "launch job", "login-items": "login item", "user-services": "background service",
+    "users": "user account", "admins": "administrator", "authorized-keys": "SSH key",
+    "sudoers.d": "sudo rule", "profiles": "configuration profile", "hosts": "hosts file entry",
+    "apps": "app", "chrome-extensions": "Chrome extension", "hidden-executables": "hidden program",
+    "cron": "scheduled job", "startup": "startup unit", "listening": "program open to the network",
+    "ssh-logins": "SSH login source", "temp-executables": "program in a temp folder",
+    "run-keys": "startup entry", "startup-folder": "Startup folder item", "scheduled-tasks": "scheduled task",
+    "auto-services": "service", "defender-exclusions": "Defender exclusion", "threats": "Defender detection",
+}
+
+# The facts the probes report. The status line names only these and the LABELS above,
+# so a device's probe output can never put its own words, or an address, in the line.
+FACTS = {"sip", "gatekeeper", "filevault", "firewall", "xprotect-updates", "security-updates",
+         "remote-login", "defender", "realtime-protection", "tamper-protection", "firewall-domain",
+         "firewall-private", "firewall-public", "uac", "bitlocker"}
+
+# The routine ledger keeps 160 characters of a status line's reason.
+STATUS_MAX = 160
+
+# Entries Windows writes and removes by itself on every restart.
+TRANSIENT_PREFIXES = {"run-keys": ("Application Restart #",)}
+
+# Lists the probe reads over a window, not as they stand: a login source quiet
+# for the 7 days the probe looks back is not gone, so it never leaves the baseline.
+WINDOWED = {"ssh-logins"}
+
+# How many windowed findings a device remembers having raised, newest kept.
+SEEN_CAP = 200
+
+# A daily scan, not one every run.
+PATCH_EVERY_SECONDS = 20 * 3600
+
+
+def load(path, default):
+    try:
+        with open(path) as handle:
+            return json.load(handle)
+    except (OSError, ValueError):
+        return default
+
+
+def save_state(state):
+    tmp_path = STATE_PATH + ".tmp"
+    with open(tmp_path, "w") as handle:
+        json.dump(state, handle, indent=2, sort_keys=True)
+    os.replace(tmp_path, STATE_PATH)
+
+
+def digest(text):
+    return hashlib.sha1(text.encode()).hexdigest()[:12]
+
+
+def alert_key(text):
+    """An alert's key ignores its numbers, so one that counts days is one finding, not one a day."""
+    return "alert:%s" % digest(re.sub(r"\d+", "#", text))
+
+
+def rekeyed(findings):
+    """A device's open findings with alerts under alert_key, which reads older keys the same way."""
+    return {alert_key(v.get("text", "")) if k.startswith("alert:") else k: v
+            for k, v in findings.items()}
+
+
+def parse(output):
+    """The probe's lines as lists, facts, infos and alerts."""
+    lists, facts, infos, alerts = {}, {}, {}, []
+    for raw in output.splitlines():
+        line = raw.rstrip("\r")
+        kind, _, rest = line.partition(" ")
+        if kind == "@alert" and rest:
+            alerts.append(rest)
+            continue
+        name, _, value = rest.partition(" ")
+        if not name:
+            continue
+        if kind == "@list":
+            if any(value.startswith(p) for p in TRANSIENT_PREFIXES.get(name, ())):
+                continue
+            lists.setdefault(name, set()).add(value)
+        elif kind == "@fact":
+            facts[name] = value
+        elif kind == "@info":
+            infos[name] = value
+    return lists, facts, infos, alerts
+
+
+def run_probe(device, patch):
+    """Runs one device's probe and returns its output, or raises with the reason."""
+    kind = device["kind"]
+    script_path = os.path.join(BASE, PROBES[kind])
+    timeout = device.get("timeout_seconds", 2400 if patch else 600)
+    if kind == "windows":
+        copy = subprocess.run(["scp", "-q", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20",
+                               script_path, "%s:%s" % (device["ssh"], REMOTE_PS1)],
+                              capture_output=True, text=True, timeout=120)
+        if copy.returncode != 0:
+            raise RuntimeError((copy.stderr or "scp failed").strip()[-300:])
+        command = "powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File %s%s" % (
+            REMOTE_PS1, " patch" if patch else "")
+        result = subprocess.run(SSH + [device["ssh"], command], capture_output=True, text=True,
+                                timeout=timeout)
+    else:
+        with open(script_path) as handle:
+            script = handle.read()
+        shell = "bash -s" if kind == "mac" else "sh -s"
+        argv = shell.split() if device.get("local") else SSH + [device["ssh"], shell]
+        result = subprocess.run(argv, input=script, capture_output=True, text=True, timeout=timeout)
+    if "@" not in result.stdout:
+        raise RuntimeError((result.stderr or "the probe printed nothing (exit %d)" % result.returncode).strip()[-300:])
+    return result.stdout
+
+
+def assess(entry, lists, facts, alerts):
+    """Every finding for one device this run, keyed so a finding keeps its key."""
+    baseline = entry.get("baseline")
+    if baseline is None:
+        baseline = {"lists": {k: sorted(v) for k, v in lists.items()}, "facts": dict(facts)}
+        entry["baseline"] = baseline
+
+    findings = {}
+    for list_name, items in lists.items():
+        known = set(baseline["lists"].get(list_name, []))
+        for item in sorted(items - known):
+            findings["new:%s:%s" % (list_name, digest(item))] = "New %s: %s" % (
+                LABELS.get(list_name, list_name), item)
+        # An item that leaves is dropped, so its return is news again. Only for a
+        # list the probe returned, so a failed read cannot empty the baseline.
+        if items and known - items and list_name not in WINDOWED:
+            baseline["lists"][list_name] = sorted(known & items)
+    for fact_name, value in facts.items():
+        was = baseline["facts"].get(fact_name)
+        if was is None:
+            baseline["facts"][fact_name] = value
+        elif was != value:
+            findings["fact:%s" % fact_name] = "%s changed from %s to %s" % (fact_name, was, value)
+    for text in alerts:
+        findings[alert_key(text)] = text
+    return findings
+
+
+def check(device, entry, now):
+    """Reads one device, updates its entry, and returns nothing."""
+    patch = device.get("patch") and device["kind"] == "windows" and \
+        now - entry.get("last_patch", 0) >= PATCH_EVERY_SECONDS
+    try:
+        output = run_probe(device, patch)
+    except Exception as error:
+        entry["misses_since"] = entry.get("misses_since") or now
+        entry["last_error"] = str(error)[-300:]
+        offline_ok = device.get("offline_ok_hours", 24) * 3600
+        if now - entry["misses_since"] >= offline_ok:
+            hours = int((now - entry["misses_since"]) / 3600)
+            entry.setdefault("findings", {})["unreachable"] = {
+                "text": "Could not check it for %d hours: %s" % (hours, entry["last_error"]),
+                "since": entry.get("findings", {}).get("unreachable", {}).get("since", now),
+            }
+        return
+    lists, facts, infos, alerts = parse(output)
+    current = assess(entry, lists, facts, alerts)
+    previous = rekeyed(entry.get("findings", {}))
+    entry["findings"] = {
+        key: {"text": text, "since": previous.get(key, {}).get("since", now)}
+        for key, text in current.items()
+    }
+    # A windowed finding drops out when its source goes quiet and comes back when it
+    # logs in again; remembering it keeps the return from reading as new.
+    seen = [k for k in entry.get("seen", []) if k not in current]
+    seen += sorted(k for k in current if k.split(":")[1:2] and k.split(":")[1] in WINDOWED
+                   and k.startswith("new:"))
+    entry["seen"] = seen[-SEEN_CAP:]
+    entry["last"] = {"lists": {k: sorted(v) for k, v in lists.items()}, "facts": facts}
+    entry["info"] = infos
+    entry["last_ok"] = now
+    entry.pop("misses_since", None)
+    entry.pop("last_error", None)
+    if patch:
+        entry["last_patch"] = now
+
+
+def run_all():
+    config = load(CONFIG_PATH, None)
+    if not config:
+        print("device guard: no config.json beside the script", file=sys.stderr)
+        return 1
+    state = load(STATE_PATH, {})
+    devices = state.setdefault("devices", {})
+    now = time.time()
+    before = {name: set(rekeyed(entry.get("findings", {}))) | set(entry.get("seen", []))
+              for name, entry in devices.items()}
+    with ThreadPoolExecutor(max_workers=len(config["devices"])) as pool:
+        jobs = {device["name"]: pool.submit(check, device, devices.setdefault(device["name"], {}), now)
+                for device in config["devices"]}
+    for name, job in jobs.items():
+        try:
+            job.result()
+        except Exception as error:
+            # A bug in the guard is not a clean device: it stays a finding.
+            devices[name].setdefault("findings", {})["guard-error"] = {
+                "text": "The device guard failed while reading it: %s" % error, "since": now}
+    # A device taken out of the config stops being reported.
+    for name in list(devices):
+        if name not in {d["name"] for d in config["devices"]}:
+            del devices[name]
+    state["checked_at"] = now
+    save_state(state)
+    total = sum(len(e.get("findings", {})) for e in devices.values())
+    print("device guard: %d device(s), %d open finding(s)" % (len(devices), total))
+    for name, entry in sorted(devices.items()):
+        for finding in entry.get("findings", {}).values():
+            print("  %s: %s" % (name, finding["text"]))
+    print(status_line(devices, before, now))
+    return 0
+
+
+def kind_of(key):
+    """A finding's kind for the status line: never its text, which can hold an address or a name."""
+    if key.startswith("new:"):
+        return LABELS.get(key.split(":")[1], "other")
+    if key.startswith("fact:"):
+        return "%s changed" % key[5:] if key[5:] in FACTS else "other"
+    return {"alert": "alert", "unreachable": "unreachable", "guard-error": "guard error"}.get(
+        key.split(":")[0], "other")
+
+
+def status_line(devices, before, now):
+    """The run's one ROUTINE-STATUS line. Only findings this run opened count; the ones already
+    open were reported the run they first appeared, and stay in state.json for `show`."""
+    reached = sum(1 for e in devices.values() if e.get("last_ok") == now)
+    counts = {}
+    for name, entry in sorted(devices.items()):
+        for key in set(entry.get("findings", {})) - before.get(name, set()):
+            label = "%s %s" % (name, kind_of(key))
+            counts[label] = counts.get(label, 0) + 1
+    if not counts:
+        return "ROUTINE-STATUS: ok checked %d of %d devices, 0 new" % (reached, len(devices))
+    head = "ROUTINE-STATUS: attention %d new: " % sum(counts.values())
+    parts = ["%s %d" % pair for pair in sorted(counts.items())]
+    body = ", ".join(parts)
+    while len(head + body) > STATUS_MAX and len(parts) > 1:
+        parts.pop()
+        body = ", ".join(parts) + ", more in show"
+    return (head + body)[:STATUS_MAX]
+
+
+def accept(name=None):
+    """Takes a device's last reading as its normal, which clears every finding but the alerts."""
+    state = load(STATE_PATH, {})
+    for device, entry in state.get("devices", {}).items():
+        if name and device.lower() != name.lower():
+            continue
+        if "last" not in entry:
+            print("%s: never read, nothing to accept" % device)
+            continue
+        entry["baseline"] = {"lists": entry["last"]["lists"], "facts": entry["last"]["facts"]}
+        entry["findings"] = {k: v for k, v in entry.get("findings", {}).items() if k.startswith("alert:")}
+        print("%s: accepted as it was read; %d alert(s) stay open" % (device, len(entry["findings"])))
+    save_state(state)
+    return 0
+
+
+def show():
+    state = load(STATE_PATH, {})
+    for name, entry in sorted(state.get("devices", {}).items()):
+        read = time.strftime("%Y-%m-%d %H:%M", time.localtime(entry["last_ok"])) if entry.get("last_ok") else "never"
+        print("%s (last read %s)" % (name, read))
+        for finding in entry.get("findings", {}).values():
+            print("  - %s" % finding["text"])
+    return 0
+
+
+def main(argv):
+    with open(os.path.join(BASE, ".lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if argv[:1] == ["accept"]:
+            return accept(argv[1] if len(argv) > 1 else None)
+        if argv[:1] == ["show"]:
+            return show()
+        return run_all()
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

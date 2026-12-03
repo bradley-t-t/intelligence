@@ -1,0 +1,20 @@
+[Unit]
+Description=Check every device for new ways in, and keep Defender patched
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=@USER@
+# KillMode=process: routine-run.py hands failures and attention lines to routine-deliver.py,
+# which outlives the wrapper; the default KillMode would kill it when the unit stops.
+ExecStart=@HOME@/bin/routine-run.py device-guard -- /usr/bin/python3 @HOME@/device-guard/device_guard.py
+KillMode=process
+# A new way in goes to the owner's inbox, never to an unattended repair agent
+# that could call it fixed: routine-deliver.py emails at once when this is off.
+Environment=ROUTINE_REPAIR_DISPATCH=off
+# The wrapper reads the run's output back from a regular file to find its
+# ROUTINE-STATUS line; from the journal it would read nothing.
+StandardOutput=append:@HOME@/routine-logs/device-guard-out.log
+StandardError=inherit
+TimeoutStartSec=3000

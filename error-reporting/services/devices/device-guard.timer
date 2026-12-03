@@ -1,0 +1,10 @@
+[Unit]
+Description=Check every device four times a day
+
+[Timer]
+OnCalendar=*-*-* 00/6:20:00
+Persistent=true
+AccuracySec=1m
+
+[Install]
+WantedBy=timers.target
