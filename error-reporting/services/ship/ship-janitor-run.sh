@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Nightly: runs ShipJanitorService.py (installed as ~/ship/ship-janitor.py) over ssh on the Mac and
-# the PC, and merges what they print into ~/ship/janitor.json. A machine that is asleep is not an error.
+# the PC, and here on the Pi over every checkout in the home folder, push only, so a commit that exists
+# on one disk alone reaches GitHub. Merges what they print into ~/ship/janitor.json. A machine that is
+# asleep is not an error.
 set -uo pipefail
 
 SHIP=/home/sunday/ship
@@ -13,20 +15,22 @@ for host in trenton-mac trentons-desktop; do
     "python3 - $OWNERS" < "$SHIP/ship-janitor.py" > "$TMP/$host.json" 2> "$TMP/$host.err"
   echo $? > "$TMP/$host.code"
 done
+timeout 1800 python3 "$SHIP/ship-janitor.py" --root=/home/sunday --push-only $OWNERS > "$TMP/pi.json" 2> "$TMP/pi.err"
+echo $? > "$TMP/pi.code"
 
 python3 - "$TMP" "$SHIP/janitor.json" <<'PY'
 import datetime, json, os, sys
 tmp, out = sys.argv[1], sys.argv[2]
 merged = {"at": datetime.datetime.now().isoformat(timespec="seconds"), "machines": {}, "unreachable": [],
           "pushed": [], "swept": [], "left": [], "errors": []}
-for host in ("trenton-mac", "trentons-desktop"):
+for host in ("trenton-mac", "trentons-desktop", "pi"):
     code = int(open(os.path.join(tmp, host + ".code")).read())
     err = open(os.path.join(tmp, host + ".err"), errors="ignore").read().strip()[-300:]
     try:
         got = json.loads(open(os.path.join(tmp, host + ".json")).read().strip().splitlines()[-1])
     except (IndexError, ValueError):
         got = None
-    if got is None and code == 255:
+    if got is None and code == 255 and host != "pi":
         merged["unreachable"].append(host)
         merged["machines"][host] = "unreachable: " + (err.splitlines() or ["no answer"])[-1]
         continue

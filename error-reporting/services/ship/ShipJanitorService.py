@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Pushes commits that exist on only this disk, then removes finished worktrees and branches that lose
-nothing. It is piped over ssh to the Mac (Python 3.9) and the PC, so it uses the standard library only."""
+nothing. It is piped over ssh to the Mac (Python 3.9) and the PC, so it uses the standard library only.
+On the Pi it runs with --root=<home> --push-only: it pushes what is only there and removes nothing."""
 import json
 import os
 import re
@@ -10,8 +11,10 @@ import sys
 import time
 
 DRY = "--dry-run" in sys.argv
+PUSH_ONLY = "--push-only" in sys.argv
 OWNERS = {a.lower() for a in sys.argv[1:] if not a.startswith("--")}
-ROOT = os.path.join(os.path.expanduser("~"), "Development")
+ROOTS = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--root=")]
+ROOT = ROOTS[0] if ROOTS else os.path.join(os.path.expanduser("~"), "Development")
 REBUILDABLE = {"node_modules", "dist", "build", "out", ".next", ".vercel", ".turbo", "coverage", "__pycache__"}
 DAY = 86400
 report = {"host": socket.gethostname(), "checkouts": 0, "pushed": [], "swept": [], "left": [], "errors": []}
@@ -29,7 +32,9 @@ def checkouts():
         depth = top[len(ROOT):].count(os.sep)
         if os.path.isdir(os.path.join(top, ".git")):
             yield top
-        dirs[:] = [] if depth >= 5 else [d for d in dirs if d not in REBUILDABLE and d != ".git"]
+        # A whole home folder keeps caches and tool folders under dot names, and no checkout lives there.
+        dirs[:] = [] if depth >= 5 else [d for d in dirs if d not in REBUILDABLE and d != ".git"
+                                         and not (ROOTS and d.startswith("."))]
 
 
 def landed(cwd, ref, main):
@@ -105,7 +110,15 @@ def why_not(path, branch, main, busy, tracks):
 
 
 def tend(cwd, busy):
-    git(cwd, "fetch", "origin") if DRY else git(cwd, "fetch", "--prune", "origin")
+    try:
+        git(cwd, "fetch", "origin") if DRY else git(cwd, "fetch", "--prune", "origin")
+    except RuntimeError as error:
+        # A clone of a repo that is gone loses nothing when it holds no commit or edit of its own.
+        if git(cwd, "rev-list", "-n1", "--all", "--not", "--remotes=origin") or git(cwd, "status", "--porcelain"):
+            raise
+        report["left"].append({"path": cwd, "reason": "origin cannot be fetched and nothing here is unpushed: "
+                               + str(error)[-150:]})
+        return
     main = "origin/main"
     if not git(cwd, "rev-parse", "--verify", "-q", main, check=False):
         report["left"].append({"path": cwd, "reason": "no origin/main"})
@@ -123,6 +136,8 @@ def tend(cwd, busy):
     for tree in trees:
         if tree.get("detached") and tree.get("HEAD") and unpushed(cwd, tree["HEAD"], main):
             push(cwd, None, tree["HEAD"])
+    if PUSH_ONLY:
+        return
     if not DRY:
         git(cwd, "worktree", "prune")
     held = set()
@@ -157,7 +172,7 @@ def tend(cwd, busy):
 
 
 def main():
-    busy = busy_dirs() if sys.platform != "win32" else None
+    busy = busy_dirs() if sys.platform != "win32" and not PUSH_ONLY else None
     for cwd in checkouts():
         url = subprocess.run(["git", "-C", cwd, "remote", "get-url", "origin"], capture_output=True, text=True).stdout
         owner = re.search(r"github\.com[:/]([^/]+)/", url)
