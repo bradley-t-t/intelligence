@@ -14,9 +14,14 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        # The merge commit and the main it lands on, so the door can see a chart edited and dated in one change.
+        with:
+          fetch-depth: 2
       # The Pi runs 3.11, and the runner's own python3 is newer, so the door has to be told which
       # version to use: syntax the Pi cannot import otherwise passes here and fails there.
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.11'
       - run: python3 error-reporting/services/systems/SystemDrawingService.py door
+        env:
+          SYSTEMS_BASE: HEAD^1

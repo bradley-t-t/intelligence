@@ -6,7 +6,9 @@
                                            holds it, for the chat's diagram tool; exit 1 when the file is not what systems.json gives
   SystemDrawingService.py check            print `systems: N undrawn: N unchecked: N overcap: N unworded: N undefined: N crossed: N unlinked: N
                                            unowned: N unpublished: N stale: N untested: N` on one line; exit 1 unless every count but untested is 0
-  SystemDrawingService.py door             the counts a pull request must leave at 0, the ones its own change can break
+  SystemDrawingService.py door             the counts a pull request must leave at 0, the ones its own change can break, and
+                                           `selfchecked`: a chart the change both edits and dates, compared with SYSTEMS_BASE
+                                           (default: where the branch left origin/main)
   SystemDrawingService.py page <out.html>  write the Systems Index page: the list of systems, and a view each for the overview, the network and every system
   SystemDrawingService.py stamp            record that the page as it builds now is the one published
 """
@@ -15,6 +17,7 @@ import hashlib
 import html
 import itertools
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -31,6 +34,8 @@ PUBLISHED = HERE / "published.txt"
 MAX_SYSTEMS, MAX_PRIOR, MAX_APART = 30, 3, 2
 # Feedback loops one chart may hold, so a new one replaces the weakest rather than piling up beside it.
 MAX_CHECKS = 8
+# What a chart says. A change to any of these needs a second reader before its `checked` date moves.
+CHART_FIELDS = ("now", "goal", "stock", "keep")
 REPO = HERE.parents[2]
 # Checkouts of the other repos an entry may name as <repo>:<path>, on the Mac or the Pi.
 CHECKOUTS = {"sunday": [pathlib.Path(p).expanduser() for p in ("~/Development/GitHub/AI/sunday", "~/work/sunday")]}
@@ -552,6 +557,28 @@ def stale_paths(systems):
     return stale, untested
 
 
+def charts_and_dates(data):
+    """Each chart's fields and its `checked` date, by slug, the overview included."""
+    found = {s["slug"]: ({k: s.get(k) for k in CHART_FIELDS}, s.get("checked")) for s in data["systems"]}
+    overview = data.get("overview", {})
+    found["overview"] = ({k: v for k, v in overview.items() if k != "checked"}, overview.get("checked"))
+    return found
+
+
+def self_checked():
+    """Charts this change both edits and dates as checked. Only a turn that did not make an edit may date it, so the
+    edit waits for a second reader (the judge's next pass) instead of reaching the index as checked on one reading."""
+    git = ["git", "-C", str(REPO)]
+    base = os.environ.get("SYSTEMS_BASE") or subprocess.run(git + ["merge-base", "HEAD", "origin/main"],
+                                                            capture_output=True, text=True).stdout.strip()
+    shown = subprocess.run(git + ["show", f"{base}:{DATA.relative_to(REPO)}"], capture_output=True, text=True) if base else None
+    if not shown or shown.returncode:
+        return [f"systems.json could not be read at {base or 'the base'} to compare with"]
+    before, after = charts_and_dates(json.loads(shown.stdout)), charts_and_dates(json.loads(DATA.read_text()))
+    return [f"{slug} is edited and dated {date} in one change; leave the date for a turn that did not make the edit"
+            for slug, (chart, date) in after.items() if slug in before and chart != before[slug][0] and date != before[slug][1]]
+
+
 def counts(at_door=False):
     """Every count as name -> its lines. At the door (a pull request) only the ones a change itself can break."""
     systems = load()
@@ -571,10 +598,13 @@ def counts(at_door=False):
                        for groups in [pieces(s["now"])] if len(groups) > 1],
              "unlinked": network.unlinked(systems, projects())}
     if at_door:
+        found["selfchecked"] = self_checked()
         return found
     today = datetime.date.today()
-    found["unchecked"] = [s["slug"] for s in systems
-                          if (today - datetime.date.fromisoformat(s["checked"])).days > CHECK_DAYS]
+    # The overview is compared too, by the full pass, so it carries a date like every system.
+    dated = systems + [dict(slug="overview", checked=json.loads(DATA.read_text())["overview"].get("checked"))]
+    found["unchecked"] = [s["slug"] for s in dated
+                          if not s["checked"] or (today - datetime.date.fromisoformat(s["checked"])).days > CHECK_DAYS]
     found["unpublished"] = [] if PUBLISHED.exists() and PUBLISHED.read_text().strip() == page_hash() else ["the page"]
     found["stale"], found["untested"] = stale_paths(systems)
     jobs, timers = network.schedule()
@@ -595,7 +625,7 @@ def counts(at_door=False):
 def check(at_door=False):
     found = counts(at_door)
     shown = [name for name in ("undrawn", "unchecked", "overcap", "unworded", "undefined", "crossed", "split", "unlinked", "unowned", "unpublished",
-                               "stale", "untested") if name in found]
+                               "stale", "selfchecked", "untested") if name in found]
     print(" ".join([f"systems: {len(load())}"] + [f"{name}: {len(found[name])}" for name in shown]))
     bad = [(name, line) for name in shown if name not in ("unpublished", "untested") for line in found[name]]
     for name, line in bad:
