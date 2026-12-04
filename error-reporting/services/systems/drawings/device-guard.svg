@@ -8,11 +8,11 @@
 <path d="M284.7 152.0L391.0 195.2" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#device-guard-loop)"/>
 <path d="M474.0 191.5L474.0 152.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#device-guard-loop)"/>
 <path d="M581.0 107.0L685.0 107.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#device-guard-loop)"/>
-<path d="M863.0 143.2L967.0 185.5" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#device-guard-loop)"/>
-<path d="M967.0 229.0L869.0 229.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#device-guard-loop)"/>
+<path d="M863.0 143.2L963.3 184.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#device-guard-loop)"/>
+<path d="M963.0 229.0L869.0 229.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#device-guard-loop)"/>
 <path d="M474.0 306.0L474.0 266.5" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#device-guard-loop)"/>
-<path d="M174.0 306.0L174.0 274.0" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#device-guard-miss)"/>
-<path d="M963.0 107.0L863.0 107.0" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#device-guard-miss)"/>
+<path d="M174.0 298.5L174.0 274.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#device-guard-loop)"/>
+<path d="M963.0 107.0L863.0 107.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#device-guard-loop)"/>
 <path d="M1074.0 306.0L1074.0 274.0" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#device-guard-miss)"/>
 <rect x="66.0" y="187.0" width="216" height="84" rx="16" style="fill:var(--in);fill-opacity:.16;stroke:var(--in);stroke-width:1.6"/>
 <text x="174.0" y="210.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Device Changes</text>
@@ -46,11 +46,11 @@
 <text x="774.0" y="103.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The owner gets an email</text>
 <text x="774.0" y="118.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and a ticket. No repair</text>
 <text x="774.0" y="133.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">turn is sent.</text>
-<rect x="970.0" y="187.0" width="208" height="84" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
+<rect x="966.0" y="187.0" width="216" height="84" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
 <text x="1074.0" y="210.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Accept Command</text>
 <text x="1074.0" y="225.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Only the owner should run it.</text>
-<text x="1074.0" y="240.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It takes a device as normal,</text>
-<text x="1074.0" y="255.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">but every alert stays open.</text>
+<text x="1074.0" y="240.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It takes a device&#x27;s last reading,</text>
+<text x="1074.0" y="255.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">its alerts included, as normal.</text>
 <rect x="366.0" y="309.0" width="216" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
 <circle cx="376.0" cy="319.0" r="3.4" style="fill:var(--loop)"/>
 <path d="M566.0 323.0L573.0 316.0M567.6 316.0L573.0 316.0L573.0 321.4" style="fill:none;stroke:var(--text);stroke-width:1.2"/>
@@ -58,24 +58,26 @@
 <text x="474.0" y="347.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">One unread for a day, or longer</text>
 <text x="474.0" y="362.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">for the Mac and the PC, becomes</text>
 <text x="474.0" y="377.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">a finding. Disk Upkeep reads it.</text>
-<rect x="70.0" y="309.0" width="208" height="84" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
-<circle cx="80.0" cy="319.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
-<text x="174.0" y="332.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Reviewed Crontab</text>
-<text x="174.0" y="347.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">No reviewed copy of the Pi</text>
-<text x="174.0" y="362.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">crontab exists, so an agent&#x27;s</text>
-<text x="174.0" y="377.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">crontab edit is a finding.</text>
-<rect x="966.0" y="65.0" width="216" height="84" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
-<circle cx="976.0" cy="75.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
+<rect x="66.0" y="301.5" width="216" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="76.0" cy="311.5" r="3.4" style="fill:var(--loop)"/>
+<path d="M266.0 315.5L273.0 308.5M267.6 308.5L273.0 308.5L273.0 313.9" style="fill:none;stroke:var(--text);stroke-width:1.2"/>
+<text x="174.0" y="325.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Reviewed Crontab</text>
+<text x="174.0" y="340.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">A line in the reviewed copy of</text>
+<text x="174.0" y="355.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">the Pi crontab is not a finding.</text>
+<text x="174.0" y="370.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">The Loop Builder and the Nightly</text>
+<text x="174.0" y="385.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Review add their new lines to it.</text>
+<rect x="966.0" y="65.0" width="216" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="976.0" cy="75.0" r="3.4" style="fill:var(--loop)"/>
 <text x="1074.0" y="88.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Findings Raised Until Closed</text>
-<text x="1074.0" y="103.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each run now raises every open</text>
-<text x="1074.0" y="118.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">finding until it is accepted or</text>
-<text x="1074.0" y="133.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">clears. No run has shown it yet.</text>
-<rect x="970.0" y="309.0" width="208" height="84" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
-<circle cx="980.0" cy="319.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
+<text x="1074.0" y="103.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each run raises every open</text>
+<text x="1074.0" y="118.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">finding again until it is</text>
+<text x="1074.0" y="133.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">accepted or clears.</text>
+<rect x="966.0" y="309.0" width="216" height="84" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
+<circle cx="976.0" cy="319.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
 <text x="1074.0" y="332.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Alerts Never Accepted</text>
-<text x="1074.0" y="347.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Accept cannot clear an alert,</text>
-<text x="1074.0" y="362.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">so a setting the owner keeps</text>
-<text x="1074.0" y="377.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">holds the run in attention.</text>
+<text x="1074.0" y="347.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Accept now quiets an alert the</text>
+<text x="1074.0" y="362.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">owner keeps, but nobody has run</text>
+<text x="1074.0" y="377.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">it, so the run stays in attention.</text>
 <rect x="313.6" y="220.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="331.0" y="232.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
 <rect x="597.9" y="220.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
@@ -86,17 +88,17 @@
 <text x="474.0" y="173.4" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Counts</text>
 <rect x="608.2" y="98.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="628.5" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Warns</text>
-<rect x="893.5" y="157.2" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="919.5" y="169.7" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Decides</text>
-<rect x="895.0" y="220.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="921.0" y="232.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Accepts</text>
+<rect x="892.6" y="156.8" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="918.6" y="169.3" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Decides</text>
+<rect x="894.0" y="220.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="920.0" y="232.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Accepts</text>
 <rect x="456.6" y="279.1" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="474.0" y="291.6" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
-<rect x="128.1" y="281.0" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="174.0" y="293.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not told apart</text>
-<rect x="886.9" y="98.0" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="918.5" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not again</text>
-<rect x="1036.7" y="281.0" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="1074.0" y="293.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not cleared</text>
+<rect x="136.7" y="279.1" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="174.0" y="291.6" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Tells apart</text>
+<rect x="881.1" y="98.0" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="918.5" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Warns again</text>
+<rect x="1033.8" y="281.0" width="80.4" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="1074.0" y="293.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not used yet</text>
 <g transform="translate(0 430)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:var(--stock);fill-opacity:1;stroke:var(--stock);stroke-width:1.3"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Open Findings</text><rect x="202" y="-10" width="16" height="12" rx="4" style="fill:var(--in);fill-opacity:0.16;stroke:var(--in);stroke-width:1.3"/><path d="M221 -4L233 -4" style="fill:none;stroke:var(--in);stroke-width:2.4"/><path d="M232 -8L239 -4L232 0z" style="fill:var(--in)"/><text x="244" y="0" style="fill:var(--soft);font-size:10.5px">Adds to the Stock</text><rect x="358" y="-10" width="16" height="12" rx="4" style="fill:var(--out);fill-opacity:0.16;stroke:var(--out);stroke-width:1.3"/><path d="M377 -4L389 -4" style="fill:none;stroke:var(--out);stroke-width:2.4"/><path d="M388 -8L395 -4L388 0z" style="fill:var(--out)"/><text x="400" y="0" style="fill:var(--soft);font-size:10.5px">Takes From the Stock</text><rect x="532" y="-10" width="16" height="12" rx="4" style="fill:var(--loop);fill-opacity:0.16;stroke:var(--loop);stroke-width:1.3"/><path d="M551 -4L563 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M562 -8L569 -4L562 0z" style="fill:var(--loop)"/><text x="574" y="0" style="fill:var(--soft);font-size:10.5px">A Check and Its Feedback</text><rect x="730" y="-10" width="16" height="12" rx="4" style="fill:var(--miss);fill-opacity:0;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M749 -4L761 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M760 -8L767 -4L760 0z" style="fill:var(--miss)"/><text x="772" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><rect x="869" y="-10" width="16" height="12" rx="4" style="fill:var(--help);fill-opacity:0;stroke:var(--help);stroke-width:1.3"/><text x="891" y="0" style="fill:var(--soft);font-size:10.5px">A Helper</text><path d="M955 -1L962 -8M956.6 -8L962 -8L962 -2.6" style="fill:none;stroke:var(--stock);stroke-width:1.2"/><text x="974" y="0" style="fill:var(--soft);font-size:10.5px">Another System</text></g>
 </svg>

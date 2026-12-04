@@ -8,14 +8,14 @@
 <path d="M885.0 107.0L963.5 107.0" style="fill:none;stroke:var(--out);stroke-width:2.4" marker-end="url(#claude-setup-sync-out)"/>
 <path d="M174.0 176.5L174.0 152.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#claude-setup-sync-loop)"/>
 <path d="M474.0 184.0L474.0 144.5" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#claude-setup-sync-loop)"/>
-<path d="M774.0 184.0L774.0 152.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#claude-setup-sync-loop)"/>
+<path d="M774.0 184.0L774.0 159.5" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#claude-setup-sync-loop)"/>
 <path d="M1074.0 191.5L1074.0 144.5" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#claude-setup-sync-loop)"/>
 <path d="M272.0 311.1L363.3 274.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#claude-setup-sync-loop)"/>
 <path d="M681.8 313.5L584.7 274.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#claude-setup-sync-loop)"/>
 <path d="M474.0 274.0L474.0 306.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#claude-setup-sync-loop)"/>
 <path d="M963.3 428.0L866.2 388.5" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#claude-setup-sync-miss)"/>
 <path d="M174.0 428.0L174.0 396.0" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#claude-setup-sync-miss)"/>
-<path d="M474.0 428.0L474.0 396.0" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#claude-setup-sync-miss)"/>
+<path d="M474.0 420.5L474.0 396.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#claude-setup-sync-loop)"/>
 <path d="M774.0 428.0L774.0 388.5" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#claude-setup-sync-miss)"/>
 <path d="M1074.0 306.0L1074.0 266.5" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#claude-setup-sync-miss)"/>
 <rect x="66.5" y="65.0" width="215" height="84" rx="16" style="fill:var(--in);fill-opacity:.16;stroke:var(--in);stroke-width:1.6"/>
@@ -27,12 +27,13 @@
 <text x="474.0" y="96.0" text-anchor="middle" style="fill:var(--onink);font-size:12px;font-weight:600">Setup Differences</text>
 <text x="474.0" y="111.0" text-anchor="middle" style="fill:var(--onink);font-size:11px;opacity:.72">They are between the Mac,</text>
 <text x="474.0" y="126.0" text-anchor="middle" style="fill:var(--onink);font-size:11px;opacity:.72">the Pi and the PC.</text>
-<rect x="666.0" y="65.0" width="216" height="84" rx="16" style="fill:var(--out);fill-opacity:.16;stroke:var(--out);stroke-width:1.6"/>
-<path d="M866.0 79.0L873.0 72.0M867.6 72.0L873.0 72.0L873.0 77.4" style="fill:none;stroke:var(--text);stroke-width:1.2"/>
-<text x="774.0" y="88.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Copy to Match</text>
-<text x="774.0" y="103.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It sends the Mac&#x27;s skills, hooks</text>
-<text x="774.0" y="118.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and shared CLAUDE.md sections,</text>
-<text x="774.0" y="133.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and matches the PC&#x27;s plugins.</text>
+<rect x="666.0" y="57.5" width="216" height="99" rx="16" style="fill:var(--out);fill-opacity:.16;stroke:var(--out);stroke-width:1.6"/>
+<path d="M866.0 71.5L873.0 64.5M867.6 64.5L873.0 64.5L873.0 69.9" style="fill:none;stroke:var(--text);stroke-width:1.2"/>
+<text x="774.0" y="81.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Copy to Match</text>
+<text x="774.0" y="96.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">It sends the Mac&#x27;s skills, hooks</text>
+<text x="774.0" y="111.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">and shared CLAUDE.md sections,</text>
+<text x="774.0" y="126.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">and gives the PC and the Pi</text>
+<text x="774.0" y="141.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">the merged plugins.</text>
 <rect x="966.5" y="72.5" width="215" height="69" rx="16" style="fill:var(--out);fill-opacity:.16;stroke:var(--out);stroke-width:1.6"/>
 <text x="1074.0" y="96.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Matching Machines</text>
 <text x="1074.0" y="111.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">The run reads each one again</text>
@@ -91,12 +92,13 @@
 <text x="174.0" y="469.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">An edit on the Pi or the PC is</text>
 <text x="174.0" y="484.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">now kept and raised, but no</text>
 <text x="174.0" y="499.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">run has shown it yet.</text>
-<rect x="366.0" y="431.0" width="216" height="84" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
-<circle cx="376.0" cy="441.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
-<text x="474.0" y="454.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Connectors and Pi Plugins</text>
-<text x="474.0" y="469.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The sync now reads the PC&#x27;s</text>
-<text x="474.0" y="484.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Claude-Data folder, but no run</text>
-<text x="474.0" y="499.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">has shown a gap caught yet.</text>
+<rect x="366.0" y="423.5" width="216" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="376.0" cy="433.5" r="3.4" style="fill:var(--loop)"/>
+<text x="474.0" y="447.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Connectors and Pi Plugins</text>
+<text x="474.0" y="462.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">It reads the PC&#x27;s Claude-Data</text>
+<text x="474.0" y="477.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">folder and compares connectors.</text>
+<text x="474.0" y="492.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">An app file it cannot find is</text>
+<text x="474.0" y="507.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">a ticket.</text>
 <rect x="666.0" y="431.0" width="216" height="84" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
 <circle cx="676.0" cy="441.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
 <text x="774.0" y="454.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Spent Remove Lines</text>
@@ -119,8 +121,8 @@
 <text x="174.0" y="169.6" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Repairs</text>
 <rect x="450.9" y="157.1" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="474.0" y="169.6" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Counts</text>
-<rect x="739.5" y="159.0" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="774.0" y="171.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Sets scope</text>
+<rect x="739.5" y="160.9" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="774.0" y="173.4" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Sets scope</text>
 <rect x="1050.9" y="159.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="1074.0" y="171.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Proves</text>
 <rect x="286.3" y="282.3" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
@@ -133,8 +135,8 @@
 <text x="919.4" y="413.6" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not listed</text>
 <rect x="136.7" y="403.0" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="174.0" y="415.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not guarded</text>
-<rect x="442.4" y="403.0" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="474.0" y="415.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">No ticket</text>
+<rect x="453.8" y="401.1" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="474.0" y="413.6" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
 <rect x="742.4" y="401.1" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="774.0" y="413.6" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Never cut</text>
 <rect x="1036.7" y="279.1" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
