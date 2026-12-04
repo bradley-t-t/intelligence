@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="chart-claude-setup-sync" viewBox="0 0 1008 1166" role="img" aria-label="Claude Setup Sync" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1008px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-claude-setup-sync" viewBox="0 0 1008 1181" role="img" aria-label="Claude Setup Sync" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1008px;width:100%;height:auto">
 <style>.chart-claude-setup-sync { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --good: #00a383; --bad: #c42b3a; --loop: #1b64be; --miss: #c47f00; --help: #6e6e73; --system: #a02f9a; } @media (prefers-color-scheme: dark) { .chart-claude-setup-sync { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --good: #2ab593; --bad: #dc3b4a; --loop: #338ced; --miss: #d28e05; --help: #7c7c80; --system: #cf5fbc; } } [data-mode=light] .chart-claude-setup-sync, [data-theme=light] .chart-claude-setup-sync { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --good: #00a383; --bad: #c42b3a; --loop: #1b64be; --miss: #c47f00; --help: #6e6e73; --system: #a02f9a; } [data-mode=dark] .chart-claude-setup-sync, [data-theme=dark] .chart-claude-setup-sync { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --good: #2ab593; --bad: #dc3b4a; --loop: #338ced; --miss: #d28e05; --help: #7c7c80; --system: #cf5fbc; }</style>
 <defs><marker id="claude-setup-sync-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="claude-setup-sync-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--bad)"/></marker><marker id="claude-setup-sync-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--loop)"/></marker><marker id="claude-setup-sync-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--miss)"/></marker><marker id="claude-setup-sync-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--help)"/></marker></defs>
-<rect width="1008" height="1166" style="fill:var(--label)"/>
+<rect width="1008" height="1181" style="fill:var(--label)"/>
 <text x="24" y="27" style="fill:var(--text);font-size:15px;font-weight:700;letter-spacing:-.01em">Claude Setup Sync</text>
 <g transform="translate(0 52)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.3;stroke:var(--bad);stroke-width:2.2"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Setup Differences (Keep It Low)</text><rect x="308" y="-10" width="16" height="12" rx="4" style="fill:var(--good);fill-opacity:0.16;stroke:var(--good);stroke-width:1.3"/><path d="M313.3 -3.8L315.2 -1.9L318.9 -6.1" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M327 -4L339 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M338 -8L345 -4L338 0z" style="fill:var(--good)"/><text x="350" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><rect x="447" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.16;stroke:var(--bad);stroke-width:1.3"/><path d="M452.8 -6.2L457.2 -1.8M457.2 -6.2L452.8 -1.8" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/><path d="M466 -4L478 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M477 -8L484 -4L477 0z" style="fill:var(--bad)"/><text x="489" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><rect x="633" y="-10" width="16" height="12" rx="4" style="fill:var(--loop);fill-opacity:0.16;stroke:var(--loop);stroke-width:1.3"/><path d="M652 -4L664 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M663 -8L670 -4L663 0z" style="fill:var(--loop)"/><text x="675" y="0" style="fill:var(--soft);font-size:10.5px">A Check and Its Feedback</text><rect x="831" y="-10" width="16" height="12" rx="4" style="fill:var(--miss);fill-opacity:0;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M850 -4L862 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M861 -8L868 -4L861 0z" style="fill:var(--miss)"/><text x="873" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><rect x="24" y="10" width="16" height="12" rx="4" style="fill:var(--help);fill-opacity:0;stroke:var(--help);stroke-width:1.3"/><text x="46" y="20" style="fill:var(--soft);font-size:10.5px">A Helper</text><rect x="107" y="10" width="16" height="12" rx="4" style="fill:var(--system);fill-opacity:0.16;stroke:var(--system);stroke-width:1.3"/><path d="M112 18.5L118 12.5M113.6 12.5L118 12.5L118 16.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/><text x="129" y="20" style="fill:var(--soft);font-size:10.5px">Another System</text></g><g transform="translate(0 46)">
 <path d="M184.0 178.5L184.0 233.5" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#claude-setup-sync-bad)"/>
@@ -17,7 +17,7 @@
 <path d="M713.0 881.0L637.0 881.0Q628.0 881.0 628.0 872.0L628.0 737.5Q628.0 728.5 619.0 728.5L602.0 728.5" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#claude-setup-sync-miss)"/>
 <path d="M713.5 728.5L624.0 728.5Q615.0 728.5 615.0 719.5L615.0 293.0Q615.0 284.0 606.0 284.0L602.0 284.0" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#claude-setup-sync-miss)"/>
 <path d="M615.0 881.0L691.0 881.0Q700.0 881.0 700.0 872.0L700.0 440.0Q700.0 431.0 709.0 431.0L713.0 431.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#claude-setup-sync-loop)"/>
-<path d="M713.0 1033.5L624.0 1033.5Q615.0 1033.5 615.0 1024.5L615.0 748.5Q615.0 739.5 606.0 739.5L602.0 739.5" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#claude-setup-sync-miss)"/>
+<path d="M713.0 1041.0L624.0 1041.0Q615.0 1041.0 615.0 1032.0L615.0 748.5Q615.0 739.5 606.0 739.5L602.0 739.5" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#claude-setup-sync-miss)"/>
 <path d="M720.0 583.5L615.0 583.5" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#claude-setup-sync-miss)"/>
 <rect x="76.5" y="76.5" width="215" height="99" rx="16" style="fill:var(--bad);fill-opacity:.16;stroke:var(--bad);stroke-width:1.6"/>
 <path d="M87.8 87.8L93.2 93.2M93.2 87.8L87.8 93.2" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/>
@@ -37,10 +37,10 @@
 <text x="98.0" y="391.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 3 · Takes From the Stock</text>
 <path d="M276.0 388.0L283.0 381.0M277.6 381.0L283.0 381.0L283.0 386.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
 <text x="184.0" y="412.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Copy to Match</text>
-<text x="184.0" y="427.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It sends the Mac&#x27;s skills, hooks</text>
-<text x="184.0" y="442.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and shared CLAUDE.md sections,</text>
-<text x="184.0" y="457.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and gives the PC and the Pi</text>
-<text x="184.0" y="472.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the merged plugins.</text>
+<text x="184.0" y="427.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It sends the Mac&#x27;s skills, hooks,</text>
+<text x="184.0" y="442.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">memory notes and shared CLAUDE.md</text>
+<text x="184.0" y="457.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">sections, and gives the PC and the</text>
+<text x="184.0" y="472.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Pi the merged plugins.</text>
 <rect x="76.5" y="541.5" width="215" height="84" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
 <path d="M87.1 555.7L89.5 558.1L94.1 552.9" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
 <text x="98.5" y="559.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 4 · Takes From the Stock</text>
@@ -120,13 +120,14 @@
 <text x="504.0" y="892.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">folder and compares connectors.</text>
 <text x="504.0" y="907.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">An app file it cannot find is</text>
 <text x="504.0" y="922.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">a ticket.</text>
-<rect x="716.0" y="984.0" width="216" height="99" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
+<rect x="716.0" y="984.0" width="216" height="114" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
 <circle cx="730.0" cy="998.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
 <text x="738.0" y="1001.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Missing Loop</text>
 <text x="824.0" y="1022.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Spent Remove Lines</text>
-<text x="824.0" y="1037.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Finished lines stay on the list.</text>
-<text x="824.0" y="1052.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Past ten lines, the sync copies</text>
-<text x="824.0" y="1067.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">nothing.</text>
+<text x="824.0" y="1037.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A line with nothing to remove for a</text>
+<text x="824.0" y="1052.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">day is now raised, but no run has</text>
+<text x="824.0" y="1067.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">shown it yet. Past ten lines, the</text>
+<text x="824.0" y="1082.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">sync copies nothing.</text>
 <rect x="723.0" y="534.0" width="202" height="99" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
 <circle cx="737.0" cy="548.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
 <text x="745.0" y="551.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Missing Loop</text>
@@ -160,8 +161,8 @@
 <text x="615.0" y="509.8" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not guarded</text>
 <rect x="679.8" y="804.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="700.0" y="817.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
-<rect x="632.4" y="1024.5" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="664.0" y="1037.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Never cut</text>
+<rect x="618.1" y="1032.0" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="664.0" y="1044.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not raised yet</text>
 <rect x="619.6" y="574.5" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="657.0" y="587.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not renewed</text>
 </g></svg>
