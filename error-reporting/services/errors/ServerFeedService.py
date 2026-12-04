@@ -58,7 +58,7 @@ ROUTINES = [
         "label": "Daily Maintenance",
         "kind": "routine",
         "cadence": "Daily",
-        "does": "Re-measures every live site on PageSpeed, files a ticket for anything under 90, and closes the ones that now clear it.",
+        "does": "Re-measures every live site on PageSpeed, files a ticket for anything under 95, and closes the ones that now clear it.",
         "behind_after_minutes": 60 * 26,
     },
     {
