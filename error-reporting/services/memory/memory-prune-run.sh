@@ -35,4 +35,7 @@ tail -c 1200 "$LOG"
 ls -t "$LOGS/$ID"-2*.log 2>/dev/null | tail -n +9 | xargs -r rm -f
 [ "$TURN" -eq 0 ] || attention "the prune's turn ended with exit $TURN, so nothing was sent to the Mac"
 python3 "$SERVICE" push || attention "the pruned notes were not all sent to the Mac; the lines above say which"
+# A folder the prune could not bring under its cap is raised, not only written in its log.
+OVER=$(python3 "$SERVICE" over) || attention "whether the notes are under their caps could not be read"
+[ -z "$OVER" ] || attention "notes still over their cap after the prune: $(echo "$OVER" | paste -sd ';' - | sed 's/;/; /g')"
 echo "ROUTINE-STATUS: ok"
