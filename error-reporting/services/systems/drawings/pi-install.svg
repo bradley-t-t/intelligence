@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1248 442" role="img" aria-label="Pi Install" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1248px;width:100%;height:auto">
+<defs><marker id="pi-install-stock" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#0a0a0a"/></marker><marker id="pi-install-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#00b894"/></marker><marker id="pi-install-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#e88a00"/></marker><marker id="pi-install-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#1b64be"/></marker><marker id="pi-install-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#c92a6b"/></marker><marker id="pi-install-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#8a8a8f"/></marker></defs>
+<rect width="1248" height="442" style="fill:#ffffff"/>
+<text x="24" y="27" style="fill:#0b0b0c;font-size:15px;font-weight:700;letter-spacing:-.01em">Pi Install</text>
+<path d="M269.0 229.0L390.0 229.0" style="fill:none;stroke:#00b894;stroke-width:2.4" marker-end="url(#pi-install-in)"/>
+<path d="M558.0 229.0L670.0 229.0" style="fill:none;stroke:#e88a00;stroke-width:2.4" marker-end="url(#pi-install-out)"/>
+<path d="M474.0 199.0L474.0 152.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#pi-install-loop)"/>
+<path d="M970.0 229.0L878.0 229.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#pi-install-loop)"/>
+<path d="M370.0 308.7L266.2 266.5" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#pi-install-loop)"/>
+<path d="M174.0 306.0L174.0 266.5" style="fill:none;stroke:#c92a6b;stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#pi-install-miss)"/>
+<rect x="366.5" y="65.0" width="215" height="84" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="376.5" cy="75.0" r="3.4" style="fill:#1b64be"/>
+<text x="474.0" y="88.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Install Check</text>
+<text x="474.0" y="103.5" text-anchor="middle" style="fill:#707070;font-size:11px">It counts the installed files</text>
+<text x="474.0" y="118.5" text-anchor="middle" style="fill:#707070;font-size:11px">that differ from main, and the</text>
+<text x="474.0" y="133.5" text-anchor="middle" style="fill:#707070;font-size:11px">count should be 0.</text>
+<rect x="82.0" y="194.5" width="184" height="69" rx="16" style="fill:#00b894;fill-opacity:.16;stroke:#00b894;stroke-width:1.6"/>
+<text x="174.0" y="218.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">A Change Lands</text>
+<text x="174.0" y="233.0" text-anchor="middle" style="fill:#707070;font-size:11px">A merge to main changes a</text>
+<text x="174.0" y="248.0" text-anchor="middle" style="fill:#707070;font-size:11px">file a routine runs.</text>
+<rect x="393.0" y="202.0" width="162" height="54" rx="16" style="fill:#0a0a0a;stroke:#0a0a0a;stroke-width:1"/>
+<text x="474.0" y="233.0" text-anchor="middle" style="fill:#ffffff;font-size:12px;font-weight:600">Out-of-Date Files</text>
+<rect x="673.0" y="187.0" width="202" height="84" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="683.0" cy="197.0" r="3.4" style="fill:#1b64be"/>
+<path d="M859.0 201.0L866.0 194.0M860.6 194.0L866.0 194.0L866.0 199.4" style="fill:none;stroke:#0b0b0c;stroke-width:1.2"/>
+<text x="774.0" y="210.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Install at the Door</text>
+<text x="774.0" y="225.5" text-anchor="middle" style="fill:#707070;font-size:11px">Before every routine starts,</text>
+<text x="774.0" y="240.5" text-anchor="middle" style="fill:#707070;font-size:11px">the wrapper copies main</text>
+<text x="774.0" y="255.5" text-anchor="middle" style="fill:#707070;font-size:11px">onto the Pi.</text>
+<rect x="973.0" y="194.5" width="202" height="69" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="983.0" cy="204.5" r="3.4" style="fill:#1b64be"/>
+<text x="1074.0" y="218.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Install Lock</text>
+<text x="1074.0" y="233.0" text-anchor="middle" style="fill:#707070;font-size:11px">One installer at a time puts</text>
+<text x="1074.0" y="248.0" text-anchor="middle" style="fill:#707070;font-size:11px">the files in step.</text>
+<rect x="373.0" y="309.0" width="202" height="84" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="383.0" cy="319.0" r="3.4" style="fill:#1b64be"/>
+<text x="474.0" y="332.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">List Check</text>
+<text x="474.0" y="347.5" text-anchor="middle" style="fill:#707070;font-size:11px">A pull request fails when a</text>
+<text x="474.0" y="362.5" text-anchor="middle" style="fill:#707070;font-size:11px">listed source is gone or two</text>
+<text x="474.0" y="377.5" text-anchor="middle" style="fill:#707070;font-size:11px">lines install at one path.</text>
+<rect x="66.5" y="309.0" width="215" height="84" rx="16" style="fill:none;stroke:#c92a6b;stroke-width:1.4;stroke-dasharray:4 4"/>
+<circle cx="76.5" cy="319.0" r="3" style="fill:none;stroke:#c92a6b;stroke-width:1.3"/>
+<text x="174.0" y="332.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">New File Line</text>
+<text x="174.0" y="347.5" text-anchor="middle" style="fill:#707070;font-size:11px">Nothing asks for a line in the</text>
+<text x="174.0" y="362.5" text-anchor="middle" style="fill:#707070;font-size:11px">list when a routine gains a</text>
+<text x="174.0" y="377.5" text-anchor="middle" style="fill:#707070;font-size:11px">file, so the file goes stale.</text>
+<rect x="295.1" y="220.0" width="63.3" height="17" rx="8.5" style="fill:#ffffff"/>
+<text x="326.8" y="232.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Makes old</text>
+<rect x="590.2" y="220.0" width="57.6" height="17" rx="8.5" style="fill:#ffffff"/>
+<text x="619.0" y="232.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Replaces</text>
+<rect x="439.5" y="162.8" width="69.0" height="17" rx="8.5" style="fill:#ffffff"/>
+<text x="474.0" y="175.2" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Is counted</text>
+<rect x="900.9" y="220.0" width="46.2" height="17" rx="8.5" style="fill:#ffffff"/>
+<text x="924.0" y="232.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Limits</text>
+<rect x="289.4" y="279.8" width="63.3" height="17" rx="8.5" style="fill:#ffffff"/>
+<text x="321.1" y="292.3" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Turns red</text>
+<rect x="142.3" y="279.1" width="63.3" height="17" rx="8.5" style="fill:#ffffff"/>
+<text x="174.0" y="291.6" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Not asked</text>
+<g transform="translate(0 430)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:#0a0a0a;fill-opacity:1;stroke:#0a0a0a;stroke-width:1.3"/><text x="46" y="0" style="fill:#707070;font-size:10.5px">The Stock: Out-of-Date Files</text><rect x="225" y="-10" width="16" height="12" rx="4" style="fill:#00b894;fill-opacity:0.16;stroke:#00b894;stroke-width:1.3"/><path d="M244 -4L256 -4" style="fill:none;stroke:#00b894;stroke-width:2.4"/><path d="M255 -8L262 -4L255 0z" style="fill:#00b894"/><text x="267" y="0" style="fill:#707070;font-size:10.5px">Adds to the Stock</text><rect x="381" y="-10" width="16" height="12" rx="4" style="fill:#e88a00;fill-opacity:0.16;stroke:#e88a00;stroke-width:1.3"/><path d="M400 -4L412 -4" style="fill:none;stroke:#e88a00;stroke-width:2.4"/><path d="M411 -8L418 -4L411 0z" style="fill:#e88a00"/><text x="423" y="0" style="fill:#707070;font-size:10.5px">Takes From the Stock</text><rect x="555" y="-10" width="16" height="12" rx="4" style="fill:#1b64be;fill-opacity:0.16;stroke:#1b64be;stroke-width:1.3"/><path d="M574 -4L586 -4" style="fill:none;stroke:#1b64be;stroke-width:1.3"/><path d="M585 -8L592 -4L585 0z" style="fill:#1b64be"/><text x="597" y="0" style="fill:#707070;font-size:10.5px">A Check and Its Feedback</text><rect x="753" y="-10" width="16" height="12" rx="4" style="fill:#c92a6b;fill-opacity:0;stroke:#c92a6b;stroke-width:1.3;stroke-dasharray:3 3"/><path d="M772 -4L784 -4" style="fill:none;stroke:#c92a6b;stroke-width:1.3;stroke-dasharray:3 3"/><path d="M783 -8L790 -4L783 0z" style="fill:#c92a6b"/><text x="795" y="0" style="fill:#707070;font-size:10.5px">A Missing Loop</text><rect x="892" y="-10" width="16" height="12" rx="4" style="fill:#8a8a8f;fill-opacity:0;stroke:#8a8a8f;stroke-width:1.3"/><text x="914" y="0" style="fill:#707070;font-size:10.5px">A Helper</text><path d="M978 -1L985 -8M979.6 -8L985 -8L985 -2.6" style="fill:none;stroke:#0a0a0a;stroke-width:1.2"/><text x="997" y="0" style="fill:#707070;font-size:10.5px">Another System</text></g>
+</svg>

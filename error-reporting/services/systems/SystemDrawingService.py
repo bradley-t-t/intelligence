@@ -24,7 +24,7 @@ DATA = HERE / "systems.json"
 DRAWINGS = HERE / "drawings"
 CHECK_DAYS = 2
 PUBLISHED = HERE / "published.txt"
-MAX_SYSTEMS, MAX_PRIOR, MAX_APART = 24, 3, 2
+MAX_SYSTEMS, MAX_PRIOR, MAX_APART = 30, 3, 2
 REPO = HERE.parents[2]
 # Checkouts of the other repos an entry may name as <repo>:<path>, on the Mac or the Pi.
 CHECKOUTS = {"sunday": [pathlib.Path(p).expanduser() for p in ("~/Development/GitHub/AI/sunday", "~/work/sunday")]}

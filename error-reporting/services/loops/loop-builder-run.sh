@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Nightly Loop Builder (cron 22:30, under flock, through routine-run.py): a Claude turn builds the worst
+# missing loops on the system charts, at most two a night. This script, not the turn, decides whether
+# the night is ok, and it reports a builder that draws its own loop as a check: only the systems judge,
+# after a run proves the loop, may do that.
+set -uo pipefail
+
+ID=loop-builder
+HOME_DIR=/home/sunday/loop-builder
+PROMPT=$HOME_DIR/loop-builder.prompt.md
+REPO=$HOME_DIR/intelligence
+LOGS=/home/sunday/routine-logs
+LOG="$LOGS/$ID-$(date -u +%Y%m%dT%H%M%SZ).log"
+MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
+LIMIT=${ROUTINE_LIMIT:-5400}
+TICKETS=bradley-t-t/intelligence
+SYSTEMS=error-reporting/services/systems
+
+mkdir -p "$LOGS" "$HOME_DIR"
+set -a
+[ -r /home/sunday/.claude/machine.env ] && . /home/sunday/.claude/machine.env
+set +a
+CLAUDE=$(command -v claude || echo "$HOME/.local/bin/claude")
+
+attention() { echo "ROUTINE-STATUS: attention $1"; exit 0; }
+
+[ -f "$PROMPT" ] || attention "no prompt at $PROMPT"
+[ -d "$REPO/.git" ] || gh repo clone bradley-t-t/intelligence "$REPO" -- -q || attention "the repo could not be cloned"
+cd "$REPO" || attention "$REPO could not be opened"
+git fetch -q origin || attention "the repo could not be fetched"
+git checkout -q -f --detach origin/main || attention "main could not be read"
+git clean -fdq
+BASE=$(git rev-parse HEAD)
+
+# The tickets come from the charts on main, so the night starts from what is really missing.
+python3 $SYSTEMS/LoopTicketService.py sync | tail -1 || attention "the loop tickets could not be kept in step with the charts"
+WAITING=$(gh issue list --repo "$TICKETS" --label loop --state open --limit 1000 --json labels \
+  --jq '[.[] | select([.labels[].name] | (index("needs-owner") or index("built") or index("in-progress")) | not)] | length') \
+  || attention "the loop tickets could not be read"
+if [ "$WAITING" -eq 0 ]; then
+  echo "No missing loop is waiting to be built."
+  echo "ROUTINE-STATUS: ok"
+  exit 0
+fi
+
+TURN_PROMPT="$LOGS/$ID.prompt"
+python3 /home/sunday/bin/mtoa_config.py render "$PROMPT" "$ID" > "$TURN_PROMPT" || attention "the prompt could not be filled from the profile"
+timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions < "$TURN_PROMPT" > "$LOG" 2>&1
+TURN=$?
+tail -c 1500 "$LOG"
+ls -t "$LOGS/$ID"-2*.log 2>/dev/null | tail -n +15 | xargs -r rm -f
+
+# The builder may change a system's files, never its verdict. Every commit that reached main from a
+# loop/ branch during the run is read, and a box it turned from a miss into anything else is reported.
+git fetch -q origin && git checkout -q -f --detach origin/main || attention "main could not be read after the turn"
+GRADED=
+for SHA in $(git log --format=%H "$BASE..HEAD" -- $SYSTEMS/systems.json); do
+  HEADS=$(gh api "repos/bradley-t-t/intelligence/commits/$SHA/pulls" --jq '.[].head.ref' 2>/dev/null) \
+    || { GRADED="$GRADED ${SHA:0:7}(GitHub could not be read)"; continue; }
+  printf '%s\n' $HEADS | grep -q '^loop/' || continue
+  FLIPPED=$(python3 - <(git show "$SHA^:$SYSTEMS/systems.json") <(git show "$SHA:$SYSTEMS/systems.json") <<'PY'
+import json, sys
+def kinds(path):
+    return {"%s/%s" % (s["slug"], n[0]): (n[4] if len(n) > 4 else "part")
+            for s in json.load(open(path))["systems"] for n in s["now"]["nodes"]}
+before, after = kinds(sys.argv[1]), kinds(sys.argv[2])
+print(" ".join(sorted(k for k, kind in before.items() if kind == "miss" and after.get(k) != "miss")))
+PY
+)
+  [ -z "$FLIPPED" ] || GRADED="$GRADED ${SHA:0:7}:$FLIPPED"
+done
+
+[ "$TURN" -eq 0 ] || attention "the Loop Builder's turn ended with exit $TURN"
+[ -z "$GRADED" ] || attention "the Loop Builder changed a missing loop's box itself, which only the systems judge may do:$GRADED"
+NEEDS=$(grep -E '^NEEDS-YOU: ' "$LOG" | sed 's/^NEEDS-YOU: //' | head -3 | paste -sd';' -)
+[ -z "$NEEDS" ] || attention "Needs you: $NEEDS"
+grep -qE '^(BUILT|NOTHING-BUILT): ' "$LOG" || attention "the Loop Builder stopped before it reported what it built"
+echo "ROUTINE-STATUS: ok"
