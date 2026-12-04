@@ -17,6 +17,7 @@ deploy/deploy.sh units [push]   # compare or push the systemd units
 - Give `push` a path substring that names only the files to send. A bare `push` sends every mapped file that differs, including ones that differ on the Pi on purpose.
 - `units` renders `services/*/*.service` and `services/*/*.timer` to `/etc/systemd/system/` under the same names.
 - A new file the Pi runs needs a row in `deploy.map`. A file with no row does not travel.
+- `check` also compares the routine list the public feed serves. `ROUTINES` in `ServerFeedService.py` is live only where the host's profile leaves `host.routines_feed` unset; where it is set, the feed replaces the whole list with it. Matching files therefore do not mean a matching feed, so `check` reads both and names every row they disagree on. Rows only the host holds are allowed and reported as extra; anything else is drift, and the fix is to change `ROUTINES` and `mtoa_config.py set host.routines_feed` together.
 
 ## When something looks wrong
 

@@ -60,6 +60,23 @@ require_safe_map() {
   return 1
 }
 
+# The routine list the public feed serves is held twice: ROUTINES in the service, and
+# host.routines_feed in the host's own profile, which replaces the whole list whenever it is set.
+# So every file can match and the Pi still serve a sentence this checkout corrected, which is how
+# the error-monitor row had to be fixed twice. Read both and name what they disagree on.
+FEED_SOURCE=services/errors/ServerFeedService.py
+check_routines_feed() {
+  local served status
+  served=$(ssh -o ConnectTimeout=20 "$HOST" "python3 bin/mtoa_config.py get host.routines_feed" 2>/dev/null)
+  status=$?
+  if [ "$status" != 0 ]; then
+    echo "  the Pi's profile could not be read, so its routine list is unchecked"
+    return 1
+  fi
+  printf '%s' "$served" \
+    | python3 "$(dirname "${BASH_SOURCE[0]}")/routines-feed-check.py" "$HERE/$FEED_SOURCE"
+}
+
 # With an argument, only the rows whose source contains it are checked.
 cmd_check() {
   local want="${1:-}" hashes drift=0 missing=0
@@ -79,7 +96,11 @@ cmd_check() {
       printf "  %-56s DIFFERS\n" "$src"; drift=1
     fi
   done < <(rows)
-  if [ "$drift" = 0 ] && [ "$missing" = 0 ]; then
+  # A matching file is not a matching feed, so the routine list is compared whenever the file that
+  # holds it is in scope. Its disagreement counts as drift: the Pi is serving something else.
+  local feed=0
+  case "$FEED_SOURCE" in *"$want"*) check_routines_feed || feed=1 ;; esac
+  if [ "$drift" = 0 ] && [ "$missing" = 0 ] && [ "$feed" = 0 ]; then
     echo "deploy: the Pi matches this checkout"
     return 0
   fi

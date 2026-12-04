@@ -26,6 +26,8 @@ COMMAND_TIMEOUT = 5
 
 # The routines meant to run here, listed by hand so a missing one shows as missing.
 # A host with more sets the whole list as host.routines_feed in the profile, replacing this one.
+# So editing a sentence here changes nothing a reader sees on such a host until that key is edited
+# too: deploy/routines-feed-check.py compares the two, and deploy.sh check runs it.
 ROUTINES = [
     {
         "id": "error-reporter",
