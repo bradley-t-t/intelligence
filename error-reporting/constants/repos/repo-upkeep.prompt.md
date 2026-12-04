@@ -46,15 +46,18 @@ turn's job:
   single check: `gh pr merge <n> --auto --squash`. GitHub lands it when the
   gate goes green, and automerge-unblock.py re-asserts it every hour, so
   nothing is lost when this turn ends first.
-- Bound every wait against the deadline and never let one outlive it:
+- Wait on the checks themselves, never on a timer, and never let a wait
+  outlive the deadline. `gh pr checks --watch` returns the moment the last
+  check ends, and `timeout` cuts it off ten minutes before the deadline or at
+  590 seconds, the longest one command may run:
 
-      while [ "$(date +%s)" -lt $(( ROUTINE_DEADLINE_EPOCH - 600 )) ]; do
-        gh pr checks "$N" 2>/dev/null | grep -qw pending || break
-        sleep 30
-      done
+      left=$(( ROUTINE_DEADLINE_EPOCH - 600 - $(date +%s) ))
+      [ "$left" -gt 0 ] && timeout "$(( left < 590 ? left : 590 ))" gh pr checks "$N" --watch >/dev/null 2>&1
 
-  Read the gate once after the loop. A failing check is yours to fix or to
-  report; a check still pending when the clock broke the loop is neither, so
+  Run it again while checks are pending and time is left. A sleep or a
+  polling loop is refused by a hook on this machine. Read the gate once after
+  the wait. A failing check is yours to fix or to
+  report; a check still pending when the clock ran out is neither, so
   stop on that repo, say the pull request is on auto-merge, and move to the
   next. The pass that sees it land checks that it is live.
 
