@@ -170,7 +170,34 @@ while IFS=$'\t' read -r source target; do
     continue
   fi
   if cmp -s "$from" "$target"; then
-    [ "$MODE" = show ] && printf 'in step   %s\n' "$target"
+    # Matching bytes are not the whole of being in step. An install copies the repository's mode
+    # along with the content, so a mode put right in the repository on its own - a run script
+    # committed executable at last - changes no byte and never reaches the Pi, and the comparison
+    # above calls the file in step while the copy here cannot be run. That is how ship-janitor
+    # sat unrunnable with `check` reporting nothing to do: flock exited 69 on Permission denied
+    # every night while the repository and the Pi were, by content, identical.
+    want=$(stat -c '%a' "$from" 2>/dev/null)
+    have=$(stat -c '%a' "$target" 2>/dev/null)
+    if [ -z "$want" ] || [ "$want" = "$have" ]; then
+      [ "$MODE" = show ] && printf 'in step   %s\n' "$target"
+      continue
+    fi
+    differ=$((differ + 1))
+    case $MODE in
+      check|show) printf 'mode      %s is %s where the repository says %s\n' "$target" "$have" "$want" ;;
+      install)
+        # A chmod, not a copy: the bytes already match, so there is nothing to write, and changing
+        # the mode of a script a routine is part way through leaves its bytes and its inode alone,
+        # where replacing the file under it does not.
+        if chmod "$want" "$target" 2>>"$LOG"; then
+          note "set $target to $want, the mode the repository has"
+          changed=$((changed + 1))
+          differ=$((differ - 1))
+        else
+          note "could not set $target to $want"
+        fi
+        ;;
+    esac
     continue
   fi
   differ=$((differ + 1))
