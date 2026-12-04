@@ -54,13 +54,31 @@ count_unlanded() {
   FINDINGS=$(sed -n 's/^ATTENTION: //p' <<<"$UNLANDED" | tail -1)
 }
 
-# One status line for the run: the turn's own attention reason (when $1 is its log), then a
-# failed helper, then the standing count. Prints nothing when none of them has anything.
+# One status line for the run: what actually went wrong this run - the turn's own attention
+# reason (when $1 is its log), or a helper that failed - and the standing count only when
+# nothing did.
+#
+# The count never gets glued onto a real failure. It is two dozen words that never change and
+# never clear while a branch waits, so a reason carrying it stops naming the run: routine-
+# deliver.py's alike() then reads every repo upkeep attention as one complaint, and once a
+# repair has handed this backlog back, a failed helper, a turn that died or a dead gh gets no
+# repair turn at all for the whole 168-hour hand-back window. Checked both ways against the
+# live alike(): with the count appended, all eight of its failure reasons match the backlog;
+# bare, none of them does. The count is printed in the log above either way, so the ticket and
+# the email still carry it - what it must not do is take a breakage's name off the complaint.
 helper_status() {
   local why=
-  [ -n "${1:-}" ] && why=$(sed -n 's/^ROUTINE-STATUS: *attention *//p' "$1" | tail -1)
+  if [ -n "${1:-}" ]; then
+    if grep -q '^ROUTINE-STATUS:' "$1"; then
+      why=$(sed -n 's/^ROUTINE-STATUS: *attention *//p' "$1" | tail -1)
+    else
+      # A turn that printed no status line of its own: say that, rather than let the backlog
+      # below stand in for it and hide a turn that died mid-work.
+      why="the turn stopped before it printed a status line"
+    fi
+  fi
   [ -n "$HELPERS_FAILED" ] && why="${why:+$why; }a repo upkeep helper failed: $HELPERS_FAILED"
-  [ -n "$FINDINGS" ] && why="${why:+$why; }$FINDINGS"
+  [ -z "$why" ] && why="$FINDINGS"
   [ -n "$HELPERS_FAILED$FINDINGS" ] && echo "ROUTINE-STATUS: attention $why"
 }
 
