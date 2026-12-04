@@ -707,8 +707,11 @@ def setup_payload(source, target, diff, removable, synced):
 
 
 def lost_hooks(listing, label):
-    """One attention line when a machine's settings no longer hold every REQUIRED_HOOKS line."""
-    have = {entry["name"] for entry in listing.get("hooks") or []}
+    """One attention line when a machine's settings no longer hold every REQUIRED_HOOKS line.
+    Read from hook_names, every hook in the machine's settings.json, not the compared list, which a
+    skip line has already thinned: the PC skips its finish-loop entries, so reading the compared
+    list called all four of them lost on every run while they sat in its settings untouched."""
+    have = set(listing.get("hook_names") or [entry["name"] for entry in listing.get("hooks") or []])
     lost = [name for name in REQUIRED_HOOKS if name not in have]
     if not lost:
         return []

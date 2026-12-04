@@ -685,7 +685,10 @@ def setup_list(skip, notes=None):
     settings_path = os.path.join(CLAUDE_DIR, "settings.json")
     settings = read_json(settings_path, {}) or {}
     return {"at": time.time(), "files": setup_files(skip, notes),
-            "sections": sections, "hooks": setup_hooks(settings, skip), "claude_md": text,
+            "sections": sections, "hooks": setup_hooks(settings, skip),
+            # Every hook in settings.json, skip list or no, so a check that has to see one the sync
+            # never compares (the PC's finish-loop entries, wrapped for Git Bash) reads these.
+            "hook_names": [entry["name"] for entry in setup_hooks(settings, [])], "claude_md": text,
             "settings_rest": hashlib.sha256(json.dumps({k: v for k, v in settings.items() if k != "hooks"},
                                                        sort_keys=True).encode("utf-8")).hexdigest(),
             "mtimes": {"CLAUDE.md": mtime(path), "settings.json": mtime(settings_path)}}
