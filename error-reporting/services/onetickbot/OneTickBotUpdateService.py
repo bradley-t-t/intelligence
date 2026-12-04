@@ -43,6 +43,10 @@ MODEL = os.environ.get("ROUTINE_MODEL", "claude-opus-5")
 # A failing Mac build is usually unfinished work that fixes itself; report it only after this long.
 MAC_PATIENCE = 6 * 3600
 RETRY = 15 * 60
+# How often the run reads the jar each machine really has, and how many losses of one jar in
+# LOST_WINDOW make a ticket: one lost jar is copied again quietly, a jar that keeps going is news.
+LOOK_EVERY = 3600
+LOST_WINDOW, LOST_TOLD = 7 * 86400, 2
 
 # A lossy Tailscale link can take over 15 s for the ssh handshake, hence ConnectTimeout=25.
 # ServerAlive ends a dead connection in seconds instead of leaving it to the Python cap.
@@ -622,6 +626,70 @@ def windows(target, state):
     log(f"Windows has the {source} jar on {target}")
 
 
+def win_jar_hash():
+    """The hash of the jar the PC really has, or None when it has none."""
+    script = ("$f=Join-Path $env:LOCALAPPDATA 'OneTickBot\\OneTickBot.jar'; "
+              "if (Test-Path $f) { (Get-FileHash $f -Algorithm SHA256).Hash } else { 'MISSING' }")
+    enc = __import__("base64").b64encode(script.encode("utf-16-le")).decode()
+    out = ssh(WIN, f"powershell -NoProfile -EncodedCommand {enc}", timeout=120).stdout.split()
+    if not out:
+        raise RuntimeError("the PC printed nothing when asked for its jar's hash")
+    return None if out[-1] == "MISSING" else out[-1].lower()
+
+
+def look(state):
+    """Reads the jar each machine really has against the record of what was sent to it. A jar lost
+    or changed there clears that record, so the copy is owed again and this same pass sends it. A
+    jar lost LOST_TOLD times in LOST_WINDOW is raised, because something keeps removing it."""
+    m, w = state.setdefault("mac", {}), state.setdefault("windows", {})
+    found, away_from = [], False
+    if m.get("dist_hash") or m.get("version"):
+        if reachable(MAC):
+            out = ssh(MAC, f"shasum -a 256 {shlex.quote(MAC_DIST)}/OneTickBot.jar 2>/dev/null",
+                      check=False).stdout.split()
+            have = out[0].lower() if out else None
+            if m.get("dist_hash") and have != m["dist_hash"]:
+                found.append(("mac-fallback", "the Mac's fallback jar is " + ("gone" if not have else "not the one sent")))
+                m.pop("dist_hash")
+                state.get("next", {}).pop("mac", None)
+            own = mac_jar_version()
+            if m.get("version") and vt(own) < vt(m["version"]):
+                found.append(("mac-build", f"the Mac's own build is on {own or 'nothing'}, not {m['version']}"))
+                m["version"] = own
+                state.get("next", {}).pop("mac", None)
+        else:
+            away_from = True
+    if w.get("hash"):
+        if reachable(WIN):
+            have = win_jar_hash()
+            if have != w["hash"].lower():
+                found.append(("pc", "the PC's jar is " + ("gone" if not have else "not the one sent")))
+                w.pop("hash")
+                w.pop("version", None)
+                state.get("next", {}).pop("windows", None)
+        else:
+            away_from = True
+    now = time.time()
+    lost = state.setdefault("lost", {})
+    for key, said in found:
+        lost[key] = [t for t in lost.get(key, []) if now - t < LOST_WINDOW][-4:] + [now]
+        log(f"look: {said}; the copy is owed again")
+    told = state.setdefault("lost_told", {})
+    again = [key for key, times in lost.items()
+             if len([t for t in times if now - t < LOST_WINDOW]) >= LOST_TOLD and now - told.get(key, 0) > LOST_WINDOW]
+    if again:
+        # Told once a window per jar, the way a Mac conflict is told once per release: a tick between
+        # passes reads as clean, so a line repeated every pass would open and mail a fresh ticket each hour.
+        told.update({key: now for key in again})
+        state["attention"] = (f"The OneTickBot jar keeps going missing or being replaced on {', '.join(sorted(again))}: "
+                              f"each time it was copied again, but something there keeps removing it, so that "
+                              f"machine can be left with no playable client until the next hourly look.")
+    state["looked"] = {"at": now, "found": [said for _, said in found]}
+    backoff(state, "look", RETRY if away_from else LOOK_EVERY)
+    if not found:
+        log("look: every machine has the jar it was sent" + (" (one was away)" if away_from else ""))
+
+
 def reachable(host):
     try:
         return ssh(host, "echo ok", timeout=40, check=False).returncode == 0
@@ -643,6 +711,8 @@ def needs(state, target):
     main = state.get("main")
     mac, win, pi = state.get("mac", {}), state.get("windows", {}), state.get("pi", {})
     owed = {
+        # First, so a jar found lost is copied again in the same pass.
+        "look": bool(mac.get("dist_hash") or mac.get("version") or win.get("hash")),
         "land": vt(target) > vt(main),
         "pi": pi.get("sha") != state.get("main_sha"),
         "mac": mac.get("version") != main or mac.get("dist_hash") != pi.get("hash"),
@@ -674,7 +744,7 @@ def observe(state):
     return max([state.get("target"), state["main"]], key=vt)
 
 
-STEPS = {"land": 2 * 3600, "pi": 3600, "mac": RETRY, "windows": RETRY}
+STEPS = {"look": RETRY, "land": 2 * 3600, "pi": 3600, "mac": RETRY, "windows": RETRY}
 
 
 def main():
@@ -725,7 +795,9 @@ def main():
             step = todo[0]
             done.add(step)
             try:
-                if step == "land":
+                if step == "look":
+                    look(state)
+                elif step == "land":
                     land(state["main"], target, state.get("osrs_revision"), state)
                     state["main"] = version_on("origin/main")
                     state["main_sha"] = git("rev-parse", "origin/main").stdout.strip()
