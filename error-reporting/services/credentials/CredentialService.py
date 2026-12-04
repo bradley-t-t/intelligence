@@ -5,8 +5,9 @@
 
 A credential the store doesn't hold is named on stderr and left unset. The store is `secrets.backend`
 in the profile, or MTOA_SECRETS_BACKEND for one run: cryptofort, env, keychain or 1password.
-A silent vault gets 20 seconds per call and 3 handshake tries (MTOA_VAULT_START_TIMEOUT,
-MTOA_VAULT_CALL_TIMEOUT, MTOA_VAULT_START_TRIES).
+A silent vault gets 20 seconds per call, and its handshake is retried with a growing pause until a
+150-second budget runs out (MTOA_VAULT_START_TIMEOUT, MTOA_VAULT_CALL_TIMEOUT,
+MTOA_VAULT_START_BUDGET, MTOA_VAULT_START_TRIES).
 """
 
 import json
@@ -40,10 +41,16 @@ def _profile_value(key, default=None):
 VAULT_START_TIMEOUT = float(os.environ.get("MTOA_VAULT_START_TIMEOUT", "20"))
 VAULT_CALL_TIMEOUT = float(os.environ.get("MTOA_VAULT_CALL_TIMEOUT", "20"))
 
-# Handshake tries: the first call is a network round trip that sometimes stalls, and a retry usually
-# gets through. Worst case is about 80s, under the 300s the watchdog gives its mail helper.
-VAULT_START_TRIES = max(1, int(os.environ.get("MTOA_VAULT_START_TRIES", "3")))
+# Handshake tries: the server answers nothing at all until its own storage has answered, so a store
+# that is slow to open shows up here as an unanswered initialize. Those stalls have outlasted a
+# single 20s try and cleared on their own inside a couple of minutes, so the tries share one
+# wall-clock budget and the pause between them doubles, instead of all six landing in the first
+# minute. Worst case is about 150s of tries plus 30s of pauses, under the 300s the watchdog gives
+# its mail helper. Past the budget the credential is still left unset and still said out loud.
+VAULT_START_BUDGET = float(os.environ.get("MTOA_VAULT_START_BUDGET", "150"))
+VAULT_START_TRIES = max(1, int(os.environ.get("MTOA_VAULT_START_TRIES", "6")))
 VAULT_RETRY_PAUSE = float(os.environ.get("MTOA_VAULT_RETRY_PAUSE", "1"))
+VAULT_RETRY_PAUSE_CAP = float(os.environ.get("MTOA_VAULT_RETRY_PAUSE_CAP", "15"))
 
 
 class VaultUnreachable(RuntimeError):
@@ -58,7 +65,7 @@ SERVER = str(Path(_profile_value("secrets.cryptofort_launcher")
 class Vault:
     """One MCP session, opened once and reused for every credential asked for."""
 
-    def __init__(self):
+    def __init__(self, start_timeout=None):
         # Read permission is asked for here, not in the launcher, so only this process can read values.
         # stderr is kept because it says what went wrong; secrets travel on stdout only.
         self.proc = subprocess.Popen(
@@ -76,7 +83,7 @@ class Vault:
             self._call("initialize", {
                 "protocolVersion": "2024-11-05", "capabilities": {},
                 "clientInfo": {"name": "with-credential", "version": "1"}},
-                VAULT_START_TIMEOUT)
+                VAULT_START_TIMEOUT if start_timeout is None else start_timeout)
             self._notify("notifications/initialized")
         except Exception:
             # Reap the server, or a down vault leaves one orphan process per attempt.
@@ -181,16 +188,24 @@ class Vault:
                 return ": " + said
         return ""
 
+    # A server that answered is reading stdin and ends on its own when it closes. One that stalled
+    # before the handshake is not reading stdin at all, so closing it says nothing to it and waiting
+    # five seconds for it only adds five seconds to every failed try. Ask, then insist.
+    CLOSE_STEPS = ((None, 0.5), ("terminate", 1), ("kill", 1))
+
     def close(self):
-        try:
-            self.proc.stdin.close()
-            self.proc.wait(timeout=5)
-        except Exception:
-            self.proc.kill()
+        for step, grace in self.CLOSE_STEPS:
             try:
-                self.proc.wait(timeout=5)
+                if step is None:
+                    self.proc.stdin.close()
+                else:
+                    getattr(self.proc, step)()
+                self.proc.wait(timeout=grace)
+                return
+            except subprocess.TimeoutExpired:
+                continue
             except Exception:
-                pass
+                continue
 
 
 class EnvFile:
@@ -244,18 +259,30 @@ class Command:
         pass
 
 
-def open_vault(tries=None):
-    """The vault, retrying a failed handshake. A missing name is never retried: that answer won't change."""
+def open_vault(tries=None, budget=None):
+    """The vault, retrying a failed handshake until the tries or the budget run out. A missing name is
+    never retried: that answer won't change."""
     tries = VAULT_START_TRIES if tries is None else tries
+    budget = VAULT_START_BUDGET if budget is None else budget
+    started = time.monotonic()
+    deadline = started + budget
+    pause = VAULT_RETRY_PAUSE
     for attempt in range(1, tries + 1):
+        # The last try gets whatever is left rather than a full timeout, so the budget is the whole
+        # of what the caller waits for.
+        left = deadline - time.monotonic()
         try:
-            return Vault()
+            return Vault(round(max(1.0, min(VAULT_START_TIMEOUT, left)), 1))
         except VaultUnreachable as exc:
-            if attempt >= tries:
-                raise VaultUnreachable("%s, in %d tries" % (exc, tries))
-            print("the vault did not answer (%s); trying again, %d of %d"
-                  % (exc, attempt + 1, tries), file=sys.stderr)
-            time.sleep(VAULT_RETRY_PAUSE)
+            spent = time.monotonic() - started
+            if attempt >= tries or spent + pause >= budget:
+                raise VaultUnreachable("%s, in %d tr%s over %ds"
+                                       % (exc, attempt, "y" if attempt == 1 else "ies",
+                                          round(spent)))
+            print("the vault did not answer (%s); trying again in %gs, %d of %d"
+                  % (exc, pause, attempt + 1, tries), file=sys.stderr)
+            time.sleep(pause)
+            pause = min(pause * 2, VAULT_RETRY_PAUSE_CAP)
 
 
 def open_backend():
