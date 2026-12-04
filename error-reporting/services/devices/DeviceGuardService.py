@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Checks every device for a new way in (launch jobs, boot units, accounts, keys) and its defenses.
-A new finding ends the run with `attention`, and so does one still open from an earlier run. `show` lists findings; only the owner runs `accept`."""
+A new finding ends the run with `attention`, and so does one still open from an earlier run. `show` lists findings; only the owner runs `accept`.
+On the machine it runs on, a crontab line in the reviewed copy (crontab.reviewed beside it, installed from main) is not
+a finding: it landed through a pull request. A live line missing from the copy is one, and so is a copy line the
+crontab no longer has, so the copy is kept to what really runs."""
 
 import fcntl
+import getpass
 import hashlib
 import json
 import os
@@ -15,6 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 BASE = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE, "config.json")
 STATE_PATH = os.path.join(BASE, "state.json")
+REVIEWED_CRON_PATH = os.path.join(BASE, "crontab.reviewed")
 PROBES = {"mac": "probe_mac.sh", "linux": "probe_linux.sh", "windows": "probe_windows.ps1"}
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "-o", "ServerAliveInterval=15"]
 REMOTE_PS1 = "device-guard-probe.ps1"
@@ -49,6 +54,9 @@ WINDOWED = {"ssh-logins"}
 
 # How many windowed findings a device remembers having raised, newest kept.
 SEEN_CAP = 200
+
+# The probe keeps this many characters of a crontab line, after "<account>: ".
+CRON_CHARS = 160
 
 # A daily scan, not one every run.
 PATCH_EVERY_SECONDS = 20 * 3600
@@ -133,8 +141,27 @@ def run_probe(device, patch):
     return result.stdout
 
 
-def assess(entry, lists, facts, alerts):
-    """Every finding for one device this run, keyed so a finding keeps its key."""
+def reviewed_cron():
+    """The reviewed crontab copy as the probe writes its lines ("<account>: <line>"), or None when
+    there is no copy. Comments, blank lines and VAR= lines are left out, as the probe leaves them."""
+    try:
+        with open(REVIEWED_CRON_PATH) as handle:
+            raw = handle.read().splitlines()
+    except OSError:
+        return None
+    account = getpass.getuser()
+    lines = set()
+    for line in raw:
+        line = line.strip()
+        if not line or line.startswith("#") or re.match(r"^[A-Z_]+=", line):
+            continue
+        lines.add("%s: %s" % (account, line[:CRON_CHARS]))
+    return lines
+
+
+def assess(entry, lists, facts, alerts, reviewed=None):
+    """Every finding for one device this run, keyed so a finding keeps its key. reviewed is the
+    reviewed crontab copy for the machine the guard runs on, and None for every other device."""
     baseline = entry.get("baseline")
     if baseline is None:
         baseline = {"lists": {k: sorted(v) for k, v in lists.items()}, "facts": dict(facts)}
@@ -143,6 +170,8 @@ def assess(entry, lists, facts, alerts):
     findings = {}
     for list_name, items in lists.items():
         known = set(baseline["lists"].get(list_name, []))
+        if list_name == "cron" and reviewed is not None:
+            known |= reviewed
         for item in sorted(items - known):
             findings["new:%s:%s" % (list_name, digest(item))] = "New %s: %s" % (
                 LABELS.get(list_name, list_name), item)
@@ -156,8 +185,18 @@ def assess(entry, lists, facts, alerts):
             baseline["facts"][fact_name] = value
         elif was != value:
             findings["fact:%s" % fact_name] = "%s changed from %s to %s" % (fact_name, was, value)
+    if reviewed is not None and "cron" in lists:
+        # Only this account's lines: the copy is its crontab, not root's or /etc/cron.d.
+        own = {item for item in lists["cron"] if item.startswith(getpass.getuser() + ": ")}
+        for item in sorted(reviewed - own):
+            findings["cron-gone:%s" % digest(item)] = (
+                "The reviewed crontab copy lists a line the crontab no longer has: %s" % item)
+    accepted = entry.get("accepted_alerts", {})
     for text in alerts:
-        findings[alert_key(text)] = text
+        if alert_key(text) not in accepted:
+            findings[alert_key(text)] = text
+    # An accepted alert that stops being raised is forgotten, so its return is news again.
+    entry["accepted_alerts"] = {k: v for k, v in accepted.items() if k in {alert_key(t) for t in alerts}}
     return findings
 
 
@@ -179,7 +218,7 @@ def check(device, entry, now):
             }
         return
     lists, facts, infos, alerts = parse(output)
-    current = assess(entry, lists, facts, alerts)
+    current = assess(entry, lists, facts, alerts, reviewed_cron() if device.get("local") else None)
     previous = rekeyed(entry.get("findings", {}))
     entry["findings"] = {
         key: {"text": text, "since": previous.get(key, {}).get("since", now)}
@@ -241,7 +280,8 @@ def kind_of(key):
         return LABELS.get(key.split(":")[1], "other")
     if key.startswith("fact:"):
         return "%s changed" % key[5:] if key[5:] in FACTS else "other"
-    return {"alert": "alert", "unreachable": "unreachable", "guard-error": "guard error"}.get(
+    return {"alert": "alert", "unreachable": "unreachable", "guard-error": "guard error",
+            "cron-gone": "reviewed crontab line gone"}.get(
         key.split(":")[0], "other")
 
 
@@ -275,7 +315,8 @@ def status_line(devices, before, now):
 
 
 def accept(name=None):
-    """Takes a device's last reading as its normal, which clears every finding but the alerts."""
+    """Takes a device's last reading as its normal, alerts included: an accepted alert stays quiet
+    while it is raised and is news again once it clears and comes back."""
     state = load(STATE_PATH, {})
     for device, entry in state.get("devices", {}).items():
         if name and device.lower() != name.lower():
@@ -284,8 +325,13 @@ def accept(name=None):
             print("%s: never read, nothing to accept" % device)
             continue
         entry["baseline"] = {"lists": entry["last"]["lists"], "facts": entry["last"]["facts"]}
-        entry["findings"] = {k: v for k, v in entry.get("findings", {}).items() if k.startswith("alert:")}
-        print("%s: accepted as it was read; %d alert(s) stay open" % (device, len(entry["findings"])))
+        alerts = {k: v["text"] for k, v in rekeyed(entry.get("findings", {})).items() if k.startswith("alert:")}
+        entry.setdefault("accepted_alerts", {}).update(alerts)
+        # A reviewed crontab line that is gone is fixed on main, never accepted here.
+        entry["findings"] = {k: v for k, v in entry.get("findings", {}).items() if k.startswith("cron-gone:")}
+        print("%s: accepted as it was read, with %d alert(s)" % (device, len(alerts)))
+        for text in sorted(alerts.values()):
+            print("  accepted alert: %s" % text)
     save_state(state)
     return 0
 
