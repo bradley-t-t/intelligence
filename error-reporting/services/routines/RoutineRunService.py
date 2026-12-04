@@ -22,6 +22,9 @@ LOST = "log trimmed during the run, status line unreadable"
 UNREAD = "no output reached routine-run.py; read the routine's own log"
 # A deliver call that hangs must not keep the wrapper alive for ever.
 HELPER_SECONDS = 600
+# routine-install.sh is given this long to put the Pi's copy of the repository's files in
+# step before the routine starts. A hang there must not hold the wrapper up for ever either.
+INSTALL_SECONDS = 150
 KEEP_RUN_LOGS = 5
 FORWARDED = (signal.SIGTERM, signal.SIGINT)
 # Lines routine-deliver.py prints when it handled a run (sent, held, quiet, dispatched, filed).
@@ -425,6 +428,25 @@ def unwrapped(command, routine, error, run=None):
     return bare(command)
 
 
+def install_from_main():
+    """Puts the Pi's copy of every file this repository owns in step with main before the routine
+    starts. Each routine reads its prompt and its scripts from a local directory rather than from a
+    checkout, so without this a change landed on main reaches the running machine only when
+    somebody copies it by hand, and nothing says when they do not.
+
+    Guarded on every path. This is the wrapper's own housekeeping, and it must never be the reason
+    a routine did not run: a missing script, a refused fetch or a hang leaves the routine starting
+    on the copy already here, and routine-install.sh's log says the copy is old."""
+    script = os.path.join(os.path.dirname(os.path.realpath(__file__)), "routine-install.sh")
+    try:
+        if not os.access(script, os.X_OK):
+            return
+        subprocess.run([script, "install"], timeout=INSTALL_SECONDS,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except Exception:
+        pass
+
+
 def main():
     if not sys.argv[1:]:
         return usage()
@@ -436,6 +458,7 @@ def main():
         # Root never runs the wrapper's code: it lives in a folder the service
         # account can write. Root's jobs stay on the exempt list; this is the net.
         return bare(command)
+    install_from_main()
     try:
         # Imported here so a broken or missing module only costs the ledger line.
         sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))

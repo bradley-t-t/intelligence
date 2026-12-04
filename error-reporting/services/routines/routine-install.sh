@@ -1,0 +1,142 @@
+#!/bin/bash
+# Puts the Pi's copy of every file this repository owns in step with origin/main.
+#
+# Each routine on the Pi reads its prompt and its scripts from a local directory, not from a
+# checkout, so a change landed here used to reach the running machine only when somebody
+# remembered to copy it. Nothing said when they forgot: the pull request was green, the ticket
+# was closed, and the next scheduled turn went on reading yesterday's instructions.
+#
+# The pairs live in error-reporting/constants/routines/installed.tsv. routine-run.py calls
+# `install` at the start of every routine, so the door is the place the check happens and there
+# is no extra schedule to go quietly missing. A fetch is made at most once every
+# ROUTINE_INSTALL_FETCH_EVERY seconds however many routines start in that window.
+#
+# A fetch that fails is not fatal. GitHub being unreachable must not stop every routine on the
+# machine, so the run goes on against the checkout already here and the log says the copy is old.
+#
+# Anything it overwrites is kept under ~/Archives/routine-install/<date>/ first, so a file edited
+# on the Pi by hand is recoverable. The repository is the source of truth: an edit that is only
+# here is replaced the next time a routine starts.
+#
+#   routine-install.sh install    copy every file whose content differs (the default)
+#   routine-install.sh check      list the files that differ and exit 1; writes nothing
+#   routine-install.sh show       print every pair and whether it is in step
+#
+# --no-fetch compares against the checkout as it stands, with no network call.
+set -uo pipefail
+
+REPO_URL=${ROUTINE_INSTALL_REPO:-https://github.com/bradley-t-t/intelligence.git}
+BASE=${ROUTINE_INSTALL_BASE:-$HOME/routine-install}
+CHECKOUT=$BASE/intelligence
+STAMP=$BASE/last-fetch
+LOG=${ROUTINE_INSTALL_LOG:-$HOME/routine-logs/routine-install.log}
+ARCHIVE=$HOME/Archives/routine-install
+MANIFEST=error-reporting/constants/routines/installed.tsv
+FETCH_EVERY=${ROUTINE_INSTALL_FETCH_EVERY:-300}
+FETCH_TIMEOUT=${ROUTINE_INSTALL_FETCH_TIMEOUT:-45}
+
+MODE=install
+FETCH=yes
+for arg in "$@"; do
+  case $arg in
+    install|check|show) MODE=$arg ;;
+    --no-fetch) FETCH=no ;;
+    *) echo "routine-install: unknown argument $arg" >&2; exit 2 ;;
+  esac
+done
+
+mkdir -p "$BASE" "$(dirname "$LOG")" 2>/dev/null
+
+note() { printf '%s routine-install: %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" >> "$LOG"; }
+
+# A fetch only when the last one is older than FETCH_EVERY, so a routine that starts every
+# minute costs nothing. Clone first when there is no checkout yet.
+refresh() {
+  [ "$FETCH" = yes ] || return 0
+  if [ ! -d "$CHECKOUT/.git" ]; then
+    rm -rf "$CHECKOUT"
+    if ! timeout "$FETCH_TIMEOUT" git clone -q --depth 1 "$REPO_URL" "$CHECKOUT" 2>>"$LOG"; then
+      note "could not clone the repository; nothing can be installed yet"
+      return 1
+    fi
+    date +%s > "$STAMP"
+    return 0
+  fi
+  local last=0 now
+  [ -f "$STAMP" ] && last=$(cat "$STAMP" 2>/dev/null || echo 0)
+  now=$(date +%s)
+  if [ $((now - last)) -lt "$FETCH_EVERY" ]; then
+    return 0
+  fi
+  if timeout "$FETCH_TIMEOUT" git -C "$CHECKOUT" fetch -q --depth 1 origin main 2>>"$LOG" \
+    && git -C "$CHECKOUT" reset -q --hard FETCH_HEAD 2>>"$LOG"; then
+    date +%s > "$STAMP"
+  else
+    note "could not reach the repository; comparing against the copy already here"
+  fi
+  return 0
+}
+
+refresh || { [ "$MODE" = install ] && exit 0; exit 1; }
+
+if [ ! -f "$CHECKOUT/$MANIFEST" ]; then
+  note "no list of installed files in the checkout, so nothing was compared"
+  [ "$MODE" = install ] && exit 0
+  exit 1
+fi
+
+differ=0
+changed=0
+while IFS=$'\t' read -r source target; do
+  case $source in ''|'#'*) continue ;; esac
+  [ -n "${target:-}" ] || continue
+  from=$CHECKOUT/$source
+  if [ ! -f "$from" ]; then
+    note "$source is in the list but not in the repository"
+    differ=$((differ + 1))
+    continue
+  fi
+  if cmp -s "$from" "$target"; then
+    [ "$MODE" = show ] && printf 'in step   %s\n' "$target"
+    continue
+  fi
+  differ=$((differ + 1))
+  case $MODE in
+    check) printf 'differs   %s\n' "$target" ;;
+    show)  printf 'differs   %s\n' "$target" ;;
+    install)
+      mkdir -p "$(dirname "$target")" 2>/dev/null
+      if [ -f "$target" ]; then
+        keep=$ARCHIVE/$(date -u '+%Y-%m-%d')/$(basename "$target")
+        mkdir -p "$(dirname "$keep")" 2>/dev/null && cp -p "$target" "$keep" 2>/dev/null
+      fi
+      if cp "$from" "$target.routine-install.new" 2>>"$LOG" \
+        && chmod "$(stat -c '%a' "$from")" "$target.routine-install.new" 2>>"$LOG" \
+        && mv "$target.routine-install.new" "$target" 2>>"$LOG"; then
+        note "installed $source at $target"
+        changed=$((changed + 1))
+        differ=$((differ - 1))
+      else
+        rm -f "$target.routine-install.new" 2>/dev/null
+        note "could not install $source at $target"
+      fi
+      ;;
+  esac
+done < "$CHECKOUT/$MANIFEST"
+
+case $MODE in
+  install)
+    [ "$changed" -gt 0 ] && note "$changed file(s) brought up to date"
+    [ "$differ" -gt 0 ] && note "$differ file(s) still differ from the repository"
+    # The door never stops a routine over its own housekeeping.
+    exit 0
+    ;;
+  check)
+    echo "$differ file(s) differ from the repository"
+    [ "$differ" -eq 0 ] || exit 1
+    ;;
+  show)
+    echo "$differ file(s) differ from the repository"
+    ;;
+esac
+exit 0
