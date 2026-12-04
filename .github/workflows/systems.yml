@@ -1,0 +1,17 @@
+name: Systems
+
+# Fails a pull request that leaves a system's chart missing, badly drawn or without a link to a system it works with.
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  systems:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: python3 error-reporting/services/systems/SystemDrawingService.py door

@@ -1,0 +1,237 @@
+"""How the systems connect: the links their charts hold, the network drawn from them, and what no chart links.
+
+A link is the sixth item of a box in a chart: the slug of the system that box stands for, or a list of slugs.
+Nothing else records a connection. SystemDrawingService.py prints the counts and builds the page.
+"""
+import collections
+import html
+import os
+import pathlib
+import re
+import subprocess
+
+import SystemColorService as colors
+
+HERE = pathlib.Path(__file__).resolve().parent
+REPO = HERE.parents[2]
+# Every job on the Pi's schedule runs through this system's wrapper, or is one it lists as left unwrapped.
+DOOR = "routine-failure-door"
+JOB = "pi:crontab "
+# Files whose text talks about every system, or about the past, so a name in them is not a connection.
+QUIET = ("systems.json", "published.txt", "lessons.md")
+WIDTH, LEFT, RIGHT, ROW, GROUP, TOP, BOX = 760, 262, 498, 34, 30, 40, 26
+
+
+def linked(node):
+    """The slugs a box points to."""
+    slugs = node[5] if len(node) > 5 else []
+    return [slugs] if isinstance(slugs, str) else slugs
+
+
+def parts(drawing):
+    """The drawing's boxes by id, and its arrows."""
+    nodes = {n[0]: {"id": n[0], "label": n[1], "c": n[2], "r": n[3], "kind": n[4] if len(n) > 4 else "part", "links": linked(n)}
+             for n in drawing["nodes"]}
+    edges = [{"from": e[0], "to": e[1], "label": e[2] if len(e) > 2 else "", "kind": e[3] if len(e) > 3 else "flow",
+              "bend": e[4] if len(e) > 4 else 0} for e in drawing["edges"]]
+    return nodes, edges
+
+
+def stock_name(drawing):
+    """The heading of the drawing's stock box."""
+    return next((node["label"].partition("\n")[0] for node in parts(drawing)[0].values() if node["kind"] == "stock"), "None")
+
+
+def links(systems):
+    """Every (system, other system, box label, role of the box) the charts hold."""
+    found = []
+    for s in systems:
+        nodes, edges = parts(s["now"])
+        boxes, _ = colors.roles(nodes, edges)
+        found += [(s["slug"], other, node["label"], boxes[name]) for name, node in nodes.items() for other in node["links"]]
+    return found
+
+
+def pairs(systems):
+    """Every pair of linked systems -> the roles of the boxes that link them, in the legend's order."""
+    found = collections.defaultdict(set)
+    for a, b, _, role in links(systems):
+        if a != b:
+            found[frozenset((a, b))].add(role)
+    return {pair: [role for role in colors.ROLES if role in held] for pair, held in found.items()}
+
+
+def tracked():
+    out = subprocess.run(["git", "-C", str(REPO), "ls-files"], capture_output=True, text=True).stdout.split()
+    return [f for f in out if "/drawings/" not in f]
+
+
+def owned_files(systems):
+    """Each system's files in this repo."""
+    every = tracked()
+    return {s["slug"]: [f for name in s["files"] if name.startswith("intelligence:")
+                        for path in [name.partition(":")[2]]
+                        for f in every if f == path or path.endswith("/") and f.startswith(path)] for s in systems}
+
+
+def names_of(files):
+    """The names another file would call each file by -> the systems that own it: its own name when no other file
+    has it, and its installed path on the Pi."""
+    installed = {}
+    for line in (REPO / "deploy/deploy.map").read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            source, target, _ = line.split("|")
+            installed["error-reporting/" + source] = target + os.path.basename(source) if target.endswith("/") else target
+    same = collections.Counter(os.path.basename(f) for f in tracked())
+    names = collections.defaultdict(set)
+    for slug, owned in files.items():
+        for f in owned:
+            if same[os.path.basename(f)] == 1:
+                names[os.path.basename(f)].add(slug)
+            if f in installed:
+                names[installed[f]].add(slug)
+    return {name: owners for name, owners in names.items() if os.path.basename(name) not in QUIET}
+
+
+def cron_jobs():
+    """Every job on the Pi's schedule by name, or None when the schedule can't be read from here."""
+    for command in (["crontab", "-l"], ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "sunday", "crontab -l"]):
+        if os.environ.get("CI"):
+            return None
+        try:
+            text = subprocess.run(command, capture_output=True, text=True, timeout=40).stdout
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+        if "routine-run.py" in text:
+            jobs = set()
+            for line in text.splitlines():
+                if line and line[0] in "0123456789*@":
+                    job = re.search(r"routine-run\.py (\S+)", line) or re.search(r"/([\w-]+\.(?:py|sh))\b", line)
+                    jobs.add(job.group(1) if job else line)
+            return jobs
+    return None
+
+
+def unlinked(systems, projects):
+    """Every link that is missing or leads nowhere, as one line each."""
+    slugs = {s["slug"] for s in systems}
+    joined = set(pairs(systems))
+    apart = {frozenset((s["slug"], other)) for s in systems for other, _ in s.get("apart", [])}
+    found = [f'{a} has a box that points to {b}, which is {"itself" if a == b else "no system"}'
+             for a, b, *_ in links(systems) if a == b or b not in slugs]
+    found += [f'{s["slug"]} has no project in the projects list' for s in systems if s.get("project") not in projects]
+    found += [f'{s["slug"]} runs on the Pi and no chart links it to {DOOR}' for s in systems if s["slug"] != DOOR
+              and any(f.startswith(JOB) for f in s["files"]) and frozenset((s["slug"], DOOR)) not in joined]
+
+    def joins(one, others):
+        return any(frozenset((one, other)) in joined | apart for other in others)
+
+    files = owned_files(systems)
+    owners = collections.defaultdict(set)
+    for slug, owned in files.items():
+        for f in owned:
+            owners[f].add(slug)
+    names = names_of(files)
+    for f, mine in owners.items():
+        if os.path.basename(f) in QUIET:
+            continue
+        text = (REPO / f).read_text(errors="ignore")
+        for name, theirs in names.items():
+            if not mine & theirs and not any(joins(one, theirs) for one in mine) \
+                    and re.search(r"(?<![\w.-])" + re.escape(name) + r"(?![\w-])", text):
+                found.append(f'{"/".join(sorted(mine))} names {name} of {"/".join(sorted(theirs))} in {os.path.basename(f)}')
+    shared = collections.defaultdict(set)
+    for s in systems:
+        for name in s["files"]:
+            shared[name].add(s["slug"])
+    for f, group in list(shared.items()) + list(owners.items()):
+        reached, queue = set(), [min(group)]
+        while queue:
+            one = queue.pop()
+            reached.add(one)
+            queue += [other for other in group - reached if frozenset((one, other)) in joined | apart]
+        found += [f"{slug} shares {f} with {min(group)}" for slug in sorted(group - reached)]
+    return sorted(set(found))
+
+
+def unowned(systems, jobs):
+    """(jobs on the Pi's schedule that no entry names, named jobs that are not on it)."""
+    named = {f[len(JOB):]: s["slug"] for s in systems for f in s["files"] if f.startswith(JOB)}
+    return sorted(jobs - set(named)), sorted(f"{named[job]} {JOB}{job}" for job in set(named) - jobs)
+
+
+def said(label):
+    """A box label on one line: its heading, then the sentences under it."""
+    heading, _, rest = label.partition("\n")
+    return f"{heading}. {' '.join(rest.split())}".strip()
+
+
+def connections(systems):
+    """slug -> {other slug: [(role, what a chart says about the two)]}, in the order of systems."""
+    name = {s["slug"]: s["name"] for s in systems}
+    out = {slug: collections.defaultdict(list) for slug in name}
+    for a, b, label, role in links(systems):
+        if b in name and a != b:
+            words = role, f"The {name[a]} chart says: \u201c{said(label)}\u201d"
+            out[a][b].append(words)
+            out[b][a].append(words)
+    return {slug: {other: found[other] for other in name if other in found} for slug, found in out.items()}
+
+
+def connections_html(slug, systems, found):
+    name = {s["slug"]: s["name"] for s in systems}
+    if not found[slug]:
+        return '<p class="none">No connection to another system was found.</p>'
+    return '<ul class="conns">' + "".join(
+        f'<li><button type="button" data-pick="{other}">{html.escape(name[other])}</button>'
+        f'{"".join(f'<span class="r-{role}">{html.escape(line)}</span>' for role, line in words)}</li>' for other, words in found[slug].items()) + "</ul>"
+
+
+def columns(systems, projects):
+    """The projects in order, split into two columns of about the same height."""
+    groups = [(p, [s for s in systems if s.get("project") == p]) for p in projects]
+    groups = [(p, members) for p, members in groups if members]
+    tall = [GROUP + ROW * len(members) for _, members in groups]
+    split = min(range(1, len(groups) + 1), key=lambda n: abs(sum(tall[:n]) - sum(tall[n:])))
+    return groups[:split], groups[split:]
+
+
+def network(systems, projects):
+    """One SVG of every system, grouped by project, with a line for each linked pair."""
+    spots, marks, deepest = {}, [], TOP
+    for left, groups in zip((True, False), columns(systems, projects)):
+        y = TOP
+        for project, members in groups:
+            x, anchor = (LEFT, "end") if left else (RIGHT, "start")
+            marks.append(f'<text x="{x}" y="{y + 20}" text-anchor="{anchor}" class="ngroup">{html.escape(project)}</text>')
+            y += GROUP
+            for s in members:
+                spots[s["slug"]] = (x, y + ROW / 2, left)
+                y += ROW
+        deepest = max(deepest, y)
+    lines = []
+    for (a, b), held in sorted((tuple(sorted(pair)), held) for pair, held in pairs(systems).items()):
+        if a not in spots or b not in spots:
+            continue
+        (ax, ay, al), (bx, by, bl) = spots[a], spots[b]
+        pull = 100 if al != bl else min(108, 34 + abs(ay - by) * 0.22)
+        for i, role in enumerate(held):
+            # A pair joined by boxes of two roles gets one strand of each color, side by side.
+            side = (i - (len(held) - 1) / 2) * 3
+            lines.append(f'<path class="nline r-{role}" data-a="{a}" data-b="{b}" d="M{ax} {ay + side:.1f}C{ax + (pull if al else -pull):.0f} '
+                         f'{ay + side:.1f} {bx + (pull if bl else -pull):.0f} {by + side:.1f} {bx} {by + side:.1f}"/>')
+    for s in systems:
+        if s["slug"] not in spots:
+            continue
+        x, y, left = spots[s["slug"]]
+        wide = int(len(s["name"]) * 6.6) + 26
+        edge = x - wide if left else x
+        marks.append(f'<g class="node" data-pick="{s["slug"]}" role="button" tabindex="0" aria-pressed="false">'
+                     f'<rect x="{edge}" y="{y - BOX / 2:.0f}" width="{wide}" height="{BOX}" rx="13"/>'
+                     f'<text x="{edge + wide / 2:.0f}" y="{y + 4:.0f}" text-anchor="middle">{html.escape(s["name"])}</text></g>')
+    key, key_h = colors.legend(WIDTH, 24, lambda role: f"var(--{role})", "var(--soft)", [r for r in colors.ROLES if r != "stock"])
+    tall = int(deepest + 26 + key_h)
+    return (f'<svg id="net" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {tall}" role="group" '
+            f'aria-label="How the Systems Connect" style="max-width:{WIDTH}px;width:100%;height:auto">'
+            f'<text x="24" y="27" class="ntitle">How the Systems Connect</text>{"".join(lines)}{"".join(marks)}'
+            f'<g transform="translate(0 {int(deepest) + 26})">{key}</g></svg>')

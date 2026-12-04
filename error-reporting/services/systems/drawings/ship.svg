@@ -1,69 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1248 568" role="img" aria-label="Release System (/ship)" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1248px;width:100%;height:auto">
-<defs><marker id="ship-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#000000"/></marker><marker id="ship-info" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#000000"/></marker><marker id="ship-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#707070"/></marker></defs>
-<rect width="1248" height="568" style="fill:#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1248 564" role="img" aria-label="Release System (/ship)" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1248px;width:100%;height:auto">
+<defs><marker id="ship-stock" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#0a0a0a"/></marker><marker id="ship-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#00b894"/></marker><marker id="ship-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#e88a00"/></marker><marker id="ship-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#1b64be"/></marker><marker id="ship-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#c92a6b"/></marker><marker id="ship-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#8a8a8f"/></marker></defs>
+<rect width="1248" height="564" style="fill:#ffffff"/>
 <text x="24" y="27" style="fill:#0b0b0c;font-size:15px;font-weight:700;letter-spacing:-.01em">Release System (/ship)</text>
-<path d="M281.0 229.0L403.5 229.0" style="fill:none;stroke:#000000;stroke-width:2.4" marker-end="url(#ship-flow)"/>
-<path d="M544.5 229.0L685.0 229.0" style="fill:none;stroke:#000000;stroke-width:2.4" marker-end="url(#ship-flow)"/>
-<path d="M863.0 229.0L1005.0 229.0" style="fill:none;stroke:#000000;stroke-width:2.4" marker-end="url(#ship-flow)"/>
-<path d="M174.0 313.5L174.0 259.0" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#ship-info)"/>
-<path d="M474.0 321.0L474.0 266.5" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#ship-info)"/>
-<path d="M1074.0 259.0L1074.0 321.0" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#ship-info)"/>
-<path d="M970.0 351.0L844.5 351.0" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#ship-info)"/>
-<path d="M703.5 322.3L544.5 257.7" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#ship-info)"/>
-<path d="M474.0 137.0L474.0 191.5" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#ship-info)"/>
-<path d="M774.0 388.5L774.0 435.5" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#ship-info)"/>
-<path d="M685.0 454.9L273.5 371.2" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#ship-info)"/>
-<path d="M844.5 379.7L979.0 434.4" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#ship-info)"/>
-<rect x="70.0" y="202.0" width="208" height="54" rx="16" style="fill:#f7f7f7;stroke:#d4d4d4;stroke-width:1"/>
+<path d="M281.0 229.0L403.5 229.0" style="fill:none;stroke:#00b894;stroke-width:2.4" marker-end="url(#ship-in)"/>
+<path d="M544.5 229.0L685.0 229.0" style="fill:none;stroke:#e88a00;stroke-width:2.4" marker-end="url(#ship-out)"/>
+<path d="M863.0 229.0L1005.0 229.0" style="fill:none;stroke:#e88a00;stroke-width:2.4" marker-end="url(#ship-out)"/>
+<path d="M174.0 313.5L174.0 259.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#ship-loop)"/>
+<path d="M474.0 321.0L474.0 266.5" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#ship-loop)"/>
+<path d="M1074.0 259.0L1074.0 321.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#ship-loop)"/>
+<path d="M970.0 351.0L844.5 351.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#ship-loop)"/>
+<path d="M703.5 322.3L544.5 257.7" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#ship-loop)"/>
+<path d="M474.0 137.0L474.0 191.5" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#ship-loop)"/>
+<path d="M774.0 388.5L774.0 435.5" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#ship-loop)"/>
+<path d="M685.0 454.9L273.5 371.2" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#ship-loop)"/>
+<path d="M844.5 379.7L979.0 434.4" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#ship-loop)"/>
+<path d="M581.0 107.0L663.5 107.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#ship-loop)"/>
+<rect x="70.0" y="202.0" width="208" height="54" rx="16" style="fill:#00b894;fill-opacity:.16;stroke:#00b894;stroke-width:1.6"/>
 <text x="174.0" y="225.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Session or Routine</text>
 <text x="174.0" y="240.5" text-anchor="middle" style="fill:#707070;font-size:11px">It commits on a short branch.</text>
-<rect x="406.5" y="194.5" width="135" height="69" rx="16" style="fill:#000000;stroke:#000000;stroke-width:1"/>
+<rect x="406.5" y="194.5" width="135" height="69" rx="16" style="fill:#0a0a0a;stroke:#0a0a0a;stroke-width:1"/>
 <text x="474.0" y="218.0" text-anchor="middle" style="fill:#ffffff;font-size:12px;font-weight:600">Unlanded Work</text>
 <text x="474.0" y="233.0" text-anchor="middle" style="fill:#ffffff;font-size:11px;opacity:.72">Branches and open</text>
 <text x="474.0" y="248.0" text-anchor="middle" style="fill:#ffffff;font-size:11px;opacity:.72">pull requests.</text>
-<rect x="688.0" y="202.0" width="172" height="54" rx="16" style="fill:#f7f7f7;stroke:#d4d4d4;stroke-width:1"/>
+<rect x="688.0" y="202.0" width="172" height="54" rx="16" style="fill:#e88a00;fill-opacity:.16;stroke:#e88a00;stroke-width:1.6"/>
 <text x="774.0" y="225.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">The Main Branch</text>
 <text x="774.0" y="240.5" text-anchor="middle" style="fill:#707070;font-size:11px">A merge is the release.</text>
-<rect x="1008.0" y="202.0" width="132" height="54" rx="16" style="fill:#f7f7f7;stroke:#d4d4d4;stroke-width:1"/>
+<rect x="1008.0" y="202.0" width="132" height="54" rx="16" style="fill:#e88a00;fill-opacity:.16;stroke:#e88a00;stroke-width:1.6"/>
 <text x="1074.0" y="233.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">The Live Site</text>
-<rect x="77.5" y="316.5" width="193" height="69" rx="16" style="fill:#f7f7f7;stroke:#d4d4d4;stroke-width:1"/>
+<rect x="77.5" y="316.5" width="193" height="69" rx="16" style="fill:#f7f7f7;stroke:#8a8a8f;stroke-width:1.2"/>
 <text x="174.0" y="340.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Procedure and Lessons</text>
 <text x="174.0" y="355.0" text-anchor="middle" style="fill:#707070;font-size:11px">SHIP.md and lessons.md are</text>
 <text x="174.0" y="370.0" text-anchor="middle" style="fill:#707070;font-size:11px">read fresh on every run.</text>
-<rect x="373.0" y="324.0" width="202" height="54" rx="16" style="fill:#f7f7f7;stroke:#000000;stroke-width:1.3"/>
-<circle cx="383.0" cy="334.0" r="3.4" style="fill:#000000"/>
+<rect x="373.0" y="324.0" width="202" height="54" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="383.0" cy="334.0" r="3.4" style="fill:#1b64be"/>
 <text x="474.0" y="347.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Shared Check</text>
 <text x="474.0" y="362.5" text-anchor="middle" style="fill:#707070;font-size:11px">It runs on the pull request.</text>
-<rect x="706.5" y="316.5" width="135" height="69" rx="16" style="fill:#f7f7f7;stroke:#000000;stroke-width:1.3"/>
-<circle cx="716.5" cy="326.5" r="3.4" style="fill:#000000"/>
+<rect x="706.5" y="316.5" width="135" height="69" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="716.5" cy="326.5" r="3.4" style="fill:#1b64be"/>
 <text x="774.0" y="340.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Ship Watch</text>
 <text x="774.0" y="355.0" text-anchor="middle" style="fill:#707070;font-size:11px">It runs on the Pi</text>
 <text x="774.0" y="370.0" text-anchor="middle" style="fill:#707070;font-size:11px">every 5 minutes.</text>
-<rect x="973.0" y="324.0" width="202" height="54" rx="16" style="fill:#f7f7f7;stroke:#000000;stroke-width:1.3"/>
-<circle cx="983.0" cy="334.0" r="3.4" style="fill:#000000"/>
+<rect x="973.0" y="324.0" width="202" height="54" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="983.0" cy="334.0" r="3.4" style="fill:#1b64be"/>
 <text x="1074.0" y="347.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Live Check</text>
 <text x="1074.0" y="362.5" text-anchor="middle" style="fill:#707070;font-size:11px">It runs on the merge commit.</text>
-<rect x="370.0" y="80.0" width="208" height="54" rx="16" style="fill:#f7f7f7;stroke:#000000;stroke-width:1.3"/>
-<circle cx="380.0" cy="90.0" r="3.4" style="fill:#000000"/>
+<rect x="370.0" y="80.0" width="208" height="54" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="380.0" cy="90.0" r="3.4" style="fill:#1b64be"/>
 <text x="474.0" y="103.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Ship Janitor</text>
 <text x="474.0" y="118.5" text-anchor="middle" style="fill:#707070;font-size:11px">It runs on the Pi at 7:30 PM.</text>
-<rect x="688.0" y="438.5" width="172" height="69" rx="16" style="fill:#f7f7f7;stroke:#000000;stroke-width:1.3"/>
-<circle cx="698.0" cy="448.5" r="3.4" style="fill:#000000"/>
+<rect x="688.0" y="438.5" width="172" height="69" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="698.0" cy="448.5" r="3.4" style="fill:#1b64be"/>
+<path d="M844.0 452.5L851.0 445.5M845.6 445.5L851.0 445.5L851.0 450.9" style="fill:none;stroke:#0b0b0c;stroke-width:1.2"/>
 <text x="774.0" y="462.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Nightly Review</text>
 <text x="774.0" y="477.0" text-anchor="middle" style="fill:#707070;font-size:11px">It reads the counts and</text>
 <text x="774.0" y="492.0" text-anchor="middle" style="fill:#707070;font-size:11px">the ship issues.</text>
-<rect x="982.0" y="431.0" width="184" height="84" rx="16" style="fill:#f7f7f7;stroke:#000000;stroke-width:1.3"/>
-<circle cx="992.0" cy="441.0" r="3.4" style="fill:#000000"/>
+<rect x="982.0" y="431.0" width="184" height="84" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="992.0" cy="441.0" r="3.4" style="fill:#1b64be"/>
+<path d="M1150.0 445.0L1157.0 438.0M1151.6 438.0L1157.0 438.0L1157.0 443.4" style="fill:none;stroke:#0b0b0c;stroke-width:1.2"/>
 <text x="1074.0" y="454.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Tooling Ticket</text>
 <text x="1074.0" y="469.5" text-anchor="middle" style="fill:#707070;font-size:11px">A red run it cannot undo</text>
 <text x="1074.0" y="484.5" text-anchor="middle" style="fill:#707070;font-size:11px">becomes a ticket that the</text>
 <text x="1074.0" y="499.5" text-anchor="middle" style="fill:#707070;font-size:11px">error monitor works.</text>
+<rect x="666.5" y="72.5" width="215" height="69" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="676.5" cy="82.5" r="3.4" style="fill:#1b64be"/>
+<path d="M865.5 86.5L872.5 79.5M867.1 79.5L872.5 79.5L872.5 84.9" style="fill:none;stroke:#0b0b0c;stroke-width:1.2"/>
+<text x="774.0" y="96.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Failure Door</text>
+<text x="774.0" y="111.0" text-anchor="middle" style="fill:#707070;font-size:11px">A failed run of Ship Watch</text>
+<text x="774.0" y="126.0" text-anchor="middle" style="fill:#707070;font-size:11px">or the janitor opens a ticket.</text>
 <rect x="307.2" y="220.0" width="51.9" height="17" rx="8.5" style="fill:#ffffff"/>
-<text x="333.1" y="232.5" text-anchor="middle" style="fill:#707070;font-size:10.5px">Commits</text>
+<text x="333.1" y="232.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Commits</text>
 <rect x="590.6" y="220.0" width="57.6" height="17" rx="8.5" style="fill:#ffffff"/>
-<text x="619.4" y="232.5" text-anchor="middle" style="fill:#707070;font-size:10.5px">Squashes</text>
+<text x="619.4" y="232.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Squashes</text>
 <rect x="903.0" y="220.0" width="51.9" height="17" rx="8.5" style="fill:#ffffff"/>
-<text x="929.0" y="232.5" text-anchor="middle" style="fill:#707070;font-size:10.5px">Deploys</text>
+<text x="929.0" y="232.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Deploys</text>
 <rect x="139.5" y="279.1" width="69.0" height="17" rx="8.5" style="fill:#ffffff"/>
 <text x="174.0" y="291.6" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Read first</text>
 <rect x="419.6" y="282.9" width="108.9" height="17" rx="8.5" style="fill:#ffffff"/>
@@ -82,12 +91,7 @@
 <text x="476.6" y="416.0" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">One fix a night</text>
 <rect x="880.5" y="400.5" width="74.7" height="17" rx="8.5" style="fill:#ffffff"/>
 <text x="917.9" y="413.0" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Cannot undo</text>
-<rect x="24" y="545" width="18" height="12" rx="6" style="fill:#000000"/>
-<text x="49" y="555" style="fill:#707070;font-size:10.5px">The Stock</text>
-<path d="M116 551L138 551" style="fill:none;stroke:#000000;stroke-width:2.4" marker-end="url(#ship-flow)"/>
-<text x="145" y="555" style="fill:#707070;font-size:10.5px">A Flow of the Stock</text>
-<path d="M276 551L298 551" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#ship-info)"/>
-<text x="305" y="555" style="fill:#707070;font-size:10.5px">Feedback</text>
-<circle cx="374.0" cy="551.0" r="3.4" style="fill:#000000"/><text x="384" y="555" style="fill:#707070;font-size:10.5px">A Check</text>
-<circle cx="446.0" cy="551.0" r="3" style="fill:none;stroke:#707070;stroke-width:1.3"/><text x="456" y="555" style="fill:#707070;font-size:10.5px">A Missing Loop</text>
+<rect x="588.6" y="98.0" width="69.0" height="17" rx="8.5" style="fill:#ffffff"/>
+<text x="623.1" y="110.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">On failure</text>
+<g transform="translate(0 552)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:#0a0a0a;fill-opacity:1;stroke:#0a0a0a;stroke-width:1.3"/><text x="46" y="0" style="fill:#707070;font-size:10.5px">The Stock: Unlanded Work</text><rect x="202" y="-10" width="16" height="12" rx="4" style="fill:#00b894;fill-opacity:0.16;stroke:#00b894;stroke-width:1.3"/><path d="M221 -4L233 -4" style="fill:none;stroke:#00b894;stroke-width:2.4"/><path d="M232 -8L239 -4L232 0z" style="fill:#00b894"/><text x="244" y="0" style="fill:#707070;font-size:10.5px">Adds to the Stock</text><rect x="358" y="-10" width="16" height="12" rx="4" style="fill:#e88a00;fill-opacity:0.16;stroke:#e88a00;stroke-width:1.3"/><path d="M377 -4L389 -4" style="fill:none;stroke:#e88a00;stroke-width:2.4"/><path d="M388 -8L395 -4L388 0z" style="fill:#e88a00"/><text x="400" y="0" style="fill:#707070;font-size:10.5px">Takes From the Stock</text><rect x="532" y="-10" width="16" height="12" rx="4" style="fill:#1b64be;fill-opacity:0.16;stroke:#1b64be;stroke-width:1.3"/><path d="M551 -4L563 -4" style="fill:none;stroke:#1b64be;stroke-width:1.3"/><path d="M562 -8L569 -4L562 0z" style="fill:#1b64be"/><text x="574" y="0" style="fill:#707070;font-size:10.5px">A Check and Its Feedback</text><rect x="730" y="-10" width="16" height="12" rx="4" style="fill:#c92a6b;fill-opacity:0;stroke:#c92a6b;stroke-width:1.3;stroke-dasharray:3 3"/><path d="M749 -4L761 -4" style="fill:none;stroke:#c92a6b;stroke-width:1.3;stroke-dasharray:3 3"/><path d="M760 -8L767 -4L760 0z" style="fill:#c92a6b"/><text x="772" y="0" style="fill:#707070;font-size:10.5px">A Missing Loop</text><rect x="869" y="-10" width="16" height="12" rx="4" style="fill:#8a8a8f;fill-opacity:0;stroke:#8a8a8f;stroke-width:1.3"/><text x="891" y="0" style="fill:#707070;font-size:10.5px">A Helper</text><path d="M955 -1L962 -8M956.6 -8L962 -8L962 -2.6" style="fill:none;stroke:#0a0a0a;stroke-width:1.2"/><text x="974" y="0" style="fill:#707070;font-size:10.5px">Another System</text></g>
 </svg>

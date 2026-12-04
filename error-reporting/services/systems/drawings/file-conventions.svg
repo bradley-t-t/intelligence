@@ -1,93 +1,95 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1248 568" role="img" aria-label="File Conventions (/conventions)" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1248px;width:100%;height:auto">
-<defs><marker id="file-conventions-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#000000"/></marker><marker id="file-conventions-info" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#000000"/></marker><marker id="file-conventions-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#707070"/></marker></defs>
-<rect width="1248" height="568" style="fill:#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1248 564" role="img" aria-label="File Conventions (/conventions)" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1248px;width:100%;height:auto">
+<defs><marker id="file-conventions-stock" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#0a0a0a"/></marker><marker id="file-conventions-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#00b894"/></marker><marker id="file-conventions-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#e88a00"/></marker><marker id="file-conventions-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#1b64be"/></marker><marker id="file-conventions-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#c92a6b"/></marker><marker id="file-conventions-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#8a8a8f"/></marker></defs>
+<rect width="1248" height="564" style="fill:#ffffff"/>
 <text x="24" y="27" style="fill:#0b0b0c;font-size:15px;font-weight:700;letter-spacing:-.01em">File Conventions (/conventions)</text>
-<path d="M257.0 229.0L386.0 229.0" style="fill:none;stroke:#000000;stroke-width:2.4" marker-end="url(#file-conventions-flow)"/>
-<path d="M562.0 229.0L673.0 229.0" style="fill:none;stroke:#000000;stroke-width:2.4" marker-end="url(#file-conventions-flow)"/>
-<path d="M875.0 229.0L979.0 229.0" style="fill:none;stroke:#000000;stroke-width:2.4" marker-end="url(#file-conventions-flow)"/>
-<path d="M474.0 144.5L474.0 191.5" style="fill:none;stroke:#707070;stroke-width:1.1;stroke-dasharray:4 4" marker-end="url(#file-conventions-miss)"/>
-<path d="M774.0 137.0L774.0 191.5" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#file-conventions-info)"/>
-<path d="M174.0 298.5L174.0 266.5" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#file-conventions-info)"/>
-<path d="M474.0 313.5L474.0 266.5" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#file-conventions-info)"/>
-<path d="M749.4 266.5Q734.0 290.0 744.5 306.0" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#file-conventions-info)"/>
-<path d="M803.5 306.0Q814.0 290.0 798.6 266.5" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#file-conventions-info)"/>
-<path d="M676.0 351.0L554.0 351.0" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#file-conventions-info)"/>
-<path d="M1074.0 259.0L1074.0 306.0" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#file-conventions-info)"/>
-<path d="M976.0 351.0L872.0 351.0" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#file-conventions-info)"/>
-<path d="M266.2 435.5L394.0 383.5" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#file-conventions-info)"/>
-<path d="M474.0 435.5L474.0 388.5" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#file-conventions-info)"/>
-<path d="M673.0 473.0L566.0 473.0" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#file-conventions-info)"/>
-<rect x="382.0" y="72.5" width="184" height="69" rx="16" style="fill:none;stroke:#707070;stroke-width:1;stroke-dasharray:4 4"/>
-<circle cx="392.0" cy="82.5" r="3" style="fill:none;stroke:#707070;stroke-width:1.3"/>
+<path d="M257.0 229.0L386.0 229.0" style="fill:none;stroke:#00b894;stroke-width:2.4" marker-end="url(#file-conventions-in)"/>
+<path d="M562.0 229.0L673.0 229.0" style="fill:none;stroke:#e88a00;stroke-width:2.4" marker-end="url(#file-conventions-out)"/>
+<path d="M875.0 229.0L979.0 229.0" style="fill:none;stroke:#e88a00;stroke-width:2.4" marker-end="url(#file-conventions-out)"/>
+<path d="M474.0 144.5L474.0 191.5" style="fill:none;stroke:#c92a6b;stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#file-conventions-miss)"/>
+<path d="M774.0 137.0L774.0 191.5" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#file-conventions-loop)"/>
+<path d="M174.0 298.5L174.0 266.5" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#file-conventions-loop)"/>
+<path d="M474.0 313.5L474.0 266.5" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#file-conventions-loop)"/>
+<path d="M749.4 266.5Q734.0 290.0 744.5 306.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#file-conventions-loop)"/>
+<path d="M803.5 306.0Q814.0 290.0 798.6 266.5" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#file-conventions-loop)"/>
+<path d="M676.0 351.0L554.0 351.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#file-conventions-loop)"/>
+<path d="M1074.0 259.0L1074.0 306.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#file-conventions-loop)"/>
+<path d="M976.0 351.0L872.0 351.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#file-conventions-loop)"/>
+<path d="M266.2 435.5L394.0 383.5" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#file-conventions-loop)"/>
+<path d="M474.0 435.5L474.0 388.5" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#file-conventions-loop)"/>
+<path d="M673.0 473.0L566.0 473.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#file-conventions-loop)"/>
+<rect x="382.0" y="72.5" width="184" height="69" rx="16" style="fill:none;stroke:#c92a6b;stroke-width:1.4;stroke-dasharray:4 4"/>
+<circle cx="392.0" cy="82.5" r="3" style="fill:none;stroke:#c92a6b;stroke-width:1.3"/>
 <text x="474.0" y="96.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">A Full Recount</text>
 <text x="474.0" y="111.0" text-anchor="middle" style="fill:#707070;font-size:11px">Nothing counts every repo</text>
 <text x="474.0" y="126.0" text-anchor="middle" style="fill:#707070;font-size:11px">between two runs.</text>
-<rect x="679.0" y="80.0" width="190" height="54" rx="16" style="fill:#f7f7f7;stroke:#000000;stroke-width:1.3"/>
-<circle cx="689.0" cy="90.0" r="3.4" style="fill:#000000"/>
+<rect x="679.0" y="80.0" width="190" height="54" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="689.0" cy="90.0" r="3.4" style="fill:#1b64be"/>
 <text x="774.0" y="103.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">The Reviewer</text>
 <text x="774.0" y="118.5" text-anchor="middle" style="fill:#707070;font-size:11px">It made none of the moves.</text>
-<rect x="94.0" y="194.5" width="160" height="69" rx="16" style="fill:#f7f7f7;stroke:#d4d4d4;stroke-width:1"/>
+<rect x="94.0" y="194.5" width="160" height="69" rx="16" style="fill:#00b894;fill-opacity:.16;stroke:#00b894;stroke-width:1.6"/>
 <text x="174.0" y="218.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">New Files</text>
 <text x="174.0" y="233.0" text-anchor="middle" style="fill:#707070;font-size:11px">Sessions and routines</text>
 <text x="174.0" y="248.0" text-anchor="middle" style="fill:#707070;font-size:11px">add and rename them.</text>
-<rect x="389.0" y="194.5" width="170" height="69" rx="16" style="fill:#000000;stroke:#000000;stroke-width:1"/>
+<rect x="389.0" y="194.5" width="170" height="69" rx="16" style="fill:#0a0a0a;stroke:#0a0a0a;stroke-width:1"/>
 <text x="474.0" y="218.0" text-anchor="middle" style="fill:#ffffff;font-size:12px;font-weight:600">Files Out of Place</text>
 <text x="474.0" y="233.0" text-anchor="middle" style="fill:#ffffff;font-size:11px;opacity:.72">They are in any of</text>
 <text x="474.0" y="248.0" text-anchor="middle" style="fill:#ffffff;font-size:11px;opacity:.72">the 42 repos.</text>
-<rect x="676.0" y="194.5" width="196" height="69" rx="16" style="fill:#f7f7f7;stroke:#d4d4d4;stroke-width:1"/>
+<rect x="676.0" y="194.5" width="196" height="69" rx="16" style="fill:#e88a00;fill-opacity:.16;stroke:#e88a00;stroke-width:1.6"/>
 <text x="774.0" y="218.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">A Conventions Run</text>
 <text x="774.0" y="233.0" text-anchor="middle" style="fill:#707070;font-size:11px">Helpers on the Pi move,</text>
 <text x="774.0" y="248.0" text-anchor="middle" style="fill:#707070;font-size:11px">rename and merge the files.</text>
-<rect x="982.0" y="202.0" width="184" height="54" rx="16" style="fill:#f7f7f7;stroke:#d4d4d4;stroke-width:1"/>
+<rect x="982.0" y="202.0" width="184" height="54" rx="16" style="fill:#e88a00;fill-opacity:.16;stroke:#e88a00;stroke-width:1.6"/>
 <text x="1074.0" y="225.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">A Count of Zero</text>
 <text x="1074.0" y="240.5" text-anchor="middle" style="fill:#707070;font-size:11px">The branch lands on main.</text>
-<rect x="70.0" y="301.5" width="208" height="99" rx="16" style="fill:#f7f7f7;stroke:#000000;stroke-width:1.3"/>
-<circle cx="80.0" cy="311.5" r="3.4" style="fill:#000000"/>
+<rect x="70.0" y="301.5" width="208" height="99" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="80.0" cy="311.5" r="3.4" style="fill:#1b64be"/>
+<path d="M262.0 315.5L269.0 308.5M263.6 308.5L269.0 308.5L269.0 313.9" style="fill:none;stroke:#0b0b0c;stroke-width:1.2"/>
 <text x="174.0" y="325.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">The Ship Gate</text>
 <text x="174.0" y="340.0" text-anchor="middle" style="fill:#707070;font-size:11px">Where it is set up, a landing</text>
 <text x="174.0" y="355.0" text-anchor="middle" style="fill:#707070;font-size:11px">counts what it adds, the repo</text>
 <text x="174.0" y="370.0" text-anchor="middle" style="fill:#707070;font-size:11px">name and any misplaced</text>
 <text x="174.0" y="385.0" text-anchor="middle" style="fill:#707070;font-size:11px">agents folder.</text>
-<rect x="397.0" y="316.5" width="154" height="69" rx="16" style="fill:#f7f7f7;stroke:#000000;stroke-width:1.3"/>
-<circle cx="407.0" cy="326.5" r="3.4" style="fill:#000000"/>
+<rect x="397.0" y="316.5" width="154" height="69" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="407.0" cy="326.5" r="3.4" style="fill:#1b64be"/>
 <text x="474.0" y="340.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">The Counter</text>
 <text x="474.0" y="355.0" text-anchor="middle" style="fill:#707070;font-size:11px">It counts the breaks</text>
 <text x="474.0" y="370.0" text-anchor="middle" style="fill:#707070;font-size:11px">a script can see.</text>
-<rect x="679.0" y="309.0" width="190" height="84" rx="16" style="fill:#f7f7f7;stroke:#000000;stroke-width:1.3"/>
-<circle cx="689.0" cy="319.0" r="3.4" style="fill:#000000"/>
+<rect x="679.0" y="309.0" width="190" height="84" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="689.0" cy="319.0" r="3.4" style="fill:#1b64be"/>
+<path d="M853.0 323.0L860.0 316.0M854.6 316.0L860.0 316.0L860.0 321.4" style="fill:none;stroke:#0b0b0c;stroke-width:1.2"/>
 <text x="774.0" y="332.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Lessons</text>
 <text x="774.0" y="347.5" text-anchor="middle" style="fill:#707070;font-size:11px">There are at most 20. One</text>
 <text x="774.0" y="362.5" text-anchor="middle" style="fill:#707070;font-size:11px">a script could check, seen</text>
 <text x="774.0" y="377.5" text-anchor="middle" style="fill:#707070;font-size:11px">twice, becomes a rule.</text>
-<rect x="979.0" y="309.0" width="190" height="84" rx="16" style="fill:#f7f7f7;stroke:#000000;stroke-width:1.3"/>
-<circle cx="989.0" cy="319.0" r="3.4" style="fill:#000000"/>
+<rect x="979.0" y="309.0" width="190" height="84" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="989.0" cy="319.0" r="3.4" style="fill:#1b64be"/>
 <text x="1074.0" y="332.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Release Results</text>
 <text x="1074.0" y="347.5" text-anchor="middle" style="fill:#707070;font-size:11px">When a deploy installs new</text>
 <text x="1074.0" y="362.5" text-anchor="middle" style="fill:#707070;font-size:11px">paths, the next run reads</text>
 <text x="1074.0" y="377.5" text-anchor="middle" style="fill:#707070;font-size:11px">how it went.</text>
-<rect x="76.0" y="438.5" width="196" height="69" rx="16" style="fill:#f7f7f7;stroke:#000000;stroke-width:1.3"/>
-<circle cx="86.0" cy="448.5" r="3.4" style="fill:#000000"/>
+<rect x="76.0" y="438.5" width="196" height="69" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="86.0" cy="448.5" r="3.4" style="fill:#1b64be"/>
 <text x="174.0" y="462.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Rule Records</text>
 <text x="174.0" y="477.0" text-anchor="middle" style="fill:#707070;font-size:11px">A rule that stays quiet for</text>
 <text x="174.0" y="492.0" text-anchor="middle" style="fill:#707070;font-size:11px">ten counts is looked at.</text>
-<rect x="385.0" y="438.5" width="178" height="69" rx="16" style="fill:#f7f7f7;stroke:#d4d4d4;stroke-width:1"/>
+<rect x="385.0" y="438.5" width="178" height="69" rx="16" style="fill:#f7f7f7;stroke:#8a8a8f;stroke-width:1.2"/>
 <text x="474.0" y="462.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">The Standard</text>
 <text x="474.0" y="477.0" text-anchor="middle" style="fill:#707070;font-size:11px">SKILL.md says where each</text>
 <text x="474.0" y="492.0" text-anchor="middle" style="fill:#707070;font-size:11px">kind of file goes.</text>
-<rect x="676.0" y="431.0" width="196" height="84" rx="16" style="fill:#f7f7f7;stroke:#000000;stroke-width:1.3"/>
-<circle cx="686.0" cy="441.0" r="3.4" style="fill:#000000"/>
+<rect x="676.0" y="431.0" width="196" height="84" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="686.0" cy="441.0" r="3.4" style="fill:#1b64be"/>
 <text x="774.0" y="454.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">The First Repo</text>
 <text x="774.0" y="469.5" text-anchor="middle" style="fill:#707070;font-size:11px">A new place lands in one</text>
 <text x="774.0" y="484.5" text-anchor="middle" style="fill:#707070;font-size:11px">repo and is shown to the</text>
 <text x="774.0" y="499.5" text-anchor="middle" style="fill:#707070;font-size:11px">owner before the rest move.</text>
 <rect x="299.6" y="220.0" width="46.2" height="17" rx="8.5" style="fill:#ffffff"/>
-<text x="322.8" y="232.5" text-anchor="middle" style="fill:#707070;font-size:10.5px">Drifts</text>
+<text x="322.8" y="232.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Drifts</text>
 <rect x="600.5" y="220.0" width="40.5" height="17" rx="8.5" style="fill:#ffffff"/>
-<text x="620.8" y="232.5" text-anchor="middle" style="fill:#707070;font-size:10.5px">Fixes</text>
+<text x="620.8" y="232.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Fixes</text>
 <rect x="905.2" y="220.0" width="40.5" height="17" rx="8.5" style="fill:#ffffff"/>
-<text x="925.5" y="232.5" text-anchor="middle" style="fill:#707070;font-size:10.5px">Lands</text>
+<text x="925.5" y="232.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Lands</text>
 <rect x="439.5" y="159.0" width="69.0" height="17" rx="8.5" style="fill:#ffffff"/>
-<text x="474.0" y="171.5" text-anchor="middle" style="fill:#707070;font-size:10.5px">Never runs</text>
+<text x="474.0" y="171.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Never runs</text>
 <rect x="728.1" y="157.1" width="91.8" height="17" rx="8.5" style="fill:#ffffff"/>
 <text x="774.0" y="169.6" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Sends findings</text>
 <rect x="148.1" y="277.2" width="51.9" height="17" rx="8.5" style="fill:#ffffff"/>
@@ -110,12 +112,5 @@
 <text x="474.0" y="415.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Defines</text>
 <rect x="598.6" y="464.0" width="46.2" height="17" rx="8.5" style="fill:#ffffff"/>
 <text x="621.8" y="476.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Proves</text>
-<rect x="24" y="545" width="18" height="12" rx="6" style="fill:#000000"/>
-<text x="49" y="555" style="fill:#707070;font-size:10.5px">The Stock</text>
-<path d="M116 551L138 551" style="fill:none;stroke:#000000;stroke-width:2.4" marker-end="url(#file-conventions-flow)"/>
-<text x="145" y="555" style="fill:#707070;font-size:10.5px">A Flow of the Stock</text>
-<path d="M276 551L298 551" style="fill:none;stroke:#000000;stroke-width:1" marker-end="url(#file-conventions-info)"/>
-<text x="305" y="555" style="fill:#707070;font-size:10.5px">Feedback</text>
-<circle cx="374.0" cy="551.0" r="3.4" style="fill:#000000"/><text x="384" y="555" style="fill:#707070;font-size:10.5px">A Check</text>
-<circle cx="446.0" cy="551.0" r="3" style="fill:none;stroke:#707070;stroke-width:1.3"/><text x="456" y="555" style="fill:#707070;font-size:10.5px">A Missing Loop</text>
+<g transform="translate(0 552)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:#0a0a0a;fill-opacity:1;stroke:#0a0a0a;stroke-width:1.3"/><text x="46" y="0" style="fill:#707070;font-size:10.5px">The Stock: Files Out of Place</text><rect x="231" y="-10" width="16" height="12" rx="4" style="fill:#00b894;fill-opacity:0.16;stroke:#00b894;stroke-width:1.3"/><path d="M250 -4L262 -4" style="fill:none;stroke:#00b894;stroke-width:2.4"/><path d="M261 -8L268 -4L261 0z" style="fill:#00b894"/><text x="273" y="0" style="fill:#707070;font-size:10.5px">Adds to the Stock</text><rect x="387" y="-10" width="16" height="12" rx="4" style="fill:#e88a00;fill-opacity:0.16;stroke:#e88a00;stroke-width:1.3"/><path d="M406 -4L418 -4" style="fill:none;stroke:#e88a00;stroke-width:2.4"/><path d="M417 -8L424 -4L417 0z" style="fill:#e88a00"/><text x="429" y="0" style="fill:#707070;font-size:10.5px">Takes From the Stock</text><rect x="561" y="-10" width="16" height="12" rx="4" style="fill:#1b64be;fill-opacity:0.16;stroke:#1b64be;stroke-width:1.3"/><path d="M580 -4L592 -4" style="fill:none;stroke:#1b64be;stroke-width:1.3"/><path d="M591 -8L598 -4L591 0z" style="fill:#1b64be"/><text x="603" y="0" style="fill:#707070;font-size:10.5px">A Check and Its Feedback</text><rect x="759" y="-10" width="16" height="12" rx="4" style="fill:#c92a6b;fill-opacity:0;stroke:#c92a6b;stroke-width:1.3;stroke-dasharray:3 3"/><path d="M778 -4L790 -4" style="fill:none;stroke:#c92a6b;stroke-width:1.3;stroke-dasharray:3 3"/><path d="M789 -8L796 -4L789 0z" style="fill:#c92a6b"/><text x="801" y="0" style="fill:#707070;font-size:10.5px">A Missing Loop</text><rect x="898" y="-10" width="16" height="12" rx="4" style="fill:#8a8a8f;fill-opacity:0;stroke:#8a8a8f;stroke-width:1.3"/><text x="920" y="0" style="fill:#707070;font-size:10.5px">A Helper</text><path d="M984 -1L991 -8M985.6 -8L991 -8L991 -2.6" style="fill:none;stroke:#0a0a0a;stroke-width:1.2"/><text x="1003" y="0" style="fill:#707070;font-size:10.5px">Another System</text></g>
 </svg>

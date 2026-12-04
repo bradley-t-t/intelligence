@@ -6,22 +6,25 @@
 <title>Systems Index</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 <style>
-/* Layout, after the Work Index page: one glass panel; a search bar, then a hairline list of systems.
-   Each system is a closed row. Opening it shows its chart with its goal under it, and closes the row that was open. */
+/* Layout, after the Work Index page: one glass panel; the overview chart, the network, a search bar, then a hairline list of systems.
+   Picking a system in the network lights every system it touches and says how. Each system is a closed row. Opening it shows its chart,
+   what its stock is, its goal and its connections, and closes the row that was open. A chart box that stands for another system opens that system.
+   Everything is black and white except the six role colors, which SystemColorService.py fills in. */
 :root {
   --bg: #f5f5f6; --fg: #0a0a0a; --muted: #6b6b70; --faint: #a1a1a6; --panel: rgba(255, 255, 255, 0.7); --hover: rgba(0, 0, 0, 0.045);
   --line: rgba(0, 0, 0, 0.08); --edge: rgba(0, 0, 0, 0.12); --field: rgba(255, 255, 255, 0.8); --shade: rgba(0, 0, 0, 0.18); --sheen: rgba(255, 255, 255, 0.9);
-  --plate: #fcfcfd; --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #6b6b70; --hair: #d9d9dc; --film: #f4f4f5; --label: #fcfcfd;
+  --plate: #fcfcfd; /*LIGHT*/ --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #6b6b70; --hair: #d9d9dc; --film: #f4f4f5; --label: #fcfcfd;
   --sans: "Geist", system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, monospace; color-scheme: light;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #0a0a0a; --fg: #ededed; --muted: #7c7c80; --faint: #4a4a4e; --panel: rgba(255, 255, 255, 0.035); --hover: rgba(255, 255, 255, 0.055);
   --line: rgba(255, 255, 255, 0.08); --edge: rgba(255, 255, 255, 0.14); --field: rgba(0, 0, 0, 0.25); --shade: rgba(0, 0, 0, 0.9); --sheen: rgba(255, 255, 255, 0.06);
-  --plate: #101011; --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #8a8a8f; --hair: #2c2c2f; --film: #19191b; --label: #101011; color-scheme: dark; } }
+  --plate: #101011; /*DARK*/ --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #8a8a8f; --hair: #2c2c2f; --film: #19191b; --label: #101011; color-scheme: dark; } }
 :root[data-theme="dark"] {
   --bg: #0a0a0a; --fg: #ededed; --muted: #7c7c80; --faint: #4a4a4e; --panel: rgba(255, 255, 255, 0.035); --hover: rgba(255, 255, 255, 0.055);
   --line: rgba(255, 255, 255, 0.08); --edge: rgba(255, 255, 255, 0.14); --field: rgba(0, 0, 0, 0.25); --shade: rgba(0, 0, 0, 0.9); --sheen: rgba(255, 255, 255, 0.06);
-  --plate: #101011; --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #8a8a8f; --hair: #2c2c2f; --film: #19191b; --label: #101011; color-scheme: dark; }
+  --plate: #101011; /*DARK*/ --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #8a8a8f; --hair: #2c2c2f; --film: #19191b; --label: #101011; color-scheme: dark; }
+/*ROLES*/
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--sans); padding: 48px max(clamp(16px, 4vw, 48px), env(safe-area-inset-right, 0px)) 48px max(clamp(16px, 4vw, 48px), env(safe-area-inset-left, 0px)); -webkit-font-smoothing: antialiased; }
@@ -35,6 +38,36 @@ h1 { font-size: 15px; font-weight: 600; margin: 0; letter-spacing: -0.005em; }
 .search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--fg); font: inherit; }
 .search input::placeholder { color: var(--faint); }
 .over { padding: 0 12px 12px; }
+.net { display: grid; grid-template-columns: minmax(0, 760px) minmax(260px, 1fr); gap: 24px; align-items: start; justify-content: center; }
+.plate svg#net { min-width: 640px; margin: 0; }
+.scroll { overflow-x: auto; min-width: 0; }
+.ntitle { fill: var(--text); font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.ngroup { fill: var(--soft); font-size: 11px; }
+.nline { fill: none; stroke: var(--hue); stroke-width: 1.3; opacity: 0.6; transition: opacity 0.15s; }
+.node, .go { cursor: pointer; outline: none; }
+.node rect { fill: var(--film); stroke: var(--hair); stroke-width: 1; transition: fill 0.15s, stroke 0.15s; }
+.node text { fill: var(--text); font-size: 12px; font-weight: 500; }
+.node:hover rect, .node:focus-visible rect, .go:hover rect, .go:focus-visible rect { stroke: var(--ink) !important; stroke-width: 1.8 !important; }
+.picked .node:not(.near) { opacity: 0.34; }
+.picked .node.near rect { stroke: var(--ink); }
+.picked .node.self rect { fill: var(--ink); }
+.picked .node.self text { fill: var(--onink); }
+.picked .nline { opacity: 0.1; }
+.picked .nline.near { stroke-width: 2; opacity: 1; }
+.side { padding: 4px 8px 4px 0; min-width: 0; max-height: 620px; overflow-y: auto; }
+.side h2 { font-size: 15px; font-weight: 600; margin: 4px 0 6px; letter-spacing: -0.005em; }
+.side .goal { margin-bottom: 12px; }
+.open { font: inherit; font-weight: 500; color: var(--onink); background: var(--ink); border: 0; border-radius: 999px; padding: 6px 14px; margin: 0 0 14px; cursor: pointer; }
+.open:focus-visible, .conns button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.joins { max-width: 84ch; color: var(--muted); }
+.joins > b { color: var(--fg); font-weight: 500; }
+.conns { list-style: none; margin: 6px 0 0; padding: 0; }
+.conns li { padding: 7px 0; border-top: 1px solid var(--line); }
+.conns button { display: block; font: inherit; font-weight: 500; color: var(--fg); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+.conns button:hover { text-decoration-color: currentColor; }
+.conns span { position: relative; display: block; color: var(--muted); padding-left: 16px; }
+.conns span::before { content: ""; position: absolute; left: 1px; top: 7px; width: 8px; height: 8px; border-radius: 3px; background: var(--hue); }
+.none { margin: 6px 0 0; }
 .list { border-top: 1px solid var(--line); padding: 6px; }
 .rhead { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; padding: 10px 12px 6px; }
 summary { list-style: none; cursor: pointer; border-radius: 7px; transition: background 0.15s; }
@@ -46,31 +79,30 @@ details[open] > summary .chev { transform: rotate(90deg); }
 .gname { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .body { margin: 2px 0 10px 19px; padding: 6px 6px 4px 20px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; animation: open 0.2s ease-out; }
 .goal { margin: 0; max-width: 84ch; color: var(--muted); }
+.under { padding: 10px 8px 0; }
 .goal b { color: var(--fg); font-weight: 500; }
 .plate { border: 1px solid var(--line); border-radius: 8px; padding: 12px; overflow-x: auto; background: var(--plate); }
 .plate svg { min-width: 680px; display: block; margin: 0 auto; }
 .empty { padding: 18px 12px; color: var(--muted); }
 .foot { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; padding: 10px 20px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 11px; color: var(--faint); }
-.key { display: flex; flex-wrap: wrap; gap: 14px; }
-.key span { display: inline-flex; align-items: center; gap: 6px; }
-.key span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
-.key .k1::before { width: 13px; border-radius: 3px; }
-.key .k3::before { background: none; box-shadow: inset 0 0 0 1.5px var(--muted); }
 @keyframes open { from { opacity: 0; transform: translateY(-4px); } }
+@media (max-width: 1040px) { .net { grid-template-columns: minmax(0, 1fr); } .side { padding: 0 2px; max-height: none; } }
 @media (max-width: 620px) { .body { margin-left: 8px; padding-left: 10px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
 <div class="panel">
-<div class="top"><h1>Systems Index</h1><span class="now"><!--COUNT--> Systems</span></div>
-<div class="over"><div class="plate"><!--OVERVIEW--></div></div>
+<div class="top"><h1>Systems Index</h1><span class="now"><!--COUNT--> Systems · <!--LINKS--> Links</span></div>
+<div class="over"><div class="plate"><!--OVERVIEW--></div><p class="goal under"><!--STOCK--></p></div>
+<div class="over"><div class="plate net" id="network"><div class="scroll"><!--NETWORK--></div>
+<div class="side" id="side" aria-live="polite"></div></div></div>
 <label class="search"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228.24,219.76l-51.38-51.38a86.15,86.15,0,1,0-8.48,8.48l51.38,51.38a6,6,0,0,0,8.48-8.48ZM38,112a74,74,0,1,1,74,74A74.09,74.09,0,0,1,38,112Z"/></svg><input id="q" type="text" placeholder="Search systems" autocomplete="off" aria-label="Search systems"></label>
 <section class="list" aria-label="Systems"><div class="rhead">Systems</div>
 <!--SECTIONS-->
 <div class="empty" id="empty" hidden>No matching systems.</div>
 </section>
-<div class="foot"><span class="key"><span class="k1">The Stock</span><span>A Check</span><span class="k3">A Missing Loop</span></span><span>Open a row to read it · / to search</span></div>
+<div class="foot"><span>A color means the same thing on every chart.</span><span>Open a row to read it · / to search</span></div>
 </div>
 <script>
 const groups = [...document.querySelectorAll('.grp')], q = document.getElementById('q');
@@ -85,6 +117,45 @@ groups.forEach(g => g.addEventListener('toggle', () => {
   groups.forEach(o => { if (o !== g) o.open = false; });
   g.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }));
+const net = document.getElementById('net'), side = document.getElementById('side'), nodes = [...net.querySelectorAll('.node')], lines = [...net.querySelectorAll('.nline')];
+function say(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; }
+function rest() {
+  net.classList.remove('picked');
+  nodes.forEach(n => { n.classList.remove('near', 'self'); n.setAttribute('aria-pressed', 'false'); });
+  lines.forEach(l => l.classList.remove('near'));
+  side.replaceChildren(say('h2', '', 'Pick a System'), say('p', 'goal', 'Every line joins two systems that work together. Its color says what the box that joins them does in its chart. Pick a system to see which ones it touches and how.'));
+}
+function pick(slug, move) {
+  const row = document.getElementById(slug), near = new Set([slug]);
+  if (!row) return;
+  lines.forEach(l => { const on = l.dataset.a === slug || l.dataset.b === slug; l.classList.toggle('near', on); if (on) near.add(l.dataset.a).add(l.dataset.b); });
+  nodes.forEach(n => { n.classList.toggle('near', near.has(n.dataset.pick)); n.classList.toggle('self', n.dataset.pick === slug); n.setAttribute('aria-pressed', n.dataset.pick === slug); });
+  net.classList.add('picked');
+  const open = say('button', 'open', 'Open Its Chart'), joins = row.querySelector('.joins').cloneNode(true);
+  open.type = 'button'; open.addEventListener('click', () => show(slug));
+  side.replaceChildren(say('h2', '', row.querySelector('.gname').textContent), row.querySelector('.what').cloneNode(true), row.querySelector('.aim').cloneNode(true), open, joins);
+  const spot = net.querySelector('.node.self'), box = net.parentElement;
+  if (spot) box.scrollLeft += spot.getBoundingClientRect().left - box.getBoundingClientRect().left - (box.clientWidth - spot.getBoundingClientRect().width) / 2;
+  if (move) document.getElementById('network').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function show(slug) {
+  const row = document.getElementById(slug);
+  if (!row) return;
+  if (row.hidden) { q.value = ''; q.dispatchEvent(new Event('input')); }
+  row.open = true;
+  requestAnimationFrame(() => row.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+}
+function act(e) {
+  const t = e.target.closest('[data-pick], [data-open]');
+  if (!t) { if (e.type === 'click' && e.target.closest('#net')) rest(); return; }
+  if (e.type === 'keydown') { if (t.tagName === 'BUTTON' || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault(); }
+  if (t.dataset.open) return show(t.dataset.open);
+  if (t.classList.contains('self')) return rest();
+  pick(t.dataset.pick, !t.closest('#network'));
+}
+document.addEventListener('click', act);
+document.addEventListener('keydown', act);
+rest();
 </script>
 </body>
 </html>
