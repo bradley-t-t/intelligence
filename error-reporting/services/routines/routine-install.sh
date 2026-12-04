@@ -98,6 +98,69 @@ if [ "$MODE" = manifest ]; then
   done <<EOF
 $(printf '%s' "$targets" | grep -v '^$' | sort | uniq -d)
 EOF
+  # A routine that gains a file used to get no question about it: the file landed on main and the
+  # Pi kept running without it, or with the copy someone made by hand once. So every file in a
+  # folder this list installs from must be on it or on not-installed.tsv with a reason, a row of
+  # deploy.map must also be a line here so nothing is copied only by hand, and a reason is refused
+  # for a file an installed file names, because a routine reads that file.
+  found=$(python3 - "$root" "$MANIFEST" <<'PY'
+import os, re, subprocess, sys
+root, manifest = sys.argv[1], sys.argv[2]
+def rows(path, sep):
+    try:
+        lines = open(os.path.join(root, path)).read().splitlines()
+    except OSError:
+        return []
+    return [line.split(sep) for line in lines if line.strip() and not line.lstrip().startswith("#")]
+pairs = [r for r in rows(manifest, "\t") if len(r) == 2]
+installed = {s for s, _ in pairs}
+targets = {t for _, t in pairs}
+kept_off = {r[0]: r[1] if len(r) > 1 else "" for r in rows(os.path.join(os.path.dirname(manifest), "not-installed.tsv"), "\t")}
+listed = subprocess.run(["git", "-C", root, "ls-files"], capture_output=True, text=True).stdout.split()
+if not listed:
+    listed = [os.path.relpath(os.path.join(d, f), root) for d, _, fs in os.walk(root) if "/.git" not in d for f in fs]
+folders = {os.path.dirname(s) for s in installed}
+for path in sorted(listed):
+    if os.path.dirname(path) in folders and path not in installed and path not in kept_off:
+        print("unlisted  %s sits beside files the Pi runs; add its line to installed.tsv, or to not-installed.tsv with why" % path)
+for path, why in sorted(kept_off.items()):
+    if path in installed:
+        print("both      %s is on installed.tsv and not-installed.tsv" % path)
+    elif path not in listed:
+        print("gone      not-installed.tsv names %s, which this repository does not have" % path)
+    elif not why.strip():
+        print("noreason  not-installed.tsv gives no reason for %s" % path)
+names = {os.path.basename(p): p for p in kept_off if p in listed}
+for source in sorted(installed):
+    try:
+        text = open(os.path.join(root, source), errors="ignore").read()
+    except OSError:
+        continue
+    for line in text.splitlines():
+        if line.lstrip().startswith(("#", "//")):
+            continue
+        for name, path in names.items():
+            # A name written after its repository folder is read from a checkout, not the Pi.
+            if os.path.dirname(path) == os.path.dirname(source) and re.search(
+                    r"(?<![\w.-])%s(?![\w-])" % re.escape(name),
+                    line.replace(os.path.dirname(path).split("/", 1)[-1] + "/" + name, "")):
+                print("needed    %s names %s, which not-installed.tsv keeps off the Pi" % (source, path))
+                names.pop(name)
+                break
+for row in rows("deploy/deploy.map", "|"):
+    if len(row) < 2:
+        continue
+    source, dest = "error-reporting/" + row[0], row[1][2:] if row[1].startswith("~/") else row[1]
+    if dest.endswith("/"):
+        dest += os.path.basename(source)
+    if not any(t.endswith("/" + dest) for s, t in pairs if s == source):
+        print("handcopy  deploy.map installs %s at ~/%s with no line here, so only a hand copy updates it" % (source, dest))
+PY
+)
+  if [ -n "$found" ]; then
+    printf '%s\n' "$found"
+    bad=$((bad + $(printf '%s\n' "$found" | wc -l)))
+  fi
   echo "$pairs pair(s) checked, $bad problem(s)"
   [ "$bad" -eq 0 ] || exit 1
   exit 0
