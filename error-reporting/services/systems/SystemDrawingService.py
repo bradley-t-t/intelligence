@@ -13,12 +13,14 @@
 import datetime
 import hashlib
 import html
+import itertools
 import json
 import pathlib
 import subprocess
 import sys
 
 import SystemColorService as colors
+import SystemLineService as line_layout
 import SystemNetworkService as network
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -35,7 +37,11 @@ CHECKOUTS = {"sunday": [pathlib.Path(p).expanduser() for p in ("~/Development/Gi
 # A `files` path that a run writes, so it may not exist yet: "<path> (made by a run)".
 RUN_MADE = " (made by a run)"
 
-CELL_W, CELL_H, BOX_H, BOX_MAX, PAD, TITLE_H = 300, 122, 54, 216, 24, 46
+CELL_W, CELL_H, BOX_H, BOX_MAX, PAD, TITLE_H = 300, 136, 54, 216, 24, 46
+# Height of the line at the top of a box that names what the box is.
+TAG_H = 15
+# The valve drawn on a flow where checks open or hold it: (width, height) of the space it takes on the line.
+VALVE = (34, 32)
 # What the page cuts off the top of a chart: it heads each chart with the system's name, so the chart does not repeat it.
 HEAD = 30
 
@@ -49,13 +55,18 @@ def theme(uid):
 
 
 def box_size(node):
-    lines = node["label"].split("\n")
-    width = max(124, min(BOX_MAX, int(max(len(lines[0]) * 7.7, *(len(line) * 6.1 for line in lines))) + 32))
+    if node["kind"] == "valve":
+        return VALVE
+    lines, tag = node["label"].split("\n"), node.get("tag", "")
+    width = max(124, min(BOX_MAX, max(int(max(len(lines[0]) * 7.7, *(len(line) * 6.1 for line in lines))) + 32,
+                                      int(len(tag) * 5.9 + 44))))
     height = BOX_H if len(lines) <= 2 else BOX_H + 15 * (len(lines) - 2)
-    return width, height
+    return width, height + TAG_H * bool(tag)
 
 
 def center(node):
+    if "x" in node:
+        return node["x"], node["y"]
     return PAD + node["c"] * CELL_W + CELL_W / 2, TITLE_H + node["r"] * CELL_H + CELL_H / 2
 
 
@@ -84,21 +95,144 @@ def along(curve, t):
     return tuple((1 - t) ** 2 * s + 2 * t * (1 - t) * m + t * t * e for s, m, e in zip(*curve))
 
 
-def crossings(drawing):
-    """Every arrow that runs through a box it does not join, and every arrow label that sits on a box."""
+# What a reader can switch off on the page, by what a box is: another system, a check, a missing loop or a helper.
+KINDS = (("system", "Other Systems", "var(--system)"), ("check", "Checks", "var(--loop)"),
+         ("miss", "Missing Loops", "var(--miss)"), ("help", "Helpers", "var(--help)"))
+
+
+def box_kinds(nodes, boxes):
+    """Each box's kinds a reader can switch off. A box can be two at once, such as a check that is another system.
+    The stock and the boxes that add to or take from it never switch off, so the main line always reads end to end."""
+    found = {}
+    for name, node in nodes.items():
+        kind = node["kind"]
+        found[name] = (["system"] * (bool(node["links"]) and boxes[name] not in ("stock", "in", "out", "miss"))
+                       + [kind] * (kind in ("check", "miss")) + ["help"] * (boxes[name] == "help"))
+    return found
+
+
+def geometry(drawing, hide=frozenset()):
+    """(boxes, arrows, width, floor, paths, steps): the chart laid out as a line when its flows make one (SystemLineService.py),
+    otherwise on the grid its entry gives. Each path is its SVG `d`, its label point and points along it.
+    `hide` names kinds of box the page has switched off (KINDS): those boxes and their arrows are left out, and the rest
+    close up. Every box keeps the size and words it has on the whole chart, so the page can slide it to its new place."""
     nodes, edges = network.parts(drawing)
-    found = []
+    boxes, _ = colors.roles(nodes, edges)
+    kept = colors.KEPT[drawing.get("keep", "low")]
+    steps = line_layout.numbered(nodes, line_layout.steps_of(nodes, edges) or [])
+    for name, node in nodes.items():
+        if node["kind"] == "valve":
+            continue
+        node["tag"] = ((f"Step {steps[name]} · " if name in steps else "") + colors.BOX[boxes[name]]
+                       + (f": {kept}" if boxes[name] == "stock" else ""))
+    if hide:
+        gone = {name for name, held in box_kinds(nodes, boxes).items() if hide & set(held)}
+        nodes = {name: node for name, node in nodes.items() if name not in gone}
+        edges = [e for e in edges if e["from"] not in gone and e["to"] not in gone]
+    laid = line_layout.lay(nodes, edges, box_size, TITLE_H, PAD)
+    if laid:
+        return nodes, edges, laid["width"], laid["floor"], laid["paths"], laid["steps"]
+    if not hide:
+        return (nodes, edges, *grid(nodes, edges), {})
+    # On the grid, the columns and rows left with no box close up, unless that sends an arrow through a box or a label
+    # onto one: then only the rows close, or only the columns, or neither.
+    where = {name: (node["c"], node["r"]) for name, node in nodes.items()}
+    for axes in (("c", "r"), ("r",), ("c",), ()):
+        for name, node in nodes.items():
+            node["c"], node["r"] = where[name]
+        for axis in axes:
+            at = {v: i for i, v in enumerate(sorted({node[axis] for node in nodes.values()}))}
+            for node in nodes.values():
+                node[axis] = at[node[axis]]
+        width, floor, paths = grid(nodes, edges)
+        if not overlaps(nodes, edges, paths):
+            break
+    return nodes, edges, width, floor, paths, {}
+
+
+def grid(nodes, edges):
+    """(width, floor, paths) of a chart on the grid its boxes' columns and rows give."""
+    paths = []
     for edge in edges:
         curve = route(edge, nodes)
-        (lx, ly), half = along(curve, 0.5), len(edge["label"]) * 2.85 + 6
+        (sx, sy), (mx, my), (ex, ey) = curve
+        d = f"M{sx:.1f} {sy:.1f}Q{mx:.1f} {my:.1f} {ex:.1f} {ey:.1f}" if edge["bend"] else f"M{sx:.1f} {sy:.1f}L{ex:.1f} {ey:.1f}"
+        points = [along(curve, i / 60) for i in range(61)]
+        paths.append({"d": d, "curve": curve, "points": points, "segments": list(zip(points, points[1:]))})
+    # A label on the grid sits on its curve: the middle first, then farther out, and never on a box or another label.
+    line_layout.labels(paths, edges, {name: (center(node), box_size(node)) for name, node in nodes.items()}, nodes,
+                       lambda path, half_w, half_h: [along(path["curve"], f) for f in line_layout.SPOTS]
+                       + [along(path["curve"], k / 60) for k in sorted(range(4, 57), key=lambda k: abs(k - 30))])
+    width = int(PAD * 2 + (max(n["c"] for n in nodes.values()) + 1) * CELL_W)
+    floor = int(TITLE_H + (max(n["r"] for n in nodes.values()) + 1) * CELL_H)
+    return width, floor, paths
+
+
+def crossings(drawing, hide=frozenset()):
+    """Every arrow that runs through a box it does not join, every arrow label that sits on a box, and every label that
+    covers another, on the whole chart or with the kinds in `hide` switched off."""
+    nodes, edges, _, _, paths, _ = geometry(drawing, hide)
+    return overlaps(nodes, edges, paths)
+
+
+def overlaps(nodes, edges, paths):
+    """The crossings of boxes already laid out with their arrows' paths."""
+    found = []
+    for edge, path in zip(edges, paths):
+        (lx, ly), half = path["label"], len(edge["label"]) * 2.85 + 6
         for name, node in nodes.items():
             (cx, cy), (w, h) = center(node), box_size(node)
             w, h = w / 2, h / 2
-            if name not in (edge["from"], edge["to"]) and any(
-                    abs(x - cx) < w and abs(y - cy) < h for x, y in (along(curve, i / 60) for i in range(61))):
+            if name not in (edge["from"], edge["to"]) and any(abs(x - cx) < w and abs(y - cy) < h for x, y in path["points"]):
                 found.append(f'arrow {edge["from"]} to {edge["to"]} runs through {name}')
             if edge["label"] and abs(lx - cx) < w + half and abs(ly - cy) < h + 8:
                 found.append(f'label "{edge["label"]}" sits on {name}')
+    shown = [(edge["label"], path["label"], len(edge["label"]) * 2.85 + 6) for edge, path in zip(edges, paths) if edge["label"]]
+    for k, (words, (x, y), half) in enumerate(shown):
+        for other, (ox, oy), other_half in shown[k + 1:]:
+            if abs(x - ox) < half + other_half and abs(y - oy) < 16:
+                found.append(f'label "{words}" covers label "{other}"')
+    return found
+
+
+def keyed(nodes):
+    """What a chart's key names: the stock, the five meanings, the valve when the chart has one, and another system."""
+    return ["stock", *colors.ROLES, *(["valve"] * any(node["kind"] == "valve" for node in nodes.values())), "link"]
+
+
+def key_html(drawing):
+    """The key above a chart on the page: each item a small drawing of its own, so the row wraps to the page's width."""
+    nodes, _ = network.parts(drawing)
+    hues = {role: f"var(--{role})" for role in colors.ROLES}
+    items = colors.legend(10 ** 6, 0, hues.get, "var(--soft)", keyed(nodes), network.stock_name(drawing),
+                          drawing.get("keep", "low"), items=True)
+    return '<div class="key">' + "".join(
+        f'<svg viewBox="{x} {y - 14} {wide - 10:.0f} 20" width="{(wide - 10) * 1.15:.0f}" height="23">{markup}</svg>'
+        for markup, x, y, wide in items) + "</div>"
+
+
+def edge_key(edge):
+    return edge["from"], edge["to"], edge["label"], edge["kind"]
+
+
+def views(drawing):
+    """How the chart lays out under every mix of switched-off kinds it has, for the page to move to as the reader
+    switches: per mix, its width and floor, where each box it keeps sits, each kept arrow's path and label point by the
+    arrow's place on the whole chart, and each step's number. Kinds this chart has no box of make no mix of their own."""
+    nodes, edges = network.parts(drawing)
+    held = box_kinds(nodes, colors.roles(nodes, edges)[0])
+    have = [key for key, _, _ in KINDS if any(key in kinds for kinds in held.values())]
+    place = {edge_key(e): i for i, e in enumerate(edges)}
+    found = {}
+    for size in range(len(have) + 1):
+        for hide in itertools.combinations(have, size):
+            laid, ways, width, floor, paths, steps = geometry(drawing, frozenset(hide))
+            found[",".join(hide)] = {
+                "w": width, "f": floor,
+                "n": {name: [round(v, 1) for v in center(node)] for name, node in laid.items()},
+                "e": {place[edge_key(e)]: [path["d"], round(path["label"][0], 1), round(path["label"][1], 1)]
+                      for e, path in zip(ways, paths)},
+                "s": steps}
     return found
 
 
@@ -106,19 +240,26 @@ def draw(drawing, inline=False):
     """One SVG for one drawing: black and white, with a hue only where SystemColorService.py gives it a meaning.
     It is colored from CSS variables: a stored chart carries its own, and inline=True takes the page's and leaves its title to the page."""
     uid = drawing["slug"].replace("/", "-")
-    nodes, edges = network.parts(drawing)
+    nodes, edges, width, floor, paths, steps = geometry(drawing)
     boxes, arrows = colors.roles(nodes, edges)
-    onink, text, soft, film, label = (f"var(--{k})" for k in ("onink", "text", "soft", "film", "label"))
+    kinds = box_kinds(nodes, boxes)
+    keep = drawing.get("keep", "low")
+
+    def marked(names, *more):
+        """The class that lets the page fade a box or an arrow of a kind the reader switched off."""
+        found = list(more) + [f"t-{k}" for k in dict.fromkeys(k for name in names for k in kinds.get(name, []))]
+        return f' class="{" ".join(found)}"' if inline and found else ""
+    text, soft, film, label = (f"var(--{k})" for k in ("text", "soft", "film", "label"))
     hues = {role: f"var(--{role})" for role in colors.ROLES}
-    ink = hues["stock"]
-    width = int(PAD * 2 + (max(n["c"] for n in nodes.values()) + 1) * CELL_W)
-    floor = int(TITLE_H + (max(n["r"] for n in nodes.values()) + 1) * CELL_H)
-    key, key_h = colors.legend(width, PAD, hues.get, soft, list(colors.ROLES) + ["link"], network.stock_name(drawing))
-    height = floor + key_h + 10
+    key, key_h = colors.legend(width, PAD, hues.get, soft, keyed(nodes), network.stock_name(drawing), keep)
+    # The key is read first, under the title, and the chart starts below it. On the page the key sits above the chart in a
+    # row of its own (key_html), so it keeps the page's width when the chart closes up.
+    drop = 0 if inline else key_h + 6
+    height = floor + drop + 14
     font = "font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif"
     own = "" if inline else f' class="chart-{uid}"'
     out = [f'<svg xmlns="http://www.w3.org/2000/svg"{own} viewBox="0 {HEAD * inline} {width} {height - HEAD * inline}" role="img" '
-           f'aria-label="{html.escape(drawing["title"])}" style="{font};max-width:{width}px;width:100%;height:auto">']
+           f'aria-label="{html.escape(drawing["title"])}" style="{font};max-width:{width}px;width:100%;height:auto{f";min-width:{min(720, width)}px" if inline else ""}">']
     if not inline:
         out.append(theme(uid))
     out.append("<defs>" + "".join(
@@ -130,11 +271,15 @@ def draw(drawing, inline=False):
     if not inline:
         out.append(f'<text x="{PAD}" y="27" style="fill:{text};font-size:15px;font-weight:700;letter-spacing:-.01em">'
                    f'{html.escape(drawing["title"])}</text>')
+    if inline:
+        out.append(f'<g data-head="{HEAD}">')
+    else:
+        out.append(f'<g transform="translate(0 {TITLE_H + 6})">{key}</g><g transform="translate(0 {drop})">')
 
     def line_style(kind, hue):
         if kind == "miss":
             return f"fill:none;stroke:{hue};stroke-width:1.3;stroke-dasharray:4 4"
-        return f"fill:none;stroke:{hue};stroke-width:{2.4 if kind == 'flow' else 1.3}"
+        return f"fill:none;stroke:{hue};stroke-width:{2.4 if kind == 'flow' else 1.6}"
 
     def dot(x, y, solid, hue):
         if solid:
@@ -146,54 +291,78 @@ def draw(drawing, inline=False):
                 f'style="fill:none;stroke:{stroke};stroke-width:1.2"/>')
 
     labels = []
-    for edge, role in zip(edges, arrows):
-        kind = edge["kind"]
-        (sx, sy), (mx, my), (ex, ey) = route(edge, nodes)
-        path = f"M{sx:.1f} {sy:.1f}Q{mx:.1f} {my:.1f} {ex:.1f} {ey:.1f}" if edge["bend"] else f"M{sx:.1f} {sy:.1f}L{ex:.1f} {ey:.1f}"
-        out.append(f'<path d="{path}" style="{line_style(kind, hues[role])}" marker-end="url(#{uid}-{role})"/>')
+    for at, (edge, role, path) in enumerate(zip(edges, arrows, paths)):
+        meaning = colors.paint(role, keep)
+        # The half of a flow that runs into its valve is pipe, with no head; the half that leaves it carries the arrow.
+        head = "" if edge.get("pipe") else f' marker-end="url(#{uid}-{meaning})"'
+        ends = (edge["from"], edge["to"])
+        which = f' data-e="{at}"' if inline else ""
+        out.append(f'<path{marked(ends)}{which} d="{path["d"]}" style="{line_style(edge["kind"], hues[meaning])}"{head}/>')
         if edge["label"]:
-            lx, ly = along(((sx, sy), (mx, my), (ex, ey)), 0.5)
-            labels.append((lx, ly, edge["label"], text))
+            labels.append((*path["label"], edge["label"], text, ends, at))
 
     for node in nodes.values():
         cx, cy = center(node)
         w, h = box_size(node)
         kind = node["kind"]
-        hue, first, second = hues[boxes[node["id"]]], text, soft
+        meaning = colors.paint(boxes[node["id"]], keep)
+        which = f' data-n="{html.escape(node["id"])}"' if inline else ""
+        if kind == "valve":
+            out.append((f"<g{which}>" if inline else "") + colors.valve(cx, cy, hues[meaning], text) + ("</g>" if inline else ""))
+            continue
+        hue, first, second = hues[meaning], text, soft
+        # A box that is another system wears that color; its mark keeps the meaning of what it does here.
+        other = bool(node["links"]) and kind not in ("stock", "miss")
         look = f"fill:{hue};fill-opacity:.16;stroke:{hue};stroke-width:1.6"
+        if other:
+            look = "fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"
         if kind == "stock":
-            look, first, second = f"fill:{hue};stroke:{hue};stroke-width:1", onink, onink
+            # The stock wears the color of what fills it, deeper and with a heavier edge so it reads as the thing kept.
+            look = f"fill:{hue};fill-opacity:.28;stroke:{hue};stroke-width:2.6"
         elif kind == "miss":
             look = f"fill:none;stroke:{hue};stroke-width:1.4;stroke-dasharray:4 4"
-        elif boxes[node["id"]] == "help":
+        elif boxes[node["id"]] == "help" and not other:
             look = f"fill:{film};stroke:{hue};stroke-width:1.2"
         if node["links"] and inline:
             # A box for one system opens it; a box for several shows this system's own connections.
             go = node["links"][0] if len(node["links"]) == 1 else drawing["slug"]
-            out.append(f'<g class="go" data-{"open" if len(node["links"]) == 1 else "pick"}="{go}" role="link" tabindex="0">')
+            out.append(f'<g{marked([node["id"]], "go")}{which} data-{"open" if len(node["links"]) == 1 else "pick"}="{go}" role="link" tabindex="0">')
+        elif inline:
+            out.append(f'<g{marked([node["id"]], "box")}{which}>')
         out.append(f'<rect x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w}" height="{h}" rx="16" '
                    f'style="{look}"/>')
-        if kind in ("check", "miss"):
-            out.append(dot(cx - w / 2 + 10, cy - h / 2 + 10, kind == "check", hue))
+        # The box names what it is beside its mark: a tick when it helps the goal, a cross when it works against it,
+        # otherwise a dot of its color, hollow for a missing loop, as on the key.
+        mx, my = cx - w / 2 + 14, cy - h / 2 + 14
+        flows = kind != "stock" and meaning in ("good", "bad")
+        out.append(colors.glyph(meaning, mx, my, hue) if flows else dot(mx, my, kind != "miss", hue))
+        tag = html.escape(node["tag"])
+        if inline:
+            # The step number sits apart, so the page can renumber the steps when a hidden box leaves the line.
+            step, _, rest = node["tag"].rpartition(" · ") if node["tag"].startswith("Step ") else ("", "", node["tag"])
+            tag = f'<tspan class="st">{html.escape(step + " · " if step else "")}</tspan>{html.escape(rest)}'
+        out.append(f'<text x="{cx - w / 2 + 22:.1f}" y="{cy - h / 2 + 17.8:.1f}" style="fill:{second};font-size:10.5px;font-weight:600;'
+                   f'letter-spacing:.02em">{tag}</text>')
         if node["links"]:
-            out.append(corner(cx + w / 2 - 16, cy - h / 2 + 7, first))
+            out.append(corner(cx + w / 2 - 16, cy - h / 2 + 7, "var(--system)" if other else first))
         lines = node["label"].split("\n")
-        top = cy - (len(lines) - 1) * 7.5 + 4
+        top = cy - (len(lines) - 1) * 7.5 + 4 + TAG_H / 2
         for i, line in enumerate(lines):
             style = f"fill:{first};font-size:12px;font-weight:600" if i == 0 else f"fill:{second};font-size:11px"
-            if i and kind == "stock":
-                style += ";opacity:.72"
             out.append(f'<text x="{cx:.1f}" y="{top + i * 15:.1f}" text-anchor="middle" style="{style}">{html.escape(line)}</text>')
-        if node["links"] and inline:
+        if inline:
             out.append("</g>")
 
-    for lx, ly, words, fill in labels:
+    for lx, ly, words, fill, ends, at in labels:
         w = len(words) * 5.7 + 12
+        if inline:
+            out.append(f'<g{marked(ends, "lbl")} data-l="{at}">')
         out.append(f'<rect x="{lx - w / 2:.1f}" y="{ly - 9:.1f}" width="{w:.1f}" height="17" rx="8.5" style="fill:{label}"/>')
         out.append(f'<text x="{lx:.1f}" y="{ly + 3.5:.1f}" text-anchor="middle" style="fill:{fill};font-size:10.5px">{html.escape(words)}</text>')
+        if inline:
+            out.append("</g>")
 
-    out.append(f'<g transform="translate(0 {floor + 18})">{key}</g>')
-    out.append("</svg>")
+    out.append("</g></svg>")
     return "\n".join(out)
 
 
@@ -207,14 +376,15 @@ def projects():
 
 def drawings_of(system):
     """(file path relative to drawings/, drawing) for the current drawing and each prior one."""
-    now = dict(system["now"], slug=system["slug"], title=system["name"])
+    now = dict(system["now"], slug=system["slug"], title=system["name"], keep=system.get("keep", "low"))
     yield f'{system["slug"]}.svg', now
     seen = {}
     for prior in system.get("prior", []):
         # Two priors from the same day get -2, -3 on the older ones, so neither overwrites the other.
         seen[prior["until"]] = seen.get(prior["until"], 0) + 1
         name = f'{system["slug"]}-{prior["until"]}' + (f'-{seen[prior["until"]]}' if seen[prior["until"]] > 1 else "")
-        yield (f'prior/{name}.svg', dict(prior, slug=name, title=f'{system["name"]}, As It Was Until {prior["until"]}'))
+        yield (f'prior/{name}.svg', dict(prior, slug=name, title=f'{system["name"]}, As It Was Until {prior["until"]}',
+                                         keep=system.get("keep", "low")))
 
 
 def overview_drawing():
@@ -300,7 +470,8 @@ def wording_faults(system):
             if rest and not rest.endswith("."):
                 found.append(f'{slug} {which} box "{heading}" does not end its sentence with a period')
         # A prior is the record of how a chart was; it meets the arrow grammar once it is copied from a `now` that does.
-        for edge in edges if which == "now" else []:
+        # The pipe into a valve is half of one flow, whose label rides on the half that leaves the valve.
+        for edge in [e for e in edges if not e.get("pipe")] if which == "now" else []:
             fault = arrow_fault(edge["label"], edge["kind"])
             if fault:
                 found.append(f'{slug} {which} arrow "{edge["label"]}" from {edge["from"]} to {edge["to"]} {fault}')
@@ -312,6 +483,7 @@ def undefined(system):
     nodes, edges = network.parts(system["now"])
     stocks = {name for name, node in nodes.items() if node["kind"] == "stock"}
     found = [f'{system["slug"]} has no sentence that defines its stock'] * (not system.get("stock", "").endswith("."))
+    found += [f'{system["slug"]} does not say whether to keep its stock {", ".join(colors.KEEP)}'] * (system.get("keep") not in colors.KEEP)
     found += [f'{system["slug"]} has {len(stocks)} stocks, not one'] * (len(stocks) != 1)
     for end, words in (("to", "adds to"), ("from", "takes from")):
         if not any(e["kind"] == "flow" and e[end] in stocks for e in edges):
@@ -362,7 +534,9 @@ def counts(at_door=False):
              + ["systems.json"] * (len(systems) > MAX_SYSTEMS),
              "unworded": [line for s in systems + [overview] for line in wording_faults(s)],
              "undefined": [line for s in systems + [overview] for line in undefined(s)],
-             "crossed": [f'{s["slug"]} {line}' for s in systems + [overview] for line in crossings(s["now"])],
+             # Every mix of switched-off kinds is a chart the page shows, so each one is counted too.
+             "crossed": [f'{s["slug"]}{f" without {mix}" if mix else ""} {line}' for s in systems + [overview]
+                         for mix in views(s["now"]) for line in crossings(s["now"], frozenset(filter(None, mix.split(","))))],
              "unlinked": network.unlinked(systems, projects())}
     if at_door:
         return found
@@ -417,6 +591,26 @@ def listed(system):
     return f'<a class="item" href="#{system["slug"]}" data-open="{system["slug"]}" data-k="{words}"><span>{html.escape(system["name"])}</span>{dot}</a>'
 
 
+def switches(drawing):
+    """The row above a chart on the page that fades each kind of box, with its arrows, or the arrow labels. It shows only
+    the kinds this chart has, and what a reader switches off stays off on every chart."""
+    nodes, edges = network.parts(drawing)
+    kinds = box_kinds(nodes, colors.roles(nodes, edges)[0])
+    rows = [(key, words, hue, sum(key in held for held in kinds.values())) for key, words, hue in KINDS]
+    rows.append(("label", "Arrow Labels", "", sum(1 for edge in edges if edge["label"])))
+    buttons = "".join(
+        f'<button type="button" class="chip" data-kind="{key}" aria-pressed="true">'
+        + (f'<i class="dot" style="--hue:{hue}"></i>' if hue else '<i class="dash"></i>')
+        + f'{words}<span class="n">{count}</span></button>' for key, words, hue, count in rows if count)
+    return f'<div class="chips" role="group" aria-label="Show on the Chart"><span class="lead">Show</span>{buttons}</div>'
+
+
+def plate(drawing):
+    """A chart as the page shows it, with how it lays out under every mix of switched-off kinds beside it."""
+    mixes = json.dumps(views(drawing), separators=(",", ":")).replace("</", "<\\/")
+    return f'{key_html(drawing)}{draw(drawing, inline=True)}<script type="application/json" class="mixes">{mixes}</script>'
+
+
 def page_html():
     """The Systems Index page: the list of systems by project, and one view each for the overview, the network and every system."""
     systems = load()
@@ -433,7 +627,8 @@ def page_html():
             f'<section class="view" id="view-{slug}" data-view="{slug}"><p class="kind">{html.escape(system["project"])}</p>'
             f'<h1 tabindex="-1">{html.escape(system["name"])}</h1>'
             f'<div class="facts">{goal_html(system)}{stock_html(system, system["now"])}</div>'
-            f'<div class="plate">{draw(dict(system["now"], slug=slug, title=system["name"]), inline=True)}</div>'
+            f'{switches(system["now"])}'
+            f'<div class="plate">{plate(dict(system["now"], slug=slug, title=system["name"], keep=system.get("keep", "low")))}</div>'
             f'<div class="joins"><div class="jhead"><h2>{heading}</h2>'
             f'<button type="button" class="map" data-pick="{slug}">Show It in the Network</button></div>'
             f'{network.connections_html(slug, systems, found)}</div></section>')
@@ -442,8 +637,8 @@ def page_html():
             .replace("<!--NETWORK-->", network.network(systems, projects()))
             .replace("/*LIGHT*/", colors.css()).replace("/*DARK*/", colors.css(dark=True)).replace("/*ROLES*/", colors.css_classes())
             .replace("<!--LINKS-->", str(len(network.pairs(systems))))
-            .replace("<!--STOCK-->", stock_html(overview, overview))
-            .replace("<!--OVERVIEW-->", draw(dict(overview, slug="overview", title=overview["name"]), inline=True)))
+            .replace("<!--STOCK-->", stock_html(overview, overview)).replace("<!--SWITCHES-->", switches(overview))
+            .replace("<!--OVERVIEW-->", plate(dict(overview, slug="overview", title=overview["name"]))))
 
 
 def page_hash():

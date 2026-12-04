@@ -38,6 +38,14 @@ def parts(drawing):
              for n in drawing["nodes"]}
     edges = [{"from": e[0], "to": e[1], "label": e[2] if len(e) > 2 else "", "kind": e[3] if len(e) > 3 else "flow",
               "bend": e[4] if len(e) > 4 else 0} for e in drawing["edges"]]
+    # A check can aim at a flow instead of a box, written "from>to": the flow gets a valve the check opens or holds.
+    for name in dict.fromkeys(e["to"] for e in edges if ">" in e["to"]):
+        a, b = name.split(">")
+        nodes[name] = {"id": name, "label": "", "c": (nodes[a]["c"] + nodes[b]["c"]) / 2,
+                       "r": (nodes[a]["r"] + nodes[b]["r"]) / 2, "kind": "valve", "links": []}
+        at = next(i for i, e in enumerate(edges) if e["kind"] == "flow" and (e["from"], e["to"]) == (a, b))
+        flow = edges[at]
+        edges[at:at + 1] = [dict(flow, to=name, label="", pipe=True), dict(flow, **{"from": name})]
     return nodes, edges
 
 
@@ -52,7 +60,8 @@ def links(systems):
     for s in systems:
         nodes, edges = parts(s["now"])
         boxes, _ = colors.roles(nodes, edges)
-        found += [(s["slug"], other, node["label"], boxes[name]) for name, node in nodes.items() for other in node["links"]]
+        found += [(s["slug"], other, node["label"], colors.paint(boxes[name], s.get("keep", "low")))
+                  for name, node in nodes.items() for other in node["links"]]
     return found
 
 
@@ -282,7 +291,7 @@ def network(systems, projects):
         marks.append(f'<g class="node" data-pick="{s["slug"]}" role="button" tabindex="0" aria-pressed="false">'
                      f'<rect x="{edge}" y="{y - BOX / 2:.0f}" width="{wide}" height="{BOX}" rx="13"/>'
                      f'<text x="{edge + wide / 2:.0f}" y="{y + 4:.0f}" text-anchor="middle">{html.escape(s["name"])}</text></g>')
-    key, key_h = colors.legend(WIDTH, 24, lambda role: f"var(--{role})", "var(--soft)", [r for r in colors.ROLES if r != "stock"])
+    key, key_h = colors.legend(WIDTH, 24, lambda role: f"var(--{role})", "var(--soft)", list(colors.ROLES))
     tall = int(deepest + 26 + key_h)
     return (f'<svg id="net" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {tall}" role="group" '
             f'aria-label="How the Systems Connect" style="max-width:{WIDTH}px;width:100%;height:auto">'
