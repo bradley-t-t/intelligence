@@ -23,7 +23,9 @@
 #   routine-install.sh show       print every pair and whether it is in step
 #   routine-install.sh manifest   check the list itself against the repository; writes nothing
 #
-# --no-fetch compares against the checkout as it stands, with no network call.
+# --no-fetch compares against the checkout as it stands, with no network call. --now makes the
+# fetch happen whatever the wait between fetches says, for a caller that already knows a file it
+# needs is not on this machine.
 set -uo pipefail
 
 REPO_URL=${ROUTINE_INSTALL_REPO:-https://github.com/bradley-t-t/intelligence.git}
@@ -38,10 +40,12 @@ FETCH_TIMEOUT=${ROUTINE_INSTALL_FETCH_TIMEOUT:-45}
 
 MODE=install
 FETCH=yes
+NOW=no
 for arg in "$@"; do
   case $arg in
     install|check|show|manifest) MODE=$arg ;;
     --no-fetch) FETCH=no ;;
+    --now) NOW=yes ;;
     *) echo "routine-install: unknown argument $arg" >&2; exit 2 ;;
   esac
 done
@@ -201,8 +205,14 @@ refresh() {
   local last=0 now
   [ -f "$STAMP" ] && last=$(cat "$STAMP" 2>/dev/null || echo 0)
   now=$(date +%s)
-  if [ $((now - last)) -lt "$FETCH_EVERY" ]; then
+  if [ "$NOW" != yes ] && [ $((now - last)) -lt "$FETCH_EVERY" ]; then
     return 0
+  fi
+  # --now: the caller is about to run a file this machine does not have, and a copy that is absent
+  # is not the stale copy this wait was a fair trade for. See install_from_main in
+  # RoutineRunService.py, which is what passes it.
+  if [ "$NOW" = yes ] && [ $((now - last)) -lt "$FETCH_EVERY" ]; then
+    note "fetching $((now - last))s after the last one, inside the usual ${FETCH_EVERY}s wait, because the run starting needs a file this machine does not have"
   fi
   if timeout "$FETCH_TIMEOUT" git -C "$CHECKOUT" fetch -q --depth 1 origin main 2>>"$LOG" \
     && git -C "$CHECKOUT" reset -q --hard FETCH_HEAD 2>>"$LOG"; then

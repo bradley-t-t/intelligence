@@ -29,6 +29,10 @@ HELPER_SECONDS = 600
 # routine-install.sh is given this long to put the Pi's copy of the repository's files in
 # step before the routine starts. A hang there must not hold the wrapper up for ever either.
 INSTALL_SECONDS = 150
+# The endings the routines' own files carry. A path on a routine's command line with one of these
+# is a file the run reads or executes; the lock and log paths beside it are made by the run itself
+# and are meant to be missing on a first run, so they are not on this list.
+ROUTINE_FILE_ENDINGS = (".py", ".sh", ".md", ".json", ".tsv", ".prompt")
 KEEP_RUN_LOGS = 5
 FORWARDED = (signal.SIGTERM, signal.SIGINT)
 # Lines routine-deliver.py prints when it handled a run (sent, held, quiet, dispatched, filed).
@@ -434,11 +438,33 @@ def unwrapped(command, routine, error, run=None):
     return bare(command)
 
 
-def install_from_main():
+def files_not_here(command):
+    """The files on this routine's command line that this machine does not have.
+
+    routine-install.sh fetches main at most once every few minutes, so the checkout it copies from
+    can be that far behind. For a file that merely differs that is the right trade: the run reads
+    the older copy and the install log says the copy is old. For a file that is not here at all it
+    is not a trade, it is the run dying on its first line with No such file or directory, a failure
+    in the ledger, a ticket and a repair turn spent on a file that was minutes from arriving by
+    itself. stalled-runs did exactly that on 4 December, 31 seconds after the pull request that
+    added it merged: the last fetch was 2 minutes old, the wait is 5, and the checkout here had
+    neither the new script nor the line on installed.tsv that installs it - both landed in the one
+    commit, so nothing on this machine could know the file was owed. The command is the one place
+    that knows, which is why the look happens here."""
+    return [part for part in command
+            if part.startswith("/") and part.endswith(ROUTINE_FILE_ENDINGS)
+            and not os.path.exists(part)]
+
+
+def install_from_main(command=()):
     """Puts the Pi's copy of every file this repository owns in step with main before the routine
     starts. Each routine reads its prompt and its scripts from a local directory rather than from a
     checkout, so without this a change landed on main reaches the running machine only when
     somebody copies it by hand, and nothing says when they do not.
+
+    A file on the command line that is not here makes the fetch unconditional, because the run
+    cannot start without it. That costs one fetch on the start of a routine that was going to fail
+    anyway, and nothing at all on every other start.
 
     Guarded on every path. This is the wrapper's own housekeeping, and it must never be the reason
     a routine did not run: a missing script, a refused fetch or a hang leaves the routine starting
@@ -447,7 +473,10 @@ def install_from_main():
     try:
         if not os.access(script, os.X_OK):
             return
-        subprocess.run([script, "install"], timeout=INSTALL_SECONDS,
+        arguments = [script, "install"]
+        if files_not_here(command):
+            arguments.append("--now")
+        subprocess.run(arguments, timeout=INSTALL_SECONDS,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except Exception:
         pass
@@ -464,7 +493,7 @@ def main():
         # Root never runs the wrapper's code: it lives in a folder the service
         # account can write. Root's jobs stay on the exempt list; this is the net.
         return bare(command)
-    install_from_main()
+    install_from_main(command)
     try:
         # Imported here so a broken or missing module only costs the ledger line.
         sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
