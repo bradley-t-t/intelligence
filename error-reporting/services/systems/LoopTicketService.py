@@ -89,7 +89,7 @@ def body(system, label):
         "Chart: %s" % (CHART_URL % system["slug"]),
         "",
         "The Loop Builder builds missing loops each night, worst first. This ticket closes on its own once the "
-        "daily systems judge draws this box as a feedback loop, which it does only after a real run shows the loop closing. "
+        "daily systems judge draws this box as a feedback loop, which it does only after a real run has carried the loop's own code. "
         "A builder saying it is done does not close it.",
     ])
 
