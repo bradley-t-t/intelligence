@@ -1,31 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="chart-file-conventions" viewBox="0 0 1026 1121" role="img" aria-label="File Conventions (/conventions)" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1026px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-file-conventions" viewBox="0 0 706 1251" role="img" aria-label="File Conventions (/conventions)" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:706px;width:100%;height:auto">
 <style>.chart-file-conventions { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --good: #00a383; --bad: #c42b3a; --loop: #1b64be; --miss: #c47f00; --help: #6e6e73; --system: #a02f9a; } @media (prefers-color-scheme: dark) { .chart-file-conventions { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --good: #2ab593; --bad: #dc3b4a; --loop: #338ced; --miss: #d28e05; --help: #7c7c80; --system: #cf5fbc; } } [data-mode=light] .chart-file-conventions, [data-theme=light] .chart-file-conventions { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --good: #00a383; --bad: #c42b3a; --loop: #1b64be; --miss: #c47f00; --help: #6e6e73; --system: #a02f9a; } [data-mode=dark] .chart-file-conventions, [data-theme=dark] .chart-file-conventions { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --good: #2ab593; --bad: #dc3b4a; --loop: #338ced; --miss: #d28e05; --help: #7c7c80; --system: #cf5fbc; }</style>
 <defs><marker id="file-conventions-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="file-conventions-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--bad)"/></marker><marker id="file-conventions-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--loop)"/></marker><marker id="file-conventions-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--miss)"/></marker><marker id="file-conventions-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--help)"/></marker></defs>
-<rect width="1026" height="1121" style="fill:var(--label)"/>
+<rect width="706" height="1251" style="fill:var(--label)"/>
 <text x="24" y="27" style="fill:var(--text);font-size:15px;font-weight:700;letter-spacing:-.01em">File Conventions (/conventions)</text>
-<g transform="translate(0 52)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.3;stroke:var(--bad);stroke-width:2.2"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Breaks of the Standard (Keep It Low)</text><rect x="337" y="-10" width="16" height="12" rx="4" style="fill:var(--good);fill-opacity:0.16;stroke:var(--good);stroke-width:1.3"/><path d="M342.3 -3.8L344.2 -1.9L347.9 -6.1" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M356 -4L368 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M367 -8L374 -4L367 0z" style="fill:var(--good)"/><text x="379" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><rect x="476" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.16;stroke:var(--bad);stroke-width:1.3"/><path d="M481.8 -6.2L486.2 -1.8M486.2 -6.2L481.8 -1.8" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/><path d="M495 -4L507 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M506 -8L513 -4L506 0z" style="fill:var(--bad)"/><text x="518" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><rect x="662" y="-10" width="16" height="12" rx="4" style="fill:var(--loop);fill-opacity:0.16;stroke:var(--loop);stroke-width:1.3"/><path d="M681 -4L693 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M692 -8L699 -4L692 0z" style="fill:var(--loop)"/><text x="704" y="0" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><rect x="806" y="-10" width="16" height="12" rx="4" style="fill:var(--miss);fill-opacity:0;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M825 -4L837 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M836 -8L843 -4L836 0z" style="fill:var(--miss)"/><text x="848" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><rect x="24" y="10" width="16" height="12" rx="4" style="fill:var(--help);fill-opacity:0;stroke:var(--help);stroke-width:1.3"/><text x="46" y="20" style="fill:var(--soft);font-size:10.5px">A Tool</text><rect x="95" y="10" width="16" height="12" rx="4" style="fill:var(--system);fill-opacity:0.16;stroke:var(--system);stroke-width:1.3"/><path d="M100 18.5L106 12.5M101.6 12.5L106 12.5L106 16.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/><text x="117" y="20" style="fill:var(--soft);font-size:10.5px">Another System</text></g><g transform="translate(0 46)">
+<g transform="translate(0 52)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.3;stroke:var(--bad);stroke-width:2.2"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Breaks of the Standard (Keep It Low)</text><rect x="337" y="-10" width="16" height="12" rx="4" style="fill:var(--good);fill-opacity:0.16;stroke:var(--good);stroke-width:1.3"/><path d="M342.3 -3.8L344.2 -1.9L347.9 -6.1" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M356 -4L368 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M367 -8L374 -4L367 0z" style="fill:var(--good)"/><text x="379" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><rect x="476" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.16;stroke:var(--bad);stroke-width:1.3"/><path d="M481.8 -6.2L486.2 -1.8M486.2 -6.2L481.8 -1.8" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/><path d="M495 -4L507 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M506 -8L513 -4L506 0z" style="fill:var(--bad)"/><text x="518" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><rect x="24" y="10" width="16" height="12" rx="4" style="fill:var(--loop);fill-opacity:0.16;stroke:var(--loop);stroke-width:1.3"/><path d="M43 16L55 16" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M54 12L61 16L54 20z" style="fill:var(--loop)"/><text x="66" y="20" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><rect x="168" y="10" width="16" height="12" rx="4" style="fill:var(--miss);fill-opacity:0;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M187 16L199 16" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M198 12L205 16L198 20z" style="fill:var(--miss)"/><text x="210" y="20" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><rect x="307" y="10" width="16" height="12" rx="4" style="fill:var(--help);fill-opacity:0;stroke:var(--help);stroke-width:1.3"/><text x="329" y="20" style="fill:var(--soft);font-size:10.5px">A Tool</text><rect x="378" y="10" width="16" height="12" rx="4" style="fill:var(--system);fill-opacity:0.16;stroke:var(--system);stroke-width:1.3"/><path d="M383 18.5L389 12.5M384.6 12.5L389 12.5L389 16.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/><text x="400" y="20" style="fill:var(--soft);font-size:10.5px">Another System</text></g><g transform="translate(0 46)">
 <path d="M202.0 163.5L202.0 226.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#file-conventions-bad)"/>
 <path d="M202.0 316.0L202.0 371.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#file-conventions-good)"/>
 <path d="M202.0 461.0L202.0 516.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#file-conventions-good)"/>
-<path d="M731.0 271.0L313.0 271.0" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#file-conventions-miss)"/>
+<path d="M411.0 271.0L313.0 271.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#file-conventions-loop)"/>
 <path d="M424.0 410.5L312.5 410.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#file-conventions-loop)"/>
 <path d="M411.0 118.5L303.5 118.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#file-conventions-loop)"/>
-<path d="M442.0 843.5L53.0 843.5Q44.0 843.5 44.0 834.5L44.0 280.0Q44.0 271.0 53.0 271.0L91.0 271.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#file-conventions-loop)"/>
+<path d="M442.0 836.0L53.0 836.0Q44.0 836.0 44.0 827.0L44.0 280.0Q44.0 271.0 53.0 271.0L91.0 271.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#file-conventions-loop)"/>
 <path d="M312.5 421.5L402.0 421.5Q411.0 421.5 411.0 430.5L411.0 684.0Q411.0 693.0 420.0 693.0L424.0 693.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#file-conventions-loop)"/>
 <path d="M424.0 704.0L67.0 704.0Q58.0 704.0 58.0 695.0L58.0 425.0Q58.0 416.0 67.0 416.0L91.5 416.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#file-conventions-loop)"/>
-<path d="M522.0 751.0L522.0 798.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#file-conventions-loop)"/>
+<path d="M522.0 751.0L522.0 791.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#file-conventions-loop)"/>
 <path d="M312.5 553.5L424.0 553.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#file-conventions-loop)"/>
 <path d="M522.0 606.0L522.0 646.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#file-conventions-loop)"/>
-<path d="M735.0 843.5L602.0 843.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#file-conventions-loop)"/>
-<path d="M842.0 936.0L842.0 896.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#file-conventions-loop)"/>
-<rect x="734.0" y="214.0" width="216" height="114" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
-<circle cx="748.0" cy="228.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
-<text x="756.0" y="231.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Missing Loop</text>
-<text x="842.0" y="252.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Full Recount</text>
-<text x="842.0" y="267.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Nothing counts every repo between</text>
-<text x="842.0" y="282.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">two runs, so breaks the gate does</text>
-<text x="842.0" y="297.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">not see pile up until the owner</text>
-<text x="842.0" y="312.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">finds a file out of place.</text>
+<path d="M629.0 1118.5L633.0 1118.5Q642.0 1118.5 642.0 1109.5L642.0 845.0Q642.0 836.0 633.0 836.0L602.0 836.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#file-conventions-loop)"/>
+<path d="M522.0 1026.0L522.0 1066.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#file-conventions-loop)"/>
+<rect x="414.0" y="214.0" width="216" height="114" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
+<circle cx="428.0" cy="228.0" r="3.4" style="fill:var(--loop)"/>
+<text x="436.0" y="231.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<path d="M614.0 228.0L621.0 221.0M615.6 221.0L621.0 221.0L621.0 226.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="522.0" y="252.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Weekly Recount</text>
+<text x="522.0" y="267.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each Saturday the Pi counts every</text>
+<text x="522.0" y="282.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">repo and keeps one ticket for each</text>
+<text x="522.0" y="297.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">repo with breaks. No repo has had</text>
+<text x="522.0" y="312.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">breaks for it to ticket yet.</text>
 <rect x="427.0" y="381.5" width="190" height="69" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
 <circle cx="441.0" cy="395.5" r="3.4" style="fill:var(--loop)"/>
 <text x="449.0" y="399.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
@@ -62,13 +63,13 @@
 <text x="522.0" y="122.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">In most repos a landing counts</text>
 <text x="522.0" y="137.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">what it adds, the repo name and</text>
 <text x="522.0" y="152.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">any misplaced agents folder.</text>
-<rect x="445.0" y="801.5" width="154" height="84" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
-<circle cx="459.0" cy="815.5" r="3.4" style="fill:var(--loop)"/>
-<text x="467.0" y="819.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<path d="M583.0 815.5L590.0 808.5M584.6 808.5L590.0 808.5L590.0 813.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="522.0" y="840.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">The Counter</text>
-<text x="522.0" y="855.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">It counts the breaks</text>
-<text x="522.0" y="870.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">a script can see.</text>
+<rect x="445.0" y="794.0" width="154" height="84" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
+<circle cx="459.0" cy="808.0" r="3.4" style="fill:var(--loop)"/>
+<text x="467.0" y="811.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<path d="M583.0 808.0L590.0 801.0M584.6 801.0L590.0 801.0L590.0 806.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="522.0" y="832.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">The Counter</text>
+<text x="522.0" y="847.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It counts the breaks</text>
+<text x="522.0" y="862.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">a script can see.</text>
 <rect x="427.0" y="649.0" width="190" height="99" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
 <circle cx="441.0" cy="663.0" r="3.4" style="fill:var(--loop)"/>
 <text x="449.0" y="666.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
@@ -84,46 +85,46 @@
 <text x="522.0" y="557.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">When a deploy installs new</text>
 <text x="522.0" y="572.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">paths, the next run reads</text>
 <text x="522.0" y="587.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">how it went.</text>
-<rect x="738.0" y="794.0" width="208" height="99" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
-<circle cx="752.0" cy="808.0" r="3.4" style="fill:var(--help)"/>
-<text x="760.0" y="811.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
-<text x="842.0" y="832.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">The Standard</text>
-<text x="842.0" y="847.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">SKILL.md says where each kind</text>
-<text x="842.0" y="862.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">of file goes and what may</text>
-<text x="842.0" y="877.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">be in it.</text>
-<rect x="744.0" y="939.0" width="196" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
-<circle cx="758.0" cy="953.0" r="3.4" style="fill:var(--loop)"/>
-<text x="766.0" y="956.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="842.0" y="977.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">The First Repo</text>
-<text x="842.0" y="992.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A new place lands in one</text>
-<text x="842.0" y="1007.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">repo and is shown to the</text>
-<text x="842.0" y="1022.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">owner before the rest move.</text>
+<rect x="418.0" y="1069.0" width="208" height="99" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
+<circle cx="432.0" cy="1083.0" r="3.4" style="fill:var(--help)"/>
+<text x="440.0" y="1086.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
+<text x="522.0" y="1107.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">The Standard</text>
+<text x="522.0" y="1122.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">SKILL.md says where each kind</text>
+<text x="522.0" y="1137.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">of file goes and what may</text>
+<text x="522.0" y="1152.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">be in it.</text>
+<rect x="424.0" y="924.0" width="196" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="438.0" cy="938.0" r="3.4" style="fill:var(--loop)"/>
+<text x="446.0" y="941.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="522.0" y="962.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">The First Repo</text>
+<text x="522.0" y="977.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A new place lands in one</text>
+<text x="522.0" y="992.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">repo and is shown to the</text>
+<text x="522.0" y="1007.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">owner before the rest move.</text>
 <rect x="178.9" y="185.8" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="202.0" y="198.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Drifts</text>
 <rect x="181.8" y="334.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="202.0" y="347.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fixes</text>
 <rect x="181.8" y="479.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="202.0" y="492.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Lands</text>
-<rect x="487.5" y="262.0" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="522.0" y="274.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Never runs</text>
+<rect x="338.9" y="262.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="362.0" y="274.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Counts</text>
 <rect x="322.4" y="401.5" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="368.2" y="414.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Sends findings</text>
 <rect x="331.3" y="109.5" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="357.2" y="122.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Refuses</text>
-<rect x="219.9" y="834.5" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="243.0" y="847.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Counts</text>
+<rect x="219.9" y="827.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="243.0" y="839.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Counts</text>
 <rect x="385.1" y="602.5" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="411.0" y="615.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Teaches</text>
 <rect x="217.9" y="695.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="241.0" y="707.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Guides</text>
-<rect x="490.4" y="765.8" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="522.0" y="778.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Graduates</text>
+<rect x="490.4" y="762.0" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="522.0" y="774.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Graduates</text>
 <rect x="336.6" y="544.5" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="368.2" y="557.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Goes live</text>
 <rect x="496.1" y="617.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="522.0" y="629.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Teaches</text>
-<rect x="642.5" y="834.5" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="668.5" y="847.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Defines</text>
-<rect x="818.9" y="907.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="842.0" y="919.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Proves</text>
+<rect x="600.0" y="827.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="626.0" y="839.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Defines</text>
+<rect x="498.9" y="1037.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="522.0" y="1049.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Proves</text>
 </g></svg>
