@@ -233,18 +233,20 @@ def compare_connectors(pictures, labels):
     """What sessions get on each machine, from the app logs. Returns (attention, notes)."""
     attention, notes = [], []
     lists = {side: pictures[side].get("connectors") for side in SIDES}
-    if not all(lists.values()):
-        notes.append("no session connector list in one app's log yet")
-        return attention, notes
-    names = {side: set(lists[side]["names"]) for side in SIDES}
     for side in SIDES:
-        account = lists[side].get("account") or {}
+        account = (lists[side] or {}).get("account") or {}
         # None after some means this machine's app lost the account's connectors, so its sessions
         # go without them; None with none ever seen is an account with none.
         if account.get("count") == 0 and account.get("most"):
             attention.append(
                 "the %s's Claude app has handed its sessions none of your account's %d connectors since %s: "
                 "sign in to Claude there again and reopen it" % (labels[side], account["most"], account["when"]))
+    # Newer app builds log only how many connectors a session got, not their names, so the
+    # names are compared only where both logs still list them.
+    if not all(lists[side] and lists[side].get("names") is not None for side in SIDES):
+        notes.append("no session connector names in one app's log, so only the account's connector counts were read")
+        return attention, notes
+    names = {side: set(lists[side]["names"]) for side in SIDES}
     for switch, label in SWITCHES.items():
         for side, other in (("mac", "pc"), ("pc", "mac")):
             if switch in names[side] and switch not in names[other]:
@@ -261,6 +263,36 @@ def compare_connectors(pictures, labels):
         else:
             notes.append(what + " (the %s hasn't opened a session since)" % labels[other])
     return attention, notes
+
+
+def pi_plugins(final, mac_picture, dry_run):
+    """Gives the Pi the Mac and PC's merged plugins. A plugin only the Pi has is kept and said, like a
+    file only one machine has, since a routine there may need it. Returns (lines, attention)."""
+    lines, attention = [], []
+    settings = load(os.path.join(os.path.expanduser("~"), ".claude", "settings.json"), None)
+    if not isinstance(settings, dict):
+        return lines, ["couldn't read the Pi's settings.json, so its plugins aren't compared"]
+    have = {n for n, on in (settings.get("enabledPlugins") or {}).items() if on is True}
+    missing, extra = sorted(set(final) - have), sorted(have - set(final))
+    if extra:
+        lines.append("Pi: keeps plugin %s, which the Mac and the PC don't have" % ", ".join(extra))
+    if not missing:
+        return lines, attention
+    if dry_run:
+        lines.append("would: Pi: set plugin %s" % ", ".join(missing))
+        return lines, attention
+    wanted = {n.split("@", 1)[1] for n in missing if "@" in n}
+    known = {k: v for k, v in (mac_picture.get("marketplaces") or {}).items() if k in wanted}
+    payload = {"plugins": {"set": {n: True for n in missing}, "remove": [], "marketplaces": known}}
+    try:
+        outcome = remote(None, "apply", base64.b64encode(json.dumps(payload).encode()).decode())
+    except Exception as error:
+        return lines, ["couldn't give the Pi plugin %s: %s" % (", ".join(missing), error)]
+    if set(missing) <= set(outcome.get("plugins") or []):
+        lines.append("Pi: set plugin %s" % ", ".join(missing))
+    else:
+        attention.append("the Pi still lacks plugin %s after it was written" % ", ".join(missing))
+    return lines, attention
 
 
 def hook_problems(pictures, labels):
@@ -831,7 +863,13 @@ def run(dry_run=False):
         for category in CATEGORIES:
             current = {side: items(category, pictures[side]) for side in SIDES}
             if any(value is None for value in current.values()):
-                notes.append("no Claude app %s file on one machine, %ss not compared" % (category, NAMES[category]))
+                # A machine that answered but whose app file can't be found means the app moved
+                # its folder, so the comparison stops until the probe looks in the right place.
+                for side in SIDES:
+                    if current[side] is None:
+                        attention.append("couldn't find the Claude app's %s file on the %s (looked in %s), so %ss "
+                                         "aren't compared" % (category, labels[side], pictures[side].get("app_dir"),
+                                                              NAMES[category]))
                 continue
             seen = {side: dict(current[side]) for side in SIDES}
             # A connector that runs on only one machine is that machine's alone.
@@ -912,6 +950,11 @@ def run(dry_run=False):
             continue
         if all(applied[side].get(category, True) for side in SIDES):
             state["base"][category] = final
+
+    if "plugins" in synced and "mac" in pictures:
+        more_lines, more_attention = pi_plugins(synced["plugins"], pictures["mac"], dry_run)
+        lines += more_lines
+        attention += more_attention
 
     # After the settings writes above, so the setup pass reads settings.json fresh
     # rather than writing over them; before the test prompt, so it tries any hook added.

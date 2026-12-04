@@ -34,13 +34,18 @@ TOKENS = re.compile(r'"((?:\\.|[^"\\])*)"|\'([^\']*)\'|(\S+)')
 
 
 def app_dir():
-    """Where the Claude app keeps its config: the Store build's virtualised folder first."""
+    """Where the Claude app keeps its config. On Windows it has moved between builds: the Store
+    build's virtualised folder, Local\\Claude-Data\\claude_<id> and Roaming\\Claude. The folder whose
+    config was written last wins, so an older build's leftover copy is never the one read."""
     if WINDOWS:
         local = os.environ.get("LOCALAPPDATA", os.path.join(HOME, "AppData", "Local"))
-        for found in sorted(glob.glob(os.path.join(local, "Packages", "Claude_*", "LocalCache", "Roaming", "Claude"))):
-            if os.path.exists(os.path.join(found, "claude_desktop_config.json")):
-                return found
-        return os.path.join(os.environ.get("APPDATA", os.path.join(HOME, "AppData", "Roaming")), "Claude")
+        roaming = os.path.join(os.environ.get("APPDATA", os.path.join(HOME, "AppData", "Roaming")), "Claude")
+        found = glob.glob(os.path.join(local, "Packages", "Claude_*", "LocalCache", "Roaming", "Claude")) + \
+            glob.glob(os.path.join(local, "Claude-Data", "claude_*")) + [roaming]
+        configs = [d for d in found if os.path.exists(os.path.join(d, "claude_desktop_config.json"))]
+        if configs:
+            return max(configs, key=lambda d: os.path.getmtime(os.path.join(d, "claude_desktop_config.json")))
+        return roaming
     return os.path.join(HOME, "Library", "Application Support", "Claude")
 
 
@@ -115,17 +120,19 @@ def account_connectors(lines):
 
 def connectors_from_log():
     """The connector names this app hands its Code sessions, and when it last did. Every session's
-    last block within CONNECTOR_WINDOW of the newest counts, since sessions can get different lists."""
-    for path in log_files():
+    last block within CONNECTOR_WINDOW of the newest counts, since sessions can get different lists.
+    Only the newest log is read: an older build's log elsewhere holds a list months old. A log with
+    no list in it still gives the account's connector count, with names None."""
+    for path in log_files()[:1]:
         try:
             with open(path, "rb") as handle:
                 handle.seek(max(0, os.path.getsize(path) - 6 * 1024 * 1024))
                 lines = handle.read().decode("utf-8", "replace").splitlines()
         except OSError:
-            continue
+            return None
         starts = [i for i, line in enumerate(lines) if "reconcileRemoteMcpServers" in line]
         if not starts:
-            continue
+            return {"names": None, "at": None, "sessions": 0, "log": path, "account": account_connectors(lines)}
         blocks = [reconcile_block(lines, start) for start in starts]
         stamps = [at for _, at in blocks if at is not None]
         newest = max(stamps) if stamps else None
