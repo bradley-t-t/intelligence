@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Nightly Loop Builder (cron 22:30, under flock, through routine-run.py): a Claude turn builds the worst
-# missing loops on the system charts, at most two a night. This script, not the turn, decides whether
-# the night is ok, and it reports a builder that draws its own loop as a check: only the systems judge,
-# after a run proves the loop, may do that.
+# Loop Builder (cron every 10 minutes, under flock, through routine-run.py): while a missing loop waits,
+# a Claude turn builds the worst two on the system charts, a group of gaps with one cause counting as
+# one, and the next run starts within ten minutes of it ending. No turn starts when no loop waits, or
+# when neither main nor the waiting tickets changed since a run that built nothing. This script, not
+# the turn, decides whether the run is ok, and it reports a builder that draws its own loop as a check:
+# only the systems judge, after a run proves the loop, may do that.
 set -uo pipefail
 
 ID=loop-builder
@@ -32,13 +34,22 @@ git checkout -q -f --detach origin/main || attention "main could not be read"
 git clean -fdq
 BASE=$(git rev-parse HEAD)
 
-# The tickets come from the charts on main, so the night starts from what is really missing.
+# The tickets come from the charts on main, so each run starts from what is really missing.
 python3 $SYSTEMS/LoopTicketService.py sync | tail -1 || attention "the loop tickets could not be kept in step with the charts"
-WAITING=$(gh issue list --repo "$TICKETS" --label loop --state open --limit 1000 --json labels \
-  --jq '[.[] | select([.labels[].name] | (index("needs-owner") or index("built") or index("in-progress")) | not)] | length') \
+WAITING=$(gh issue list --repo "$TICKETS" --label loop --state open --limit 1000 --json number,labels \
+  --jq '[.[] | select([.labels[].name] | (index("needs-owner") or index("built") or index("in-progress")) | not) | .number] | sort | join(" ")') \
   || attention "the loop tickets could not be read"
-if [ "$WAITING" -eq 0 ]; then
+if [ -z "$WAITING" ]; then
   echo "No missing loop is waiting to be built."
+  echo "ROUTINE-STATUS: ok"
+  exit 0
+fi
+# A run that built nothing leaves what it saw here. Until main or the waiting tickets change, another
+# turn would see the same and build nothing again, so none starts.
+IDLE=$HOME_DIR/idle-since
+SEEN="$BASE $WAITING"
+if [ -f "$IDLE" ] && [ "$(cat "$IDLE")" = "$SEEN" ]; then
+  echo "Nothing changed since a run that built nothing; no turn started."
   echo "ROUTINE-STATUS: ok"
   exit 0
 fi
@@ -49,6 +60,7 @@ timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions < 
 TURN=$?
 tail -c 1500 "$LOG"
 ls -t "$LOGS/$ID"-2*.log 2>/dev/null | tail -n +15 | xargs -r rm -f
+if grep -qE '^BUILT: ' "$LOG"; then rm -f "$IDLE"; else echo "$SEEN" > "$IDLE"; fi
 
 # The builder may change a system's files, never its verdict. Every commit that reached main from a
 # loop/ branch during the run is read, and a box it turned from a miss into anything else is reported.

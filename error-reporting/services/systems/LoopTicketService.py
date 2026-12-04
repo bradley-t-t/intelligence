@@ -3,7 +3,7 @@
 
   sync [--dry-run]   open a ticket for each `miss` box that has none, and close each ticket whose box
                      is no longer a `miss` (the daily judge drew it as a check, or it left the chart)
-  gap <history>      add today's count to the history file and say whether it fell in a week;
+  gap <history>      add today's count to the history file and say whether it fell since the day before;
                      exits 1 when missing loops are standing still, or when a box has no ticket
 
 The chart stays the record of what a system lacks. The ticket is what puts that lack in front of the
@@ -24,7 +24,7 @@ LABEL = "loop"
 KEY = re.compile(r"\(loop:([\w.-]+/[\w.-]+)\)\s*$")
 CHART_URL = "https://github.com/bradley-t-t/intelligence/blob/main/error-reporting/services/systems/drawings/%s.svg"
 # Days the open count may stand still before the run reports it.
-WEEK = 7
+STILL_DAYS = 1
 # Seconds between two new tickets, under GitHub's limit on how fast issues may be created.
 PACE = 3
 
@@ -125,13 +125,15 @@ def sync(dry):
 
 
 def gap(history):
-    """Today's open count against the count a week ago. The count must fall while any loop is missing."""
+    """Today's open count against the count a day before. The count must fall while any loop is missing.
+    A ticket waiting on the owner's answer is left out of the count, since no build can move it."""
     repo = tickets_repo()
     missing = {key for key, value in boxes().items() if value[3] == "miss"}
-    have = open_tickets(repo)
+    tickets = open_tickets(repo)
+    have = {key: row for key, row in tickets.items() if "needs-owner" not in row[2]}
     today = datetime.date.today()
     oldest = max(((today - datetime.date.fromisoformat(created)).days for _, created, _ in have.values()), default=0)
-    unticketed = sorted(missing - set(have))
+    unticketed = sorted(missing - set(tickets))
     path = pathlib.Path(history)
     rows = {}
     if path.exists():
@@ -143,10 +145,10 @@ def gap(history):
     cutoff = today - datetime.timedelta(days=60)
     kept = {day: row for day, row in rows.items() if datetime.date.fromisoformat(day) >= cutoff}
     path.write_text("".join("%s %d %d\n" % (day, *kept[day]) for day in sorted(kept)))
-    before = [(day, row) for day, row in sorted(kept.items()) if (today - datetime.date.fromisoformat(day)).days >= WEEK]
+    before = [(day, row) for day, row in sorted(kept.items()) if (today - datetime.date.fromisoformat(day)).days >= STILL_DAYS]
     then = before[-1] if before else None
     print("loops: %d open, the oldest %d days, %s; unticketed: %d"
-          % (len(have), oldest, "%d a week ago" % then[1][0] if then else "under a week of history", len(unticketed)))
+          % (len(have), oldest, "%d on %s" % (then[1][0], then[0]) if then else "no earlier day in the history", len(unticketed)))
     for key in unticketed:
         print("unticketed %s" % key)
     standing = bool(have) and then is not None and len(have) >= then[1][0]
