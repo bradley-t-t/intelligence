@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Pushes commits that exist on only this disk, then removes finished worktrees and branches that lose
 nothing. It is piped over ssh to the Mac (Python 3.9) and the PC, so it uses the standard library only.
-On the Pi it runs with --root=<home> --push-only: it pushes what is only there and removes nothing."""
+On the Pi it runs with --root=<home> --push-only: it pushes what is only there and removes nothing. A worktree
+folder whose git record is gone is an error on every machine, so the run's status line raises it."""
 import json
 import os
 import re
@@ -17,6 +18,9 @@ ROOTS = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--root=")]
 ROOT = ROOTS[0] if ROOTS else os.path.join(os.path.expanduser("~"), "Development")
 REBUILDABLE = {"node_modules", "dist", "build", "out", ".next", ".vercel", ".turbo", "coverage", "__pycache__"}
 DAY = 86400
+# Dot folders of a whole home folder that only tools refill: the walk skips them on the Pi.
+HOME_CACHES = {".cache", ".npm", ".gradle", ".deno", ".java", ".keras", ".m2", ".cargo", ".rustup", ".nvm",
+               ".pyenv", ".mozilla", ".pki", ".dbus", ".runelite", ".hawtjni", "Trash", "node_modules"}
 report = {"host": socket.gethostname(), "checkouts": 0, "pushed": [], "swept": [], "left": [], "errors": []}
 
 
@@ -27,14 +31,36 @@ def git(cwd, *args, check=True):
     return done.stdout.strip()
 
 
+def lost_record(top):
+    """The git folder a worktree's .git file points at, when that folder is gone, else None. Such a folder
+    can't be pushed or swept, so whatever it holds is stranded until a person moves it."""
+    try:
+        with open(os.path.join(top, ".git"), errors="ignore") as handle:
+            line = handle.readline().strip()
+    except OSError:
+        return None
+    if not line.startswith("gitdir:"):
+        return None
+    record = os.path.join(top, line[len("gitdir:"):].strip())
+    return None if os.path.isdir(record) else record
+
+
 def checkouts():
     for top, dirs, files in os.walk(ROOT):
         depth = top[len(ROOT):].count(os.sep)
         if os.path.isdir(os.path.join(top, ".git")):
             yield top
-        # A whole home folder keeps caches and tool folders under dot names, and no checkout lives there.
+        elif os.path.isfile(os.path.join(top, ".git")):
+            record = lost_record(top)
+            if record:
+                report["errors"].append("worktree folder %s lost its git record (%s is gone), so nothing it "
+                                        "holds can be pushed: copy out what is not on GitHub, then delete it"
+                                        % (top, record))
+                dirs[:] = []
+                continue
+        # A home folder's caches and the trash hold no work of anyone's; every other dot folder is walked.
         dirs[:] = [] if depth >= 5 else [d for d in dirs if d not in REBUILDABLE and d != ".git"
-                                         and not (ROOTS and d.startswith("."))]
+                                         and not (ROOTS and d in HOME_CACHES)]
 
 
 def landed(cwd, ref, main):
