@@ -40,6 +40,9 @@ CHECKED_FILES = (("skip.txt", SKIP_ON_MAIN, os.path.join(BASE, "skip.txt")),
 SOURCE_DIR = os.path.join(BASE, "source")
 SKIP_CAP = 15
 REMOVE_CAP = 10
+# Hours a remove line may have nothing left to remove on every machine it names before each run
+# asks for it to be cut, so a thing that comes back within a day keeps its line.
+SPENT_HOURS = 24
 # Runs in a row the skip-list hold may stop apply before it is a finding, not a note: a list that
 # changes every run means apply never runs and nothing is copied.
 SKIP_HOLD_CAP = 3
@@ -740,6 +743,7 @@ def setup_pass(machines, up, dry_run, state, held_by):
     attention = refused
     if "mac" in up:
         attention += lost_hooks(source, machines["mac"]["label"])
+    extras = {}
     for side in SETUP_SIDES:
         label = machines[side]["label"]
         if side != "pi" and side not in up:
@@ -749,24 +753,58 @@ def setup_pass(machines, up, dry_run, state, held_by):
         try:
             synced = state.setdefault("setup", {}).setdefault("synced", {}).setdefault(side, {})
             lines, found = setup_machine(machines[side]["ssh"], label, source, for_machine(skip, side),
-                                         for_machine(remove, side), shared, apply_on, synced)
+                                         for_machine(remove, side), shared, apply_on, synced, extras, side)
             out += lines
             attention += found
         except Exception as error:
             out.append("@setup note: the %s's setup compare broke: %s" % (label, error))
             attention += ["the setup sync broke on the %s: %s" % (label, error)] if apply_on else []
+    spent = spent_removes(remove, extras, state, time.time())
+    out += ["@setup spent remove line: " + line for line in spent]
+    if spent:
+        attention.append("skip.txt has %d remove line%s with nothing left to remove on any machine for %d hours, "
+                         "so cut %s from the list: %s" % (len(spent), "s" if len(spent) > 1 else "", SPENT_HOURS,
+                                                          "them" if len(spent) > 1 else "it", ", ".join(spent)))
     return out, attention
 
 
-def setup_machine(host, label, source, patterns, removable, shared, apply_on, synced):
+def spent_removes(remove, extras, state, now):
+    """The remove lines that have had nothing left to remove for SPENT_HOURS: on every machine a line
+    names, its last compare found no such extra. extras holds only the machines compared this run, so
+    a machine asleep keeps what it last showed, and one never compared counts as still holding it."""
+    record = state.setdefault("setup", {}).setdefault("removes", {})
+    for line in list(record):
+        if line not in remove:
+            del record[line]
+    out = []
+    for line in remove:
+        found = MACHINE_PREFIX.match(line)
+        name = found.group(2) if found else line
+        sides = [side for side in (found.group(1).split(",") if found else SETUP_SIDES) if side in SETUP_SIDES]
+        entry = record.setdefault(line, {})
+        for side in sides:
+            if side in extras:
+                entry[side] = name in extras[side]
+        if any(entry.get(side, True) for side in sides):
+            entry.pop("spent_at", None)
+            continue
+        entry.setdefault("spent_at", now)
+        if now - entry["spent_at"] >= SPENT_HOURS * 3600:
+            out.append(line)
+    return out
+
+
+def setup_machine(host, label, source, patterns, removable, shared, apply_on, synced, extras, side):
     """Compares one machine with the Mac and, with apply_on, copies to it and checks it
-    again from a fresh read. Returns (lines to print, attention)."""
+    again from a fresh read. Returns (lines to print, attention), and puts the extras the
+    machine is left with in extras[side] once the compare finished."""
     out, attention = [], []
     target = remote(host, "setup-list", payload={"skip": patterns})
     diff = setup_diff(source, target, patterns, shared)
     out += setup_report(label, diff, removable)
     if not apply_on:
         record_synced(synced, source, target)
+        extras[side] = set(diff[2])
         return out, attention + lost_hooks(target, label)
     payload, waiting, refused, kept = setup_payload(source, target, diff, removable, synced)
     # An edit made on the machine is never lost or overwritten unseen: both copies stay, and each
@@ -792,6 +830,7 @@ def setup_machine(host, label, source, patterns, removable, shared, apply_on, sy
     after = setup_diff(source, fresh, patterns, shared)
     out += setup_report(label + " after apply", after, removable)
     record_synced(synced, source, fresh)
+    extras[side] = set(after[2])
     # A copy that didn't take files a ticket. What waits on a Mac mid-edit goes next run, and
     # a kept edit has its own line above.
     left = [n for n in after[0] + after[1] if n not in waiting and n not in kept]
