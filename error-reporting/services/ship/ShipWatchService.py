@@ -315,8 +315,12 @@ def main():
         except (RuntimeError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
             failed += 1
             print("%s: %s" % (repo, error), file=sys.stderr)
-    print("watched %d repos, %d of them loaded directly%s" % (
-        len(repos), sum(1 for _, h in repos if h), ", %d could not be read" % failed if failed else ""))
+    # routine-deliver.py closes this routine's ticket only on a run whose log it reads as ok, and
+    # that takes a status line; a repo whose runs could not be read is the one thing worth raising.
+    did = "watched %d repos, %d of them loaded directly" % (
+        len(repos), sum(1 for _, h in repos if h))
+    print("ROUTINE-STATUS: attention %s, and %d could not be read" % (did, failed) if failed
+          else "ROUTINE-STATUS: ok " + did)
 
 
 if __name__ == "__main__":

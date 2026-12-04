@@ -19,4 +19,8 @@ fi
 # from its own runner, never from here.
 python3 "$DELIVER" --drain "$LOGS" 2>&1 \
   | sed "s|^|$(date -u +%Y-%m-%dT%H:%M:%SZ)  repair-queue  |" >> "$LOGS/deliver.log"
-exit "${PIPESTATUS[0]}"
+CODE=${PIPESTATUS[0]}
+# routine-deliver.py closes this routine's own ticket only on a run whose log it reads as ok, and
+# that takes a status line: without one a single sweep failure would leave a ticket open for good.
+[ "$CODE" -eq 0 ] && echo "ROUTINE-STATUS: ok swept any repair whose runner is gone and started the next one queued"
+exit "$CODE"

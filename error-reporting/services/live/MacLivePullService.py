@@ -12,10 +12,11 @@ The Pi's route to the Mac is a real one and does not drop. So when the picture h
 collects the same document the other way, over the leg that works, and writes it the same way the
 push does: beside the file, then moved over it, so the picture is never read half written.
 
-Every run is one of four things. A picture younger than STALE needs nothing and costs one stat. A
-Mac that does not answer is asleep, not broken, and is quiet too. A pull that comes back whole is
-written and counted. A Mac that answers while the pull comes back empty or malformed is a fault of
-this path itself, and says so.
+Every run is one of four things, and every one of them ends in a ROUTINE-STATUS line, since
+routine-deliver.py closes this routine's ticket only on a run that says it went well. A picture
+younger than STALE needs nothing and costs one stat. A Mac that does not answer is asleep, not
+broken, and is an ok too. A pull that comes back whole is written and counted. A Mac that answers
+while the pull comes back empty or malformed is a fault of this path itself, and says attention.
 
 The pull it had to make is never hidden. The document it writes says it came by pull, every pull
 goes in the count, and more than LOUD of the last hour's minutes needing one puts the Mac's own
@@ -159,6 +160,8 @@ def main(argv):
     now = time.time()
     old = age(LIVE, now)
     if not args.force and old is not None and old < STALE:
+        print("ROUTINE-STATUS: ok the Mac's live picture is %d seconds old, so there was nothing "
+              "to pull" % old)
         return 0
 
     doc, why = pull()
@@ -167,7 +170,8 @@ def main(argv):
         # design. Saying so every minute of a night would bury the faults that are real.
         asleep = "Connection" in (why or "") or "Host" in (why or "") or "timed out" in (why or "")
         if asleep:
-            print("the Mac is not answering, so there is nothing to pull: %s" % why)
+            print("ROUTINE-STATUS: ok the Mac is not answering, so there is nothing to pull: %s"
+                  % why)
             return 0
         print("ROUTINE-STATUS: attention the Mac answers but its live picture cannot be pulled: %s"
               % why)
@@ -183,7 +187,8 @@ def main(argv):
     short = thin(doc)
     was = "missing" if old is None else "%d seconds old" % old
     if not wrote:
-        print("the Mac pushed while this was collecting, so nothing was written")
+        print("ROUTINE-STATUS: ok the Mac pushed while this was collecting, so nothing was "
+              "written")
         return 0
     if short:
         print("ROUTINE-STATUS: attention the Mac's live picture had to be pulled (it was %s) and "
@@ -193,7 +198,7 @@ def main(argv):
         print("ROUTINE-STATUS: attention the Mac's own push to the Pi has been down for %d of the "
               "last hour's minutes, so Sunday's live picture is being pulled instead" % pulls)
         return 0
-    print("pulled the Mac's live picture, which was %s (%d %s this hour)"
+    print("ROUTINE-STATUS: ok pulled the Mac's live picture, which was %s (%d %s this hour)"
           % (was, pulls, "pull" if pulls == 1 else "pulls"))
     return 0
 
