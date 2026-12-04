@@ -1,18 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1248 442" role="img" aria-label="Systems Directory" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1248px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1248 564" role="img" aria-label="Systems Directory" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1248px;width:100%;height:auto">
 <defs><marker id="systems-directory-stock" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#0a0a0a"/></marker><marker id="systems-directory-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#00b894"/></marker><marker id="systems-directory-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#e88a00"/></marker><marker id="systems-directory-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#1b64be"/></marker><marker id="systems-directory-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#c92a6b"/></marker><marker id="systems-directory-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#8a8a8f"/></marker></defs>
-<rect width="1248" height="442" style="fill:#ffffff"/>
+<rect width="1248" height="564" style="fill:#ffffff"/>
 <text x="24" y="27" style="fill:#0b0b0c;font-size:15px;font-weight:700;letter-spacing:-.01em">Systems Directory</text>
 <path d="M254.5 107.0L386.0 107.0" style="fill:none;stroke:#00b894;stroke-width:2.4" marker-end="url(#systems-directory-in)"/>
 <path d="M562.0 107.0L679.0 107.0" style="fill:none;stroke:#e88a00;stroke-width:2.4" marker-end="url(#systems-directory-out)"/>
 <path d="M174.0 191.5L174.0 144.5" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#systems-directory-loop)"/>
 <path d="M474.0 191.5L474.0 144.5" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#systems-directory-loop)"/>
-<path d="M474.0 266.5L474.0 306.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#systems-directory-loop)"/>
+<path d="M474.0 266.5L474.0 298.5" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#systems-directory-loop)"/>
 <path d="M663.3 184.0L562.0 142.8" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#systems-directory-loop)"/>
 <path d="M774.0 306.0L774.0 274.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#systems-directory-loop)"/>
-<path d="M885.0 351.0L963.5 351.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#systems-directory-loop)"/>
+<path d="M881.0 351.0L963.5 351.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#systems-directory-loop)"/>
 <path d="M963.0 229.0L885.0 229.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#systems-directory-loop)"/>
 <path d="M174.0 306.0L174.0 266.5" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#systems-directory-loop)"/>
 <path d="M982.0 144.4L884.7 184.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#systems-directory-loop)"/>
+<path d="M284.7 428.0L363.0 396.1" style="fill:none;stroke:#c92a6b;stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#systems-directory-miss)"/>
+<path d="M1074.0 428.0L1074.0 396.0" style="fill:none;stroke:#c92a6b;stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#systems-directory-miss)"/>
 <rect x="96.5" y="72.5" width="155" height="69" rx="16" style="fill:#00b894;fill-opacity:.16;stroke:#00b894;stroke-width:1.6"/>
 <text x="174.0" y="96.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">A System Changes</text>
 <text x="174.0" y="111.0" text-anchor="middle" style="fill:#707070;font-size:11px">It is built, changed</text>
@@ -26,6 +28,12 @@
 <text x="774.0" y="96.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Retired System</text>
 <text x="774.0" y="111.0" text-anchor="middle" style="fill:#707070;font-size:11px">Its entry, links, cap and</text>
 <text x="774.0" y="126.0" text-anchor="middle" style="fill:#707070;font-size:11px">watch line are removed.</text>
+<rect x="985.0" y="65.0" width="178" height="84" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="995.0" cy="75.0" r="3.4" style="fill:#1b64be"/>
+<text x="1074.0" y="88.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Lessons</text>
+<text x="1074.0" y="103.5" text-anchor="middle" style="fill:#707070;font-size:11px">lessons.md holds at most</text>
+<text x="1074.0" y="118.5" text-anchor="middle" style="fill:#707070;font-size:11px">20 lines and is read</text>
+<text x="1074.0" y="133.5" text-anchor="middle" style="fill:#707070;font-size:11px">before every run.</text>
 <rect x="66.5" y="194.5" width="215" height="69" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
 <circle cx="76.5" cy="204.5" r="3.4" style="fill:#1b64be"/>
 <path d="M265.5 208.5L272.5 201.5M267.1 201.5L272.5 201.5L272.5 206.9" style="fill:none;stroke:#0b0b0c;stroke-width:1.2"/>
@@ -43,17 +51,30 @@
 <text x="774.0" y="225.5" text-anchor="middle" style="fill:#707070;font-size:11px">A Pi routine compares every</text>
 <text x="774.0" y="240.5" text-anchor="middle" style="fill:#707070;font-size:11px">chart and link with its files at</text>
 <text x="774.0" y="255.5" text-anchor="middle" style="fill:#707070;font-size:11px">6:40 PM and lands the fixes.</text>
-<rect x="366.0" y="309.0" width="216" height="84" rx="16" style="fill:#f7f7f7;stroke:#8a8a8f;stroke-width:1.2"/>
-<text x="474.0" y="332.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Systems Index</text>
-<text x="474.0" y="347.5" text-anchor="middle" style="fill:#707070;font-size:11px">It lists every system beside its</text>
-<text x="474.0" y="362.5" text-anchor="middle" style="fill:#707070;font-size:11px">chart, goal and connections. Only</text>
-<text x="474.0" y="377.5" text-anchor="middle" style="fill:#707070;font-size:11px">a run on the Mac publishes it.</text>
-<rect x="666.0" y="309.0" width="216" height="84" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
-<circle cx="676.0" cy="319.0" r="3.4" style="fill:#1b64be"/>
+<rect x="966.0" y="187.0" width="216" height="84" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="976.0" cy="197.0" r="3.4" style="fill:#1b64be"/>
+<text x="1074.0" y="210.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Judge Scope Guard</text>
+<text x="1074.0" y="225.5" text-anchor="middle" style="fill:#707070;font-size:11px">The run script reports a change</text>
+<text x="1074.0" y="240.5" text-anchor="middle" style="fill:#707070;font-size:11px">the judge makes to its own rules,</text>
+<text x="1074.0" y="255.5" text-anchor="middle" style="fill:#707070;font-size:11px">and any pair newly set apart.</text>
+<rect x="73.0" y="309.0" width="202" height="84" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="83.0" cy="319.0" r="3.4" style="fill:#1b64be"/>
+<text x="174.0" y="332.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Landing Check</text>
+<text x="174.0" y="347.5" text-anchor="middle" style="fill:#707070;font-size:11px">A pull request that leaves a</text>
+<text x="174.0" y="362.5" text-anchor="middle" style="fill:#707070;font-size:11px">chart missing, badly drawn</text>
+<text x="174.0" y="377.5" text-anchor="middle" style="fill:#707070;font-size:11px">or unlinked fails on GitHub.</text>
+<rect x="366.0" y="301.5" width="216" height="99" rx="16" style="fill:#f7f7f7;stroke:#8a8a8f;stroke-width:1.2"/>
+<text x="474.0" y="325.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Systems Index</text>
+<text x="474.0" y="340.0" text-anchor="middle" style="fill:#707070;font-size:11px">It lists every system and shows</text>
+<text x="474.0" y="355.0" text-anchor="middle" style="fill:#707070;font-size:11px">the picked one&#x27;s goal, stock,</text>
+<text x="474.0" y="370.0" text-anchor="middle" style="fill:#707070;font-size:11px">chart and connections. Only</text>
+<text x="474.0" y="385.0" text-anchor="middle" style="fill:#707070;font-size:11px">a run on the Mac publishes it.</text>
+<rect x="670.0" y="309.0" width="208" height="84" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
+<circle cx="680.0" cy="319.0" r="3.4" style="fill:#1b64be"/>
 <text x="774.0" y="332.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Check Count</text>
-<text x="774.0" y="347.5" text-anchor="middle" style="fill:#707070;font-size:11px">Undrawn, badly worded, undefined,</text>
-<text x="774.0" y="362.5" text-anchor="middle" style="fill:#707070;font-size:11px">crossed, unlinked, unowned,</text>
-<text x="774.0" y="377.5" text-anchor="middle" style="fill:#707070;font-size:11px">unpublished or stale.</text>
+<text x="774.0" y="347.5" text-anchor="middle" style="fill:#707070;font-size:11px">Its counts, such as unlinked,</text>
+<text x="774.0" y="362.5" text-anchor="middle" style="fill:#707070;font-size:11px">unpublished and stale, should</text>
+<text x="774.0" y="377.5" text-anchor="middle" style="fill:#707070;font-size:11px">all be 0.</text>
 <rect x="966.5" y="309.0" width="215" height="84" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
 <circle cx="976.5" cy="319.0" r="3.4" style="fill:#1b64be"/>
 <path d="M1165.5 323.0L1172.5 316.0M1167.1 316.0L1172.5 316.0L1172.5 321.4" style="fill:none;stroke:#0b0b0c;stroke-width:1.2"/>
@@ -61,43 +82,43 @@
 <text x="1074.0" y="347.5" text-anchor="middle" style="fill:#707070;font-size:11px">The run script reads the count</text>
 <text x="1074.0" y="362.5" text-anchor="middle" style="fill:#707070;font-size:11px">on main, and reports a page</text>
 <text x="1074.0" y="377.5" text-anchor="middle" style="fill:#707070;font-size:11px">3 days behind.</text>
-<rect x="966.0" y="187.0" width="216" height="84" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
-<circle cx="976.0" cy="197.0" r="3.4" style="fill:#1b64be"/>
-<text x="1074.0" y="210.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Judge Scope Guard</text>
-<text x="1074.0" y="225.5" text-anchor="middle" style="fill:#707070;font-size:11px">The run script reports any</text>
-<text x="1074.0" y="240.5" text-anchor="middle" style="fill:#707070;font-size:11px">change to the judge&#x27;s own rules</text>
-<text x="1074.0" y="255.5" text-anchor="middle" style="fill:#707070;font-size:11px">and any pair it kept apart.</text>
-<rect x="73.0" y="309.0" width="202" height="84" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
-<circle cx="83.0" cy="319.0" r="3.4" style="fill:#1b64be"/>
-<text x="174.0" y="332.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Landing Check</text>
-<text x="174.0" y="347.5" text-anchor="middle" style="fill:#707070;font-size:11px">A pull request that leaves a</text>
-<text x="174.0" y="362.5" text-anchor="middle" style="fill:#707070;font-size:11px">chart missing, badly drawn</text>
-<text x="174.0" y="377.5" text-anchor="middle" style="fill:#707070;font-size:11px">or unlinked fails on GitHub.</text>
-<rect x="985.0" y="65.0" width="178" height="84" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
-<circle cx="995.0" cy="75.0" r="3.4" style="fill:#1b64be"/>
-<text x="1074.0" y="88.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Lessons</text>
-<text x="1074.0" y="103.5" text-anchor="middle" style="fill:#707070;font-size:11px">lessons.md holds at most</text>
-<text x="1074.0" y="118.5" text-anchor="middle" style="fill:#707070;font-size:11px">20 lines and is read</text>
-<text x="1074.0" y="133.5" text-anchor="middle" style="fill:#707070;font-size:11px">before every run.</text>
+<rect x="66.0" y="431.0" width="216" height="84" rx="16" style="fill:none;stroke:#c92a6b;stroke-width:1.4;stroke-dasharray:4 4"/>
+<circle cx="76.0" cy="441.0" r="3" style="fill:none;stroke:#c92a6b;stroke-width:1.3"/>
+<text x="174.0" y="454.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Gap Upkeep</text>
+<text x="174.0" y="469.5" text-anchor="middle" style="fill:#707070;font-size:11px">Nothing counts how long a missing</text>
+<text x="174.0" y="484.5" text-anchor="middle" style="fill:#707070;font-size:11px">loop has stood. The page shows</text>
+<text x="174.0" y="499.5" text-anchor="middle" style="fill:#707070;font-size:11px">one dot per system.</text>
+<rect x="966.5" y="431.0" width="215" height="84" rx="16" style="fill:none;stroke:#c92a6b;stroke-width:1.4;stroke-dasharray:4 4"/>
+<circle cx="976.5" cy="441.0" r="3" style="fill:none;stroke:#c92a6b;stroke-width:1.3"/>
+<text x="1074.0" y="454.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Proof of a Comparison</text>
+<text x="1074.0" y="469.5" text-anchor="middle" style="fill:#707070;font-size:11px">The judge dates charts it just</text>
+<text x="1074.0" y="484.5" text-anchor="middle" style="fill:#707070;font-size:11px">edited, and only the date is</text>
+<text x="1074.0" y="499.5" text-anchor="middle" style="fill:#707070;font-size:11px">tested. It skips the overview.</text>
 <rect x="296.2" y="98.0" width="51.9" height="17" rx="8.5" style="fill:#ffffff"/>
 <text x="322.1" y="110.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Redraws</text>
+<rect x="596.3" y="98.0" width="51.9" height="17" rx="8.5" style="fill:#ffffff"/>
+<text x="622.2" y="110.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Retires</text>
 <rect x="148.1" y="159.0" width="51.9" height="17" rx="8.5" style="fill:#ffffff"/>
 <text x="174.0" y="171.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Runs it</text>
 <rect x="450.9" y="159.0" width="46.2" height="17" rx="8.5" style="fill:#ffffff"/>
 <text x="474.0" y="171.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Writes</text>
-<rect x="442.4" y="279.1" width="63.3" height="17" rx="8.5" style="fill:#ffffff"/>
-<text x="474.0" y="291.6" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Publishes</text>
+<rect x="450.9" y="277.2" width="46.2" height="17" rx="8.5" style="fill:#ffffff"/>
+<text x="474.0" y="289.8" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Builds</text>
 <rect x="589.5" y="156.7" width="57.6" height="17" rx="8.5" style="fill:#ffffff"/>
 <text x="618.3" y="169.2" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Compares</text>
 <rect x="736.6" y="281.0" width="74.7" height="17" rx="8.5" style="fill:#ffffff"/>
 <text x="774.0" y="293.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">What is due</text>
-<rect x="898.2" y="342.0" width="51.9" height="17" rx="8.5" style="fill:#ffffff"/>
-<text x="924.1" y="354.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Is read</text>
+<rect x="897.2" y="342.0" width="51.9" height="17" rx="8.5" style="fill:#ffffff"/>
+<text x="923.1" y="354.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Is read</text>
 <rect x="900.9" y="220.0" width="46.2" height="17" rx="8.5" style="fill:#ffffff"/>
 <text x="924.0" y="232.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Limits</text>
-<rect x="145.2" y="279.1" width="57.6" height="17" rx="8.5" style="fill:#ffffff"/>
-<text x="174.0" y="291.6" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Stops it</text>
+<rect x="142.3" y="279.1" width="63.3" height="17" rx="8.5" style="fill:#ffffff"/>
+<text x="174.0" y="291.6" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Turns red</text>
 <rect x="894.2" y="157.1" width="69.0" height="17" rx="8.5" style="fill:#ffffff"/>
 <text x="928.7" y="169.6" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Read first</text>
-<g transform="translate(0 430)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:#0a0a0a;fill-opacity:1;stroke:#0a0a0a;stroke-width:1.3"/><text x="46" y="0" style="fill:#707070;font-size:10.5px">The Stock: Drawings and Links</text><rect x="231" y="-10" width="16" height="12" rx="4" style="fill:#00b894;fill-opacity:0.16;stroke:#00b894;stroke-width:1.3"/><path d="M250 -4L262 -4" style="fill:none;stroke:#00b894;stroke-width:2.4"/><path d="M261 -8L268 -4L261 0z" style="fill:#00b894"/><text x="273" y="0" style="fill:#707070;font-size:10.5px">Adds to the Stock</text><rect x="387" y="-10" width="16" height="12" rx="4" style="fill:#e88a00;fill-opacity:0.16;stroke:#e88a00;stroke-width:1.3"/><path d="M406 -4L418 -4" style="fill:none;stroke:#e88a00;stroke-width:2.4"/><path d="M417 -8L424 -4L417 0z" style="fill:#e88a00"/><text x="429" y="0" style="fill:#707070;font-size:10.5px">Takes From the Stock</text><rect x="561" y="-10" width="16" height="12" rx="4" style="fill:#1b64be;fill-opacity:0.16;stroke:#1b64be;stroke-width:1.3"/><path d="M580 -4L592 -4" style="fill:none;stroke:#1b64be;stroke-width:1.3"/><path d="M591 -8L598 -4L591 0z" style="fill:#1b64be"/><text x="603" y="0" style="fill:#707070;font-size:10.5px">A Check and Its Feedback</text><rect x="759" y="-10" width="16" height="12" rx="4" style="fill:#c92a6b;fill-opacity:0;stroke:#c92a6b;stroke-width:1.3;stroke-dasharray:3 3"/><path d="M778 -4L790 -4" style="fill:none;stroke:#c92a6b;stroke-width:1.3;stroke-dasharray:3 3"/><path d="M789 -8L796 -4L789 0z" style="fill:#c92a6b"/><text x="801" y="0" style="fill:#707070;font-size:10.5px">A Missing Loop</text><rect x="898" y="-10" width="16" height="12" rx="4" style="fill:#8a8a8f;fill-opacity:0;stroke:#8a8a8f;stroke-width:1.3"/><text x="920" y="0" style="fill:#707070;font-size:10.5px">A Helper</text><path d="M984 -1L991 -8M985.6 -8L991 -8L991 -2.6" style="fill:none;stroke:#0a0a0a;stroke-width:1.2"/><text x="1003" y="0" style="fill:#707070;font-size:10.5px">Another System</text></g>
+<rect x="283.7" y="403.0" width="80.4" height="17" rx="8.5" style="fill:#ffffff"/>
+<text x="323.9" y="415.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Never ranked</text>
+<rect x="1045.2" y="403.0" width="57.6" height="17" rx="8.5" style="fill:#ffffff"/>
+<text x="1074.0" y="415.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">On trust</text>
+<g transform="translate(0 552)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:#0a0a0a;fill-opacity:1;stroke:#0a0a0a;stroke-width:1.3"/><text x="46" y="0" style="fill:#707070;font-size:10.5px">The Stock: Drawings and Links</text><rect x="231" y="-10" width="16" height="12" rx="4" style="fill:#00b894;fill-opacity:0.16;stroke:#00b894;stroke-width:1.3"/><path d="M250 -4L262 -4" style="fill:none;stroke:#00b894;stroke-width:2.4"/><path d="M261 -8L268 -4L261 0z" style="fill:#00b894"/><text x="273" y="0" style="fill:#707070;font-size:10.5px">Adds to the Stock</text><rect x="387" y="-10" width="16" height="12" rx="4" style="fill:#e88a00;fill-opacity:0.16;stroke:#e88a00;stroke-width:1.3"/><path d="M406 -4L418 -4" style="fill:none;stroke:#e88a00;stroke-width:2.4"/><path d="M417 -8L424 -4L417 0z" style="fill:#e88a00"/><text x="429" y="0" style="fill:#707070;font-size:10.5px">Takes From the Stock</text><rect x="561" y="-10" width="16" height="12" rx="4" style="fill:#1b64be;fill-opacity:0.16;stroke:#1b64be;stroke-width:1.3"/><path d="M580 -4L592 -4" style="fill:none;stroke:#1b64be;stroke-width:1.3"/><path d="M591 -8L598 -4L591 0z" style="fill:#1b64be"/><text x="603" y="0" style="fill:#707070;font-size:10.5px">A Check and Its Feedback</text><rect x="759" y="-10" width="16" height="12" rx="4" style="fill:#c92a6b;fill-opacity:0;stroke:#c92a6b;stroke-width:1.3;stroke-dasharray:3 3"/><path d="M778 -4L790 -4" style="fill:none;stroke:#c92a6b;stroke-width:1.3;stroke-dasharray:3 3"/><path d="M789 -8L796 -4L789 0z" style="fill:#c92a6b"/><text x="801" y="0" style="fill:#707070;font-size:10.5px">A Missing Loop</text><rect x="898" y="-10" width="16" height="12" rx="4" style="fill:#8a8a8f;fill-opacity:0;stroke:#8a8a8f;stroke-width:1.3"/><text x="920" y="0" style="fill:#707070;font-size:10.5px">A Helper</text><path d="M984 -1L991 -8M985.6 -8L991 -8L991 -2.6" style="fill:none;stroke:#0a0a0a;stroke-width:1.2"/><text x="1003" y="0" style="fill:#707070;font-size:10.5px">Another System</text></g>
 </svg>
