@@ -67,8 +67,8 @@
 <circle cx="376.0" cy="319.0" r="3.4" style="fill:var(--loop)"/>
 <text x="474.0" y="332.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Turn Log</text>
 <text x="474.0" y="347.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It keeps 300 lines of refusals,</text>
-<text x="474.0" y="362.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">false alarms, turns given up</text>
-<text x="474.0" y="377.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and hook errors.</text>
+<text x="474.0" y="362.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">holds, send-backs, false alarms,</text>
+<text x="474.0" y="377.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">give-ups and hook errors.</text>
 <rect x="966.0" y="309.0" width="216" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
 <circle cx="976.0" cy="319.0" r="3.4" style="fill:var(--loop)"/>
 <path d="M1166.0 323.0L1173.0 316.0M1167.6 316.0L1173.0 316.0L1173.0 321.4" style="fill:none;stroke:var(--text);stroke-width:1.2"/>
@@ -81,12 +81,12 @@
 <text x="474.0" y="462.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Record of Slips</text>
 <text x="474.0" y="477.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Nothing logs leftovers</text>
 <text x="474.0" y="492.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">the owner catches.</text>
-<rect x="966.5" y="431.0" width="215" height="84" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
-<circle cx="976.5" cy="441.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
+<rect x="966.0" y="431.0" width="216" height="84" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
+<circle cx="976.0" cy="441.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
 <text x="1074.0" y="454.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Lost Hook Line</text>
-<text x="1074.0" y="469.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">If the Mac or the PC loses its</text>
-<text x="1074.0" y="484.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">settings line for the hook,</text>
-<text x="1074.0" y="499.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">nothing says so.</text>
+<text x="1074.0" y="469.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each sync run now raises a lost</text>
+<text x="1074.0" y="484.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">line, but it reads the PC&#x27;s</text>
+<text x="1074.0" y="499.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">skipped lines as lost.</text>
 <rect x="312.1" y="98.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="329.5" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
 <rect x="606.9" y="98.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
@@ -119,7 +119,7 @@
 <text x="474.0" y="417.4" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not logged</text>
 <rect x="286.6" y="342.0" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="324.0" y="354.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not counted</text>
-<rect x="1033.8" y="403.0" width="80.4" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="1074.0" y="415.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not reported</text>
+<rect x="1028.1" y="403.0" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="1074.0" y="415.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not read right</text>
 <g transform="translate(0 552)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:var(--stock);fill-opacity:1;stroke:var(--stock);stroke-width:1.3"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Open Work</text><rect x="178" y="-10" width="16" height="12" rx="4" style="fill:var(--in);fill-opacity:0.16;stroke:var(--in);stroke-width:1.3"/><path d="M197 -4L209 -4" style="fill:none;stroke:var(--in);stroke-width:2.4"/><path d="M208 -8L215 -4L208 0z" style="fill:var(--in)"/><text x="220" y="0" style="fill:var(--soft);font-size:10.5px">Adds to the Stock</text><rect x="334" y="-10" width="16" height="12" rx="4" style="fill:var(--out);fill-opacity:0.16;stroke:var(--out);stroke-width:1.3"/><path d="M353 -4L365 -4" style="fill:none;stroke:var(--out);stroke-width:2.4"/><path d="M364 -8L371 -4L364 0z" style="fill:var(--out)"/><text x="376" y="0" style="fill:var(--soft);font-size:10.5px">Takes From the Stock</text><rect x="508" y="-10" width="16" height="12" rx="4" style="fill:var(--loop);fill-opacity:0.16;stroke:var(--loop);stroke-width:1.3"/><path d="M527 -4L539 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M538 -8L545 -4L538 0z" style="fill:var(--loop)"/><text x="550" y="0" style="fill:var(--soft);font-size:10.5px">A Check and Its Feedback</text><rect x="706" y="-10" width="16" height="12" rx="4" style="fill:var(--miss);fill-opacity:0;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M725 -4L737 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M736 -8L743 -4L736 0z" style="fill:var(--miss)"/><text x="748" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><rect x="845" y="-10" width="16" height="12" rx="4" style="fill:var(--help);fill-opacity:0;stroke:var(--help);stroke-width:1.3"/><text x="867" y="0" style="fill:var(--soft);font-size:10.5px">A Helper</text><path d="M931 -1L938 -8M932.6 -8L938 -8L938 -2.6" style="fill:none;stroke:var(--stock);stroke-width:1.2"/><text x="950" y="0" style="fill:var(--soft);font-size:10.5px">Another System</text></g>
 </svg>
