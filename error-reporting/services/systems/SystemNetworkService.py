@@ -17,6 +17,10 @@ REPO = HERE.parents[2]
 # Every job on the Pi's schedule runs through this system's wrapper, or is one it lists as left unwrapped.
 DOOR = "routine-failure-door"
 JOB = "pi:crontab "
+# The Pi, for a check run from another computer.
+PI = ("ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "sunday")
+# Where a systemd unit the owner installed is kept. The distribution's own units are not under this.
+OWN_UNITS = "/etc/systemd/system/"
 # Files whose text talks about every system, or about the past, so a name in them is not a connection.
 QUIET = ("systems.json", "published.txt", "lessons.md")
 WIDTH, LEFT, RIGHT, ROW, GROUP, TOP, BOX = 760, 262, 498, 34, 30, 8, 26
@@ -93,23 +97,60 @@ def names_of(files):
     return {name: owners for name, owners in names.items() if os.path.basename(name) not in QUIET}
 
 
-def cron_jobs():
-    """Every job on the Pi's schedule by name, or None when the schedule can't be read from here."""
-    for command in (["crontab", "-l"], ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "sunday", "crontab -l"]):
-        if os.environ.get("CI"):
-            return None
-        try:
-            text = subprocess.run(command, capture_output=True, text=True, timeout=40).stdout
-        except (OSError, subprocess.TimeoutExpired):
-            continue
-        if "routine-run.py" in text:
-            jobs = set()
-            for line in text.splitlines():
-                if line and line[0] in "0123456789*@":
-                    job = re.search(r"routine-run\.py (\S+)", line) or re.search(r"/([\w-]+\.(?:py|sh))\b", line)
-                    jobs.add(job.group(1) if job else line)
-            return jobs
-    return None
+def _ran(command, machine):
+    """What the command printed on the machine, or None when it could not be run from here.
+    machine is () for this computer, or the ssh words that reach the Pi."""
+    if os.environ.get("CI"):
+        return None
+    words = list(machine) + [" ".join(command)] if machine else command
+    try:
+        return subprocess.run(words, capture_output=True, text=True, timeout=40).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def schedule():
+    """The Pi's schedule, as (its cron jobs by name, its own systemd timers by unit name). A job runs on a
+    timer exactly as it runs on a crontab line, so both halves are the schedule. Either half is None when it
+    cannot be read from here, because a half that was not read must never be counted as nothing."""
+    for machine in ((), PI):
+        text = _ran(["crontab", "-l"], machine)
+        # The crontab that names the wrapper is the Pi's, so another computer's own cron is not read as it.
+        if text and "routine-run.py" in text:
+            return cron_jobs(text), timer_units(machine)
+    return None, None
+
+
+def cron_jobs(text):
+    """Every job on a crontab by name: the id after routine-run.py, or the script where the line skips it."""
+    jobs = set()
+    for line in text.splitlines():
+        if line and line[0] in "0123456789*@":
+            job = re.search(r"routine-run\.py (\S+)", line) or re.search(r"/([\w-]+\.(?:py|sh))\b", line)
+            jobs.add(job.group(1) if job else line)
+    return jobs
+
+
+def timer_units(machine):
+    """Every systemd timer on the machine's schedule that the owner installed, by unit name, or None when the
+    timers cannot be read from there. A unit the owner installed is kept in /etc/systemd/system, and the ones
+    the distribution ships are kept under /lib, so the two are told apart by where the unit file is rather
+    than by a list of names that would have to be kept up to date."""
+    listed = _ran(["systemctl", "list-timers", "--all", "--no-legend"], machine)
+    if listed is None:
+        return None
+    units = sorted({word for line in listed.splitlines() for word in line.split() if word.endswith(".timer")})
+    if not units:
+        return set()
+    shown = _ran(["systemctl", "show", "--no-pager", "-p", "Id", "-p", "FragmentPath"] + units, machine)
+    if shown is None:
+        return None
+    own = set()
+    for block in shown.split("\n\n"):
+        said = dict(line.partition("=")[::2] for line in block.splitlines() if "=" in line)
+        if "Id" in said and said.get("FragmentPath", "").startswith(OWN_UNITS):
+            own.add(said["Id"])
+    return own
 
 
 def unlinked(systems, projects):
@@ -155,9 +196,17 @@ def unlinked(systems, projects):
 
 
 def unowned(systems, jobs):
-    """(jobs on the Pi's schedule that no entry names, named jobs that are not on it)."""
+    """(cron jobs on the Pi's schedule that no entry names, named jobs that are not on it)."""
     named = {f[len(JOB):]: s["slug"] for s in systems for f in s["files"] if f.startswith(JOB)}
     return sorted(jobs - set(named)), sorted(f"{named[job]} {JOB}{job}" for job in set(named) - jobs)
+
+
+def unowned_timers(systems, timers):
+    """The timers on the Pi's schedule that no entry names. An entry names one by holding its unit file, the
+    service that unit starts, or a drop-in folder for that service, wherever in the repos the file is kept."""
+    held = {part for s in systems for f in s["files"] for part in f.partition(":")[2].split("/")}
+    return sorted(unit for unit in timers if not held & {unit, unit.removesuffix(".timer") + ".service",
+                                                         unit.removesuffix(".timer") + ".service.d"})
 
 
 def said(label):

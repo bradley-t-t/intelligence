@@ -306,13 +306,18 @@ def counts(at_door=False):
                           if (today - datetime.date.fromisoformat(s["checked"])).days > CHECK_DAYS]
     found["unpublished"] = [] if PUBLISHED.exists() and PUBLISHED.read_text().strip() == page_hash() else ["the page"]
     found["stale"], found["untested"] = stale_paths(systems)
-    jobs, found["unowned"] = network.cron_jobs(), []
+    jobs, timers = network.schedule()
+    found["unowned"] = []
     if jobs is None:
         found["untested"].append("the Pi's schedule")
     else:
         found["unowned"], gone = network.unowned(systems, jobs)
         found["stale"] += gone
         found["untested"] = [line for line in found["untested"] if network.JOB not in line]
+        if timers is None:
+            found["untested"].append("the Pi's timers")
+        else:
+            found["unowned"] += network.unowned_timers(systems, timers)
     return found
 
 
