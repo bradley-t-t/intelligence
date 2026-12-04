@@ -264,6 +264,14 @@ def main():
 
     save_state(state)
 
+    # routine-deliver.py closes this routine's ticket only on a run whose log it reads as ok, and
+    # that reading needs a status line, so the check says how many sites it got through. A site
+    # that is down is not this line's business: it has its own alert, and raising attention for it
+    # here would report one outage twice and wake a repair turn over a site this cannot fix.
+    down = [site["name"] for site in sites if state.get(site["url"], {}).get("down")]
+    print("ROUTINE-STATUS: ok checked %d site(s)%s" % (
+        len(sites), "; %d still down: %s" % (len(down), ", ".join(down)) if down else ""))
+
 
 if __name__ == "__main__":
     main()
