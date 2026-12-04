@@ -1,0 +1,24 @@
+name: Routines
+
+# Fails a pull request whose list of files installed on the Pi has drifted from the repository.
+#
+# Every routine on the Pi reads its prompt and its scripts from a local directory, and
+# routine-install.sh fills those from main using the pairs in installed.tsv. A source file renamed
+# or deleted without its line being changed stops being installed, and an install run only notes
+# that to a log and carries on, because one routine's housekeeping must never stop the machine. So
+# nothing failed until a scheduled turn read a file main had quietly stopped filling. This is the
+# door: the list is checked against the repository before the change lands.
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: bash error-reporting/services/routines/routine-install.sh manifest

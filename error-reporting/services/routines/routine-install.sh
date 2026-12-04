@@ -21,6 +21,7 @@
 #   routine-install.sh install    copy every file whose content differs (the default)
 #   routine-install.sh check      list the files that differ and exit 1; writes nothing
 #   routine-install.sh show       print every pair and whether it is in step
+#   routine-install.sh manifest   check the list itself against the repository; writes nothing
 #
 # --no-fetch compares against the checkout as it stands, with no network call.
 set -uo pipefail
@@ -39,11 +40,64 @@ MODE=install
 FETCH=yes
 for arg in "$@"; do
   case $arg in
-    install|check|show) MODE=$arg ;;
+    install|check|show|manifest) MODE=$arg ;;
     --no-fetch) FETCH=no ;;
     *) echo "routine-install: unknown argument $arg" >&2; exit 2 ;;
   esac
 done
+
+# `manifest` checks the list itself against the repository, and is the check at the door. A source
+# file renamed or deleted without its line being changed stops being installed, and an install run
+# only notes that to a log and carries on by design, so without this nothing fails until a routine
+# on the Pi reads a file that main quietly stopped filling. It writes nothing, makes no network
+# call and takes no lock, so a pull request can run it on a plain checkout.
+if [ "$MODE" = manifest ]; then
+  here=$(cd "$(dirname "$0")" && pwd)
+  root=$(cd "$here/../../.." 2>/dev/null && pwd || echo "$here")
+  [ -f "$root/$MANIFEST" ] || root=$CHECKOUT
+  if [ ! -f "$root/$MANIFEST" ]; then
+    echo "routine-install: no $MANIFEST to check, here or in $CHECKOUT" >&2
+    exit 1
+  fi
+  bad=0
+  pairs=0
+  line=0
+  targets=
+  while IFS= read -r raw || [ -n "$raw" ]; do
+    line=$((line + 1))
+    case $raw in ''|'#'*) continue ;; esac
+    fields=$(printf '%s' "$raw" | awk -F'\t' '{print NF}')
+    source=$(printf '%s' "$raw" | cut -f1)
+    target=$(printf '%s' "$raw" | cut -f2)
+    if [ "$fields" != 2 ] || [ -z "$source" ] || [ -z "$target" ]; then
+      echo "malformed line $line is not one repository path, one tab and one path on the Pi"
+      bad=$((bad + 1))
+      continue
+    fi
+    pairs=$((pairs + 1))
+    case $target in
+      /*) ;;
+      *) echo "relative  line $line installs at $target, which is not an absolute path"
+         bad=$((bad + 1)) ;;
+    esac
+    if [ ! -f "$root/$source" ]; then
+      echo "missing   line $line names $source, which this repository does not have"
+      bad=$((bad + 1))
+    fi
+    targets="$targets$target
+"
+  done < "$root/$MANIFEST"
+  while IFS= read -r twice; do
+    [ -n "$twice" ] || continue
+    echo "twice     $twice is installed by more than one line, so which file lands there is undefined"
+    bad=$((bad + 1))
+  done <<EOF
+$(printf '%s' "$targets" | grep -v '^$' | sort | uniq -d)
+EOF
+  echo "$pairs pair(s) checked, $bad problem(s)"
+  [ "$bad" -eq 0 ] || exit 1
+  exit 0
+fi
 
 mkdir -p "$BASE" "$(dirname "$LOG")" 2>/dev/null
 
