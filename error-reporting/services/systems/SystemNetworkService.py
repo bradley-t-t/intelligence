@@ -182,9 +182,13 @@ def connections_html(slug, systems, found):
     name = {s["slug"]: s["name"] for s in systems}
     if not found[slug]:
         return '<p class="none">No connection to another system was found.</p>'
+    # The spans are joined outside the f-string: a quoted string nested inside an f-string of the
+    # same quote needs Python 3.12, and the Pi this runs on has 3.11.
     return '<ul class="conns">' + "".join(
         f'<li><button type="button" data-pick="{other}">{html.escape(name[other])}</button>'
-        f'{"".join(f'<span class="r-{role}">{html.escape(line)}</span>' for role, line in words)}</li>' for other, words in found[slug].items()) + "</ul>"
+        + "".join('<span class="r-%s">%s</span>' % (role, html.escape(line)) for role, line in words)
+        + "</li>"
+        for other, words in found[slug].items()) + "</ul>"
 
 
 def columns(systems, projects):

@@ -1,0 +1,22 @@
+name: Python
+
+# Fails a pull request carrying Python the Pi could not run. Everything under error-reporting/ is
+# installed on a Pi running 3.11, and a runner's own python3 is newer, so syntax that needs 3.12
+# imports fine here and raises SyntaxError there, where only the routine that imports it finds out.
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  compiles:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.11'
+      - run: python3 -m compileall -q error-reporting supabase-cli-agent
