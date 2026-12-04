@@ -10,7 +10,8 @@
    and its connections. The overview and the network are views too, above the list. Below 820px the list is the first screen and a view takes
    its place, with a way back. The address ends in the view's name, so a view can be linked to and the back button works.
    Everything is black and white except the colors SystemColorService.py fills in, each with one meaning.
-   Above each chart a row of switches fades a kind of box with its arrows, or the arrow labels; what is off stays off on every chart. */
+   Above each chart a row of switches hides a kind of box with its arrows, and any box left with no arrow to the stock; what is off stays
+   off on every chart. Arrow labels always show. */
 :root {
   --bg: #ffffff; --rail: #f5f5f6; --fg: #0a0a0a; --muted: #5c5c61; --hover: rgba(0, 0, 0, 0.055); --line: #e4e4e7; --edge: #c9c9ce;
   --plate: #ffffff; --hair: #d0d0d4; /*LIGHT*/
@@ -65,9 +66,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spac
 .chip { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 13px; font-weight: 500; color: var(--fg); background: var(--bg); border: 1px solid var(--edge); border-radius: 999px; min-height: 32px; padding: 4px 12px; cursor: pointer; }
 .chip:hover { background: var(--hover); }
 .chip .n { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
-.chip .dash { flex: none; width: 12px; height: 8px; border-radius: 3px; border: 1px solid var(--muted); }
 .chip[aria-pressed="false"] { color: var(--muted); border-style: dashed; background: none; }
-.chip[aria-pressed="false"] .dot, .chip[aria-pressed="false"] .dash { opacity: 0.3; }
+.chip[aria-pressed="false"] .dot { opacity: 0.3; }
 .chip:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 /* A switched-off kind leaves the chart, and what stays slides to the place the chart laid out without it gives it. */
 .plate > .key { display: flex; flex-wrap: wrap; gap: 2px 6px; margin: 0 0 6px; font-family: 'SF Pro Text', system-ui, -apple-system, 'Segoe UI', sans-serif; }
@@ -77,7 +77,6 @@ h2 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spac
 .plate svg .gone { opacity: 0; pointer-events: none; }
 .plate svg .swap { opacity: 0; transition-duration: 0.12s; }
 .plate.still svg * { transition: none !important; }
-.off-label .plate .lbl { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .plate svg * { transition: none !important; } }
 .joins { margin-top: 26px; }
 .jhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-bottom: 12px; }
@@ -219,7 +218,7 @@ function act(e) {
   pick(t.dataset.pick);
 }
 // The switches above every chart: one set of choices for all of them, kept for the next visit when the browser allows it.
-const kinds = ['system', 'check', 'miss', 'help', 'label'];
+const kinds = ['system', 'check', 'miss', 'help'];
 let off = new Set();
 try { off = new Set(JSON.parse(localStorage.getItem('systems-index-off') || '[]').filter(k => kinds.includes(k))); } catch (e) { /* Nothing kept. */ }
 // Each chart carries how it lays out under every mix of switched-off kinds. It moves to the mix the switches make:

@@ -114,8 +114,8 @@ def box_kinds(nodes, boxes):
 def geometry(drawing, hide=frozenset()):
     """(boxes, arrows, width, floor, paths, steps): the chart laid out as a line when its flows make one (SystemLineService.py),
     otherwise on the grid its entry gives. Each path is its SVG `d`, its label point and points along it.
-    `hide` names kinds of box the page has switched off (KINDS): those boxes and their arrows are left out, and the rest
-    close up. Every box keeps the size and words it has on the whole chart, so the page can slide it to its new place."""
+    `hide` names kinds of box the page has switched off (KINDS): those boxes and their arrows are left out, with any box
+    they leave cut off from the stock, and the rest close up. Every box keeps the size and words it has on the whole chart, so the page can slide it to its new place."""
     nodes, edges = network.parts(drawing)
     boxes, _ = colors.roles(nodes, edges)
     kept = colors.KEPT[drawing.get("keep", "low")]
@@ -129,6 +129,15 @@ def geometry(drawing, hide=frozenset()):
         gone = {name for name, held in box_kinds(nodes, boxes).items() if hide & set(held)}
         nodes = {name: node for name, node in nodes.items() if name not in gone}
         edges = [e for e in edges if e["from"] not in gone and e["to"] not in gone]
+        # A box the hidden ones leave with no way along the arrows to the stock is hidden too, so nothing stands alone.
+        kept, todo = set(), [name for name, node in nodes.items() if node["kind"] == "stock"]
+        while todo:
+            name = todo.pop()
+            if name not in kept:
+                kept.add(name)
+                todo += [e["to"] if e["from"] == name else e["from"] for e in edges if name in (e["from"], e["to"])]
+        nodes = {name: node for name, node in nodes.items() if name in kept}
+        edges = [e for e in edges if e["from"] in kept and e["to"] in kept]
     laid = line_layout.lay(nodes, edges, box_size, TITLE_H, PAD, lambda paths: overlaps(nodes, edges, paths))
     if laid:
         return nodes, edges, laid["width"], laid["floor"], laid["paths"], laid["steps"]
@@ -615,15 +624,14 @@ def listed(system):
 
 
 def switches(drawing):
-    """The row above a chart on the page that fades each kind of box, with its arrows, or the arrow labels. It shows only
-    the kinds this chart has, and what a reader switches off stays off on every chart."""
+    """The row above a chart on the page that hides each kind of box, with its arrows. It shows only the kinds this chart
+    has, and what a reader switches off stays off on every chart. Arrow labels always show."""
     nodes, edges = network.parts(drawing)
     kinds = box_kinds(nodes, colors.roles(nodes, edges)[0])
     rows = [(key, words, hue, sum(key in held for held in kinds.values())) for key, words, hue in KINDS]
-    rows.append(("label", "Arrow Labels", "", sum(1 for edge in edges if edge["label"])))
     buttons = "".join(
         f'<button type="button" class="chip" data-kind="{key}" aria-pressed="true">'
-        + (f'<i class="dot" style="--hue:{hue}"></i>' if hue else '<i class="dash"></i>')
+        + f'<i class="dot" style="--hue:{hue}"></i>'
         + f'{words}<span class="n">{count}</span></button>' for key, words, hue, count in rows if count)
     return f'<div class="chips" role="group" aria-label="Show on the Chart"><span class="lead">Show</span>{buttons}</div>'
 
