@@ -8,6 +8,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -33,6 +34,9 @@ REMOTE_PS1 = "disk-upkeep-clean.ps1"
 CAPS_PATH = os.path.join(BASE, "caps.json")
 REMOTE_CAPS = "disk-upkeep-caps.py"
 CAP_UNITS = ("count", "bytes", "days", "lines")
+# An expire row deletes for good, so it reaches only the folders an archive row made itself,
+# ~/Archives/caps-<date>/, and ages each by the date in its name: a move keeps the files' own times.
+ARCHIVED = re.compile(r"^caps-(\d{4}-\d{2}-\d{2})$")
 SLOW_ROW = 5            # seconds: a row slower than this is counted once a day, and carried in between
 DEFER_HOURS = 24        # an item a row cannot act on yet (open, too young) is unfixed only after this long
 DEFER_KEEP = 20         # first-deferred times kept per row; the oldest are kept, so their clocks run on
@@ -357,9 +361,11 @@ def cap_items(row):
 def measure(row, now):
     """Each place a row is over its cap: (path shown, count, items past the cap)."""
     unit = [u for u in CAP_UNITS if u in row]
-    if len(unit) != 1 or row.get("action") not in ("trim", "archive", "report"):
+    if len(unit) != 1 or row.get("action") not in ("trim", "archive", "report", "expire"):
         raise ValueError("needs one of %s and an action" % "/".join(CAP_UNITS))
     unit = unit[0]
+    if row["action"] == "expire" and unit != "days":
+        raise ValueError("expire needs a days cap")
     cap = row[unit]
     if not isinstance(cap, int) or isinstance(cap, bool) or cap < 0 or \
             (cap == 0 and row["action"] != "report"):
@@ -408,6 +414,11 @@ def measure(row, now):
     ages = {}
     one_file = items == [os.path.normpath(os.path.expanduser(row["path"]))]
     for path in items:
+        if row["action"] == "expire":
+            when = archived_on(path)
+            if when is not None:
+                ages[path] = (now - when) / 86400
+            continue
         try:
             when = first_line_time(path) if one_file and os.path.isfile(path) else None
             ages[path] = (now - (when or newest_mtime(path))) / 86400
@@ -524,6 +535,27 @@ def archive(path, now):
     return None
 
 
+def archived_on(path):
+    """When an archive row made this folder, read from its caps-<date> name, or None for anything
+    else in ~/Archives, which an expire row never touches."""
+    match = ARCHIVED.match(os.path.basename(os.path.normpath(path)))
+    if not match or os.path.islink(path) or not os.path.isdir(path) or \
+            os.path.dirname(os.path.realpath(path)) != os.path.realpath(os.path.join(HOME, "Archives")):
+        return None
+    try:
+        return datetime.strptime(match.group(1), "%Y-%m-%d").timestamp()
+    except ValueError:
+        return None
+
+
+def expire(path):
+    """Deletes one caps-<date> folder an archive row made. Returns why it was skipped, or None."""
+    if archived_on(path) is None:
+        return "outside"
+    shutil.rmtree(path)
+    return None
+
+
 def keep_lines(row):
     """How many lines a trim keeps: the row's own "keep", or 80% of its cap, so a busy log is not
     over again by the next hour."""
@@ -543,7 +575,8 @@ def enforce(row, overs, now):
     for _, _, past in overs:
         for path in past:
             try:
-                why = trim(path, keep_lines(row)) if action == "trim" else archive(path, now)
+                why = trim(path, keep_lines(row)) if action == "trim" else \
+                    expire(path) if action == "expire" else archive(path, now)
             except (Gone, FileNotFoundError):
                 why = "gone"
             except Exception as error:
@@ -554,7 +587,7 @@ def enforce(row, overs, now):
                 skipped[why] = skipped.get(why, 0) + 1
             else:
                 done += 1
-    word = "trimmed" if action == "trim" else "archived"
+    word = {"trim": "trimmed", "expire": "expired"}.get(action, "archived")
     skips = ", ".join("%s %d" % kv for kv in sorted(skipped.items()))
     note = "@note caps %s %d of %s%s" % (word, done, row["path"], "; skipped " + skips if skips else "")
     return note, deferred, skipped
