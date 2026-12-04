@@ -2,8 +2,10 @@
 """Finds conventions and orchestrate runs on the Pi that stopped partway, and the worktrees they left.
 A run is stalled when its folder under ~/runs/<skill>/ has not changed for IDLE_HOURS, it wrote no
 report, and no running process stands in it. A worktree under ~/runs/trees/ is stalled the same way.
-Keeps one `tooling` ticket per stalled run or worktree and closes it once the run is finished, removed
-or moving again. Usage: stalled-runs.py [--dry]. Prints one ROUTINE-STATUS line; exits 0."""
+A folder holding a `keep.md` with a reason written in it is kept on purpose and is never stalled, so a run
+whose work is deliberately left standing is not ticketed every morning.
+Keeps one `tooling` ticket per stalled run or worktree and closes it once the run is finished, removed,
+marked kept or moving again. Usage: stalled-runs.py [--dry]. Prints one ROUTINE-STATUS line; exits 0."""
 import datetime
 import json
 import os
@@ -21,6 +23,7 @@ SKILLS = ["conventions", "orchestrate"]
 # A Ralph loop rewrites its checklist every round, so half a day with no change is a run that stopped.
 IDLE_HOURS = 12
 LABEL = "tooling"
+KEEP = "keep.md"
 TAG = re.compile(r"\(stalled-run:([^)]+)\)")
 DRY = "--dry" in sys.argv[1:]
 
@@ -74,6 +77,18 @@ def open_boxes(folder):
     return len(re.findall(r"^\s*[-*] \[ \]", checklist.read_text(errors="replace"), re.M))
 
 
+def kept(folder):
+    """The first line of the folder's `keep.md`, the reason it stays. An empty marker says nothing, so it
+    does not count: a run cannot be taken off this check without a reason a reader can hold it to."""
+    marker = folder / KEEP
+    if not marker.is_file():
+        return ""
+    for line in marker.read_text(errors="replace").splitlines():
+        if line.strip():
+            return line.strip()
+    return ""
+
+
 def stalled(now, busy):
     """Each stalled run or worktree by its tag, with the lines its ticket shows."""
     found = {}
@@ -85,6 +100,10 @@ def stalled(now, busy):
             name = folder.name
             mine = [t for t in trees if t.name == "%s-%s" % (name, skill) or (skill == "orchestrate" and t.name.startswith(name + "-"))]
             claimed.update(mine)
+            reason = kept(folder)
+            if reason:
+                print("%s/%s: kept on purpose - %s" % (skill, name, reason))
+                continue
             if (RUNS / "reports" / ("%s-%s.md" % (skill, name))).exists():
                 continue
             stamps = [newest(folder)] + [tree_state(t)[0] for t in mine]
@@ -97,6 +116,10 @@ def stalled(now, busy):
             found["%s/%s" % (skill, name)] = lines
     for tree in trees:
         if tree in claimed:
+            continue
+        reason = kept(tree)
+        if reason:
+            print("tree/%s: kept on purpose - %s" % (tree.name, reason))
             continue
         stamp, state = tree_state(tree)
         if now - stamp < IDLE_HOURS * 3600 or in_use(tree):
@@ -111,15 +134,19 @@ def body_for(tag, lines):
     if skill == "tree":
         fix = ("Nothing on the Pi is working in it. Land what it holds with `/ship` from the worktree, or, once "
                "its work is on origin/main or worth nothing, remove it with "
-               "`python3 ~/.claude/skills/orchestrate/disk.py --remove %s`." % lines[0].split("`")[1])
+               "`python3 ~/.claude/skills/orchestrate/disk.py --remove %s`. If it is being held on purpose, "
+               "write `%s/%s` saying why, and this check will leave it alone." % (
+                   lines[0].split("`")[1], lines[0].split("`")[1], KEEP))
     else:
         fix = ("It stopped partway: it has not changed for %d hours, wrote no report to `~/runs/reports/` and no "
                "session stands in it, so its repo is still off the standard and its worktree still holds the "
                "Pi's disk. Resume it with `/%s %s` (a run that finds an open checklist goes on from it), or, if "
                "the work is not wanted, delete the run folder and remove the worktree with "
-               "`python3 ~/.claude/skills/orchestrate/disk.py --remove <worktree>`." % (IDLE_HOURS, skill, name))
+               "`python3 ~/.claude/skills/orchestrate/disk.py --remove <worktree>`. If the run is being kept "
+               "on purpose, write `%s` in the run folder with the reason on its first line, and this check "
+               "will leave it alone." % (IDLE_HOURS, skill, name, KEEP))
     return ("The Pi's stalled-run check found `%s` stopped.\n\n%s\n\n%s\n\nThe check runs each morning and closes "
-            "this ticket once the run has written its report, is gone or is moving again.\n" % (
+            "this ticket once the run has written its report, is gone, is marked kept or is moving again.\n" % (
                 tag, "\n".join("- " + l for l in lines), fix))
 
 
@@ -158,7 +185,7 @@ def main():
         if tag in found or DRY:
             continue
         done = subprocess.run(["gh", "issue", "close", str(number), "-R", tickets, "--comment",
-                               "On %s `%s` has written its report, is gone or is moving again, so this is closed." % (today, tag)],
+                               "On %s `%s` has written its report, is gone, is marked kept or is moving again, so this is closed." % (today, tag)],
                               capture_output=True, text=True, timeout=120)
         (closed if done.returncode == 0 else failed).append("#%d" % number)
     print("stalled runs: %d stalled; tickets filed: %s; still open: %s; closed: %s" % (
