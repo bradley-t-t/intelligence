@@ -38,7 +38,7 @@ def parts(drawing):
              for n in drawing["nodes"]}
     edges = [{"from": e[0], "to": e[1], "label": e[2] if len(e) > 2 else "", "kind": e[3] if len(e) > 3 else "flow",
               "bend": e[4] if len(e) > 4 else 0} for e in drawing["edges"]]
-    # A check can aim at a flow instead of a box, written "from>to": the flow gets a valve the check opens or holds.
+    # A feedback loop can aim at a flow instead of a box, written "from>to": the flow gets a valve the loop opens or holds.
     for name in dict.fromkeys(e["to"] for e in edges if ">" in e["to"]):
         a, b = name.split(">")
         nodes[name] = {"id": name, "label": "", "c": (nodes[a]["c"] + nodes[b]["c"]) / 2,

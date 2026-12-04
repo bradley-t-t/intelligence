@@ -2,7 +2,7 @@
 
 Green helps the goal and red works against it, judged by which way the system wants its stock to go (an entry's `keep`):
 when it keeps the stock low, whatever adds to it is red and whatever takes from it is green, and the other way round when
-it keeps the stock high. Blue is a check, amber is a loop that is missing and gray is a helper. A role is worked out from
+it keeps the stock high. Blue is a feedback loop, amber is a loop that is missing and gray is a tool. A role is worked out from
 the arrows and the box kinds, never written in an entry, so no chart can color the same thing another way.
 """
 import collections
@@ -14,9 +14,9 @@ import html
 ROLES = {
     "good": ("Helps the Goal", "#00a383", "#2ab593"),
     "bad": ("Works Against the Goal", "#c42b3a", "#dc3b4a"),
-    "loop": ("A Check and Its Feedback", "#1b64be", "#338ced"),
+    "loop": ("A Feedback Loop", "#1b64be", "#338ced"),
     "miss": ("A Missing Loop", "#c47f00", "#d28e05"),
-    "help": ("A Helper", "#6e6e73", "#7c7c80"),
+    "help": ("A Tool", "#6e6e73", "#7c7c80"),
 }
 # A box that is another system wears its own color, so what this system does itself stands apart from what it leans on.
 # Its mark and arrows keep the meaning of what it does. The color passes every palette check against the five above, and
@@ -31,10 +31,10 @@ KEPT = {"low": "Keep It Low", "high": "Keep It High", "moving": "Keep It Moving"
 BASE = {"ink": ("#0a0a0a", "#ededed"), "onink": ("#ffffff", "#0a0a0a"), "text": ("#0a0a0a", "#ededed"),
         "soft": ("#5c5c61", "#98989d"), "film": ("#f4f4f5", "#19191b"), "label": ("#ffffff", "#0a0a0a")}
 # What each box says it is, at its top beside its mark, so a color is never read from the legend alone.
-BOX = {"stock": "The Stock", "in": "Adds to the Stock", "out": "Takes From the Stock", "loop": "A Check",
-       "miss": "A Missing Loop", "help": "A Helper"}
+BOX = {"stock": "The Stock", "in": "Adds to the Stock", "out": "Takes From the Stock", "loop": "A Feedback Loop",
+       "miss": "A Missing Loop", "help": "A Tool"}
 LINK = "Another System"
-VALVE = "A Valve That Checks Open or Hold"
+VALVE = "A Valve That Opens or Holds a Flow"
 LEGEND_ROW = 20
 
 

@@ -3,7 +3,7 @@
 <defs><marker id="error-tickets-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="error-tickets-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--bad)"/></marker><marker id="error-tickets-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--loop)"/></marker><marker id="error-tickets-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--miss)"/></marker><marker id="error-tickets-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--help)"/></marker></defs>
 <rect width="1248" height="630" style="fill:var(--label)"/>
 <text x="24" y="27" style="fill:var(--text);font-size:15px;font-weight:700;letter-spacing:-.01em">Error Tickets</text>
-<g transform="translate(0 52)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.3;stroke:var(--bad);stroke-width:2.2"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Open Tickets (Keep It Low)</text><rect x="278" y="-10" width="16" height="12" rx="4" style="fill:var(--good);fill-opacity:0.16;stroke:var(--good);stroke-width:1.3"/><path d="M283.3 -3.8L285.2 -1.9L288.9 -6.1" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M297 -4L309 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M308 -8L315 -4L308 0z" style="fill:var(--good)"/><text x="320" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><rect x="417" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.16;stroke:var(--bad);stroke-width:1.3"/><path d="M422.8 -6.2L427.2 -1.8M427.2 -6.2L422.8 -1.8" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/><path d="M436 -4L448 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M447 -8L454 -4L447 0z" style="fill:var(--bad)"/><text x="459" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><rect x="603" y="-10" width="16" height="12" rx="4" style="fill:var(--loop);fill-opacity:0.16;stroke:var(--loop);stroke-width:1.3"/><path d="M622 -4L634 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M633 -8L640 -4L633 0z" style="fill:var(--loop)"/><text x="645" y="0" style="fill:var(--soft);font-size:10.5px">A Check and Its Feedback</text><rect x="801" y="-10" width="16" height="12" rx="4" style="fill:var(--miss);fill-opacity:0;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M820 -4L832 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M831 -8L838 -4L831 0z" style="fill:var(--miss)"/><text x="843" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><rect x="940" y="-10" width="16" height="12" rx="4" style="fill:var(--help);fill-opacity:0;stroke:var(--help);stroke-width:1.3"/><text x="962" y="0" style="fill:var(--soft);font-size:10.5px">A Helper</text><rect x="1023" y="-10" width="16" height="12" rx="4" style="fill:var(--system);fill-opacity:0.16;stroke:var(--system);stroke-width:1.3"/><path d="M1028 -1.5L1034 -7.5M1029.6 -7.5L1034 -7.5L1034 -3.1" style="fill:none;stroke:var(--system);stroke-width:1.2"/><text x="1045" y="0" style="fill:var(--soft);font-size:10.5px">Another System</text></g><g transform="translate(0 26)">
+<g transform="translate(0 52)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.3;stroke:var(--bad);stroke-width:2.2"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Open Tickets (Keep It Low)</text><rect x="278" y="-10" width="16" height="12" rx="4" style="fill:var(--good);fill-opacity:0.16;stroke:var(--good);stroke-width:1.3"/><path d="M283.3 -3.8L285.2 -1.9L288.9 -6.1" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M297 -4L309 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M308 -8L315 -4L308 0z" style="fill:var(--good)"/><text x="320" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><rect x="417" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.16;stroke:var(--bad);stroke-width:1.3"/><path d="M422.8 -6.2L427.2 -1.8M427.2 -6.2L422.8 -1.8" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/><path d="M436 -4L448 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M447 -8L454 -4L447 0z" style="fill:var(--bad)"/><text x="459" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><rect x="603" y="-10" width="16" height="12" rx="4" style="fill:var(--loop);fill-opacity:0.16;stroke:var(--loop);stroke-width:1.3"/><path d="M622 -4L634 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M633 -8L640 -4L633 0z" style="fill:var(--loop)"/><text x="645" y="0" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><rect x="748" y="-10" width="16" height="12" rx="4" style="fill:var(--miss);fill-opacity:0;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M767 -4L779 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M778 -8L785 -4L778 0z" style="fill:var(--miss)"/><text x="790" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><rect x="887" y="-10" width="16" height="12" rx="4" style="fill:var(--help);fill-opacity:0;stroke:var(--help);stroke-width:1.3"/><text x="909" y="0" style="fill:var(--soft);font-size:10.5px">A Tool</text><rect x="958" y="-10" width="16" height="12" rx="4" style="fill:var(--system);fill-opacity:0.16;stroke:var(--system);stroke-width:1.3"/><path d="M963 -1.5L969 -7.5M964.6 -7.5L969 -7.5L969 -3.1" style="fill:none;stroke:var(--system);stroke-width:1.2"/><text x="980" y="0" style="fill:var(--soft);font-size:10.5px">Another System</text></g><g transform="translate(0 26)">
 <path d="M272.0 341.6L391.3 287.5" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#error-tickets-bad)"/>
 <path d="M284.5 164.1L391.3 212.5" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#error-tickets-bad)"/>
 <path d="M281.0 250.0L384.5 250.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#error-tickets-bad)"/>
@@ -61,21 +61,21 @@
 <text x="1074.0" y="276.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">parked as unresolved.</text>
 <rect x="973.0" y="336.5" width="202" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
 <circle cx="987.0" cy="350.5" r="3.4" style="fill:var(--loop)"/>
-<text x="995.0" y="354.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Check</text>
+<text x="995.0" y="354.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
 <text x="1074.0" y="375.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Stale Claim Check</text>
 <text x="1074.0" y="390.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">A claim is stale after 90</text>
 <text x="1074.0" y="405.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">minutes. A ticket that times</text>
 <text x="1074.0" y="420.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">out 3 times is parked.</text>
 <rect x="966.5" y="64.5" width="215" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
 <circle cx="980.5" cy="78.5" r="3.4" style="fill:var(--loop)"/>
-<text x="988.5" y="82.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Check</text>
+<text x="988.5" y="82.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
 <text x="1074.0" y="103.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Parked Ticket Recheck</text>
 <text x="1074.0" y="118.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">A parked ticket is tried again</text>
 <text x="1074.0" y="133.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">after 12 hours, and the 3 AM</text>
 <text x="1074.0" y="148.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">run closes a site back at 95.</text>
 <rect x="673.0" y="336.5" width="202" height="99" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
 <circle cx="687.0" cy="350.5" r="3.4" style="fill:var(--loop)"/>
-<text x="695.0" y="354.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Check</text>
+<text x="695.0" y="354.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
 <path d="M859.0 350.5L866.0 343.5M860.6 343.5L866.0 343.5L866.0 348.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
 <text x="774.0" y="375.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Failure Door</text>
 <text x="774.0" y="390.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">A failed run opens a ticket.</text>
@@ -91,21 +91,21 @@
 <text x="774.0" y="148.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">no night has shown it yet.</text>
 <rect x="666.5" y="472.5" width="215" height="99" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
 <circle cx="680.5" cy="486.5" r="3.4" style="fill:var(--help)"/>
-<text x="688.5" y="490.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Helper</text>
+<text x="688.5" y="490.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
 <text x="774.0" y="511.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Client Billing</text>
 <text x="774.0" y="526.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">At 8 AM the owner is emailed a</text>
 <text x="774.0" y="541.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Stripe problem. On Mondays the</text>
 <text x="774.0" y="556.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">site writes to late payers.</text>
 <rect x="366.0" y="336.5" width="216" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
 <circle cx="380.0" cy="350.5" r="3.4" style="fill:var(--loop)"/>
-<text x="388.0" y="354.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Check</text>
+<text x="388.0" y="354.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
 <text x="474.0" y="375.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Verdict Memory</text>
 <text x="474.0" y="390.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">An error ruled out is filed again</text>
 <text x="474.0" y="405.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">if it returns 10 times in a day.</text>
 <text x="474.0" y="420.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each ticket lists the past ones.</text>
 <rect x="66.0" y="472.5" width="216" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
 <circle cx="80.0" cy="486.5" r="3.4" style="fill:var(--loop)"/>
-<text x="88.0" y="490.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Check</text>
+<text x="88.0" y="490.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
 <text x="174.0" y="511.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Site Lists</text>
 <text x="174.0" y="526.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Job Watch tickets a live site</text>
 <text x="174.0" y="541.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">missing from a check&#x27;s list, and</text>
@@ -120,7 +120,7 @@
 <text x="474.0" y="556.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">and no cap counts them.</text>
 <rect x="366.0" y="64.5" width="216" height="99" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
 <circle cx="380.0" cy="78.5" r="3.4" style="fill:var(--loop)"/>
-<text x="388.0" y="82.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Check</text>
+<text x="388.0" y="82.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
 <path d="M566.0 78.5L573.0 71.5M567.6 71.5L573.0 71.5L573.0 76.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
 <text x="474.0" y="103.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Job Watch</text>
 <text x="474.0" y="118.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Every hour it tickets a failing</text>

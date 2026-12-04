@@ -2,13 +2,13 @@
 """Keeps one open `loop` ticket for every missing loop drawn in systems.json, and counts them.
 
   sync [--dry-run]   open a ticket for each `miss` box that has none, and close each ticket whose box
-                     is no longer a `miss` (the daily judge drew it as a check, or it left the chart)
+                     is no longer a `miss` (the daily judge drew it as a feedback loop, or it left the chart)
   gap <history>      add today's count to the history file and say whether it fell since the day before;
                      exits 1 when missing loops are standing still, or when a box has no ticket
 
 The chart stays the record of what a system lacks. The ticket is what puts that lack in front of the
 Loop Builder, and its age is what the gap count reads. Only the chart closes a ticket: a builder that
-says it is done changes nothing here until the judge draws the box as a check."""
+says it is done changes nothing here until the judge draws the box as a feedback loop."""
 import datetime
 import importlib.util
 import json
@@ -89,7 +89,7 @@ def body(system, label):
         "Chart: %s" % (CHART_URL % system["slug"]),
         "",
         "The Loop Builder builds missing loops each night, worst first. This ticket closes on its own once the "
-        "daily systems judge draws this box as a check, which it does only after a real run shows the loop closing. "
+        "daily systems judge draws this box as a feedback loop, which it does only after a real run shows the loop closing. "
         "A builder saying it is done does not close it.",
     ])
 

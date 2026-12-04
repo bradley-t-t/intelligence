@@ -1,5 +1,5 @@
-"""Lays a chart out as a line, read top to bottom: the steps in the order things happen down the left, each check beside
-the step it acts on, each missing loop beside what it fails to reach, and every arrow that goes back to an earlier step
+"""Lays a chart out as a line, read top to bottom: the steps in the order things happen down the left, each feedback loop
+beside the step it acts on, each missing loop beside what it fails to reach, and every arrow that goes back to an earlier step
 returning up the left edge, so a loop is drawn as a loop.
 
 A chart is laid out this way when its flow arrows make one line through the stock: no box has two flow arrows in or two out.
@@ -18,7 +18,7 @@ SPOTS = (0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78, 0.15, 0.85)
 
 
 def steps_of(nodes, edges):
-    """The steps in order: a helper read before the first step, then the boxes on the one line of flow arrows. None when the flows branch."""
+    """The steps in order: a tool read before the first step, then the boxes on the one line of flow arrows. None when the flows branch."""
     flows = [e for e in edges if e["kind"] == "flow"]
     ins, outs = collections.defaultdict(list), collections.defaultdict(list)
     for e in flows:
@@ -40,8 +40,8 @@ def steps_of(nodes, edges):
 
 
 def place(nodes, edges, line, tight=False, reach=True):
-    """(lane, row) of every box. Loose, each step goes under every box placed so far, so its checks sit beside it; tight,
-    each step goes right under the one before, and its checks go beside it as far as they fit. With reach, a group of
+    """(lane, row) of every box. Loose, each step goes under every box placed so far, so its feedback loops sit beside it; tight,
+    each step goes right under the one before, and its feedback loops go beside it as far as they fit. With reach, a group of
     boxes left over starts beside the box it reaches; without, from its own first box."""
     slot, taken, moved = {}, set(), []
     misses = [name for name, node in nodes.items() if node["kind"] == "miss"]
@@ -87,7 +87,7 @@ def place(nodes, edges, line, tight=False, reach=True):
         row = put(step, STEPS, row + 1 if tight else max((r for _, r in slot.values()), default=-1) + 1)
         blocked = any(miss not in slot and step in near(miss) for miss in misses)
         missing_of(step, row)
-        # A missing loop beside a step keeps the check lane on that row clear, so its arrow reaches the step.
+        # A missing loop beside a step keeps the feedback loop lane on that row clear, so its arrow reaches the step.
         at = row + blocked
         for name in [n for n in nodes if n not in line and n not in misses and step in near(n) and not fed(n)]:
             if name not in slot:
@@ -104,7 +104,7 @@ def place(nodes, edges, line, tight=False, reach=True):
                 group.add(name)
                 todo += [n for n in near(name) if n in left]
         # A group that reaches a box already placed starts from the box that reaches it, beside it. Any other starts from
-        # the box nothing else in the group sets going; a check or a helper before a missing loop.
+        # the box nothing else in the group sets going; a feedback loop or a tool before a missing loop.
         touching = [n for n in left if n in group and any(m in slot for m in near(n))]
         if touching and reach:
             first = sorted(touching, key=lambda n: (n in misses, min(slot[m][1] for m in near(n) if m in slot)))[0]

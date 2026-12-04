@@ -29,7 +29,7 @@ DRAWINGS = HERE / "drawings"
 CHECK_DAYS = 2
 PUBLISHED = HERE / "published.txt"
 MAX_SYSTEMS, MAX_PRIOR, MAX_APART = 30, 3, 2
-# Checks one chart may hold, so a new check replaces the weakest rather than piling up beside it.
+# Feedback loops one chart may hold, so a new one replaces the weakest rather than piling up beside it.
 MAX_CHECKS = 8
 REPO = HERE.parents[2]
 # Checkouts of the other repos an entry may name as <repo>:<path>, on the Mac or the Pi.
@@ -40,7 +40,7 @@ RUN_MADE = " (made by a run)"
 CELL_W, CELL_H, BOX_H, BOX_MAX, PAD, TITLE_H = 300, 136, 54, 216, 24, 46
 # Height of the line at the top of a box that names what the box is.
 TAG_H = 15
-# The valve drawn on a flow where checks open or hold it: (width, height) of the space it takes on the line.
+# The valve drawn on a flow where feedback loops open or hold it: (width, height) of the space it takes on the line.
 VALVE = (34, 32)
 # What the page cuts off the top of a chart: it heads each chart with the system's name, so the chart does not repeat it.
 HEAD = 30
@@ -95,13 +95,13 @@ def along(curve, t):
     return tuple((1 - t) ** 2 * s + 2 * t * (1 - t) * m + t * t * e for s, m, e in zip(*curve))
 
 
-# What a reader can switch off on the page, by what a box is: another system, a check, a missing loop or a helper.
-KINDS = (("system", "Other Systems", "var(--system)"), ("check", "Checks", "var(--loop)"),
-         ("miss", "Missing Loops", "var(--miss)"), ("help", "Helpers", "var(--help)"))
+# What a reader can switch off on the page, by what a box is: another system, a feedback loop, a missing loop or a tool.
+KINDS = (("system", "Other Systems", "var(--system)"), ("check", "Feedback Loops", "var(--loop)"),
+         ("miss", "Missing Loops", "var(--miss)"), ("help", "Tools", "var(--help)"))
 
 
 def box_kinds(nodes, boxes):
-    """Each box's kinds a reader can switch off. A box can be two at once, such as a check that is another system.
+    """Each box's kinds a reader can switch off. A box can be two at once, such as a feedback loop that is another system.
     The stock and the boxes that add to or take from it never switch off, so the main line always reads end to end."""
     found = {}
     for name, node in nodes.items():
