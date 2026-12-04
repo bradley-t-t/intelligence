@@ -1,90 +1,91 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1248 442" role="img" aria-label="Loop Builder" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1248px;width:100%;height:auto">
-<defs><marker id="loop-builder-stock" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#0a0a0a"/></marker><marker id="loop-builder-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#00b894"/></marker><marker id="loop-builder-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#e88a00"/></marker><marker id="loop-builder-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#1b64be"/></marker><marker id="loop-builder-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#c92a6b"/></marker><marker id="loop-builder-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#8a8a8f"/></marker></defs>
-<rect width="1248" height="442" style="fill:#ffffff"/>
-<text x="24" y="27" style="fill:#0b0b0c;font-size:15px;font-weight:700;letter-spacing:-.01em">Loop Builder</text>
-<path d="M174.0 144.5L174.0 191.5" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
-<path d="M281.0 229.0L405.0 229.0" style="fill:none;stroke:#00b894;stroke-width:2.4" marker-end="url(#loop-builder-in)"/>
-<path d="M543.0 229.0L663.0 229.0" style="fill:none;stroke:#e88a00;stroke-width:2.4" marker-end="url(#loop-builder-out)"/>
-<path d="M474.0 199.0L474.0 152.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
-<path d="M774.0 152.0L774.0 184.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
-<path d="M963.0 152.1L884.7 184.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
-<path d="M885.0 229.0L963.0 229.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
-<path d="M774.0 274.0L774.0 306.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
-<path d="M585.0 305.9L663.3 274.0" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
-<rect x="70.0" y="72.5" width="208" height="69" rx="16" style="fill:#f7f7f7;stroke:#8a8a8f;stroke-width:1.2"/>
-<path d="M262.0 86.5L269.0 79.5M263.6 79.5L269.0 79.5L269.0 84.9" style="fill:none;stroke:#0b0b0c;stroke-width:1.2"/>
-<text x="174.0" y="96.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">System Charts</text>
-<text x="174.0" y="111.0" text-anchor="middle" style="fill:#707070;font-size:11px">The judge draws each loop a</text>
-<text x="174.0" y="126.0" text-anchor="middle" style="fill:#707070;font-size:11px">system lacks as a dashed box.</text>
-<rect x="366.0" y="65.0" width="216" height="84" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
-<circle cx="376.0" cy="75.0" r="3.4" style="fill:#1b64be"/>
-<text x="474.0" y="88.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Gap Count</text>
-<text x="474.0" y="103.5" text-anchor="middle" style="fill:#707070;font-size:11px">While loops are open, the count</text>
-<text x="474.0" y="118.5" text-anchor="middle" style="fill:#707070;font-size:11px">must fall every day. It has</text>
-<text x="474.0" y="133.5" text-anchor="middle" style="fill:#707070;font-size:11px">not been needed yet.</text>
-<rect x="666.0" y="65.0" width="216" height="84" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
-<circle cx="676.0" cy="75.0" r="3.4" style="fill:#1b64be"/>
-<text x="774.0" y="88.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Builder Guard</text>
-<text x="774.0" y="103.5" text-anchor="middle" style="fill:#707070;font-size:11px">The run script reports a missing</text>
-<text x="774.0" y="118.5" text-anchor="middle" style="fill:#707070;font-size:11px">loop&#x27;s box that a loop branch</text>
-<text x="774.0" y="133.5" text-anchor="middle" style="fill:#707070;font-size:11px">changed. It has not been needed yet.</text>
-<rect x="966.0" y="57.5" width="216" height="99" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
-<circle cx="976.0" cy="67.5" r="3.4" style="fill:#1b64be"/>
-<text x="1074.0" y="81.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Shared Fixes</text>
-<text x="1074.0" y="96.0" text-anchor="middle" style="fill:#707070;font-size:11px">Gaps with one cause are built</text>
-<text x="1074.0" y="111.0" text-anchor="middle" style="fill:#707070;font-size:11px">once, with a check at the door so</text>
-<text x="1074.0" y="126.0" text-anchor="middle" style="fill:#707070;font-size:11px">no system starts with that gap.</text>
-<text x="1074.0" y="141.0" text-anchor="middle" style="fill:#707070;font-size:11px">It has not been needed yet.</text>
-<rect x="70.0" y="194.5" width="208" height="69" rx="16" style="fill:#00b894;fill-opacity:.16;stroke:#00b894;stroke-width:1.6"/>
-<text x="174.0" y="218.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Ticket Sync</text>
-<text x="174.0" y="233.0" text-anchor="middle" style="fill:#707070;font-size:11px">Each dashed box gets one open</text>
-<text x="174.0" y="248.0" text-anchor="middle" style="fill:#707070;font-size:11px">loop ticket before the build.</text>
-<rect x="408.0" y="202.0" width="132" height="54" rx="16" style="fill:#0a0a0a;stroke:#0a0a0a;stroke-width:1"/>
-<text x="474.0" y="233.0" text-anchor="middle" style="fill:#ffffff;font-size:12px;font-weight:600">Missing Loops</text>
-<rect x="666.0" y="187.0" width="216" height="84" rx="16" style="fill:#e88a00;fill-opacity:.16;stroke:#e88a00;stroke-width:1.6"/>
-<path d="M866.0 201.0L873.0 194.0M867.6 194.0L873.0 194.0L873.0 199.4" style="fill:none;stroke:#0b0b0c;stroke-width:1.2"/>
-<text x="774.0" y="210.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Continuous Build</text>
-<text x="774.0" y="225.5" text-anchor="middle" style="fill:#707070;font-size:11px">While a loop waits, a Claude turn</text>
-<text x="774.0" y="240.5" text-anchor="middle" style="fill:#707070;font-size:11px">builds the worst two, lands them</text>
-<text x="774.0" y="255.5" text-anchor="middle" style="fill:#707070;font-size:11px">through /ship and starts again.</text>
-<rect x="966.0" y="172.0" width="216" height="114" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
-<circle cx="976.0" cy="182.0" r="3.4" style="fill:#1b64be"/>
-<text x="1074.0" y="195.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Judge&#x27;s Proof</text>
-<text x="1074.0" y="210.5" text-anchor="middle" style="fill:#707070;font-size:11px">When a built loop&#x27;s proof is due,</text>
-<text x="1074.0" y="225.5" text-anchor="middle" style="fill:#707070;font-size:11px">the hourly judge draws it as a</text>
-<text x="1074.0" y="240.5" text-anchor="middle" style="fill:#707070;font-size:11px">check once a run proves it, and</text>
-<text x="1074.0" y="255.5" text-anchor="middle" style="fill:#707070;font-size:11px">waits twice as long, up to a day,</text>
-<text x="1074.0" y="270.5" text-anchor="middle" style="fill:#707070;font-size:11px">each time it finds no proof.</text>
-<rect x="366.0" y="301.5" width="216" height="99" rx="16" style="fill:#1b64be;fill-opacity:.16;stroke:#1b64be;stroke-width:1.6"/>
-<circle cx="376.0" cy="311.5" r="3.4" style="fill:#1b64be"/>
-<text x="474.0" y="325.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Idle Skip</text>
-<text x="474.0" y="340.0" text-anchor="middle" style="fill:#707070;font-size:11px">No turn starts when no loop waits,</text>
-<text x="474.0" y="355.0" text-anchor="middle" style="fill:#707070;font-size:11px">or when nothing changed since a</text>
-<text x="474.0" y="370.0" text-anchor="middle" style="fill:#707070;font-size:11px">run that built nothing. It has</text>
-<text x="474.0" y="385.0" text-anchor="middle" style="fill:#707070;font-size:11px">not been needed yet.</text>
-<rect x="666.0" y="309.0" width="216" height="84" rx="16" style="fill:#f7f7f7;stroke:#8a8a8f;stroke-width:1.2"/>
-<path d="M866.0 323.0L873.0 316.0M867.6 316.0L873.0 316.0L873.0 321.4" style="fill:none;stroke:#0b0b0c;stroke-width:1.2"/>
-<text x="774.0" y="332.5" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">Needs You</text>
-<text x="774.0" y="347.5" text-anchor="middle" style="fill:#707070;font-size:11px">A loop only the owner can unblock</text>
-<text x="774.0" y="362.5" text-anchor="middle" style="fill:#707070;font-size:11px">is labelled, and its question</text>
-<text x="774.0" y="377.5" text-anchor="middle" style="fill:#707070;font-size:11px">goes to the owner.</text>
-<rect x="145.2" y="159.0" width="57.6" height="17" rx="8.5" style="fill:#ffffff"/>
-<text x="174.0" y="171.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Are read</text>
-<rect x="313.2" y="220.0" width="40.5" height="17" rx="8.5" style="fill:#ffffff"/>
-<text x="333.5" y="232.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Opens</text>
-<rect x="590.4" y="220.0" width="46.2" height="17" rx="8.5" style="fill:#ffffff"/>
-<text x="613.5" y="232.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Builds</text>
-<rect x="439.5" y="162.8" width="69.0" height="17" rx="8.5" style="fill:#ffffff"/>
-<text x="474.0" y="175.2" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Is counted</text>
-<rect x="750.9" y="159.0" width="46.2" height="17" rx="8.5" style="fill:#ffffff"/>
-<text x="774.0" y="171.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Limits</text>
-<rect x="900.8" y="159.0" width="46.2" height="17" rx="8.5" style="fill:#ffffff"/>
-<text x="923.9" y="171.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Groups</text>
-<rect x="903.8" y="220.0" width="40.5" height="17" rx="8.5" style="fill:#ffffff"/>
-<text x="924.0" y="232.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Waits</text>
-<rect x="756.6" y="281.0" width="34.8" height="17" rx="8.5" style="fill:#ffffff"/>
-<text x="774.0" y="293.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Asks</text>
-<rect x="603.8" y="281.0" width="40.5" height="17" rx="8.5" style="fill:#ffffff"/>
-<text x="624.1" y="293.5" text-anchor="middle" style="fill:#0b0b0c;font-size:10.5px">Skips</text>
-<g transform="translate(0 430)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:#0a0a0a;fill-opacity:1;stroke:#0a0a0a;stroke-width:1.3"/><text x="46" y="0" style="fill:#707070;font-size:10.5px">The Stock: Missing Loops</text><rect x="202" y="-10" width="16" height="12" rx="4" style="fill:#00b894;fill-opacity:0.16;stroke:#00b894;stroke-width:1.3"/><path d="M221 -4L233 -4" style="fill:none;stroke:#00b894;stroke-width:2.4"/><path d="M232 -8L239 -4L232 0z" style="fill:#00b894"/><text x="244" y="0" style="fill:#707070;font-size:10.5px">Adds to the Stock</text><rect x="358" y="-10" width="16" height="12" rx="4" style="fill:#e88a00;fill-opacity:0.16;stroke:#e88a00;stroke-width:1.3"/><path d="M377 -4L389 -4" style="fill:none;stroke:#e88a00;stroke-width:2.4"/><path d="M388 -8L395 -4L388 0z" style="fill:#e88a00"/><text x="400" y="0" style="fill:#707070;font-size:10.5px">Takes From the Stock</text><rect x="532" y="-10" width="16" height="12" rx="4" style="fill:#1b64be;fill-opacity:0.16;stroke:#1b64be;stroke-width:1.3"/><path d="M551 -4L563 -4" style="fill:none;stroke:#1b64be;stroke-width:1.3"/><path d="M562 -8L569 -4L562 0z" style="fill:#1b64be"/><text x="574" y="0" style="fill:#707070;font-size:10.5px">A Check and Its Feedback</text><rect x="730" y="-10" width="16" height="12" rx="4" style="fill:#c92a6b;fill-opacity:0;stroke:#c92a6b;stroke-width:1.3;stroke-dasharray:3 3"/><path d="M749 -4L761 -4" style="fill:none;stroke:#c92a6b;stroke-width:1.3;stroke-dasharray:3 3"/><path d="M760 -8L767 -4L760 0z" style="fill:#c92a6b"/><text x="772" y="0" style="fill:#707070;font-size:10.5px">A Missing Loop</text><rect x="869" y="-10" width="16" height="12" rx="4" style="fill:#8a8a8f;fill-opacity:0;stroke:#8a8a8f;stroke-width:1.3"/><text x="891" y="0" style="fill:#707070;font-size:10.5px">A Helper</text><path d="M955 -1L962 -8M956.6 -8L962 -8L962 -2.6" style="fill:none;stroke:#0a0a0a;stroke-width:1.2"/><text x="974" y="0" style="fill:#707070;font-size:10.5px">Another System</text></g>
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-loop-builder" viewBox="0 0 1248 442" role="img" aria-label="Loop Builder" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1248px;width:100%;height:auto">
+<style>.chart-loop-builder { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --stock: #0a0a0a; --in: #00b894; --out: #e88a00; --loop: #1b64be; --miss: #c92a6b; --help: #8a8a8f; } @media (prefers-color-scheme: dark) { .chart-loop-builder { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --stock: #ededed; --in: #27b35a; --out: #d28e05; --loop: #338ced; --miss: #e24d8b; --help: #7c7c80; } } [data-mode=light] .chart-loop-builder, [data-theme=light] .chart-loop-builder { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --stock: #0a0a0a; --in: #00b894; --out: #e88a00; --loop: #1b64be; --miss: #c92a6b; --help: #8a8a8f; } [data-mode=dark] .chart-loop-builder, [data-theme=dark] .chart-loop-builder { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --stock: #ededed; --in: #27b35a; --out: #d28e05; --loop: #338ced; --miss: #e24d8b; --help: #7c7c80; }</style>
+<defs><marker id="loop-builder-stock" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--stock)"/></marker><marker id="loop-builder-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--in)"/></marker><marker id="loop-builder-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--out)"/></marker><marker id="loop-builder-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--loop)"/></marker><marker id="loop-builder-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--miss)"/></marker><marker id="loop-builder-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--help)"/></marker></defs>
+<rect width="1248" height="442" style="fill:var(--label)"/>
+<text x="24" y="27" style="fill:var(--text);font-size:15px;font-weight:700;letter-spacing:-.01em">Loop Builder</text>
+<path d="M174.0 144.5L174.0 191.5" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
+<path d="M281.0 229.0L405.0 229.0" style="fill:none;stroke:var(--in);stroke-width:2.4" marker-end="url(#loop-builder-in)"/>
+<path d="M543.0 229.0L663.0 229.0" style="fill:none;stroke:var(--out);stroke-width:2.4" marker-end="url(#loop-builder-out)"/>
+<path d="M474.0 199.0L474.0 152.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
+<path d="M774.0 152.0L774.0 184.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
+<path d="M963.0 152.1L884.7 184.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
+<path d="M885.0 229.0L963.0 229.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
+<path d="M774.0 274.0L774.0 306.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
+<path d="M585.0 305.9L663.3 274.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
+<rect x="70.0" y="72.5" width="208" height="69" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
+<path d="M262.0 86.5L269.0 79.5M263.6 79.5L269.0 79.5L269.0 84.9" style="fill:none;stroke:var(--text);stroke-width:1.2"/>
+<text x="174.0" y="96.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">System Charts</text>
+<text x="174.0" y="111.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">The judge draws each loop a</text>
+<text x="174.0" y="126.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">system lacks as a dashed box.</text>
+<rect x="366.0" y="65.0" width="216" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="376.0" cy="75.0" r="3.4" style="fill:var(--loop)"/>
+<text x="474.0" y="88.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Gap Count</text>
+<text x="474.0" y="103.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">While loops are open, the count</text>
+<text x="474.0" y="118.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">must fall every day. It has</text>
+<text x="474.0" y="133.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">not been needed yet.</text>
+<rect x="666.0" y="65.0" width="216" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="676.0" cy="75.0" r="3.4" style="fill:var(--loop)"/>
+<text x="774.0" y="88.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Builder Guard</text>
+<text x="774.0" y="103.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The run script reports a missing</text>
+<text x="774.0" y="118.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">loop&#x27;s box that a loop branch</text>
+<text x="774.0" y="133.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">changed. It has not been needed yet.</text>
+<rect x="966.0" y="57.5" width="216" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="976.0" cy="67.5" r="3.4" style="fill:var(--loop)"/>
+<text x="1074.0" y="81.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Shared Fixes</text>
+<text x="1074.0" y="96.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Gaps with one cause are built</text>
+<text x="1074.0" y="111.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">once, with a check at the door so</text>
+<text x="1074.0" y="126.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">no system starts with that gap.</text>
+<text x="1074.0" y="141.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">It has not been needed yet.</text>
+<rect x="70.0" y="194.5" width="208" height="69" rx="16" style="fill:var(--in);fill-opacity:.16;stroke:var(--in);stroke-width:1.6"/>
+<text x="174.0" y="218.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Ticket Sync</text>
+<text x="174.0" y="233.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each dashed box gets one open</text>
+<text x="174.0" y="248.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">loop ticket before the build.</text>
+<rect x="408.0" y="202.0" width="132" height="54" rx="16" style="fill:var(--stock);stroke:var(--stock);stroke-width:1"/>
+<text x="474.0" y="233.0" text-anchor="middle" style="fill:var(--onink);font-size:12px;font-weight:600">Missing Loops</text>
+<rect x="666.0" y="187.0" width="216" height="84" rx="16" style="fill:var(--out);fill-opacity:.16;stroke:var(--out);stroke-width:1.6"/>
+<path d="M866.0 201.0L873.0 194.0M867.6 194.0L873.0 194.0L873.0 199.4" style="fill:none;stroke:var(--text);stroke-width:1.2"/>
+<text x="774.0" y="210.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Continuous Build</text>
+<text x="774.0" y="225.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">While a loop waits, a Claude turn</text>
+<text x="774.0" y="240.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">builds the worst two, lands them</text>
+<text x="774.0" y="255.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">through /ship and starts again.</text>
+<rect x="966.0" y="172.0" width="216" height="114" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="976.0" cy="182.0" r="3.4" style="fill:var(--loop)"/>
+<text x="1074.0" y="195.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Judge&#x27;s Proof</text>
+<text x="1074.0" y="210.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">When a built loop&#x27;s proof is due,</text>
+<text x="1074.0" y="225.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the hourly judge draws it as a</text>
+<text x="1074.0" y="240.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">check once a run proves it, and</text>
+<text x="1074.0" y="255.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">waits twice as long, up to a day,</text>
+<text x="1074.0" y="270.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">each time it finds no proof.</text>
+<rect x="366.0" y="301.5" width="216" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="376.0" cy="311.5" r="3.4" style="fill:var(--loop)"/>
+<text x="474.0" y="325.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Idle Skip</text>
+<text x="474.0" y="340.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">No turn starts when no loop waits,</text>
+<text x="474.0" y="355.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">or when nothing changed since a</text>
+<text x="474.0" y="370.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">run that built nothing. It has</text>
+<text x="474.0" y="385.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">not been needed yet.</text>
+<rect x="666.0" y="309.0" width="216" height="84" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
+<path d="M866.0 323.0L873.0 316.0M867.6 316.0L873.0 316.0L873.0 321.4" style="fill:none;stroke:var(--text);stroke-width:1.2"/>
+<text x="774.0" y="332.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Needs You</text>
+<text x="774.0" y="347.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A loop only the owner can unblock</text>
+<text x="774.0" y="362.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">is labelled, and its question</text>
+<text x="774.0" y="377.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">goes to the owner.</text>
+<rect x="145.2" y="159.0" width="57.6" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="174.0" y="171.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Are read</text>
+<rect x="313.2" y="220.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="333.5" y="232.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Opens</text>
+<rect x="590.4" y="220.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="613.5" y="232.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Builds</text>
+<rect x="439.5" y="162.8" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="474.0" y="175.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is counted</text>
+<rect x="750.9" y="159.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="774.0" y="171.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Limits</text>
+<rect x="900.8" y="159.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="923.9" y="171.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Groups</text>
+<rect x="903.8" y="220.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="924.0" y="232.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Waits</text>
+<rect x="756.6" y="281.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="774.0" y="293.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Asks</text>
+<rect x="603.8" y="281.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="624.1" y="293.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Skips</text>
+<g transform="translate(0 430)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:var(--stock);fill-opacity:1;stroke:var(--stock);stroke-width:1.3"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Missing Loops</text><rect x="202" y="-10" width="16" height="12" rx="4" style="fill:var(--in);fill-opacity:0.16;stroke:var(--in);stroke-width:1.3"/><path d="M221 -4L233 -4" style="fill:none;stroke:var(--in);stroke-width:2.4"/><path d="M232 -8L239 -4L232 0z" style="fill:var(--in)"/><text x="244" y="0" style="fill:var(--soft);font-size:10.5px">Adds to the Stock</text><rect x="358" y="-10" width="16" height="12" rx="4" style="fill:var(--out);fill-opacity:0.16;stroke:var(--out);stroke-width:1.3"/><path d="M377 -4L389 -4" style="fill:none;stroke:var(--out);stroke-width:2.4"/><path d="M388 -8L395 -4L388 0z" style="fill:var(--out)"/><text x="400" y="0" style="fill:var(--soft);font-size:10.5px">Takes From the Stock</text><rect x="532" y="-10" width="16" height="12" rx="4" style="fill:var(--loop);fill-opacity:0.16;stroke:var(--loop);stroke-width:1.3"/><path d="M551 -4L563 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M562 -8L569 -4L562 0z" style="fill:var(--loop)"/><text x="574" y="0" style="fill:var(--soft);font-size:10.5px">A Check and Its Feedback</text><rect x="730" y="-10" width="16" height="12" rx="4" style="fill:var(--miss);fill-opacity:0;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M749 -4L761 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M760 -8L767 -4L760 0z" style="fill:var(--miss)"/><text x="772" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><rect x="869" y="-10" width="16" height="12" rx="4" style="fill:var(--help);fill-opacity:0;stroke:var(--help);stroke-width:1.3"/><text x="891" y="0" style="fill:var(--soft);font-size:10.5px">A Helper</text><path d="M955 -1L962 -8M956.6 -8L962 -8L962 -2.6" style="fill:none;stroke:var(--stock);stroke-width:1.2"/><text x="974" y="0" style="fill:var(--soft);font-size:10.5px">Another System</text></g>
 </svg>

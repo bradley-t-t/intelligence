@@ -15,6 +15,9 @@ ROLES = {
     "miss": ("A Missing Loop", "#c92a6b", "#e24d8b"),
     "help": ("A Helper", "#8a8a8f", "#7c7c80"),
 }
+# The black and white every chart is drawn on, (on white, on black): the page and every stored chart take it from here.
+BASE = {"ink": ("#0a0a0a", "#ededed"), "onink": ("#ffffff", "#0a0a0a"), "text": ("#0a0a0a", "#ededed"),
+        "soft": ("#5c5c61", "#98989d"), "film": ("#f4f4f5", "#19191b"), "label": ("#ffffff", "#0a0a0a")}
 LINK = "Another System"
 LEGEND_ROW = 20
 
@@ -43,7 +46,8 @@ def roles(nodes, edges):
 
 
 def css(dark=False):
-    return " ".join(f"--{role}: {values[2 if dark else 1]};" for role, values in ROLES.items())
+    return " ".join([f"--{name}: {values[1 if dark else 0]};" for name, values in BASE.items()]
+                    + [f"--{role}: {values[2 if dark else 1]};" for role, values in ROLES.items()])
 
 
 def css_classes():

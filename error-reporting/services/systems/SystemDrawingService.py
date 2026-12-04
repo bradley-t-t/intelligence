@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Draws every system in systems.json, builds the Systems Index page and counts what is out of date.
 
-  SystemDrawingService.py build            write drawings/<slug>.svg and drawings/prior/<slug>-<date>.svg
+  SystemDrawingService.py build            write drawings/<slug>.svg, drawings/overview.svg and drawings/prior/<slug>-<date>.svg
+  SystemDrawingService.py chat <name>      print one stored chart (a slug, overview, or a prior's file name) exactly as its file
+                                           holds it, for the chat's diagram tool; exit 1 when the file is not what systems.json gives
   SystemDrawingService.py check            print `systems: N undrawn: N unchecked: N overcap: N unworded: N undefined: N crossed: N unlinked: N
                                            unowned: N unpublished: N stale: N untested: N` on one line; exit 1 unless every count but untested is 0
   SystemDrawingService.py door             the counts a pull request must leave at 0, the ones its own change can break
@@ -34,12 +36,14 @@ RUN_MADE = " (made by a run)"
 CELL_W, CELL_H, BOX_H, BOX_MAX, PAD, TITLE_H = 300, 122, 54, 216, 24, 46
 # What the page cuts off the top of a chart: it heads each chart with the system's name, so the chart does not repeat it.
 HEAD = 30
-LIGHT = {"label": "#ffffff", "ink": "#000000", "onink": "#ffffff", "text": "#0b0b0c", "soft": "#707070",
-         "film": "#f7f7f7", **{role: values[1] for role, values in colors.ROLES.items()}}
 
 
-def color(name, inline):
-    return f"var(--{name})" if inline else LIGHT[name]
+def theme(uid):
+    """A stored chart's own colors, the page's on white or on black by the viewer's theme, so it reads the same in a chat as on the page."""
+    light, dark, own = colors.css(), colors.css(dark=True), f".chart-{uid}"
+    return (f"<style>{own} {{ {light} }} @media (prefers-color-scheme: dark) {{ {own} {{ {dark} }} }} "
+            f"[data-mode=light] {own}, [data-theme=light] {own} {{ {light} }} "
+            f"[data-mode=dark] {own}, [data-theme=dark] {own} {{ {dark} }}</style>")
 
 
 def box_size(node):
@@ -98,20 +102,23 @@ def crossings(drawing):
 
 def draw(drawing, inline=False):
     """One SVG for one drawing: black and white, with a hue only where SystemColorService.py gives it a meaning.
-    inline=True colors it from the page's CSS variables and leaves its title to the page."""
+    It is colored from CSS variables: a stored chart carries its own, and inline=True takes the page's and leaves its title to the page."""
     uid = drawing["slug"].replace("/", "-")
     nodes, edges = network.parts(drawing)
     boxes, arrows = colors.roles(nodes, edges)
-    onink, text, soft, film, label = (color(k, inline) for k in ("onink", "text", "soft", "film", "label"))
-    hues = {role: color(role, inline) for role in colors.ROLES}
+    onink, text, soft, film, label = (f"var(--{k})" for k in ("onink", "text", "soft", "film", "label"))
+    hues = {role: f"var(--{role})" for role in colors.ROLES}
     ink = hues["stock"]
     width = int(PAD * 2 + (max(n["c"] for n in nodes.values()) + 1) * CELL_W)
     floor = int(TITLE_H + (max(n["r"] for n in nodes.values()) + 1) * CELL_H)
     key, key_h = colors.legend(width, PAD, hues.get, soft, list(colors.ROLES) + ["link"], network.stock_name(drawing))
     height = floor + key_h + 10
     font = "font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif"
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {HEAD * inline} {width} {height - HEAD * inline}" role="img" '
+    own = "" if inline else f' class="chart-{uid}"'
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg"{own} viewBox="0 {HEAD * inline} {width} {height - HEAD * inline}" role="img" '
            f'aria-label="{html.escape(drawing["title"])}" style="{font};max-width:{width}px;width:100%;height:auto">']
+    if not inline:
+        out.append(theme(uid))
     out.append("<defs>" + "".join(
         f'<marker id="{uid}-{name}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
         f'orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:{fill}"/></marker>'
@@ -208,14 +215,40 @@ def drawings_of(system):
         yield (f'prior/{name}.svg', dict(prior, slug=name, title=f'{system["name"]}, As It Was Until {prior["until"]}'))
 
 
+def overview_drawing():
+    return dict(json.loads(DATA.read_text())["overview"], slug="overview", title=json.loads(DATA.read_text())["overview"]["name"])
+
+
+def stored():
+    """Every stored chart as (file path relative to drawings/, drawing): each system's, its priors, and the overview."""
+    for system in load():
+        yield from drawings_of(system)
+    yield "overview.svg", overview_drawing()
+
+
+def out_of_date(name, drawing):
+    target = DRAWINGS / name
+    return not target.exists() or target.read_text() != draw(drawing) + "\n"
+
+
+def chart(name):
+    """One stored chart exactly as its file holds it, once the file is what systems.json gives. Only this goes in the chat."""
+    found = dict(stored())
+    path = next((p for p in (f"{name}.svg", f"prior/{name}.svg") if p in found), None)
+    if path is None:
+        sys.exit(f"No stored chart is named {name}. A name is a slug in systems.json, overview, or a file name in drawings/prior.")
+    if out_of_date(path, found[path]):
+        sys.exit(f"drawings/{path} is not the chart systems.json gives. Run build first.")
+    return (DRAWINGS / path).read_text().strip()
+
+
 def build():
     wanted = set()
-    for system in load():
-        for name, drawing in drawings_of(system):
-            target = DRAWINGS / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(draw(drawing) + "\n")
-            wanted.add(target)
+    for name, drawing in stored():
+        target = DRAWINGS / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(draw(drawing) + "\n")
+        wanted.add(target)
     for stale in set(DRAWINGS.rglob("*.svg")) - wanted:
         stale.unlink()
     print(f"drawings: {len(wanted)}")
@@ -230,18 +263,46 @@ def title_cased(words):
                for index, part in enumerate(parts))
 
 
-def badly_worded(system):
-    if not title_cased(system["name"]) or not system.get("goal", "").endswith("."):
-        return True
-    for drawing in [system["now"]] + system.get("prior", []):
-        for node in drawing["nodes"]:
-            heading, _, rest = node[1].partition("\n")
-            if not title_cased(heading) or (rest and not rest.endswith(".")):
-                return True
-        for edge in drawing["edges"]:
-            if len(edge) > 2 and edge[2] and not edge[2][0].isupper():
-                return True
-    return False
+# An arrow says what the box it leaves does, in the present tense: "Counts", "Files a ticket", "Is read".
+# The arrow of a missing loop says what does not happen: "Not counted", "No ticket", "Never pruned".
+MISSING_WORDS = ("Not", "No", "Never")
+
+
+def arrow_fault(label, kind):
+    """Why an arrow label breaks the one grammar every chart uses, or None."""
+    if not label:
+        return "has no label"
+    if not label[0].isupper() or any(mark in label for mark in ".?:;!"):
+        return "is not a phrase that starts with a capital and has no stop, colon or question mark"
+    first = label.split()[0]
+    if kind == "miss":
+        return None if first in MISSING_WORDS else 'does not say what does not happen, starting "Not", "No" or "Never"'
+    if first in MISSING_WORDS or not (first.endswith("s") or first == "Are"):
+        return "does not say what the box it leaves does, starting with a verb such as Counts or Is"
+    return None
+
+
+def wording_faults(system):
+    """Every name, goal, box and arrow that breaks the wording rules in SYSTEMS.md, one line each."""
+    slug, found = system["slug"], []
+    if not title_cased(system["name"]):
+        found.append(f'{slug} name "{system["name"]}" is not in Title Case')
+    if not system.get("goal", "").endswith("."):
+        found.append(f"{slug} goal does not end with a period")
+    for which, drawing in [("now", system["now"])] + [(p["until"], p) for p in system.get("prior", [])]:
+        nodes, edges = network.parts(drawing)
+        for node in nodes.values():
+            heading, _, rest = node["label"].partition("\n")
+            if not title_cased(heading):
+                found.append(f'{slug} {which} box "{heading}" is not in Title Case')
+            if rest and not rest.endswith("."):
+                found.append(f'{slug} {which} box "{heading}" does not end its sentence with a period')
+        # A prior is the record of how a chart was; it meets the arrow grammar once it is copied from a `now` that does.
+        for edge in edges if which == "now" else []:
+            fault = arrow_fault(edge["label"], edge["kind"])
+            if fault:
+                found.append(f'{slug} {which} arrow "{edge["label"]}" from {edge["from"]} to {edge["to"]} {fault}')
+    return found
 
 
 def undefined(system):
@@ -292,10 +353,11 @@ def counts(at_door=False):
     systems = load()
     overview = dict(json.loads(DATA.read_text())["overview"], slug="overview", goal=".")
     overview["now"] = overview
-    found = {"undrawn": [s["slug"] for s in systems if not (DRAWINGS / f'{s["slug"]}.svg').exists()],
+    found = {"undrawn": [f"drawings/{name} is missing or is not the chart systems.json gives" for name, drawing in stored()
+                         if out_of_date(name, drawing)],
              "overcap": [s["slug"] for s in systems if len(s.get("prior", [])) > MAX_PRIOR or len(s.get("apart", [])) > MAX_APART]
              + ["systems.json"] * (len(systems) > MAX_SYSTEMS),
-             "unworded": [s["slug"] for s in systems + [overview] if badly_worded(s)],
+             "unworded": [line for s in systems + [overview] for line in wording_faults(s)],
              "undefined": [line for s in systems + [overview] for line in undefined(s)],
              "crossed": [f'{s["slug"]} {line}' for s in systems + [overview] for line in crossings(s["now"])],
              "unlinked": network.unlinked(systems, projects())}
@@ -393,6 +455,8 @@ if __name__ == "__main__":
         sys.exit(check())
     elif command == "door":
         sys.exit(check(at_door=True))
+    elif command == "chat" and len(sys.argv) == 3:
+        print(chart(sys.argv[2]))
     elif command == "page" and len(sys.argv) == 3:
         pathlib.Path(sys.argv[2]).write_text(page_html())
         print(f"page: {sys.argv[2]}")
