@@ -67,6 +67,12 @@ SIDES = ("mac", "pc")
 # The setup pass copies the Mac's ~/.claude to these. The Pi has no Claude app, so it is not in
 # SIDES, where every app category would read it as "no file".
 SETUP_SIDES = ("pi", "pc")
+# The settings lines of the Finish Loop hook, which holds a turn open until its work is done.
+# The Mac is the copy every machine is compared with, so a line lost there would be copied as the
+# truth. Each one missing from any machine is raised on every run until it is back.
+REQUIRED_HOOKS = ("hook:Stop::finish-loop.py", "hook:SessionStart::finish-loop.py",
+                  "hook:PreToolUse:mcp__ccd_turn__wrap_up:finish-loop.py",
+                  "hook:MessageDisplay::finish-loop.py")
 CATEGORIES = ("servers", "toggles", "plugins")
 # The app reads these when it starts and can write its own copy back while it runs.
 APP_MANAGED = ("servers", "toggles")
@@ -607,6 +613,16 @@ def setup_payload(source, target, diff, removable, synced):
     return payload, waiting, refused, kept
 
 
+def lost_hooks(listing, label):
+    """One attention line when a machine's settings no longer hold every REQUIRED_HOOKS line."""
+    have = {entry["name"] for entry in listing.get("hooks") or []}
+    lost = [name for name in REQUIRED_HOOKS if name not in have]
+    if not lost:
+        return []
+    return ["the %s's settings.json has lost the Finish Loop hook line%s %s" % (
+        label, "s" if len(lost) > 1 else "", ", ".join(name.split(":", 1)[1] for name in lost))]
+
+
 def own_sections(text, shared):
     """A machine's own CLAUDE.md pieces in order: each line starting "# " opens one, and only the
     first piece with a shared heading is shared."""
@@ -690,6 +706,8 @@ def setup_pass(machines, up, dry_run, state, held_by):
         out.append("@setup note: the setup compare broke: %s" % error)
         return out, refused + (["the setup sync broke: %s" % error] if apply_on else [])
     attention = refused
+    if "mac" in up:
+        attention += lost_hooks(source, machines["mac"]["label"])
     for side in SETUP_SIDES:
         label = machines[side]["label"]
         if side != "pi" and side not in up:
@@ -717,7 +735,7 @@ def setup_machine(host, label, source, patterns, removable, shared, apply_on, sy
     out += setup_report(label, diff, removable)
     if not apply_on:
         record_synced(synced, source, target)
-        return out, attention
+        return out, attention + lost_hooks(target, label)
     payload, waiting, refused, kept = setup_payload(source, target, diff, removable, synced)
     # An edit made on the machine is never lost or overwritten unseen: both copies stay, and each
     # run raises it until a person copies it to the Mac or puts the Mac's copy back.
@@ -738,6 +756,7 @@ def setup_machine(host, label, source, patterns, removable, shared, apply_on, sy
         attention.append("the setup sync changed the %s's own CLAUDE.md sections" % label)
     if fresh.get("settings_rest") != target.get("settings_rest"):
         attention.append("the setup sync changed the %s's settings.json outside its hooks block" % label)
+    attention += lost_hooks(fresh, label)
     after = setup_diff(source, fresh, patterns, shared)
     out += setup_report(label + " after apply", after, removable)
     record_synced(synced, source, fresh)
