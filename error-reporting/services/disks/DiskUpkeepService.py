@@ -28,6 +28,7 @@ CLEANERS = {"mac": "clean_mac.sh", "linux": "clean_linux.sh", "windows": "clean_
 CONNECT_WAIT = 20       # seconds ssh waits to connect to a machine that answered last run
 CONNECT_WAIT_MISSED = 5  # and to one that did not, so a machine gone for weeks costs 5 s an hour
 UNREACHED_DAYS = 3      # missed this long in a row, a machine is raised once a day
+UNCOUNTED_HOURS = 6     # a machine that answers but whose caps fail this long is raised every run
 REMOTE_PS1 = "disk-upkeep-clean.ps1"
 CAPS_PATH = os.path.join(BASE, "caps.json")
 REMOTE_CAPS = "disk-upkeep-caps.py"
@@ -734,6 +735,15 @@ def row_key(row):
     return json.dumps(row, sort_keys=True)
 
 
+def report_row(key):
+    """The row a saved count's key names when it only reports, or None."""
+    try:
+        row = json.loads(key)
+    except ValueError:
+        return None
+    return row if isinstance(row, dict) and row.get("action") == "report" else None
+
+
 def caps_for(device, rows, dry, saved, now):
     """One machine's count: its lines and @caps numbers, or why it failed (never affects the clean).
     A row slower than SLOW_ROW is counted once a day after 02:00 and carried in between."""
@@ -920,9 +930,28 @@ def run_all(dry, force, only):
                 entry["attention_on"] = day
                 attention.append("%s not reached since %s" % (
                     device["name"], datetime.fromtimestamp(since).strftime("%Y-%m-%d")))
+        # A disk short of room is raised every run until a clean finds room again.
+        for device in machines:
+            findings = entries[device["name"]].get("findings")
+            if isinstance(findings, dict) and "low-space" in findings:
+                attention.append("%s is low on space" % device["name"])
+        # A machine that answered the clean but whose caps could not be counted keeps its last
+        # count. Past UNCOUNTED_HOURS in a row it is raised every run until it is counted again.
+        uncounted = state.get("uncounted") if isinstance(state.get("uncounted"), dict) else {}
+        for device in machines:
+            name = device["name"]
+            if name in failed and failed[name]["error"] != "asleep" and not entries[name].get("misses_since"):
+                uncounted.setdefault(name, now)
+            else:
+                uncounted.pop(name, None)
+        for name, since in sorted(uncounted.items()):
+            if isinstance(since, (int, float)) and now - since >= UNCOUNTED_HOURS * 3600:
+                attention.append("caps not counted on %s since %s" % (
+                    name, datetime.fromtimestamp(since).strftime("%Y-%m-%d %H:%M")))
+        state["uncounted"] = uncounted
         state["caps"] = saved
         known = {d["name"] for d in devices()}
-        for table in (entries, state["caps"]):
+        for table in (entries, state["caps"], state["uncounted"]):
             for name in list(table):
                 if name not in known:
                     del table[name]
@@ -976,6 +1005,16 @@ def run_all(dry, force, only):
                     and entry["why"]]
             said = "caps over=%d%s" % (unfixed, ": " + "; ".join(whys) if whys else "")
             attention.append(said if len(said) < 200 else said[:196] + "...")
+        # A report row acts on nothing, so one over its cap is raised every run until it is under.
+        if not caps_dry:
+            reported = sorted({"%s on %s" % (row.get("path", "?"), name)
+                               for name, caps in saved.items()
+                               for key, entry in (caps.get("rows") or {}).items()
+                               for row in [report_row(key)]
+                               if row and isinstance(entry, dict) and entry.get("over")})
+            if reported:
+                said = "report rows over cap: %s" % ", ".join(reported)
+                attention.append(said if len(said) < 200 else said[:196] + "...")
     # One status line: whoever reads it takes the last ROUTINE-STATUS line only.
     if attention:
         print("ROUTINE-STATUS: attention %s" % "; ".join(attention))
