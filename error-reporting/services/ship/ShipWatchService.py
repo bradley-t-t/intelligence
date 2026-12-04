@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
 """Re-runs a failed live-site check on main once; if it fails again, reverts that release by pull
-request when it can, else files one `tooling` issue. Commits carry no AI attribution."""
+request when it can, else files one `tooling` issue. A repo whose host records no deployment on GitHub
+gets its live check here instead: its own run passes at once without loading anything, so after a green
+run on main this loads the repo's website field directly and files one `tooling` issue when it does not
+answer. Commits carry no AI attribution."""
 import datetime
 import json
 import os
 import subprocess
 import sys
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [BASE, os.path.expanduser("~/bin"), os.path.join(BASE, os.pardir, "lib")]
@@ -16,10 +22,13 @@ SHIP = os.path.expanduser("~/ship")
 STATE = os.path.join(SHIP, "watch-state.json")
 LOG = os.path.join(SHIP, "watch.jsonl")
 WINDOW = 2 * 3600
+LOAD_TRIES = 3
+LOAD_GAP = 15
+LOAD_TIMEOUT = 20
 DRY = "--dry-run" in sys.argv
 
 REPOS = """query($o: String!) { repositoryOwner(login: $o) { repositories(first: 100, isArchived: false,
-  ownerAffiliations: OWNER) { nodes { nameWithOwner deployments { totalCount } } } } }"""
+  ownerAffiliations: OWNER) { nodes { nameWithOwner homepageUrl deployments { totalCount } } } } }"""
 
 
 def run(*args, cwd=None, check=True):
@@ -136,6 +145,71 @@ def open_revert(repo, r, message, branch):
     return None
 
 
+def site_host(url):
+    """The bare host of a repo's website field, or "" when it has none."""
+    if not url:
+        return ""
+    host = urllib.parse.urlsplit(url if "//" in url else "https://" + url).hostname or ""
+    return host.lower()
+
+
+def load(host):
+    """Loads the address a visitor uses, a few times over. Returns None when it answered, else why not."""
+    why = "it was never tried"
+    for attempt in range(LOAD_TRIES):
+        if attempt:
+            time.sleep(LOAD_GAP)
+        request = urllib.request.Request("https://%s/" % host, headers={
+            "User-Agent": "ship-watch/1.0", "Accept": "text/html,*/*", "Cache-Control": "no-cache"})
+        try:
+            with urllib.request.urlopen(request, timeout=LOAD_TIMEOUT) as answer:
+                body = answer.read(4096)
+            if answer.status != 200:
+                why = "it answered %d" % answer.status
+            elif not body.strip():
+                why = "it answered 200 with an empty body"
+            else:
+                return None
+        except urllib.error.HTTPError as error:
+            why = "it answered %d" % error.code
+        except (urllib.error.URLError, OSError, ValueError) as error:
+            why = "it could not be reached: %s" % error
+    return "over %d tries %s" % (LOAD_TRIES, why)
+
+
+def unloaded_ticket(repo, r, host, why):
+    """One open issue a repo: a host that stays down would otherwise file one on every release."""
+    tickets = mtoa_config.get("github.tickets")
+    title = "ship: live load of %s failed after a release of %s" % (host, repo)
+    body = ("%s records no deployment on GitHub, so the live check in its own run passes at once without "
+            "loading anything and Ship Watch loads the site directly instead. It did not answer.\n\n"
+            "- Site: https://%s/\n- Commit: %s (%s)\n- Run: %s\n- What happened: %s\n\n"
+            "Either the release is broken and belongs reverted, or the host's GitHub integration should be "
+            "connected so the repo's own run waits on a real deployment.\n"
+            % (repo, host, r["headSha"], r["displayTitle"], r["url"], why))
+    if DRY:
+        print("would open in %s: %s (%s)" % (tickets, title, why))
+        return
+    open_already = gh_json("issue", "list", "--repo", tickets, "--state", "open", "--label", "tooling",
+                           "-L", "50", "--search", '"live load of %s" in:title' % host, "--json", "number")
+    if open_already:
+        print("%s already has an open issue, not opening another" % host)
+        return
+    run("gh", "issue", "create", "--repo", tickets, "--label", "tooling", "--title", title, "--body", body)
+
+
+def unrecorded_release(state, repo, r, host):
+    """A green run on main for a repo with no deployment record: load the site the run did not load."""
+    # The load is a plain GET, so a dry run makes it too and reports what it got; only filing is held back.
+    why = load(host)
+    if DRY:
+        print("loaded https://%s/ after %s on %s: %s" % (host, r["headSha"][:7], repo, why or "it answered"))
+    if why is None:
+        return record(state, repo, r, "ship:unrecorded", "live", "done")
+    unloaded_ticket(repo, r, host, why)
+    record(state, repo, r, "ship:unrecorded", "unloaded", "done")
+
+
 def second_failure(state, repo, r, runs):
     kind, message = annotation(repo, r)
     why = None
@@ -157,7 +231,7 @@ def second_failure(state, repo, r, runs):
     record(state, repo, r, kind, "ticket", "done")
 
 
-def watch(state, repo):
+def watch(state, repo, host=""):
     listed = run("gh", "run", "list", "-R", repo, "-w", "CI", "-b", "main", "-e", "push", "-L", "20", "--json",
                  "databaseId,conclusion,status,headSha,createdAt,attempt,url,displayTitle", check=False)
     if "could not find any workflows" in listed.stderr:
@@ -170,7 +244,9 @@ def watch(state, repo):
         if time.time() - stamp(r["createdAt"]) > WINDOW or r["status"] != "completed":
             continue
         seen = state.get(str(r["databaseId"]), {})
-        if not seen and r["conclusion"] == "failure":
+        if host and not seen and r["conclusion"] == "success":
+            unrecorded_release(state, repo, r, host)
+        elif not seen and r["conclusion"] == "failure":
             if not DRY:
                 run("gh", "run", "rerun", str(r["databaseId"]), "--failed", "-R", repo)
             record(state, repo, r, "", "rerun", "rerun")
@@ -187,16 +263,21 @@ def main():
     repos = []
     for owner in mtoa_config.get("github.owners") or []:
         found = gh_json("api", "graphql", "-f", "query=" + REPOS, "-f", "o=" + owner)
-        repos += [n["nameWithOwner"] for n in found["data"]["repositoryOwner"]["repositories"]["nodes"]
-                  if n["deployments"]["totalCount"]]
+        for n in found["data"]["repositoryOwner"]["repositories"]["nodes"]:
+            # A repo with no deployment record is watched too, and its site is loaded here by hand:
+            # the live check in its own run waits for a deployment that never arrives and passes at once.
+            host = "" if n["deployments"]["totalCount"] else site_host(n["homepageUrl"])
+            if n["deployments"]["totalCount"] or host:
+                repos.append((n["nameWithOwner"], host))
     failed = 0
-    for repo in repos:
+    for repo, host in repos:
         try:
-            watch(state, repo)
+            watch(state, repo, host)
         except (RuntimeError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
             failed += 1
             print("%s: %s" % (repo, error), file=sys.stderr)
-    print("watched %d repos%s" % (len(repos), ", %d could not be read" % failed if failed else ""))
+    print("watched %d repos, %d of them loaded directly%s" % (
+        len(repos), sum(1 for _, h in repos if h), ", %d could not be read" % failed if failed else ""))
 
 
 if __name__ == "__main__":
