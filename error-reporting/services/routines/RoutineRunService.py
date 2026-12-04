@@ -20,6 +20,10 @@ LOST = "log trimmed during the run, status line unreadable"
 # could read back, and the latest log was never written. Silence then says nothing about the run,
 # so a status line the routine did print is unreadable and exit 0 is not evidence of a clean run.
 UNREAD = "no output reached routine-run.py; read the routine's own log"
+# Said on an ok run whose output the wrapper read and found no ROUTINE-STATUS line in. routine-deliver.py
+# closes a ticket only on a log with an ok line, so such a routine's ticket can never close on its own;
+# routine-watchdog.py reads this marker to list every routine whose clean runs all carry it.
+NOSTATUS = "exit 0 with no ROUTINE-STATUS line"
 # A deliver call that hangs must not keep the wrapper alive for ever.
 HELPER_SECONDS = 600
 # routine-install.sh is given this long to put the Pi's copy of the repository's files in
@@ -275,6 +279,8 @@ class Run:
             # it read: the marker says the grade rests on the exit code alone, and
             # routine-watchdog.py reads it to find a routine that has never once been readable.
             outcome, reason = "ok", UNREAD if unread and not self.outputs else ""
+            if not reason and not line and not trimmed:
+                reason = NOSTATUS
         if unread and not self.outputs and outcome == "fail":
             # Why "exit 1" arrived with no reason on it, so the next reader looks in the right place.
             reason = reason + "; " + UNREAD
