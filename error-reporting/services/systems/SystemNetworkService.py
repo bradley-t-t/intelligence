@@ -19,7 +19,7 @@ DOOR = "routine-failure-door"
 JOB = "pi:crontab "
 # Files whose text talks about every system, or about the past, so a name in them is not a connection.
 QUIET = ("systems.json", "published.txt", "lessons.md")
-WIDTH, LEFT, RIGHT, ROW, GROUP, TOP, BOX = 760, 262, 498, 34, 30, 40, 26
+WIDTH, LEFT, RIGHT, ROW, GROUP, TOP, BOX = 760, 262, 498, 34, 30, 8, 26
 
 
 def linked(node):
@@ -185,7 +185,7 @@ def connections_html(slug, systems, found):
     # The spans are joined outside the f-string: a quoted string nested inside an f-string of the
     # same quote needs Python 3.12, and the Pi this runs on has 3.11.
     return '<ul class="conns">' + "".join(
-        f'<li><button type="button" data-pick="{other}">{html.escape(name[other])}</button>'
+        f'<li><button type="button" data-open="{other}">{html.escape(name[other])}</button>'
         + "".join('<span class="r-%s">%s</span>' % (role, html.escape(line)) for role, line in words)
         + "</li>"
         for other, words in found[slug].items()) + "</ul>"
@@ -237,5 +237,5 @@ def network(systems, projects):
     tall = int(deepest + 26 + key_h)
     return (f'<svg id="net" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {tall}" role="group" '
             f'aria-label="How the Systems Connect" style="max-width:{WIDTH}px;width:100%;height:auto">'
-            f'<text x="24" y="27" class="ntitle">How the Systems Connect</text>{"".join(lines)}{"".join(marks)}'
+            f'{"".join(lines)}{"".join(marks)}'
             f'<g transform="translate(0 {int(deepest) + 26})">{key}</g></svg>')

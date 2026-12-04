@@ -5,7 +5,7 @@
   SystemDrawingService.py check            print `systems: N undrawn: N unchecked: N overcap: N unworded: N undefined: N crossed: N unlinked: N
                                            unowned: N unpublished: N stale: N untested: N` on one line; exit 1 unless every count but untested is 0
   SystemDrawingService.py door             the counts a pull request must leave at 0, the ones its own change can break
-  SystemDrawingService.py page <out.html>  write the Systems Index page: the network, then every system's chart, stock, goal and connections
+  SystemDrawingService.py page <out.html>  write the Systems Index page: the list of systems, and a view each for the overview, the network and every system
   SystemDrawingService.py stamp            record that the page as it builds now is the one published
 """
 import datetime
@@ -32,6 +32,8 @@ CHECKOUTS = {"sunday": [pathlib.Path(p).expanduser() for p in ("~/Development/Gi
 RUN_MADE = " (made by a run)"
 
 CELL_W, CELL_H, BOX_H, BOX_MAX, PAD, TITLE_H = 300, 122, 54, 216, 24, 46
+# What the page cuts off the top of a chart: it heads each chart with the system's name, so the chart does not repeat it.
+HEAD = 30
 LIGHT = {"label": "#ffffff", "ink": "#000000", "onink": "#ffffff", "text": "#0b0b0c", "soft": "#707070",
          "film": "#f7f7f7", **{role: values[1] for role, values in colors.ROLES.items()}}
 
@@ -96,7 +98,7 @@ def crossings(drawing):
 
 def draw(drawing, inline=False):
     """One SVG for one drawing: black and white, with a hue only where SystemColorService.py gives it a meaning.
-    inline=True colors it from the page's CSS variables."""
+    inline=True colors it from the page's CSS variables and leaves its title to the page."""
     uid = drawing["slug"].replace("/", "-")
     nodes, edges = network.parts(drawing)
     boxes, arrows = colors.roles(nodes, edges)
@@ -108,7 +110,7 @@ def draw(drawing, inline=False):
     key, key_h = colors.legend(width, PAD, hues.get, soft, list(colors.ROLES) + ["link"], network.stock_name(drawing))
     height = floor + key_h + 10
     font = "font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif"
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" role="img" '
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {HEAD * inline} {width} {height - HEAD * inline}" role="img" '
            f'aria-label="{html.escape(drawing["title"])}" style="{font};max-width:{width}px;width:100%;height:auto">']
     out.append("<defs>" + "".join(
         f'<marker id="{uid}-{name}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
@@ -116,8 +118,9 @@ def draw(drawing, inline=False):
         for name, fill in hues.items()) + "</defs>")
     if not inline:
         out.append(f'<rect width="{width}" height="{height}" style="fill:{label}"/>')
-    out.append(f'<text x="{PAD}" y="27" style="fill:{text};font-size:15px;font-weight:700;letter-spacing:-.01em">'
-               f'{html.escape(drawing["title"])}</text>')
+    if not inline:
+        out.append(f'<text x="{PAD}" y="27" style="fill:{text};font-size:15px;font-weight:700;letter-spacing:-.01em">'
+                   f'{html.escape(drawing["title"])}</text>')
 
     def line_style(kind, hue):
         if kind == "miss":
@@ -324,29 +327,52 @@ def check(at_door=False):
     return 1 if bad or found.get("unpublished") else 0
 
 
+def goal_html(system):
+    return f'<p class="goal"><b>Goal</b>{html.escape(system["goal"])}</p>'
+
+
+def stock_html(system, drawing):
+    return f'<p class="goal"><b>The Stock: {html.escape(network.stock_name(drawing))}</b>{html.escape(system["stock"])}</p>'
+
+
+def lacks(system):
+    """How many loops the system's chart says it lacks."""
+    return sum(node["kind"] == "miss" for node in network.parts(system["now"])[0].values())
+
+
+def listed(system):
+    """The system's line in the list, with a dot when its chart has a missing loop."""
+    words = html.escape(f'{system["name"]} {system["slug"]} {system["project"]} {system["stock"]} {system["goal"]}'.lower(), quote=True)
+    dot = '<i class="dot r-miss"><span class="sr">A loop is missing.</span></i>' if lacks(system) else ""
+    return f'<a class="item" href="#{system["slug"]}" data-open="{system["slug"]}" data-k="{words}"><span>{html.escape(system["name"])}</span>{dot}</a>'
+
+
 def page_html():
-    """The Systems Index page: the network, then one closed row for each system with its chart, its stock, its goal and its connections."""
+    """The Systems Index page: the list of systems by project, and one view each for the overview, the network and every system."""
     systems = load()
     found = network.connections(systems)
-    template = (HERE / "SystemsPage.html").read_text()
-    chevron = ('<svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" '
-               'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')
-    rows = []
     overview = json.loads(DATA.read_text())["overview"]
+    groups = [(p, [s for s in systems if s.get("project") == p]) for p in projects()]
+    groups = "".join(f'<div class="grp"><div class="proj">{html.escape(p)}</div>{"".join(map(listed, members))}</div>'
+                     for p, members in groups if members)
+    views = []
     for system in systems:
-        slug = system["slug"]
-        words = html.escape(f'{system["name"]} {slug} {system["stock"]} {system["goal"]}'.lower(), quote=True)
-        rows.append(
-            f'<details class="grp" id="{slug}" data-k="{words}"><summary>{chevron}<span class="gname">{html.escape(system["name"])}</span>'
-            f'</summary><div class="body"><div class="plate">{draw(dict(system["now"], slug=slug, title=system["name"]), inline=True)}</div>'
-            f'<p class="goal what"><b>The Stock: {html.escape(network.stock_name(system["now"]))}.</b> {html.escape(system["stock"])}</p>'
-            f'<p class="goal aim"><b>Goal.</b> {html.escape(system["goal"])}</p>'
-            f'<div class="joins"><b>Connections.</b>{network.connections_html(slug, systems, found)}</div></div></details>')
-    return (template.replace("<!--SECTIONS-->", "\n".join(rows)).replace("<!--COUNT-->", str(len(systems)))
+        slug, joined = system["slug"], len(found[system["slug"]])
+        heading = f'It Connects to {joined} System{"" if joined == 1 else "s"}'
+        views.append(
+            f'<section class="view" id="view-{slug}" data-view="{slug}"><p class="kind">{html.escape(system["project"])}</p>'
+            f'<h1 tabindex="-1">{html.escape(system["name"])}</h1>'
+            f'<div class="facts">{goal_html(system)}{stock_html(system, system["now"])}</div>'
+            f'<div class="plate">{draw(dict(system["now"], slug=slug, title=system["name"]), inline=True)}</div>'
+            f'<div class="joins"><div class="jhead"><h2>{heading}</h2>'
+            f'<button type="button" class="map" data-pick="{slug}">Show It in the Network</button></div>'
+            f'{network.connections_html(slug, systems, found)}</div></section>')
+    template = (HERE / "SystemsPage.html").read_text()
+    return (template.replace("<!--LIST-->", groups).replace("<!--VIEWS-->", "\n".join(views)).replace("<!--COUNT-->", str(len(systems)))
             .replace("<!--NETWORK-->", network.network(systems, projects()))
             .replace("/*LIGHT*/", colors.css()).replace("/*DARK*/", colors.css(dark=True)).replace("/*ROLES*/", colors.css_classes())
             .replace("<!--LINKS-->", str(len(network.pairs(systems))))
-            .replace("<!--STOCK-->", f'<b>The Stock: {network.stock_name(overview)}.</b> {html.escape(overview["stock"])}')
+            .replace("<!--STOCK-->", stock_html(overview, overview))
             .replace("<!--OVERVIEW-->", draw(dict(overview, slug="overview", title=overview["name"]), inline=True)))
 
 
