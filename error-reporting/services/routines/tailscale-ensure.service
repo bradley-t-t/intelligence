@@ -1,0 +1,15 @@
+[Unit]
+Description=Ensure Tailscale is connected
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=@USER@
+# Through routine-run.py, so a run that leaves the tailnet down is a ticket. The script needs root
+# for `tailscale up`; KillMode=process lets the wrapper's hand-off outlive the unit.
+ExecStart=@HOME@/bin/routine-run.py tailscale-ensure -- /usr/bin/sudo -n @HOME@/bin/tailscale-ensure.sh
+KillMode=process
+# A regular file, not the journal: the wrapper reads what the run printed back from it.
+StandardOutput=append:@HOME@/routine-logs/tailscale-ensure.log
+StandardError=inherit
