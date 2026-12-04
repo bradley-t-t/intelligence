@@ -153,6 +153,39 @@ def site_host(url):
     return host.lower()
 
 
+def not_ours():
+    """The hosts `sites.ignore_hosts` in jobs.json says are not the owner's to serve.
+
+    A website field is free text and plenty of repos point it at a page somebody else runs - a Steam
+    Community listing, an npm package. Loading one of those after a merge proves nothing about the
+    release and files a ticket the moment that third party rate-limits us. Which hosts are not ours is
+    already written down once, for Job Watch, so this reads that list rather than keeping a second one.
+    """
+    for path in (os.path.join(BASE, os.pardir, os.pardir, "constants", "jobs", "jobs.json"),
+                 os.path.expanduser("~/job-watch/jobs.json")):
+        try:
+            with open(path) as handle:
+                return set(json.load(handle)["sites"]["ignore_hosts"])
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    return set()
+
+
+def ours(host, ignored, served):
+    """Whether this repo's host is one we should load after its own release.
+
+    Three things disqualify it: no website field, a host `jobs.json` says is not ours, and a host
+    another repo already records deployments for - that repo's release is the one that puts the site
+    out, and TaylorURL/.github naming www.taylorurl.com is a shared workflow repo rather than the site.
+    """
+    if not host:
+        return False
+    bare = host[4:] if host.startswith("www.") else host
+    if any(bare == i or bare.endswith("." + i) for i in ignored):
+        return False
+    return bare not in served
+
+
 def load(host):
     """Loads the address a visitor uses, a few times over. Returns None when it answered, else why not."""
     why = "it was never tried"
@@ -260,15 +293,21 @@ def watch(state, repo, host=""):
 def main():
     os.makedirs(SHIP, exist_ok=True)
     state = load_state()
-    repos = []
+    nodes = []
     for owner in mtoa_config.get("github.owners") or []:
         found = gh_json("api", "graphql", "-f", "query=" + REPOS, "-f", "o=" + owner)
-        for n in found["data"]["repositoryOwner"]["repositories"]["nodes"]:
-            # A repo with no deployment record is watched too, and its site is loaded here by hand:
-            # the live check in its own run waits for a deployment that never arrives and passes at once.
-            host = "" if n["deployments"]["totalCount"] else site_host(n["homepageUrl"])
-            if n["deployments"]["totalCount"] or host:
-                repos.append((n["nameWithOwner"], host))
+        nodes += found["data"]["repositoryOwner"]["repositories"]["nodes"]
+    ignored = not_ours()
+    served = {site_host(n["homepageUrl"]) for n in nodes if n["deployments"]["totalCount"]}
+    served = {h[4:] if h.startswith("www.") else h for h in served if h}
+    repos = []
+    for n in nodes:
+        # A repo with no deployment record is watched too, and its site is loaded here by hand:
+        # the live check in its own run waits for a deployment that never arrives and passes at once.
+        host = "" if n["deployments"]["totalCount"] else site_host(n["homepageUrl"])
+        host = host if ours(host, ignored, served) else ""
+        if n["deployments"]["totalCount"] or host:
+            repos.append((n["nameWithOwner"], host))
     failed = 0
     for repo, host in repos:
         try:
