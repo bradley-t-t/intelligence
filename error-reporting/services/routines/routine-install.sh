@@ -49,6 +49,21 @@ mkdir -p "$BASE" "$(dirname "$LOG")" 2>/dev/null
 
 note() { printf '%s routine-install: %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" >> "$LOG"; }
 
+# One installer at a time. Several cron lines start in the same second, so without this they race
+# on the same file: each writes the copy the other is moving into place, and a half-written script
+# can land. A run that cannot take the lock does nothing, because the run holding it is already
+# doing this run's work.
+if [ "${ROUTINE_INSTALL_HOLDS_LOCK:-}" != yes ]; then
+  export ROUTINE_INSTALL_HOLDS_LOCK=yes
+  flock -w 30 -E 75 "$BASE/lock" "$0" "$@"
+  code=$?
+  if [ "$code" = 75 ]; then
+    note "another run holds the lock, so this one left the files to it"
+    exit 0
+  fi
+  exit "$code"
+fi
+
 # A fetch only when the last one is older than FETCH_EVERY, so a routine that starts every
 # minute costs nothing. Clone first when there is no checkout yet.
 refresh() {
@@ -106,18 +121,19 @@ while IFS=$'\t' read -r source target; do
     show)  printf 'differs   %s\n' "$target" ;;
     install)
       mkdir -p "$(dirname "$target")" 2>/dev/null
+      new=$target.routine-install.$$
       if [ -f "$target" ]; then
         keep=$ARCHIVE/$(date -u '+%Y-%m-%d')/$(basename "$target")
         mkdir -p "$(dirname "$keep")" 2>/dev/null && cp -p "$target" "$keep" 2>/dev/null
       fi
-      if cp "$from" "$target.routine-install.new" 2>>"$LOG" \
-        && chmod "$(stat -c '%a' "$from")" "$target.routine-install.new" 2>>"$LOG" \
-        && mv "$target.routine-install.new" "$target" 2>>"$LOG"; then
+      if cp "$from" "$new" 2>>"$LOG" \
+        && chmod "$(stat -c '%a' "$from")" "$new" 2>>"$LOG" \
+        && mv "$new" "$target" 2>>"$LOG"; then
         note "installed $source at $target"
         changed=$((changed + 1))
         differ=$((differ - 1))
       else
-        rm -f "$target.routine-install.new" 2>/dev/null
+        rm -f "$new" 2>/dev/null
         note "could not install $source at $target"
       fi
       ;;
