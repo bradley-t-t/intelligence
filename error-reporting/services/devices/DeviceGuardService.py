@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Checks every device for a new way in (launch jobs, boot units, accounts, keys) and its defenses.
-A new finding ends the run with `attention`. `show` lists findings; only the owner runs `accept`."""
+A new finding ends the run with `attention`, and so does one still open from an earlier run. `show` lists findings; only the owner runs `accept`."""
 
 import fcntl
 import hashlib
@@ -246,17 +246,26 @@ def kind_of(key):
 
 
 def status_line(devices, before, now):
-    """The run's one ROUTINE-STATUS line. Only findings this run opened count; the ones already
-    open were reported the run they first appeared, and stay in state.json for `show`."""
+    """The run's one ROUTINE-STATUS line. Findings this run opened come first. With none new, a
+    finding still open from an earlier run keeps the line at attention, so its ticket stays open
+    until the owner accepts it or it clears; routine-deliver.py reads the same line as the same
+    complaint and holds its repeat emails."""
     reached = sum(1 for e in devices.values() if e.get("last_ok") == now)
-    counts = {}
+    counts, standing = {}, {}
     for name, entry in sorted(devices.items()):
-        for key in set(entry.get("findings", {})) - before.get(name, set()):
+        for key in entry.get("findings", {}):
             label = "%s %s" % (name, kind_of(key))
-            counts[label] = counts.get(label, 0) + 1
-    if not counts:
-        return "ROUTINE-STATUS: ok checked %d of %d devices, 0 new" % (reached, len(devices))
-    head = "ROUTINE-STATUS: attention %d new: " % sum(counts.values())
+            standing[label] = standing.get(label, 0) + 1
+            if key not in before.get(name, set()):
+                counts[label] = counts.get(label, 0) + 1
+    if counts:
+        head = "ROUTINE-STATUS: attention %d new: " % sum(counts.values())
+    elif standing:
+        counts = standing
+        head = "ROUTINE-STATUS: attention %d still open, none new, until accepted or cleared: " % sum(
+            counts.values())
+    else:
+        return "ROUTINE-STATUS: ok checked %d of %d devices, 0 open" % (reached, len(devices))
     parts = ["%s %d" % pair for pair in sorted(counts.items())]
     body = ", ".join(parts)
     while len(head + body) > STATUS_MAX and len(parts) > 1:
