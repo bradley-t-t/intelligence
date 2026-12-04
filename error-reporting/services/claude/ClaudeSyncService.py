@@ -521,30 +521,40 @@ QUIET_SECONDS = 600
 LESSONS = "lessons.md"
 
 
+def fingerprints(listing):
+    """A machine's files and CLAUDE.md sections as name -> hash, sections under SECTION."""
+    out = {rel: info["sha"] for rel, info in (listing.get("files") or {}).items() if rel not in NEVER_COPIED}
+    out.update((SECTION + heading, info["sha"]) for heading, info in (listing.get("sections") or {}).items())
+    return out
+
+
 def record_synced(synced, source, listing):
-    """Keeps, per file, the hash the machine and the Mac last agreed on. Files the Mac no
-    longer has are dropped, so the record never outgrows the Mac's file list."""
-    mac = source.get("files") or {}
-    here = listing.get("files") or {}
-    for rel in list(synced):
-        if rel not in mac:
-            del synced[rel]
-    for rel, info in mac.items():
-        if rel not in NEVER_COPIED and (here.get(rel) or {}).get("sha") == info["sha"]:
-            synced[rel] = info["sha"]
+    """Keeps, per file and per CLAUDE.md section, the hash the machine and the Mac last agreed
+    on. What the Mac no longer has is dropped, so the record never outgrows the Mac's list."""
+    mac, here = fingerprints(source), fingerprints(listing)
+    for name in list(synced):
+        if name not in mac:
+            del synced[name]
+    for name, sha in mac.items():
+        if here.get(name) == sha:
+            synced[name] = sha
 
 
-def written_here(rel, target, synced):
-    """Whether a lessons file on the machine changed since it last matched the Mac. Its new
-    lines are a lesson learned there, so the Mac's copy never writes over it."""
-    if rel.split("/")[-1] != LESSONS or rel in NEVER_COPIED or rel not in (target.get("files") or {}):
+def written_here(name, target, synced):
+    """Whether a file or CLAUDE.md section on the machine changed since it last matched the Mac.
+    That is an edit made there, so the Mac's copy never writes over it. A lessons file counts
+    even when it never matched, since all its lines were learned there."""
+    here = fingerprints(target)
+    if name not in here or name in NEVER_COPIED:
         return False
-    return target["files"][rel]["sha"] != synced.get(rel)
+    if name.split("/")[-1] == LESSONS and not name.startswith(SECTION):
+        return here[name] != synced.get(name)
+    return name in synced and here[name] != synced[name]
 
 
 def setup_payload(source, target, diff, removable, synced):
     """What one machine needs written to match the Mac. Returns (payload, names waiting on a Mac
-    mid-edit, [name, why] for names that can't be copied, lessons files kept on the machine)."""
+    mid-edit, [name, why] for names that can't be copied, names edited on the machine and kept)."""
     missing, different, extra = diff
     todo = set(missing) | set(different)
     files = source.get("files") or {}
@@ -572,7 +582,9 @@ def setup_payload(source, target, diff, removable, synced):
         payload["files"][rel] = {"b64": base64.b64encode(data).decode(), "mode": files[rel]["mode"]}
     for heading, info in (source.get("sections") or {}).items():
         if SECTION + heading in todo:
-            if fresh(mtimes.get("CLAUDE.md")):
+            if written_here(SECTION + heading, target, synced):
+                kept.append(SECTION + heading)
+            elif fresh(mtimes.get("CLAUDE.md")):
                 waiting.append(SECTION + heading)
             else:
                 payload["sections"][heading] = info["text"]
@@ -707,8 +719,10 @@ def setup_machine(host, label, source, patterns, removable, shared, apply_on, sy
         record_synced(synced, source, target)
         return out, attention
     payload, waiting, refused, kept = setup_payload(source, target, diff, removable, synced)
-    # A lesson learned on the machine is never lost: both copies stay until they match again.
-    attention += ["lesson written on %s: %s" % (label, rel) for rel in kept]
+    # An edit made on the machine is never lost or overwritten unseen: both copies stay, and each
+    # run raises it until a person copies it to the Mac or puts the Mac's copy back.
+    attention += ["%s on %s since it last matched the Mac, kept: %s" % (
+        "lesson written" if rel.endswith(LESSONS) else "edited", label, rel) for rel in kept]
     payload["shared"] = sorted(shared)
     done = remote(host, "setup-apply", payload=payload, timeout=600)
     out.append("@setup %s: copied %d files, wrote %d CLAUDE.md sections, added %d hooks, "
@@ -728,7 +742,7 @@ def setup_machine(host, label, source, patterns, removable, shared, apply_on, sy
     out += setup_report(label + " after apply", after, removable)
     record_synced(synced, source, fresh)
     # A copy that didn't take files a ticket. What waits on a Mac mid-edit goes next run, and
-    # a kept lesson has its own line above.
+    # a kept edit has its own line above.
     left = [n for n in after[0] + after[1] if n not in waiting and n not in kept]
     if left:
         attention.append("setup differs on %s: %s%s" % (
