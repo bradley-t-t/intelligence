@@ -12,11 +12,11 @@
 <path d="M774.0 306.0L774.0 281.5" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#systems-directory-loop)"/>
 <path d="M881.0 351.0L963.5 351.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#systems-directory-loop)"/>
 <path d="M963.0 229.0L885.0 229.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#systems-directory-loop)"/>
-<path d="M174.0 298.5L174.0 266.5" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#systems-directory-loop)"/>
+<path d="M174.0 291.0L174.0 266.5" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#systems-directory-loop)"/>
 <path d="M973.0 148.1L885.0 183.9" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#systems-directory-loop)"/>
-<path d="M1074.0 428.0L1074.0 396.0" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#systems-directory-miss)"/>
+<path d="M1074.0 420.5L1074.0 396.0" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#systems-directory-miss)"/>
 <path d="M963.5 395.9L884.7 428.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#systems-directory-loop)"/>
-<path d="M474.0 435.5L474.0 403.5" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#systems-directory-loop)"/>
+<path d="M474.0 428.0L474.0 403.5" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#systems-directory-loop)"/>
 <rect x="96.5" y="72.5" width="155" height="69" rx="16" style="fill:var(--in);fill-opacity:.16;stroke:var(--in);stroke-width:1.6"/>
 <text x="174.0" y="96.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A System Changes</text>
 <text x="174.0" y="111.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">It is built, changed</text>
@@ -52,22 +52,23 @@
 <path d="M866.0 193.5L873.0 186.5M867.6 186.5L873.0 186.5L873.0 191.9" style="fill:none;stroke:var(--text);stroke-width:1.2"/>
 <text x="774.0" y="203.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Hourly Judge</text>
 <text x="774.0" y="218.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each hour it compares the charts</text>
-<text x="774.0" y="233.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">whose files changed and the fixes</text>
-<text x="774.0" y="248.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">due for proof. At 6:40 PM it</text>
-<text x="774.0" y="263.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">compares every chart.</text>
+<text x="774.0" y="233.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">whose files changed, built loops</text>
+<text x="774.0" y="248.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">due for proof and declined loops.</text>
+<text x="774.0" y="263.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">At 6:40 PM it compares every chart.</text>
 <rect x="966.0" y="187.0" width="216" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
 <circle cx="976.0" cy="197.0" r="3.4" style="fill:var(--loop)"/>
 <text x="1074.0" y="210.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Judge Scope Guard</text>
 <text x="1074.0" y="225.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The run script reports a change</text>
 <text x="1074.0" y="240.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the judge makes to its own rules,</text>
 <text x="1074.0" y="255.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and any pair newly set apart.</text>
-<rect x="73.0" y="301.5" width="202" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
-<circle cx="83.0" cy="311.5" r="3.4" style="fill:var(--loop)"/>
-<text x="174.0" y="325.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Landing Check</text>
-<text x="174.0" y="340.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">A pull request that leaves a</text>
-<text x="174.0" y="355.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">chart missing, badly drawn,</text>
-<text x="174.0" y="370.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">unlinked or over 8 checks</text>
-<text x="174.0" y="385.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">fails on GitHub.</text>
+<rect x="66.0" y="294.0" width="216" height="114" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="76.0" cy="304.0" r="3.4" style="fill:var(--loop)"/>
+<text x="174.0" y="317.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Landing Check</text>
+<text x="174.0" y="332.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A pull request that leaves a</text>
+<text x="174.0" y="347.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">chart missing, badly drawn,</text>
+<text x="174.0" y="362.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">unlinked or over its caps fails</text>
+<text x="174.0" y="377.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">on GitHub. It has not been</text>
+<text x="174.0" y="392.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">needed yet.</text>
 <rect x="366.0" y="301.5" width="216" height="99" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
 <text x="474.0" y="325.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Systems Index</text>
 <text x="474.0" y="340.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">It lists every system and shows</text>
@@ -87,23 +88,25 @@
 <text x="1074.0" y="347.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The run script reads the count</text>
 <text x="1074.0" y="362.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">on main, and reports a page</text>
 <text x="1074.0" y="377.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">3 days behind.</text>
-<rect x="966.5" y="431.0" width="215" height="84" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
-<circle cx="976.5" cy="441.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
-<text x="1074.0" y="454.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Proof of a Comparison</text>
-<text x="1074.0" y="469.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The judge dates charts it just</text>
-<text x="1074.0" y="484.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">edited, and only the date is</text>
-<text x="1074.0" y="499.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">tested. It skips the overview.</text>
+<rect x="966.0" y="423.5" width="216" height="99" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
+<circle cx="976.0" cy="433.5" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
+<text x="1074.0" y="447.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Proof of a Comparison</text>
+<text x="1074.0" y="462.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">The judge dates the charts it just</text>
+<text x="1074.0" y="477.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">edited, so a wrong edit shows on</text>
+<text x="1074.0" y="492.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">the index as checked with no</text>
+<text x="1074.0" y="507.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">second reader. It skips the overview.</text>
 <rect x="666.0" y="431.0" width="216" height="84" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
 <path d="M866.0 445.0L873.0 438.0M867.6 438.0L873.0 438.0L873.0 443.4" style="fill:none;stroke:var(--text);stroke-width:1.2"/>
 <text x="774.0" y="454.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Loop Tickets</text>
 <text x="774.0" y="469.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Every missing loop on a chart</text>
 <text x="774.0" y="484.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">has one open ticket, closed once</text>
 <text x="774.0" y="499.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">its box is no longer missing.</text>
-<rect x="366.5" y="438.5" width="215" height="69" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
-<circle cx="376.5" cy="448.5" r="3.4" style="fill:var(--loop)"/>
-<text x="474.0" y="462.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Chat Chart Door</text>
-<text x="474.0" y="477.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">A hook lets into the chat only</text>
-<text x="474.0" y="492.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">a chart the index also shows.</text>
+<rect x="366.5" y="431.0" width="215" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="376.5" cy="441.0" r="3.4" style="fill:var(--loop)"/>
+<text x="474.0" y="454.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Chat Chart Door</text>
+<text x="474.0" y="469.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A hook lets into the chat only</text>
+<text x="474.0" y="484.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">a stored chart. It has not</text>
+<text x="474.0" y="499.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">been needed yet.</text>
 <rect x="296.7" y="98.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="322.6" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Redraws</text>
 <rect x="595.8" y="98.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
@@ -122,15 +125,15 @@
 <text x="923.1" y="354.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is read</text>
 <rect x="900.9" y="220.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="924.0" y="232.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Limits</text>
-<rect x="142.3" y="277.2" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="174.0" y="289.8" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Turns red</text>
+<rect x="142.3" y="275.4" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="174.0" y="287.9" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Turns red</text>
 <rect x="883.5" y="158.0" width="86.1" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="926.5" y="170.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is read first</text>
-<rect x="1039.5" y="403.0" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="1074.0" y="415.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not proven</text>
+<rect x="1039.5" y="401.1" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="1074.0" y="413.6" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not proven</text>
 <rect x="881.0" y="403.0" width="86.1" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="924.0" y="415.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Keeps in step</text>
-<rect x="439.5" y="406.8" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="474.0" y="419.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Matches it</text>
+<rect x="439.5" y="404.9" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="474.0" y="417.4" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Matches it</text>
 <g transform="translate(0 552)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:var(--stock);fill-opacity:1;stroke:var(--stock);stroke-width:1.3"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Charts and Links</text><rect x="219" y="-10" width="16" height="12" rx="4" style="fill:var(--in);fill-opacity:0.16;stroke:var(--in);stroke-width:1.3"/><path d="M238 -4L250 -4" style="fill:none;stroke:var(--in);stroke-width:2.4"/><path d="M249 -8L256 -4L249 0z" style="fill:var(--in)"/><text x="261" y="0" style="fill:var(--soft);font-size:10.5px">Adds to the Stock</text><rect x="375" y="-10" width="16" height="12" rx="4" style="fill:var(--out);fill-opacity:0.16;stroke:var(--out);stroke-width:1.3"/><path d="M394 -4L406 -4" style="fill:none;stroke:var(--out);stroke-width:2.4"/><path d="M405 -8L412 -4L405 0z" style="fill:var(--out)"/><text x="417" y="0" style="fill:var(--soft);font-size:10.5px">Takes From the Stock</text><rect x="549" y="-10" width="16" height="12" rx="4" style="fill:var(--loop);fill-opacity:0.16;stroke:var(--loop);stroke-width:1.3"/><path d="M568 -4L580 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M579 -8L586 -4L579 0z" style="fill:var(--loop)"/><text x="591" y="0" style="fill:var(--soft);font-size:10.5px">A Check and Its Feedback</text><rect x="747" y="-10" width="16" height="12" rx="4" style="fill:var(--miss);fill-opacity:0;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M766 -4L778 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M777 -8L784 -4L777 0z" style="fill:var(--miss)"/><text x="789" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><rect x="886" y="-10" width="16" height="12" rx="4" style="fill:var(--help);fill-opacity:0;stroke:var(--help);stroke-width:1.3"/><text x="908" y="0" style="fill:var(--soft);font-size:10.5px">A Helper</text><path d="M972 -1L979 -8M973.6 -8L979 -8L979 -2.6" style="fill:none;stroke:var(--stock);stroke-width:1.2"/><text x="991" y="0" style="fill:var(--soft);font-size:10.5px">Another System</text></g>
 </svg>

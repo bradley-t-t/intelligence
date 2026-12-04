@@ -17,7 +17,7 @@
 <path d="M363.3 306.0L266.0 266.4" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#finish-loop-loop)"/>
 <path d="M174.0 191.5L174.0 144.5" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#finish-loop-loop)"/>
 <path d="M1074.0 306.0L1074.0 274.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#finish-loop-loop)"/>
-<path d="M474.0 435.5L474.0 396.0" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#finish-loop-miss)"/>
+<path d="M474.0 428.0L474.0 396.0" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#finish-loop-miss)"/>
 <path d="M285.0 351.0L363.0 351.0" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#finish-loop-miss)"/>
 <path d="M1074.0 428.0L1074.0 396.0" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#finish-loop-miss)"/>
 <rect x="66.0" y="72.5" width="216" height="69" rx="16" style="fill:var(--in);fill-opacity:.16;stroke:var(--in);stroke-width:1.6"/>
@@ -60,9 +60,9 @@
 <rect x="66.0" y="309.0" width="216" height="84" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
 <circle cx="76.0" cy="319.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
 <text x="174.0" y="332.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Work Never Listed</text>
-<text x="174.0" y="347.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A turn that leaves the task list</text>
-<text x="174.0" y="362.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">alone is checked only for its</text>
-<text x="174.0" y="377.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">wording.</text>
+<text x="174.0" y="347.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A turn that never lists its steps</text>
+<text x="174.0" y="362.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">is checked only for its wording,</text>
+<text x="174.0" y="377.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">so work it skipped ends unseen.</text>
 <rect x="366.0" y="309.0" width="216" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
 <circle cx="376.0" cy="319.0" r="3.4" style="fill:var(--loop)"/>
 <text x="474.0" y="332.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Turn Log</text>
@@ -76,17 +76,18 @@
 <text x="1074.0" y="347.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Every hour it copies the script</text>
 <text x="1074.0" y="362.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and reports one that is missing</text>
 <text x="1074.0" y="377.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">or will not run.</text>
-<rect x="391.0" y="438.5" width="166" height="69" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
-<circle cx="401.0" cy="448.5" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
-<text x="474.0" y="462.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Record of Slips</text>
-<text x="474.0" y="477.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Nothing logs leftovers</text>
-<text x="474.0" y="492.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">the owner catches.</text>
+<rect x="366.0" y="431.0" width="216" height="84" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
+<circle cx="376.0" cy="441.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
+<text x="474.0" y="454.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Record of Slips</text>
+<text x="474.0" y="469.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Nothing logs leftovers the owner</text>
+<text x="474.0" y="484.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">catches, so the owner asks twice</text>
+<text x="474.0" y="499.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and no later turn learns from it.</text>
 <rect x="966.0" y="431.0" width="216" height="84" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
 <circle cx="976.0" cy="441.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
 <text x="1074.0" y="454.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Lost Hook Line</text>
-<text x="1074.0" y="469.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each sync run now raises a lost</text>
-<text x="1074.0" y="484.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">line, but it reads the PC&#x27;s</text>
-<text x="1074.0" y="499.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">skipped lines as lost.</text>
+<text x="1074.0" y="469.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each sync run raises a lost line,</text>
+<text x="1074.0" y="484.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">but it reads the PC&#x27;s skipped lines</text>
+<text x="1074.0" y="499.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">as lost and mails a false alarm.</text>
 <rect x="312.1" y="98.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="329.5" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
 <rect x="606.9" y="98.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
@@ -115,8 +116,8 @@
 <text x="174.0" y="171.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Warns</text>
 <rect x="1050.9" y="281.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="1074.0" y="293.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Checks</text>
-<rect x="439.5" y="404.9" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="474.0" y="417.4" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not logged</text>
+<rect x="439.5" y="403.0" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="474.0" y="415.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not logged</text>
 <rect x="286.6" y="342.0" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="324.0" y="354.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not counted</text>
 <rect x="1028.1" y="403.0" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>

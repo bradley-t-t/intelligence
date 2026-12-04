@@ -5,15 +5,16 @@
 <text x="24" y="27" style="fill:var(--text);font-size:15px;font-weight:700;letter-spacing:-.01em">Loop Builder</text>
 <path d="M174.0 144.5L174.0 191.5" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
 <path d="M281.0 229.0L405.0 229.0" style="fill:none;stroke:var(--in);stroke-width:2.4" marker-end="url(#loop-builder-in)"/>
-<path d="M543.0 229.0L663.0 229.0" style="fill:none;stroke:var(--out);stroke-width:2.4" marker-end="url(#loop-builder-out)"/>
 <path d="M474.0 199.0L474.0 152.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
 <path d="M774.0 152.0L774.0 184.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
-<path d="M963.0 152.1L884.7 184.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
+<path d="M963.3 152.0L884.7 184.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
 <path d="M885.0 229.0L963.0 229.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
 <path d="M774.0 274.0L774.0 306.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
 <path d="M585.0 305.9L663.3 274.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
 <path d="M174.0 291.0L174.0 266.5" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
 <path d="M963.5 306.1L884.7 274.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
+<path d="M543.0 229.0L663.0 229.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#loop-builder-loop)"/>
+<path d="M543.0 247.4Q774.0 309.0 963.0 258.6" style="fill:none;stroke:var(--out);stroke-width:2.4" marker-end="url(#loop-builder-out)"/>
 <rect x="70.0" y="72.5" width="208" height="69" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
 <path d="M262.0 86.5L269.0 79.5M263.6 79.5L269.0 79.5L269.0 84.9" style="fill:none;stroke:var(--text);stroke-width:1.2"/>
 <text x="174.0" y="96.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">System Charts</text>
@@ -31,20 +32,19 @@
 <text x="774.0" y="103.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The run script reports a missing</text>
 <text x="774.0" y="118.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">loop&#x27;s box that a loop branch</text>
 <text x="774.0" y="133.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">changed. It has not been needed yet.</text>
-<rect x="966.0" y="57.5" width="216" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
-<circle cx="976.0" cy="67.5" r="3.4" style="fill:var(--loop)"/>
-<text x="1074.0" y="81.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Shared Fixes</text>
-<text x="1074.0" y="96.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Gaps with one cause are built</text>
-<text x="1074.0" y="111.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">once, with a check at the door so</text>
-<text x="1074.0" y="126.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">no system starts with that gap.</text>
-<text x="1074.0" y="141.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">It has not been needed yet.</text>
+<rect x="966.0" y="65.0" width="216" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="976.0" cy="75.0" r="3.4" style="fill:var(--loop)"/>
+<text x="1074.0" y="88.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Shared Fixes</text>
+<text x="1074.0" y="103.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Gaps with one cause are built</text>
+<text x="1074.0" y="118.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">once, with a check at the door so</text>
+<text x="1074.0" y="133.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">no system starts with that gap.</text>
 <rect x="70.0" y="194.5" width="208" height="69" rx="16" style="fill:var(--in);fill-opacity:.16;stroke:var(--in);stroke-width:1.6"/>
 <text x="174.0" y="218.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Ticket Sync</text>
 <text x="174.0" y="233.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each dashed box gets one open</text>
 <text x="174.0" y="248.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">loop ticket before the build.</text>
 <rect x="408.0" y="202.0" width="132" height="54" rx="16" style="fill:var(--stock);stroke:var(--stock);stroke-width:1"/>
 <text x="474.0" y="233.0" text-anchor="middle" style="fill:var(--onink);font-size:12px;font-weight:600">Missing Loops</text>
-<rect x="666.0" y="187.0" width="216" height="84" rx="16" style="fill:var(--out);fill-opacity:.16;stroke:var(--out);stroke-width:1.6"/>
+<rect x="666.0" y="187.0" width="216" height="84" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
 <path d="M866.0 201.0L873.0 194.0M867.6 194.0L873.0 194.0L873.0 199.4" style="fill:none;stroke:var(--text);stroke-width:1.2"/>
 <text x="774.0" y="210.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Continuous Build</text>
 <text x="774.0" y="225.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">While a loop waits, a Claude turn</text>
@@ -91,14 +91,12 @@
 <text x="174.0" y="171.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Are read</text>
 <rect x="313.2" y="220.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="333.5" y="232.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Opens</text>
-<rect x="590.4" y="220.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="613.5" y="232.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Builds</text>
 <rect x="439.5" y="162.8" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="474.0" y="175.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is counted</text>
 <rect x="750.9" y="159.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="774.0" y="171.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Limits</text>
-<rect x="900.8" y="159.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="923.9" y="171.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Groups</text>
+<rect x="900.9" y="159.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="924.0" y="171.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Groups</text>
 <rect x="903.8" y="220.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="924.0" y="232.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Waits</text>
 <rect x="756.6" y="281.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
@@ -109,5 +107,9 @@
 <text x="174.0" y="287.9" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Limits</text>
 <rect x="900.9" y="281.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="924.0" y="293.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Limits</text>
+<rect x="587.5" y="220.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="613.5" y="232.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is read</text>
+<rect x="731.9" y="272.0" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="763.5" y="284.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is proven</text>
 <g transform="translate(0 430)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:var(--stock);fill-opacity:1;stroke:var(--stock);stroke-width:1.3"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Missing Loops</text><rect x="202" y="-10" width="16" height="12" rx="4" style="fill:var(--in);fill-opacity:0.16;stroke:var(--in);stroke-width:1.3"/><path d="M221 -4L233 -4" style="fill:none;stroke:var(--in);stroke-width:2.4"/><path d="M232 -8L239 -4L232 0z" style="fill:var(--in)"/><text x="244" y="0" style="fill:var(--soft);font-size:10.5px">Adds to the Stock</text><rect x="358" y="-10" width="16" height="12" rx="4" style="fill:var(--out);fill-opacity:0.16;stroke:var(--out);stroke-width:1.3"/><path d="M377 -4L389 -4" style="fill:none;stroke:var(--out);stroke-width:2.4"/><path d="M388 -8L395 -4L388 0z" style="fill:var(--out)"/><text x="400" y="0" style="fill:var(--soft);font-size:10.5px">Takes From the Stock</text><rect x="532" y="-10" width="16" height="12" rx="4" style="fill:var(--loop);fill-opacity:0.16;stroke:var(--loop);stroke-width:1.3"/><path d="M551 -4L563 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M562 -8L569 -4L562 0z" style="fill:var(--loop)"/><text x="574" y="0" style="fill:var(--soft);font-size:10.5px">A Check and Its Feedback</text><rect x="730" y="-10" width="16" height="12" rx="4" style="fill:var(--miss);fill-opacity:0;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M749 -4L761 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M760 -8L767 -4L760 0z" style="fill:var(--miss)"/><text x="772" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><rect x="869" y="-10" width="16" height="12" rx="4" style="fill:var(--help);fill-opacity:0;stroke:var(--help);stroke-width:1.3"/><text x="891" y="0" style="fill:var(--soft);font-size:10.5px">A Helper</text><path d="M955 -1L962 -8M956.6 -8L962 -8L962 -2.6" style="fill:none;stroke:var(--stock);stroke-width:1.2"/><text x="974" y="0" style="fill:var(--soft);font-size:10.5px">Another System</text></g>
 </svg>

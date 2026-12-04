@@ -11,27 +11,28 @@
 <path d="M1074.0 259.0L1074.0 321.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#ship-loop)"/>
 <path d="M970.0 351.0L885.0 351.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#ship-loop)"/>
 <path d="M663.3 306.0L566.2 266.5" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#ship-loop)"/>
-<path d="M474.0 152.0L474.0 191.5" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#ship-loop)"/>
+<path d="M474.0 159.5L474.0 191.5" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#ship-loop)"/>
 <path d="M774.0 396.0L774.0 428.0" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#ship-loop)"/>
 <path d="M663.0 450.4L273.5 371.2" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#ship-loop)"/>
 <path d="M884.7 396.0L963.5 428.1" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#ship-loop)"/>
-<path d="M284.7 152.0L381.8 191.5" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#ship-miss)"/>
+<path d="M284.7 152.0L381.8 191.5" style="fill:none;stroke:var(--loop);stroke-width:1.3" marker-end="url(#ship-loop)"/>
 <path d="M663.0 107.0L585.0 107.0" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#ship-miss)"/>
 <path d="M1074.0 152.0L1074.0 199.0" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#ship-miss)"/>
 <path d="M266.2 435.5L381.8 388.5" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#ship-miss)"/>
-<rect x="66.0" y="65.0" width="216" height="84" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
-<circle cx="76.0" cy="75.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
+<rect x="66.0" y="65.0" width="216" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="76.0" cy="75.0" r="3.4" style="fill:var(--loop)"/>
 <path d="M266.0 79.0L273.0 72.0M267.6 72.0L273.0 72.0L273.0 77.4" style="fill:none;stroke:var(--text);stroke-width:1.2"/>
 <text x="174.0" y="88.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Branches With No Pull Request</text>
-<text x="174.0" y="103.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Repo Upkeep now raises each one</text>
-<text x="174.0" y="118.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">on every run, but no run has yet</text>
-<text x="174.0" y="133.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">seen one land or go because of it.</text>
-<rect x="366.0" y="65.0" width="216" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
-<circle cx="376.0" cy="75.0" r="3.4" style="fill:var(--loop)"/>
-<text x="474.0" y="88.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Ship Janitor</text>
-<text x="474.0" y="103.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">At 7:30 PM it pushes work held</text>
-<text x="474.0" y="118.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">only on the Mac, the PC or the Pi.</text>
-<text x="474.0" y="133.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">On the Mac it clears what landed.</text>
+<text x="174.0" y="103.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Repo Upkeep counts each one on</text>
+<text x="174.0" y="118.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">every hourly run and wakes a turn</text>
+<text x="174.0" y="133.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">to land, open or delete it.</text>
+<rect x="366.0" y="57.5" width="216" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="376.0" cy="67.5" r="3.4" style="fill:var(--loop)"/>
+<text x="474.0" y="81.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Ship Janitor</text>
+<text x="474.0" y="96.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">At 7:30 PM it pushes work held</text>
+<text x="474.0" y="111.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">only on the Mac, the PC or the Pi.</text>
+<text x="474.0" y="126.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">On the Mac and the PC it clears</text>
+<text x="474.0" y="141.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">what landed.</text>
 <rect x="666.0" y="65.0" width="216" height="84" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
 <circle cx="676.0" cy="75.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
 <text x="774.0" y="88.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Janitor Blind Spots</text>
@@ -41,9 +42,9 @@
 <rect x="966.0" y="65.0" width="216" height="84" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
 <circle cx="976.0" cy="75.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
 <text x="1074.0" y="88.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Unrecorded Deploys</text>
-<text x="1074.0" y="103.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A site or edge function with no</text>
-<text x="1074.0" y="118.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">deployment record passes</text>
-<text x="1074.0" y="133.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">without being looked at.</text>
+<text x="1074.0" y="103.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Ship Watch now loads a site with</text>
+<text x="1074.0" y="118.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">no deployment record, but no run</text>
+<text x="1074.0" y="133.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">has shown it catch one yet.</text>
 <rect x="66.0" y="179.5" width="216" height="99" rx="16" style="fill:var(--in);fill-opacity:.16;stroke:var(--in);stroke-width:1.6"/>
 <path d="M266.0 193.5L273.0 186.5M267.6 186.5L273.0 186.5L273.0 191.9" style="fill:none;stroke:var(--text);stroke-width:1.2"/>
 <text x="174.0" y="203.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Session, Routine or Job</text>
@@ -115,16 +116,16 @@
 <text x="925.8" y="354.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails twice</text>
 <rect x="593.4" y="279.1" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="619.4" y="291.6" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Reverts</text>
-<rect x="450.9" y="160.9" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="474.0" y="173.4" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Pushes</text>
+<rect x="450.9" y="162.8" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="474.0" y="175.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Pushes</text>
 <rect x="750.9" y="403.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="774.0" y="415.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Counts</text>
 <rect x="430.9" y="402.4" width="80.4" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="471.1" y="414.9" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds lessons</text>
 <rect x="878.1" y="403.0" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="924.0" y="415.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Opens a ticket</text>
-<rect x="291.3" y="160.9" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="328.6" y="173.4" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not counted</text>
+<rect x="305.5" y="160.9" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="328.6" y="173.4" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Counts</text>
 <rect x="595.2" y="98.0" width="57.6" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="624.0" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not seen</text>
 <rect x="1039.5" y="162.8" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
