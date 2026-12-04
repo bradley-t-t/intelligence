@@ -173,14 +173,32 @@ def code_moved(repo, old, new):
     return False, "edits inside existing files only"
 
 
-def dead_branches(cur, cache, reported):
-    out = []
+# A line in reported-branches.md: "- owner/repo branch, head <sha>".
+SETTLED_LINE = re.compile(r"^-\s+([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)\s+\S+,\s+head\s+([0-9a-f]{7,40})\b", re.M)
+
+
+def settled_heads():
+    """Every repo@sha a line in reported-branches.md names: settled, so never raised again."""
+    out = set()
+    try:
+        text = (HOME / "reported-branches.md").read_text(errors="ignore")
+    except OSError:
+        return out
+    for m in SETTLED_LINE.finditer(text):
+        out.add("%s@%s" % (m.group(1), m.group(2)[:7]))
+    return out
+
+
+def idle_branches(cur, cache, reported, settled=frozenset()):
+    """(dead, unlanded): branches a day old with no open PR that no turn has been given, split
+    by whether main has every commit. An unlanded one starts a turn even in a quiet repo."""
+    dead, unlanded = [], []
     now = time.time()
     for name, b in cur["branches"].items():
         if name in ("main", "develop", cur["default"]) or name in cur["open_pr_heads"]:
             continue
         key = "%s@%s" % (name, b["sha"])
-        if key in reported:
+        if key in reported or "%s@%s" % (cur["name"], b["sha"][:7]) in settled:
             continue
         if b.get("date"):
             age = now - calendar.timegm(time.strptime(b["date"][:19], "%Y-%m-%dT%H:%M:%S"))
@@ -189,10 +207,13 @@ def dead_branches(cur, cache, reported):
         ck = "%s|%s|%s" % (cur["name"], b["sha"], cur["main"])
         if ck not in cache:
             c = compare(cur["name"], cur["main"], b["sha"]) if cur["main"] else None
-            cache[ck] = bool(c and c.get("ahead_by", 1) == 0)
-        if cache[ck]:
-            out.append(name)
-    return out
+            if c is None:
+                # Unreadable is not proof either way: asked again next hour, not cached.
+                unlanded.append(name)
+                continue
+            cache[ck] = c.get("ahead_by", 1) == 0
+        (dead if cache[ck] else unlanded).append(name)
+    return dead, unlanded
 
 
 def dependabot_family(head):
@@ -266,6 +287,7 @@ def check():
     old = prev["repos"]
     cache = prev.get("merged_cache", {})
     reported = set(prev.get("reported_dead", []))
+    settled = settled_heads()
     seen_prs = heal_seen(prev.get("seen_prs", []), now_repos)
     drift = prev.get("drift", {})          # repo id -> {"since": t, "why": str}
     last_review = prev.get("last_review", {})
@@ -317,10 +339,14 @@ def check():
             work[name].setdefault("dead", []).append("develop@%s" % dev["sha"])
         if rid in drift and time.time() - last_review.get(rid, 0) >= DRIFT_HOURS * 3600:
             add(name, "full", drift[rid]["why"])
-        dead = dead_branches(cur, cache, reported)
+        dead, unlanded = idle_branches(cur, cache, reported, settled)
         if dead:
             add(name, "branches", "dead branches: " + ", ".join(dead))
-            work[name].setdefault("dead", []).extend("%s@%s" % (d, cur["branches"][d]["sha"]) for d in dead)
+        if unlanded:
+            add(name, "branches", "branches with commits main lacks and no PR: " + ", ".join(unlanded))
+        if dead or unlanded:
+            work[name].setdefault("dead", []).extend(
+                "%s@%s" % (d, cur["branches"][d]["sha"]) for d in dead + unlanded)
 
     profile = sorted(set(profile + carried))
     if profile:

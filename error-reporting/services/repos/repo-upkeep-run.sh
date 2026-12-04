@@ -42,8 +42,26 @@ deliver() {
 # a ticket and the next run with both helpers clean closes it.
 HELPERS_FAILED=
 helper_failed() { HELPERS_FAILED="${HELPERS_FAILED:+$HELPERS_FAILED; }$1"; }
+
+# The standing count: every branch holding work main lacks with no pull request, and every
+# reported red check, raised on every run until it lands, goes or turns green, quiet hours too.
+# unlanded.py also takes settled lines out of the reported files and records them in settled.tsv.
+UNLANDED=
+FINDINGS=
+count_unlanded() {
+  UNLANDED=$(python3 "$HOME_DIR/unlanded.py" 2>&1) || helper_failed "unlanded.py"
+  [ -n "$UNLANDED" ] && echo "$(date -u +%Y-%m-%dT%H:%M:%SZ)  $(head -1 <<<"$UNLANDED")" >> "$CHECK_LOG"
+  FINDINGS=$(sed -n 's/^ATTENTION: //p' <<<"$UNLANDED" | tail -1)
+}
+
+# One status line for the run: the turn's own attention reason (when $1 is its log), then a
+# failed helper, then the standing count. Prints nothing when none of them has anything.
 helper_status() {
-  [ -n "$HELPERS_FAILED" ] && echo "ROUTINE-STATUS: attention a repo upkeep helper failed: $HELPERS_FAILED"
+  local why=
+  [ -n "${1:-}" ] && why=$(sed -n 's/^ROUTINE-STATUS: *attention *//p' "$1" | tail -1)
+  [ -n "$HELPERS_FAILED" ] && why="${why:+$why; }a repo upkeep helper failed: $HELPERS_FAILED"
+  [ -n "$FINDINGS" ] && why="${why:+$why; }$FINDINGS"
+  [ -n "$HELPERS_FAILED$FINDINGS" ] && echo "ROUTINE-STATUS: attention $why"
 }
 
 # First, unstick the machine's own PRs, whose CI runs GitHub parks. Runs every hour; a failure
@@ -66,8 +84,9 @@ if [ -n "$RETRIED" ]; then
 fi
 if [ $CHECK -eq 3 ]; then
   echo "$(date -u +%Y-%m-%dT%H:%M:%SZ)  no changes" >> "$CHECK_LOG"
-  if [ -n "$HELPERS_FAILED" ]; then
-    { echo "$UNBLOCK"; helper_status; } > "$LOG"
+  count_unlanded
+  if [ -n "$HELPERS_FAILED$FINDINGS" ]; then
+    { echo "$UNBLOCK"; echo "$UNLANDED" | grep -v '^ATTENTION: '; helper_status; } > "$LOG"
     deliver 0 "$LOG"
     write_status 0 "$LOG"
     ln -sfn "$LOG" "$LOGS/$ID-latest.log"
@@ -134,8 +153,10 @@ VERIFY=$(python3 "$HOME_DIR/verify-reported.py" --file "$HOME_DIR/reported-prs.m
 if [ -n "$VERIFY" ]; then
   echo "$(date -u +%Y-%m-%dT%H:%M:%SZ)  $VERIFY" >> "$CHECK_LOG"
 fi
+count_unlanded
+[ -n "$UNLANDED" ] && grep -v '^ATTENTION: ' <<<"$UNLANDED" >> "$LOG"
 # Last in the log, so it is the status line both deliver and the wrapper read.
-helper_status >> "$LOG"
+helper_status "$LOG" >> "$LOG"
 
 # Emails the owner only when the turn failed or asked for attention. The change summary goes
 # in the status file so a reader need not parse the log.
