@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Loop Builder (cron every 10 minutes, under flock, through routine-run.py): while a missing loop waits,
 # a Claude turn builds the worst two on the system charts, a group of gaps with one cause counting as
-# one, and the next run starts within ten minutes of it ending. No turn starts when no loop waits, or
-# when neither main nor the waiting tickets changed since a run that built nothing. This script, not
-# the turn, decides whether the run is ok, and it reports a builder that draws its own loop as a check:
-# only the systems judge, after a run proves the loop, may do that.
+# one, or declines one not worth its cost for the systems judge to rule on. The next run starts within
+# ten minutes of it ending. No turn starts when no loop waits, or when neither main nor the waiting
+# tickets changed since a run that built nothing. This script, not the turn, decides whether the run is
+# ok, and it reports a builder that draws its own loop as a check: only the systems judge, after a run
+# proves the loop, may do that.
 set -uo pipefail
 
 ID=loop-builder
@@ -37,7 +38,7 @@ BASE=$(git rev-parse HEAD)
 # The tickets come from the charts on main, so each run starts from what is really missing.
 python3 $SYSTEMS/LoopTicketService.py sync | tail -1 || attention "the loop tickets could not be kept in step with the charts"
 WAITING=$(gh issue list --repo "$TICKETS" --label loop --state open --limit 1000 --json number,labels \
-  --jq '[.[] | select([.labels[].name] | (index("needs-owner") or index("built") or index("in-progress")) | not) | .number] | sort | join(" ")') \
+  --jq '[.[] | select([.labels[].name] | (index("needs-owner") or index("built") or index("declined") or index("in-progress")) | not) | .number] | sort | join(" ")') \
   || attention "the loop tickets could not be read"
 if [ -z "$WAITING" ]; then
   echo "No missing loop is waiting to be built."
@@ -60,7 +61,7 @@ timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions < 
 TURN=$?
 tail -c 1500 "$LOG"
 ls -t "$LOGS/$ID"-2*.log 2>/dev/null | tail -n +15 | xargs -r rm -f
-if grep -qE '^BUILT: ' "$LOG"; then rm -f "$IDLE"; else echo "$SEEN" > "$IDLE"; fi
+if grep -qE '^(BUILT|DECLINED): ' "$LOG"; then rm -f "$IDLE"; else echo "$SEEN" > "$IDLE"; fi
 
 # The builder may change a system's files, never its verdict. Every commit that reached main from a
 # loop/ branch during the run is read, and a box it turned from a miss into anything else is reported.
@@ -86,5 +87,5 @@ done
 [ -z "$GRADED" ] || attention "the Loop Builder changed a missing loop's box itself, which only the systems judge may do:$GRADED"
 NEEDS=$(grep -E '^NEEDS-YOU: ' "$LOG" | sed 's/^NEEDS-YOU: //' | head -3 | paste -sd';' -)
 [ -z "$NEEDS" ] || attention "Needs you: $NEEDS"
-grep -qE '^(BUILT|NOTHING-BUILT): ' "$LOG" || attention "the Loop Builder stopped before it reported what it built"
+grep -qE '^(BUILT|DECLINED|NOTHING-BUILT): ' "$LOG" || attention "the Loop Builder stopped before it reported what it built"
 echo "ROUTINE-STATUS: ok"

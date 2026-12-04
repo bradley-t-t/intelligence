@@ -27,6 +27,8 @@ DRAWINGS = HERE / "drawings"
 CHECK_DAYS = 2
 PUBLISHED = HERE / "published.txt"
 MAX_SYSTEMS, MAX_PRIOR, MAX_APART = 30, 3, 2
+# Checks one chart may hold, so a new check replaces the weakest rather than piling up beside it.
+MAX_CHECKS = 8
 REPO = HERE.parents[2]
 # Checkouts of the other repos an entry may name as <repo>:<path>, on the Mac or the Pi.
 CHECKOUTS = {"sunday": [pathlib.Path(p).expanduser() for p in ("~/Development/GitHub/AI/sunday", "~/work/sunday")]}
@@ -355,7 +357,8 @@ def counts(at_door=False):
     overview["now"] = overview
     found = {"undrawn": [f"drawings/{name} is missing or is not the chart systems.json gives" for name, drawing in stored()
                          if out_of_date(name, drawing)],
-             "overcap": [s["slug"] for s in systems if len(s.get("prior", [])) > MAX_PRIOR or len(s.get("apart", [])) > MAX_APART]
+             "overcap": [s["slug"] for s in systems if len(s.get("prior", [])) > MAX_PRIOR or len(s.get("apart", [])) > MAX_APART
+                         or sum(1 for node in s["now"]["nodes"] if len(node) > 4 and node[4] == "check") > MAX_CHECKS]
              + ["systems.json"] * (len(systems) > MAX_SYSTEMS),
              "unworded": [line for s in systems + [overview] for line in wording_faults(s)],
              "undefined": [line for s in systems + [overview] for line in undefined(s)],
