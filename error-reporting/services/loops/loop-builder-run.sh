@@ -85,7 +85,37 @@ done
 
 [ "$TURN" -eq 0 ] || attention "the Loop Builder's turn ended with exit $TURN"
 [ -z "$GRADED" ] || attention "the Loop Builder changed a missing loop's box itself, which only the systems judge may do:$GRADED"
-NEEDS=$(grep -E '^NEEDS-YOU: ' "$LOG" | sed 's/^NEEDS-YOU: //' | head -3 | paste -sd';' -)
+# Only an act the owner alone can carry out stops a build, and the turn names which of the five it is.
+# A question naming none is a choice the builder handed back: its ticket goes to the queue with a
+# SENT-BACK: line, which the prompt tells the next turn to build, and nothing reaches the owner,
+# because a question with no act behind it only leaves the gap open. A ticket already sent back once
+# is reported anyway, so a real block cannot be bounced forever, and so is one the queue would not
+# take.
+ACTS='sign-in|payment|device|money|client'
+NEEDS=
+add_need() { NEEDS="${NEEDS:+$NEEDS;}$1"; }
+while IFS= read -r LINE; do
+  Q=${LINE#NEEDS-YOU: }
+  if printf '%s\n' "$Q" | grep -qE "^#[0-9]+ ($ACTS): "; then
+    add_need "$(printf '%s\n' "$Q" | sed -E "s/^(#[0-9]+) ($ACTS): /\1 /")"
+    continue
+  fi
+  N=$(printf '%s\n' "$Q" | sed -n 's/^#\([0-9][0-9]*\).*/\1/p')
+  SENT=$(gh issue view "${N:-0}" --repo "$TICKETS" --json comments \
+    --jq '[.comments[] | select(.body | test("SENT-BACK: "))] | length' 2>/dev/null || echo unknown)
+  if [ -z "$N" ] || [ "$SENT" != 0 ]; then
+    echo "a question with no owner-only act that the queue will not take, so it goes to the owner: $Q"
+    add_need "$Q"
+  elif gh issue comment "$N" --repo "$TICKETS" --body "The run script read this as a question the builder could have answered itself: it names no act only the owner can carry out (a sign-in, a payment, a device in his hands, moving money, a promise to a client). Take the option that already runs on this machine, build the smallest loop on it, and say here what you chose, what you turned down and that one line changes it later.
+
+SENT-BACK: this choice is the builder's own to make, not the owner's." >/dev/null \
+      && gh issue edit "$N" --repo "$TICKETS" --remove-label needs-owner >/dev/null; then
+    echo "sent back to the queue, no owner-only act named: $Q"
+  else
+    echo "the ticket could not be sent back, so it goes to the owner: $Q"
+    add_need "$Q"
+  fi
+done < <(grep -E '^NEEDS-YOU: ' "$LOG" | head -3)
 [ -z "$NEEDS" ] || attention "Needs you: $NEEDS"
 grep -qE '^(BUILT|DECLINED|NOTHING-BUILT): ' "$LOG" || attention "the Loop Builder stopped before it reported what it built"
 echo "ROUTINE-STATUS: ok"
