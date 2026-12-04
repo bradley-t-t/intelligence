@@ -2,7 +2,7 @@
 <defs><marker id="finish-loop-stock" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#0a0a0a"/></marker><marker id="finish-loop-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#00b894"/></marker><marker id="finish-loop-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#e88a00"/></marker><marker id="finish-loop-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#1b64be"/></marker><marker id="finish-loop-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#c92a6b"/></marker><marker id="finish-loop-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:#8a8a8f"/></marker></defs>
 <rect width="1248" height="442" style="fill:#ffffff"/>
 <text x="24" y="27" style="fill:#0b0b0c;font-size:15px;font-weight:700;letter-spacing:-.01em">Finish Loop</text>
-<path d="M247.5 107.0L403.5 107.0" style="fill:none;stroke:#00b894;stroke-width:2.4" marker-end="url(#finish-loop-in)"/>
+<path d="M285.0 107.0L403.5 107.0" style="fill:none;stroke:#00b894;stroke-width:2.4" marker-end="url(#finish-loop-in)"/>
 <path d="M544.5 107.0L697.5 107.0" style="fill:none;stroke:#e88a00;stroke-width:2.4" marker-end="url(#finish-loop-out)"/>
 <path d="M850.5 107.0L1000.5 107.0" style="fill:none;stroke:#e88a00;stroke-width:2.4" marker-end="url(#finish-loop-out)"/>
 <path d="M474.0 144.5L474.0 191.5" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#finish-loop-loop)"/>
@@ -16,10 +16,11 @@
 <path d="M174.0 191.5L174.0 144.5" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#finish-loop-loop)"/>
 <path d="M1074.0 313.5L1074.0 266.5" style="fill:none;stroke:#1b64be;stroke-width:1.3" marker-end="url(#finish-loop-loop)"/>
 <path d="M774.0 313.5L774.0 266.5" style="fill:none;stroke:#c92a6b;stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#finish-loop-miss)"/>
-<rect x="103.5" y="72.5" width="141" height="69" rx="16" style="fill:#00b894;fill-opacity:.16;stroke:#00b894;stroke-width:1.6"/>
+<rect x="66.0" y="72.5" width="216" height="69" rx="16" style="fill:#00b894;fill-opacity:.16;stroke:#00b894;stroke-width:1.6"/>
+<path d="M266.0 86.5L273.0 79.5M267.6 79.5L273.0 79.5L273.0 84.9" style="fill:none;stroke:#0b0b0c;stroke-width:1.2"/>
 <text x="174.0" y="96.0" text-anchor="middle" style="fill:#0b0b0c;font-size:12px;font-weight:600">New Steps</text>
-<text x="174.0" y="111.0" text-anchor="middle" style="fill:#707070;font-size:11px">Steps are added to</text>
-<text x="174.0" y="126.0" text-anchor="middle" style="fill:#707070;font-size:11px">the task list.</text>
+<text x="174.0" y="111.0" text-anchor="middle" style="fill:#707070;font-size:11px">A rule in CLAUDE.md has each</text>
+<text x="174.0" y="126.0" text-anchor="middle" style="fill:#707070;font-size:11px">turn list related work as steps.</text>
 <rect x="406.5" y="72.5" width="135" height="69" rx="16" style="fill:#0a0a0a;stroke:#0a0a0a;stroke-width:1"/>
 <text x="474.0" y="96.0" text-anchor="middle" style="fill:#ffffff;font-size:12px;font-weight:600">Open Work</text>
 <text x="474.0" y="111.0" text-anchor="middle" style="fill:#ffffff;font-size:11px;opacity:.72">Open steps and</text>
