@@ -768,6 +768,14 @@ def row_key(row):
     return json.dumps(row, sort_keys=True)
 
 
+def machines_said(names):
+    """Machine names for a status line: "the Mac", or "the Desktop, the Mac and the Pi"."""
+    named = ["the %s" % name for name in names]
+    if len(named) < 3:
+        return " and ".join(named)
+    return "%s and %s" % (", ".join(named[:-1]), named[-1])
+
+
 def report_row(key):
     """The row a saved count's key names when it only reports, or None."""
     try:
@@ -1039,14 +1047,23 @@ def run_all(dry, force, only):
             said = "caps over=%d%s" % (unfixed, ": " + "; ".join(whys) if whys else "")
             attention.append(said if len(said) < 200 else said[:196] + "...")
         # A report row acts on nothing, so one over its cap is raised every run until it is under.
+        # The raise counts them and names the machines; the paths stay in the @over lines above,
+        # which go on the ticket with the log. Listing them here instead reworded the status line
+        # every time one more row crossed its cap, and routine-deliver.py holds a standing
+        # complaint only while its wording keeps (counters aside) - so the same standing report
+        # came through as a new failure, emailed again and started a repair turn with nothing in
+        # it to repair. The wording below keeps while the same machines have rows over, however
+        # many of them there are and whichever rows they are.
         if not caps_dry:
-            reported = sorted({"%s on %s" % (row.get("path", "?"), name)
-                               for name, caps in saved.items()
-                               for key, entry in (caps.get("rows") or {}).items()
-                               for row in [report_row(key)]
-                               if row and isinstance(entry, dict) and entry.get("over")})
+            reported = {}
+            for name, caps in saved.items():
+                over = sum(1 for key, entry in (caps.get("rows") or {}).items()
+                           if report_row(key) and isinstance(entry, dict) and entry.get("over"))
+                if over:
+                    reported[name] = over
             if reported:
-                said = "report rows over cap: %s" % ", ".join(reported)
+                said = "report rows over cap: %d on %s (each named in the log)" % (
+                    sum(reported.values()), machines_said(sorted(reported)))
                 attention.append(said if len(said) < 200 else said[:196] + "...")
     # One status line: whoever reads it takes the last ROUTINE-STATUS line only.
     if attention:
