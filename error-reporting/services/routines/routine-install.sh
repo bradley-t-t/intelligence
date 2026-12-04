@@ -83,6 +83,10 @@ if [ "$MODE" = manifest ]; then
     if [ ! -f "$root/$source" ]; then
       echo "missing   line $line names $source, which this repository does not have"
       bad=$((bad + 1))
+    elif case $source in *.sh) true ;; *) false ;; esac && [ ! -x "$root/$source" ]; then
+      # The install copies the repository's mode, so a script committed without it lands unrunnable.
+      echo "noexec    line $line names $source, which is not committed as executable"
+      bad=$((bad + 1))
     fi
     targets="$targets$target
 "
