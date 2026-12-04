@@ -691,7 +691,9 @@ def main():
         log(f"the internet did not answer ({e}); blind for {waited // 60}m, "
             "the next tick looks again")
         if tick_only:
-            sys.exit(3)
+            # Past NET_PATIENCE the tick says a pass is owed, so the pass below runs and reports
+            # the outage. Exiting 3 here kept that report from ever running.
+            sys.exit(0 if waited > NET_PATIENCE else 3)
         if waited > NET_PATIENCE:
             # No count of hours in the line: routine-deliver reads a reason that
             # moves between runs as a fresh complaint and emails it again.

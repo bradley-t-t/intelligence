@@ -37,9 +37,18 @@ deliver() {
     | sed "s|^|$(date -u +%Y-%m-%dT%H:%M:%SZ)  $ID  |" >> "$LOGS/deliver.log"
 }
 
+# A helper that fails (automerge-unblock.py or verify-reported.py, each exiting 1) is named here,
+# and every run that has one ends on a ROUTINE-STATUS attention line, so the routine wrapper files
+# a ticket and the next run with both helpers clean closes it.
+HELPERS_FAILED=
+helper_failed() { HELPERS_FAILED="${HELPERS_FAILED:+$HELPERS_FAILED; }$1"; }
+helper_status() {
+  [ -n "$HELPERS_FAILED" ] && echo "ROUTINE-STATUS: attention a repo upkeep helper failed: $HELPERS_FAILED"
+}
+
 # First, unstick the machine's own PRs, whose CI runs GitHub parks. Runs every hour; a failure
-# here only leaves the PR where it was.
-UNBLOCK=$(python3 "$HOME_DIR/automerge-unblock.py" 2>&1)
+# here leaves the PR where it was and makes the run's status attention.
+UNBLOCK=$(python3 "$HOME_DIR/automerge-unblock.py" 2>&1) || helper_failed "automerge-unblock.py"
 if [ -n "$UNBLOCK" ]; then
   echo "$(date -u +%Y-%m-%dT%H:%M:%SZ)  $UNBLOCK" >> "$CHECK_LOG"
 fi
@@ -57,6 +66,13 @@ if [ -n "$RETRIED" ]; then
 fi
 if [ $CHECK -eq 3 ]; then
   echo "$(date -u +%Y-%m-%dT%H:%M:%SZ)  no changes" >> "$CHECK_LOG"
+  if [ -n "$HELPERS_FAILED" ]; then
+    { echo "$UNBLOCK"; helper_status; } > "$LOG"
+    deliver 0 "$LOG"
+    write_status 0 "$LOG"
+    ln -sfn "$LOG" "$LOGS/$ID-latest.log"
+    exit 0
+  fi
   rm -f "$LOGS/$ID.deliver.json"
   write_status 0 "$CHECK_LOG"
   exit 0
@@ -114,10 +130,12 @@ fi
 # Removes lines for PRs that merged or closed during the turn, and corrects this turn's report.
 # Never fails the run: on a gh outage the file stays as the turn wrote it.
 VERIFY=$(python3 "$HOME_DIR/verify-reported.py" --file "$HOME_DIR/reported-prs.md" \
-  --before "$BEFORE" --log "$LOG" --since "$START_EPOCH" 2>&1)
+  --before "$BEFORE" --log "$LOG" --since "$START_EPOCH" 2>&1) || helper_failed "verify-reported.py"
 if [ -n "$VERIFY" ]; then
   echo "$(date -u +%Y-%m-%dT%H:%M:%SZ)  $VERIFY" >> "$CHECK_LOG"
 fi
+# Last in the log, so it is the status line both deliver and the wrapper read.
+helper_status >> "$LOG"
 
 # Emails the owner only when the turn failed or asked for attention. The change summary goes
 # in the status file so a reader need not parse the log.
