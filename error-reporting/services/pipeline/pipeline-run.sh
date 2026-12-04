@@ -111,8 +111,19 @@ if shown == "1" and os.path.exists(stp):
     st["stale_listed"] = json.load(open(stp)).get("listed", {})
 tmp = sp + ".tmp"; json.dump(st, open(tmp, "w"), indent=1); os.replace(tmp, sp)
 PY
+  # An owner's answer counts as applied only once instructions_log names its file. One the turn
+  # skipped stays pending for the next run and is raised, so an answer is never filed away unread.
   for f in $(python3 -c 'import json,sys; print(" ".join(i["file"] for i in json.load(open(sys.argv[1]))))' "$RUN/instructions.json"); do
-    mv -f "$PIPE/instructions/pending/$f" "$PIPE/instructions/done/$STAMP-$f" 2>/dev/null
+    if python3 - "$PIPE/leads.json" "$f" <<'PY'
+import json, sys
+log = json.load(open(sys.argv[1])).get("instructions_log") or []
+sys.exit(0 if any(sys.argv[2] in str(e.get("source", "")) for e in log if isinstance(e, dict)) else 1)
+PY
+    then
+      mv -f "$PIPE/instructions/pending/$f" "$PIPE/instructions/done/$STAMP-$f" 2>/dev/null
+    else
+      PROBLEMS+=("the owner's answer $f was not applied, so it stays pending for the next run")
+    fi
   done
   find "$PIPE/runs" -mindepth 1 -maxdepth 1 -type d -mtime +45 -exec rm -rf {} + 2>/dev/null
 
