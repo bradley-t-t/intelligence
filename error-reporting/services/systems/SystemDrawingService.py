@@ -129,7 +129,7 @@ def geometry(drawing, hide=frozenset()):
         gone = {name for name, held in box_kinds(nodes, boxes).items() if hide & set(held)}
         nodes = {name: node for name, node in nodes.items() if name not in gone}
         edges = [e for e in edges if e["from"] not in gone and e["to"] not in gone]
-    laid = line_layout.lay(nodes, edges, box_size, TITLE_H, PAD)
+    laid = line_layout.lay(nodes, edges, box_size, TITLE_H, PAD, lambda paths: overlaps(nodes, edges, paths))
     if laid:
         return nodes, edges, laid["width"], laid["floor"], laid["paths"], laid["steps"]
     if not hide:
@@ -193,6 +193,27 @@ def overlaps(nodes, edges, paths):
             if abs(x - ox) < half + other_half and abs(y - oy) < 16:
                 found.append(f'label "{words}" covers label "{other}"')
     return found
+
+
+def pieces(drawing):
+    """The groups of boxes on a chart that no arrow joins to each other: more than one reads as two systems."""
+    nodes, edges = network.parts(drawing)
+    near = {name: set() for name in nodes}
+    for e in edges:
+        near[e["from"]].add(e["to"])
+        near[e["to"]].add(e["from"])
+    groups, seen = [], set()
+    for name in nodes:
+        if name not in seen:
+            group, todo = [], [name]
+            while todo:
+                at = todo.pop()
+                if at not in seen:
+                    seen.add(at)
+                    group.append(at)
+                    todo += near[at]
+            groups.append(group)
+    return groups
 
 
 def keyed(nodes):
@@ -537,6 +558,8 @@ def counts(at_door=False):
              # Every mix of switched-off kinds is a chart the page shows, so each one is counted too.
              "crossed": [f'{s["slug"]}{f" without {mix}" if mix else ""} {line}' for s in systems + [overview]
                          for mix in views(s["now"]) for line in crossings(s["now"], frozenset(filter(None, mix.split(","))))],
+             "split": [f'{s["slug"]} {" / ".join(", ".join(group) for group in groups)}' for s in systems + [overview]
+                       for groups in [pieces(s["now"])] if len(groups) > 1],
              "unlinked": network.unlinked(systems, projects())}
     if at_door:
         return found
@@ -562,7 +585,7 @@ def counts(at_door=False):
 
 def check(at_door=False):
     found = counts(at_door)
-    shown = [name for name in ("undrawn", "unchecked", "overcap", "unworded", "undefined", "crossed", "unlinked", "unowned", "unpublished",
+    shown = [name for name in ("undrawn", "unchecked", "overcap", "unworded", "undefined", "crossed", "split", "unlinked", "unowned", "unpublished",
                                "stale", "untested") if name in found]
     print(" ".join([f"systems: {len(load())}"] + [f"{name}: {len(found[name])}" for name in shown]))
     bad = [(name, line) for name in shown if name not in ("unpublished", "untested") for line in found[name]]

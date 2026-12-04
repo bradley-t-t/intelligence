@@ -39,14 +39,19 @@ def steps_of(nodes, edges):
     return first[:1] + line
 
 
-def place(nodes, edges, line):
-    """(lane, row) of every box."""
-    slot, taken = {}, set()
+def place(nodes, edges, line, tight=False, reach=True):
+    """(lane, row) of every box. Loose, each step goes under every box placed so far, so its checks sit beside it; tight,
+    each step goes right under the one before, and its checks go beside it as far as they fit. With reach, a group of
+    boxes left over starts beside the box it reaches; without, from its own first box."""
+    slot, taken, moved = {}, set(), []
     misses = [name for name, node in nodes.items() if node["kind"] == "miss"]
 
     def put(name, lane, row):
+        asked = row
         while (lane, row) in taken:
             row += 1
+        if row != asked and name not in misses:
+            moved.append(name)
         slot[name] = (lane, row)
         taken.add((lane, row))
         return row
@@ -77,8 +82,9 @@ def place(nodes, edges, line):
                 grow(kid, lane, row + 1)
         return row
 
+    row = -1
     for step in line:
-        row = put(step, STEPS, max((r for _, r in slot.values()), default=-1) + 1)
+        row = put(step, STEPS, row + 1 if tight else max((r for _, r in slot.values()), default=-1) + 1)
         blocked = any(miss not in slot and step in near(miss) for miss in misses)
         missing_of(step, row)
         # A missing loop beside a step keeps the check lane on that row clear, so its arrow reaches the step.
@@ -86,10 +92,42 @@ def place(nodes, edges, line):
         for name in [n for n in nodes if n not in line and n not in misses and step in near(n) and not fed(n)]:
             if name not in slot:
                 at = grow(name, CHECKS, at) + 1
-    for name in nodes:
-        if name not in slot:
-            placed = [slot[n] for n in near(name) if n in slot]
-            grow(name, MISSING if name in misses else CHECKS, placed[0][1] if placed else max(r for _, r in slot.values()) + 1)
+    # What is left is a group that reaches the steps only through a box the page hid, or through a box placed above.
+    # Each group goes beside what it reaches, or else as high as it fits, into the room the steps leave on the right,
+    # rather than under the whole chart.
+    left = [name for name in nodes if name not in slot]
+    while left:
+        group, todo = set(), [left[0]]
+        while todo:
+            name = todo.pop()
+            if name not in group:
+                group.add(name)
+                todo += [n for n in near(name) if n in left]
+        # A group that reaches a box already placed starts from the box that reaches it, beside it. Any other starts from
+        # the box nothing else in the group sets going; a check or a helper before a missing loop.
+        touching = [n for n in left if n in group and any(m in slot for m in near(n))]
+        if touching and reach:
+            first = sorted(touching, key=lambda n: (n in misses, min(slot[m][1] for m in near(n) if m in slot)))[0]
+            at_lane, at_row = min((slot[m] for m in near(first) if m in slot), key=lambda s: s[1])
+        else:
+            firsts = [n for n in left if n in group and not any(
+                e["to"] == n and e["from"] in group and e["from"] not in misses and e["from"] != n for e in edges)]
+            first = sorted(firsts or [n for n in left if n in group], key=lambda n: n in misses)[0]
+            at_lane, at_row = None, min((slot[m][1] for n in group for m in near(n) if m in slot), default=0)
+        bottom = max((r for _, r in slot.values()), default=-1) + 1
+        # Of the places it could start, the one that adds the fewest rows, then pushes the fewest of its boxes down
+        # from where they are asked to be, then sits nearest what it reaches, then highest.
+        kept_slot, kept_taken, tries = dict(slot), set(taken), []
+        for lane in [MISSING] if first in misses else [CHECKS, MISSING] if reach else [CHECKS]:
+            for start in range(at_row, bottom + 1):
+                moved.clear()
+                grow(first, lane, start)
+                far = 0 if at_lane is None else abs(slot[first][0] - min(at_lane + 1, MISSING)) + abs(slot[first][1] - at_row)
+                tries.append((max(r for _, r in slot.values()), len(moved), far, start, lane))
+                slot.clear(), slot.update(kept_slot), taken.clear(), taken.update(kept_taken)
+        _, _, _, start, lane = min(tries)
+        grow(first, lane, start)
+        left = [name for name in nodes if name not in slot]
     return slot
 
 
@@ -113,13 +151,27 @@ def sampled(points, each=6):
     return out + [points[-1]]
 
 
-def lay(nodes, edges, box_size, top, pad):
+def lay(nodes, edges, box_size, top, pad, faults=lambda paths: []):
     """The chart laid out as a line, or None when it is not one: each box's center, each arrow's path and label point,
-    the size of the chart and the number of each step."""
+    the size of the chart and the number of each step. It is laid out in each of the ways place() knows, and keeps the
+    one that takes the least room with no arrow through a box and no label on another (`faults` names those)."""
     line = steps_of(nodes, edges)
     if not line:
         return None
-    slot = place(nodes, edges, line)
+    best = None
+    for tight, reach in ((False, True), (False, False), (True, True), (True, False)):
+        laid = arranged(nodes, edges, line, place(nodes, edges, line, tight, reach), box_size, top, pad)
+        score = (len(faults(laid["paths"])), laid["width"] * laid["floor"])
+        if best is None or score < best[0]:
+            best = (score, laid)
+    laid = best[1]
+    for name, (x, y) in laid["centers"].items():
+        nodes[name]["x"], nodes[name]["y"] = x, y
+    return laid
+
+
+def arranged(nodes, edges, line, slot, box_size, top, pad):
+    """One layout from each box's (lane, row)."""
     # A lane or a row that holds no box, as when the page hides some, closes up, so the chart takes only the room it needs.
     lanes = {lane: i for i, lane in enumerate(sorted({lane for lane, _ in slot.values()}))}
     rows = {row: i for i, row in enumerate(sorted({row for _, row in slot.values()}))}
@@ -146,7 +198,7 @@ def lay(nodes, edges, box_size, top, pad):
     labels(paths, edges, box, nodes)
     lanes = max(lane for lane, _ in slot.values()) + 1
     return {"width": int(pad * 2 + gutter + lanes * LANE_W), "floor": int(y), "paths": paths,
-            "steps": numbered(nodes, line)}
+            "steps": numbered(nodes, line), "centers": centers}
 
 
 def numbered(nodes, line):
@@ -171,7 +223,8 @@ def route(edges, slot, box, back, x0, heights, nodes):
         elif ra == rb:
             between = any((lane, ra) in taken for lane in range(min(la, lb) + 1, max(la, lb)))
             if between:
-                plans.append(("around", "bottom", "bottom"))
+                # It dips under the box between and comes into the side of the box it reaches, clear of that box's flows.
+                plans.append(("hop", "bottom", "left" if lb > la else "right"))
             else:
                 plans.append(("straight", "right" if lb > la else "left", "left" if lb > la else "right"))
         elif la == lb and not any((la, r) in taken for r in range(min(ra, rb) + 1, max(ra, rb))):
@@ -271,8 +324,8 @@ def spots_of(path, half_w, half_h):
 
 
 def labels(paths, edges, box, nodes, spots_for=spots_of):
-    """Where each arrow's label sits: the first of its spots that is clear of every box and of the labels already placed,
-    so no label covers another. The label with the fewest clear spots goes first, so a crowded one is not left without
+    """Where each arrow's label sits: the first of its spots that is clear of every box, of the labels already placed,
+    so no label covers another, and of the other arrows, so it is not read as theirs. The label with the fewest clear spots goes first, so a crowded one is not left without
     room. When no spot is clear, it takes the one that covers the least."""
     def cut(x, y, half_w, half_h, px, py, pw, ph):
         return max(0, min(x + half_w, px + pw) - max(x - half_w, px - pw)) * max(0, min(y + half_h, py + ph) - max(y - half_h, py - ph))
@@ -288,6 +341,11 @@ def labels(paths, edges, box, nodes, spots_for=spots_of):
             wanted.append((sum(not on_box(x, y, half_w, half_h) for x, y in spots), path, spots, half_w, half_h))
     placed = []
     for _, path, spots, half_w, half_h in sorted(wanted, key=lambda w: w[0]):
+        others = [point for other in paths if other is not path for point in other["points"]]
+
+        def on_arrow(x, y):
+            return any(abs(x - px) < half_w + 2 and abs(y - py) < half_h + 2 for px, py in others)
+
         def clear(x, y):
             return not on_box(x, y, half_w, half_h) and all(
                 abs(x - px) > half_w + pw or abs(y - py) > half_h + ph for px, py, pw, ph in placed)
@@ -295,6 +353,8 @@ def labels(paths, edges, box, nodes, spots_for=spots_of):
             # Covering another label hides words, so it costs far more than covering the edge of a box.
             return (sum(cut(x, y, half_w, half_h, *other) for other in placed) * 10
                     + sum(cut(x, y, half_w, half_h, cx, cy, w / 2, h / 2) for (cx, cy), (w, h) in box.values()))
-        best = next((spot for spot in spots if clear(*spot)), None) or min(spots, key=lambda spot: overlap(*spot))
+        # A label on another arrow reads as that arrow's, so a spot clear of the other arrows comes first.
+        best = (next((spot for spot in spots if clear(*spot) and not on_arrow(*spot)), None)
+                or next((spot for spot in spots if clear(*spot)), None) or min(spots, key=lambda spot: overlap(*spot)))
         path["label"] = best
         placed.append((*best, half_w, half_h))
