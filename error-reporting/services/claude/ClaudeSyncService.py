@@ -39,6 +39,20 @@ CHECKED_FILES = (("skip.txt", SKIP_ON_MAIN, os.path.join(BASE, "skip.txt")),
 # asleep most hours, and an unreachable Mac is never a Mac that deleted everything.
 SOURCE_DIR = os.path.join(BASE, "source")
 SKIP_CAP = 15
+# At most this many CLAUDE.md headings may be kept as one machine's own with an "own" line.
+OWN_CAP = 12
+# The Mac's memory notes, relative to its home. They go to the Pi and the PC as ~/.claude/mac-notes/,
+# and a CLAUDE.md section the sync writes there imports their index, so a rule kept in a note reaches
+# every session and routine on those machines. A note gone from the Mac is archived there.
+MAC_NOTES = ".claude/projects/-Users-trentontaylor/memory"
+NOTES_REL = "mac-notes/"
+NOTES_HEADING = "Notes from the Mac"
+NOTES_SECTION = ("# " + NOTES_HEADING + "\n\n"
+                 "- The owner's memory notes from the Mac, copied to ~/.claude/mac-notes/ every hour by the Claude "
+                 "sync. Their rules hold on this machine too: read a note before work it touches. The index below "
+                 "names each note by its file in that folder.\n"
+                 "- Never edit them here. A change goes into the note on the Mac, and the next sync brings it.\n\n"
+                 "@~/.claude/mac-notes/MEMORY.md")
 REMOVE_CAP = 10
 # Hours a remove line may have nothing left to remove on every machine it names before each run
 # asks for it to be cut, so a thing that comes back within a day keeps its line.
@@ -349,13 +363,14 @@ def prompt_test(host):
 
 def read_skiplist(path):
     """Reads the skip list: (mode, skips, removals, shared sections, notes, reasons apply cannot
-    run), or None. Only "mode: apply" applies; a file missing its last "end" line is never trusted."""
+    run, own headings as side -> list), or None. Only "mode: apply" applies; a file missing its
+    last "end" line is never trusted."""
     try:
         with open(path) as handle:
             raw = handle.read().splitlines()
     except OSError:
         return None
-    mode, skip, remove, sections, notes = "report", [], [], [], []
+    mode, skip, remove, sections, notes, own = "report", [], [], [], [], {}
     modes, ended = 0, False
     for number, line in enumerate(raw, 1):
         line = re.split(r"\s+#", line, maxsplit=1)[0].strip()
@@ -370,6 +385,9 @@ def read_skiplist(path):
             mode = line[len("mode: "):]
         elif line.startswith("sections:"):
             sections = [name.strip() for name in line[len("sections:"):].split(";") if name.strip()]
+        elif re.match(r"^own (mac|pi|pc):", line):
+            side, names = line[len("own "):].split(":", 1)
+            own.setdefault(side, []).extend(name.strip() for name in names.split(";") if name.strip())
         elif re.match(r"^remove \S+$", line):
             pattern = line[len("remove "):]
             if REMOVE_FILES.match(pattern) or REMOVE_HOOK.match(pattern):
@@ -387,7 +405,47 @@ def read_skiplist(path):
                                    ("it doesn't end with the end line", not ended),
                                    ("it has %d remove lines, over the cap of %d" % (len(remove), REMOVE_CAP),
                                     len(remove) > REMOVE_CAP)) if bad]
-    return mode, skip, remove, sections, notes, unsure
+    return mode, skip, remove, sections, notes, unsure, own
+
+
+def unlisted_sections(headings, shared, own, labels):
+    """The drift check: every CLAUDE.md section on a machine is either shared, so the sync keeps it
+    the same everywhere, or named on an "own" line as that machine's alone. Each other one is a rule
+    one machine follows and the rest never see, and an own line naming a heading the machine no longer
+    has is spent. Both are raised on every run until skip.txt or the machine is put right. headings
+    holds only the machines read this run. The own lines past OWN_CAP are raised too."""
+    out = []
+    count = sum(len(names) for names in own.values())
+    if count > OWN_CAP:
+        out.append("skip.txt has %d own CLAUDE.md headings, over the cap of %d: share a rule or drop one" % (
+            count, OWN_CAP))
+    for side, have in sorted(headings.items()):
+        label = labels[side]
+        loose = [h for h in have if h not in shared and h not in own.get(side, [])]
+        if loose:
+            out.append("CLAUDE.md on the %s has %d section%s that %s neither shared nor on an own line in skip.txt, "
+                       "so %s: %s" % (label, len(loose), "s" if len(loose) > 1 else "",
+                                      "are" if len(loose) > 1 else "is",
+                                      "no other machine follows them" if len(loose) > 1 else
+                                      "no other machine follows it", "; ".join(h[:60] for h in loose)))
+        spent = [h for h in own.get(side, []) if h not in have]
+        if spent:
+            out.append("skip.txt has own line%s for the %s naming a CLAUDE.md section it no longer has, so cut "
+                       "%s: %s" % ("s" if len(spent) > 1 else "", label, "them" if len(spent) > 1 else "it",
+                                   "; ".join(spent)))
+    return out
+
+
+def with_notes(source):
+    """The Mac's listing as the Pi and the PC should match it: plus the section that imports the notes.
+    A Mac listing with no notes at all keeps every copy, since that is a read gone wrong, not a Mac
+    that deleted them all."""
+    out = dict(source)
+    out["sections"] = dict(source.get("sections") or {})
+    out["sections"][NOTES_HEADING] = {"sha": hashlib.sha256(NOTES_SECTION.encode("utf-8")).hexdigest(),
+                                      "text": NOTES_SECTION}
+    out["has_notes"] = any(rel.startswith(NOTES_REL) for rel in source.get("files") or {})
+    return out
 
 
 def git_main(*args, timeout=30):
@@ -506,11 +564,11 @@ def write_by_rename(path, data):
 def refresh_source(host, skip):
     """Lists the Mac and refreshes the Pi's copy of its files, in report mode too, so the first
     apply run works even with the Mac asleep."""
-    listing = remote(host, "setup-list", payload={"skip": skip})
+    listing = remote(host, "setup-list", payload={"skip": skip, "notes": MAC_NOTES})
     old = (load(os.path.join(SOURCE_DIR, "manifest.json"), None) or {}).get("files") or {}
     want = sorted(rel for rel, info in listing["files"].items()
                   if (old.get(rel) or {}).get("sha") != info["sha"] or not os.path.isfile(source_file(rel)))
-    packed = remote(host, "setup-pack", payload={"paths": want}, timeout=600) if want else {}
+    packed = remote(host, "setup-pack", payload={"paths": want, "notes": MAC_NOTES}, timeout=600) if want else {}
     for rel in want:
         if rel not in packed:  # gone between the list and the pack
             del listing["files"][rel]
@@ -643,7 +701,7 @@ def setup_payload(source, target, diff, removable, synced):
         else:
             payload["hooks_add"].append(entry)
     for name in extra:
-        if removal(name, removable):
+        if removal(name, removable) or (name.startswith(NOTES_REL) and source.get("has_notes")):
             payload["remove_hooks" if name.startswith("hook:") else "remove_files"].append(name)
     return payload, waiting, refused, kept
 
@@ -680,7 +738,8 @@ def setup_report(label, diff, removable):
     missing, different, extra = diff
     out = ["@setup %s missing=%d different=%d extra=%d" % (label, len(missing), len(different), len(extra))]
     rows = [("missing", n) for n in missing] + [("different", n) for n in different] + \
-           [("extra", n + (" (on the removal list)" if removal(n, removable) else "")) for n in extra]
+           [("extra", n + (" (on the removal list)" if removal(n, removable) or n.startswith(NOTES_REL) else ""))
+            for n in extra]
     out += ["  %s %s" % row for row in rows[:LIST_LINES]]
     if len(rows) > LIST_LINES:
         out.append("  ... and %d more" % (len(rows) - LIST_LINES))
@@ -696,7 +755,7 @@ def setup_pass(machines, up, dry_run, state, held_by):
         # A missing list copies nothing, and says so, since every hourly run would otherwise end ok.
         return (["@setup note: no skip list at %s, so the setup wasn't compared" % SKIP_PATH],
                 ["skip list missing on this machine"])
-    mode, skip, remove, shared, skip_notes, unsure = listing
+    mode, skip, remove, shared, skip_notes, unsure, own = listing
     shared = set(shared)
     refused = []
     # Raised in report mode too: only a landed change may change the skip list or this code.
@@ -743,6 +802,9 @@ def setup_pass(machines, up, dry_run, state, held_by):
     attention = refused
     if "mac" in up:
         attention += lost_hooks(source, machines["mac"]["label"])
+    headings = {"mac": [h for h in source.get("sections") or {}]}
+    source = with_notes(source)
+    shared.add(NOTES_HEADING)
     extras = {}
     for side in SETUP_SIDES:
         label = machines[side]["label"]
@@ -753,12 +815,14 @@ def setup_pass(machines, up, dry_run, state, held_by):
         try:
             synced = state.setdefault("setup", {}).setdefault("synced", {}).setdefault(side, {})
             lines, found = setup_machine(machines[side]["ssh"], label, source, for_machine(skip, side),
-                                         for_machine(remove, side), shared, apply_on, synced, extras, side)
+                                         for_machine(remove, side), shared, apply_on, synced, extras, side,
+                                         headings)
             out += lines
             attention += found
         except Exception as error:
             out.append("@setup note: the %s's setup compare broke: %s" % (label, error))
             attention += ["the setup sync broke on the %s: %s" % (label, error)] if apply_on else []
+    attention += unlisted_sections(headings, shared, own, {side: machines[side]["label"] for side in headings})
     spent = spent_removes(remove, extras, state, time.time())
     out += ["@setup spent remove line: " + line for line in spent]
     if spent:
@@ -794,12 +858,13 @@ def spent_removes(remove, extras, state, now):
     return out
 
 
-def setup_machine(host, label, source, patterns, removable, shared, apply_on, synced, extras, side):
+def setup_machine(host, label, source, patterns, removable, shared, apply_on, synced, extras, side, headings):
     """Compares one machine with the Mac and, with apply_on, copies to it and checks it
     again from a fresh read. Returns (lines to print, attention), and puts the extras the
-    machine is left with in extras[side] once the compare finished."""
+    machine is left with in extras[side] and its CLAUDE.md headings in headings[side]."""
     out, attention = [], []
     target = remote(host, "setup-list", payload={"skip": patterns})
+    headings[side] = [h for h in target.get("sections") or {} if h != NOTES_HEADING]
     diff = setup_diff(source, target, patterns, shared)
     out += setup_report(label, diff, removable)
     if not apply_on:
@@ -831,6 +896,7 @@ def setup_machine(host, label, source, patterns, removable, shared, apply_on, sy
     out += setup_report(label + " after apply", after, removable)
     record_synced(synced, source, fresh)
     extras[side] = set(after[2])
+    headings[side] = [h for h in fresh.get("sections") or {} if h != NOTES_HEADING]
     # A copy that didn't take files a ticket. What waits on a Mac mid-edit goes next run, and
     # a kept edit has its own line above.
     left = [n for n in after[0] + after[1] if n not in waiting and n not in kept]

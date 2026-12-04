@@ -546,6 +546,9 @@ SETUP_DIRS = ("skills", "hooks")
 # The desktop app syncs this folder itself. Nothing here lists it or writes under it,
 # whatever a skip list says.
 APP_SKILLS = "skills/synced/"
+# The Mac's memory notes, copied to the Pi and the PC under this folder so a rule kept in a note
+# reaches sessions and routines there. On the Mac they are read from the folder the payload names.
+NOTES_TOP = "mac-notes"
 
 
 def payload_in():
@@ -575,10 +578,23 @@ def sha256_file(path):
     return digest.hexdigest()
 
 
-def setup_files(skip):
-    """Each skill and hook file not skipped, as path under ~/.claude -> sha256, mtime and mode."""
-    files = {}
-    for top in SETUP_DIRS:
+def note_files(notes):
+    """The Mac's memory notes (the .md files directly in ~/<notes>) as mac-notes/<name> -> info."""
+    files, folder = {}, os.path.join(HOME, *notes.split("/"))
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        path = os.path.join(folder, name)
+        if name.endswith(".md") and os.path.isfile(path):
+            info = os.stat(path)
+            files[NOTES_TOP + "/" + name] = {"sha": sha256_file(path), "mtime": info.st_mtime,
+                                             "mode": info.st_mode & 0o777}
+    return files
+
+
+def setup_files(skip, notes=None):
+    """Each skill and hook file not skipped, as path under ~/.claude -> sha256, mtime and mode, and
+    the notes: from ~/<notes> on the Mac, from ~/.claude/mac-notes on a machine they are copied to."""
+    files = note_files(notes) if notes else {}
+    for top in SETUP_DIRS + (() if notes else (NOTES_TOP,)):
         for folder, dirs, names in os.walk(os.path.join(CLAUDE_DIR, top)):
             rel_dir = os.path.relpath(folder, CLAUDE_DIR).replace("\\", "/")
             dirs[:] = sorted(d for d in dirs if not skipped(rel_dir + "/" + d + "/", skip))
@@ -654,7 +670,7 @@ def mtime(path):
         return None
 
 
-def setup_list(skip):
+def setup_list(skip, notes=None):
     path = os.path.join(CLAUDE_DIR, "CLAUDE.md")
     sections = {}
     try:
@@ -668,17 +684,19 @@ def setup_list(skip):
             sections[heading] = {"sha": hashlib.sha256(core.encode("utf-8")).hexdigest(), "text": core}
     settings_path = os.path.join(CLAUDE_DIR, "settings.json")
     settings = read_json(settings_path, {}) or {}
-    return {"at": time.time(), "files": setup_files(skip),
+    return {"at": time.time(), "files": setup_files(skip, notes),
             "sections": sections, "hooks": setup_hooks(settings, skip), "claude_md": text,
             "settings_rest": hashlib.sha256(json.dumps({k: v for k, v in settings.items() if k != "hooks"},
                                                        sort_keys=True).encode("utf-8")).hexdigest(),
             "mtimes": {"CLAUDE.md": mtime(path), "settings.json": mtime(settings_path)}}
 
 
-def setup_pack(paths):
+def setup_pack(paths, notes=None):
     out = {}
     for rel in paths:
         path = inside(rel)
+        if notes and rel.startswith(NOTES_TOP + "/") and "/" not in rel[len(NOTES_TOP) + 1:]:
+            path = os.path.join(HOME, *notes.split("/"), rel[len(NOTES_TOP) + 1:])
         if path and os.path.isfile(path):
             with open(path, "rb") as handle:
                 out[rel] = base64.b64encode(handle.read()).decode()
@@ -884,7 +902,8 @@ def setup_apply(payload):
         archive(path, rel, tag)
         done["removed"].append(rel)
         folder = os.path.dirname(path)
-        while folder != CLAUDE_DIR and os.path.basename(folder) not in SETUP_DIRS and not os.listdir(folder):
+        while folder != CLAUDE_DIR and os.path.basename(folder) not in SETUP_DIRS + (NOTES_TOP,) \
+                and not os.listdir(folder):
             os.rmdir(folder)  # an empty folder left by the move, nothing in it
             folder = os.path.dirname(folder)
     return done
@@ -1113,9 +1132,9 @@ def main(argv):
     elif mode == "file-login":
         result = file_login()
     elif mode == "setup-list":
-        result = setup_list(payload_in().get("skip") or [])
+        result = setup_list(payload_in().get("skip") or [], payload_in().get("notes"))
     elif mode == "setup-pack":
-        result = setup_pack(payload_in().get("paths") or [])
+        result = setup_pack(payload_in().get("paths") or [], payload_in().get("notes"))
     elif mode == "setup-apply":
         result = setup_apply(payload_in())
     else:
