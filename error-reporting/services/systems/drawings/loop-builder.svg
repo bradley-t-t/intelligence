@@ -60,9 +60,9 @@
 <text x="688.0" y="218.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
 <path d="M866.0 214.5L873.0 207.5M867.6 207.5L873.0 207.5L873.0 212.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
 <text x="774.0" y="239.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Continuous Build</text>
-<text x="774.0" y="254.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">While a loop waits, a Claude turn</text>
-<text x="774.0" y="269.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">builds the worst two, lands them</text>
-<text x="774.0" y="284.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">through /ship and starts again.</text>
+<text x="774.0" y="254.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">While a loop waits, a turn builds</text>
+<text x="774.0" y="269.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">the worst two, lists new Pi files</text>
+<text x="774.0" y="284.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">and lands them through /ship.</text>
 <rect x="966.0" y="185.5" width="216" height="129" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
 <path d="M976.6 199.7L979.0 202.1L983.6 196.9" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
 <text x="988.0" y="203.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
@@ -84,9 +84,9 @@
 <text x="688.0" y="354.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
 <path d="M866.0 350.5L873.0 343.5M867.6 343.5L873.0 343.5L873.0 348.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
 <text x="774.0" y="375.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Needs You</text>
-<text x="774.0" y="390.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">A loop only the owner can unblock</text>
-<text x="774.0" y="405.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">is labelled, and its question</text>
-<text x="774.0" y="420.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">goes to the owner.</text>
+<text x="774.0" y="390.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">A loop that waits on an act only</text>
+<text x="774.0" y="405.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">the owner can do goes to him.</text>
+<text x="774.0" y="420.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Any other question is sent back.</text>
 <rect x="66.0" y="329.0" width="216" height="114" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
 <circle cx="80.0" cy="343.0" r="3.4" style="fill:var(--loop)"/>
 <text x="88.0" y="346.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>

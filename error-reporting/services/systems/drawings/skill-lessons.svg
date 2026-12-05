@@ -7,18 +7,21 @@
 <path d="M269.0 250.0L370.0 250.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#skill-lessons-good)"/>
 <path d="M578.0 250.0L690.0 250.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#skill-lessons-good)"/>
 <path d="M556.7 287.5L690.0 347.9" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#skill-lessons-good)"/>
-<path d="M474.0 166.5L474.0 212.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#skill-lessons-loop)"/>
-<path d="M174.0 326.0L174.0 302.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#skill-lessons-loop)"/>
+<path d="M474.0 189.0L474.0 212.5" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#skill-lessons-miss)"/>
+<path d="M174.0 318.5L174.0 302.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#skill-lessons-loop)"/>
 <path d="M474.0 348.5L474.0 287.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#skill-lessons-loop)"/>
 <path d="M963.0 250.0L858.0 250.0" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#skill-lessons-miss)"/>
 <path d="M285.0 164.3L391.3 212.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#skill-lessons-loop)"/>
-<rect x="366.0" y="64.5" width="216" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
-<circle cx="380.0" cy="78.5" r="3.4" style="fill:var(--loop)"/>
-<text x="388.0" y="82.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="474.0" y="103.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Sent to the Mac</text>
-<text x="474.0" y="118.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">A run on the Pi sends its lessons</text>
-<text x="474.0" y="133.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">to the Mac&#x27;s copy with pi.mjs</text>
-<text x="474.0" y="148.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">push. It has not been needed yet.</text>
+<rect x="366.0" y="42.0" width="216" height="144" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
+<circle cx="380.0" cy="56.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
+<text x="388.0" y="59.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Missing Loop</text>
+<text x="474.0" y="80.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Sent to the Mac</text>
+<text x="474.0" y="95.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A run on the Pi should send its lessons</text>
+<text x="474.0" y="110.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">to the Mac&#x27;s copy with pi.mjs push, but</text>
+<text x="474.0" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">no run has done it yet. Until one does,</text>
+<text x="474.0" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the hourly sync copies the Mac&#x27;s skill</text>
+<text x="474.0" y="155.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">over a lesson the Pi wrote, and the</text>
+<text x="474.0" y="170.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">next run repeats the mistake.</text>
 <rect x="82.0" y="200.5" width="184" height="99" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--system);stroke-width:2.4"/>
 <path d="M92.6 214.7L95.0 217.1L99.6 211.9" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
 <text x="104.0" y="218.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
@@ -38,14 +41,15 @@
 <text x="774.0" y="246.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Graduation</text>
 <text x="774.0" y="261.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A lesson seen twice</text>
 <text x="774.0" y="276.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">becomes a rule.</text>
-<rect x="66.0" y="329.0" width="216" height="114" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
-<circle cx="80.0" cy="343.0" r="3.4" style="fill:var(--loop)"/>
-<text x="88.0" y="346.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="174.0" y="367.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Outcome Read-Back</text>
-<text x="174.0" y="382.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A draft, proposal, conventions or</text>
-<text x="174.0" y="397.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">orchestrate run reads what the last</text>
-<text x="174.0" y="412.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">one led to. The draft&#x27;s has not been</text>
-<text x="174.0" y="427.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">needed yet.</text>
+<rect x="66.0" y="321.5" width="216" height="129" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="80.0" cy="335.5" r="3.4" style="fill:var(--loop)"/>
+<text x="88.0" y="339.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="174.0" y="360.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Outcome Read-Back</text>
+<text x="174.0" y="375.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">A conventions or orchestrate run reads</text>
+<text x="174.0" y="390.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">what the last one led to. A draft or</text>
+<text x="174.0" y="405.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">proposal run reads its last one back</text>
+<text x="174.0" y="420.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">too, but no draft has run since that</text>
+<text x="174.0" y="435.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">was built.</text>
 <rect x="382.0" y="351.5" width="184" height="69" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
 <circle cx="396.0" cy="365.5" r="3.4" style="fill:var(--loop)"/>
 <text x="404.0" y="369.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
@@ -82,10 +86,10 @@
 <text x="629.0" y="253.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Graduates</text>
 <rect x="586.3" y="308.9" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="623.7" y="321.4" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is replaced</text>
-<rect x="453.8" y="176.8" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="474.0" y="189.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Saves</text>
-<rect x="130.9" y="307.1" width="86.1" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="174.0" y="319.6" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is read first</text>
+<rect x="433.8" y="188.6" width="80.4" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="474.0" y="201.1" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not sent yet</text>
+<rect x="130.9" y="303.5" width="86.1" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="174.0" y="316.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is read first</text>
 <rect x="428.1" y="309.0" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="474.0" y="321.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Sends findings</text>
 <rect x="885.6" y="241.0" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
