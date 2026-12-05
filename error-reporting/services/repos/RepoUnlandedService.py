@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Repo Upkeep's standing count, run every hour after snapshot.py check. Counts every branch
-that holds commits main lacks with no open PR, and every red check in reported-checks.md, on
-every run until it lands, goes or turns green: the turn raises each one once, so this is what
-keeps it in front of Trenton. Takes a reported line out once its branch is gone or its check is
-green, and records it in settled.tsv. Prints a summary, the waiting items, and
-`ATTENTION: <reason>` while anything waits. Exits 1 when GitHub could not be read."""
+that holds commits main lacks with no open PR, on every run until it lands or goes: the turn raises
+each one once, so this is what keeps it in front of Trenton. A branch reported-branches.md already
+settles, and a red check reported-checks.md already put to him, are printed but left out of the
+count and the attention line, because both files say a line in them is never raised again. Takes a
+reported line out once its branch is gone or its check is green, and records it in settled.tsv.
+Prints a summary, the waiting items, and `ATTENTION: <reason>` while anything waits. Exits 1 when
+GitHub could not be read."""
 import calendar, importlib.util, json, os, re, sys, time
 from pathlib import Path
 
@@ -60,6 +62,24 @@ def unlanded(repos, cache):
             if cache[key]:
                 out.append((r["name"], name, b["sha"], b.get("date")))
     return out
+
+
+def settled_branches():
+    """Every branch reported-branches.md settles, as (repo, branch, head SHA as written). The file
+    says a line in it is never raised again, and to match on the SHA as well as the name, so a
+    branch rebuilt under the same name with a new head is new work and is raised."""
+    if not BRANCHES.exists():
+        return set()
+    out = set()
+    for block in _verify.blocks(BRANCHES.read_text(errors="ignore")):
+        m = SETTLED_LINE.match(block[0])
+        if m:
+            out.add((m.group(1), block[0].split()[2].rstrip(","), m.group(2)))
+    return out
+
+
+def is_settled(repo, branch, sha, settled):
+    return any(r == repo and b == branch and sha.startswith(head) for r, b, head in settled)
 
 
 def job_state(repo, job, _runs={}):
@@ -149,28 +169,38 @@ def record(settled):
 def main():
     repos = json.loads(STATE.read_text())["repos"]
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
-    branches = unlanded(repos, cache)
+    found = unlanded(repos, cache)
     _verify.write_beside(str(CACHE), json.dumps(dict(list(cache.items())[-CACHE_CAP:])))
+    # Read before settle_branches rewrites the file; the SHA match is what tells a settled branch
+    # from one rebuilt under the same name.
+    held_lines = settled_branches()
+    held = [row for row in found if is_settled(row[0], row[1], row[2], held_lines)]
+    branches = [row for row in found if row not in held]
     settled = []
     settle_branches(repos, settled)
     red = settle_checks(settled)
     record(settled)
     acted = sum(1 for row in settled if row[3].startswith("acted on"))
-    print("unlanded: %d branches with commits main lacks and no PR, %d reported red checks; "
-          "settled this run: %d acted on, %d other" % (len(branches), len(red), acted,
-                                                       len(settled) - acted))
+    print("unlanded: %d branches with commits main lacks and no PR, %d of them settled in "
+          "reported-branches.md; %d reported red checks; settled this run: %d acted on, %d other"
+          % (len(found), len(held), len(red), acted, len(settled) - acted))
     for repo, name, sha, when in branches:
         print("  - branch %s %s, head %s, last commit %s" % (repo, name, sha[:7], (when or "?")[:10]))
+    for repo, name, sha, when in held:
+        print("  - settled branch %s %s, head %s, last commit %s: reported-branches.md holds it, "
+              "so it is not raised" % (repo, name, sha[:7], (when or "?")[:10]))
     for repo, job, state in red:
-        print("  - check %s job %s: %s" % (repo, job, state))
+        print("  - check %s job %s: %s; reported-checks.md has it, so it is not raised" % (repo, job, state))
     for kind, repo, item, how in settled:
         print("  - settled %s %s %s: %s" % (kind, repo, item, how))
     why = []
     if branches:
         why.append("%d branches hold work that is on no pull request and not on main; "
                    "land, open a pull request for, or delete each one" % len(branches))
-    if red:
-        why.append("%d checks on main are still red" % len(red))
+    # A red check reaches this list only out of reported-checks.md, which says a job in it is never
+    # reported again, so it is printed above and never raised. A branch another system already
+    # tickets is still counted: reported-branches.md is the only record of a branch being settled,
+    # and dropping one on another routine's word would hide work nobody has taken.
     if why:
         print("ATTENTION: " + "; ".join(why))
 
