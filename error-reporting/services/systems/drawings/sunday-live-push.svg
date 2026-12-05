@@ -10,10 +10,10 @@
 <path d="M873.3 159.0L974.7 205.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
 <path d="M281.0 201.5L394.0 150.3" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
 <path d="M1074.0 333.5L1074.0 295.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
-<path d="M774.0 197.5L774.0 159.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
+<path d="M774.0 190.0L774.0 159.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
 <path d="M670.0 202.9L554.0 150.3" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
-<path d="M519.3 333.5Q607.2 231.5 710.1 159.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
-<path d="M774.0 333.5L774.0 302.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
+<path d="M525.7 326.0Q607.2 231.5 710.1 159.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
+<path d="M774.0 333.5L774.0 310.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
 <path d="M284.5 335.9L674.7 159.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#sunday-live-push-good)"/>
 <rect x="66.0" y="72.0" width="216" height="84" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
 <path d="M76.6 86.2L79.0 88.6L83.6 83.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
@@ -46,14 +46,15 @@
 <text x="174.0" y="254.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">It reads Calendar and Mail on</text>
 <text x="174.0" y="269.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">the Mac, or by way of the Pi</text>
 <text x="174.0" y="284.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">when macOS blocks that.</text>
-<rect x="673.0" y="200.5" width="202" height="99" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
-<circle cx="687.0" cy="214.5" r="3.4" style="fill:var(--loop)"/>
-<text x="695.0" y="218.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<path d="M859.0 214.5L866.0 207.5M860.6 207.5L866.0 207.5L866.0 212.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="774.0" y="239.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Hourly Watchdog</text>
-<text x="774.0" y="254.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">It opens a ticket when the</text>
-<text x="774.0" y="269.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">file is five minutes old or</text>
-<text x="774.0" y="284.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">the agent is off or failing.</text>
+<rect x="673.0" y="193.0" width="202" height="114" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
+<circle cx="687.0" cy="207.0" r="3.4" style="fill:var(--loop)"/>
+<text x="695.0" y="210.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<path d="M859.0 207.0L866.0 200.0M860.6 200.0L866.0 200.0L866.0 205.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="774.0" y="231.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Routine Watchdog</text>
+<text x="774.0" y="246.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Every 15 minutes it opens a</text>
+<text x="774.0" y="261.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">ticket when the file is five</text>
+<text x="774.0" y="276.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">minutes old or the agent is</text>
+<text x="774.0" y="291.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">off or failing.</text>
 <rect x="970.0" y="208.0" width="208" height="84" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
 <circle cx="984.0" cy="222.0" r="3.4" style="fill:var(--help)"/>
 <text x="992.0" y="225.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
@@ -61,13 +62,14 @@
 <text x="1074.0" y="246.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Live Picture Service</text>
 <text x="1074.0" y="261.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It reads the file each minute</text>
 <text x="1074.0" y="276.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">for Sunday&#x27;s answers.</text>
-<rect x="366.0" y="336.5" width="216" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
-<circle cx="380.0" cy="350.5" r="3.4" style="fill:var(--loop)"/>
-<text x="388.0" y="354.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="474.0" y="375.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Minute Check</text>
-<text x="474.0" y="390.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each hour the watchdog counts the</text>
-<text x="474.0" y="405.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">minutes the file was over 75 seconds</text>
-<text x="474.0" y="420.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">old. It has not been needed yet.</text>
+<rect x="366.0" y="329.0" width="216" height="114" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="380.0" cy="343.0" r="3.4" style="fill:var(--loop)"/>
+<text x="388.0" y="346.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="474.0" y="367.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Minute Check</text>
+<text x="474.0" y="382.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The watchdog counts the minutes in</text>
+<text x="474.0" y="397.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the last hour that the file was over</text>
+<text x="474.0" y="412.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">75 seconds old. It has not been</text>
+<text x="474.0" y="427.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">needed yet.</text>
 <rect x="666.0" y="336.5" width="216" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
 <circle cx="680.0" cy="350.5" r="3.4" style="fill:var(--loop)"/>
 <text x="688.0" y="354.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
@@ -89,8 +91,8 @@
 <text x="174.0" y="367.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Pi Pull</text>
 <text x="174.0" y="382.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">When the file is three minutes</text>
 <text x="174.0" y="397.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">old the Pi fetches it from the</text>
-<text x="174.0" y="412.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Mac. Most of an hour of pulls</text>
-<text x="174.0" y="427.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">opens a ticket.</text>
+<text x="174.0" y="412.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Mac. More than 20 pulls in an</text>
+<text x="174.0" y="427.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">hour opens a ticket.</text>
 <rect x="311.5" y="105.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="331.8" y="117.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Feeds</text>
 <rect x="593.3" y="105.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
@@ -103,14 +105,14 @@
 <text x="330.8" y="182.4" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Reads</text>
 <rect x="1016.7" y="307.1" width="114.6" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="1074.0" y="319.6" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Drops old sections</text>
-<rect x="748.0" y="171.1" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="774.0" y="183.6" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Watches</text>
+<rect x="748.0" y="169.2" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="774.0" y="181.8" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Watches</text>
 <rect x="570.7" y="159.3" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="593.8" y="171.8" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Checks</text>
-<rect x="550.8" y="229.9" width="120.3" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="610.9" y="242.4" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Counts late minutes</text>
-<rect x="733.8" y="309.0" width="80.4" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="774.0" y="321.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Reports gaps</text>
+<rect x="552.4" y="228.0" width="120.3" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="612.6" y="240.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Counts late minutes</text>
+<rect x="733.8" y="310.9" width="80.4" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="774.0" y="323.4" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Reports gaps</text>
 <rect x="456.6" y="239.7" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="476.8" y="252.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Pulls</text>
 </g></svg>
