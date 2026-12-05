@@ -109,15 +109,10 @@ def parse_day(s):
     except ValueError:
         return None
 
-def mail_failed(digest):
-    """Whether this run's mail read failed (no digest, or an Outlook error in it)."""
-    return not digest or any(k == "outlook" or k.startswith("outlook.") for k in (digest.get("errors") or {}))
-
 def stale(run):
     """Flags open leads untouched for LEAD_DAYS (at most every RELIST_DAYS) and expires old
-    suggestions, writing runs/<stamp>/stale.json. Returns None when the mail read failed."""
-    digest = load(os.path.join(run, "digest.json"), {}) or {}
-    if mail_failed(digest):
+    suggestions, writing runs/<stamp>/stale.json. Returns None when the collector wrote nothing."""
+    if not load(os.path.join(run, "digest.json"), {}):
         return None
     with open(LEADS) as f: doc = json.load(f)
     if not isinstance(doc, dict) or not isinstance(doc.get("leads"), list):
@@ -171,7 +166,7 @@ if __name__ == "__main__":
         except (ValueError, OSError) as e:
             print("stale: skipped, leads.json or state.json could not be read or written (%s)" % e); sys.exit(1)
         if res is None:
-            print("stale: skipped, mail could not be read"); sys.exit(0)
+            print("stale: skipped, the collector wrote nothing"); sys.exit(0)
         out, expired = res
         print("stale: flagged=%d no_date=%d suggestions expired=%d" % (len(out["flagged"]), len(out["no_date"]), expired))
     else:

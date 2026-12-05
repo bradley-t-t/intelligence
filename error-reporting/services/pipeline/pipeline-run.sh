@@ -42,7 +42,7 @@ say "collect"
 timeout 2400 "$CRED" supabase-service-role-sunday=SUPABASE_SERVICE_ROLE_KEY stripe-restricted-readonly-taylorurl=STRIPE_API_KEY \
   -- python3 "$PIPE/collect.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("collect exited $?")
 if [ ! -s "$RUN/digest.json" ]; then
-  PROBLEMS+=("the collector produced nothing, so today's email and Supabase changes weren't read; the leads below are from the last good run")
+  PROBLEMS+=("the collector produced nothing, so today's Supabase and Stripe changes weren't read; the leads below are from the last good run")
 else
   ERRS=$(python3 -c 'import json,sys; e=json.load(open(sys.argv[1])).get("errors",{}); print("; ".join("%s: %s"%(k,str(v)[:160]) for k,v in e.items()))' "$RUN/digest.json")
   [ -n "$ERRS" ] && PROBLEMS+=("sources failed: $ERRS")
