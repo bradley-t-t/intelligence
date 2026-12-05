@@ -2,13 +2,15 @@
 """Pushes commits that exist on only this disk, then removes finished worktrees and branches that lose
 nothing. It is piped over ssh to the Mac (Python 3.9) and the PC, so it uses the standard library only.
 On the Pi it runs with --root=<home> --push-only: it pushes what is only there and removes nothing. A worktree
-folder whose git record is gone is an error on every machine, so the run's status line raises it."""
+folder whose git record is gone keeps its files and loses the history that could push them, so its files go up
+as a rescue branch instead; only a folder that cannot be rescued is an error the run's status line raises."""
 import json
 import os
 import re
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 
 DRY = "--dry-run" in sys.argv
@@ -21,14 +23,26 @@ DAY = 86400
 # Dot folders of a whole home folder that only tools refill: the walk skips them on the Pi.
 HOME_CACHES = {".cache", ".npm", ".gradle", ".deno", ".java", ".keras", ".m2", ".cargo", ".rustup", ".nvm",
                ".pyenv", ".mozilla", ".pki", ".dbus", ".runelite", ".hawtjni", "Trash", "node_modules"}
+# Written into a folder whose files have been rescued, so a later run names the branch, not pushes it twice.
+RESCUED = ".rescued-to-origin"
 report = {"host": socket.gethostname(), "checkouts": 0, "pushed": [], "swept": [], "left": [], "errors": []}
 
 
-def git(cwd, *args, check=True):
-    done = subprocess.run(["git", "-C", cwd] + list(args), capture_output=True, text=True, timeout=600)
+def git(cwd, *args, **kwargs):
+    check = kwargs.pop("check", True)
+    env = kwargs.pop("env", None)
+    assert not kwargs, kwargs
+    done = subprocess.run(["git", "-C", cwd] + list(args), capture_output=True, text=True, timeout=600, env=env)
     if check and done.returncode:
         raise RuntimeError("git %s in %s: %s" % (" ".join(args[:2]), cwd, (done.stderr or done.stdout).strip()[-300:]))
     return done.stdout.strip()
+
+
+def ours(cwd):
+    """True when this checkout's origin belongs to one of the owners the run was given."""
+    url = subprocess.run(["git", "-C", cwd, "remote", "get-url", "origin"], capture_output=True, text=True).stdout
+    owner = re.search(r"github\.com[:/]([^/]+)/", url)
+    return bool(owner) and owner.group(1).lower() in OWNERS
 
 
 def lost_record(top):
@@ -45,6 +59,49 @@ def lost_record(top):
     return None if os.path.isdir(record) else record
 
 
+def rescue_lost(top, record):
+    """Puts a lost-record worktree's files on origin, and returns the branch they went up as.
+
+    The folder's history went with its git record, so there is no commit left for push() to send; the files
+    themselves are still here, and the repository the record pointed into is still the one they belong to. They
+    go up as a single root commit on a rescue branch, carrying that repository's ignore rules, which is the same
+    shape push() uses for a commit nothing points at. Returns None when there is nowhere to send them - the
+    repository is gone, it is not an owner's, or the folder holds nothing that is not rebuildable - so the
+    caller raises the folder instead of reporting it rescued.
+    """
+    # Asked before the repository is, so a folder already proven on origin keeps that answer even when the
+    # clone it came from is later removed.
+    done = os.path.join(top, RESCUED)
+    if os.path.isfile(done):
+        with open(done, errors="ignore") as handle:
+            return handle.readline().strip() or None
+    parent = record.split(os.sep + ".git" + os.sep + "worktrees" + os.sep)[0]
+    if not os.path.isdir(os.path.join(parent, ".git")) or not ours(parent):
+        return None
+    # The parent's own index is left alone: a run of this can land while someone is staging in it.
+    where = ["--git-dir=" + os.path.join(parent, ".git"), "--work-tree=" + top]
+    env = dict(os.environ, GIT_INDEX_FILE=os.path.join(tempfile.mkdtemp(), "index"))
+    git(top, *(where + ["add", "-A"]), env=env)
+    tree = git(top, *(where + ["write-tree"]), env=env)
+    if not tree or not git(top, *(where + ["ls-tree", "-r", "--name-only", tree]), env=env):
+        return None
+    sha = git(top, *(where + ["commit-tree", tree, "-m", "Rescue the %s worktree folder, which lost its git "
+              "record\n\nIts files are still on the disk but the history that could push them is not, so they go "
+              "up as they stand, with this repository's ignore rules applied." % os.path.basename(top)]), env=env)
+    branch = "rescue/%s" % sha[:7]
+    if DRY:
+        report["pushed"].append("%s: would rescue its files as %s" % (top, branch))
+        return branch
+    git(parent, "push", "origin", "%s:refs/heads/%s" % (sha, branch))
+    # Proven on origin before the folder is called safe to delete, because that is what the marker claims.
+    if not git(parent, "ls-remote", "origin", "refs/heads/" + branch):
+        raise RuntimeError("pushed %s from %s, and origin does not show it" % (branch, top))
+    with open(done, "w") as handle:
+        handle.write(branch + "\n")
+    report["pushed"].append("%s: files of a lost-record worktree as %s" % (top, branch))
+    return branch
+
+
 def checkouts():
     for top, dirs, files in os.walk(ROOT):
         depth = top[len(ROOT):].count(os.sep)
@@ -53,9 +110,21 @@ def checkouts():
         elif os.path.isfile(os.path.join(top, ".git")):
             record = lost_record(top)
             if record:
-                report["errors"].append("worktree folder %s lost its git record (%s is gone), so nothing it "
-                                        "holds can be pushed: copy out what is not on GitHub, then delete it"
-                                        % (top, record))
+                try:
+                    branch = rescue_lost(top, record)
+                except (RuntimeError, OSError, subprocess.TimeoutExpired) as error:
+                    report["errors"].append("worktree folder %s lost its git record and its files could not be "
+                                            "rescued: %s" % (top, str(error)[:200]))
+                else:
+                    if branch:
+                        report["left"].append({"path": top, "reason": "its git record is gone and its files %s "
+                                               "on origin as %s, so nothing here is on this disk alone: it can "
+                                               "be deleted" % ("would be" if DRY else "are", branch)})
+                    else:
+                        report["errors"].append("worktree folder %s lost its git record (%s is gone) and the "
+                                                "repository it belonged to is not here, so nothing it holds can "
+                                                "be pushed: copy out what is not on GitHub, then delete it"
+                                                % (top, record))
                 dirs[:] = []
                 continue
         # A home folder's caches and the trash hold no work of anyone's; every other dot folder is walked.
@@ -200,9 +269,7 @@ def tend(cwd, busy):
 def main():
     busy = busy_dirs() if sys.platform != "win32" and not PUSH_ONLY else None
     for cwd in checkouts():
-        url = subprocess.run(["git", "-C", cwd, "remote", "get-url", "origin"], capture_output=True, text=True).stdout
-        owner = re.search(r"github\.com[:/]([^/]+)/", url)
-        if not owner or owner.group(1).lower() not in OWNERS:
+        if not ours(cwd):
             continue
         report["checkouts"] += 1
         try:
