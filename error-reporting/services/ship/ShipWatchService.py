@@ -7,6 +7,7 @@ answer. Commits carry no AI attribution."""
 import datetime
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -25,21 +26,63 @@ WINDOW = 2 * 3600
 LOAD_TRIES = 3
 LOAD_GAP = 15
 LOAD_TIMEOUT = 20
+# A read of GitHub that failed before it reached GitHub is tried again rather than ending the run:
+# this watch fires every five minutes over a home connection, and a few seconds with no route out
+# is normal there. The pauses are short enough that the whole retry fits well inside one tick.
+READ_TRIES = 3
+READ_GAP = 8
+# How long GitHub may stay unreachable before the run says so as attention. Inside it, a tick that
+# could not reach GitHub is named in the status line and left as ok, the way the janitor names a
+# machine that is asleep. Past it, nothing has watched a release for half an hour, which is the
+# thing this routine exists to do, so it is raised - and it stays well inside WINDOW, so a release
+# that broke during the outage is still inside the window the next reachable tick reads.
+UNREACHABLE_GRACE = 1800
+UNREACHABLE_KEY = "github-unreachable"
 DRY = "--dry-run" in sys.argv
+
+# Failures that happened before the request reached GitHub at all: no DNS answer, no route, no
+# handshake. Only these are retried, and retrying one cannot repeat work on GitHub's side because
+# nothing of the request ever arrived. An HTTP status is deliberately not in here - a 502 can come
+# back from a request the server did carry out.
+TRANSIENT = re.compile(
+    r"error connecting to|could not resolve host|temporary failure in name resolution|"
+    r"name or service not known|network is unreachable|connection refused|connection reset|"
+    r"no route to host|handshake failure|tls handshake timeout|operation timed out",
+    re.I)
+
+
+class Unreachable(RuntimeError):
+    """GitHub could not be reached, as against GitHub answering something unwelcome."""
+
 
 REPOS = """query($o: String!) { repositoryOwner(login: $o) { repositories(first: 100, isArchived: false,
   ownerAffiliations: OWNER) { nodes { nameWithOwner homepageUrl deployments { totalCount } } } } }"""
 
 
-def run(*args, cwd=None, check=True):
-    done = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=300)
-    if check and done.returncode:
-        raise RuntimeError("%s: %s" % (" ".join(args[:3]), (done.stderr or done.stdout).strip()[-300:]))
-    return done
+def run(*args, cwd=None, check=True, tries=1):
+    """Runs the command. `tries` above one tries again when it failed before reaching GitHub, and
+    on the last of those raises Unreachable rather than RuntimeError, so the caller can tell a
+    missing route from an answer it does not like. Pass `tries` only for a call that reads."""
+    tries = max(1, tries)
+    for attempt in range(1, tries + 1):
+        done = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=300)
+        if not done.returncode:
+            return done
+        why = (done.stderr or done.stdout).strip()[-300:]
+        named = " ".join(args[:3])
+        gone = TRANSIENT.search(why) is not None
+        if gone and attempt < tries:
+            print("%s did not get through (%s); trying again in %gs, %d of %d"
+                  % (named, " ".join(why.split()), READ_GAP, attempt + 1, tries), file=sys.stderr)
+            time.sleep(READ_GAP)
+            continue
+        if not check:
+            return done
+        raise (Unreachable if gone else RuntimeError)("%s: %s" % (named, why))
 
 
-def gh_json(*args):
-    return json.loads(run("gh", *args).stdout or "null")
+def gh_json(*args, tries=READ_TRIES):
+    return json.loads(run("gh", *args, tries=tries).stdout or "null")
 
 
 def stamp(iso):
@@ -114,17 +157,18 @@ def revert(repo, r, message):
         print("would revert %s on %s by pull request from %s" % (short, repo, branch))
         return None
     # A branch with no pull request is a revert that was pushed and never opened.
-    pushed = run("gh", "api", "repos/%s/branches/%s" % (repo, branch), check=False).returncode == 0
+    pushed = run("gh", "api", "repos/%s/branches/%s" % (repo, branch), check=False,
+                 tries=READ_TRIES).returncode == 0
     return (open_revert if pushed else push_revert)(repo, r, message, branch)
 
 
 def push_revert(repo, r, message, branch):
     work = os.path.join(SHIP, "work", repo.split("/")[1])
     if os.path.isdir(os.path.join(work, ".git")):
-        run("git", "fetch", "--prune", "origin", cwd=work)
+        run("git", "fetch", "--prune", "origin", cwd=work, tries=READ_TRIES)
     else:
         os.makedirs(os.path.dirname(work), exist_ok=True)
-        run("gh", "repo", "clone", repo, work)
+        run("gh", "repo", "clone", repo, work, tries=READ_TRIES)
     run("git", "checkout", "-q", "-B", branch, "origin/main", cwd=work)
     who = ["-c", "user.name=" + mtoa_config.get("user.git_name"), "-c", "user.email=" + mtoa_config.get("user.git_email")]
     if run("git", *who, "revert", "--no-edit", r["headSha"], cwd=work, check=False).returncode:
@@ -266,11 +310,13 @@ def second_failure(state, repo, r, runs):
 
 def watch(state, repo, host=""):
     listed = run("gh", "run", "list", "-R", repo, "-w", "CI", "-b", "main", "-e", "push", "-L", "20", "--json",
-                 "databaseId,conclusion,status,headSha,createdAt,attempt,url,displayTitle", check=False)
+                 "databaseId,conclusion,status,headSha,createdAt,attempt,url,displayTitle", check=False,
+                 tries=READ_TRIES)
     if "could not find any workflows" in listed.stderr:
         return
     if listed.returncode:
-        raise RuntimeError(listed.stderr.strip()[-300:])
+        why = listed.stderr.strip()[-300:]
+        raise (Unreachable if TRANSIENT.search(why) else RuntimeError)(why)
     runs = json.loads(listed.stdout)
     runs.sort(key=lambda x: x["createdAt"], reverse=True)
     for r in runs:
@@ -290,12 +336,58 @@ def watch(state, repo, host=""):
                 second_failure(state, repo, r, runs)
 
 
+def mark_unreachable(state):
+    """Notes that this tick could not read GitHub, and returns how long the outage has run."""
+    was = state.get(UNREACHABLE_KEY) or {}
+    since = was.get("since") or time.time()
+    if not DRY:
+        state[UNREACHABLE_KEY] = {"at": time.time(), "since": since}
+        save_state(state)
+    return time.time() - since
+
+
+def mark_reachable(state):
+    """Clears the mark after a tick that did read GitHub, so the grace starts from the next outage."""
+    if state.pop(UNREACHABLE_KEY, None) is not None and not DRY:
+        save_state(state)
+
+
+def plain_wait(seconds):
+    """A wait in whole minutes, for a line a person reads."""
+    minutes = int(seconds // 60)
+    if minutes < 1:
+        return "under a minute"
+    return "%d minute%s" % (minutes, "" if minutes == 1 else "s")
+
+
+def unreachable_status(state, did, why):
+    """The status line for a tick that could not read GitHub. Inside the grace it is named and left
+    ok, the way the janitor names a machine that is asleep: a few seconds with no route out is a
+    normal thing here and the next tick is five minutes away. Past the grace, releases have gone
+    unwatched long enough to be worth raising."""
+    waited = mark_unreachable(state)
+    # gh's connection error is two lines, and routine-deliver.py reads the lines after a status
+    # line as the rest of its sentence, so the reason is squashed onto one.
+    why = " ".join(str(why).split())[:200]
+    if waited > UNREACHABLE_GRACE:
+        print("ROUTINE-STATUS: attention GitHub has not been reachable for %s, so no release has been "
+              "watched in that time: %s" % (plain_wait(waited), why))
+    else:
+        print("ROUTINE-STATUS: ok %s - GitHub was not reachable this run: %s" % (did, why))
+
+
 def main():
     os.makedirs(SHIP, exist_ok=True)
     state = load_state()
     nodes = []
     for owner in mtoa_config.get("github.owners") or []:
-        found = gh_json("api", "graphql", "-f", "query=" + REPOS, "-f", "o=" + owner)
+        try:
+            found = gh_json("api", "graphql", "-f", "query=" + REPOS, "-f", "o=" + owner)
+        except Unreachable as error:
+            # The repo list is the first read of the run and the one every other read needs, so a
+            # route that is gone for a few seconds used to end the whole run on a traceback - no
+            # status line, exit 1, which the runner reads as a crash and raises to the owner.
+            return unreachable_status(state, "nothing was watched", error)
         nodes += found["data"]["repositoryOwner"]["repositories"]["nodes"]
     ignored = not_ours()
     served = {site_host(n["homepageUrl"]) for n in nodes if n["deployments"]["totalCount"]}
@@ -308,10 +400,13 @@ def main():
         host = host if ours(host, ignored, served) else ""
         if n["deployments"]["totalCount"] or host:
             repos.append((n["nameWithOwner"], host))
-    failed = 0
+    failed = gone = 0
     for repo, host in repos:
         try:
             watch(state, repo, host)
+        except Unreachable as error:
+            gone += 1
+            print("%s: %s" % (repo, error), file=sys.stderr)
         except (RuntimeError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
             failed += 1
             print("%s: %s" % (repo, error), file=sys.stderr)
@@ -319,8 +414,18 @@ def main():
     # that takes a status line; a repo whose runs could not be read is the one thing worth raising.
     did = "watched %d repos, %d of them loaded directly" % (
         len(repos), sum(1 for _, h in repos if h))
-    print("ROUTINE-STATUS: attention %s, and %d could not be read" % (did, failed) if failed
-          else "ROUTINE-STATUS: ok " + did)
+    # Every repo gone at once is the route, not the repos, so it goes through the same grace as a
+    # listing that never got out. Nothing is lost by waiting: a repo is only written into the state
+    # once its read succeeded, so the next tick with a route reads it again.
+    if repos and gone == len(repos):
+        return unreachable_status(state, did, "none of the %d repos could be read" % gone)
+    mark_reachable(state)
+    if failed:
+        print("ROUTINE-STATUS: attention %s, and %d could not be read" % (did, failed))
+    elif gone:
+        print("ROUTINE-STATUS: ok %s, and %d could not be reached this run" % (did, gone))
+    else:
+        print("ROUTINE-STATUS: ok " + did)
 
 
 if __name__ == "__main__":
