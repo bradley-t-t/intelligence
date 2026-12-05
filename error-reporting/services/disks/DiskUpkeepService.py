@@ -28,7 +28,7 @@ LOG_PATH = os.path.join(HOME, "routine-logs", "disk-upkeep.log")
 CLEANERS = {"mac": "clean_mac.sh", "linux": "clean_linux.sh", "windows": "clean_windows.ps1"}
 CONNECT_WAIT = 20       # seconds ssh waits to connect to a machine that answered last run
 CONNECT_WAIT_MISSED = 5  # and to one that did not, so a machine gone for weeks costs 5 s an hour
-UNREACHED_DAYS = 3      # missed this long in a row, a machine is raised once a day
+UNREACHED_DAYS = 3      # missed this long in a row, a machine is raised every run
 UNCOUNTED_HOURS = 6     # a machine that answers but whose caps fail this long is raised every run
 REMOTE_PS1 = "disk-upkeep-clean.ps1"
 CAPS_PATH = os.path.join(BASE, "caps.json")
@@ -957,18 +957,18 @@ def run_all(dry, force, only):
         else:
             notes += ["%s (%s)" % (note, name) for note in caps.pop("notes")]
             saved[name] = dict(caps, at=now)
-    # A machine missed UNREACHED_DAYS in a row is raised in the run's status once a day (the
-    # day starting 02:00), until a clean reaches it again.
+    # Every clause below is raised on every run it stands for, and none of them is timed. That is
+    # the rule for this line, not a detail: routine-deliver.py holds a standing complaint only
+    # while its wording keeps, so a clause that comes and goes by the clock rewords the line twice
+    # a day, and the identical standing condition reads as a new failure each time - emailed again,
+    # ticketed again, and given a repair turn with nothing in it to repair. The hourly repeat is
+    # held there, by the send hold and MAX_SENDS, and must not be held again here.
+    # A machine missed UNREACHED_DAYS in a row is raised until a clean reaches it again.
     attention = list(crashed)
     if not dry:
-        day = datetime.fromtimestamp(cycle_start(now)).strftime("%Y-%m-%d")
         for device in machines:
-            entry = entries[device["name"]]
-            since = entry.get("misses_since")
-            if not since:
-                entry.pop("attention_on", None)
-            elif now - since >= UNREACHED_DAYS * 86400 and entry.get("attention_on") != day:
-                entry["attention_on"] = day
+            since = entries[device["name"]].get("misses_since")
+            if since and now - since >= UNREACHED_DAYS * 86400:
                 attention.append("%s not reached since %s" % (
                     device["name"], datetime.fromtimestamp(since).strftime("%Y-%m-%d")))
         # A disk short of room is raised every run until a clean finds room again.
