@@ -5,7 +5,9 @@
 # ten minutes of it ending. No turn starts when no loop waits, or when neither main nor the waiting
 # tickets changed since a run that built nothing. This script, not the turn, decides whether the run is
 # ok, and it reports a builder that draws its own loop as a check: only the systems judge, after a run
-# proves the loop, may do that.
+# proves the loop, may do that. A run whose own work is done and whose one remaining item is an act
+# only the owner can carry out ends on `decision`, not `attention`: it is emailed and ticketed the
+# same, and it starts no repair agent, because nothing an agent may edit stands in its way.
 set -uo pipefail
 
 ID=loop-builder
@@ -26,6 +28,8 @@ set +a
 CLAUDE=$(command -v claude || echo "$HOME/.local/bin/claude")
 
 attention() { echo "ROUTINE-STATUS: attention $1"; exit 0; }
+# The owner's own act, not a fault: the same email and ticket, and no repair turn sent after it.
+decision() { echo "ROUTINE-STATUS: decision $1"; exit 0; }
 
 [ -f "$PROMPT" ] || attention "no prompt at $PROMPT"
 [ -d "$REPO/.git" ] || gh repo clone bradley-t-t/intelligence "$REPO" -- -q || attention "the repo could not be cloned"
@@ -93,6 +97,11 @@ done
 # take.
 ACTS='sign-in|payment|device|money|client'
 NEEDS=
+# A need the owner alone can act on, and a choice the queue has already refused once, are the
+# owner's to make: the run ends on `decision`, which sends no repair agent. A need that reached the
+# owner because GitHub could not be read or written, or because the question named no ticket, is a
+# fault an agent can work on, so one of those on the line keeps the run on `attention`.
+FAULT=
 add_need() { NEEDS="${NEEDS:+$NEEDS;}$1"; }
 while IFS= read -r LINE; do
   Q=${LINE#NEEDS-YOU: }
@@ -105,6 +114,7 @@ while IFS= read -r LINE; do
     --jq '[.comments[] | select(.body | test("SENT-BACK: "))] | length' 2>/dev/null || echo unknown)
   if [ -z "$N" ] || [ "$SENT" != 0 ]; then
     echo "a question with no owner-only act that the queue will not take, so it goes to the owner: $Q"
+    if [ -z "$N" ] || [ "$SENT" = unknown ]; then FAULT=1; fi
     add_need "$Q"
   elif gh issue comment "$N" --repo "$TICKETS" --body "The run script read this as a question the builder could have answered itself: it names no act only the owner can carry out (a sign-in, a payment, a device in his hands, moving money, a promise to a client). Take the option that already runs on this machine, build the smallest loop on it, and say here what you chose, what you turned down and that one line changes it later.
 
@@ -113,9 +123,16 @@ SENT-BACK: this choice is the builder's own to make, not the owner's." >/dev/nul
     echo "sent back to the queue, no owner-only act named: $Q"
   else
     echo "the ticket could not be sent back, so it goes to the owner: $Q"
+    FAULT=1
     add_need "$Q"
   fi
 done < <(grep -E '^NEEDS-YOU: ' "$LOG" | head -3)
-[ -z "$NEEDS" ] || attention "Needs you: $NEEDS"
+if [ -n "$NEEDS" ]; then
+  if [ -n "$FAULT" ]; then
+    attention "Needs you: $NEEDS"
+  else
+    decision "Needs you: $NEEDS"
+  fi
+fi
 grep -qE '^(BUILT|DECLINED|NOTHING-BUILT): ' "$LOG" || attention "the Loop Builder stopped before it reported what it built"
 echo "ROUTINE-STATUS: ok"
