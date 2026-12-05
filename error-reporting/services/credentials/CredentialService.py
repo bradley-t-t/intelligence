@@ -5,8 +5,10 @@
 
 A credential the store doesn't hold is named on stderr and left unset. The store is `secrets.backend`
 in the profile, or MTOA_SECRETS_BACKEND for one run: cryptofort, env, keychain or 1password.
-A silent vault gets 20 seconds per call, and its handshake is retried with a growing pause until a
-150-second budget runs out (MTOA_VAULT_START_TIMEOUT, MTOA_VAULT_CALL_TIMEOUT,
+A silent vault gets 20 seconds per call. Its handshake is retried with a growing pause, and the
+first try waits only 5 seconds because a handshake that is going to answer answers in about one,
+doubling toward the 20-second cap on each try, until a 150-second budget runs out
+(MTOA_VAULT_START_FIRST_TIMEOUT, MTOA_VAULT_START_TIMEOUT, MTOA_VAULT_CALL_TIMEOUT,
 MTOA_VAULT_START_BUDGET, MTOA_VAULT_START_TRIES).
 """
 
@@ -51,6 +53,17 @@ VAULT_START_BUDGET = float(os.environ.get("MTOA_VAULT_START_BUDGET", "150"))
 VAULT_START_TRIES = max(1, int(os.environ.get("MTOA_VAULT_START_TRIES", "6")))
 VAULT_RETRY_PAUSE = float(os.environ.get("MTOA_VAULT_RETRY_PAUSE", "1"))
 VAULT_RETRY_PAUSE_CAP = float(os.environ.get("MTOA_VAULT_RETRY_PAUSE_CAP", "15"))
+
+# What the FIRST handshake try waits, before the timeout doubles toward VAULT_START_TIMEOUT. A
+# handshake that is going to answer answers fast: measured on this Pi at 1.0s idle, 1.3s for a whole
+# read, and 2.3-2.9s for each of eight at once at load average 8. The stall is not the network -
+# forty round trips to the vault's own Supabase project medianed 0.14s and peaked at 0.26s - it is a
+# fresh node process that has not reached its first answer, and a fresh one almost always does.
+# So the first try is sized to the slowest healthy handshake, not to the worst stall: a stall then
+# costs about 5s before the next try instead of a full 20, which is what a routine firing every
+# minute loses to it. Later tries grow back to the cap, so a store that really is slow to open still
+# gets a long window, and the whole wait is still bounded by VAULT_START_BUDGET.
+VAULT_START_FIRST_TIMEOUT = float(os.environ.get("MTOA_VAULT_START_FIRST_TIMEOUT", "5"))
 
 
 class VaultUnreachable(RuntimeError):
@@ -267,12 +280,13 @@ def open_vault(tries=None, budget=None):
     started = time.monotonic()
     deadline = started + budget
     pause = VAULT_RETRY_PAUSE
+    want = min(VAULT_START_FIRST_TIMEOUT, VAULT_START_TIMEOUT)
     for attempt in range(1, tries + 1):
         # The last try gets whatever is left rather than a full timeout, so the budget is the whole
         # of what the caller waits for.
         left = deadline - time.monotonic()
         try:
-            return Vault(round(max(1.0, min(VAULT_START_TIMEOUT, left)), 1))
+            return Vault(round(max(1.0, min(want, left)), 1))
         except VaultUnreachable as exc:
             spent = time.monotonic() - started
             if attempt >= tries or spent + pause >= budget:
@@ -283,6 +297,7 @@ def open_vault(tries=None, budget=None):
                   % (exc, pause, attempt + 1, tries), file=sys.stderr)
             time.sleep(pause)
             pause = min(pause * 2, VAULT_RETRY_PAUSE_CAP)
+            want = min(want * 2, VAULT_START_TIMEOUT)
 
 
 def open_backend():
