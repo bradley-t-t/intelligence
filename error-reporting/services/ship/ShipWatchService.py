@@ -38,21 +38,39 @@ READ_GAP = 8
 # that broke during the outage is still inside the window the next reachable tick reads.
 UNREACHABLE_GRACE = 1800
 UNREACHABLE_KEY = "github-unreachable"
+UNREADABLE_KEY = "github-unreadable"
 DRY = "--dry-run" in sys.argv
 
 # Failures that happened before the request reached GitHub at all: no DNS answer, no route, no
-# handshake. Only these are retried, and retrying one cannot repeat work on GitHub's side because
-# nothing of the request ever arrived. An HTTP status is deliberately not in here - a 502 can come
-# back from a request the server did carry out.
+# handshake. These are safe to try again on any call, reads and writes alike, because nothing of
+# the request ever arrived and so nothing at the other end can be repeated.
 TRANSIENT = re.compile(
     r"error connecting to|could not resolve host|temporary failure in name resolution|"
     r"name or service not known|network is unreachable|connection refused|connection reset|"
     r"no route to host|handshake failure|tls handshake timeout|operation timed out",
     re.I)
+# GitHub answered, but with one of its own faults, and an answer like that says nothing about the
+# repo that was asked about. A 502 can come back from a request the server did carry out, so these
+# count only on a call that declared itself a read by passing `tries`: asking a read again cannot
+# repeat work on GitHub's side. A 4xx stays out of here - that is GitHub answering, and answering
+# clearly, and a run that hides a 404 or a 403 hides a real break.
+SERVER_FAULT = re.compile(
+    r"http 5\d\d\b|returned error: 5\d\d\b|bad gateway|service unavailable|"
+    r"gateway time-?out|internal server error",
+    re.I)
 
 
 class Unreachable(RuntimeError):
-    """GitHub could not be reached, as against GitHub answering something unwelcome."""
+    """GitHub could not be read, as against GitHub answering something unwelcome."""
+
+
+def unreadable(why, read=False):
+    """Whether this failure means GitHub could not be read, as against GitHub answering something
+    unwelcome. A request that never got out always counts; one of GitHub's own server-side faults
+    counts on a read, where asking again cannot repeat work at the other end."""
+    if TRANSIENT.search(why):
+        return True
+    return bool(read and SERVER_FAULT.search(why))
 
 
 REPOS = """query($o: String!) { repositoryOwner(login: $o) { repositories(first: 100, isArchived: false,
@@ -70,7 +88,7 @@ def run(*args, cwd=None, check=True, tries=1):
             return done
         why = (done.stderr or done.stdout).strip()[-300:]
         named = " ".join(args[:3])
-        gone = TRANSIENT.search(why) is not None
+        gone = unreadable(why, read=tries > 1)
         if gone and attempt < tries:
             print("%s did not get through (%s); trying again in %gs, %d of %d"
                   % (named, " ".join(why.split()), READ_GAP, attempt + 1, tries), file=sys.stderr)
@@ -316,7 +334,7 @@ def watch(state, repo, host=""):
         return
     if listed.returncode:
         why = listed.stderr.strip()[-300:]
-        raise (Unreachable if TRANSIENT.search(why) else RuntimeError)(why)
+        raise (Unreachable if unreadable(why, read=True) else RuntimeError)(why)
     runs = json.loads(listed.stdout)
     runs.sort(key=lambda x: x["createdAt"], reverse=True)
     for r in runs:
@@ -344,6 +362,29 @@ def mark_unreachable(state):
         state[UNREACHABLE_KEY] = {"at": time.time(), "since": since}
         save_state(state)
     return time.time() - since
+
+
+def track_unreadable(state, unreadable_now):
+    """Keeps, per repo, how long its runs have gone unread, and returns the ones past the grace.
+
+    A repo GitHub answers 5xx for, or one that cannot be reached while the other repos read fine,
+    is that repo's own trouble rather than this machine's route, so each carries its own clock
+    instead of sharing the route's. A blip is named and left ok; a repo nothing here has been able
+    to read for longer than the grace has had its releases go unwatched long enough to raise. The
+    clock is only ever wound by a tick that did read something, so an outage of the route leaves
+    no repo holding the blame for it.
+    """
+    now = time.time()
+    was = (state.get(UNREADABLE_KEY) or {}).get("repos") or {}
+    repos = {repo: was.get(repo) or now for repo in unreadable_now}
+    if not DRY:
+        if repos:
+            state[UNREADABLE_KEY] = {"at": now, "repos": repos}
+            save_state(state)
+        elif state.pop(UNREADABLE_KEY, None) is not None:
+            save_state(state)
+    return sorted(((repo, now - since) for repo, since in repos.items()
+                   if now - since > UNREACHABLE_GRACE), key=lambda pair: -pair[1])
 
 
 def mark_reachable(state):
@@ -400,16 +441,19 @@ def main():
         host = host if ours(host, ignored, served) else ""
         if n["deployments"]["totalCount"] or host:
             repos.append((n["nameWithOwner"], host))
-    failed = gone = 0
+    failed = read = 0
+    unreadable_now = {}
     for repo, host in repos:
         try:
             watch(state, repo, host)
+            read += 1
         except Unreachable as error:
-            gone += 1
+            unreadable_now[repo] = str(error)
             print("%s: %s" % (repo, error), file=sys.stderr)
         except (RuntimeError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
             failed += 1
             print("%s: %s" % (repo, error), file=sys.stderr)
+    gone = len(unreadable_now)
     # routine-deliver.py closes this routine's ticket only on a run whose log it reads as ok, and
     # that takes a status line; a repo whose runs could not be read is the one thing worth raising.
     did = "watched %d repos, %d of them loaded directly" % (
@@ -417,11 +461,19 @@ def main():
     # Every repo gone at once is the route, not the repos, so it goes through the same grace as a
     # listing that never got out. Nothing is lost by waiting: a repo is only written into the state
     # once its read succeeded, so the next tick with a route reads it again.
-    if repos and gone == len(repos):
+    # Counted over distinct names: the same repo under two owners in the settings is one read.
+    if repos and gone == len({repo for repo, _ in repos}):
         return unreachable_status(state, did, "none of the %d repos could be read" % gone)
     mark_reachable(state)
+    # Only a tick that read a repo can say the ones it could not read are the repos' own doing.
+    stuck = track_unreadable(state, unreadable_now) if read else []
     if failed:
         print("ROUTINE-STATUS: attention %s, and %d could not be read" % (did, failed))
+    elif stuck:
+        print("ROUTINE-STATUS: attention %s, and GitHub has not answered about %s, so no release of "
+              "%s has been watched in that time"
+              % (did, ", ".join("%s for %s" % (repo, plain_wait(waited)) for repo, waited in stuck),
+                 "them" if len(stuck) > 1 else "it"))
     elif gone:
         print("ROUTINE-STATUS: ok %s, and %d could not be reached this run" % (did, gone))
     else:
