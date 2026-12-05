@@ -20,8 +20,11 @@ ROLES = {
 }
 # A box that is another system wears its own color, so what this system does itself stands apart from what it leans on.
 # Its mark and arrows keep the meaning of what it does. The color passes every palette check against the five above, and
-# the box also carries the corner arrow that opens the other system, so it is never told by color alone.
+# the box also carries the corner arrow that opens the other system, so it is never told by color alone. A box that is
+# another system and also adds to the stock or takes from it keeps the green or red of what it does, with this color on its
+# edge, so another system that drains the stock still reads as a drain.
 SYSTEM = ("Another System", "#a02f9a", "#cf5fbc")
+LINK_FLOW = {"link-in": "Another System That Adds to the Stock", "link-out": "Another System That Takes From the Stock"}
 # Which way the stock should go decides what is good. The stock itself wears the color of what fills it. A stock that
 # should only keep moving, such as leads that should be won or dropped, has both its flows good and a plain gray stock.
 KEEP = {"low": {"stock": "bad", "in": "bad", "out": "good"}, "high": {"stock": "good", "in": "good", "out": "bad"},
@@ -40,7 +43,8 @@ LEGEND_ROW = 20
 
 def roles(nodes, edges):
     """(role of each box by id, role of each arrow in order). A part is `in` when flow arrows lead from it to the stock,
-    `out` when it has any other flow arrow, and `help` when only feedback joins it."""
+    `out` when it has any other flow arrow, and `help` when only feedback joins it. A feedback loop the stock flows straight
+    into or out of moves the stock itself, so it is `in` or `out` too, not `loop`."""
     back = collections.defaultdict(list)
     for edge in edges:
         if edge["kind"] == "flow":
@@ -53,9 +57,11 @@ def roles(nodes, edges):
                 toward.add(name)
                 queue.append(name)
     flowing = {edge[end] for edge in edges if edge["kind"] == "flow" for end in ("from", "to")}
+    beside = {edge["from"]: "in" for edge in edges if edge["kind"] == "flow" and edge["to"] in stocks}
+    beside.update({edge["to"]: "out" for edge in edges if edge["kind"] == "flow" and edge["from"] in stocks})
     fixed = {"stock": "stock", "check": "loop", "miss": "miss"}
-    boxes = {name: fixed.get(node["kind"]) or ("in" if name in toward else "out" if name in flowing else "help")
-             for name, node in nodes.items()}
+    boxes = {name: (beside.get(name) if node["kind"] == "check" else None) or fixed.get(node["kind"])
+             or ("in" if name in toward else "out" if name in flowing else "help") for name, node in nodes.items()}
     arrows = [{"info": "loop", "miss": "miss"}.get(edge["kind"])
               or ("in" if edge["from"] not in stocks and edge["to"] in toward | stocks else "out") for edge in edges]
     return boxes, arrows
@@ -104,13 +110,16 @@ def legend(width, pad, paint_of, soft, shown, stock="", keep="low", items=False)
     for role in shown:
         if role == "link":
             words = LINK
+        elif role in LINK_FLOW:
+            words = LINK_FLOW[role]
         elif role == "valve":
             words = VALVE
         elif role == "stock":
             words = f"The Stock: {stock} ({KEPT[keep]})" if stock else "The Stock"
         else:
             words = ROLES[role][0]
-        wide = (22 if role in ("link", "stock", "help", "valve") else 42) + len(words) * 5.9 + 14
+        bare = role in ("link", "stock", "help", "valve", *LINK_FLOW)
+        wide = (22 if bare else 42) + len(words) * 5.9 + 14
         if x > pad and x + wide > width - pad:
             x, y = pad, y + LEGEND_ROW
         start = len(out)
@@ -122,6 +131,11 @@ def legend(width, pad, paint_of, soft, shown, stock="", keep="low", items=False)
                        f'style="fill:var(--system);fill-opacity:0.16;stroke:var(--system);stroke-width:1.3"/>'
                        f'<path d="M{x + 5} {y - 1.5}L{x + 11} {y - 7.5}M{x + 6.6} {y - 7.5}L{x + 11} {y - 7.5}L{x + 11} {y - 3.1}" '
                        f'style="fill:none;stroke:var(--system);stroke-width:1.2"/>')
+        elif role in LINK_FLOW:
+            meaning = KEEP[keep][role.partition("-")[2]]
+            hue = paint_of(meaning)
+            out.append(f'<rect x="{x}" y="{y - 10}" width="16" height="12" rx="4" '
+                       f'style="fill:{hue};fill-opacity:0.16;stroke:var(--system);stroke-width:2"/>' + glyph(meaning, x + 8, y - 4, hue, 0.8))
         else:
             meaning = KEEP[keep]["stock"] if role == "stock" else role
             hue, dash = paint_of(meaning), ";stroke-dasharray:3 3" if role == "miss" else ""
@@ -134,7 +148,7 @@ def legend(width, pad, paint_of, soft, shown, stock="", keep="low", items=False)
                 thick = 2.4 if role in ("good", "bad") else 1.3
                 out.append(f'<path d="M{x + 19} {y - 4}L{x + 31} {y - 4}" style="fill:none;stroke:{hue};stroke-width:{thick}{dash}"/>'
                            f'<path d="M{x + 30} {y - 8}L{x + 37} {y - 4}L{x + 30} {y}z" style="fill:{hue}"/>')
-        text = x + (22 if role in ("link", "stock", "help", "valve") else 42)
+        text = x + (22 if bare else 42)
         out.append(f'<text x="{text}" y="{y}" style="fill:{soft};font-size:10.5px">{html.escape(words)}</text>')
         each.append(("".join(out[start:]), x, y, wide))
         x = round(x + wide)

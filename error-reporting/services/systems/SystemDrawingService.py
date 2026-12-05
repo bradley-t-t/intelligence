@@ -111,9 +111,9 @@ def box_kinds(nodes, boxes):
     The stock and the boxes that add to or take from it never switch off, so the main line always reads end to end."""
     found = {}
     for name, node in nodes.items():
-        kind = node["kind"]
+        kind, moves = node["kind"], boxes[name] in ("in", "out")
         found[name] = (["system"] * (bool(node["links"]) and boxes[name] not in ("stock", "in", "out", "miss"))
-                       + [kind] * (kind in ("check", "miss")) + ["help"] * (boxes[name] == "help"))
+                       + [kind] * (kind in ("check", "miss") and not moves) + ["help"] * (boxes[name] == "help"))
     return found
 
 
@@ -231,16 +231,18 @@ def pieces(drawing):
     return groups
 
 
-def keyed(nodes):
-    """What a chart's key names: the stock, the five meanings, the valve when the chart has one, and another system."""
-    return ["stock", *colors.ROLES, *(["valve"] * any(node["kind"] == "valve" for node in nodes.values())), "link"]
+def keyed(nodes, boxes):
+    """What a chart's key names: the stock, the five meanings, the valve when the chart has one, another system, and
+    another system that adds to the stock or takes from it when the chart has one."""
+    moving = [f"link-{role}" for role in ("in", "out") if any(node["links"] and boxes[name] == role for name, node in nodes.items())]
+    return ["stock", *colors.ROLES, *(["valve"] * any(node["kind"] == "valve" for node in nodes.values())), "link", *moving]
 
 
 def key_html(drawing):
     """The key above a chart on the page: each item a small drawing of its own, so the row wraps to the page's width."""
-    nodes, _ = network.parts(drawing)
+    nodes, edges = network.parts(drawing)
     hues = {role: f"var(--{role})" for role in colors.ROLES}
-    items = colors.legend(10 ** 6, 0, hues.get, "var(--soft)", keyed(nodes), network.stock_name(drawing),
+    items = colors.legend(10 ** 6, 0, hues.get, "var(--soft)", keyed(nodes, colors.roles(nodes, edges)[0]), network.stock_name(drawing),
                           drawing.get("keep", "low"), items=True)
     return '<div class="key">' + "".join(
         f'<svg viewBox="{x} {y - 14} {wide - 10:.0f} 20" width="{(wide - 10) * 1.15:.0f}" height="23">{markup}</svg>'
@@ -287,7 +289,7 @@ def draw(drawing, inline=False):
         return f' class="{" ".join(found)}"' if inline and found else ""
     text, soft, film, label = (f"var(--{k})" for k in ("text", "soft", "film", "label"))
     hues = {role: f"var(--{role})" for role in colors.ROLES}
-    key, key_h = colors.legend(width, PAD, hues.get, soft, keyed(nodes), network.stock_name(drawing), keep)
+    key, key_h = colors.legend(width, PAD, hues.get, soft, keyed(nodes, boxes), network.stock_name(drawing), keep)
     # The key is read first, under the title, and the chart starts below it. On the page the key sits above the chart in a
     # row of its own (key_html), so it keeps the page's width when the chart closes up.
     drop = 0 if inline else key_h + 6
@@ -347,10 +349,13 @@ def draw(drawing, inline=False):
             out.append((f"<g{which}>" if inline else "") + colors.valve(cx, cy, hues[meaning], text) + ("</g>" if inline else ""))
             continue
         hue, first, second = hues[meaning], text, soft
-        # A box that is another system wears that color; its mark keeps the meaning of what it does here.
+        # A box that is another system wears that color; its mark keeps the meaning of what it does here. One that adds to
+        # the stock or takes from it keeps the green or red of that, with the other system's color on a heavier edge.
         other = bool(node["links"]) and kind not in ("stock", "miss")
         look = f"fill:{hue};fill-opacity:.16;stroke:{hue};stroke-width:1.6"
-        if other:
+        if other and boxes[node["id"]] in ("in", "out"):
+            look = f"fill:{hue};fill-opacity:.16;stroke:var(--system);stroke-width:2.4"
+        elif other:
             look = "fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"
         if kind == "stock":
             # The stock wears the color of what fills it, deeper and with a heavier edge so it reads as the thing kept.
