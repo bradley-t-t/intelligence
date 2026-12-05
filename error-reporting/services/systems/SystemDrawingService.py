@@ -3,7 +3,8 @@
 
   SystemDrawingService.py build            write drawings/<slug>.svg, drawings/overview.svg and drawings/prior/<slug>-<date>.svg
   SystemDrawingService.py chat <name>      print one stored chart (a slug, overview, or a prior's file name) exactly as its file
-                                           holds it, for the chat's diagram tool; exit 1 when the file is not what systems.json gives
+                                           holds it, for the chat's diagram tool; exit 1 when the file is not what systems.json
+                                           gives, and print what `main` holds when this checkout has fallen behind it
   SystemDrawingService.py check            print `systems: N undrawn: N unchecked: N overcap: N unworded: N undefined: N crossed: N unlinked: N
                                            unowned: N unpublished: N stale: N untested: N` on one line; exit 1 unless every count but untested is 0
   SystemDrawingService.py door             the counts a pull request must leave at 0, the ones its own change can break, and
@@ -438,12 +439,57 @@ def out_of_date(name, drawing):
     return not target.exists() or target.read_text() != draw(drawing) + "\n"
 
 
+# The path of this directory inside the repository, for naming a blob to `git show`.
+SYSTEMS_PATH = "error-reporting/services/systems"
+# A network fetch needs longer than a local git command, and `chat` waits on it only once per call.
+FETCH_SECONDS = 10
+
+
+def git_out(*args, timeout=4):
+    """The stdout of a git command in this checkout, or None when it fails. Nothing here writes to the checkout."""
+    try:
+        done = subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True, timeout=timeout)
+    except Exception:
+        return None
+    return done.stdout if done.returncode == 0 else None
+
+
+def from_main(path):
+    """The drawing `main` holds at drawings/<path>, when this checkout is behind main and its own file differs.
+
+    A checkout that has fallen behind is internally consistent, so every local check passes while the chart it
+    prints is an old one. What main holds is trustworthy because the landing check fails a pull request whose
+    drawings are not what systems.json gives. Any failure - offline, no remote, a detached worktree - returns
+    None, which leaves the behaviour the checkout had before this.
+    """
+    blob = f"{SYSTEMS_PATH}/drawings/{path}"
+    mine = (DRAWINGS / path).read_text().strip() if (DRAWINGS / path).exists() else None
+    for ref in ("origin/main", "FETCH_HEAD"):
+        if ref == "FETCH_HEAD" and git_out("fetch", "--quiet", "origin", "main", timeout=FETCH_SECONDS) is None:
+            return None
+        head = (git_out("rev-parse", "HEAD") or "").strip()
+        theirs = (git_out("rev-parse", "--verify", f"{ref}^{{commit}}") or "").strip()
+        if not head or not theirs or head == theirs:
+            continue
+        # An ancestor of the ref is behind it; anything else is a branch of its own and keeps its own files.
+        if git_out("merge-base", "--is-ancestor", head, theirs) is None:
+            continue
+        drawn = git_out("show", f"{ref}:{blob}")
+        if drawn and drawn.strip() != mine:
+            return drawn.strip()
+    return None
+
+
 def chart(name):
     """One stored chart exactly as its file holds it, once the file is what systems.json gives. Only this goes in the chat."""
     found = dict(stored())
     path = next((p for p in (f"{name}.svg", f"prior/{name}.svg") if p in found), None)
     if path is None:
         sys.exit(f"No stored chart is named {name}. A name is a slug in systems.json, overview, or a file name in drawings/prior.")
+    # A checkout behind main holds an old chart and no local check can see it, so print what main holds instead.
+    current = from_main(path)
+    if current is not None:
+        return current
     if out_of_date(path, found[path]):
         sys.exit(f"drawings/{path} is not the chart systems.json gives. Run build first.")
     return (DRAWINGS / path).read_text().strip()
