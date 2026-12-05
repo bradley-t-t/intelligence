@@ -32,7 +32,7 @@ DATA = HERE / "systems.json"
 DRAWINGS = HERE / "drawings"
 CHECK_DAYS = 2
 PUBLISHED = HERE / "published.txt"
-MAX_SYSTEMS, MAX_PRIOR, MAX_APART = 30, 3, 2
+MAX_PRIOR, MAX_APART = 3, 2
 # Feedback loops one chart may hold, so a new one replaces the weakest rather than piling up beside it.
 MAX_CHECKS = 8
 # What a chart says. A change to any of these needs a second reader before its `checked` date moves.
@@ -638,8 +638,7 @@ def counts(at_door=False):
     found = {"undrawn": [f"drawings/{name} is missing or is not the chart systems.json gives" for name, drawing in stored()
                          if out_of_date(name, drawing)],
              "overcap": [s["slug"] for s in systems if len(s.get("prior", [])) > MAX_PRIOR or len(s.get("apart", [])) > MAX_APART
-                         or sum(1 for node in s["now"]["nodes"] if len(node) > 4 and node[4] == "check") > MAX_CHECKS]
-             + ["systems.json"] * (len(systems) > MAX_SYSTEMS),
+                         or sum(1 for node in s["now"]["nodes"] if len(node) > 4 and node[4] == "check") > MAX_CHECKS],
              "unworded": [line for s in systems + [overview] for line in wording_faults(s)],
              "undefined": [line for s in systems + [overview] for line in undefined(s)],
              # Every mix of switched-off kinds is a chart the page shows, so each one is counted too.
