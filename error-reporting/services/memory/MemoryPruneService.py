@@ -39,7 +39,11 @@ NOTES_CAP = 30
 PACK = ("cd ~/.claude && COPYFILE_DISABLE=1 tar -cf - projects/-Users-trentontaylor/memory "
         "projects/-Users-trentontaylor/memory-archive $(for d in projects/*/memory; do "
         "[ \"$d\" != projects/-Users-trentontaylor/memory ] && [ -n \"$(ls -A \"$d\")\" ] && echo \"$d\"; done)")
-DONE_DAYS, LATE_DAYS = 5, 9
+LATE_DAYS = 9
+# The window cron starts the prune in: Sunday 18:10-23:10 and Monday 7:10-21:10, this machine's own
+# time. A prune counts as this week's only when it ran after the window opened, so a run on an
+# off day never cancels the next scheduled one.
+WINDOW_WEEKDAY, WINDOW_HOUR = 6, 18
 
 
 def work_rel(member):
@@ -118,13 +122,29 @@ def tree():
     return found
 
 
+def window_start(now):
+    """When the Sunday-Monday window holding this moment opened: the newest Sunday 18:00 already
+    past. A Sunday before 18:00 still belongs to the window that opened the Sunday before."""
+    for back in range(8):
+        day = time.localtime(now - back * 86400)
+        start = time.mktime((day.tm_year, day.tm_mon, day.tm_mday, WINDOW_HOUR, 0, 0, 0, 0, -1))
+        if day.tm_wday == WINDOW_WEEKDAY and start <= now:
+            return start
+    return now - 7 * 86400
+
+
 def due():
+    """Whether this week's prune still has to run. Counted from the window, not from a fixed
+    number of days: a prune on a Thursday is not this week's, so Sunday still asks for one."""
     try:
         with open(LAST) as handle:
-            days = (time.time() - float(handle.read())) / 86400
+            last = float(handle.read())
     except FileNotFoundError:
         return "due"
-    return "done" if days < DONE_DAYS else "late" if days > LATE_DAYS else "due"
+    now = time.time()
+    if last >= window_start(now):
+        return "done"
+    return "late" if (now - last) / 86400 > LATE_DAYS else "due"
 
 
 def pull():
