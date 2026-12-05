@@ -66,20 +66,35 @@ count_unlanded() {
 # live alike(): with the count appended, all eight of its failure reasons match the backlog;
 # bare, none of them does. The count is printed in the log above either way, so the ticket and
 # the email still carry it - what it must not do is take a breakage's name off the complaint.
+# The verb says who the line is for. `attention` is something the machine should be fixing: a
+# helper that failed, a turn that died, a check it could not get past, and it starts a repair
+# agent. `decision` is a run whose own work is done and whose one remaining item is the owner's
+# alone - a pull request to approve, a branch only a working copy elsewhere can clear, the
+# standing count of unlanded branches - and it is emailed and ticketed the same but starts no
+# agent, because an agent cannot decide any of it. Every repo upkeep repair from 1 to 5 December
+# but one was dispatched for one of those and handed the same words back an hour later.
 helper_status() {
-  local why=
+  local why= verb=attention said=
   if [ -n "${1:-}" ]; then
     if grep -q '^ROUTINE-STATUS:' "$1"; then
-      why=$(sed -n 's/^ROUTINE-STATUS: *attention *//p' "$1" | tail -1)
+      said=$(sed -n 's/^ROUTINE-STATUS: *//p' "$1" | tail -1)
+      case "$said" in
+        attention*) why=$(sed 's/^attention *//' <<<"$said") ;;
+        decision*) why=$(sed 's/^decision *//' <<<"$said"); verb=decision ;;
+      esac
     else
       # A turn that printed no status line of its own: say that, rather than let the backlog
       # below stand in for it and hide a turn that died mid-work.
       why="the turn stopped before it printed a status line"
     fi
   fi
-  [ -n "$HELPERS_FAILED" ] && why="${why:+$why; }a repo upkeep helper failed: $HELPERS_FAILED"
-  [ -z "$why" ] && why="$FINDINGS"
-  [ -n "$HELPERS_FAILED$FINDINGS" ] && echo "ROUTINE-STATUS: attention $why"
+  # A helper that failed is the machine's own, whatever the turn said, so the line goes back to
+  # attention and a repair agent gets it.
+  [ -n "$HELPERS_FAILED" ] && { why="${why:+$why; }a repo upkeep helper failed: $HELPERS_FAILED"; verb=attention; }
+  # Only the standing count stands: branches to land, open a pull request for or delete are the
+  # owner's to work through, and no agent may delete unmerged work on anybody's behalf.
+  [ -z "$why" ] && { why="$FINDINGS"; [ -n "$FINDINGS" ] && verb=decision; }
+  [ -n "$HELPERS_FAILED$FINDINGS" ] && echo "ROUTINE-STATUS: $verb $why"
 }
 
 # First, unstick the machine's own PRs, whose CI runs GitHub parks. Runs every hour; a failure

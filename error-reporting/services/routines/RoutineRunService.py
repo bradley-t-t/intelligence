@@ -38,8 +38,11 @@ FORWARDED = (signal.SIGTERM, signal.SIGINT)
 # Lines routine-deliver.py prints when it handled a run (sent, held, quiet, dispatched, filed).
 # "not sent", gh errors and "no ticket filed" mean it did not.
 HANDLED = re.compile(r"^(delivered |held: |quiet: |dispatched: |filed ticket #)")
-# The same status line routine-deliver.py reads.
-STATUS_LINE = re.compile(r"^ROUTINE-STATUS:\s*(ok|attention)\b.*$", re.I | re.M)
+# The same status line routine-deliver.py reads, including its third verb, `decision`: a run whose
+# own work is done and whose one remaining item is a person's to decide. The ledger calls it
+# attention like any other run that needs somebody, so the watchdog and the review read it as they
+# always have; what it changes is in routine-deliver.py, which sends no repair agent for one.
+STATUS_LINE = re.compile(r"^ROUTINE-STATUS:\s*(ok|attention|decision)\b.*$", re.I | re.M)
 
 
 def path_of(fd):
@@ -275,7 +278,7 @@ class Run:
         elif code != 0:
             last = [row for row in tail.splitlines() if row.strip()]
             outcome, reason = "fail", "exit %d%s" % (code, ": " + last[-1].strip() if last else "")
-        elif re.match(r"^ROUTINE-STATUS:\s*attention", line, re.I):
+        elif re.match(r"^ROUTINE-STATUS:\s*(attention|decision)", line, re.I):
             outcome, reason = "attention", line
         else:
             # An ok the wrapper could not see is still an ok, because from here a quiet routine
