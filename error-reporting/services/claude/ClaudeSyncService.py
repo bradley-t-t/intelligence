@@ -565,6 +565,11 @@ def refresh_source(host, skip):
     """Lists the Mac and refreshes the Pi's copy of its files, in report mode too, so the first
     apply run works even with the Mac asleep."""
     listing = remote(host, "setup-list", payload={"skip": skip, "notes": MAC_NOTES})
+    for rel in NEVER_COPIED:
+        # A cache each skill refetches is not compared or copied, so mirroring it here would only
+        # keep a third copy that drifts from the repository the skill reads. Dropping it from the
+        # listing also has the sweep below delete any copy an earlier run left behind.
+        listing["files"].pop(rel, None)
     old = (load(os.path.join(SOURCE_DIR, "manifest.json"), None) or {}).get("files") or {}
     want = sorted(rel for rel, info in listing["files"].items()
                   if (old.get(rel) or {}).get("sha") != info["sha"] or not os.path.isfile(source_file(rel)))
