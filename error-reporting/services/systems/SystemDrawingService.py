@@ -5,7 +5,7 @@
   SystemDrawingService.py chat <name>      print one stored chart (a slug, overview, or a prior's file name) exactly as its file
                                            holds it, for the chat's diagram tool; exit 1 when the file is not what systems.json
                                            gives, and print what `main` holds when this checkout has fallen behind it
-  SystemDrawingService.py check            print `systems: N undrawn: N unchecked: N overcap: N unworded: N undefined: N crossed: N unlinked: N
+  SystemDrawingService.py check            print `systems: N undrawn: N undated: N unchecked: N overcap: N unworded: N undefined: N crossed: N unlinked: N
                                            unowned: N unpublished: N stale: N untested: N` on one line; exit 1 unless every count but untested is 0
   SystemDrawingService.py door             the counts a pull request must leave at 0, the ones its own change can break, and
                                            `selfchecked`: a chart the change both edits and dates, compared with SYSTEMS_BASE
@@ -630,6 +630,14 @@ def self_checked():
             for slug, (chart, date) in after.items() if slug in before and chart != before[slug][0] and date != before[slug][1]]
 
 
+def read_date(system):
+    """The day a reader last compared the entry with its files, or None when it carries no date at all."""
+    try:
+        return datetime.date.fromisoformat(system.get("checked") or "")
+    except ValueError:
+        return None
+
+
 def counts(at_door=False):
     """Every count as name -> its lines. At the door (a pull request) only the ones a change itself can break."""
     systems = load()
@@ -647,14 +655,16 @@ def counts(at_door=False):
              "split": [f'{s["slug"]} {" / ".join(", ".join(group) for group in groups)}' for s in systems + [overview]
                        for groups in [pieces(s["now"])] if len(groups) > 1],
              "unlinked": network.unlinked(systems, projects())}
+    # The overview is compared too, by the full pass, so it carries a date like every system.
+    dated = systems + [overview]
+    found["undated"] = [f'{s["slug"]} has no `checked` date; an entry is dated the day its chart is drawn'
+                        for s in dated if read_date(s) is None]
     if at_door:
         found["selfchecked"] = self_checked()
         return found
     today = datetime.date.today()
-    # The overview is compared too, by the full pass, so it carries a date like every system.
-    dated = systems + [dict(slug="overview", checked=json.loads(DATA.read_text())["overview"].get("checked"))]
     found["unchecked"] = [s["slug"] for s in dated
-                          if not s["checked"] or (today - datetime.date.fromisoformat(s["checked"])).days > CHECK_DAYS]
+                          if read_date(s) is None or (today - read_date(s)).days > CHECK_DAYS]
     found["unpublished"] = [] if PUBLISHED.exists() and PUBLISHED.read_text().strip() == page_hash() else ["the page"]
     found["stale"], found["untested"] = stale_paths(systems)
     jobs, timers = network.schedule()
@@ -674,8 +684,8 @@ def counts(at_door=False):
 
 def check(at_door=False):
     found = counts(at_door)
-    shown = [name for name in ("undrawn", "unchecked", "overcap", "unworded", "undefined", "crossed", "split", "unlinked", "unowned", "unpublished",
-                               "stale", "selfchecked", "untested") if name in found]
+    shown = [name for name in ("undrawn", "undated", "unchecked", "overcap", "unworded", "undefined", "crossed", "split", "unlinked", "unowned",
+                               "unpublished", "stale", "selfchecked", "untested") if name in found]
     print(" ".join([f"systems: {len(load())}"] + [f"{name}: {len(found[name])}" for name in shown]))
     bad = [(name, line) for name in shown if name not in ("unpublished", "untested") for line in found[name]]
     for name, line in bad:
