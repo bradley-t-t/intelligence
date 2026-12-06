@@ -9,10 +9,10 @@
 # Steps, all logged to one file:
 #   1. collect.py    pulls the evidence that work happened: GitHub commits and pull
 #                    requests, the live sites, Claude Code sessions here, and Supabase
-#                    client_sites; the Mac's Claude sessions and checkouts only when the
-#                    Mac is on (skipped, not failed, when it is off). Texts are not
-#                    read any more: they exist only on the Mac. The one key reaches
-#                    that one process only.
+#                    client_sites; the Mac's texts, Claude sessions and checkouts only
+#                    when the Mac is on (skipped, not failed, when it is off, and read
+#                    from where they stopped the next run it is on). The one key
+#                    reaches that one process only.
 #   2. Claude turn   checks each open request against the evidence, applies the owner's
 #                    instructions and overrides, and updates requests.json.
 #                    No keys in its environment, nothing it can send with.
