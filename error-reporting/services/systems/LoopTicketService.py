@@ -126,11 +126,11 @@ def sync(dry):
 
 def gap(history):
     """Today's open count against the count a day before. The count must fall while any loop is missing.
-    A ticket waiting on the owner's answer is left out of the count, since no build can move it."""
+    Every open ticket counts: no loop may wait on the owner, so none is left out."""
     repo = tickets_repo()
     missing = {key for key, value in boxes().items() if value[3] == "miss"}
     tickets = open_tickets(repo)
-    have = {key: row for key, row in tickets.items() if "needs-owner" not in row[2]}
+    have = tickets
     today = datetime.date.today()
     oldest = max(((today - datetime.date.fromisoformat(created)).days for _, created, _ in have.values()), default=0)
     unticketed = sorted(missing - set(tickets))
