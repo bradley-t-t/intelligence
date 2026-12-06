@@ -30,6 +30,9 @@ fi
 cp "$PIPE/leads.json" "$RUN/leads.before.json"
 cp "$PIPE/leads.json" "$PIPE/backups/leads-$STAMP.json"
 ls -1t "$PIPE"/backups/leads-*.json 2>/dev/null | tail -n +61 | xargs -r rm -f
+# A request to Sunday that names a lead becomes a pending answer too, so it reaches
+# this run even when Sunday ran no tool. A failed scan keeps its cursor and is raised.
+python3 /home/sunday/bin/pipeline-answer.py --from-speech >> "$LOG" 2>&1 || PROBLEMS+=("the scan of Sunday's speech log for the owner's answers failed")
 python3 - "$PIPE/instructions/pending" "$RUN/instructions.json" <<'PY'
 import json, os, sys
 d, out = sys.argv[1], sys.argv[2]
