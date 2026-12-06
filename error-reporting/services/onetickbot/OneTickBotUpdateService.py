@@ -80,9 +80,6 @@ NET_SIGNS = (
 # the three-minute tick.
 NET_TRIES = 3
 NET_WAIT = 5
-# Being offline this long is reported: long enough to ride out a router reboot, short enough
-# not to miss a game update for a day.
-NET_PATIENCE = 3 * 3600
 
 
 class HostAway(Exception):
@@ -91,8 +88,8 @@ class HostAway(Exception):
 
 
 class NetAway(Exception):
-    """The internet could not be reached or dropped mid-request. Not news unless it lasts
-    NET_PATIENCE, since the next tick is three minutes away."""
+    """The internet could not be reached or dropped mid-request. Never news here: the next tick is
+    three minutes away, and an outage this routine could report is one it could not send."""
 
 
 def away(text):
@@ -754,24 +751,19 @@ def main():
         target = observe(state)
     except NetAway as e:
         # Both reads are network, and nothing can be judged owed without them, so an outage waits
-        # for the next tick. Only NET_PATIENCE of it is reported.
+        # for the next tick and is written to the log alone. It is never reported: the only way a
+        # line here reaches the owner is routine-deliver.py opening a ticket, which needs the
+        # internet the Pi has just lost, and a Pi that is off the internet is already watched from
+        # outside it by the Pi heartbeat workflow, which opens its own ticket when the status feed
+        # stops answering. How long the outage has lasted stays in the log below.
         blind = state.setdefault("net_blind_since", time.time())
         save_state(state)
         waited = int(time.time() - blind)
         log(f"the internet did not answer ({e}); blind for {waited // 60}m, "
             "the next tick looks again")
         if tick_only:
-            # Past NET_PATIENCE the tick says a pass is owed, so the pass below runs and reports
-            # the outage. Exiting 3 here kept that report from ever running.
-            sys.exit(0 if waited > NET_PATIENCE else 3)
-        if waited > NET_PATIENCE:
-            # No count of hours in the line: routine-deliver reads a reason that
-            # moves between runs as a fresh complaint and emails it again.
-            print("ROUTINE-STATUS: attention the OneTickBot update cannot reach the "
-                  "internet from the Pi, so it cannot tell whether RuneLite has a new "
-                  f"client for the OSRS revision being served: {e}")
-        else:
-            print("ROUTINE-STATUS: ok")
+            sys.exit(3)
+        print("ROUTINE-STATUS: ok")
         sys.exit(0)
     state.pop("net_blind_since", None)
     owed = needs(state, target)
