@@ -3,3 +3,5 @@
 At most 20 lines. Each is one thing a run showed, with the evidence. A run never edits this file: it prints a `LESSON:` line, and the nightly review moves that line in here through the repository. A new line past 20 replaces the weakest. A lesson seen twice becomes a rule in daily-maintenance.prompt.md and its line is deleted here.
 
 - The portfolio card markup reads `PageSpeed <m> mobile · <d> desktop`, so a live-page check written as `mobile · (\d+)` captures the desktop figure and every entry falsely reads 100 — anchor on `PageSpeed (\d+) mobile` instead.
+- `~/bin` is reinstalled from `bradley-t-t/intelligence` and reverts a hand edit within minutes, so fix a harness in the repo and measure today's run from a dated private copy instead of patching it in place.
+- The portfolio figures are client-rendered, so proving a release live means grepping the deployed `/assets/index-*.js` bundle for `mobile:<m>,desktop:<d>`, not the page HTML, where no `PageSpeed` string appears at all.
