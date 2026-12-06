@@ -1,103 +1,106 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="chart-overview" viewBox="0 0 1008 626" role="img" aria-label="How Every System Is Watched and Corrected" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1008px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-overview" viewBox="0 0 1012 626" role="img" aria-label="How Every System Is Watched and Corrected" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1012px;width:100%;height:auto">
 <style>.chart-overview { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --good: #00a383; --bad: #c42b3a; --loop: #1b64be; --miss: #c47f00; --help: #6e6e73; --system: #a02f9a; } @media (prefers-color-scheme: dark) { .chart-overview { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --good: #2ab593; --bad: #dc3b4a; --loop: #338ced; --miss: #d28e05; --help: #7c7c80; --system: #cf5fbc; } } [data-mode=light] .chart-overview, [data-theme=light] .chart-overview { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --good: #00a383; --bad: #c42b3a; --loop: #1b64be; --miss: #c47f00; --help: #6e6e73; --system: #a02f9a; } [data-mode=dark] .chart-overview, [data-theme=dark] .chart-overview { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --good: #2ab593; --bad: #dc3b4a; --loop: #338ced; --miss: #d28e05; --help: #7c7c80; --system: #cf5fbc; }</style>
 <defs><marker id="overview-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="overview-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--bad)"/></marker><marker id="overview-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--loop)"/></marker><marker id="overview-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--miss)"/></marker><marker id="overview-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--help)"/></marker></defs>
-<rect width="1008" height="626" style="fill:var(--label)"/>
+<rect width="1012" height="626" style="fill:var(--label)"/>
 <text x="24" y="27" style="fill:var(--text);font-size:15px;font-weight:700;letter-spacing:-.01em">How Every System Is Watched and Corrected</text>
 <g transform="translate(0 52)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.3;stroke:var(--bad);stroke-width:2.2"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Open Problems (Keep It Low)</text><rect x="284" y="-10" width="16" height="12" rx="4" style="fill:var(--good);fill-opacity:0.16;stroke:var(--good);stroke-width:1.3"/><path d="M289.3 -3.8L291.2 -1.9L294.9 -6.1" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M303 -4L315 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M314 -8L321 -4L314 0z" style="fill:var(--good)"/><text x="326" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><rect x="423" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.16;stroke:var(--bad);stroke-width:1.3"/><path d="M428.8 -6.2L433.2 -1.8M433.2 -6.2L428.8 -1.8" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/><path d="M442 -4L454 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M453 -8L460 -4L453 0z" style="fill:var(--bad)"/><text x="465" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><rect x="609" y="-10" width="16" height="12" rx="4" style="fill:var(--loop);fill-opacity:0.16;stroke:var(--loop);stroke-width:1.3"/><path d="M628 -4L640 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M639 -8L646 -4L639 0z" style="fill:var(--loop)"/><text x="651" y="0" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><rect x="754" y="-10" width="16" height="12" rx="4" style="fill:var(--miss);fill-opacity:0;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M773 -4L785 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M784 -8L791 -4L784 0z" style="fill:var(--miss)"/><text x="796" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><rect x="893" y="-10" width="16" height="12" rx="4" style="fill:var(--help);fill-opacity:0;stroke:var(--help);stroke-width:1.3"/><text x="915" y="0" style="fill:var(--soft);font-size:10.5px">A Tool</text><rect x="24" y="10" width="16" height="12" rx="4" style="fill:var(--system);fill-opacity:0.16;stroke:var(--system);stroke-width:1.3"/><path d="M29 18.5L35 12.5M30.6 12.5L35 12.5L35 16.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/><text x="46" y="20" style="fill:var(--soft);font-size:10.5px">Another System</text></g><g transform="translate(0 46)">
-<path d="M184.0 148.5L184.0 203.5" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#overview-bad)"/>
-<path d="M184.0 278.5L184.0 333.5" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#overview-good)"/>
-<path d="M184.0 408.5L184.0 456.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#overview-good)"/>
-<path d="M285.5 111.0L415.0 111.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#overview-loop)"/>
-<path d="M504.0 156.0L504.0 196.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#overview-loop)"/>
-<path d="M412.0 235.5L295.0 235.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#overview-loop)"/>
-<path d="M294.5 371.0L424.0 371.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#overview-loop)"/>
-<path d="M504.0 416.0L504.0 456.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#overview-loop)"/>
-<path d="M824.0 416.0L824.0 456.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#overview-loop)"/>
-<path d="M829.5 326.0L829.5 286.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#overview-loop)"/>
-<path d="M818.5 286.0L818.5 293.0Q818.5 302.0 809.5 302.0L317.0 302.0Q308.0 302.0 308.0 293.0L308.0 255.5Q308.0 246.5 299.0 246.5L295.0 246.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#overview-loop)"/>
-<rect x="85.5" y="76.5" width="197" height="69" rx="16" style="fill:var(--bad);fill-opacity:.16;stroke:var(--bad);stroke-width:1.6"/>
-<path d="M96.8 87.8L102.2 93.2M102.2 87.8L96.8 93.2" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/>
-<text x="107.5" y="94.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 1 · Adds to the Stock</text>
-<text x="184.0" y="115.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Run</text>
-<text x="184.0" y="130.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">The system does its work.</text>
-<rect x="76.0" y="206.5" width="216" height="69" rx="16" style="fill:var(--bad);fill-opacity:.28;stroke:var(--bad);stroke-width:2.6"/>
-<circle cx="90.0" cy="220.5" r="3.4" style="fill:var(--bad)"/>
-<text x="98.0" y="224.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 2 · The Stock: Keep It Low</text>
-<text x="184.0" y="245.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Open Problems</text>
-<text x="184.0" y="260.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Things that went wrong.</text>
-<rect x="76.5" y="336.5" width="215" height="69" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
-<path d="M87.1 350.7L89.5 353.1L94.1 347.9" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
-<text x="98.5" y="354.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 3 · Takes From the Stock</text>
-<text x="184.0" y="375.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Repair</text>
-<text x="184.0" y="390.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">The problem is fixed.</text>
-<rect x="76.5" y="459.0" width="215" height="84" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
-<path d="M87.1 473.2L89.5 475.6L94.1 470.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
-<text x="98.5" y="476.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 4 · Takes From the Stock</text>
-<text x="184.0" y="497.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Clean Run</text>
-<text x="184.0" y="512.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Only the next clean run</text>
-<text x="184.0" y="527.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">closes the ticket.</text>
-<rect x="418.0" y="69.0" width="172" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
-<circle cx="432.0" cy="83.0" r="3.4" style="fill:var(--loop)"/>
-<text x="440.0" y="86.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="504.0" y="107.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">The Count</text>
-<text x="504.0" y="122.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">One number says whether</text>
-<text x="504.0" y="137.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the goal is met.</text>
-<rect x="415.0" y="199.0" width="178" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
-<circle cx="429.0" cy="213.0" r="3.4" style="fill:var(--loop)"/>
-<text x="437.0" y="216.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="504.0" y="237.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">The Watcher</text>
-<text x="504.0" y="252.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Something other than the</text>
-<text x="504.0" y="267.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">system reads the count.</text>
-<rect x="427.0" y="329.0" width="154" height="84" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
-<circle cx="441.0" cy="343.0" r="3.4" style="fill:var(--help)"/>
-<text x="449.0" y="346.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
-<text x="504.0" y="367.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Lessons</text>
-<text x="504.0" y="382.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each run writes down</text>
-<text x="504.0" y="397.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">what it learned.</text>
-<rect x="412.0" y="459.0" width="184" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
-<circle cx="426.0" cy="473.0" r="3.4" style="fill:var(--loop)"/>
-<text x="434.0" y="476.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="504.0" y="497.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Rule</text>
-<text x="504.0" y="512.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A lesson seen twice binds</text>
-<text x="504.0" y="527.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">every later run.</text>
-<rect x="723.0" y="329.0" width="202" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
-<circle cx="737.0" cy="343.0" r="3.4" style="fill:var(--loop)"/>
-<text x="745.0" y="346.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="824.0" y="367.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">The Daily Judge</text>
-<text x="824.0" y="382.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It compares every chart with</text>
-<text x="824.0" y="397.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the real files and results.</text>
-<rect x="729.0" y="459.0" width="190" height="84" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
-<circle cx="743.0" cy="473.0" r="3.4" style="fill:var(--help)"/>
-<text x="751.0" y="476.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
-<text x="824.0" y="497.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">The Systems Index</text>
-<text x="824.0" y="512.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It holds one chart and one</text>
-<text x="824.0" y="527.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">goal for every system.</text>
-<rect x="723.0" y="199.0" width="202" height="84" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
-<circle cx="737.0" cy="213.0" r="3.4" style="fill:var(--help)"/>
-<text x="745.0" y="216.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
-<text x="824.0" y="237.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Missing Loop</text>
-<text x="824.0" y="252.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It becomes a ticket that is</text>
-<text x="824.0" y="267.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">built, then proven by a run.</text>
-<rect x="163.8" y="167.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="184.0" y="179.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
-<rect x="163.8" y="297.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="184.0" y="309.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fixes</text>
-<rect x="160.9" y="423.2" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="184.0" y="435.8" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Proves</text>
-<rect x="321.4" y="102.0" width="57.6" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="350.2" y="114.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Measures</text>
-<rect x="478.1" y="167.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="504.0" y="179.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Reports</text>
-<rect x="307.6" y="226.5" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="353.5" y="239.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Opens a ticket</text>
-<rect x="333.3" y="362.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="359.2" y="374.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Teaches</text>
-<rect x="472.4" y="427.0" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="504.0" y="439.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Graduates</text>
-<rect x="795.2" y="427.0" width="57.6" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="824.0" y="439.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Corrects</text>
-<rect x="809.2" y="305.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="829.5" y="317.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Finds</text>
-<rect x="511.6" y="293.0" width="103.2" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="563.2" y="305.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Becomes a ticket</text>
+<path d="M188.0 148.5L188.0 203.5" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#overview-bad)"/>
+<path d="M188.0 278.5L188.0 333.5" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#overview-good)"/>
+<path d="M188.0 408.5L188.0 456.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#overview-good)"/>
+<path d="M289.5 111.0L419.0 111.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#overview-loop)"/>
+<path d="M508.0 156.0L508.0 196.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#overview-loop)"/>
+<path d="M416.0 235.5L299.0 235.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#overview-loop)"/>
+<path d="M298.5 371.0L428.0 371.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#overview-loop)"/>
+<path d="M508.0 416.0L508.0 456.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#overview-loop)"/>
+<path d="M828.0 416.0L828.0 456.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#overview-loop)"/>
+<path d="M833.5 326.0L833.5 286.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#overview-loop)"/>
+<path d="M822.5 286.0L822.5 293.0Q822.5 302.0 813.5 302.0L321.0 302.0Q312.0 302.0 312.0 293.0L312.0 255.5Q312.0 246.5 303.0 246.5L299.0 246.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#overview-loop)"/>
+<path d="M508.0 546.0L508.0 551.0Q508.0 560.0 499.0 560.0L53.0 560.0Q44.0 560.0 44.0 551.0L44.0 120.0Q44.0 111.0 53.0 111.0L86.5 111.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#overview-loop)"/>
+<rect x="89.5" y="76.5" width="197" height="69" rx="16" style="fill:var(--bad);fill-opacity:.16;stroke:var(--bad);stroke-width:1.6"/>
+<path d="M100.8 87.8L106.2 93.2M106.2 87.8L100.8 93.2" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/>
+<text x="111.5" y="94.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 1 · Adds to the Stock</text>
+<text x="188.0" y="115.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Run</text>
+<text x="188.0" y="130.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">The system does its work.</text>
+<rect x="80.0" y="206.5" width="216" height="69" rx="16" style="fill:var(--bad);fill-opacity:.28;stroke:var(--bad);stroke-width:2.6"/>
+<circle cx="94.0" cy="220.5" r="3.4" style="fill:var(--bad)"/>
+<text x="102.0" y="224.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 2 · The Stock: Keep It Low</text>
+<text x="188.0" y="245.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Open Problems</text>
+<text x="188.0" y="260.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Things that went wrong.</text>
+<rect x="80.5" y="336.5" width="215" height="69" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
+<path d="M91.1 350.7L93.5 353.1L98.1 347.9" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
+<text x="102.5" y="354.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 3 · Takes From the Stock</text>
+<text x="188.0" y="375.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Repair</text>
+<text x="188.0" y="390.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">The problem is fixed.</text>
+<rect x="80.5" y="459.0" width="215" height="84" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
+<path d="M91.1 473.2L93.5 475.6L98.1 470.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
+<text x="102.5" y="476.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 4 · Takes From the Stock</text>
+<text x="188.0" y="497.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Clean Run</text>
+<text x="188.0" y="512.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Only the next clean run</text>
+<text x="188.0" y="527.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">closes the ticket.</text>
+<rect x="422.0" y="69.0" width="172" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="436.0" cy="83.0" r="3.4" style="fill:var(--loop)"/>
+<text x="444.0" y="86.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="508.0" y="107.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">The Count</text>
+<text x="508.0" y="122.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">One number says whether</text>
+<text x="508.0" y="137.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the goal is met.</text>
+<rect x="419.0" y="199.0" width="178" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="433.0" cy="213.0" r="3.4" style="fill:var(--loop)"/>
+<text x="441.0" y="216.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="508.0" y="237.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">The Watcher</text>
+<text x="508.0" y="252.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Something other than the</text>
+<text x="508.0" y="267.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">system reads the count.</text>
+<rect x="431.0" y="329.0" width="154" height="84" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
+<circle cx="445.0" cy="343.0" r="3.4" style="fill:var(--help)"/>
+<text x="453.0" y="346.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
+<text x="508.0" y="367.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Lessons</text>
+<text x="508.0" y="382.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each run writes down</text>
+<text x="508.0" y="397.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">what it learned.</text>
+<rect x="416.0" y="459.0" width="184" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="430.0" cy="473.0" r="3.4" style="fill:var(--loop)"/>
+<text x="438.0" y="476.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="508.0" y="497.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Rule</text>
+<text x="508.0" y="512.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A lesson seen twice binds</text>
+<text x="508.0" y="527.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">every later run.</text>
+<rect x="727.0" y="329.0" width="202" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="741.0" cy="343.0" r="3.4" style="fill:var(--loop)"/>
+<text x="749.0" y="346.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="828.0" y="367.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">The Daily Judge</text>
+<text x="828.0" y="382.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It compares every chart with</text>
+<text x="828.0" y="397.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the real files and results.</text>
+<rect x="733.0" y="459.0" width="190" height="84" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
+<circle cx="747.0" cy="473.0" r="3.4" style="fill:var(--help)"/>
+<text x="755.0" y="476.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
+<text x="828.0" y="497.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">The Systems Index</text>
+<text x="828.0" y="512.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It holds one chart and one</text>
+<text x="828.0" y="527.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">goal for every system.</text>
+<rect x="727.0" y="199.0" width="202" height="84" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
+<circle cx="741.0" cy="213.0" r="3.4" style="fill:var(--help)"/>
+<text x="749.0" y="216.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
+<text x="828.0" y="237.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Missing Loop</text>
+<text x="828.0" y="252.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It becomes a ticket that is</text>
+<text x="828.0" y="267.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">built, then proven by a run.</text>
+<rect x="167.8" y="167.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="188.0" y="179.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
+<rect x="159.2" y="297.0" width="57.6" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="188.0" y="309.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is fixed</text>
+<rect x="156.3" y="423.2" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="188.0" y="435.8" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is proven</text>
+<rect x="316.9" y="102.0" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="354.2" y="114.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is measured</text>
+<rect x="482.1" y="167.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="508.0" y="179.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Reports</text>
+<rect x="311.6" y="226.5" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="357.5" y="239.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Opens a ticket</text>
+<rect x="337.3" y="362.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="363.2" y="374.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Teaches</text>
+<rect x="462.1" y="427.0" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="508.0" y="439.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Becomes a rule</text>
+<rect x="799.2" y="427.0" width="57.6" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="828.0" y="439.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Corrects</text>
+<rect x="813.2" y="305.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="833.5" y="317.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Finds</text>
+<rect x="521.4" y="293.0" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="567.2" y="305.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Opens a ticket</text>
+<rect x="255.8" y="551.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="276.0" y="563.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Binds</text>
 </g></svg>
