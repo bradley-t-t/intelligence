@@ -11,7 +11,7 @@
 <path d="M884.5 250.0L988.0 250.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#error-tickets-good)"/>
 <path d="M970.0 338.9L884.5 300.1" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#error-tickets-loop)"/>
 <path d="M1074.0 166.5L1074.0 205.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#error-tickets-loop)"/>
-<path d="M774.0 181.5L774.0 197.5" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#error-tickets-miss)"/>
+<path d="M774.0 174.0L774.0 197.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#error-tickets-loop)"/>
 <path d="M774.0 302.5L774.0 333.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#error-tickets-loop)"/>
 <path d="M774.0 469.5L774.0 438.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#error-tickets-loop)"/>
 <path d="M363.0 386.0L272.0 386.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#error-tickets-loop)"/>
@@ -82,16 +82,15 @@
 <text x="774.0" y="390.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">A failed run opens a ticket.</text>
 <text x="774.0" y="405.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">The reporter restarts itself</text>
 <text x="774.0" y="420.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">after a crash.</text>
-<rect x="666.0" y="49.5" width="216" height="129" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
-<circle cx="680.0" cy="63.5" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
-<text x="688.0" y="67.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Missing Loop</text>
-<path d="M866.0 63.5L873.0 56.5M867.6 56.5L873.0 56.5L873.0 61.9" style="fill:none;stroke:var(--text);stroke-width:1.2"/>
-<text x="774.0" y="88.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Lessons File</text>
-<text x="774.0" y="103.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">A lesson now waits on the review&#x27;s</text>
-<text x="774.0" y="118.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">list until it reaches its file, but no</text>
-<text x="774.0" y="133.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">night has shown it. A lesson lost</text>
-<text x="774.0" y="148.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">meanwhile lets the next turn repeat</text>
-<text x="774.0" y="163.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">a wrong fix.</text>
+<rect x="666.0" y="57.0" width="216" height="114" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
+<circle cx="680.0" cy="71.0" r="3.4" style="fill:var(--loop)"/>
+<text x="688.0" y="74.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<path d="M866.0 71.0L873.0 64.0M867.6 64.0L873.0 64.0L873.0 69.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="774.0" y="95.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Lessons File</text>
+<text x="774.0" y="110.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A lesson a turn reports waits on the</text>
+<text x="774.0" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">nightly review&#x27;s list until its words</text>
+<text x="774.0" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">reach the file or the review drops it.</text>
+<text x="774.0" y="155.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">One that waits 3 nights is raised.</text>
 <rect x="666.5" y="472.5" width="215" height="99" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
 <circle cx="680.5" cy="486.5" r="3.4" style="fill:var(--help)"/>
 <text x="688.5" y="490.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
@@ -147,8 +146,8 @@
 <text x="925.6" y="322.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Restarts</text>
 <rect x="1050.9" y="174.9" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="1074.0" y="187.4" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Closes</text>
-<rect x="739.5" y="178.5" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="774.0" y="191.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not filled</text>
+<rect x="731.0" y="174.9" width="86.1" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="774.0" y="187.4" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is read first</text>
 <rect x="753.8" y="309.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="774.0" y="321.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
 <rect x="753.8" y="445.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
