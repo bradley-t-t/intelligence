@@ -102,9 +102,17 @@ fi
   else
     printf -- '- Its ticket: none was filed for this failure.\n\n'
   fi
-  printf 'The tail of that log:\n\n```\n'
-  tail -c 6000 "$LOGS/$LOG" 2>/dev/null
-  printf '\n```\n'
+  # An empty block here reads as a run that printed nothing, which sends the turn looking for a
+  # silent routine. The run logs are pruned, so by the time a repair starts behind another one the
+  # named log is often simply gone; say which it is and where the routine's own log is instead.
+  if [ -s "$LOGS/$LOG" ]; then
+    printf 'The tail of that log:\n\n```\n'
+    tail -c 6000 "$LOGS/$LOG"
+    printf '\n```\n'
+  else
+    printf -- '- Note: `%s/%s` is empty or no longer there, so there is no tail of it to show here. Read the routine'\''s own log, `%s/%s.log`, for the run that reported this.\n' \
+      "$LOGS" "$LOG" "$LOGS" "$ROUTINE"
+  fi
 } > "$TURN"
 
 # The strongest model: this turn edits, unattended, the plumbing every routine runs on.
