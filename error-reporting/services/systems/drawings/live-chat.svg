@@ -1,96 +1,111 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="chart-live-chat" viewBox="0 0 688 996" role="img" aria-label="Live Chat" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:688px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-live-chat" viewBox="0 0 688 1186" role="img" aria-label="Live Chat" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:688px;width:100%;height:auto">
 <style>.chart-live-chat { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --good: #00a383; --bad: #c42b3a; --loop: #1b64be; --miss: #c47f00; --help: #6e6e73; --system: #a02f9a; } @media (prefers-color-scheme: dark) { .chart-live-chat { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --good: #2ab593; --bad: #dc3b4a; --loop: #338ced; --miss: #d28e05; --help: #7c7c80; --system: #cf5fbc; } } [data-mode=light] .chart-live-chat, [data-theme=light] .chart-live-chat { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --good: #00a383; --bad: #c42b3a; --loop: #1b64be; --miss: #c47f00; --help: #6e6e73; --system: #a02f9a; } [data-mode=dark] .chart-live-chat, [data-theme=dark] .chart-live-chat { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --good: #2ab593; --bad: #dc3b4a; --loop: #338ced; --miss: #d28e05; --help: #7c7c80; --system: #cf5fbc; }</style>
 <defs><marker id="live-chat-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="live-chat-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--bad)"/></marker><marker id="live-chat-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--loop)"/></marker><marker id="live-chat-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--miss)"/></marker><marker id="live-chat-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--help)"/></marker></defs>
-<rect width="688" height="996" style="fill:var(--label)"/>
+<rect width="688" height="1186" style="fill:var(--label)"/>
 <text x="24" y="27" style="fill:var(--text);font-size:15px;font-weight:700;letter-spacing:-.01em">Live Chat</text>
 <g transform="translate(0 52)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.3;stroke:var(--bad);stroke-width:2.2"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Waiting Messages (Keep It Low)</text><rect x="302" y="-10" width="16" height="12" rx="4" style="fill:var(--good);fill-opacity:0.16;stroke:var(--good);stroke-width:1.3"/><path d="M307.3 -3.8L309.2 -1.9L312.9 -6.1" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M321 -4L333 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M332 -8L339 -4L332 0z" style="fill:var(--good)"/><text x="344" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><rect x="441" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.16;stroke:var(--bad);stroke-width:1.3"/><path d="M446.8 -6.2L451.2 -1.8M451.2 -6.2L446.8 -1.8" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/><path d="M460 -4L472 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M471 -8L478 -4L471 0z" style="fill:var(--bad)"/><text x="483" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><rect x="24" y="10" width="16" height="12" rx="4" style="fill:var(--loop);fill-opacity:0.16;stroke:var(--loop);stroke-width:1.3"/><path d="M43 16L55 16" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M54 12L61 16L54 20z" style="fill:var(--loop)"/><text x="66" y="20" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><rect x="168" y="10" width="16" height="12" rx="4" style="fill:var(--miss);fill-opacity:0;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M187 16L199 16" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M198 12L205 16L198 20z" style="fill:var(--miss)"/><text x="210" y="20" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><rect x="307" y="10" width="16" height="12" rx="4" style="fill:var(--help);fill-opacity:0;stroke:var(--help);stroke-width:1.3"/><text x="329" y="20" style="fill:var(--soft);font-size:10.5px">A Tool</text><path d="M381 10L391 10L386 16ZM381 22L391 22L386 16Z" style="fill:none;stroke:var(--text);stroke-width:1.2;stroke-linejoin:round"/><text x="400" y="20" style="fill:var(--soft);font-size:10.5px">A Valve That Opens or Holds a Flow</text><rect x="24" y="30" width="16" height="12" rx="4" style="fill:var(--system);fill-opacity:0.16;stroke:var(--system);stroke-width:1.3"/><path d="M29 38.5L35 32.5M30.6 32.5L35 32.5L35 36.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/><text x="46" y="40" style="fill:var(--soft);font-size:10.5px">Another System</text></g><g transform="translate(0 66)">
-<path d="M184.0 156.0L184.0 229.5" style="fill:none;stroke:var(--bad);stroke-width:2.4"/>
-<path d="M184.0 267.5L184.0 348.5" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#live-chat-bad)"/>
-<path d="M184.0 438.5L184.0 486.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#live-chat-good)"/>
-<path d="M184.0 591.0L184.0 631.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#live-chat-good)"/>
-<path d="M393.0 248.5L204.0 248.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#live-chat-loop)"/>
-<path d="M393.0 393.5L295.0 393.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#live-chat-loop)"/>
-<path d="M393.0 538.5L295.0 538.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#live-chat-loop)"/>
-<path d="M397.0 678.0L294.5 678.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#live-chat-loop)"/>
-<path d="M393.0 836.0L316.5 836.0Q307.5 836.0 307.5 827.0L307.5 698.0Q307.5 689.0 298.5 689.0L294.5 689.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#live-chat-loop)"/>
+<path d="M184.0 156.0L184.0 237.0" style="fill:none;stroke:var(--bad);stroke-width:2.4"/>
+<path d="M184.0 275.0L184.0 363.5" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#live-chat-bad)"/>
+<path d="M184.0 453.5L184.0 549.5" style="fill:none;stroke:var(--good);stroke-width:2.4"/>
+<path d="M184.0 587.5L184.0 676.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#live-chat-good)"/>
+<path d="M184.0 781.0L184.0 821.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#live-chat-good)"/>
+<path d="M393.0 256.0L204.0 256.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#live-chat-loop)"/>
+<path d="M393.0 408.5L295.0 408.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#live-chat-loop)"/>
+<path d="M393.0 568.5L204.0 568.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#live-chat-loop)"/>
+<path d="M393.0 728.5L295.0 728.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#live-chat-loop)"/>
+<path d="M393.0 868.0L294.5 868.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#live-chat-loop)"/>
+<path d="M393.0 1026.0L316.5 1026.0Q307.5 1026.0 307.5 1017.0L307.5 888.0Q307.5 879.0 298.5 879.0L294.5 879.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#live-chat-loop)"/>
 <rect x="85.5" y="69.0" width="197" height="84" rx="16" style="fill:var(--bad);fill-opacity:.16;stroke:var(--bad);stroke-width:1.6"/>
 <path d="M96.8 80.3L102.2 85.7M102.2 80.3L96.8 85.7" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/>
 <text x="107.5" y="86.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 1 · Adds to the Stock</text>
 <text x="184.0" y="107.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Visitor Message</text>
 <text x="184.0" y="122.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A visitor types in the chat</text>
 <text x="184.0" y="137.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">widget on taylorurl.com.</text>
-<rect x="76.0" y="351.5" width="216" height="84" rx="16" style="fill:var(--bad);fill-opacity:.28;stroke:var(--bad);stroke-width:2.6"/>
-<circle cx="90.0" cy="365.5" r="3.4" style="fill:var(--bad)"/>
-<text x="98.0" y="369.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 2 · The Stock: Keep It Low</text>
-<text x="184.0" y="390.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Waiting Messages</text>
-<text x="184.0" y="405.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each was sent and has no</text>
-<text x="184.0" y="420.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">answer yet.</text>
-<rect x="76.0" y="489.0" width="216" height="99" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
-<path d="M86.6 503.2L89.0 505.6L93.6 500.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
-<text x="98.0" y="506.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 3 · Takes From the Stock</text>
-<text x="184.0" y="527.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Live Agent</text>
-<text x="184.0" y="542.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The Pi spends one Claude turn on</text>
-<text x="184.0" y="557.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">each message, at most 45 seconds</text>
-<text x="184.0" y="572.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and 3 at a time.</text>
-<rect x="76.5" y="634.0" width="215" height="99" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
-<path d="M87.1 648.2L89.5 650.6L94.1 645.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
-<text x="98.5" y="651.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 4 · Takes From the Stock</text>
-<text x="184.0" y="672.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Answered</text>
-<text x="184.0" y="687.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The reply goes back to the</text>
-<text x="184.0" y="702.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">visitor, and a likely customer</text>
-<text x="184.0" y="717.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">is emailed to the owner.</text>
-<rect x="396.0" y="199.0" width="216" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<rect x="76.0" y="366.5" width="216" height="84" rx="16" style="fill:var(--bad);fill-opacity:.28;stroke:var(--bad);stroke-width:2.6"/>
+<circle cx="90.0" cy="380.5" r="3.4" style="fill:var(--bad)"/>
+<text x="98.0" y="384.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 2 · The Stock: Keep It Low</text>
+<text x="184.0" y="405.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Waiting Messages</text>
+<text x="184.0" y="420.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each was sent and has no</text>
+<text x="184.0" y="435.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">answer yet.</text>
+<rect x="76.0" y="679.0" width="216" height="99" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
+<path d="M86.6 693.2L89.0 695.6L93.6 690.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
+<text x="98.0" y="696.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 3 · Takes From the Stock</text>
+<text x="184.0" y="717.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Live Agent</text>
+<text x="184.0" y="732.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The Pi spends one Claude turn on</text>
+<text x="184.0" y="747.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">each message, at most 45 seconds</text>
+<text x="184.0" y="762.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and 3 at a time.</text>
+<rect x="76.5" y="824.0" width="215" height="99" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
+<path d="M87.1 838.2L89.5 840.6L94.1 835.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
+<text x="98.5" y="841.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 4 · Takes From the Stock</text>
+<text x="184.0" y="862.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Answered</text>
+<text x="184.0" y="877.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The reply goes back to the</text>
+<text x="184.0" y="892.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">visitor, and a likely customer</text>
+<text x="184.0" y="907.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">is emailed to the owner.</text>
+<rect x="396.0" y="199.0" width="216" height="114" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
 <circle cx="410.0" cy="213.0" r="3.4" style="fill:var(--loop)"/>
 <text x="418.0" y="216.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
 <text x="504.0" y="237.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Rate Limit</text>
 <text x="504.0" y="252.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The site refuses a caller past 12</text>
 <text x="504.0" y="267.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">messages in 5 minutes or 25 in an</text>
-<text x="504.0" y="282.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">hour, and ends each chat at 30 turns.</text>
-<rect x="396.0" y="344.0" width="216" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
-<circle cx="410.0" cy="358.0" r="3.4" style="fill:var(--loop)"/>
-<text x="418.0" y="361.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="504.0" y="382.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Reachability Knock</text>
-<text x="504.0" y="397.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The site asks the Pi before it shows</text>
-<text x="504.0" y="412.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the widget and hides it while the</text>
-<text x="504.0" y="427.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Pi does not answer.</text>
-<rect x="396.0" y="489.0" width="216" height="99" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
-<circle cx="410.0" cy="503.0" r="3.4" style="fill:var(--loop)"/>
-<text x="418.0" y="506.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<path d="M596.0 503.0L603.0 496.0M597.6 496.0L603.0 496.0L603.0 501.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="504.0" y="527.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Uptime Check</text>
-<text x="504.0" y="542.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Every minute the uptime monitor</text>
-<text x="504.0" y="557.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">reads the backend. A long outage</text>
-<text x="504.0" y="572.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">becomes a Job Watch ticket.</text>
-<rect x="400.0" y="641.5" width="208" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
-<circle cx="414.0" cy="655.5" r="3.4" style="fill:var(--loop)"/>
-<text x="422.0" y="659.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="504.0" y="680.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Session Prune</text>
-<text x="504.0" y="695.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Chats older than 72 hours are</text>
-<text x="504.0" y="710.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">deleted from the Pi.</text>
-<rect x="396.0" y="779.0" width="216" height="114" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
-<circle cx="410.0" cy="793.0" r="3.4" style="fill:var(--loop)"/>
-<text x="418.0" y="796.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<path d="M596.0 793.0L603.0 786.0M597.6 786.0L603.0 786.0L603.0 791.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="504.0" y="817.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Chat Leads</text>
-<text x="504.0" y="832.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Five times an hour the pipeline&#x27;s</text>
-<text x="504.0" y="847.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">intake files a chat that left an</text>
-<text x="504.0" y="862.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">email or phone into the leads.</text>
-<text x="504.0" y="877.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It has not been needed yet.</text>
-<rect x="169.0" y="233.5" width="30" height="30" rx="7" style="fill:var(--label)"/><path d="M173.0 235.5L195.0 235.5L184.0 248.5ZM173.0 261.5L195.0 261.5L184.0 248.5Z" style="fill:var(--bad);fill-opacity:.35;stroke:var(--bad);stroke-width:1.8;stroke-linejoin:round"/><circle cx="184.0" cy="248.5" r="3" style="fill:var(--text)"/>
-<rect x="166.6" y="299.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="184.0" y="311.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
-<rect x="146.7" y="453.2" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="184.0" y="465.8" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is answered</text>
-<rect x="158.1" y="602.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="184.0" y="614.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Replies</text>
-<rect x="272.6" y="239.5" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="298.5" y="252.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Refuses</text>
-<rect x="292.4" y="384.5" width="103.2" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="344.0" y="397.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Hides the widget</text>
-<rect x="323.8" y="529.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="344.0" y="542.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Reads</text>
-<rect x="319.8" y="669.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="345.8" y="681.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Deletes</text>
-<rect x="261.6" y="753.5" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="307.5" y="766.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Files the lead</text>
+<text x="504.0" y="282.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">hour, ends a chat at 30 turns and</text>
+<text x="504.0" y="297.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">stops all chats at 600 a day.</text>
+<rect x="396.0" y="359.0" width="216" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="410.0" cy="373.0" r="3.4" style="fill:var(--loop)"/>
+<text x="418.0" y="376.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="504.0" y="397.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Reachability Knock</text>
+<text x="504.0" y="412.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The site asks the Pi before it shows</text>
+<text x="504.0" y="427.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the widget and hides it while the</text>
+<text x="504.0" y="442.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Pi does not answer.</text>
+<rect x="396.0" y="504.0" width="216" height="129" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="410.0" cy="518.0" r="3.4" style="fill:var(--loop)"/>
+<text x="418.0" y="521.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="504.0" y="542.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Message Screen</text>
+<text x="504.0" y="557.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The site answers a message that</text>
+<text x="504.0" y="572.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">tries to steer the assistant with a</text>
+<text x="504.0" y="587.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">plain refusal, replaces a reply that</text>
+<text x="504.0" y="602.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">recites its instructions, and emails</text>
+<text x="504.0" y="617.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the owner what it caught.</text>
+<rect x="396.0" y="679.0" width="216" height="99" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
+<circle cx="410.0" cy="693.0" r="3.4" style="fill:var(--loop)"/>
+<text x="418.0" y="696.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<path d="M596.0 693.0L603.0 686.0M597.6 686.0L603.0 686.0L603.0 691.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="504.0" y="717.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Uptime Check</text>
+<text x="504.0" y="732.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Every minute the uptime monitor</text>
+<text x="504.0" y="747.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">reads the backend. A long outage</text>
+<text x="504.0" y="762.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">becomes a Job Watch ticket.</text>
+<rect x="396.0" y="831.5" width="216" height="84" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="410.0" cy="845.5" r="3.4" style="fill:var(--loop)"/>
+<text x="418.0" y="849.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="504.0" y="870.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Session Prune</text>
+<text x="504.0" y="885.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">The Pi deletes the assistant&#x27;s own</text>
+<text x="504.0" y="900.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">copy of a chat after 72 hours.</text>
+<rect x="396.0" y="969.0" width="216" height="114" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
+<circle cx="410.0" cy="983.0" r="3.4" style="fill:var(--loop)"/>
+<text x="418.0" y="986.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<path d="M596.0 983.0L603.0 976.0M597.6 976.0L603.0 976.0L603.0 981.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="504.0" y="1007.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Chat Leads</text>
+<text x="504.0" y="1022.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Five times an hour the pipeline&#x27;s</text>
+<text x="504.0" y="1037.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">intake files a chat that left an</text>
+<text x="504.0" y="1052.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">email or phone into the leads.</text>
+<text x="504.0" y="1067.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It has not been needed yet.</text>
+<rect x="169.0" y="241.0" width="30" height="30" rx="7" style="fill:var(--label)"/><path d="M173.0 243.0L195.0 243.0L184.0 256.0ZM173.0 269.0L195.0 269.0L184.0 256.0Z" style="fill:var(--bad);fill-opacity:.35;stroke:var(--bad);stroke-width:1.8;stroke-linejoin:round"/><circle cx="184.0" cy="256.0" r="3" style="fill:var(--text)"/>
+<rect x="169.0" y="553.5" width="30" height="30" rx="7" style="fill:var(--label)"/><path d="M173.0 555.5L195.0 555.5L184.0 568.5ZM173.0 581.5L195.0 581.5L184.0 568.5Z" style="fill:var(--good);fill-opacity:.35;stroke:var(--good);stroke-width:1.8;stroke-linejoin:round"/><circle cx="184.0" cy="568.5" r="3" style="fill:var(--text)"/>
+<rect x="166.6" y="310.2" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="184.0" y="322.8" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
+<rect x="146.7" y="622.8" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="184.0" y="635.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is answered</text>
+<rect x="158.1" y="792.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="184.0" y="804.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Replies</text>
+<rect x="272.6" y="247.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="298.5" y="259.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Refuses</text>
+<rect x="292.4" y="399.5" width="103.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="344.0" y="412.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Hides the widget</text>
+<rect x="272.6" y="559.5" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="298.5" y="572.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Refuses</text>
+<rect x="323.8" y="719.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="344.0" y="732.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Reads</text>
+<rect x="317.8" y="859.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="343.8" y="871.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Deletes</text>
+<rect x="261.6" y="943.5" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="307.5" y="956.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Files the lead</text>
 </g></svg>
