@@ -710,7 +710,23 @@ def listed(system):
     """The system's line in the list, with a dot when its chart has a missing loop."""
     words = html.escape(f'{system["name"]} {system["slug"]} {system["project"]} {system["stock"]} {system["goal"]}'.lower(), quote=True)
     dot = '<i class="dot r-miss"><span class="sr">A loop is missing.</span></i>' if lacks(system) else ""
-    return f'<a class="item" href="#{system["slug"]}" data-open="{system["slug"]}" data-k="{words}"><span>{html.escape(system["name"])}</span>{dot}</a>'
+    return (f'<a class="item" href="#{system["slug"]}" data-open="{system["slug"]}" data-mark="{mark(system)}" data-k="{words}">'
+            f'<span>{html.escape(system["name"])}</span><b class="tag" hidden></b>{dot}</a>')
+
+
+def mark(system):
+    """A short fingerprint of what a reader sees of a system: its name, goal, stock and chart. The page tags a system Updated
+    when this differs from the one it kept the last time that reader opened the chart."""
+    seen = {key: system.get(key) for key in ("name", "goal", "stock", "now")}
+    return hashlib.sha256(json.dumps(seen, sort_keys=True).encode()).hexdigest()[:12]
+
+
+def last_change(system):
+    """The data attributes that let the page say when the chart was last redrawn and why, from its newest prior."""
+    prior = max(system.get("prior", []), key=lambda p: p["until"], default=None)
+    if not prior:
+        return ""
+    return f' data-until="{html.escape(prior["until"], quote=True)}" data-why="{html.escape(prior["why"], quote=True)}"'
 
 
 def switches(drawing):
@@ -745,8 +761,8 @@ def page_html():
         slug, joined = system["slug"], len(found[system["slug"]])
         heading = f'It Connects to {joined} System{"" if joined == 1 else "s"}'
         views.append(
-            f'<section class="view" id="view-{slug}" data-view="{slug}"><p class="kind">{html.escape(system["project"])}</p>'
-            f'<h1 tabindex="-1">{html.escape(system["name"])}</h1>'
+            f'<section class="view" id="view-{slug}" data-view="{slug}"{last_change(system)}><p class="kind">{html.escape(system["project"])}</p>'
+            f'<h1 tabindex="-1">{html.escape(system["name"])}</h1><p class="news" hidden></p>'
             f'<div class="facts">{goal_html(system)}{stock_html(system, system["now"])}</div>'
             f'{switches(system["now"])}'
             f'<div class="plate">{plate(dict(system["now"], slug=slug, title=system["name"], keep=system.get("keep", "low")))}</div>'

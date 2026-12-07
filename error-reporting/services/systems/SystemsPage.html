@@ -11,7 +11,10 @@
    its place, with a way back. The address ends in the view's name, so a view can be linked to and the back button works.
    Everything is black and white except the colors SystemColorService.py fills in, each with one meaning.
    Above each chart a row of switches hides a kind of box with its arrows, and any box left with no arrow to the stock; what is off stays
-   off on every chart. Arrow labels always show. */
+   off on every chart. Arrow labels always show.
+   A system whose chart the reader has never opened is tagged New in the list, and one whose name, goal, stock or chart changed since they
+   last opened it is tagged Updated. Opening the chart clears the tag and says when it was last redrawn and why. What the reader has seen
+   is kept in the browser and, where the page reaches its store, for that reader on every device. */
 :root {
   --bg: #ffffff; --rail: #f5f5f6; --fg: #0a0a0a; --muted: #5c5c61; --hover: rgba(0, 0, 0, 0.055); --line: #e4e4e7; --edge: #c9c9ce;
   --plate: #ffffff; --hair: #d0d0d4; /*LIGHT*/
@@ -47,6 +50,14 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--
 .dot { position: relative; flex: none; width: 8px; height: 8px; border-radius: 3px; background: var(--hue); }
 .key { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; padding: 18px 12px 0; }
 .empty { color: var(--muted); padding: 14px 12px; }
+.tag { flex: none; font-size: 11px; font-weight: 600; line-height: 1; padding: 4px 7px; border-radius: 999px; background: var(--fg); color: var(--bg); }
+.item[aria-current] .tag { background: var(--bg); color: var(--fg); }
+.fresh { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 6px 4px; font: inherit; font-size: 13px; font-weight: 500; color: var(--fg); background: var(--bg); border: 1px solid var(--edge); border-radius: 999px; min-height: 32px; padding: 4px 12px; cursor: pointer; }
+.fresh:hover { background: var(--hover); }
+.fresh .n { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.fresh[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.fresh[aria-pressed="true"] .n { color: inherit; }
+.news { margin: -8px 0 18px; max-width: 68ch; padding: 10px 14px; border: 1px solid var(--edge); border-radius: 8px; }
 main { height: 100%; overflow-y: auto; padding: 28px clamp(16px, 3vw, 40px) 48px; }
 .view { max-width: 1240px; margin: 0 auto; }
 .js .view:not(.on) { display: none; }
@@ -130,11 +141,13 @@ h2 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spac
 <div class="name">Systems Index</div>
 <div class="count"><!--COUNT--> Systems and <!--LINKS--> Links</div>
 <label class="search"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228.24,219.76l-51.38-51.38a86.15,86.15,0,1,0-8.48,8.48l51.38,51.38a6,6,0,0,0,8.48-8.48ZM38,112a74,74,0,1,1,74,74A74.09,74.09,0,0,1,38,112Z"/></svg><input id="q" type="text" placeholder="Search Systems" autocomplete="off" aria-label="Search Systems"></label>
+<button type="button" class="fresh" id="fresh" aria-pressed="false" hidden>Only New or Updated<span class="n">0</span></button>
 <div class="first"><a class="item" href="#overview" data-open="overview"><span>How Every System Is Watched</span></a>
 <a class="item" href="#network" data-open="network"><span>How the Systems Connect</span></a></div>
 <!--LIST-->
 <div class="empty" id="empty" hidden>No system matches.</div>
 <div class="key"><i class="dot r-miss"></i>An amber dot means a loop is missing.</div>
+<div class="key"><b class="tag">New</b>A tag marks a chart that is new or changed since you last opened it.</div>
 </nav>
 <main>
 <a class="back" href="#systems" data-open="systems">Back to All Systems</a>
@@ -151,9 +164,78 @@ const q = document.getElementById('q'), items = all('.item'), views = new Map(al
 const net = document.getElementById('net'), side = document.getElementById('side'), nodes = all('.node', net), lines = all('.nline', net);
 const narrow = matchMedia('(max-width: 820px)');
 let place = 0;
+// Tags: New for a chart this reader has never opened, Updated for one whose mark changed since they last did. What they have seen
+// is a mark per system, kept in this browser at once and, where the page reaches its store, for them on every device.
+const marked = items.filter(i => i.dataset.mark), fresh = document.getElementById('fresh'), KEY = 'systems-index-seen';
+let seen = null, only = false, store = null, saving = Promise.resolve(), looked = null;
+const opened = new Set();
+try { const kept = JSON.parse(localStorage.getItem(KEY) || 'null'); if (kept && typeof kept === 'object') seen = kept; } catch (e) { /* Nothing kept. */ }
+function state(i) {
+  if (!seen) return '';
+  if (!Object.hasOwn(seen, i.dataset.open)) return 'New';
+  return seen[i.dataset.open] === i.dataset.mark ? '' : 'Updated';
+}
+function tag() {
+  let n = 0;
+  marked.forEach(i => { const s = state(i), t = i.querySelector('.tag'); t.textContent = s; t.hidden = !s; i.dataset.fresh = s ? '1' : ''; if (s) n++; });
+  fresh.hidden = !n; fresh.querySelector('.n').textContent = n;
+  if (!n) only = false;
+  fresh.setAttribute('aria-pressed', String(only));
+  if (typeof find === 'function') find();
+}
+function keep() {
+  try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) { /* Kept in the store only, or this visit only. */ }
+  if (!store) return;
+  const body = { marks: { ...seen } }, at = store;
+  saving = saving.then(() => at.set(body)).catch(() => { /* A reader who cannot write keeps the browser's copy. */ });
+}
+function saw(view) {
+  if (!view || view === looked) return;
+  looked = view;
+  const slug = view.dataset.view, item = marked.find(i => i.dataset.open === slug), news = view.querySelector('.news');
+  if (!item) return;
+  const day = view.dataset.until ? new Date(`${view.dataset.until}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+  const s = state(item), why = view.dataset.why ? `Last redrawn ${day}: ${view.dataset.why}` : '';
+  if (news) { news.hidden = !s; news.textContent = s ? `${s} since you last looked. ${why}`.trim() : ''; }
+  if (!seen) { opened.add(slug); return; }
+  if (seen[slug] === item.dataset.mark) return;
+  seen[slug] = item.dataset.mark; keep(); tag();
+}
+function settle(kept) {
+  const mine = seen, now = Object.fromEntries(marked.map(i => [i.dataset.open, i.dataset.mark]));
+  if (!mine && !kept) seen = { ...now };  // The first visit anywhere counts every chart as seen, so nothing opens tagged.
+  else {
+    seen = {};
+    new Set([...Object.keys(mine || {}), ...Object.keys(kept || {})]).forEach(slug => {
+      const a = (kept || {})[slug], b = (mine || {})[slug];
+      seen[slug] = a === now[slug] || b === now[slug] ? now[slug] : (a ?? b);
+    });
+  }
+  opened.forEach(slug => { if (now[slug]) seen[slug] = now[slug]; });
+  opened.clear();
+  if (JSON.stringify(seen) !== JSON.stringify(kept)) keep(); else try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) { /* Nothing kept. */ }
+  tag();
+}
+fresh.addEventListener('click', () => { only = !only; fresh.setAttribute('aria-pressed', String(only)); find(); });
+(async () => {
+  const late = ms => new Promise(done => setTimeout(() => done(null), ms));
+  let kept = null;
+  try {
+    const use = window.claude && window.claude.use;
+    const [db, user] = use ? await Promise.race([Promise.all([use('db'), use('user')]), late(10000)]) || [] : [];
+    const id = db && user ? await Promise.race([user.id(), late(10000)]) : null;
+    if (id) {
+      const at = db.doc(`data/users/${id}/seen`), snap = await Promise.race([at.get(), late(10000)]);
+      if (snap) { store = at; const body = snap.exists ? snap.data() : null; if (body && body.marks && typeof body.marks === 'object') kept = body.marks; }
+    }
+  } catch (e) { store = null; kept = null; }
+  settle(kept);
+})();
+if (seen) tag();
 function say(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; }
 function show(name, focus) {
   const view = views.get(name) || views.get('overview'), reading = views.has(name);
+  saw(view);
   if (reading && narrow.matches && !document.body.classList.contains('reading')) place = scrollY;
   views.forEach(v => v.classList.toggle('on', v === view));
   document.body.classList.toggle('reading', reading);
@@ -174,7 +256,7 @@ function find() {
   const v = q.value.trim().toLowerCase(); let n = 0;
   all('.grp', rail).forEach(g => {
     let some = 0;
-    all('.item', g).forEach(i => { const m = !v || i.dataset.k.includes(v); i.hidden = !m; if (m) some++; });
+    all('.item', g).forEach(i => { const m = (!v || i.dataset.k.includes(v)) && (!only || i.dataset.fresh); i.hidden = !m; if (m) some++; });
     g.hidden = !some; n += some;
   });
   document.getElementById('empty').hidden = n > 0;
