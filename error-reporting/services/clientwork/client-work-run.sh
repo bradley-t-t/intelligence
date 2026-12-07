@@ -4,7 +4,10 @@
 # Installed at /home/sunday/bin/client-work-run.sh, with everything else in
 # /home/sunday/client-work (requests.json is the source of truth), fired by cron:
 #
-#   0 6 * * *        flock -n /home/sunday/routine-logs/client-work.lock /home/sunday/bin/client-work-run.sh
+#   0 6 * * *        /home/sunday/bin/routine-run.py business-reports -- /home/sunday/bin/business-reports-run.sh
+#
+# It has no cron line of its own any more: business-reports-run.sh runs it as its
+# "client work" step, under that lock, and pipeline-run.sh after it.
 #
 # Steps, all logged to one file:
 #   1. collect.py    pulls the evidence that work happened: GitHub commits and pull
@@ -26,10 +29,12 @@
 #   6. cursors       committed only now, so a failed run is read again next time.
 #
 # This routine maintains the document and messages no one: not a client, and not
-# the owner. It holds no mail key and does not call routine-deliver.py, so a bad
-# run files no ticket, dispatches no repair turn and sends no email. A failure
-# is written into the PDF's "Needs you" panel (as "Routine: ...") and this log,
-# and the run still exits 0 so the next morning simply tries again.
+# the owner. It holds no mail key and does not call routine-deliver.py itself, but
+# a bad run is not unreported: its attention line becomes business-reports' status,
+# and that wrapper files a ticket and dispatches a repair turn. A failure is also
+# written into the PDF's "Needs you" panel (as "Routine: ...") and this log, and
+# the run still exits 0 so the next morning simply tries again. Do not add a
+# second failure path here.
 #
 # --retry is accepted and does nothing: the document no longer waits on the Mac.
 #
