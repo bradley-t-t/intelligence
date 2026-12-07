@@ -18,6 +18,10 @@ younger than STALE needs nothing and costs one stat. A Mac that does not answer 
 broken, and is an ok too. A pull that comes back whole is written and counted. A Mac that answers
 while the pull comes back empty or malformed is a fault of this path itself, and says attention.
 
+A Mac that does not answer has its minute written down, because the staleness that builds while it
+sleeps is not a fault and routine-watchdog.py cannot see that for itself: it looks once an hour, and
+on the pass that catches the Mac waking it would read hours of sleep as hours of breakage.
+
 The pull it had to make is never hidden. The document it writes says it came by pull, every pull
 goes in the count, and more than LOUD of the last hour's minutes needing one puts the Mac's own
 push on the status line: a push that is down for most of an hour is worth a ticket even while the
@@ -41,6 +45,12 @@ LIVE = os.path.join(DATA, "live-mac.json")
 # dropped one connection. Trimmed to the window it is read over.
 PULLS = os.path.join(DATA, "live-mac-pulls.json")
 WINDOW = 3600
+# The time of the last probe that found the Mac not answering. This runs every minute and is the
+# only thing that knows how long the Mac has been reachable; routine-watchdog.py's own probe runs
+# once an hour and sees a single moment, so without this it cannot tell a picture that went stale
+# while the Mac slept from one that went stale while the Mac was up, and reports the first as a
+# fault on the minute the Mac wakes.
+REACH = os.path.join(DATA, "live-mac-reach.json")
 
 DESK = os.environ.get("SUNDAY_LIVE_DESK") or "trenton-mac"
 REMOTE = os.environ.get("SUNDAY_LIVE_MACLIVE") or "Development/GitHub/AI/sunday/clients/MacLive.py"
@@ -100,6 +110,18 @@ def pull():
     if not isinstance(doc.get("presence"), dict):
         return None, "the Mac's picture has no presence in it"
     return doc, None
+
+
+def unreachable(now):
+    """Write that the Mac was not answering at now, so the watchdog can account for the sleep. A
+    write that fails is left alone: the watchdog then judges the picture's age on its own, which is
+    the louder way to be wrong and the one that keeps a real fault reportable."""
+    try:
+        with open(REACH + ".tmp", "w") as handle:
+            json.dump({"unreachable_at": now}, handle)
+        os.replace(REACH + ".tmp", REACH)
+    except OSError:
+        pass
 
 
 def thin(doc):
@@ -170,6 +192,8 @@ def main(argv):
         # design. Saying so every minute of a night would bury the faults that are real.
         asleep = "Connection" in (why or "") or "Host" in (why or "") or "timed out" in (why or "")
         if asleep:
+            if not args.dry_run:
+                unreachable(now)
             print("ROUTINE-STATUS: ok the Mac is not answering, so there is nothing to pull: %s"
                   % why)
             return 0
