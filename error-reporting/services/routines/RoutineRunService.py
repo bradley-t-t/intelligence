@@ -139,6 +139,24 @@ def alive(pid):
     return True
 
 
+def open_tickets(path):
+    """The tickets a routine's `<routine>.ticket.json` holds. Since the record keeps one entry per
+    standing problem (`{"problems": {<key>: {"ticket": N}}}`), reading a top-level `"ticket"` key
+    found nothing and an ok run closed nothing; the older single-ticket shape is still read."""
+    try:
+        with open(path) as handle:
+            found = json.load(handle)
+    except (OSError, ValueError):
+        return []
+    if not isinstance(found, dict):
+        return []
+    held = found.get("problems")
+    if isinstance(held, dict):
+        return [kept["ticket"] for kept in held.values()
+                if isinstance(kept, dict) and kept.get("ticket")]
+    return [found["ticket"]] if found.get("ticket") else []
+
+
 class Run:
     def __init__(self, routine, command, ledger):
         self.routine = routine
@@ -345,11 +363,7 @@ class Run:
         """True when an ok run has something to end: an open ticket or a send hold."""
         if os.path.exists(os.path.join(self.logs, self.routine + ".deliver.json")):
             return True
-        try:
-            with open(os.path.join(self.logs, self.routine + ".ticket.json")) as handle:
-                return bool(json.load(handle).get("ticket"))
-        except (OSError, ValueError, AttributeError):
-            return False
+        return bool(open_tickets(os.path.join(self.logs, self.routine + ".ticket.json")))
 
     def write_tail(self, tail):
         stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(self.start))
