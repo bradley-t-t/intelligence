@@ -568,15 +568,68 @@ def outside(path):
     return not real.startswith(home + os.sep) or real.startswith(os.path.join(home, "Archives") + os.sep)
 
 
+def appends_only(path):
+    """Whether every descriptor open on the file right now is one a trim in place cannot hurt: a
+    reader, which sees the file shorten, or a writer holding O_APPEND, which seeks to the end on
+    every write and so writes after the lines that were kept. False when nothing holds it, when a
+    writer holds a place in it, or when a holder's flags cannot be read, because then the trim has
+    no grounds to believe the writer would keep up. Linux only: it reads /proc."""
+    if not sys.platform.startswith("linux"):
+        return False
+    real, found = os.path.realpath(path), False
+    for fd_dir in glob.glob("/proc/[0-9]*/fd"):
+        try:
+            names = os.listdir(fd_dir)
+        except OSError:
+            continue  # a process this user cannot read, which is_open cannot see either
+        for fd in names:
+            try:
+                if os.readlink(os.path.join(fd_dir, fd)) != real:
+                    continue
+            except OSError:
+                continue  # the descriptor closed between the listing and the read
+            try:
+                with open(os.path.join(os.path.dirname(fd_dir), "fdinfo", fd)) as handle:
+                    flags = next(int(line.split()[1], 8)
+                                 for line in handle if line.startswith("flags:"))
+            except (OSError, StopIteration, ValueError):
+                return False
+            found = True
+            if flags & (os.O_WRONLY | os.O_RDWR) and not flags & os.O_APPEND:
+                return False
+    return found
+
+
+def trim_in_place(path, keep):
+    """Keeps the newest lines of a file a process holds open, in the file itself rather than in a
+    replacement: the inode stays, so the descriptor that writer already holds goes on writing to the
+    file the owner can still read instead of to an unlinked copy nothing can. A line appended in the
+    moment between the read and the truncate is lost, as it is in any trim of a file in use; that is
+    the price of a log in use having any outflow at all."""
+    with open(path, "r+b") as handle:
+        tail = b"".join(deque(handle, maxlen=keep))
+        handle.seek(0)
+        handle.write(tail)
+        handle.truncate()
+    return None
+
+
 def trim(path, keep):
-    """Keeps the newest lines of a file, written beside it and renamed over it.
+    """Keeps the newest lines of a file, written beside it and renamed over it, or kept in the file
+    itself when a process holds it open and appends to it.
     Never a link (the rename would turn it into a plain file), never outside home."""
     if os.path.islink(path):
         return "link"
     if outside(path):
         return "outside"
     if is_open(path):
-        return "open"
+        # A rename would leave the holder appending to an unlinked copy, so a file in use can only
+        # be trimmed in place, and only where every writer appends. A long-running service's log is
+        # held open for as long as the service runs, so without this a line cap on one never acts
+        # once and reports the file over its cap for ever.
+        if not os.path.isfile(path) or not appends_only(path):
+            return "open"
+        return trim_in_place(path, keep)
     with open(path, "rb") as handle:
         tail = deque(handle, maxlen=keep)
     tmp_path = "%s.caps-%d.tmp" % (path, os.getpid())
