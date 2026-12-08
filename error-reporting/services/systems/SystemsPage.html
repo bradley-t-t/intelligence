@@ -14,7 +14,10 @@
    off on every chart. Arrow labels always show.
    A system whose chart the reader has never opened is tagged New in the list, and one whose name, goal, stock or chart changed since they
    last opened it is tagged Updated. Opening the chart clears the tag and says when it was last redrawn and why. What the reader has seen
-   is kept in the browser and, where the page reaches its store, for that reader on every device. */
+   is kept in the browser and, where the page reaches its store, for that reader on every device.
+   A redrawn chart can be compared with how it was before its newest redraw: the chart before sits under the chart now, each box the
+   redraw added or changed is marked on the chart now and each one it removed is marked on the chart before. An Updated chart opens
+   compared. */
 :root {
   --bg: #ffffff; --rail: #f5f5f6; --fg: #0a0a0a; --muted: #5c5c61; --hover: rgba(0, 0, 0, 0.055); --line: #e4e4e7; --edge: #c9c9ce;
   --plate: #ffffff; --hair: #d0d0d4; /*LIGHT*/
@@ -57,6 +60,14 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--
 .fresh .n { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
 .fresh[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .fresh[aria-pressed="true"] .n { color: inherit; }
+.cmpbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 12px; }
+.compare { font: inherit; font-size: 13px; font-weight: 500; color: var(--fg); background: var(--bg); border: 1px solid var(--edge); border-radius: 999px; min-height: 32px; padding: 4px 12px; cursor: pointer; }
+.compare:hover { background: var(--hover); }
+.compare[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.view:not(.comparing) .cmp, .view:not(.comparing) .badge { display: none; }
+.before { margin-top: 22px; }
+.before h2 { margin-bottom: 12px; }
+.badge { pointer-events: none; }
 .news { margin: -8px 0 18px; max-width: 68ch; padding: 10px 14px; border: 1px solid var(--edge); border-radius: 8px; }
 main { height: 100%; overflow-y: auto; padding: 28px clamp(16px, 3vw, 40px) 48px; }
 .view { max-width: 1240px; margin: 0 auto; }
@@ -197,10 +208,39 @@ function saw(view) {
   const day = view.dataset.until ? new Date(`${view.dataset.until}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
   const s = state(item), why = view.dataset.why ? `Last redrawn ${day}: ${view.dataset.why}` : '';
   if (news) { news.hidden = !s; news.textContent = s ? `${s} since you last looked. ${why}`.trim() : ''; }
+  compare(view, s === 'Updated');
   if (!seen) { opened.add(slug); return; }
   if (seen[slug] === item.dataset.mark) return;
   seen[slug] = item.dataset.mark; keep(); tag();
 }
+// Comparing: the chart before shows under the chart now, with a badge on each box the newest redraw added, changed or removed.
+const SVGNS = 'http://www.w3.org/2000/svg';
+function badge(svg, id, word) {
+  const box = [...svg.querySelectorAll('[data-n]')].find(g => g.dataset.n === id), edge = box && box.querySelector('rect');
+  if (!edge || box.querySelector('.badge')) return;
+  const x = +edge.getAttribute('x') + +edge.getAttribute('width'), y = +edge.getAttribute('y'), wide = word.length * 6.2 + 14;
+  const g = document.createElementNS(SVGNS, 'g'), r = document.createElementNS(SVGNS, 'rect'), t = document.createElementNS(SVGNS, 'text');
+  g.setAttribute('class', 'badge');
+  Object.entries({ x: x - wide - 8, y: y - 9, width: wide, height: 18, rx: 9 }).forEach(([k, v]) => r.setAttribute(k, v));
+  r.setAttribute('style', 'fill:var(--text)');
+  Object.entries({ x: x - 8 - wide / 2, y: y + 3.6, 'text-anchor': 'middle' }).forEach(([k, v]) => t.setAttribute(k, v));
+  t.setAttribute('style', 'fill:var(--label);font-size:10.5px;font-weight:700;letter-spacing:.02em');
+  t.textContent = word;
+  g.append(r, t); box.append(g);
+}
+function compare(view, on) {
+  const button = view.querySelector('.compare');
+  if (!button) return;
+  if (on && !view.dataset.marked) {
+    const now = view.querySelector('.plate:not(.was) > svg'), was = view.querySelector('.plate.was > svg'), ids = k => (view.dataset[k] || '').split(' ').filter(Boolean);
+    if (now) { ids('added').forEach(id => badge(now, id, 'Added')); ids('changed').forEach(id => badge(now, id, 'Changed')); }
+    if (was) ids('removed').forEach(id => badge(was, id, 'Removed'));
+    view.dataset.marked = '1';
+  }
+  view.classList.toggle('comparing', on);
+  button.setAttribute('aria-pressed', String(on));
+}
+document.addEventListener('click', e => { const b = e.target.closest('.compare'); if (b) { const v = b.closest('.view'); compare(v, !v.classList.contains('comparing')); } });
 function settle(kept) {
   const mine = seen, now = Object.fromEntries(marked.map(i => [i.dataset.open, i.dataset.mark]));
   if (!mine && !kept) seen = { ...now };  // The first visit anywhere counts every chart as seen, so nothing opens tagged.

@@ -726,7 +726,33 @@ def last_change(system):
     prior = max(system.get("prior", []), key=lambda p: p["until"], default=None)
     if not prior:
         return ""
-    return f' data-until="{html.escape(prior["until"], quote=True)}" data-why="{html.escape(prior["why"], quote=True)}"'
+    added, changed, removed = changes(prior, system["now"])
+    ids = lambda found: html.escape(" ".join(found), quote=True)
+    return (f' data-until="{html.escape(prior["until"], quote=True)}" data-why="{html.escape(prior["why"], quote=True)}"'
+            f' data-added="{ids(added)}" data-changed="{ids(changed)}" data-removed="{ids(removed)}"')
+
+
+def changes(before, after):
+    """The boxes a redraw added, changed and removed. A box changed when its words, its kind, the systems it points to or any
+    arrow into or out of it differ; a box that only moved did not change."""
+    def boxes(drawing):
+        nodes, edges = drawing["nodes"], [tuple(e) for e in drawing["edges"]]
+        return {n[0]: (tuple(map(str, n[1:2] + n[4:])), sorted(e for e in edges if n[0] in (e[0], e[1]) or
+                                                                 any(n[0] in str(end).split(">") for end in e[:2])))
+                for n in nodes}
+    was, now = boxes(before), boxes(after)
+    return ([k for k in now if k not in was], [k for k in now if k in was and now[k] != was[k]], [k for k in was if k not in now])
+
+
+def before_html(system):
+    """The chart as it was before its newest redraw, shown under the chart as it is now when the reader compares them."""
+    prior = max(system.get("prior", []), key=lambda p: p["until"], default=None)
+    if not prior:
+        return ""
+    day = datetime.date.fromisoformat(prior["until"])
+    drawing = dict(prior, slug=f'{system["slug"]}-before', title=f'{system["name"]} Before', keep=system.get("keep", "low"))
+    return (f'<div class="cmp before"><h2>Before: As It Was Until {day:%b} {day.day}</h2>'
+            f'<div class="plate was">{draw(drawing, inline=True)}</div></div>')
 
 
 def switches(drawing):
@@ -765,7 +791,10 @@ def page_html():
             f'<h1 tabindex="-1">{html.escape(system["name"])}</h1><p class="news" hidden></p>'
             f'<div class="facts">{goal_html(system)}{stock_html(system, system["now"])}</div>'
             f'{switches(system["now"])}'
+            + (f'<div class="cmpbar"><button type="button" class="compare" aria-pressed="false">Compare With Before</button>'
+               f'<h2 class="cmp">Now: Changed Boxes Are Marked</h2></div>' if system.get("prior") else "") +
             f'<div class="plate">{plate(dict(system["now"], slug=slug, title=system["name"], keep=system.get("keep", "low")))}</div>'
+            f'{before_html(system)}'
             f'<div class="joins"><div class="jhead"><h2>{heading}</h2>'
             f'<button type="button" class="map" data-pick="{slug}">Show It in the Network</button></div>'
             f'{network.connections_html(slug, systems, found)}</div></section>')
