@@ -9,7 +9,7 @@ import collections
 
 # Width of a lane, space between rows, distance between two loops on the left edge, the radius of a loop's corners,
 # space between two arrows on one side of a box, and between two arrows that turn beside the same box.
-LANE_W, GAP_Y, LOOP_STEP, CORNER, PORT, BUS = 320, 46, 14, 9, 11, 13
+LANE_W, GAP_Y, LOOP_STEP, PORT, BUS = 320, 52, 14, 11, 13
 STEPS, CHECKS, MISSING = 0, 1, 2
 
 
@@ -131,15 +131,9 @@ def place(nodes, edges, line, tight=False, reach=True):
     return slot
 
 
-def rounded(points):
-    """An SVG path through the points with rounded corners."""
-    out = [f"M{points[0][0]:.1f} {points[0][1]:.1f}"]
-    for (ax, ay), (bx, by), (cx, cy) in zip(points, points[1:], points[2:]):
-        r1 = min(CORNER, abs(bx - ax) + abs(by - ay)) / max(1e-9, abs(bx - ax) + abs(by - ay))
-        r2 = min(CORNER, abs(cx - bx) + abs(cy - by)) / max(1e-9, abs(cx - bx) + abs(cy - by))
-        out.append(f"L{bx - (bx - ax) * r1:.1f} {by - (by - ay) * r1:.1f}Q{bx:.1f} {by:.1f} {bx + (cx - bx) * r2:.1f} {by + (cy - by) * r2:.1f}")
-    out.append(f"L{points[-1][0]:.1f} {points[-1][1]:.1f}")
-    return "".join(out)
+def polyline(points):
+    """An SVG path through the points: straight runs with square corners, never a curve."""
+    return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in points)
 
 
 def sampled(points, each=6):
@@ -190,14 +184,20 @@ def arranged(nodes, edges, line, slot, box_size, top, pad):
     for h in heights:
         ys.append(y + h / 2)
         y += h
-    centers = {name: (x0 + lane * LANE_W + LANE_W / 2, ys[row]) for name, (lane, row) in slot.items()}
+    # A lane is as wide as its widest box needs, so a box that holds its feedback loops keeps the gap beside it clear.
+    lanes = max(lane for lane, _ in slot.values()) + 1
+    wide = [max([LANE_W] + [size[n][0] + LANE_W - 216 for n, (lane_at, _) in slot.items() if lane_at == lane]) for lane in range(lanes)]
+    xs = [x0 + sum(wide[:lane]) + wide[lane] / 2 for lane in range(lanes)]
+    centers = {name: (xs[lane], ys[row]) for name, (lane, row) in slot.items()}
     box = {name: (centers[name], size[name]) for name in nodes}
     for name, node in nodes.items():
         node["x"], node["y"] = centers[name]
     paths = route(edges, slot, box, back, x0, heights, nodes)
     labels(paths, edges, box, nodes)
-    lanes = max(lane for lane, _ in slot.values()) + 1
-    return {"width": int(pad * 2 + gutter + lanes * LANE_W), "floor": int(y), "paths": paths,
+    # The chart is as wide as its lanes, or as an arrow or label that runs out past them.
+    reach = [x for path in paths for x, _ in path["points"]]
+    reach += [path["label"][0] + len(e["label"]) * 2.85 + 6 for e, path in zip(edges, paths) if e["label"]]
+    return {"width": int(max(pad * 2 + gutter + sum(wide), max(reach, default=0) + pad / 2)), "floor": int(y), "paths": paths,
             "steps": numbered(nodes, line), "centers": centers}
 
 
@@ -266,6 +266,15 @@ def route(edges, slot, box, back, x0, heights, nodes):
         for k, i in enumerate(members):
             bus[i] = BUS + k * BUS
     loops = {i: x0 + 16 - k * LOOP_STEP for k, i in enumerate(back)}
+
+    def beside(i, name, side):
+        """Where an arrow runs upright to come into a box from the side: just outside it, and outside any wider box in its
+        lane on the rows the arrow passes, so a box that holds its feedback loops is not run through."""
+        lane, rows = slot[name][0], sorted((slot[edges[i]["from"]][1], slot[name][1]))
+        near = [box[n] for n, (l, r) in slot.items() if l == lane and rows[0] <= r <= rows[1]]
+        if side == "right":
+            return max((cx + w / 2 + 3) for (cx, _), (w, _) in near) + bus[i]
+        return min((cx - w / 2 - 3) for (cx, _), (w, _) in near) - bus[i]
     paths = []
     for i, (e, (kind, out, into)) in enumerate(zip(edges, plans)):
         a, b = e["from"], e["to"]
@@ -286,10 +295,10 @@ def route(edges, slot, box, back, x0, heights, nodes):
             else:
                 points = [start, (x, start[1]), (x, end[1]), end]
         elif kind == "turn":
-            x = end[0] + (bus[i] if into == "right" else -bus[i])
+            x = beside(i, b, into)
             points = [start, (x, start[1]), (x, end[1]), end]
         elif kind == "hop":
-            x = end[0] + (bus[i] if into == "right" else -bus[i])
+            x = beside(i, b, into)
             gap = box[a][0][1] + (heights[slot[a][1]] / 2 - 4) * (1 if out == "bottom" else -1)
             points = [start, (start[0], gap), (x, gap), (x, end[1]), end]
         elif out == "right":
@@ -298,7 +307,7 @@ def route(edges, slot, box, back, x0, heights, nodes):
         else:
             y = max(start[1], end[1]) + bus[i]
             points = [start, (start[0], y), (end[0], y), end]
-        paths.append({"d": rounded(points), "points": sampled(points), "segments": list(zip(points, points[1:]))})
+        paths.append({"d": polyline(points), "points": sampled(points), "segments": list(zip(points, points[1:]))})
     return paths
 
 

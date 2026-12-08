@@ -13,6 +13,7 @@
   SystemDrawingService.py page <out.html>  write the Systems Index page: the list of systems, and a view each for the overview, the network and every system
   SystemDrawingService.py stamp            record that the page as it builds now is the one published
 """
+import collections
 import datetime
 import hashlib
 import html
@@ -60,9 +61,16 @@ def theme(uid):
             f"[data-mode=dark] {own}, [data-theme=dark] {own} {{ {dark} }}</style>")
 
 
-def box_size(node):
-    if node["kind"] == "valve":
-        return VALVE
+def loop_size(loop):
+    """(width, height) of a feedback loop drawn as a row inside the box it points at, with any loop it holds in turn."""
+    lines = loop["label"].split("\n")
+    inner = [loop_size(held) for held in loop["loops"]]
+    width = max(len(lines[0]) * 7.0, *(len(line) * 5.7 for line in lines), len(loop["tag"]) * 5.5 + 22) + 24
+    width = max([width] + [w + 16 for w, _ in inner])
+    return width, 24 + 15 + 13.5 * (len(lines) - 1) + 8 + sum(h + ROW_GAP for _, h in inner)
+
+
+def head_size(node):
     lines, tag = node["label"].split("\n"), node.get("tag", "")
     width = max(124, min(BOX_MAX, max(int(max(len(lines[0]) * 7.7, *(len(line) * 6.1 for line in lines))) + 32,
                                       int(len(tag) * 5.9 + 44))))
@@ -70,35 +78,98 @@ def box_size(node):
     return width, height + TAG_H * bool(tag)
 
 
+def row_block(node):
+    """(width, height, cells) of the rows in a box, one under another in run order, each as wide as the widest. Each cell is
+    (row, dx, dy, width, height) from the corner of the block."""
+    loops = node.get("loops", [])
+    if not loops:
+        return 0, 0, []
+    sizes = [loop_size(loop) for loop in loops]
+    wide = max(w for w, _ in sizes)
+    cells, y = [], 0
+    for loop, (_, tall) in zip(loops, sizes):
+        cells.append((loop, 0, y, wide, tall))
+        y += tall + ROW_GAP
+    return wide, y, cells
+
+
+def box_size(node):
+    if node["kind"] == "valve":
+        return VALVE
+    width, height = head_size(node)
+    block_w, block_h, _ = row_block(node)
+    if block_w:
+        width, height = max(width, block_w + 20), height + block_h + 4
+    return int(max(width, node.get("wide", 0))), int(height)
+
+
+def loop_kinds(loop):
+    """The kinds a row answers to on the page's switches, as a box would (KINDS)."""
+    return ["system"] * bool(loop["links"]) + [loop["kind"]]
+
+
+def prune(loops, hide):
+    """The rows left once the kinds in `hide` are switched off: a hidden row takes the rows inside it with it."""
+    return [dict(loop, loops=prune(loop["loops"], hide)) for loop in loops if not hide & set(loop_kinds(loop))]
+
+
+def rows_of(node):
+    """Every row inside a box, nested ones too: (row, x, top, width, height), from the box's place and size."""
+    found = []
+    (cx, cy), (w, h) = center(node), box_size(node)
+
+    def walk(loops, x, y, width):
+        for loop in loops:
+            height = loop_size(loop)[1]
+            found.append((loop, x, y, width, height))
+            inside(loop, x, y, width)
+            y += height + ROW_GAP
+
+    def inside(loop, x, y, width):
+        walk(loop["loops"], x + 8, y + 24 + 15 + 13.5 * (len(loop["label"].split("\n")) - 1) + ROW_GAP, width - 16)
+    block_w, _, cells = row_block(node)
+    left, top = cx - block_w / 2, cy - h / 2 + head_size(node)[1]
+    for loop, dx, dy, width, height in cells:
+        found.append((loop, left + dx, top + dy, width, height))
+        inside(loop, left + dx, top + dy, width)
+    return found
+
+
+ROW_GAP = 6
+
+
+def fold(nodes, edges, roles):
+    """Each feedback loop or missing loop whose arrows all point at one box moves inside that box as a numbered row, and its
+    arrow goes. Rows are in the order the entry lists the loops, which is the order they run. A loop that others point at
+    takes them inside itself first. An arrow that aims at a valve, or loops that point at more than one box, stay arrows."""
+    order = {name: i for i, name in enumerate(nodes)}
+    while True:
+        leaf = next((name for name, node in nodes.items() if node["kind"] in ("check", "miss")
+                     and not any(e["to"] == name for e in edges)
+                     and len({e["to"] for e in edges if e["from"] == name}) == 1
+                     and all(e["kind"] in ("info", "miss") for e in edges if e["from"] == name)
+                     and nodes[next(e["to"] for e in edges if e["from"] == name)]["kind"] != "valve"), None)
+        if leaf is None:
+            break
+        edge = next(e for e in edges if e["from"] == leaf)
+        node = nodes.pop(leaf)
+        edges.remove(edge)
+        held = nodes[edge["to"]].setdefault("loops", [])
+        held.append(dict(node, role=roles[leaf], verb=edge["label"], loops=node.get("loops", [])))
+        held.sort(key=lambda loop: order[loop["id"]])
+    def number(loops):
+        for i, loop in enumerate(loops, 1):
+            loop["tag"] = f"{i} · {colors.BOX.get(loop['role'], 'A Feedback Loop')} · {loop['verb']}"
+            number(loop["loops"])
+    for node in nodes.values():
+        number(node.get("loops", []))
+    return nodes, edges
+
+
 def center(node):
     if "x" in node:
         return node["x"], node["y"]
     return PAD + node["c"] * CELL_W + CELL_W / 2, TITLE_H + node["r"] * CELL_H + CELL_H / 2
-
-
-def edge_of_box(node, toward):
-    """Point where the line from the node's center toward `toward` leaves its box."""
-    cx, cy = center(node)
-    width, height = box_size(node)
-    dx, dy = toward[0] - cx, toward[1] - cy
-    if dx == 0 and dy == 0:
-        return cx, cy
-    scale = min((width / 2 + 3) / abs(dx) if dx else 1e9, (height / 2 + 3) / abs(dy) if dy else 1e9)
-    return cx + dx * scale, cy + dy * scale
-
-
-def route(edge, nodes):
-    """(start, control point, end) of an arrow."""
-    a, b = nodes[edge["from"]], nodes[edge["to"]]
-    (ax, ay), (bx, by) = center(a), center(b)
-    bend = edge["bend"]
-    length = max(1.0, ((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5)
-    middle = (ax + bx) / 2 - (by - ay) / length * bend, (ay + by) / 2 + (bx - ax) / length * bend
-    return edge_of_box(a, middle), middle, edge_of_box(b, middle)
-
-
-def along(curve, t):
-    return tuple((1 - t) ** 2 * s + 2 * t * (1 - t) * m + t * t * e for s, m, e in zip(*curve))
 
 
 # What a reader can switch off on the page, by what a box is: another system, a feedback loop, a missing loop or a tool.
@@ -117,12 +188,23 @@ def box_kinds(nodes, boxes):
     return found
 
 
+# The least room kept clear beside a box (across, down) on the grid, half of the least gap between two boxes, so arrows and
+# their labels always have space between them.
+GAP = (32, 26)
 def geometry(drawing, hide=frozenset()):
     """(boxes, arrows, width, floor, paths, steps): the chart laid out as a line when its flows make one (SystemLineService.py),
     otherwise on the grid its entry gives. Each path is its SVG `d`, its label point and points along it.
     `hide` names kinds of box the page has switched off (KINDS): those boxes and their arrows are left out, with any box
-    they leave cut off from the stock, and the rest close up. Every box keeps the size and words it has on the whole chart, so the page can slide it to its new place."""
+    they leave cut off from the stock, and the rest close up. Every box keeps its words; a box whose rows a switch hides
+    keeps its width and closes up to the rows left, and the page slides it and its rows to their new places."""
     nodes, edges = network.parts(drawing)
+    nodes, edges = fold(nodes, edges, colors.roles(nodes, edges)[0])
+    if hide:
+        for node in nodes.values():
+            if node.get("loops"):
+                # It keeps its width, so the rows left keep theirs; only its height closes up.
+                node["wide"] = box_size(node)[0]
+                node["loops"] = prune(node["loops"], hide)
     boxes, _ = colors.roles(nodes, edges)
     kept = colors.KEPT[drawing.get("keep", "low")]
     steps = line_layout.numbered(nodes, line_layout.steps_of(nodes, edges) or [])
@@ -166,21 +248,146 @@ def geometry(drawing, hide=frozenset()):
 
 
 def grid(nodes, edges):
-    """(width, floor, paths) of a chart on the grid its boxes' columns and rows give."""
-    paths = []
+    """(width, floor, paths) of a chart on the grid its boxes' columns and rows give. A column or row is as wide or tall as
+    its biggest box needs, so a box that holds its feedback loops keeps the room around it a smaller box would have."""
+    size = {name: box_size(node) for name, node in nodes.items()}
+
+    def axis(key, cell, box, start):
+        whole = sorted({int(node[key]) for node in nodes.values() if node[key] == int(node[key])})
+        # Every box keeps at least GAP clear on each side of it, so an arrow and its label fit between any two.
+        span = {i: max([cell + max([0] + [size[n][box] - head_size(node)[box] for n, node in nodes.items()
+                                          if node[key] == i and node["kind"] != "valve"])]
+                       + [size[n][box] + 2 * GAP[box] for n, node in nodes.items() if node[key] == i and node["kind"] != "valve"])
+                for i in range(int(max(whole)) + 1)}
+        mids, at = {}, start
+        for i in range(int(max(whole)) + 1):
+            mids[i] = at + span[i] / 2
+            at += span[i]
+        # A valve sits between two whole places, so it takes the point between their centers.
+        place = lambda v: mids[int(v)] if v == int(v) else mids[int(v)] + (mids[int(v) + 1] - mids[int(v)]) * (v - int(v))
+        return place, at
+    across, right = axis("c", CELL_W, 0, PAD)
+    down, bottom = axis("r", CELL_H, 1, TITLE_H)
+    for node in nodes.values():
+        node["x"], node["y"] = across(node["c"]), down(node["r"])
+    box = {name: (center(node), size[name]) for name, node in nodes.items()}
+    paths, taken = [], []
     for edge in edges:
-        curve = route(edge, nodes)
-        (sx, sy), (mx, my), (ex, ey) = curve
-        d = f"M{sx:.1f} {sy:.1f}Q{mx:.1f} {my:.1f} {ex:.1f} {ey:.1f}" if edge["bend"] else f"M{sx:.1f} {sy:.1f}L{ex:.1f} {ey:.1f}"
-        points = [along(curve, i / 60) for i in range(61)]
-        paths.append({"d": d, "curve": curve, "points": points, "segments": list(zip(points, points[1:]))})
-    # A label on the grid sits on its curve: the middle first, then farther out, and never on a box or another label.
-    line_layout.labels(paths, edges, {name: (center(node), box_size(node)) for name, node in nodes.items()}, nodes,
-                       lambda path, half_w, half_h: [along(path["curve"], f) for f in line_layout.SPOTS]
-                       + [along(path["curve"], k / 60) for k in sorted(range(4, 57), key=lambda k: abs(k - 30))])
-    width = int(PAD * 2 + (max(n["c"] for n in nodes.values()) + 1) * CELL_W)
-    floor = int(TITLE_H + (max(n["r"] for n in nodes.values()) + 1) * CELL_H)
-    return width, floor, paths
+        paths.append(orthogonal(edge, box, (48, TITLE_H - 4, right + PAD - 48, bottom - 4), taken))
+        taken += paths[-1]["segments"]
+    spread(paths, edges, box)
+    # A label sits on its arrow, on the longest level run first, and never on a box or another label.
+    line_layout.labels(paths, edges, box, nodes)
+    return int(right + PAD), int(bottom), paths
+
+
+def orthogonal(edge, box, frame, taken=()):
+    """An arrow on the grid in straight runs and square turns: straight across or down when the boxes face each other,
+    else one turn, else two, else round the outside. Of the ways that run through no box it takes the one with the fewest
+    turns and crossings, then the shortest, and keeps off the runs of arrows already drawn; with none clear, the one through
+    the fewest boxes."""
+    (ax, ay), (aw, ah) = box[edge["from"]]
+    (bx, by), (bw, bh) = box[edge["to"]]
+    a0, a1, b0, b1 = (ax - aw / 2 - 3, ay - ah / 2 - 3), (ax + aw / 2 + 3, ay + ah / 2 + 3), (bx - bw / 2 - 3, by - bh / 2 - 3), (bx + bw / 2 + 3, by + bh / 2 + 3)
+    ways = []
+    # Straight, where the two boxes share a stretch of height or of width.
+    lo, hi = max(a0[1], b0[1]) + 10, min(a1[1], b1[1]) - 10
+    if lo <= hi and (b0[0] > a1[0] or b1[0] < a0[0]):
+        y = min(max((ay + by) / 2, lo), hi)
+        ways.append([(a1[0] if bx > ax else a0[0], y), (b0[0] if bx > ax else b1[0], y)])
+    lo, hi = max(a0[0], b0[0]) + 10, min(a1[0], b1[0]) - 10
+    if lo <= hi and (b0[1] > a1[1] or b1[1] < a0[1]):
+        x = min(max((ax + bx) / 2, lo), hi)
+        ways.append([(x, a1[1] if by > ay else a0[1]), (x, b0[1] if by > ay else b1[1])])
+    side_a = a1[0] if bx > ax else a0[0]
+    side_b = b0[0] if bx > ax else b1[0]
+    end_a = a1[1] if by > ay else a0[1]
+    end_b = b0[1] if by > ay else b1[1]
+    # One turn: out of a side and down into the top or bottom, or out of the top or bottom and into a side.
+    ways.append([(side_a, ay), (bx, ay), (bx, end_b)])
+    ways.append([(ax, end_a), (ax, by), (side_b, by)])
+    # Two turns: across, down at a point between them, across again; or down, across, down.
+    for f in (0.5, 0.3, 0.7, 0.15, 0.85):
+        x = side_a + (side_b - side_a) * f
+        ways.append([(side_a, ay), (x, ay), (x, by), (side_b, by)])
+        y = end_a + (end_b - end_a) * f
+        ways.append([(ax, end_a), (ax, y), (bx, y), (bx, end_b)])
+    # Round the outside: out the same side of both boxes and back in, farther out each time.
+    for k in range(1, 12):
+        d = 24 * k
+        top, bottom = min(a0[1], b0[1]) - d, max(a1[1], b1[1]) + d
+        left, right = min(a0[0], b0[0]) - d, max(a1[0], b1[0]) + d
+        ways += [[(ax, a0[1]), (ax, top), (bx, top), (bx, b0[1])], [(ax, a1[1]), (ax, bottom), (bx, bottom), (bx, b1[1])],
+                 [(a0[0], ay), (left, ay), (left, by), (b0[0], by)], [(a1[0], ay), (right, ay), (right, by), (b1[0], by)]]
+
+    def hits(points):
+        found = 0
+        for name, ((cx, cy), (w, h)) in box.items():
+            if name in (edge["from"], edge["to"]):
+                # The ends may touch their own boxes only where they leave and arrive.
+                inner = [p for p in line_layout.sampled(points)[1:-1] if abs(p[0] - cx) < w / 2 - 1 and abs(p[1] - cy) < h / 2 - 1]
+                found += bool(inner)
+            elif any(abs(x - cx) < w / 2 + 4 and abs(y - cy) < h / 2 + 4 for x, y in line_layout.sampled(points)):
+                found += 1
+        return found
+
+    def length(points):
+        return sum(abs(x2 - x1) + abs(y2 - y1) for (x1, y1), (x2, y2) in zip(points, points[1:]))
+    # A way that leaves the chart's frame is no way at all.
+    ways = [w for w in ways if all(frame[0] <= x <= frame[2] and frame[1] <= y <= frame[3] for x, y in w)] or ways
+    def shared(points):
+        """How far the way runs along an arrow already drawn, and how many it crosses."""
+        along_, across = 0, 0
+        for (x1, y1), (x2, y2) in zip(points, points[1:]):
+            for (u1, v1), (u2, v2) in taken:
+                if y1 == y2 and v1 == v2 and abs(y1 - v1) < 6:
+                    along_ += max(0, min(max(x1, x2), max(u1, u2)) - max(min(x1, x2), min(u1, u2)))
+                elif x1 == x2 and u1 == u2 and abs(x1 - u1) < 6:
+                    along_ += max(0, min(max(y1, y2), max(v1, v2)) - max(min(y1, y2), min(v1, v2)))
+                elif y1 == y2 and u1 == u2:
+                    across += min(x1, x2) < u1 < max(x1, x2) and min(v1, v2) < y1 < max(v1, v2)
+                elif x1 == x2 and v1 == v2:
+                    across += min(u1, u2) < x1 < max(u1, u2) and min(y1, y2) < v1 < max(y1, y2)
+        return along_ > 8, across
+    best = min(ways, key=lambda points: (hits(points), *(lambda o, c: (o, c + len(points)))(*shared(points)), length(points)))
+    return {"d": line_layout.polyline(best), "points": line_layout.sampled(best), "segments": list(zip(best, best[1:])), "ends": best}
+
+
+def spread(paths, edges, box):
+    """Arrows that leave or reach the same side of a box are spread along it in the order of their other ends, so none
+    lie on top of each other there."""
+    def side(name, end):
+        (cx, cy), (w, h) = box[name]
+        x, y = end
+        return min((abs(x - (cx - w / 2 - 3)), "left"), (abs(x - (cx + w / 2 + 3)), "right"),
+                   (abs(y - (cy - h / 2 - 3)), "top"), (abs(y - (cy + h / 2 + 3)), "bottom"))[1]
+    groups = collections.defaultdict(list)
+    for i, (edge, path) in enumerate(zip(edges, paths)):
+        pts = path["ends"]
+        groups[(edge["from"], side(edge["from"], pts[0]))].append((i, 0, pts[1]))
+        groups[(edge["to"], side(edge["to"], pts[-1]))].append((i, -1, pts[-2]))
+    for (name, where), members in groups.items():
+        if len(members) < 2:
+            continue
+        (cx, cy), (w, h) = box[name]
+        across = where in ("left", "right")
+        members.sort(key=lambda m: m[2][1] if across else m[2][0])
+        step = min(14, ((h if across else w) - 24) / (len(members) - 1))
+        for k, (i, at, _) in enumerate(members):
+            pts = paths[i]["ends"]
+            shift = (k - (len(members) - 1) / 2) * step
+            near = 1 if at == 0 else -2
+            axis = 1 if across else 0
+            base = cy if across else cx
+            # The end and the corner beside it move together, so the run into the box stays square.
+            # A straight arrow moves whole, so it stays straight.
+            for j in ((0, 1) if len(pts) == 2 else (at, near)):
+                p = list(pts[j])
+                p[axis] = base + shift
+                pts[j] = tuple(p)
+    for path in paths:
+        pts = path["ends"]
+        path.update(d=line_layout.polyline(pts), points=line_layout.sampled(pts), segments=list(zip(pts, pts[1:])))
 
 
 def crossings(drawing, hide=frozenset()):
@@ -261,13 +468,22 @@ def views(drawing):
     held = box_kinds(nodes, colors.roles(nodes, edges)[0])
     have = [key for key, _, _ in KINDS if any(key in kinds for kinds in held.values())]
     place = {edge_key(e): i for i, e in enumerate(edges)}
+    whole = {name: box_size(node)[1] for name, node in geometry(drawing)[0].items()}
+    whole.update({loop["id"]: height for node in geometry(drawing)[0].values() for loop, _, _, _, height in rows_of(node)})
     found = {}
     for size in range(len(have) + 1):
         for hide in itertools.combinations(have, size):
             laid, ways, width, floor, paths, steps = geometry(drawing, frozenset(hide))
+            # A box is placed by its top, so its heading and rows keep their place in it when it shrinks; a row by its corner.
+            rows = [row for node in laid.values() for row in rows_of(node)]
+            tall = {name: box_size(node)[1] for name, node in laid.items()}
+            tall.update({loop["id"]: height for loop, _, _, _, height in rows})
             found[",".join(hide)] = {
                 "w": width, "f": floor,
-                "n": {name: [round(v, 1) for v in center(node)] for name, node in laid.items()},
+                "n": {**{name: [round(center(node)[0], 1), round(center(node)[1] - tall[name] / 2 + whole[name] / 2, 1)]
+                         for name, node in laid.items()},
+                      **{loop["id"]: [round(x, 1), round(y, 1)] for loop, x, y, _, _ in rows}},
+                "h": {name: round(h, 1) for name, h in tall.items() if abs(h - whole[name]) > 0.5},
                 "e": {place[edge_key(e)]: [path["d"], round(path["label"][0], 1), round(path["label"][1], 1)]
                       for e, path in zip(ways, paths)},
                 "s": steps}
@@ -297,7 +513,7 @@ def draw(drawing, inline=False):
     font = "font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif"
     own = "" if inline else f' class="chart-{uid}"'
     out = [f'<svg xmlns="http://www.w3.org/2000/svg"{own} viewBox="0 {HEAD * inline} {width} {height - HEAD * inline}" role="img" '
-           f'aria-label="{html.escape(drawing["title"])}" style="{font};max-width:{width}px;width:100%;height:auto{f";min-width:{min(720, width)}px" if inline else ""}">']
+           f'aria-label="{html.escape(drawing["title"])}" style="{font};max-width:{width}px;width:100%;height:auto">']
     if not inline:
         out.append(theme(uid))
     out.append("<defs>" + "".join(
@@ -387,12 +603,41 @@ def draw(drawing, inline=False):
         if node["links"]:
             out.append(corner(cx + w / 2 - 16, cy - h / 2 + 7, "var(--system)" if other else first))
         lines = node["label"].split("\n")
-        top = cy - (len(lines) - 1) * 7.5 + 4 + TAG_H / 2
+        head_h = head_size(node)[1] if node.get("loops") else h
+        hy = cy - h / 2 + head_h / 2
+        top = hy - (len(lines) - 1) * 7.5 + 4 + TAG_H / 2
         for i, line in enumerate(lines):
             style = f"fill:{first};font-size:12px;font-weight:600" if i == 0 else f"fill:{second};font-size:11px"
             out.append(f'<text x="{cx:.1f}" y="{top + i * 15:.1f}" text-anchor="middle" style="{style}">{html.escape(line)}</text>')
+
         if inline:
             out.append("</g>")
+        for loop, x, y, width, rh in rows_of(node):
+            meaning = colors.paint(loop["role"], keep)
+            hue = hues[meaning]
+            if loop["kind"] == "miss":
+                look = f"fill:none;stroke:{hue};stroke-width:1.2;stroke-dasharray:4 4"
+            elif loop["links"]:
+                look = "fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"
+            else:
+                look = f"fill:{hue};fill-opacity:.16;stroke:{hue};stroke-width:1.3"
+            if inline and loop["links"]:
+                go = loop["links"][0] if len(loop["links"]) == 1 else drawing["slug"]
+                out.append(f'<g class="row" data-n="{html.escape(loop["id"])}" data-{"open" if len(loop["links"]) == 1 else "pick"}="{go}" role="link" tabindex="0">')
+            elif inline:
+                out.append(f'<g class="row" data-n="{html.escape(loop["id"])}">')
+            out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{width:.1f}" height="{rh:.1f}" rx="11" style="{look}"/>')
+            out.append(dot(x + 12, y + 12, loop["kind"] != "miss", hue))
+            out.append(f'<text x="{x + 20:.1f}" y="{y + 15.5:.1f}" style="fill:{second};font-size:9.5px;font-weight:600;'
+                       f'letter-spacing:.02em">{html.escape(loop["tag"])}</text>')
+            if loop["links"]:
+                out.append(corner(x + width - 15, y + 6, "var(--system)"))
+            for i, line in enumerate(loop["label"].split("\n")):
+                style = f"fill:{first};font-size:11.5px;font-weight:600" if i == 0 else f"fill:{second};font-size:10.5px"
+                out.append(f'<text x="{x + width / 2:.1f}" y="{y + 34 + i * 13.5:.1f}" text-anchor="middle" style="{style}">'
+                           f'{html.escape(line)}</text>')
+            if inline:
+                out.append("</g>")
 
     for lx, ly, words, fill, ends, at in labels:
         w = len(words) * 5.7 + 12

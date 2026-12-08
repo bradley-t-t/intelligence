@@ -10,7 +10,7 @@
    and its connections. The overview and the network are views too, above the list. Below 820px the list is the first screen and a view takes
    its place, with a way back. The address ends in the view's name, so a view can be linked to and the back button works.
    Everything is black and white except the colors SystemColorService.py fills in, each with one meaning.
-   Above each chart a row of switches hides a kind of box with its arrows, and any box left with no arrow to the stock; what is off stays
+   Above each chart a row of switches hides a kind of box with its arrows, a row of that kind inside a box (which closes up), and any box left with no arrow to the stock; what is off stays
    off on every chart. Arrow labels always show.
    A system whose chart the reader has never opened is tagged New in the list, and one whose name, goal, stock or chart changed since they
    last opened it is tagged Updated. Opening the chart clears the tag and says when it was last redrawn and why. What the reader has seen
@@ -81,8 +81,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spac
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 14px 36px; margin-bottom: 22px; }
 .goal { margin: 0; max-width: 68ch; color: var(--muted); }
 .goal b { display: block; color: var(--fg); font-weight: 600; }
-.plate { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--plate); overflow-x: auto; }
-.plate svg { display: block; min-width: 720px; margin: 0 auto; }
+.plate { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--plate); overflow: hidden; }
+.plate svg { display: block; margin: 0 auto; }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
 .chips .lead { color: var(--muted); font-size: 13px; margin-right: 2px; }
 .chip { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 13px; font-weight: 500; color: var(--fg); background: var(--bg); border: 1px solid var(--edge); border-radius: 999px; min-height: 32px; padding: 4px 12px; cursor: pointer; }
@@ -96,6 +96,7 @@ h2 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spac
 .plate > .key svg { display: block; min-width: 0; margin: 0; overflow: visible; }
 .plate svg [data-n], .plate svg [data-l] { transition: transform 0.45s cubic-bezier(0.33, 1, 0.68, 1), opacity 0.25s; }
 .plate svg [data-e] { transition: opacity 0.2s; }
+.plate svg [data-n] > rect { transition: height 0.45s cubic-bezier(0.33, 1, 0.68, 1); }
 .plate svg .gone { opacity: 0; pointer-events: none; }
 .plate svg .swap { opacity: 0; transition-duration: 0.12s; }
 .plate.still svg * { transition: none !important; }
@@ -113,8 +114,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spac
 .conns span::before { content: ""; position: absolute; left: 0; top: 7px; width: 8px; height: 8px; border-radius: 3px; background: var(--hue); }
 .none { margin: 0; color: var(--muted); }
 .net { display: grid; grid-template-columns: minmax(0, 760px) minmax(250px, 1fr); gap: 24px; align-items: start; }
-.net .scroll { overflow-x: auto; }
-.net svg#net { min-width: 620px; margin: 0; }
+.net .scroll { overflow: hidden; }
+.net svg#net { margin: 0; }
 .side { max-height: 660px; overflow-y: auto; padding: 4px 6px 4px 0; }
 .side .goal { margin-top: 10px; }
 .side .conns { grid-template-columns: minmax(0, 1fr); margin-top: 4px; }
@@ -359,7 +360,7 @@ function lay(c, moving) {
   const tall = v.f + 14, box = c.svg.viewBox.baseVal, from = [box.width, box.height + head];
   const size = (w, h) => {
     c.svg.setAttribute('viewBox', `0 ${head} ${w.toFixed(1)} ${(h - head).toFixed(1)}`);
-    c.svg.style.maxWidth = w + 'px'; c.svg.style.minWidth = Math.min(720, w) + 'px';
+    c.svg.style.maxWidth = w + 'px';
   };
   c.p.classList.toggle('still', !moving);
   c.boxes.forEach(g => {
@@ -368,6 +369,9 @@ function lay(c, moving) {
     if (g.hasAttribute('tabindex')) g.tabIndex = at ? 0 : -1;
     if (at) g.style.transform = `translate(${at[0] - was[0]}px,${at[1] - was[1]}px)`;
     if (st && at) st.textContent = v.s[g.dataset.n] ? `Step ${v.s[g.dataset.n]} · ` : '';
+    // A box or row whose rows a switch hides shrinks to the rows left; its top stays put, so its words do too.
+    const r = g.querySelector(':scope > rect');
+    if (r && at) { r.dataset.h = r.dataset.h || r.getAttribute('height'); const h = (v.h && v.h[g.dataset.n]) || +r.dataset.h; r.setAttribute('height', h); r.style.height = h + 'px'; }
   });
   c.labels.forEach(g => {
     const at = v.e[g.dataset.l], was = b.e[g.dataset.l];

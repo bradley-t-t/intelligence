@@ -36,8 +36,8 @@ def parts(drawing):
     """The drawing's boxes by id, and its arrows."""
     nodes = {n[0]: {"id": n[0], "label": n[1], "c": n[2], "r": n[3], "kind": n[4] if len(n) > 4 else "part", "links": linked(n)}
              for n in drawing["nodes"]}
-    edges = [{"from": e[0], "to": e[1], "label": e[2] if len(e) > 2 else "", "kind": e[3] if len(e) > 3 else "flow",
-              "bend": e[4] if len(e) > 4 else 0} for e in drawing["edges"]]
+    edges = [{"from": e[0], "to": e[1], "label": e[2] if len(e) > 2 else "", "kind": e[3] if len(e) > 3 else "flow"}
+             for e in drawing["edges"]]
     # A feedback loop can aim at a flow instead of a box, written "from>to": the flow gets a valve the loop opens or holds.
     for name in dict.fromkeys(e["to"] for e in edges if ">" in e["to"]):
         a, b = name.split(">")

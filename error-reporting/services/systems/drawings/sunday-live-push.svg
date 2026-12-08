@@ -1,131 +1,119 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="chart-sunday-live-push" viewBox="0 0 1548 494" role="img" aria-label="Sunday Mac Live Push" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1548px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-sunday-live-push" viewBox="0 0 1402 854" role="img" aria-label="Sunday Mac Live Push" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1402px;width:100%;height:auto">
 <style>.chart-sunday-live-push { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --good: #00a383; --bad: #c42b3a; --loop: #1b64be; --miss: #c47f00; --help: #6e6e73; --system: #a02f9a; } @media (prefers-color-scheme: dark) { .chart-sunday-live-push { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --good: #2ab593; --bad: #dc3b4a; --loop: #338ced; --miss: #d28e05; --help: #7c7c80; --system: #cf5fbc; } } [data-mode=light] .chart-sunday-live-push, [data-theme=light] .chart-sunday-live-push { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --good: #00a383; --bad: #c42b3a; --loop: #1b64be; --miss: #c47f00; --help: #6e6e73; --system: #a02f9a; } [data-mode=dark] .chart-sunday-live-push, [data-theme=dark] .chart-sunday-live-push { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --good: #2ab593; --bad: #dc3b4a; --loop: #338ced; --miss: #d28e05; --help: #7c7c80; --system: #cf5fbc; }</style>
 <defs><marker id="sunday-live-push-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="sunday-live-push-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--bad)"/></marker><marker id="sunday-live-push-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--loop)"/></marker><marker id="sunday-live-push-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--miss)"/></marker><marker id="sunday-live-push-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--help)"/></marker></defs>
-<rect width="1548" height="494" style="fill:var(--label)"/>
+<rect width="1402" height="854" style="fill:var(--label)"/>
 <text x="24" y="27" style="fill:var(--text);font-size:15px;font-weight:700;letter-spacing:-.01em">Sunday Mac Live Push</text>
 <g transform="translate(0 52)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:var(--good);fill-opacity:0.3;stroke:var(--good);stroke-width:2.2"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Freshness (Keep It High)</text><rect x="266" y="-10" width="16" height="12" rx="4" style="fill:var(--good);fill-opacity:0.16;stroke:var(--good);stroke-width:1.3"/><path d="M271.3 -3.8L273.2 -1.9L276.9 -6.1" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M285 -4L297 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M296 -8L303 -4L296 0z" style="fill:var(--good)"/><text x="308" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><rect x="405" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.16;stroke:var(--bad);stroke-width:1.3"/><path d="M410.8 -6.2L415.2 -1.8M415.2 -6.2L410.8 -1.8" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/><path d="M424 -4L436 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M435 -8L442 -4L435 0z" style="fill:var(--bad)"/><text x="447" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><rect x="591" y="-10" width="16" height="12" rx="4" style="fill:var(--loop);fill-opacity:0.16;stroke:var(--loop);stroke-width:1.3"/><path d="M610 -4L622 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M621 -8L628 -4L621 0z" style="fill:var(--loop)"/><text x="633" y="0" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><rect x="736" y="-10" width="16" height="12" rx="4" style="fill:var(--miss);fill-opacity:0;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M755 -4L767 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M766 -8L773 -4L766 0z" style="fill:var(--miss)"/><text x="778" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><rect x="875" y="-10" width="16" height="12" rx="4" style="fill:var(--help);fill-opacity:0;stroke:var(--help);stroke-width:1.3"/><text x="897" y="0" style="fill:var(--soft);font-size:10.5px">A Tool</text><rect x="946" y="-10" width="16" height="12" rx="4" style="fill:var(--system);fill-opacity:0.16;stroke:var(--system);stroke-width:1.3"/><path d="M951 -1.5L957 -7.5M952.6 -7.5L957 -7.5L957 -3.1" style="fill:none;stroke:var(--system);stroke-width:1.2"/><text x="968" y="0" style="fill:var(--soft);font-size:10.5px">Another System</text><rect x="1065" y="-10" width="16" height="12" rx="4" style="fill:var(--good);fill-opacity:0.16;stroke:var(--system);stroke-width:2"/><path d="M1070.3 -3.8L1072.2 -1.9L1075.9 -6.1" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/><text x="1087" y="0" style="fill:var(--soft);font-size:10.5px">Another System That Adds to the Stock</text></g><g transform="translate(0 26)">
-<path d="M285.0 114.0L394.0 114.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#sunday-live-push-good)"/>
-<path d="M554.0 114.0L663.5 114.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#sunday-live-push-good)"/>
-<path d="M884.5 114.0L979.0 114.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#sunday-live-push-bad)"/>
-<path d="M873.3 159.0L974.7 205.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
-<path d="M281.0 201.5L394.0 150.3" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
-<path d="M1263.0 335.7L1173.3 295.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
-<path d="M774.0 197.5L774.0 159.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
-<path d="M663.0 199.7L554.0 150.3" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
-<path d="M525.7 326.0Q607.2 231.5 710.1 159.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
-<path d="M774.0 333.5L774.0 302.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
-<path d="M284.5 335.9L674.7 159.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#sunday-live-push-good)"/>
-<path d="M963.0 335.7L885.0 300.3" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#sunday-live-push-miss)"/>
-<path d="M284.5 349.4Q467.4 288.7 663.0 264.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
-<rect x="66.0" y="72.0" width="216" height="84" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
-<path d="M76.6 86.2L79.0 88.6L83.6 83.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
-<text x="88.0" y="89.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
-<text x="174.0" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">The Mac</text>
-<text x="174.0" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It holds the calendar, the mail</text>
-<text x="174.0" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and the owner&#x27;s presence.</text>
-<rect x="397.0" y="72.0" width="154" height="84" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
-<path d="M407.6 86.2L410.0 88.6L414.6 83.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
-<text x="419.0" y="89.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
-<text x="474.0" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Launch Agent</text>
-<text x="474.0" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">com.sunday.live runs</text>
-<text x="474.0" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">every 60 seconds.</text>
-<rect x="666.5" y="72.0" width="215" height="84" rx="16" style="fill:var(--good);fill-opacity:.28;stroke:var(--good);stroke-width:2.6"/>
+<path d="M285.0 169.5L394.0 169.5" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#sunday-live-push-good)"/>
+<path d="M554.0 162.5L663.5 162.5" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#sunday-live-push-good)"/>
+<path d="M960.5 169.5L1094.0 169.5" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#sunday-live-push-bad)"/>
+<path d="M805.0 270.0L805.0 302.1L1189.0 302.1L1189.0 377.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
+<path d="M281.0 470.5L467.0 470.5L467.0 214.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
+<path d="M819.0 316.0L819.0 270.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
+<path d="M682.5 470.5L481.0 470.5L481.0 214.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
+<path d="M284.5 731.0L606.6 731.0L606.6 176.5L663.5 176.5" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#sunday-live-push-good)"/>
+<path d="M174.0 671.0L174.0 648.0L812.0 648.0L812.0 625.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-live-push-loop)"/>
+<rect x="66.0" y="127.5" width="216" height="84" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
+<path d="M76.6 141.7L79.0 144.1L83.6 138.9" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
+<text x="88.0" y="145.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
+<text x="174.0" y="166.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">The Mac</text>
+<text x="174.0" y="181.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">It holds the calendar, the mail</text>
+<text x="174.0" y="196.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">and the owner&#x27;s presence.</text>
+<rect x="397.0" y="127.5" width="154" height="84" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
+<path d="M407.6 141.7L410.0 144.1L414.6 138.9" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
+<text x="419.0" y="145.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
+<text x="474.0" y="166.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Launch Agent</text>
+<text x="474.0" y="181.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">com.sunday.live runs</text>
+<text x="474.0" y="196.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">every 60 seconds.</text>
+<rect x="666.5" y="72.0" width="291" height="195" rx="16" style="fill:var(--good);fill-opacity:.28;stroke:var(--good);stroke-width:2.6"/>
 <circle cx="680.5" cy="86.0" r="3.4" style="fill:var(--good)"/>
 <text x="688.5" y="89.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">The Stock: Keep It High</text>
-<text x="774.0" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Freshness</text>
-<text x="774.0" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It is the age of live-mac.json</text>
-<text x="774.0" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">on the Pi.</text>
-<rect x="982.0" y="72.0" width="184" height="84" rx="16" style="fill:var(--bad);fill-opacity:.16;stroke:var(--bad);stroke-width:1.6"/>
-<path d="M993.3 83.3L998.7 88.7M998.7 83.3L993.3 88.7" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/>
-<text x="1004.0" y="89.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
-<text x="1074.0" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Time Passing</text>
-<text x="1074.0" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The file gets older until</text>
-<text x="1074.0" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the next push.</text>
-<rect x="70.0" y="200.5" width="208" height="99" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
-<circle cx="84.0" cy="214.5" r="3.4" style="fill:var(--help)"/>
-<text x="92.0" y="218.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
-<text x="174.0" y="239.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Read Fallback</text>
-<text x="174.0" y="254.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">It reads Calendar and Mail on</text>
-<text x="174.0" y="269.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">the Mac, or by way of the Pi</text>
-<text x="174.0" y="284.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">when macOS blocks that.</text>
-<rect x="666.0" y="200.5" width="216" height="99" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
-<circle cx="680.0" cy="214.5" r="3.4" style="fill:var(--loop)"/>
-<text x="688.0" y="218.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<path d="M866.0 214.5L873.0 207.5M867.6 207.5L873.0 207.5L873.0 212.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="774.0" y="239.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Routine Watchdog</text>
-<text x="774.0" y="254.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Once an hour it opens a ticket</text>
-<text x="774.0" y="269.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">for a file five minutes old or an</text>
-<text x="774.0" y="284.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">agent off or failing.</text>
-<rect x="970.0" y="208.0" width="208" height="84" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
-<circle cx="984.0" cy="222.0" r="3.4" style="fill:var(--help)"/>
-<text x="992.0" y="225.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
-<path d="M1162.0 222.0L1169.0 215.0M1163.6 215.0L1169.0 215.0L1169.0 220.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="1074.0" y="246.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Live Picture Service</text>
-<text x="1074.0" y="261.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It reads the file each minute</text>
-<text x="1074.0" y="276.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">for Sunday&#x27;s answers.</text>
-<rect x="366.0" y="329.0" width="216" height="114" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
-<circle cx="380.0" cy="343.0" r="3.4" style="fill:var(--loop)"/>
-<text x="388.0" y="346.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="474.0" y="367.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Minute Check</text>
-<text x="474.0" y="382.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The watchdog counts the minutes in</text>
-<text x="474.0" y="397.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the last hour that the file was over</text>
-<text x="474.0" y="412.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">75 seconds old. It has not been</text>
-<text x="474.0" y="427.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">needed yet.</text>
-<rect x="666.0" y="336.5" width="216" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
-<circle cx="680.0" cy="350.5" r="3.4" style="fill:var(--loop)"/>
-<text x="688.0" y="354.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="774.0" y="375.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Contents Check</text>
-<text x="774.0" y="390.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">The watchdog tickets a push with no</text>
-<text x="774.0" y="405.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">calendar or mail. It has not been</text>
-<text x="774.0" y="420.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">needed yet.</text>
-<rect x="1266.0" y="336.5" width="216" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
-<circle cx="1280.0" cy="350.5" r="3.4" style="fill:var(--loop)"/>
-<text x="1288.0" y="354.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="1374.0" y="375.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Stale Push Guard</text>
-<text x="1374.0" y="390.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">It drops calendar and mail after</text>
-<text x="1374.0" y="405.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">ten minutes and presence</text>
-<text x="1374.0" y="420.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">after five.</text>
-<rect x="66.5" y="329.0" width="215" height="114" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--system);stroke-width:2.4"/>
-<path d="M77.1 343.2L79.5 345.6L84.1 340.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
-<text x="88.5" y="346.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
-<path d="M265.5 343.0L272.5 336.0M267.1 336.0L272.5 336.0L272.5 341.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="174.0" y="367.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Pi Pull</text>
-<text x="174.0" y="382.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">When the file is three minutes</text>
-<text x="174.0" y="397.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">old the Pi fetches it from the</text>
-<text x="174.0" y="412.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Mac. More than 20 pulls in an</text>
-<text x="174.0" y="427.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">hour opens a ticket.</text>
-<rect x="966.0" y="329.0" width="216" height="114" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
-<circle cx="980.0" cy="343.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
-<text x="988.0" y="346.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Missing Loop</text>
-<text x="1074.0" y="367.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Waking Hold</text>
-<text x="1074.0" y="382.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">No run has held a push left old</text>
-<text x="1074.0" y="397.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">by sleep yet, so a waking Mac</text>
-<text x="1074.0" y="412.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">can still open a false ticket</text>
-<text x="1074.0" y="427.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and send a repair turn.</text>
-<rect x="311.5" y="105.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="331.8" y="117.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Feeds</text>
-<rect x="593.3" y="105.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="616.4" y="117.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Pushes</text>
-<rect x="910.5" y="105.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="927.9" y="117.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Ages</text>
-<rect x="898.0" y="173.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="924.0" y="185.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is read</text>
-<rect x="310.5" y="169.9" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="330.8" y="182.4" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Reads</text>
-<rect x="1163.8" y="307.7" width="114.6" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="1221.1" y="320.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Drops old sections</text>
-<rect x="748.0" y="171.1" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="774.0" y="183.6" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Watches</text>
-<rect x="570.1" y="159.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="593.2" y="171.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Checks</text>
-<rect x="534.2" y="244.9" width="120.3" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="594.3" y="257.4" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Counts late minutes</text>
-<rect x="733.8" y="309.0" width="80.4" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="774.0" y="321.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Reports gaps</text>
-<rect x="456.6" y="239.7" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="476.8" y="252.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Pulls</text>
-<rect x="883.8" y="309.0" width="80.4" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="924.0" y="321.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not held yet</text>
-<rect x="416.1" y="288.7" width="108.9" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="470.6" y="301.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Records the sleep</text>
+<text x="812.0" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Freshness</text>
+<text x="812.0" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It is the age of live-mac.json</text>
+<text x="812.0" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">on the Pi.</text>
+<rect x="676.2" y="156.0" width="271.5" height="101.0" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
+<circle cx="688.2" cy="168.0" r="3.4" style="fill:var(--loop)"/>
+<text x="696.2" y="171.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Counts late minutes</text>
+<text x="812.0" y="190.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">A Minute Check</text>
+<text x="812.0" y="203.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">The watchdog counts the minutes in</text>
+<text x="812.0" y="217.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">the last hour that the file was over</text>
+<text x="812.0" y="230.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">75 seconds old. It has not been</text>
+<text x="812.0" y="244.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">needed yet.</text>
+<rect x="1097.0" y="127.5" width="184" height="84" rx="16" style="fill:var(--bad);fill-opacity:.16;stroke:var(--bad);stroke-width:1.6"/>
+<path d="M1108.3 138.8L1113.7 144.2M1113.7 138.8L1108.3 144.2" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/>
+<text x="1119.0" y="145.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
+<text x="1189.0" y="166.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Time Passing</text>
+<text x="1189.0" y="181.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">The file gets older until</text>
+<text x="1189.0" y="196.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">the next push.</text>
+<rect x="70.0" y="421.0" width="208" height="99" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
+<circle cx="84.0" cy="435.0" r="3.4" style="fill:var(--help)"/>
+<text x="92.0" y="438.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
+<text x="174.0" y="459.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Read Fallback</text>
+<text x="174.0" y="474.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It reads Calendar and Mail on</text>
+<text x="174.0" y="489.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the Mac, or by way of the Pi</text>
+<text x="174.0" y="504.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">when macOS blocks that.</text>
+<rect x="685.5" y="319.0" width="253" height="303" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
+<circle cx="699.5" cy="333.0" r="3.4" style="fill:var(--loop)"/>
+<text x="707.5" y="336.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<path d="M922.5 333.0L929.5 326.0M924.1 326.0L929.5 326.0L929.5 331.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="812.0" y="357.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Routine Watchdog</text>
+<text x="812.0" y="372.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Once an hour it opens a ticket</text>
+<text x="812.0" y="387.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">for a file five minutes old or an</text>
+<text x="812.0" y="402.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">agent off or failing.</text>
+<rect x="695.5" y="418.0" width="233.0" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
+<circle cx="707.5" cy="430.0" r="3.4" style="fill:var(--loop)"/>
+<text x="715.5" y="433.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Reports gaps</text>
+<text x="812.0" y="452.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">A Contents Check</text>
+<text x="812.0" y="465.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">The watchdog tickets a push with no</text>
+<text x="812.0" y="479.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">calendar or mail. It has not been</text>
+<text x="812.0" y="492.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">needed yet.</text>
+<rect x="695.5" y="511.5" width="233.0" height="101.0" rx="11" style="fill:none;stroke:var(--miss);stroke-width:1.2;stroke-dasharray:4 4"/>
+<circle cx="707.5" cy="523.5" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
+<text x="715.5" y="527.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Missing Loop · Not held yet</text>
+<text x="812.0" y="545.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Waking Hold</text>
+<text x="812.0" y="559.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">No run has held a push left old</text>
+<text x="812.0" y="572.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">by sleep yet, so a waking Mac</text>
+<text x="812.0" y="586.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">can still open a false ticket</text>
+<text x="812.0" y="599.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">and send a repair turn.</text>
+<rect x="1046.0" y="380.0" width="286" height="181" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
+<circle cx="1060.0" cy="394.0" r="3.4" style="fill:var(--help)"/>
+<text x="1068.0" y="397.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
+<path d="M1316.0 394.0L1323.0 387.0M1317.6 387.0L1323.0 387.0L1323.0 392.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="1189.0" y="418.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Live Picture Service</text>
+<text x="1189.0" y="433.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It reads the file each minute</text>
+<text x="1189.0" y="448.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">for Sunday&#x27;s answers.</text>
+<rect x="1056.0" y="464.0" width="266.0" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
+<circle cx="1068.0" cy="476.0" r="3.4" style="fill:var(--loop)"/>
+<text x="1076.0" y="479.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Drops old sections</text>
+<text x="1189.0" y="498.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Stale Push Guard</text>
+<text x="1189.0" y="511.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">It drops calendar and mail after</text>
+<text x="1189.0" y="525.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">ten minutes and presence</text>
+<text x="1189.0" y="538.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">after five.</text>
+<rect x="66.5" y="674.0" width="215" height="114" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--system);stroke-width:2.4"/>
+<path d="M77.1 688.2L79.5 690.6L84.1 685.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
+<text x="88.5" y="691.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
+<path d="M265.5 688.0L272.5 681.0M267.1 681.0L272.5 681.0L272.5 686.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="174.0" y="712.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Pi Pull</text>
+<text x="174.0" y="727.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">When the file is three minutes</text>
+<text x="174.0" y="742.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">old the Pi fetches it from the</text>
+<text x="174.0" y="757.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Mac. More than 20 pulls in an</text>
+<text x="174.0" y="772.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">hour opens a ticket.</text>
+<rect x="319.2" y="160.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="339.5" y="173.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Feeds</text>
+<rect x="585.6" y="153.5" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="608.8" y="166.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Pushes</text>
+<rect x="1009.9" y="160.5" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="1027.2" y="173.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Ages</text>
+<rect x="971.0" y="293.1" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="997.0" y="305.6" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is read</text>
+<rect x="353.8" y="461.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="374.0" y="474.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Reads</text>
+<rect x="822.0" y="279.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="848.0" y="291.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Watches</text>
+<rect x="538.5" y="461.5" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="561.6" y="474.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Checks</text>
+<rect x="425.3" y="722.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="445.6" y="734.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Pulls</text>
+<rect x="438.6" y="639.0" width="108.9" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="493.0" y="651.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Records the sleep</text>
 </g></svg>
