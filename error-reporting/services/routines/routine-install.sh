@@ -159,6 +159,17 @@ for row in rows("deploy/deploy.map", "|"):
         dest += os.path.basename(source)
     if not any(t.endswith("/" + dest) for s, t in pairs if s == source):
         print("handcopy  deploy.map installs %s at ~/%s with no line here, so only a hand copy updates it" % (source, dest))
+# A unit enabled at boot is a way into the Pi, and Device Guard raises any it does not find in its
+# reviewed copy, so a unit file that can be enabled lands with its name there or stays a finding.
+reviewed_units = {r[0].strip() for r in rows("error-reporting/constants/devices/units.pi", "\t")}
+for path in sorted(listed):
+    if path.endswith((".service", ".timer")) and path.startswith("error-reporting/"):
+        try:
+            text = open(os.path.join(root, path), errors="ignore").read()
+        except OSError:
+            continue
+        if re.search(r"^\[Install\]", text, re.M) and os.path.basename(path) not in reviewed_units:
+            print("unreviewed %s can be enabled at boot; add its name to error-reporting/constants/devices/units.pi" % path)
 PY
 )
   if [ -n "$found" ]; then

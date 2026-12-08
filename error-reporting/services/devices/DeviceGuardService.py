@@ -3,7 +3,9 @@
 A new finding ends the run with `attention`, and so does one still open from an earlier run. `show` lists findings; only the owner runs `accept`.
 On the machine it runs on, a crontab line in the reviewed copy (crontab.reviewed beside it, installed from main) is not
 a finding: it landed through a pull request. A live line missing from the copy is one, and so is a copy line the
-crontab no longer has, so the copy is kept to what really runs."""
+crontab no longer has, so the copy is kept to what really runs. The same goes for a startup unit (a systemd
+service or timer enabled at boot) in units.reviewed beside it: one listed there landed through a pull request,
+and one listed there that is no longer enabled is a finding."""
 
 import fcntl
 import getpass
@@ -20,6 +22,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE, "config.json")
 STATE_PATH = os.path.join(BASE, "state.json")
 REVIEWED_CRON_PATH = os.path.join(BASE, "crontab.reviewed")
+REVIEWED_UNITS_PATH = os.path.join(BASE, "units.reviewed")
 PROBES = {"mac": "probe_mac.sh", "linux": "probe_linux.sh", "windows": "probe_windows.ps1"}
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "-o", "ServerAliveInterval=15"]
 REMOTE_PS1 = "device-guard-probe.ps1"
@@ -159,9 +162,20 @@ def reviewed_cron():
     return lines
 
 
-def assess(entry, lists, facts, alerts, reviewed=None):
+def reviewed_units():
+    """The reviewed startup units, one unit name a line, or None when there is no copy."""
+    try:
+        with open(REVIEWED_UNITS_PATH) as handle:
+            raw = handle.read().splitlines()
+    except OSError:
+        return None
+    return {line.strip() for line in raw if line.strip() and not line.strip().startswith("#")}
+
+
+def assess(entry, lists, facts, alerts, reviewed=None, units=None):
     """Every finding for one device this run, keyed so a finding keeps its key. reviewed is the
-    reviewed crontab copy for the machine the guard runs on, and None for every other device."""
+    reviewed crontab copy and units the reviewed startup units for the machine the guard runs on,
+    and both are None for every other device."""
     baseline = entry.get("baseline")
     if baseline is None:
         baseline = {"lists": {k: sorted(v) for k, v in lists.items()}, "facts": dict(facts)}
@@ -169,16 +183,20 @@ def assess(entry, lists, facts, alerts, reviewed=None):
 
     findings = {}
     for list_name, items in lists.items():
-        known = set(baseline["lists"].get(list_name, []))
+        base = set(baseline["lists"].get(list_name, []))
+        known = set(base)
         if list_name == "cron" and reviewed is not None:
             known |= reviewed
+        if list_name == "startup" and units is not None:
+            known |= units
         for item in sorted(items - known):
             findings["new:%s:%s" % (list_name, digest(item))] = "New %s: %s" % (
                 LABELS.get(list_name, list_name), item)
         # An item that leaves is dropped, so its return is news again. Only for a
         # list the probe returned, so a failed read cannot empty the baseline.
-        if items and known - items and list_name not in WINDOWED:
-            baseline["lists"][list_name] = sorted(known & items)
+        # The reviewed copies stay out of the baseline, so a line taken off a copy is news again.
+        if items and base - items and list_name not in WINDOWED:
+            baseline["lists"][list_name] = sorted(base & items)
     for fact_name, value in facts.items():
         was = baseline["facts"].get(fact_name)
         if was is None:
@@ -191,6 +209,10 @@ def assess(entry, lists, facts, alerts, reviewed=None):
         for item in sorted(reviewed - own):
             findings["cron-gone:%s" % digest(item)] = (
                 "The reviewed crontab copy lists a line the crontab no longer has: %s" % item)
+    if units is not None and lists.get("startup"):
+        for unit in sorted(units - lists["startup"]):
+            findings["unit-gone:%s" % digest(unit)] = (
+                "The reviewed startup units list a unit that is no longer enabled: %s" % unit)
     accepted = entry.get("accepted_alerts", {})
     for text in alerts:
         if alert_key(text) not in accepted:
@@ -218,7 +240,9 @@ def check(device, entry, now):
             }
         return
     lists, facts, infos, alerts = parse(output)
-    current = assess(entry, lists, facts, alerts, reviewed_cron() if device.get("local") else None)
+    local = device.get("local")
+    current = assess(entry, lists, facts, alerts, reviewed_cron() if local else None,
+                     reviewed_units() if local else None)
     previous = rekeyed(entry.get("findings", {}))
     entry["findings"] = {
         key: {"text": text, "since": previous.get(key, {}).get("since", now)}
@@ -281,7 +305,7 @@ def kind_of(key):
     if key.startswith("fact:"):
         return "%s changed" % key[5:] if key[5:] in FACTS else "other"
     return {"alert": "alert", "unreachable": "unreachable", "guard-error": "guard error",
-            "cron-gone": "reviewed crontab line gone"}.get(
+            "cron-gone": "reviewed crontab line gone", "unit-gone": "reviewed startup unit gone"}.get(
         key.split(":")[0], "other")
 
 
@@ -327,8 +351,9 @@ def accept(name=None):
         entry["baseline"] = {"lists": entry["last"]["lists"], "facts": entry["last"]["facts"]}
         alerts = {k: v["text"] for k, v in rekeyed(entry.get("findings", {})).items() if k.startswith("alert:")}
         entry.setdefault("accepted_alerts", {}).update(alerts)
-        # A reviewed crontab line that is gone is fixed on main, never accepted here.
-        entry["findings"] = {k: v for k, v in entry.get("findings", {}).items() if k.startswith("cron-gone:")}
+        # A reviewed crontab line or startup unit that is gone is fixed on main, never accepted here.
+        entry["findings"] = {k: v for k, v in entry.get("findings", {}).items()
+                             if k.startswith(("cron-gone:", "unit-gone:"))}
         print("%s: accepted as it was read, with %d alert(s)" % (device, len(alerts)))
         for text in sorted(alerts.values()):
             print("  accepted alert: %s" % text)
