@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Nightly: runs ShipJanitorService.py (installed as ~/ship/ship-janitor.py) over ssh on the Mac and
 # the PC, and here on the Pi over every checkout in the home folder, push only, so a commit that exists
-# on one disk alone reaches GitHub. Merges what they print into ~/ship/janitor.json. A machine that is
+# on one disk alone reaches GitHub, and a commit another agent's reset or branch delete left behind is
+# rescued and counted under "dropped". Merges what they print into ~/ship/janitor.json. A machine that is
 # asleep is not an error.
 set -uo pipefail
 
@@ -22,7 +23,7 @@ python3 - "$TMP" "$SHIP/janitor.json" <<'PY'
 import datetime, json, os, sys
 tmp, out = sys.argv[1], sys.argv[2]
 merged = {"at": datetime.datetime.now().isoformat(timespec="seconds"), "machines": {}, "unreachable": [],
-          "pushed": [], "swept": [], "left": [], "errors": []}
+          "pushed": [], "swept": [], "left": [], "errors": [], "dropped": []}
 for host in ("trenton-mac", "trentons-desktop", "pi"):
     code = int(open(os.path.join(tmp, host + ".code")).read())
     err = open(os.path.join(tmp, host + ".err"), errors="ignore").read().strip()[-300:]
@@ -39,8 +40,8 @@ for host in ("trenton-mac", "trentons-desktop", "pi"):
         merged["machines"][host] = "failed"
         continue
     merged["machines"][host] = "%d checkouts" % got["checkouts"]
-    for key in ("pushed", "swept", "errors"):
-        merged[key] += ["%s: %s" % (host, item) for item in got[key]]
+    for key in ("pushed", "swept", "errors", "dropped"):
+        merged[key] += ["%s: %s" % (host, item) for item in got.get(key, [])]
     merged["left"] += [dict(item, host=host) for item in got["left"]]
 json.dump(merged, open(out + ".tmp", "w"), indent=1)
 os.replace(out + ".tmp", out)
@@ -48,8 +49,13 @@ print("%s pushed %d, swept %d, left %d, unreachable %s" % (merged["at"], len(mer
       len(merged["swept"]), len(merged["left"]), ", ".join(merged["unreachable"]) or "none"))
 # A machine asleep is a normal night, so it is named but not attention.
 skipped = " (%s unreachable, skipped)" % ", ".join(merged["unreachable"]) if merged["unreachable"] else ""
-if merged["errors"]:
-    print("ROUTINE-STATUS: attention %d errors%s" % (len(merged["errors"]), skipped))
+# A commit one agent's reset or branch delete left behind is work another agent lost unaware: it is rescued to
+# origin and raised, so the collision is counted and somebody looks at it, not found later by tripping on it.
+problems = ["%d errors" % len(merged["errors"])] if merged["errors"] else []
+if merged["dropped"]:
+    problems.append("%d dropped commits rescued (%s)" % (len(merged["dropped"]), "; ".join(merged["dropped"])[:600]))
+if problems:
+    print("ROUTINE-STATUS: attention %s%s" % ("; ".join(problems), skipped))
 else:
     print("ROUTINE-STATUS: ok" + skipped)
 PY

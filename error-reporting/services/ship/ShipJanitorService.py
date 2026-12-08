@@ -20,12 +20,15 @@ ROOTS = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--root=")]
 ROOT = ROOTS[0] if ROOTS else os.path.join(os.path.expanduser("~"), "Development")
 REBUILDABLE = {"node_modules", "dist", "build", "out", ".next", ".vercel", ".turbo", "coverage", "__pycache__"}
 DAY = 86400
+# How far back the HEAD log is read for a commit another agent's reset or branch delete left behind.
+DROP_DAYS = 3
 # Dot folders of a whole home folder that only tools refill: the walk skips them on the Pi.
 HOME_CACHES = {".cache", ".npm", ".gradle", ".deno", ".java", ".keras", ".m2", ".cargo", ".rustup", ".nvm",
                ".pyenv", ".mozilla", ".pki", ".dbus", ".runelite", ".hawtjni", "Trash", "node_modules"}
 # Written into a folder whose files have been rescued, so a later run names the branch, not pushes it twice.
 RESCUED = ".rescued-to-origin"
-report = {"host": socket.gethostname(), "checkouts": 0, "pushed": [], "swept": [], "left": [], "errors": []}
+report = {"host": socket.gethostname(), "checkouts": 0, "pushed": [], "swept": [], "left": [], "errors": [],
+          "dropped": []}
 
 
 def git(cwd, *args, **kwargs):
@@ -149,6 +152,50 @@ def unpushed(cwd, ref, main):
     return bool(git(cwd, "rev-list", "-n1", ref, "--not", "--remotes=origin")) and not landed(cwd, ref, main)
 
 
+def dropped(cwd, main):
+    """Commits a reset or a deleted branch left behind in the last DROP_DAYS: the tip HEAD moved away from, now
+    reachable from no branch here or on origin, holding a file version that no tip has. That is one agent's work
+    undone by another that did not know of it. Each one goes up once as a rescue branch, is written into
+    .git/janitor-dropped so it is never counted or pushed twice, and is raised in the run's status line."""
+    log = git(cwd, "log", "-g", "--format=%H%x09%ct%x09%gs", "HEAD", check=False).splitlines()
+    rows = [line.split("\t", 2) for line in log if line.count("\t") >= 2]
+    since = time.time() - DROP_DAYS * DAY
+    tips = []
+    for index in range(len(rows) - 1):
+        sha, when, subject = rows[index]
+        if int(when) < since:
+            break
+        if subject.startswith("reset:") or subject.startswith("checkout:"):
+            tips.append(rows[index + 1][0])
+    seen_file = os.path.join(git(cwd, "rev-parse", "--absolute-git-dir"), "janitor-dropped")
+    seen = set(open(seen_file).read().split()) if os.path.isfile(seen_file) else set()
+    tips = [t for t in dict.fromkeys(tips) if t not in seen and git(cwd, "cat-file", "-t", t, check=False) == "commit"]
+    if not tips:
+        return
+    loose = set(git(cwd, "rev-list", "--no-walk", *tips, "--not", "--all", check=False).split())
+    heads = git(cwd, "for-each-ref", "refs/heads", "refs/remotes/origin", "--format=%(objectname)").split()
+    for tip in [t for t in tips if t in loose and not landed(cwd, t, main)]:
+        base = git(cwd, "merge-base", main, tip, check=False)
+        names = git(cwd, "diff", "--name-only", "--no-renames", base, tip, check=False).splitlines() if base else []
+        gone = []
+        for name in names:
+            blob = git(cwd, "rev-parse", "-q", "--verify", "%s:%s" % (tip, name), check=False)
+            if blob and not any(git(cwd, "rev-parse", "-q", "--verify", "%s:%s" % (head, name), check=False) == blob
+                                for head in heads):
+                gone.append(name)
+        if gone:
+            push(cwd, None, tip)
+            report["dropped"].append("%s: commit %s left by a reset or a deleted branch, changes %s that no "
+                                     "branch holds, is on origin as rescue/%s"
+                                     % (cwd, tip[:7], ", ".join(gone[:4]) + (" and more" if len(gone) > 4 else ""),
+                                        tip[:7]))
+        if not DRY:
+            seen.add(tip)
+    if not DRY:
+        with open(seen_file, "w") as handle:
+            handle.write("\n".join(sorted(seen)) + "\n")
+
+
 def push(cwd, branch, sha):
     if DRY:
         report["pushed"].append("%s: would push %s" % (cwd, branch or "detached HEAD " + sha[:7]))
@@ -228,6 +275,7 @@ def tend(cwd, busy):
     for name, sha in branches.items():
         if unpushed(cwd, name, main):
             push(cwd, name, sha)
+    dropped(cwd, main)
     for tree in trees:
         if tree.get("detached") and tree.get("HEAD") and unpushed(cwd, tree["HEAD"], main):
             push(cwd, None, tree["HEAD"])
