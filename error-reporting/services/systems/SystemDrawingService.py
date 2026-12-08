@@ -21,6 +21,7 @@ import itertools
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -785,6 +786,22 @@ def arrow_fault(label, kind):
     return None
 
 
+# The newest prior's why is the note the page shows above the chart as "Last redrawn", read by the owner.
+NOTE_LIMIT = 170
+NOTE_JARGON = re.compile(r"#\d|\b[0-9a-f]{7,40}\b|\bUTC\b|\w\.(py|json|md|sh|tsv|svg|yml|txt)\b|\bsunday#", re.I)
+
+
+def update_note_fault(why):
+    """Why an update note is not a short plain-English note for the owner, or None."""
+    if len(why) > NOTE_LIMIT:
+        return f"is {len(why)} characters, over {NOTE_LIMIT}"
+    if len(re.findall(r"[.!?](\s|$)", why)) > 2:
+        return "is more than two sentences"
+    if NOTE_JARGON.search(why):
+        return "names a ticket, commit, file or UTC time"
+    return None
+
+
 def wording_faults(system):
     """Every name, goal, box and arrow that breaks the wording rules in SYSTEMS.md, one line each."""
     slug, found = system["slug"], []
@@ -792,6 +809,9 @@ def wording_faults(system):
         found.append(f'{slug} name "{system["name"]}" is not in Title Case')
     if not system.get("goal", "").endswith("."):
         found.append(f"{slug} goal does not end with a period")
+    newest = max(system.get("prior", []), key=lambda p: p["until"], default=None)
+    if newest and update_note_fault(newest["why"]):
+        found.append(f"{slug} update note {update_note_fault(newest['why'])}")
     for which, drawing in [("now", system["now"])] + [(p["until"], p) for p in system.get("prior", [])]:
         nodes, edges = network.parts(drawing)
         for node in nodes.values():
