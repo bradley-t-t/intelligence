@@ -20,7 +20,16 @@ fi
 python3 "$DELIVER" --drain "$LOGS" 2>&1 \
   | sed "s|^|$(date -u +%Y-%m-%dT%H:%M:%SZ)  repair-queue  |" >> "$LOGS/deliver.log"
 CODE=${PIPESTATUS[0]}
+
+# Once an hour: an open repair ticket no record holds is closed by no clean run, so it is taken
+# back here. GitHub unread fails the sweep, so its own ticket says so.
+python3 "$DELIVER" --untracked "$LOGS" 2>&1 \
+  | sed "s|^|$(date -u +%Y-%m-%dT%H:%M:%SZ)  repair-untracked  |" >> "$LOGS/deliver.log"
+if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+  echo "ROUTINE-STATUS: attention the open repair tickets could not be read from GitHub, so one with no record can stay open"
+  exit 1
+fi
 # routine-deliver.py closes this routine's own ticket only on a run whose log it reads as ok, and
 # that takes a status line: without one a single sweep failure would leave a ticket open for good.
-[ "$CODE" -eq 0 ] && echo "ROUTINE-STATUS: ok swept any repair whose runner is gone and started the next one queued"
+[ "$CODE" -eq 0 ] && echo "ROUTINE-STATUS: ok swept any repair whose runner is gone, started the next one queued and tracked every open ticket"
 exit "$CODE"
