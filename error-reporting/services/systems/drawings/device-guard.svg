@@ -14,6 +14,7 @@
 <path d="M474.0 333.5L474.0 295.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#device-guard-bad)"/>
 <path d="M174.0 318.5L174.0 302.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#device-guard-loop)"/>
 <path d="M963.0 114.0L863.0 114.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#device-guard-loop)"/>
+<path d="M663.0 335.7L563.5 290.6" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:4 4" marker-end="url(#device-guard-miss)"/>
 <rect x="66.0" y="200.5" width="216" height="99" rx="16" style="fill:var(--bad);fill-opacity:.16;stroke:var(--bad);stroke-width:1.6"/>
 <path d="M77.3 211.8L82.7 217.2M82.7 211.8L77.3 217.2" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/>
 <text x="88.0" y="218.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
@@ -89,6 +90,15 @@
 <text x="1074.0" y="133.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">until it is accepted or clears.</text>
 <text x="1074.0" y="148.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">A repeat email stops after</text>
 <text x="1074.0" y="163.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">three sends.</text>
+<rect x="666.0" y="321.5" width="216" height="129" rx="16" style="fill:none;stroke:var(--miss);stroke-width:1.4;stroke-dasharray:4 4"/>
+<circle cx="680.0" cy="335.5" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
+<text x="688.0" y="339.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Missing Loop</text>
+<text x="774.0" y="360.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Reviewed Timers</text>
+<text x="774.0" y="375.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Only crontab lines have a reviewed</text>
+<text x="774.0" y="390.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">copy, so a timer that landed through</text>
+<text x="774.0" y="405.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">a pull request stays a finding until</text>
+<text x="774.0" y="420.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">the owner accepts it. A real new</text>
+<text x="774.0" y="435.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">one hides among them.</text>
 <rect x="312.0" y="241.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="329.4" y="253.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
 <rect x="599.5" y="241.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
@@ -109,4 +119,6 @@
 <text x="174.0" y="316.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Tells apart</text>
 <rect x="875.5" y="105.0" width="86.1" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="918.5" y="117.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Keeps it open</text>
+<rect x="572.7" y="306.6" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="618.6" y="319.1" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Not told apart</text>
 </g></svg>
