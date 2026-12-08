@@ -1,14 +1,24 @@
 #!/usr/bin/env python3
 """Keeps one open `loop` ticket for every missing loop drawn in systems.json, and counts them.
 
-  sync [--dry-run]   open a ticket for each `miss` box that has none, and close each ticket whose box
+  sync [--dry-run] [--receipt <path>]
+                     open a ticket for each `miss` box that has none, and close each ticket whose box
                      is no longer a `miss` (the daily judge drew it as a feedback loop, or it left the chart)
-  gap <history>      add today's count to the history file and say whether it fell since the day before;
+  gap <history> [--receipt <path>]
+                     add today's count to the history file and say whether it fell since the day before;
                      exits 1 when missing loops are standing still, or when a box has no ticket
 
 The chart stays the record of what a system lacks. The ticket is what puts that lack in front of the
 Loop Builder, and its age is what the gap count reads. Only the chart closes a ticket: a builder that
-says it is done changes nothing here until the judge draws the box as a feedback loop."""
+says it is done changes nothing here until the judge draws the box as a feedback loop.
+
+The receipt is how `gap` learns what `sync` did seconds earlier. GitHub answers `issue list` from a
+replica that can be a few seconds behind a write, so a ticket created at the end of a sync is missing
+from the list the gap count reads right after it, and the run reported a missing loop as unticketed
+when its ticket already existed. `sync` writes the ticket it found or opened for every missing loop to
+the receipt, and `gap` reads a receipt less than RECEIPT_FRESH old as the open tickets instead of the
+list, naming every key the two disagree on. An older receipt, or none, masks nothing: `gap` falls back
+to the list, so a ticket closed by hand still reads as unticketed the next day."""
 import datetime
 import importlib.util
 import json
@@ -27,6 +37,8 @@ CHART_URL = "https://github.com/bradley-t-t/intelligence/blob/main/error-reporti
 STILL_DAYS = 1
 # Seconds between two new tickets, under GitHub's limit on how fast issues may be created.
 PACE = 3
+# Seconds a sync receipt may stand in for what GitHub's issue list has not caught up with.
+RECEIPT_FRESH = 3600
 
 
 def tickets_repo():
@@ -94,19 +106,35 @@ def body(system, label):
     ])
 
 
-def sync(dry):
+def number_of(url):
+    """The issue number in the URL `gh issue create` prints, or 0 when it cannot be read."""
+    match = re.search(r"/(\d+)\s*$", url.strip())
+    return int(match.group(1)) if match else 0
+
+
+def write_receipt(path, repo, tickets):
+    """What sync knows about every missing loop's ticket, for the gap count that follows it."""
+    pathlib.Path(path).write_text(json.dumps(
+        {"written": int(time.time()), "repo": repo, "tickets": tickets}, indent=1, sort_keys=True) + "\n")
+
+
+def sync(dry, receipt):
     repo = tickets_repo()
     drawn = boxes()
     missing = {key: value for key, value in drawn.items() if value[3] == "miss"}
     have = open_tickets(repo)
+    today = datetime.date.today().isoformat()
+    kept = {}
     opened = closed = 0
     for key, (system, _, label, _) in sorted(missing.items()):
         if key in have:
+            kept[key] = [have[key][0], have[key][1]]
             continue
         title = "%s: %s (loop:%s)" % (system["name"], heading(label), key)
         print("open  %s" % title)
         if not dry:
-            gh("issue", "create", "--repo", repo, "--label", LABEL, "--title", title, "--body", body(system, label))
+            kept[key] = [number_of(gh("issue", "create", "--repo", repo, "--label", LABEL, "--title", title,
+                                      "--body", body(system, label))), today]
             time.sleep(PACE)
         opened += 1
     for key, (number, _, _) in sorted(have.items()):
@@ -122,18 +150,43 @@ def sync(dry):
             gh("issue", "close", str(number), "--repo", repo, "--comment", why)
         closed += 1
     print("loop tickets: %d missing loops, %d opened, %d closed" % (len(missing), opened, closed))
+    if receipt and not dry:
+        write_receipt(receipt, repo, kept)
 
 
-def gap(history):
+def read_receipt(path, repo):
+    """Every open loop ticket a recent sync of this queue left behind, as key -> (number, created, labels).
+
+    A sync opens one for every missing loop and closes every other, so its receipt is the whole of what
+    is open, and reading it instead of the list keeps both sides of the lag out of the count: a ticket
+    created seconds ago that the list has not shown, and one closed seconds ago that it still shows."""
+    found = {}
+    try:
+        written = json.loads(pathlib.Path(path).read_text())
+    except (OSError, ValueError):
+        return found
+    if written.get("repo") != repo or time.time() - written.get("written", 0) > RECEIPT_FRESH:
+        return found
+    for key, row in written.get("tickets", {}).items():
+        found[key] = (int(row[0]), str(row[1]), [LABEL])
+    return found
+
+
+def gap(history, receipt):
     """Today's open count against the count a day before. The count must fall while any loop is missing.
     Every open ticket counts: no loop may wait on the owner, so none is left out."""
     repo = tickets_repo()
     missing = {key for key, value in boxes().items() if value[3] == "miss"}
-    tickets = open_tickets(repo)
-    have = tickets
+    listed = open_tickets(repo)
+    kept = read_receipt(receipt, repo) if receipt else {}
+    have = kept or listed
+    for key in sorted(set(kept) - set(listed)):
+        print("from the receipt #%d %s, which GitHub's issue list has not shown yet" % (kept[key][0], key))
+    for key in sorted(set(listed) - set(kept)) if kept else []:
+        print("left out #%d %s, which the sync just closed and the list still shows open" % (listed[key][0], key))
     today = datetime.date.today()
     oldest = max(((today - datetime.date.fromisoformat(created)).days for _, created, _ in have.values()), default=0)
-    unticketed = sorted(missing - set(tickets))
+    unticketed = sorted(missing - set(have))
     path = pathlib.Path(history)
     rows = {}
     if path.exists():
@@ -143,9 +196,9 @@ def gap(history):
                 rows[parts[0]] = (int(parts[1]), int(parts[2]))
     rows[today.isoformat()] = (len(have), oldest)
     cutoff = today - datetime.timedelta(days=60)
-    kept = {day: row for day, row in rows.items() if datetime.date.fromisoformat(day) >= cutoff}
-    path.write_text("".join("%s %d %d\n" % (day, *kept[day]) for day in sorted(kept)))
-    before = [(day, row) for day, row in sorted(kept.items()) if (today - datetime.date.fromisoformat(day)).days >= STILL_DAYS]
+    days = {day: row for day, row in rows.items() if datetime.date.fromisoformat(day) >= cutoff}
+    path.write_text("".join("%s %d %d\n" % (day, *days[day]) for day in sorted(days)))
+    before = [(day, row) for day, row in sorted(days.items()) if (today - datetime.date.fromisoformat(day)).days >= STILL_DAYS]
     then = before[-1] if before else None
     print("loops: %d open, the oldest %d days, %s; unticketed: %d"
           % (len(have), oldest, "%d on %s" % (then[1][0], then[0]) if then else "no earlier day in the history", len(unticketed)))
@@ -159,9 +212,18 @@ def gap(history):
 
 if __name__ == "__main__":
     command = sys.argv[1] if len(sys.argv) > 1 else ""
-    if command == "sync":
-        sync("--dry-run" in sys.argv[2:])
-    elif command == "gap" and len(sys.argv) == 3:
-        sys.exit(gap(sys.argv[2]))
+    rest = sys.argv[2:]
+    path = ""
+    if "--receipt" in rest:
+        at = rest.index("--receipt")
+        if at + 1 >= len(rest):
+            sys.exit("--receipt needs a path to write the sync's tickets to")
+        path = rest[at + 1]
+        rest = rest[:at] + rest[at + 2:]
+    plain = [arg for arg in rest if not arg.startswith("--")]
+    if command == "sync" and not plain:
+        sync("--dry-run" in rest, path)
+    elif command == "gap" and len(plain) == 1:
+        sys.exit(gap(plain[0], path))
     else:
         sys.exit(__doc__)
