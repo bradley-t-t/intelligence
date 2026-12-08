@@ -37,6 +37,88 @@ CAP_UNITS = ("count", "bytes", "days", "lines")
 # An expire row deletes for good, so it reaches only the folders an archive row made itself,
 # ~/Archives/caps-<date>/, and ages each by the date in its name: a move keeps the files' own times.
 ARCHIVED = re.compile(r"^caps-(\d{4}-\d{2}-\d{2})$")
+
+# The door on a folder this machine writes that caps.json never listed. SYSTEMS.md test 6 says
+# every folder a Pi system writes gets a row here, and until now nothing checked it: ~/work/
+# preview-drafts and ~/sunday-car/car-gateway.log each went months unlisted and were found by a
+# person reading the disk rather than by the system. unlisted() walks this machine's home
+# UNLISTED_DEPTH levels deep and counts what is left after three skips, so the next one is caught
+# here instead. A row naming a path, anything above it or anything inside it declares that whole
+# folder: the door is for a system with no row at all, not for every subfolder of one that has
+# them. A git checkout, and a folder holding nothing but checkouts, are a session's workspace
+# rather than a system's write. The names below belong to npm, pip, gradle and the like, not to a
+# system of the owner's. What is left and at least UNLISTED_FLOOR is named and counted; below that
+# floor the walk would report every scratch folder on the machine and nobody would read it.
+UNLISTED_FLOOR = 100 * 1024 ** 2
+UNLISTED_DEPTH = 2
+UNLISTED_SKIP = {".cache", ".npm", ".nvm", ".gradle", ".cargo", ".rustup", ".pyenv", ".local",
+                 ".config", ".m2", ".bun", "go", "snap", "node_modules", "__pycache__",
+                 ".venv", "venv", "Downloads", "Desktop"}
+
+
+def cap_stems(rows):
+    """Each row's path as a real folder, with its glob cut off."""
+    stems = set()
+    for row in rows or []:
+        target = os.path.expanduser(str(row.get("path") or ""))
+        stem = target.split("*")[0].rstrip("/")
+        if stem.startswith(HOME + os.sep):
+            stems.add(stem)
+    return stems
+
+
+def declared(path, stems):
+    """True when a row names this path, something above it or something inside it."""
+    return any(stem == path or stem.startswith(path + os.sep) or path.startswith(stem + os.sep)
+               for stem in stems)
+
+
+def is_checkout(path):
+    return os.path.exists(os.path.join(path, ".git"))
+
+
+def workspace(path):
+    """A folder holding a git checkout: somebody's working area rather than a system's data. It
+    covers ~/work/worktrees, whose every child is a checkout, and a run folder that keeps its
+    clone beside its own notes. A system folder that happens to hold a checkout is missed, which
+    is the price of not naming every working copy on the machine every hour."""
+    try:
+        kids = [os.path.join(path, name) for name in os.listdir(path)]
+    except OSError:
+        return False
+    return any(os.path.isdir(k) and not os.path.islink(k) and is_checkout(k) for k in kids)
+
+
+def unlisted(rows):
+    """(@unlisted lines, how many) for each path under ~ on this machine over UNLISTED_FLOOR that
+    no caps.json row declares. Read-only, and it never walks a folder a row already covers."""
+    stems = cap_stems(rows)
+    found, stack = [], [(HOME, 1)]
+    while stack:
+        parent, depth = stack.pop()
+        try:
+            names = sorted(os.listdir(parent))
+        except OSError:
+            continue
+        for name in names:
+            path = os.path.join(parent, name)
+            if name in UNLISTED_SKIP or os.path.islink(path) or declared(path, stems):
+                continue
+            if os.path.isdir(path):
+                if is_checkout(path):
+                    continue
+                if depth < UNLISTED_DEPTH:
+                    stack.append((path, depth + 1))
+                    continue
+                if workspace(path) or is_checkout(path):
+                    continue
+            try:
+                size = size_of(path)
+            except Exception:
+                continue
+            if size >= UNLISTED_FLOOR:
+                found.append("@unlisted %s %d bytes with no caps.json row" % (shown(path), size))
+    return sorted(found), len(found)
 SLOW_ROW = 5            # seconds: a row slower than this is counted once a day, and carried in between
 DEFER_HOURS = 24        # an item a row cannot act on yet (open, too young) is unfixed only after this long
 DEFER_KEEP = 20         # first-deferred times kept per row; the oldest are kept, so their clocks run on
@@ -1038,6 +1120,16 @@ def run_all(dry, force, only):
                 gaps.append("%s %s, %d rows not counted" % (name, why, caps["of"]))
         print("@caps over=%d of=%d unfixed=%d%s" % (over, rows, unfixed,
                                                     " (%s)" % "; ".join(gaps) if gaps else ""))
+        # The door above, on this machine only: the Mac and the PC are counted over ssh and their
+        # homes are not this routine's to walk. The wording keeps while any folder is unlisted,
+        # counter aside, so a standing complaint stays one complaint.
+        door, unlisted_count = unlisted(caps_rows)
+        for line in door:
+            print(line)
+        print("@unlisted folders=%d floor=%d bytes" % (unlisted_count, UNLISTED_FLOOR))
+        if unlisted_count and not dry:
+            attention.append("%d folder(s) this machine writes have no caps.json row, so nothing "
+                             "caps them (each named in the log)" % unlisted_count)
         # While caps.json is dry nothing is acted on and unfixed stays 0, so no ticket is filed.
         if unfixed and not caps_dry:
             whys = ["%s on %s" % (entry["why"], name) for name, caps in sorted(saved.items())
