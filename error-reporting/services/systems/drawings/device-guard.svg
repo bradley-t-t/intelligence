@@ -1,113 +1,113 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="chart-device-guard" viewBox="0 0 1463 866" role="img" aria-label="Device Guard" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1463px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-device-guard" viewBox="0 0 1437 908" role="img" aria-label="Device Guard" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1437px;width:100%;height:auto">
 <style>.chart-device-guard { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --good: #00a383; --bad: #c42b3a; --loop: #1b64be; --miss: #c47f00; --help: #6e6e73; --system: #a02f9a; } @media (prefers-color-scheme: dark) { .chart-device-guard { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --good: #2ab593; --bad: #dc3b4a; --loop: #338ced; --miss: #d28e05; --help: #7c7c80; --system: #cf5fbc; } } [data-mode=light] .chart-device-guard, [data-theme=light] .chart-device-guard { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --good: #00a383; --bad: #c42b3a; --loop: #1b64be; --miss: #c47f00; --help: #6e6e73; --system: #a02f9a; } [data-mode=dark] .chart-device-guard, [data-theme=dark] .chart-device-guard { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --good: #2ab593; --bad: #dc3b4a; --loop: #338ced; --miss: #d28e05; --help: #7c7c80; --system: #cf5fbc; }</style>
 <defs><marker id="device-guard-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="device-guard-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--bad)"/></marker><marker id="device-guard-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--loop)"/></marker><marker id="device-guard-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--miss)"/></marker><marker id="device-guard-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--help)"/></marker></defs>
-<rect width="1463" height="866" style="fill:var(--label)"/>
+<rect width="1437" height="908" style="fill:var(--label)"/>
 <text x="24" y="27" style="fill:var(--text);font-size:15px;font-weight:700;letter-spacing:-.01em">Device Guard</text>
 <g transform="translate(0 52)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.3;stroke:var(--bad);stroke-width:2.2"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Open Findings (Keep It Low)</text><rect x="284" y="-10" width="16" height="12" rx="4" style="fill:var(--good);fill-opacity:0.16;stroke:var(--good);stroke-width:1.3"/><path d="M289.3 -3.8L291.2 -1.9L294.9 -6.1" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M303 -4L315 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M314 -8L321 -4L314 0z" style="fill:var(--good)"/><text x="326" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><rect x="423" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.16;stroke:var(--bad);stroke-width:1.3"/><path d="M428.8 -6.2L433.2 -1.8M433.2 -6.2L428.8 -1.8" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/><path d="M442 -4L454 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M453 -8L460 -4L453 0z" style="fill:var(--bad)"/><text x="465" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><rect x="609" y="-10" width="16" height="12" rx="4" style="fill:var(--loop);fill-opacity:0.16;stroke:var(--loop);stroke-width:1.3"/><path d="M628 -4L640 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M639 -8L646 -4L639 0z" style="fill:var(--loop)"/><text x="651" y="0" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><rect x="754" y="-10" width="16" height="12" rx="4" style="fill:var(--miss);fill-opacity:0;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M773 -4L785 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M784 -8L791 -4L784 0z" style="fill:var(--miss)"/><text x="796" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><rect x="893" y="-10" width="16" height="12" rx="4" style="fill:var(--help);fill-opacity:0;stroke:var(--help);stroke-width:1.3"/><text x="915" y="0" style="fill:var(--soft);font-size:10.5px">A Tool</text><rect x="964" y="-10" width="16" height="12" rx="4" style="fill:var(--system);fill-opacity:0.16;stroke:var(--system);stroke-width:1.3"/><path d="M969 -1.5L975 -7.5M970.6 -7.5L975 -7.5L975 -3.1" style="fill:none;stroke:var(--system);stroke-width:1.2"/><text x="986" y="0" style="fill:var(--soft);font-size:10.5px">Another System</text><rect x="1083" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.16;stroke:var(--system);stroke-width:2"/><path d="M1088.8 -6.2L1093.2 -1.8M1093.2 -6.2L1088.8 -1.8" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/><text x="1105" y="0" style="fill:var(--soft);font-size:10.5px">Another System That Adds to the Stock</text></g><g transform="translate(0 26)">
-<path d="M329.0 498.0L428.5 498.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#device-guard-bad)"/>
-<path d="M692.5 498.0L851.0 498.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#device-guard-good)"/>
-<path d="M560.5 344.0L560.5 236.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#device-guard-loop)"/>
-<path d="M667.5 183.5L814.0 183.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#device-guard-loop)"/>
-<path d="M1078.0 183.5L1289.0 183.5L1289.0 445.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#device-guard-loop)"/>
-<path d="M1178.0 498.0L1041.0 498.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#device-guard-loop)"/>
-<path d="M560.5 698.0L560.5 652.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#device-guard-bad)"/>
-<rect x="66.0" y="386.5" width="260" height="223" rx="16" style="fill:var(--bad);fill-opacity:.16;stroke:var(--bad);stroke-width:1.6"/>
-<path d="M77.3 397.8L82.7 403.2M82.7 397.8L77.3 403.2" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/>
-<text x="88.0" y="404.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
-<text x="196.0" y="425.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Device Changes</text>
-<text x="196.0" y="440.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">A startup job, account or key is</text>
-<text x="196.0" y="455.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">new, or a protection was</text>
-<text x="196.0" y="470.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">switched off.</text>
-<rect x="75.7" y="485.5" width="240.6" height="114.5" rx="11" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"/>
-<circle cx="87.7" cy="497.5" r="3.4" style="fill:var(--loop)"/>
-<text x="95.7" y="501.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Tells apart</text>
-<path d="M301.3 498.5L308.3 491.5M302.9 491.5L308.3 491.5L308.3 496.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="196.0" y="519.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Reviewed Crontab</text>
-<text x="196.0" y="533.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">A line in the reviewed copy is not</text>
-<text x="196.0" y="546.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">a finding, and one the crontab lost</text>
-<text x="196.0" y="560.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">is. Pi Install puts the copy in place,</text>
-<text x="196.0" y="573.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">and the Loop Builder and the Nightly</text>
-<text x="196.0" y="587.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Review add their lines to it.</text>
-<rect x="431.5" y="347.0" width="258" height="302" rx="16" style="fill:var(--bad);fill-opacity:.28;stroke:var(--bad);stroke-width:2.6"/>
-<circle cx="445.5" cy="361.0" r="3.4" style="fill:var(--bad)"/>
-<text x="453.5" y="364.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">The Stock: Keep It Low</text>
-<text x="560.5" y="385.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Open Findings</text>
-<text x="560.5" y="400.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">They are kept in</text>
-<text x="560.5" y="415.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">state.json on the Pi.</text>
-<rect x="441.2" y="431.0" width="238.5" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
-<circle cx="453.2" cy="443.0" r="3.4" style="fill:var(--loop)"/>
-<text x="461.2" y="446.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Finds</text>
-<text x="560.5" y="465.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Device Guard Run</text>
-<text x="560.5" y="478.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Every 6 hours it checks every</text>
-<text x="560.5" y="492.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">device in its list. Once a day it</text>
-<text x="560.5" y="505.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">also updates Defender on the PC.</text>
-<rect x="441.2" y="524.5" width="238.5" height="114.5" rx="11" style="fill:none;stroke:var(--miss);stroke-width:1.2;stroke-dasharray:4 4"/>
-<circle cx="453.2" cy="536.5" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
-<text x="461.2" y="540.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Missing Loop · Not told apart</text>
-<path d="M664.8 537.5L671.8 530.5M666.4 530.5L671.8 530.5L671.8 535.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="560.5" y="558.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Reviewed Startup Units</text>
-<text x="560.5" y="572.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">A unit on the reviewed list is not</text>
-<text x="560.5" y="585.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">a finding, and one no longer enabled</text>
-<text x="560.5" y="599.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">is. No run has read the list yet, so</text>
-<text x="560.5" y="612.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">a timer that landed through a pull</text>
-<text x="560.5" y="626.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">request still hides a real new one.</text>
-<rect x="854.0" y="456.0" width="184" height="84" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
-<path d="M864.6 470.2L867.0 472.6L871.6 467.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
-<text x="876.0" y="473.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
-<text x="946.0" y="494.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Closed Findings</text>
-<text x="946.0" y="509.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The condition cleared, or</text>
-<text x="946.0" y="524.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the owner accepted it.</text>
-<rect x="456.5" y="134.0" width="208" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
-<circle cx="470.5" cy="148.0" r="3.4" style="fill:var(--loop)"/>
-<text x="478.5" y="151.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="560.5" y="172.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Status Line</text>
-<text x="560.5" y="187.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Any open finding ends the run</text>
-<text x="560.5" y="202.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">in attention, new ones first.</text>
-<text x="560.5" y="217.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">With none open it says ok.</text>
-<rect x="817.0" y="72.0" width="258" height="223" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
-<circle cx="831.0" cy="86.0" r="3.4" style="fill:var(--loop)"/>
-<text x="839.0" y="89.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<path d="M1059.0 86.0L1066.0 79.0M1060.6 79.0L1066.0 79.0L1066.0 84.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="946.0" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Owner Email</text>
-<text x="946.0" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The owner gets an email</text>
-<text x="946.0" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and a ticket. No repair</text>
-<text x="946.0" y="155.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">turn is sent.</text>
-<rect x="826.8" y="171.0" width="238.5" height="114.5" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
-<circle cx="838.8" cy="183.0" r="3.4" style="fill:var(--loop)"/>
-<text x="846.8" y="186.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Keeps it open</text>
-<text x="946.0" y="205.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Findings Raised Until Closed</text>
-<text x="946.0" y="218.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Each run raises every open finding</text>
-<text x="946.0" y="232.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">again, so its ticket stays open</text>
-<text x="946.0" y="245.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">until it is accepted or clears.</text>
-<text x="946.0" y="259.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">A repeat email stops after</text>
-<text x="946.0" y="272.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">three sends.</text>
-<rect x="1181.0" y="448.5" width="216" height="99" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
-<circle cx="1195.0" cy="462.5" r="3.4" style="fill:var(--help)"/>
-<text x="1203.0" y="466.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
-<text x="1289.0" y="487.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Accept Command</text>
-<text x="1289.0" y="502.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Only the owner should run it.</text>
-<text x="1289.0" y="517.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">It takes a device&#x27;s last reading,</text>
-<text x="1289.0" y="532.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">its alerts included, as normal.</text>
-<rect x="452.5" y="701.0" width="216" height="99" rx="16" style="fill:var(--bad);fill-opacity:.16;stroke:var(--system);stroke-width:2.4"/>
-<path d="M463.8 712.3L469.2 717.7M469.2 712.3L463.8 717.7" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/>
-<text x="474.5" y="718.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
-<path d="M652.5 715.0L659.5 708.0M654.1 708.0L659.5 708.0L659.5 713.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="560.5" y="739.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Unread Device</text>
-<text x="560.5" y="754.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">One unread for a day, or longer</text>
-<text x="560.5" y="769.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">for the Mac and the PC, becomes</text>
-<text x="560.5" y="784.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">a finding. Disk Upkeep reads it.</text>
-<rect x="361.4" y="489.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="378.8" y="501.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
-<rect x="748.6" y="489.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="771.8" y="501.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Closes</text>
-<rect x="523.1" y="281.0" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="560.5" y="293.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Are counted</text>
-<rect x="720.5" y="174.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="740.8" y="187.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Warns</text>
-<rect x="1137.6" y="174.5" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="1183.5" y="187.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Asks the owner</text>
-<rect x="1083.5" y="489.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="1109.5" y="501.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Accepts</text>
-<rect x="543.1" y="666.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="560.5" y="678.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
+<path d="M329.0 519.0L428.5 519.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#device-guard-bad)"/>
+<path d="M666.5 519.0L825.0 519.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#device-guard-good)"/>
+<path d="M547.5 425.5L547.5 236.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#device-guard-loop)"/>
+<path d="M654.5 183.5L788.0 183.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#device-guard-loop)"/>
+<path d="M1052.0 183.5L1263.0 183.5L1263.0 466.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#device-guard-loop)"/>
+<path d="M1152.0 519.0L1015.0 519.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#device-guard-loop)"/>
+<path d="M547.5 740.0L547.5 612.5" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#device-guard-bad)"/>
+<rect x="66.0" y="347.0" width="260" height="344" rx="16" style="fill:var(--bad);fill-opacity:.16;stroke:var(--bad);stroke-width:1.6"/>
+<path d="M77.3 358.3L82.7 363.7M82.7 358.3L77.3 363.7" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/>
+<text x="88.0" y="364.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
+<text x="196.0" y="385.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Device Changes</text>
+<text x="196.0" y="400.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A startup job, account or key is</text>
+<text x="196.0" y="415.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">new, or a protection was</text>
+<text x="196.0" y="430.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">switched off.</text>
+<rect x="75.7" y="446.0" width="240.6" height="114.5" rx="11" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"/>
+<circle cx="87.7" cy="458.0" r="3.4" style="fill:var(--loop)"/>
+<text x="95.7" y="461.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Tells apart</text>
+<path d="M301.3 459.0L308.3 452.0M302.9 452.0L308.3 452.0L308.3 457.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="196.0" y="480.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Reviewed Crontab</text>
+<text x="196.0" y="493.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">A line in the reviewed copy is not</text>
+<text x="196.0" y="507.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">a finding, and one the crontab lost</text>
+<text x="196.0" y="520.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">is. Pi Install puts the copy in place,</text>
+<text x="196.0" y="534.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">and the Loop Builder and the Nightly</text>
+<text x="196.0" y="547.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Review add their lines to it.</text>
+<rect x="75.7" y="566.5" width="240.6" height="114.5" rx="11" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"/>
+<circle cx="87.7" cy="578.5" r="3.4" style="fill:var(--loop)"/>
+<text x="95.7" y="582.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Feedback Loop · Tells apart</text>
+<path d="M301.3 579.5L308.3 572.5M302.9 572.5L308.3 572.5L308.3 577.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="196.0" y="600.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Reviewed Startup Units</text>
+<text x="196.0" y="614.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">A unit on the reviewed list is not</text>
+<text x="196.0" y="627.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">a finding, and one no longer enabled</text>
+<text x="196.0" y="641.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">is. Pi Install puts the list in place,</text>
+<text x="196.0" y="654.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">and a unit file a pull request adds</text>
+<text x="196.0" y="668.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">must be on it.</text>
+<rect x="431.5" y="428.5" width="232" height="181" rx="16" style="fill:var(--bad);fill-opacity:.28;stroke:var(--bad);stroke-width:2.6"/>
+<circle cx="445.5" cy="442.5" r="3.4" style="fill:var(--bad)"/>
+<text x="453.5" y="446.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">The Stock: Keep It Low</text>
+<text x="547.5" y="467.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Open Findings</text>
+<text x="547.5" y="482.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">They are kept in</text>
+<text x="547.5" y="497.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">state.json on the Pi.</text>
+<rect x="441.4" y="512.5" width="212.1" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
+<circle cx="453.4" cy="524.5" r="3.4" style="fill:var(--loop)"/>
+<text x="461.4" y="528.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Finds</text>
+<text x="547.5" y="546.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Device Guard Run</text>
+<text x="547.5" y="560.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Every 6 hours it checks every</text>
+<text x="547.5" y="573.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">device in its list. Once a day it</text>
+<text x="547.5" y="587.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">also updates Defender on the PC.</text>
+<rect x="828.0" y="477.0" width="184" height="84" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
+<path d="M838.6 491.2L841.0 493.6L845.6 488.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
+<text x="850.0" y="494.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
+<text x="920.0" y="515.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Closed Findings</text>
+<text x="920.0" y="530.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The condition cleared, or</text>
+<text x="920.0" y="545.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the owner accepted it.</text>
+<rect x="443.5" y="134.0" width="208" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="457.5" cy="148.0" r="3.4" style="fill:var(--loop)"/>
+<text x="465.5" y="151.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="547.5" y="172.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Status Line</text>
+<text x="547.5" y="187.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Any open finding ends the run</text>
+<text x="547.5" y="202.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">in attention, new ones first.</text>
+<text x="547.5" y="217.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">With none open it says ok.</text>
+<rect x="791.0" y="72.0" width="258" height="223" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
+<circle cx="805.0" cy="86.0" r="3.4" style="fill:var(--loop)"/>
+<text x="813.0" y="89.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<path d="M1033.0 86.0L1040.0 79.0M1034.6 79.0L1040.0 79.0L1040.0 84.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="920.0" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Owner Email</text>
+<text x="920.0" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The owner gets an email</text>
+<text x="920.0" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and a ticket. No repair</text>
+<text x="920.0" y="155.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">turn is sent.</text>
+<rect x="800.8" y="171.0" width="238.5" height="114.5" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
+<circle cx="812.8" cy="183.0" r="3.4" style="fill:var(--loop)"/>
+<text x="820.8" y="186.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Keeps it open</text>
+<text x="920.0" y="205.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Findings Raised Until Closed</text>
+<text x="920.0" y="218.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Each run raises every open finding</text>
+<text x="920.0" y="232.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">again, so its ticket stays open</text>
+<text x="920.0" y="245.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">until it is accepted or clears.</text>
+<text x="920.0" y="259.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">A repeat email stops after</text>
+<text x="920.0" y="272.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">three sends.</text>
+<rect x="1155.0" y="469.5" width="216" height="99" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
+<circle cx="1169.0" cy="483.5" r="3.4" style="fill:var(--help)"/>
+<text x="1177.0" y="487.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
+<text x="1263.0" y="508.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Accept Command</text>
+<text x="1263.0" y="523.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Only the owner should run it.</text>
+<text x="1263.0" y="538.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">It takes a device&#x27;s last reading,</text>
+<text x="1263.0" y="553.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">its alerts included, as normal.</text>
+<rect x="439.5" y="743.0" width="216" height="99" rx="16" style="fill:var(--bad);fill-opacity:.16;stroke:var(--system);stroke-width:2.4"/>
+<path d="M450.8 754.3L456.2 759.7M456.2 754.3L450.8 759.7" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/>
+<text x="461.5" y="760.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
+<path d="M639.5 757.0L646.5 750.0M641.1 750.0L646.5 750.0L646.5 755.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="547.5" y="781.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Unread Device</text>
+<text x="547.5" y="796.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">One unread for a day, or longer</text>
+<text x="547.5" y="811.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">for the Mac and the PC, becomes</text>
+<text x="547.5" y="826.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">a finding. Disk Upkeep reads it.</text>
+<rect x="361.4" y="510.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="378.8" y="522.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
+<rect x="722.6" y="510.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="745.8" y="522.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Closes</text>
+<rect x="510.1" y="321.8" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="547.5" y="334.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Are counted</text>
+<rect x="701.0" y="174.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="721.2" y="187.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Warns</text>
+<rect x="1111.6" y="174.5" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="1157.5" y="187.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Asks the owner</text>
+<rect x="1057.5" y="510.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="1083.5" y="522.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Accepts</text>
+<rect x="530.1" y="667.2" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="547.5" y="679.8" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
 </g></svg>
