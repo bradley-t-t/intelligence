@@ -3,7 +3,9 @@
 nothing. It is piped over ssh to the Mac (Python 3.9) and the PC, so it uses the standard library only.
 On the Pi it runs with --root=<home> --push-only: it pushes what is only there and removes nothing. A worktree
 folder whose git record is gone keeps its files and loses the history that could push them, so its files go up
-as a rescue branch instead; only a folder that cannot be rescued is an error the run's status line raises."""
+as a rescue branch instead; only a folder that cannot be rescued is an error the run's status line raises.
+A branch origin deleted is not pushed back under its name while this checkout holds nothing beyond the head
+origin had: whoever deleted it had that work in front of them, so it is named under "kept" instead."""
 import json
 import os
 import re
@@ -27,8 +29,11 @@ HOME_CACHES = {".cache", ".npm", ".gradle", ".deno", ".java", ".keras", ".m2", "
                ".pyenv", ".mozilla", ".pki", ".dbus", ".runelite", ".hawtjni", "Trash", "node_modules"}
 # Written into a folder whose files have been rescued, so a later run names the branch, not pushes it twice.
 RESCUED = ".rescued-to-origin"
+# In each checkout's git folder: the last head this janitor saw origin hold for every branch name, so a branch
+# deleted on origin, even by a fetch that pruned it before this run, is known by the head it was deleted at.
+ORIGIN_HEADS = "janitor-origin-heads"
 report = {"host": socket.gethostname(), "checkouts": 0, "pushed": [], "swept": [], "left": [], "errors": [],
-          "dropped": []}
+          "dropped": [], "kept": []}
 
 
 def git(cwd, *args, **kwargs):
@@ -148,6 +153,48 @@ def landed(cwd, ref, main):
     return git(cwd, "cherry", main, squashed).startswith("-")
 
 
+def origin_heads(cwd):
+    """Every branch origin holds as this checkout last fetched it, name to head."""
+    rows = git(cwd, "for-each-ref", "refs/remotes/origin", "--format=%(refname:lstrip=3)\t%(objectname)")
+    return dict(row.split("\t", 1) for row in rows.splitlines() if "\t" in row and not row.startswith("HEAD\t"))
+
+
+def heads_file(cwd):
+    return os.path.join(git(cwd, "rev-parse", "--absolute-git-dir"), ORIGIN_HEADS)
+
+
+def known_heads(cwd):
+    """The heads kept from earlier runs, with what origin holds now laid over them."""
+    path = heads_file(cwd)
+    known = {}
+    if os.path.isfile(path):
+        for row in open(path).read().splitlines():
+            if "\t" in row:
+                name, sha = row.split("\t", 1)
+                known[name] = sha
+    known.update(origin_heads(cwd))
+    return known
+
+
+def keep_heads(cwd, known, branches):
+    """Saves the heads, kept only for names origin or this checkout still has, so the file never outgrows them."""
+    live = origin_heads(cwd)
+    known.update(live)
+    rows = sorted((n, s) for n, s in known.items() if n in live or n in branches)
+    with open(heads_file(cwd), "w") as handle:
+        handle.write("".join("%s\t%s\n" % row for row in rows))
+
+
+def deleted_at(cwd, name, sha, known, live):
+    """The head origin had when it deleted this branch, when this checkout holds nothing beyond it, else None."""
+    gone = known.get(name)
+    if name in live or not gone:
+        return None
+    if subprocess.run(["git", "-C", cwd, "merge-base", "--is-ancestor", sha, gone], capture_output=True).returncode:
+        return None
+    return gone
+
+
 def unpushed(cwd, ref, main):
     return bool(git(cwd, "rev-list", "-n1", ref, "--not", "--remotes=origin")) and not landed(cwd, ref, main)
 
@@ -252,6 +299,7 @@ def why_not(path, branch, main, busy, tracks):
 
 
 def tend(cwd, busy):
+    known = known_heads(cwd)
     try:
         git(cwd, "fetch", "origin") if DRY else git(cwd, "fetch", "--prune", "origin")
     except RuntimeError as error:
@@ -272,9 +320,19 @@ def tend(cwd, busy):
     for row in rows.splitlines():
         name, sha, track = (row.split("\t") + [""])[:3]
         branches[name], tracks[name] = sha, track
+    live = origin_heads(cwd)
+    known.update(live)
     for name, sha in branches.items():
-        if unpushed(cwd, name, main):
-            push(cwd, name, sha)
+        if not unpushed(cwd, name, main):
+            continue
+        gone = deleted_at(cwd, name, sha, known, live)
+        if gone:
+            report["kept"].append("%s: %s not pushed back, since origin deleted it at %s and this checkout holds "
+                                  "nothing beyond that" % (cwd, name, gone[:7]))
+            continue
+        push(cwd, name, sha)
+    if not DRY:
+        keep_heads(cwd, known, branches)
     dropped(cwd, main)
     for tree in trees:
         if tree.get("detached") and tree.get("HEAD") and unpushed(cwd, tree["HEAD"], main):

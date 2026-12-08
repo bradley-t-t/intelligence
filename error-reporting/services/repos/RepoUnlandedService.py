@@ -5,6 +5,9 @@ each one once, so this is what keeps it in front of Trenton. A branch reported-b
 settles, and a red check reported-checks.md already put to him, are printed but left out of the
 count and the attention line, because both files say a line in them is never raised again. Takes a
 reported line out once its branch is gone or its check is green, and records it in settled.tsv.
+A branch a run deleted that is back under the very head it was deleted at is not settled: its head
+was already proved dead, so it is deleted again and recorded, and one that comes back again within
+COME_BACK_DAYS is raised, because something still pushes it.
 Prints a summary, the waiting items, and `ATTENTION: <reason>` while anything waits. Exits 1 when
 GitHub could not be read."""
 import calendar, importlib.util, json, os, re, sys, time
@@ -32,6 +35,10 @@ CHECK_LINE = re.compile(r"^-\s+([A-Za-z0-9._-]+/[A-Za-z0-9._-]+),\s+job\s+`([^`]
 DELETION = re.compile(r"head\s+[0-9a-f]+,\s+deleted\b")
 DATE = re.compile(r"\b(20\d\d-\d\d-\d\d)\b")
 RUNS_READ = 5
+# A branch deleted again that is back again inside this many days is raised: the Ship Janitor no longer
+# pushes such a branch back, so whatever does is a fault to find.
+COME_BACK_DAYS = 7
+CAME_BACK = "came back under its deleted head"
 
 
 def age_hours(when):
@@ -76,6 +83,57 @@ def settled_branches():
         if m:
             out.add((m.group(1), block[0].split()[2].rstrip(","), m.group(2)))
     return out
+
+
+def deleted_branches():
+    """Every branch reported-branches.md records a run deleting, as (repo, branch, head SHA as written)."""
+    if not BRANCHES.exists():
+        return set()
+    out = set()
+    for block in _verify.blocks(BRANCHES.read_text(errors="ignore")):
+        m = SETTLED_LINE.match(block[0])
+        if m and DELETION.search(" ".join(block)):
+            out.add((m.group(1), block[0].split()[2].rstrip(","), m.group(2)))
+    return out
+
+
+def came_back_lately(repo, branch):
+    """Whether settled.tsv shows this branch deleted again after coming back within COME_BACK_DAYS."""
+    if not SETTLED.exists():
+        return False
+    for row in SETTLED.read_text(errors="ignore").splitlines():
+        cols = row.split("\t")
+        if (len(cols) == 5 and cols[2] == repo and cols[3].split("@")[0] == branch
+                and cols[4].startswith(CAME_BACK) and age_hours(cols[0]) < COME_BACK_DAYS * 24):
+            return True
+    return False
+
+
+def delete_again(rows, settled):
+    """Deletes each branch back under its deleted head. Returns (again, failed): the ones back a second time
+    inside COME_BACK_DAYS, and the ones GitHub would not delete."""
+    again, failed = [], []
+    for repo, name, sha, _when in rows:
+        # state.json can lag GitHub, so the branch is read live and left alone unless it still has that head.
+        try:
+            live = gh("api", "repos/%s/git/ref/heads/%s" % (repo, name), parse=True)
+        except RuntimeError as err:
+            if "404" in str(err) or "Not Found" in str(err):
+                continue
+            failed.append((repo, name, sha, str(err)[:200]))
+            continue
+        if not isinstance(live, dict) or live.get("object", {}).get("sha") != sha:
+            continue
+        if came_back_lately(repo, name):
+            again.append((repo, name, sha))
+        try:
+            gh("api", "-X", "DELETE", "repos/%s/git/refs/heads/%s" % (repo, name))
+        except RuntimeError as err:
+            failed.append((repo, name, sha, str(err)[:200]))
+            continue
+        settled.append(("branch", repo, "%s@%s" % (name, sha[:7]),
+                        "%s: deleted again, its commit is still in the checkout that pushed it" % CAME_BACK))
+    return again, failed
 
 
 def is_settled(repo, branch, sha, settled):
@@ -174,16 +232,20 @@ def main():
     # Read before settle_branches rewrites the file; the SHA match is what tells a settled branch
     # from one rebuilt under the same name.
     held_lines = settled_branches()
-    held = [row for row in found if is_settled(row[0], row[1], row[2], held_lines)]
-    branches = [row for row in found if row not in held]
+    deletions = deleted_branches()
+    back = [row for row in found if is_settled(row[0], row[1], row[2], deletions)]
+    held = [row for row in found if row not in back and is_settled(row[0], row[1], row[2], held_lines)]
+    branches = [row for row in found if row not in held and row not in back]
     settled = []
+    again, failed = delete_again(back, settled)
     settle_branches(repos, settled)
     red = settle_checks(settled)
     record(settled)
     acted = sum(1 for row in settled if row[3].startswith("acted on"))
     print("unlanded: %d branches with commits main lacks and no PR, %d of them settled in "
-          "reported-branches.md; %d reported red checks; settled this run: %d acted on, %d other"
-          % (len(found), len(held), len(red), acted, len(settled) - acted))
+          "reported-branches.md, %d back under the head a run deleted; %d reported red checks; "
+          "settled this run: %d acted on, %d other"
+          % (len(found), len(held), len(back), len(red), acted, len(settled) - acted))
     for repo, name, sha, when in branches:
         print("  - branch %s %s, head %s, last commit %s" % (repo, name, sha[:7], (when or "?")[:10]))
     for repo, name, sha, when in held:
@@ -193,7 +255,18 @@ def main():
         print("  - check %s job %s: %s; reported-checks.md has it, so it is not raised" % (repo, job, state))
     for kind, repo, item, how in settled:
         print("  - settled %s %s %s: %s" % (kind, repo, item, how))
+    for repo, name, sha, err in failed:
+        print("  - came back %s %s, head %s: not deleted again: %s" % (repo, name, sha[:7], err))
+    for repo, name, sha in again:
+        print("  - came back again %s %s, head %s: deleted again inside %d days of the last time"
+              % (repo, name, sha[:7], COME_BACK_DAYS))
     why = []
+    if failed:
+        why.append("%d branches a run deleted came back under the same head and GitHub would not delete "
+                   "them again" % len(failed))
+    if again:
+        why.append("%d deleted branches came back again within %d days (%s); find what still pushes them"
+                   % (len(again), COME_BACK_DAYS, ", ".join("%s %s" % (r, n) for r, n, _ in again)))
     if branches:
         why.append("%d branches hold work that is on no pull request and not on main; "
                    "land, open a pull request for, or delete each one" % len(branches))
