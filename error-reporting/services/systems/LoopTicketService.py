@@ -18,14 +18,28 @@ from the list the gap count reads right after it, and the run reported a missing
 when its ticket already existed. `sync` writes the ticket it found or opened for every missing loop to
 the receipt, and `gap` reads a receipt less than RECEIPT_FRESH old as the open tickets instead of the
 list, naming every key the two disagree on. An older receipt, or none, masks nothing: `gap` falls back
-to the list, so a ticket closed by hand still reads as unticketed the next day."""
+to the list, so a ticket closed by hand still reads as unticketed the next day.
+
+One ticket per box needs two things of `sync`, because two routines call it from their own checkouts
+under their own locks - the systems judge hourly at :40, which syncs about twenty minutes into its
+turn, and the Loop Builder every ten minutes, which syncs as it starts. Nothing in either lock keeps
+them off each other, and on 2026-12-09 at 01:00 they both read the list before either had written and
+each opened a ticket for all four missing boxes. So `sync` and `gap` hold one machine-wide lock, SYNC_DIR
+/ "lock", for as long as they run; and `sync` records every ticket it opens in SYNC_DIR / "created.json",
+which the next `sync` reads as open alongside the list, because the replica would not show it for
+seconds yet. An entry older than RECEIPT_FRESH is dropped, so a ticket closed by hand is opened again
+within the hour exactly as before."""
+import contextlib
 import datetime
+import fcntl
 import importlib.util
 import json
+import os
 import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 import time
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -39,6 +53,66 @@ STILL_DAYS = 1
 PACE = 3
 # Seconds a sync receipt may stand in for what GitHub's issue list has not caught up with.
 RECEIPT_FRESH = 3600
+# Where the one lock on this machine lives, with the record of what the last syncs opened beside it.
+# Every caller shares it whatever checkout it runs from. The environment names another only for a test.
+SYNC_DIR = pathlib.Path(os.environ.get("LOOP_TICKET_SYNC_DIR") or
+                        pathlib.Path(tempfile.gettempdir()) / "loop-ticket-sync")
+
+
+@contextlib.contextmanager
+def held():
+    """One sync or gap at a time on this machine, whichever routine and whichever checkout calls it.
+
+    The wait is on the other run finishing and on nothing else, so a caller never has to know that
+    another routine shares this script."""
+    SYNC_DIR.mkdir(parents=True, exist_ok=True)
+    path = SYNC_DIR / "lock"
+    with open(path, "a") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            print("another loop ticket sync holds %s; waiting for it to finish" % path)
+            fcntl.flock(handle, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(handle, fcntl.LOCK_UN)
+
+
+def created(repo):
+    """Every ticket a sync here opened within RECEIPT_FRESH, as key -> (number, created date).
+
+    GitHub answers `issue list` from a replica a few seconds behind a write, so the list a sync reads
+    moments after another one wrote does not hold the tickets that one opened. This is how a sync reads
+    its own kind's new tickets rather than asking GitHub for them again."""
+    found = {}
+    try:
+        rows = json.loads((SYNC_DIR / "created.json").read_text())
+    except (OSError, ValueError):
+        return found
+    now = time.time()
+    for key, row in (rows if isinstance(rows, dict) else {}).items():
+        if not isinstance(row, dict) or row.get("repo") != repo or not row.get("number"):
+            continue
+        if now - row.get("at", 0) <= RECEIPT_FRESH:
+            found[key] = (int(row["number"]), str(row.get("day", "")))
+    return found
+
+
+def remember(repo, key, number, day):
+    """Keep a ticket this sync opened, for the next sync to read before GitHub's list catches up."""
+    path = SYNC_DIR / "created.json"
+    try:
+        rows = json.loads(path.read_text())
+    except (OSError, ValueError):
+        rows = {}
+    rows = rows if isinstance(rows, dict) else {}
+    rows[key] = {"repo": repo, "number": number, "day": day, "at": int(time.time())}
+    now = time.time()
+    rows = {name: row for name, row in rows.items()
+            if isinstance(row, dict) and now - row.get("at", 0) <= RECEIPT_FRESH}
+    SYNC_DIR.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(rows, indent=1, sort_keys=True) + "\n")
 
 
 def tickets_repo():
@@ -119,22 +193,37 @@ def write_receipt(path, repo, tickets):
 
 
 def sync(dry, receipt):
+    with held():
+        synced(dry, receipt)
+
+
+def synced(dry, receipt):
     repo = tickets_repo()
     drawn = boxes()
     missing = {key: value for key, value in drawn.items() if value[3] == "miss"}
     have = open_tickets(repo)
+    # What a sync opened seconds ago counts as open even where the list does not show it yet, so no box
+    # gets a second ticket. Only what the list really shows open is ever closed below.
+    known = dict(have)
+    for key, (number, day) in sorted(created(repo).items()):
+        if key not in known:
+            known[key] = (number, day, [LABEL])
+            print("have  #%d %s, opened by the last sync and not in GitHub's list yet" % (number, key))
     today = datetime.date.today().isoformat()
     kept = {}
     opened = closed = 0
     for key, (system, _, label, _) in sorted(missing.items()):
-        if key in have:
-            kept[key] = [have[key][0], have[key][1]]
+        if key in known:
+            kept[key] = [known[key][0], known[key][1]]
             continue
         title = "%s: %s (loop:%s)" % (system["name"], heading(label), key)
         print("open  %s" % title)
         if not dry:
-            kept[key] = [number_of(gh("issue", "create", "--repo", repo, "--label", LABEL, "--title", title,
-                                      "--body", body(system, label))), today]
+            number = number_of(gh("issue", "create", "--repo", repo, "--label", LABEL, "--title", title,
+                                  "--body", body(system, label)))
+            kept[key] = [number, today]
+            if number:
+                remember(repo, key, number, today)
             time.sleep(PACE)
         opened += 1
     for key, (number, _, _) in sorted(have.items()):
@@ -175,6 +264,11 @@ def read_receipt(path, repo):
 def gap(history, receipt):
     """Today's open count against the count a day before. The count must fall while any loop is missing.
     Every open ticket counts: no loop may wait on the owner, so none is left out."""
+    with held():
+        return counted(history, receipt)
+
+
+def counted(history, receipt):
     repo = tickets_repo()
     missing = {key for key, value in boxes().items() if value[3] == "miss"}
     listed = open_tickets(repo)
