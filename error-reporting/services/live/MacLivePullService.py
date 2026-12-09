@@ -50,8 +50,8 @@ WINDOW = 3600
 REACH = os.path.join(DATA, "live-mac-reach.json")
 
 DESK = os.environ.get("SUNDAY_LIVE_DESK") or "trenton-mac"
-# The copy ops/voice-autodeploy.sh installs from main; the Mac's checkout is only a fallback for a
-# Mac the autodeploy hasn't reached, since nothing keeps it on main.
+# The copy ops/voice-autodeploy.sh installs from main; the checkout is the fallback on a Mac it
+# hasn't reached. sunday's device check keeps it on main; without it the fallback runs old code.
 REMOTE = os.environ.get("SUNDAY_LIVE_MACLIVE") or ".sunday/live/clients/MacLive.py"
 FALLBACK = "Development/GitHub/AI/sunday/clients/MacLive.py"
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=10",
