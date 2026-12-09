@@ -318,6 +318,26 @@ def orthogonal(edge, box, frame, taken=()):
         left, right = min(a0[0], b0[0]) - d, max(a1[0], b1[0]) + d
         ways += [[(ax, a0[1]), (ax, top), (bx, top), (bx, b0[1])], [(ax, a1[1]), (ax, bottom), (bx, bottom), (bx, b1[1])],
                  [(a0[0], ay), (left, ay), (left, by), (b0[0], by)], [(a1[0], ay), (right, ay), (right, by), (b1[0], by)]]
+    # Round a box standing in the band between the two ends: out of a side, along the clear lane above or below
+    # that box, past it, and back in. Rounding the outside only ever goes straight up or down from each end's
+    # middle, so a box directly above or below either end shut every way round one in the middle, and the arrow
+    # was drawn through it: `arrow door to false runs through hook` on the Finish Loop chart.
+    for name, ((cx, cy), (cw, ch)) in box.items():
+        if name in (edge["from"], edge["to"]):
+            continue
+        # Only a box the arrow has to get past: one standing across the width between the ends and level with them.
+        if cx + cw / 2 <= min(ax, bx) or cx - cw / 2 >= max(ax, bx):
+            continue
+        if cy + ch / 2 + 4 < min(a0[1], b0[1]) or cy - ch / 2 - 4 > max(a1[1], b1[1]):
+            continue
+        near, far = (cx - cw / 2, cx + cw / 2) if bx > ax else (cx + cw / 2, cx - cw / 2)
+        x1, x2 = (side_a + near) / 2, (far + side_b) / 2
+        for out in (0.5, 1, 1.5):
+            for lane in (cy - ch / 2 - GAP[1] * out, cy + ch / 2 + GAP[1] * out):
+                # Out of a side and back into a side; or out of the top or bottom at one end and into a side.
+                ways.append([(side_a, ay), (x1, ay), (x1, lane), (x2, lane), (x2, by), (side_b, by)])
+                ways.append([(ax, end_a), (ax, lane), (x2, lane), (x2, by), (side_b, by)])
+                ways.append([(side_a, ay), (x1, ay), (x1, lane), (bx, lane), (bx, end_b)])
 
     def hits(points):
         found = 0
