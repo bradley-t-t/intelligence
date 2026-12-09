@@ -23,7 +23,7 @@ shows exactly what RuneLite changed in a file.
   renamed, removed or changed. Never stub out or delete OneTickBot features to
   make it compile, and never weaken a check.
 - `runelite-client/src/upstreamPlanner` stays byte-identical except what
-  `ADAPTER_PATCHES.md` lists.
+  `agents/UpstreamPlanner.md` lists.
 - Nothing may write to the game's chat box, and nothing may mention Microbot.
 - Don't touch the versions in `gradle.properties`; the routine set them.
 - Don't commit, push or open pull requests. Edit files only; the routine
