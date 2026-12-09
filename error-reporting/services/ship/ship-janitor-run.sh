@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
-# Nightly: runs ShipJanitorService.py (installed as ~/ship/ship-janitor.py) over ssh on the Mac and
-# the PC, and here on the Pi over every checkout in the home folder, push only, so a commit that exists
-# on one disk alone reaches GitHub, and a commit another agent's reset or branch delete left behind is
-# rescued and counted under "dropped". A branch origin deleted is not pushed back while a checkout holds
-# nothing beyond the head it was deleted at; each one is named under "kept". Merges what they print into ~/ship/janitor.json. A machine that is
-# asleep is not an error.
+# ShipJanitorService.py (as ~/ship/ship-janitor.py) pushes unpushed commits here and over ssh on the
+# Mac and PC, where it also deletes finished worktrees and branches. Report: ~/ship/janitor.json.
 set -uo pipefail
 
 SHIP=/home/sunday/ship

@@ -270,10 +270,8 @@ def main():
     if branches:
         why.append("%d branches hold work that is on no pull request and not on main; "
                    "land, open a pull request for, or delete each one" % len(branches))
-    # A red check reaches this list only out of reported-checks.md, which says a job in it is never
-    # reported again, so it is printed above and never raised. A branch another system already
-    # tickets is still counted: reported-branches.md is the only record of a branch being settled,
-    # and dropping one on another routine's word would hide work nobody has taken.
+    # Red checks here come from reported-checks.md, so they're printed, never raised. A branch another
+    # system tickets still counts: only reported-branches.md records one as settled.
     if why:
         print("ATTENTION: " + "; ".join(why))
 

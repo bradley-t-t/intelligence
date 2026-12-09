@@ -38,17 +38,8 @@ CAP_UNITS = ("count", "bytes", "days", "lines")
 # ~/Archives/caps-<date>/, and ages each by the date in its name: a move keeps the files' own times.
 ARCHIVED = re.compile(r"^caps-(\d{4}-\d{2}-\d{2})$")
 
-# The door on a folder this machine writes that caps.json never listed. SYSTEMS.md test 6 says
-# every folder a Pi system writes gets a row here, and until now nothing checked it: ~/work/
-# preview-drafts and ~/sunday-car/car-gateway.log each went months unlisted and were found by a
-# person reading the disk rather than by the system. unlisted() walks this machine's home
-# UNLISTED_DEPTH levels deep and counts what is left after three skips, so the next one is caught
-# here instead. A row naming a path, anything above it or anything inside it declares that whole
-# folder: the door is for a system with no row at all, not for every subfolder of one that has
-# them. A git checkout, and a folder holding nothing but checkouts, are a session's workspace
-# rather than a system's write. The names below belong to npm, pip, gradle and the like, not to a
-# system of the owner's. What is left and at least UNLISTED_FLOOR is named and counted; below that
-# floor the walk would report every scratch folder on the machine and nobody would read it.
+# Bytes. A home folder no caps.json row covers is raised only at this size (SYSTEMS.md test 6);
+# smaller, every scratch folder would be listed. Checkouts and tool caches below are skipped.
 UNLISTED_FLOOR = 100 * 1024 ** 2
 UNLISTED_DEPTH = 2
 UNLISTED_SKIP = {".cache", ".npm", ".nvm", ".gradle", ".cargo", ".rustup", ".pyenv", ".local",
@@ -623,10 +614,8 @@ def trim(path, keep):
     if outside(path):
         return "outside"
     if is_open(path):
-        # A rename would leave the holder appending to an unlinked copy, so a file in use can only
-        # be trimmed in place, and only where every writer appends. A long-running service's log is
-        # held open for as long as the service runs, so without this a line cap on one never acts
-        # once and reports the file over its cap for ever.
+        # A rename leaves the holder appending to an unlinked copy, so trim in place, only where every
+        # writer appends; without this a cap on a running service's log never acts.
         if not os.path.isfile(path) or not appends_only(path):
             return "open"
         return trim_in_place(path, keep)
@@ -1092,13 +1081,8 @@ def run_all(dry, force, only):
         else:
             notes += ["%s (%s)" % (note, name) for note in caps.pop("notes")]
             saved[name] = dict(caps, at=now)
-    # Every clause below is raised on every run it stands for, and none of them is timed. That is
-    # the rule for this line, not a detail: routine-deliver.py holds a standing complaint only
-    # while its wording keeps, so a clause that comes and goes by the clock rewords the line twice
-    # a day, and the identical standing condition reads as a new failure each time - emailed again,
-    # ticketed again, and given a repair turn with nothing in it to repair. The hourly repeat is
-    # held there, by the send hold and MAX_SENDS, and must not be held again here.
-    # A machine missed UNREACHED_DAYS in a row is raised until a clean reaches it again.
+    # Never time a clause below: a reworded line reads as a new failure to routine-deliver.py. Its
+    # send hold and MAX_SENDS already limit repeats; never limit them again here.
     attention = list(crashed)
     if not dry:
         for device in machines:
@@ -1173,9 +1157,8 @@ def run_all(dry, force, only):
                 gaps.append("%s %s, %d rows not counted" % (name, why, caps["of"]))
         print("@caps over=%d of=%d unfixed=%d%s" % (over, rows, unfixed,
                                                     " (%s)" % "; ".join(gaps) if gaps else ""))
-        # The door above, on this machine only: the Mac and the PC are counted over ssh and their
-        # homes are not this routine's to walk. The wording keeps while any folder is unlisted,
-        # counter aside, so a standing complaint stays one complaint.
+        # This machine only: the Mac's and the PC's homes aren't this routine's to walk. The
+        # wording keeps while any folder is unlisted, so a standing complaint stays one complaint.
         door, unlisted_count = unlisted(caps_rows)
         for line in door:
             print(line)
@@ -1191,14 +1174,8 @@ def run_all(dry, force, only):
                     and entry["why"]]
             said = "caps over=%d%s" % (unfixed, ": " + "; ".join(whys) if whys else "")
             attention.append(said if len(said) < 200 else said[:196] + "...")
-        # A report row acts on nothing, so one over its cap is raised every run until it is under.
-        # The raise counts them and names the machines; the paths stay in the @over lines above,
-        # which go on the ticket with the log. Listing them here instead reworded the status line
-        # every time one more row crossed its cap, and routine-deliver.py holds a standing
-        # complaint only while its wording keeps (counters aside) - so the same standing report
-        # came through as a new failure, emailed again and started a repair turn with nothing in
-        # it to repair. The wording below keeps while the same machines have rows over, however
-        # many of them there are and whichever rows they are.
+        # Name machines, not paths (those are in the @over lines): routine-deliver.py holds a
+        # standing complaint only while its wording keeps, counters aside.
         if not caps_dry:
             reported = {}
             for name, caps in saved.items():

@@ -41,9 +41,8 @@ SOURCE_DIR = os.path.join(BASE, "source")
 SKIP_CAP = 15
 # At most this many CLAUDE.md headings may be kept as one machine's own with an "own" line.
 OWN_CAP = 12
-# The Mac's memory notes, relative to its home. They go to the Pi and the PC as ~/.claude/mac-notes/,
-# and a CLAUDE.md section the sync writes there imports their index, so a rule kept in a note reaches
-# every session and routine on those machines. A note gone from the Mac is archived there.
+# The Mac's memory notes, relative to its home; copied to ~/.claude/mac-notes/ on the Pi and the PC,
+# whose CLAUDE.md imports their index. A note gone from the Mac is archived there.
 MAC_NOTES = ".claude/projects/-Users-trentontaylor/memory"
 NOTES_REL = "mac-notes/"
 NOTES_HEADING = "Notes from the Mac"
@@ -84,9 +83,8 @@ SIDES = ("mac", "pc")
 # The setup pass copies the Mac's ~/.claude to these. The Pi has no Claude app, so it is not in
 # SIDES, where every app category would read it as "no file".
 SETUP_SIDES = ("pi", "pc")
-# The settings lines of the Finish Loop hook, which holds a turn open until its work is done.
-# The Mac is the copy every machine is compared with, so a line lost there would be copied as the
-# truth. Each one missing from any machine is raised on every run until it is back.
+# The Finish Loop hook's settings lines. Raised when missing anywhere: a line lost on the Mac would
+# otherwise be copied out as the truth.
 REQUIRED_HOOKS = ("hook:Stop::finish-loop.py", "hook:SessionStart::finish-loop.py",
                   "hook:PreToolUse:mcp__ccd_turn__wrap_up:finish-loop.py",
                   "hook:MessageDisplay::finish-loop.py")
@@ -566,9 +564,8 @@ def refresh_source(host, skip):
     apply run works even with the Mac asleep."""
     listing = remote(host, "setup-list", payload={"skip": skip, "notes": MAC_NOTES})
     for rel in NEVER_COPIED:
-        # A cache each skill refetches is not compared or copied, so mirroring it here would only
-        # keep a third copy that drifts from the repository the skill reads. Dropping it from the
-        # listing also has the sweep below delete any copy an earlier run left behind.
+        # A refetched cache would only drift here; dropping it also lets the sweep below delete
+        # any copy an earlier run left.
         listing["files"].pop(rel, None)
     old = (load(os.path.join(SOURCE_DIR, "manifest.json"), None) or {}).get("files") or {}
     want = sorted(rel for rel, info in listing["files"].items()

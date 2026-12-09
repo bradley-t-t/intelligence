@@ -192,9 +192,8 @@ def assess(entry, lists, facts, alerts, reviewed=None, units=None):
         for item in sorted(items - known):
             findings["new:%s:%s" % (list_name, digest(item))] = "New %s: %s" % (
                 LABELS.get(list_name, list_name), item)
-        # An item that leaves is dropped, so its return is news again. Only for a
-        # list the probe returned, so a failed read cannot empty the baseline.
-        # The reviewed copies stay out of the baseline, so a line taken off a copy is news again.
+        # A dropped item is news again when it returns. Only lists the probe returned, so a failed
+        # read can't empty the baseline; reviewed copies never enter it.
         if items and base - items and list_name not in WINDOWED:
             baseline["lists"][list_name] = sorted(base & items)
     for fact_name, value in facts.items():

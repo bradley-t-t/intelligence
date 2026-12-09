@@ -45,17 +45,13 @@ LIVE = os.path.join(DATA, "live-mac.json")
 # dropped one connection. Trimmed to the window it is read over.
 PULLS = os.path.join(DATA, "live-mac-pulls.json")
 WINDOW = 3600
-# The time of the last probe that found the Mac not answering. This runs every minute and is the
-# only thing that knows how long the Mac has been reachable; routine-watchdog.py's own probe runs
-# once an hour and sees a single moment, so without this it cannot tell a picture that went stale
-# while the Mac slept from one that went stale while the Mac was up, and reports the first as a
-# fault on the minute the Mac wakes.
+# The last minute the Mac didn't answer; routine-watchdog.py reads it so a picture gone stale while
+# the Mac slept isn't reported as a fault the minute it wakes.
 REACH = os.path.join(DATA, "live-mac-reach.json")
 
 DESK = os.environ.get("SUNDAY_LIVE_DESK") or "trenton-mac"
-# Sunday's autodeploy (ops/voice-autodeploy.sh) copies main's push code to ~/.sunday/live on the Mac and
-# points the LaunchAgent at it, so the pull runs that same copy. The Mac's own checkout is only the
-# fallback for a Mac the autodeploy has not reached yet: nothing keeps that checkout on main.
+# The copy ops/voice-autodeploy.sh installs from main; the Mac's checkout is only a fallback for a
+# Mac the autodeploy hasn't reached, since nothing keeps it on main.
 REMOTE = os.environ.get("SUNDAY_LIVE_MACLIVE") or ".sunday/live/clients/MacLive.py"
 FALLBACK = "Development/GitHub/AI/sunday/clients/MacLive.py"
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=10",
@@ -63,9 +59,8 @@ SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "ServerAli
 # Reading the two stores on the Mac is the slow part, and it is slower when the Mac is busy.
 PULL_TIMEOUT = 60
 
-# A push is due every minute and arrives late often enough that twice that is still healthy;
-# routine-watchdog.py calls the picture stale at five minutes. Pulling at three leaves the pull
-# time to finish before the watchdog would report, and never second-guesses an ordinary late push.
+# Seconds. Pushes are often two minutes late; routine-watchdog.py calls the picture stale at five,
+# so pulling at three finishes before it reports.
 STALE = 180
 # Pulls in the last hour that mean the Mac's own push is down rather than merely lossy.
 LOUD = 20

@@ -37,15 +37,13 @@ deliver() {
     | sed "s|^|$(date -u +%Y-%m-%dT%H:%M:%SZ)  $ID  |" >> "$LOGS/deliver.log"
 }
 
-# A helper that fails (automerge-unblock.py or verify-reported.py, each exiting 1) is named here,
-# and every run that has one ends on a ROUTINE-STATUS attention line, so the routine wrapper files
-# a ticket and the next run with both helpers clean closes it.
+# Helpers that exited 1; any one ends the run on a ROUTINE-STATUS attention line, and a clean run
+# closes the ticket.
 HELPERS_FAILED=
 helper_failed() { HELPERS_FAILED="${HELPERS_FAILED:+$HELPERS_FAILED; }$1"; }
 
-# The standing count: every branch holding work main lacks with no pull request, and every
-# reported red check, raised on every run until it lands, goes or turns green, quiet hours too.
-# unlanded.py also takes settled lines out of the reported files and records them in settled.tsv.
+# Branches with work main lacks and no pull request, and reported red checks: raised every run,
+# quiet hours too, until settled.
 UNLANDED=
 FINDINGS=
 count_unlanded() {
@@ -54,25 +52,8 @@ count_unlanded() {
   FINDINGS=$(sed -n 's/^ATTENTION: //p' <<<"$UNLANDED" | tail -1)
 }
 
-# One status line for the run: what actually went wrong this run - the turn's own attention
-# reason (when $1 is its log), or a helper that failed - and the standing count only when
-# nothing did.
-#
-# The count never gets glued onto a real failure. It is two dozen words that never change and
-# never clear while a branch waits, so a reason carrying it stops naming the run: routine-
-# deliver.py's alike() then reads every repo upkeep attention as one complaint, and once a
-# repair has handed this backlog back, a failed helper, a turn that died or a dead gh gets no
-# repair turn at all for the whole 168-hour hand-back window. Checked both ways against the
-# live alike(): with the count appended, all eight of its failure reasons match the backlog;
-# bare, none of them does. The count is printed in the log above either way, so the ticket and
-# the email still carry it - what it must not do is take a breakage's name off the complaint.
-# The verb says who the line is for. `attention` is something the machine should be fixing: a
-# helper that failed, a turn that died, a check it could not get past, and it starts a repair
-# agent. `decision` is a run whose own work is done and whose one remaining item is the owner's
-# alone - a pull request to approve, a branch only a working copy elsewhere can clear, the
-# standing count of unlanded branches - and it is emailed and ticketed the same but starts no
-# agent, because an agent cannot decide any of it. Every repo upkeep repair from 1 to 5 December
-# but one was dispatched for one of those and handed the same words back an hour later.
+# Never append the standing count to a real failure: alike() would match it to the handed-back backlog
+# and block repairs for 168 hours. `attention` starts a repair agent; `decision` (owner-only) does not.
 helper_status() {
   local why= verb=attention said=
   if [ -n "${1:-}" ]; then

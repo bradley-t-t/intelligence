@@ -10,10 +10,8 @@ User=@USER@
 # which outlives the wrapper; the default KillMode would kill it when the unit stops.
 ExecStart=@HOME@/bin/routine-run.py device-guard -- /usr/bin/python3 @HOME@/device-guard/device_guard.py
 KillMode=process
-# A new way in goes to the owner's inbox, never to an unattended repair agent that could call it
-# fixed: routine-deliver.py emails at once when this is off. This covers the run's own failures
-# only; routine-watchdog.py delivers a run the machine took down from cron, with none of this
-# environment, so the rule itself lives in NO_AGENT in routine-deliver.py and this line is the belt.
+# Off makes routine-deliver.py email a new way in at once, never hand it to a repair agent that
+# could call it fixed; NO_AGENT in routine-deliver.py holds the rule for runs cron took down.
 Environment=ROUTINE_REPAIR_DISPATCH=off
 # The wrapper reads the run's output back from a regular file to find its
 # ROUTINE-STATUS line; from the journal it would read nothing.

@@ -26,34 +26,26 @@ WINDOW = 2 * 3600
 LOAD_TRIES = 3
 LOAD_GAP = 15
 LOAD_TIMEOUT = 20
-# A read of GitHub that failed before it reached GitHub is tried again rather than ending the run:
-# this watch fires every five minutes over a home connection, and a few seconds with no route out
-# is normal there. The pauses are short enough that the whole retry fits well inside one tick.
+# A home connection loses its route for seconds at a time, so a read that never reached GitHub is
+# retried; READ_GAP is seconds, and all tries fit inside one five-minute tick.
 READ_TRIES = 3
 READ_GAP = 8
-# How long GitHub may stay unreachable before the run says so as attention. Inside it, a tick that
-# could not reach GitHub is named in the status line and left as ok, the way the janitor names a
-# machine that is asleep. Past it, nothing has watched a release for half an hour, which is the
-# thing this routine exists to do, so it is raised - and it stays well inside WINDOW, so a release
-# that broke during the outage is still inside the window the next reachable tick reads.
+# Seconds GitHub may stay unreachable before attention is raised; keep it well under WINDOW so a
+# release that broke meanwhile is still read on the next reachable tick.
 UNREACHABLE_GRACE = 1800
 UNREACHABLE_KEY = "github-unreachable"
 UNREADABLE_KEY = "github-unreadable"
 DRY = "--dry-run" in sys.argv
 
-# Failures that happened before the request reached GitHub at all: no DNS answer, no route, no
-# handshake. These are safe to try again on any call, reads and writes alike, because nothing of
-# the request ever arrived and so nothing at the other end can be repeated.
+# Failures before the request reached GitHub (DNS, route, handshake): safe to retry on any call,
+# writes included, since nothing arrived.
 TRANSIENT = re.compile(
     r"error connecting to|could not resolve host|temporary failure in name resolution|"
     r"name or service not known|network is unreachable|connection refused|connection reset|"
     r"no route to host|handshake failure|tls handshake timeout|operation timed out",
     re.I)
-# GitHub answered, but with one of its own faults, and an answer like that says nothing about the
-# repo that was asked about. A 502 can come back from a request the server did carry out, so these
-# count only on a call that declared itself a read by passing `tries`: asking a read again cannot
-# repeat work on GitHub's side. A 4xx stays out of here - that is GitHub answering, and answering
-# clearly, and a run that hides a 404 or a 403 hides a real break.
+# GitHub's own faults. A 502 may follow work GitHub did, so these retry only reads (calls passing
+# `tries`). Never add a 4xx: hiding a 404 or 403 hides a real break.
 SERVER_FAULT = re.compile(
     r"http 5\d\d\b|returned error: 5\d\d\b|bad gateway|service unavailable|"
     r"gateway time-?out|internal server error",
@@ -425,9 +417,8 @@ def main():
         try:
             found = gh_json("api", "graphql", "-f", "query=" + REPOS, "-f", "o=" + owner)
         except Unreachable as error:
-            # The repo list is the first read of the run and the one every other read needs, so a
-            # route that is gone for a few seconds used to end the whole run on a traceback - no
-            # status line, exit 1, which the runner reads as a crash and raises to the owner.
+            # Every other read needs the repo list; without this, a brief lost route ends the run
+            # with no status line, which the runner reads as a crash.
             return unreachable_status(state, "nothing was watched", error)
         nodes += found["data"]["repositoryOwner"]["repositories"]["nodes"]
     ignored = not_ours()
@@ -458,10 +449,8 @@ def main():
     # that takes a status line; a repo whose runs could not be read is the one thing worth raising.
     did = "watched %d repos, %d of them loaded directly" % (
         len(repos), sum(1 for _, h in repos if h))
-    # Every repo gone at once is the route, not the repos, so it goes through the same grace as a
-    # listing that never got out. Nothing is lost by waiting: a repo is only written into the state
-    # once its read succeeded, so the next tick with a route reads it again.
-    # Counted over distinct names: the same repo under two owners in the settings is one read.
+    # Every repo gone at once means the route is down, so it takes the same grace. Distinct names:
+    # one repo under two owners in the settings is one read.
     if repos and gone == len({repo for repo, _ in repos}):
         return unreachable_status(state, did, "none of the %d repos could be read" % gone)
     mark_reachable(state)

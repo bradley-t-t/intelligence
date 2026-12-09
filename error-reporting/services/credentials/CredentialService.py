@@ -43,26 +43,15 @@ def _profile_value(key, default=None):
 VAULT_START_TIMEOUT = float(os.environ.get("MTOA_VAULT_START_TIMEOUT", "20"))
 VAULT_CALL_TIMEOUT = float(os.environ.get("MTOA_VAULT_CALL_TIMEOUT", "20"))
 
-# Handshake tries: the server answers nothing at all until its own storage has answered, so a store
-# that is slow to open shows up here as an unanswered initialize. Those stalls have outlasted a
-# single 20s try and cleared on their own inside a couple of minutes, so the tries share one
-# wall-clock budget and the pause between them doubles, instead of all six landing in the first
-# minute. Worst case is about 150s of tries plus 30s of pauses, under the 300s the watchdog gives
-# its mail helper. Past the budget the credential is still left unset and still said out loud.
+# Seconds. A slow-opening store stalls the handshake for minutes, so tries share this budget with
+# doubling pauses; 150s plus 30s of pauses stays under the watchdog's 300s for its mail helper.
 VAULT_START_BUDGET = float(os.environ.get("MTOA_VAULT_START_BUDGET", "150"))
 VAULT_START_TRIES = max(1, int(os.environ.get("MTOA_VAULT_START_TRIES", "6")))
 VAULT_RETRY_PAUSE = float(os.environ.get("MTOA_VAULT_RETRY_PAUSE", "1"))
 VAULT_RETRY_PAUSE_CAP = float(os.environ.get("MTOA_VAULT_RETRY_PAUSE_CAP", "15"))
 
-# What the FIRST handshake try waits, before the timeout doubles toward VAULT_START_TIMEOUT. A
-# handshake that is going to answer answers fast: measured on this Pi at 1.0s idle, 1.3s for a whole
-# read, and 2.3-2.9s for each of eight at once at load average 8. The stall is not the network -
-# forty round trips to the vault's own Supabase project medianed 0.14s and peaked at 0.26s - it is a
-# fresh node process that has not reached its first answer, and a fresh one almost always does.
-# So the first try is sized to the slowest healthy handshake, not to the worst stall: a stall then
-# costs about 5s before the next try instead of a full 20, which is what a routine firing every
-# minute loses to it. Later tries grow back to the cap, so a store that really is slow to open still
-# gets a long window, and the whole wait is still bounded by VAULT_START_BUDGET.
+# Seconds for the first try, sized to the slowest healthy handshake (about 3s under load) so a
+# stall costs 5s, not 20; later tries double toward VAULT_START_TIMEOUT.
 VAULT_START_FIRST_TIMEOUT = float(os.environ.get("MTOA_VAULT_START_FIRST_TIMEOUT", "5"))
 
 
@@ -201,9 +190,8 @@ class Vault:
                 return ": " + said
         return ""
 
-    # A server that answered is reading stdin and ends on its own when it closes. One that stalled
-    # before the handshake is not reading stdin at all, so closing it says nothing to it and waiting
-    # five seconds for it only adds five seconds to every failed try. Ask, then insist.
+    # A server stalled before the handshake isn't reading stdin, so closing stdin won't end it;
+    # short steps keep a failed try from waiting on it.
     CLOSE_STEPS = ((None, 0.5), ("terminate", 1), ("kill", 1))
 
     def close(self):
