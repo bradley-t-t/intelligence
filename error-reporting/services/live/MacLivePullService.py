@@ -100,6 +100,27 @@ def answering():
     return done.returncode == 0
 
 
+def watching(now):
+    """Marks the minute this file started keeping reachability, so routine-watchdog.py judges no
+    lapse it has no record either way about. Written once, and again within a minute of the file
+    being lost, so the stretch nothing is known about is never longer than one pass."""
+    try:
+        with open(REACH) as handle:
+            had = json.load(handle)
+        had = had if isinstance(had, dict) else {}
+    except (OSError, ValueError):
+        had = {}
+    if isinstance(had.get("watching_since"), (int, float)):
+        return
+    had["watching_since"] = now
+    try:
+        with open(REACH + ".tmp", "w") as handle:
+            json.dump(had, handle)
+        os.replace(REACH + ".tmp", REACH)
+    except OSError:
+        pass
+
+
 def unreachable(now):
     """Records the Mac unreachable at now, so the watchdog can allow for sleep, and keeps the minute
     in a windowed list, so the watchdog can tell which of an hour's late minutes the push had no
@@ -107,14 +128,18 @@ def unreachable(now):
     fault stays reportable."""
     try:
         with open(REACH) as handle:
-            had = json.load(handle).get("minutes") or []
-    except (OSError, ValueError, AttributeError):
-        had = []
+            held = json.load(handle)
+        held = held if isinstance(held, dict) else {}
+    except (OSError, ValueError):
+        held = {}
+    had = held.get("minutes") if isinstance(held.get("minutes"), list) else []
     keep = [t for t in had if isinstance(t, (int, float)) and 0 <= now - t <= WINDOW]
     keep.append(now)
+    held.update({"unreachable_at": now, "minutes": keep})
+    held.setdefault("watching_since", now)
     try:
         with open(REACH + ".tmp", "w") as handle:
-            json.dump({"unreachable_at": now, "minutes": keep}, handle)
+            json.dump(held, handle)
         os.replace(REACH + ".tmp", REACH)
     except OSError:
         pass
@@ -176,6 +201,8 @@ def main(argv):
     args = ap.parse_args(argv)
 
     now = time.time()
+    if not args.dry_run:
+        watching(now)
     old = age(LIVE, now)
     # Every run ends in a ROUTINE-STATUS line: routine-deliver.py closes this routine's ticket only
     # on a run that says it went well.
