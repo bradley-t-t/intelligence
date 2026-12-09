@@ -61,10 +61,8 @@ SYNC_DIR = pathlib.Path(os.environ.get("LOOP_TICKET_SYNC_DIR") or
 
 @contextlib.contextmanager
 def held():
-    """One sync or gap at a time on this machine, whichever routine and whichever checkout calls it.
-
-    The wait is on the other run finishing and on nothing else, so a caller never has to know that
-    another routine shares this script."""
+    """One sync or gap at a time on this machine, whichever routine and checkout calls it. It waits only on
+    the other run finishing, so a caller never has to know another routine shares this script."""
     SYNC_DIR.mkdir(parents=True, exist_ok=True)
     path = SYNC_DIR / "lock"
     with open(path, "a") as handle:
@@ -80,11 +78,8 @@ def held():
 
 
 def created(repo):
-    """Every ticket a sync here opened within RECEIPT_FRESH, as key -> (number, created date).
-
-    GitHub answers `issue list` from a replica a few seconds behind a write, so the list a sync reads
-    moments after another one wrote does not hold the tickets that one opened. This is how a sync reads
-    its own kind's new tickets rather than asking GitHub for them again."""
+    """Every ticket a sync here opened within RECEIPT_FRESH, as key -> (number, created date). GitHub's
+    `issue list` lags a write by seconds, so a sync reads its own kind's new tickets here instead."""
     found = {}
     try:
         rows = json.loads((SYNC_DIR / "created.json").read_text())
@@ -245,10 +240,7 @@ def synced(dry, receipt):
 
 def read_receipt(path, repo):
     """Every open loop ticket a recent sync of this queue left behind, as key -> (number, created, labels).
-
-    A sync opens one for every missing loop and closes every other, so its receipt is the whole of what
-    is open, and reading it instead of the list keeps both sides of the lag out of the count: a ticket
-    created seconds ago that the list has not shown, and one closed seconds ago that it still shows."""
+    A sync opens one for every missing loop and closes every other, so its receipt is the whole open set."""
     found = {}
     try:
         written = json.loads(pathlib.Path(path).read_text())
@@ -273,6 +265,8 @@ def counted(history, receipt):
     missing = {key for key, value in boxes().items() if value[3] == "miss"}
     listed = open_tickets(repo)
     kept = read_receipt(receipt, repo) if receipt else {}
+    # The receipt keeps both sides of the list's lag out of the count: a ticket created seconds ago that
+    # the list has not shown, and one closed seconds ago that it still shows.
     have = kept or listed
     for key in sorted(set(kept) - set(listed)):
         print("from the receipt #%d %s, which GitHub's issue list has not shown yet" % (kept[key][0], key))

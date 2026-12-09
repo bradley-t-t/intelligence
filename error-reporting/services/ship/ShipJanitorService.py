@@ -1,11 +1,6 @@
 #!/usr/bin/env python3
 """Pushes commits that exist on only this disk, then removes finished worktrees and branches that lose
-nothing. It is piped over ssh to the Mac (Python 3.9) and the PC, so it uses the standard library only.
-On the Pi it runs with --root=<home> --push-only: it pushes what is only there and removes nothing. A worktree
-folder whose git record is gone keeps its files and loses the history that could push them, so its files go up
-as a rescue branch instead; only a folder that cannot be rescued is an error the run's status line raises.
-A branch origin deleted is not pushed back under its name while this checkout holds nothing beyond the head
-origin had: whoever deleted it had that work in front of them, so it is named under "kept" instead."""
+nothing. It is piped over ssh to the Mac (Python 3.9) and the PC, so it uses the standard library only."""
 import json
 import os
 import re
@@ -68,15 +63,8 @@ def lost_record(top):
 
 
 def rescue_lost(top, record):
-    """Puts a lost-record worktree's files on origin, and returns the branch they went up as.
-
-    The folder's history went with its git record, so there is no commit left for push() to send; the files
-    themselves are still here, and the repository the record pointed into is still the one they belong to. They
-    go up as a single root commit on a rescue branch, carrying that repository's ignore rules, which is the same
-    shape push() uses for a commit nothing points at. Returns None when there is nowhere to send them - the
-    repository is gone, it is not an owner's, or the folder holds nothing that is not rebuildable - so the
-    caller raises the folder instead of reporting it rescued.
-    """
+    """Puts a lost-record worktree's files on origin as one root commit on a rescue branch, with the repository's
+    ignore rules (the shape push() uses for a commit nothing points at), and returns the branch they went up as."""
     # Asked before the repository is, so a folder already proven on origin keeps that answer even when the
     # clone it came from is later removed.
     done = os.path.join(top, RESCUED)
@@ -84,6 +72,8 @@ def rescue_lost(top, record):
         with open(done, errors="ignore") as handle:
             return handle.readline().strip() or None
     parent = record.split(os.sep + ".git" + os.sep + "worktrees" + os.sep)[0]
+    # None when the repository is gone or not an owner's, or the folder holds only rebuildable files, so
+    # the caller raises the folder instead of reporting it rescued.
     if not os.path.isdir(os.path.join(parent, ".git")) or not ours(parent):
         return None
     # The parent's own index is left alone: a run of this can land while someone is staging in it.
@@ -93,6 +83,7 @@ def rescue_lost(top, record):
     tree = git(top, *(where + ["write-tree"]), env=env)
     if not tree or not git(top, *(where + ["ls-tree", "-r", "--name-only", tree]), env=env):
         return None
+    # The history went with the git record, so there is no commit for push() to send: the files go up.
     sha = git(top, *(where + ["commit-tree", tree, "-m", "Rescue the %s worktree folder, which lost its git "
               "record\n\nIts files are still on the disk but the history that could push them is not, so they go "
               "up as they stand, with this repository's ignore rules applied." % os.path.basename(top)]), env=env)
@@ -117,6 +108,8 @@ def checkouts():
             yield top
         elif os.path.isfile(os.path.join(top, ".git")):
             record = lost_record(top)
+            # A folder whose git record is gone goes up as a rescue branch; only a folder that cannot be
+            # rescued is an error the run's status line raises.
             if record:
                 try:
                     branch = rescue_lost(top, record)
@@ -200,10 +193,8 @@ def unpushed(cwd, ref, main):
 
 
 def dropped(cwd, main):
-    """Commits a reset or a deleted branch left behind in the last DROP_DAYS: the tip HEAD moved away from, now
-    reachable from no branch here or on origin, holding a file version that no tip has. That is one agent's work
-    undone by another that did not know of it. Each one goes up once as a rescue branch, is written into
-    .git/janitor-dropped so it is never counted or pushed twice, and is raised in the run's status line."""
+    """Commits a reset or a deleted branch left in the last DROP_DAYS, reachable from no branch here or on origin,
+    holding a file version no tip has. Each goes up once as a rescue branch and is raised in the status line."""
     log = git(cwd, "log", "-g", "--format=%H%x09%ct%x09%gs", "HEAD", check=False).splitlines()
     rows = [line.split("\t", 2) for line in log if line.count("\t") >= 2]
     since = time.time() - DROP_DAYS * DAY
@@ -212,8 +203,10 @@ def dropped(cwd, main):
         sha, when, subject = rows[index]
         if int(when) < since:
             break
+        # The tip HEAD moved away from: one agent's work undone by another that did not know of it.
         if subject.startswith("reset:") or subject.startswith("checkout:"):
             tips.append(rows[index + 1][0])
+    # Written into .git/janitor-dropped so a commit is never counted or pushed twice.
     seen_file = os.path.join(git(cwd, "rev-parse", "--absolute-git-dir"), "janitor-dropped")
     seen = set(open(seen_file).read().split()) if os.path.isfile(seen_file) else set()
     tips = [t for t in dict.fromkeys(tips) if t not in seen and git(cwd, "cat-file", "-t", t, check=False) == "commit"]
@@ -325,6 +318,8 @@ def tend(cwd, busy):
     for name, sha in branches.items():
         if not unpushed(cwd, name, main):
             continue
+        # A branch origin deleted is not pushed back while this holds nothing beyond origin's old head:
+        # whoever deleted it had that work in front of them, so it is named under "kept" instead.
         gone = deleted_at(cwd, name, sha, known, live)
         if gone:
             report["kept"].append("%s: %s not pushed back, since origin deleted it at %s and this checkout holds "
@@ -337,6 +332,7 @@ def tend(cwd, busy):
     for tree in trees:
         if tree.get("detached") and tree.get("HEAD") and unpushed(cwd, tree["HEAD"], main):
             push(cwd, None, tree["HEAD"])
+    # On Sunday it runs with --root=<home> --push-only: it pushes what is only there and removes nothing.
     if PUSH_ONLY:
         return
     if not DRY:

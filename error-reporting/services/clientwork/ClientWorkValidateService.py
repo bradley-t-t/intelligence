@@ -1,19 +1,6 @@
 #!/usr/bin/env python3
-"""Hold the Claude turn to Trenton's rules. Runs right after it.
-
-Compares requests.json now with the copy taken before the turn and puts back
-anything the rules don't allow:
-  - the file is unusable: the pre-run copy goes back and the run says so
-  - a request disappeared: it comes back as it was
-  - Done without at least one evidence item: back to Partly done with a note
-  - Done or Dropped on a request the turn invented this run and cannot evidence: Open
-  - money in a quote, a line, a note or a next step: scrubbed with pipelib's scrubber
-  - a status that isn't one of the four: the old one, or Open
-  - a request with no client in clients.json, or no asked_on date: filled or dropped from the page
-  - evidence that names no reference at all: removed, since it proves nothing
-
-Writes runs/<stamp>/validation.json. Exit 2 only if the file was unusable and restored.
-"""
+"""Runs right after the Claude turn: puts back whatever in requests.json the rules don't allow,
+compared with the copy taken before the turn. Writes runs/<stamp>/validation.json."""
 import argparse, copy, datetime, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cwlib as C
@@ -34,6 +21,7 @@ def main():
     before = C.load(os.path.join(a.run, "requests.before.json"))
     clients = C.clients_by_id(C.load(C.CLIENTS, {}) or {})
     fixes = []
+    # An unusable file: the pre-run copy goes back and the run says so; the only exit 2.
     try:
         doc = C.load(C.REQUESTS)
         assert isinstance(doc, dict) and isinstance(doc.get("requests"), list)
@@ -54,6 +42,7 @@ def main():
             doc["requests"].remove(r); fixes.append("removed a second copy of %s" % r["id"]); continue
         seen.add(r["id"])
         # a client the list actually holds
+        # A request with no client in clients.json takes its pre-turn client, else is dropped from the page.
         orphan = False
         if r.get("client_id") not in clients:
             if o: r["client_id"] = o.get("client_id")
@@ -76,11 +65,13 @@ def main():
         if r.get("status") == "Partly done":
             r["status"] = "Open"; fixes.append("%s: Partly done is not a status any more; Open" % r["id"])
         # status
+        # A status that isn't one of the four becomes the old one, or Open.
         if not orphan and r.get("status") not in C.STATUSES:
             bad = r.get("status")
             r["status"] = (o or {}).get("status") or "Open"
             fixes.append("%s: status %r is not one of the four; kept %s" % (r["id"], bad, r["status"]))
         # evidence has to point at something
+        # Evidence that names no reference at all is removed, since it proves nothing.
         ev = []
         for e in (r.get("evidence") or []):
             if not isinstance(e, dict): continue
@@ -90,19 +81,23 @@ def main():
             ev.append(e)
         r["evidence"] = ev
         # Done needs proof
+        # Done without at least one evidence item goes back to Open.
         if r["status"] == "Done" and not ev:
             r["status"] = "Open"
             fixes.append("%s: Done with no evidence, so it stays Open" % r["id"])
+        # Done or Dropped on a request the turn invented this run and cannot evidence: Open.
         if r["status"] == "Dropped" and not orphan and not o and not ev and not r.get("dropped_quote"):
             r["status"] = "Open"
             fixes.append("%s: a new request cannot start out Dropped; left Open" % r["id"])
         # dates
+        # A request with no asked_on date gets one filled in.
         if not C.d(r.get("asked_on")):
             r["asked_on"] = (o or {}).get("asked_on") or today
             fixes.append("%s: no asked_on date; used %s" % (r["id"], r["asked_on"]))
         if C.d(r["asked_on"]) and C.d(r["asked_on"]) > C.today():
             r["asked_on"] = today; fixes.append("%s: asked_on was in the future; used today" % r["id"])
         # no money, anywhere a person reads
+        # Money in a quote, a line, a note or a next step is scrubbed with pipelib's scrubber.
         for f in ("quote", "what", "next_step", "note"):
             if r.get(f) and C.has_money(r[f]):
                 r[f] = clean(r[f], f == "quote"); fixes.append("%s: a price was taken out of %s" % (r["id"], f))
@@ -113,6 +108,7 @@ def main():
             r["done_on"] = max([e.get("date", "")[:10] for e in ev] + [today])
 
     # nothing disappears
+    # A request that disappeared comes back as it was.
     for rid, o in bid.items():
         if rid not in seen:
             doc["requests"].append(o)

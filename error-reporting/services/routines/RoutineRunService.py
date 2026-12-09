@@ -134,9 +134,8 @@ def alive(pid):
 
 
 def open_tickets(path):
-    """The tickets a routine's `<routine>.ticket.json` holds. Since the record keeps one entry per
-    standing problem (`{"problems": {<key>: {"ticket": N}}}`), reading a top-level `"ticket"` key
-    found nothing and an ok run closed nothing; the older single-ticket shape is still read."""
+    """The tickets a routine's `<routine>.ticket.json` holds: one entry per standing problem
+    (`{"problems": {<key>: {"ticket": N}}}`), and the older single `"ticket"` shape is still read."""
     try:
         with open(path) as handle:
             found = json.load(handle)
@@ -448,18 +447,10 @@ def unwrapped(command, routine, error, run=None):
 
 
 def files_not_here(command):
-    """The files on this routine's command line that this machine does not have.
-
-    routine-install.sh fetches main at most once every few minutes, so the checkout it copies from
-    can be that far behind. For a file that merely differs that is the right trade: the run reads
-    the older copy and the install log says the copy is old. For a file that is not here at all it
-    is not a trade, it is the run dying on its first line with No such file or directory, a failure
-    in the ledger, a ticket and a repair turn spent on a file that was minutes from arriving by
-    itself. stalled-runs did exactly that on 4 December, 31 seconds after the pull request that
-    added it merged: the last fetch was 2 minutes old, the wait is 5, and the checkout here had
-    neither the new script nor the line on installed.tsv that installs it - both landed in the one
-    commit, so nothing on this machine could know the file was owed. The command is the one place
-    that knows, which is why the look happens here."""
+    """The files on this routine's command line that this machine does not have. Only the command knows
+    a file is owed: a new script and the installed.tsv line installing it can land in one commit."""
+    # routine-install.sh fetches main at most every 5 minutes, so a file that differs runs as the
+    # older copy, but a missing one would fail the run on its first line.
     return [part for part in command
             if part.startswith("/") and part.endswith(ROUTINE_FILE_ENDINGS)
             and not os.path.exists(part)]
@@ -467,22 +458,16 @@ def files_not_here(command):
 
 def install_from_main(command=()):
     """Puts the Pi's copy of every file this repository owns in step with main before the routine
-    starts. Each routine reads its prompt and its scripts from a local directory rather than from a
-    checkout, so without this a change landed on main reaches the running machine only when
-    somebody copies it by hand, and nothing says when they do not.
-
-    A file on the command line that is not here makes the fetch unconditional, because the run
-    cannot start without it. That costs one fetch on the start of a routine that was going to fail
-    anyway, and nothing at all on every other start.
-
-    Guarded on every path. This is the wrapper's own housekeeping, and it must never be the reason
-    a routine did not run: a missing script, a refused fetch or a hang leaves the routine starting
-    on the copy already here, and routine-install.sh's log says the copy is old."""
+    starts, since each routine reads its prompt and scripts from a local directory, not a checkout."""
     script = os.path.join(os.path.dirname(os.path.realpath(__file__)), "routine-install.sh")
+    # Guarded on every path, since this must never be why a routine did not run: a missing script, a
+    # refused fetch or a hang starts it on the copy already here, and routine-install.sh's log says the copy is old.
     try:
         if not os.access(script, os.X_OK):
             return
         arguments = [script, "install"]
+        # A command-line file missing here makes the fetch unconditional, since the run cannot start
+        # without it; that costs nothing on every other start.
         if files_not_here(command):
             arguments.append("--now")
         subprocess.run(arguments, timeout=INSTALL_SECONDS,

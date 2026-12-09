@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
-"""Finds a function that reads one of its module's own functions and then gives a local that name.
-Python makes the name local for the whole function, so the earlier read raises UnboundLocalError,
-which compiling the file never finds and only the run that reaches that line does.
-Usage: PythonShadowService.py <file-or-directory> [...]. Prints one line per find; exits 1 when it finds any."""
+"""Finds a function that reads one of its module's own functions and then gives a local that name:
+the read raises UnboundLocalError, which compiling never finds, only a run that reaches that line."""
 import ast
 import os
 import sys
@@ -56,5 +54,6 @@ def main(paths):
     return 1 if found else 0
 
 
+# Usage: PythonShadowService.py <file-or-directory> [...]. Prints one line per find; exits 1 on any.
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:] or ["."]))

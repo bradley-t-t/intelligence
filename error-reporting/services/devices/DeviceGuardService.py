@@ -1,11 +1,6 @@
 #!/usr/bin/env python3
 """Checks every device for a new way in (launch jobs, boot units, accounts, keys) and its defenses.
-A new finding ends the run with `attention`, and so does one still open from an earlier run. `show` lists findings; only the owner runs `accept`.
-On the machine it runs on, a crontab line in the reviewed copy (crontab.reviewed beside it, installed from main) is not
-a finding: it landed through a pull request. A live line missing from the copy is one, and so is a copy line the
-crontab no longer has, so the copy is kept to what really runs. The same goes for a startup unit (a systemd
-service or timer enabled at boot) in units.reviewed beside it: one listed there landed through a pull request,
-and one listed there that is no longer enabled is a finding."""
+A new or still-open finding ends the run with `attention`; `show` lists them, only the owner runs `accept`."""
 
 import fcntl
 import getpass
@@ -173,9 +168,8 @@ def reviewed_units():
 
 
 def assess(entry, lists, facts, alerts, reviewed=None, units=None):
-    """Every finding for one device this run, keyed so a finding keeps its key. reviewed is the
-    reviewed crontab copy and units the reviewed startup units for the machine the guard runs on,
-    and both are None for every other device."""
+    """Every finding for one device this run, keyed so a finding keeps its key. `reviewed` and `units`
+    are the reviewed crontab copy and startup units for this machine, None for every other device."""
     baseline = entry.get("baseline")
     if baseline is None:
         baseline = {"lists": {k: sorted(v) for k, v in lists.items()}, "facts": dict(facts)}
@@ -185,8 +179,11 @@ def assess(entry, lists, facts, alerts, reviewed=None, units=None):
     for list_name, items in lists.items():
         base = set(baseline["lists"].get(list_name, []))
         known = set(base)
+        # A line in crontab.reviewed (installed from main) landed through a pull request, so it is not a
+        # finding; a live line missing from it is one.
         if list_name == "cron" and reviewed is not None:
             known |= reviewed
+        # The same for a systemd service or timer enabled at boot that units.reviewed lists.
         if list_name == "startup" and units is not None:
             known |= units
         for item in sorted(items - known):
@@ -202,12 +199,14 @@ def assess(entry, lists, facts, alerts, reviewed=None, units=None):
             baseline["facts"][fact_name] = value
         elif was != value:
             findings["fact:%s" % fact_name] = "%s changed from %s to %s" % (fact_name, was, value)
+    # A copy line the crontab no longer has is a finding too, so the copy is kept to what really runs.
     if reviewed is not None and "cron" in lists:
         # Only this account's lines: the copy is its crontab, not root's or /etc/cron.d.
         own = {item for item in lists["cron"] if item.startswith(getpass.getuser() + ": ")}
         for item in sorted(reviewed - own):
             findings["cron-gone:%s" % digest(item)] = (
                 "The reviewed crontab copy lists a line the crontab no longer has: %s" % item)
+    # So is a unit units.reviewed lists that is no longer enabled.
     if units is not None and lists.get("startup"):
         for unit in sorted(units - lists["startup"]):
             findings["unit-gone:%s" % digest(unit)] = (
@@ -309,10 +308,8 @@ def kind_of(key):
 
 
 def status_line(devices, before, now):
-    """The run's one ROUTINE-STATUS line. Findings this run opened come first. With none new, a
-    finding still open from an earlier run keeps the line at attention, so its ticket stays open
-    until the owner accepts it or it clears; routine-deliver.py reads the same line as the same
-    complaint and holds its repeat emails."""
+    """The run's one ROUTINE-STATUS line, findings this run opened first. With none new, a finding still
+    open from an earlier run keeps it at attention, so its ticket stays open until accepted or cleared."""
     reached = sum(1 for e in devices.values() if e.get("last_ok") == now)
     counts, standing = {}, {}
     for name, entry in sorted(devices.items()):
@@ -324,6 +321,7 @@ def status_line(devices, before, now):
     if counts:
         head = "ROUTINE-STATUS: attention %d new: " % sum(counts.values())
     elif standing:
+        # routine-deliver.py reads this line as the same complaint and holds its repeat emails.
         counts = standing
         head = "ROUTINE-STATUS: attention %d still open, none new, until accepted or cleared: " % sum(
             counts.values())

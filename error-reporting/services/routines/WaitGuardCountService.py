@@ -1,12 +1,6 @@
 #!/usr/bin/env python3
-"""Sends the wait guard's refusals back to the routine whose prompt keeps polling.
-~/.claude/hooks/no-timed-waits.py writes one line per refused wait to blocks.log, and a refusal made
-under routine-run.py names the routine in a fifth column. The week's count reaches a new session only,
-so a routine prompt that keeps polling would never change: this check keeps one `tooling` ticket per
-routine with LIMIT or more refusals in the past week, for the Error Monitor to change that prompt.
-Refusals from before a closed ticket for the routine are not counted again, and an open ticket closes
-once the routine has gone a week with none. Usage: wait-guard-count.py [--dry]. Prints one
-ROUTINE-STATUS line; exits 0."""
+"""Keeps one `tooling` ticket per routine with LIMIT or more wait-guard refusals in the past week, for the
+Error Monitor to change its prompt. Usage: wait-guard-count.py [--dry]. Prints one ROUTINE-STATUS line; exits 0."""
 import datetime
 import glob
 import json
@@ -36,6 +30,8 @@ def refusals():
         return found
     for line in lines:
         parts = line.split("\t")
+        # ~/.claude/hooks/no-timed-waits.py writes one line per refused wait to blocks.log; a refusal
+        # made under routine-run.py names the routine in a fifth column.
         if len(parts) < 5 or not parts[4].strip():
             continue
         try:
@@ -95,6 +91,7 @@ def main():
         return 0
     counts, whys, since = {}, {}, {}
     for when, routine, why in refusals():
+        # Refusals from before a closed ticket for the routine are not counted again.
         start = max(now - WEEK, closed.get(routine, now - WEEK))
         if when < start:
             continue
@@ -110,6 +107,7 @@ def main():
         if routine in standing:
             held.append("#%d" % standing[routine])
             continue
+        # The week's count reaches a new session only, so without a ticket a polling prompt never changes.
         title = "The %s routine keeps waiting on a timer (wait-guard:%s)" % (routine, routine)
         if DRY:
             print("  would file: %s" % title)
@@ -118,6 +116,7 @@ def main():
                                body_for(routine, count, since[routine], whys[routine])],
                               capture_output=True, text=True, timeout=120)
         (filed if done.returncode == 0 else failed).append(done.stdout.strip() or "%s: %s" % (routine, done.stderr.strip()[-200:]))
+    # An open ticket closes once the routine has gone a week with no refusal.
     for routine, number in sorted(standing.items()):
         if counts.get(routine) or DRY:
             continue

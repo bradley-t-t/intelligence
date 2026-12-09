@@ -1,22 +1,6 @@
 #!/usr/bin/env python3
-"""Compare the routine list this checkout holds with the one the host's profile serves.
-
-`ROUTINES` in services/errors/ServerFeedService.py is only live on a host whose profile leaves
-`host.routines_feed` unset: where that key is set, the feed replaces the whole list with it and
-says nothing. So a corrected sentence can be committed, deployed and still unserved, which is
-what happened to the error-monitor row. This reads both and names every row they disagree on.
-
-    routines-feed-check.py <path to ServerFeedService.py>   < the host's host.routines_feed JSON
-
-Nothing on stdin means the host does not override, and the checkout's list is what it serves.
-A row only the host holds is reported as an extra row, not a failure: a host that runs more
-routines than the repo lists is the reason the override exists. A row both lists hold that
-disagrees on any key is the failure, because one of the two copies is then describing behaviour
-nothing has. A row only the checkout holds is a failure too: the host's list has dropped a
-routine this repo says runs there, so nothing ever reports it missing.
-
-Exits 0 when the two agree, 1 when they do not, and 2 when the comparison could not be made.
-"""
+"""Name every row where `ROUTINES` in services/errors/ServerFeedService.py and the host's
+`host.routines_feed` disagree. Exits 0 when they agree, 1 when not, 2 when it could not compare."""
 
 import ast
 import json
@@ -82,11 +66,13 @@ def main(argv):
         print("  the checkout's routine list could not be read: %s" % problem)
         return 2
 
+    # stdin holds the host's host.routines_feed JSON; empty means the host does not override.
     raw = sys.stdin.read().strip()
     if not raw:
         print("deploy: the Pi's profile sets no routine list, so it serves this checkout's")
         return 0
     try:
+        # Where set, the key replaces the whole list and says nothing, so a deployed fix can go unserved.
         served = json.loads(raw)
     except ValueError as problem:
         print("  the Pi's host.routines_feed is not readable JSON: %s" % problem)
@@ -99,13 +85,16 @@ def main(argv):
     pis, theirs_complaints = by_id(served, "the Pi")
     complaints += theirs_complaints
 
+    # A row both hold that disagrees on any key fails: one copy then describes behaviour nothing has.
     for name in sorted(set(ours) & set(pis)):
         keys = disagreements(ours[name], pis[name])
         if keys:
             complaints.append("'%s' disagrees on %s" % (name, ", ".join(keys)))
+    # A checkout-only row fails too: the host's list dropped it, so nothing ever reports it missing.
     for name in sorted(set(ours) - set(pis)):
         complaints.append("'%s' is in this checkout and not in the Pi's list, so the feed never reports it" % name)
 
+    # A host-only row is an extra, not a failure: a host running more routines is why the override exists.
     extras = sorted(set(pis) - set(ours))
     for name in extras:
         print("  %-56s only on the Pi" % name)

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Recounts every repo under the file conventions each week, whole, not only what a landing adds.
-Keeps one `tooling` ticket per repo with breaks and closes it once the repo counts 0 again.
-Usage: conventions-recount.py [--dry]. Prints one ROUTINE-STATUS line; exits 0."""
+"""Recounts every repo under the file conventions each week, whole, not only what a landing adds. Keeps
+one `tooling` ticket per repo with breaks and closes it once the repo counts 0 again."""
 import datetime
 import json
 import os
@@ -74,9 +73,8 @@ def fetch(repo):
 
 
 def kept_paths(where):
-    """Each path the repo lets stay must carry its proof under keepWhy. Whether the proof still
-    holds is a reader's call. A kept path missing from the copy is not a break: build outputs such
-    as a compiled helper are kept by name and exist only where they are built."""
+    """Each kept path must carry its proof under keepWhy; whether it holds is a reader's call. A kept
+    path missing from the copy is not a break: build outputs are kept by name, made only where built."""
     config = json.loads((where / ".conventions.json").read_text())
     trim = lambda p: p.strip().removeprefix("./").rstrip("/")
     proofs = {trim(k): str(v).strip() for k, v in (config.get("keepWhy") or {}).items()}
@@ -191,5 +189,6 @@ def main():
     return 0
 
 
+# Usage: conventions-recount.py [--dry]. Prints one ROUTINE-STATUS line; exits 0.
 if __name__ == "__main__":
     sys.exit(main())

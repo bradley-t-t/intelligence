@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Removes lines from reported-prs.md whose PR has merged, closed or opened mid-run, or whose repo
-has been deleted; keeps a dependabot ask on its replacement number. Never rewrites the status line;
-exits 1 if gh failed."""
+"""Removes reported-prs.md lines whose PR merged, closed or opened mid-run, or whose repo is deleted;
+keeps a dependabot ask on its replacement number. Never rewrites the status line."""
 import argparse, calendar, json, os, re, subprocess, sys, tempfile, time
 
 BULLET = re.compile(r"^-\s+([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)\s+#(\d+)\b")
@@ -211,4 +210,4 @@ if __name__ == "__main__":
         main()
     except Exception as err:
         print("verify-reported failed: %s" % err)
-        sys.exit(1)
+        sys.exit(1)  # gh failed

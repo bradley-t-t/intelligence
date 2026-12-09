@@ -34,9 +34,8 @@ TOKENS = re.compile(r'"((?:\\.|[^"\\])*)"|\'([^\']*)\'|(\S+)')
 
 
 def app_dir():
-    """Where the Claude app keeps its config. On Windows it has moved between builds: the Store
-    build's virtualised folder, Local\\Claude-Data\\claude_<id> and Roaming\\Claude. The folder whose
-    config was written last wins, so an older build's leftover copy is never the one read."""
+    """Where the Claude app keeps its config. On Windows, of the Store build's virtualised folder,
+    Local\\Claude-Data\\claude_<id> and Roaming\\Claude, the one whose config was written last wins."""
     if WINDOWS:
         local = os.environ.get("LOCALAPPDATA", os.path.join(HOME, "AppData", "Local"))
         roaming = os.path.join(os.environ.get("APPDATA", os.path.join(HOME, "AppData", "Roaming")), "Claude")
@@ -120,9 +119,8 @@ def account_connectors(lines):
 
 def connectors_from_log():
     """The connector names this app hands its Code sessions, and when it last did. Every session's
-    last block within CONNECTOR_WINDOW of the newest counts, since sessions can get different lists.
-    Only the newest log is read: an older build's log elsewhere holds a list months old. A log with
-    no list in it still gives the account's connector count, with names None."""
+    last block within CONNECTOR_WINDOW of the newest counts, since sessions can get different lists."""
+    # Only the newest log: an older build's log elsewhere holds a list months old.
     for path in log_files()[:1]:
         try:
             with open(path, "rb") as handle:
@@ -131,6 +129,7 @@ def connectors_from_log():
         except OSError:
             return None
         starts = [i for i, line in enumerate(lines) if "reconcileRemoteMcpServers" in line]
+        # A log with no list still gives the account's connector count, with names None.
         if not starts:
             return {"names": None, "at": None, "sessions": 0, "log": path, "account": account_connectors(lines)}
         blocks = [reconcile_block(lines, start) for start in starts]

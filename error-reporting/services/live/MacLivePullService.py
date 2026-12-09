@@ -1,36 +1,6 @@
 #!/usr/bin/env python3
-"""Pulls the Mac's share of Sunday's live picture when the Mac has stopped pushing it.
-
-The Mac pushes ~/voice-assistant/data/live-mac.json every minute, from the LaunchAgent
-com.sunday.live (clients/MacLive.py in bradley-t-t/sunday), and Sunday's live picture
-(server/services/pictures/LivePictureService.py) stops trusting a push that gets old. The Mac can
-only reach the Pi through the SOCKS proxy its userspace Tailscale serves, and that proxy drops
-connections for minutes at a time, so the push goes quiet while the Mac is awake and answering
-every other thing asked of it. That is the shape routine-watchdog.py reports as mac-sunday-live.
-
-The Pi's route to the Mac is a real one and does not drop. So when the picture has gone stale this
-collects the same document the other way, over the leg that works, and writes it the same way the
-push does: beside the file, then moved over it, so the picture is never read half written.
-
-Every run is one of four things, and every one of them ends in a ROUTINE-STATUS line, since
-routine-deliver.py closes this routine's ticket only on a run that says it went well. A picture
-younger than STALE needs nothing and costs one stat. A Mac that does not answer is asleep, not
-broken, and is an ok too. A pull that comes back whole is written and counted. A Mac that answers
-while the pull comes back empty or malformed is a fault of this path itself, and says attention.
-
-A Mac that does not answer has its minute written down, because the staleness that builds while it
-sleeps is not a fault and routine-watchdog.py cannot see that for itself: it looks once an hour, and
-on the pass that catches the Mac waking it would read hours of sleep as hours of breakage.
-
-The pull it had to make is never hidden. The document it writes says it came by pull, every pull
-goes in the count, and more than LOUD of the last hour's minutes needing one puts the Mac's own
-push on the status line: a push that is down for most of an hour is worth a ticket even while the
-picture stays fresh, and without that line covering the gap would quietly become the arrangement.
-
-    mac-live-pull.py             pull if the picture is stale (what cron runs)
-    mac-live-pull.py --force     pull whatever the picture's age
-    mac-live-pull.py --dry-run   say what it would do; write nothing
-"""
+"""Pulls the Mac's share of Sunday's live picture over the route to the Mac when the Mac's own push
+has gone stale. Cron runs it plain; --force pulls whatever the picture's age."""
 import argparse
 import json
 import os
@@ -86,9 +56,8 @@ def said_at(path):
 
 
 def pull():
-    """(the Mac's document, None) or (None, why). Run over ssh, MacLive.py reads the calendar and
-    the mail on the Mac itself rather than through the Pi, so this needs nothing of the leg that
-    is down."""
+    """(the Mac's document, None) or (None, why). MacLive.py reads the calendar and mail on the Mac
+    itself, so this needs nothing of the leg that is down."""
     far = 'f=%s; [ -f "$f" ] || f=%s; /usr/bin/python3 "$f" print' % (REMOTE, FALLBACK)
     try:
         done = subprocess.run(SSH + [far], stdin=subprocess.DEVNULL, capture_output=True,
@@ -112,9 +81,8 @@ def pull():
 
 
 def unreachable(now):
-    """Write that the Mac was not answering at now, so the watchdog can account for the sleep. A
-    write that fails is left alone: the watchdog then judges the picture's age on its own, which is
-    the louder way to be wrong and the one that keeps a real fault reportable."""
+    """Records the Mac unreachable at now, so the watchdog can allow for sleep. A failed write is
+    left alone: the watchdog then judges age alone, louder, and a real fault stays reportable."""
     try:
         with open(REACH + ".tmp", "w") as handle:
             json.dump({"unreachable_at": now}, handle)
@@ -124,9 +92,8 @@ def unreachable(now):
 
 
 def thin(doc):
-    """What the pulled picture lacks, named the way routine-watchdog.py names it, so the two read
-    alike. A section that failed on the Mac is worth writing anyway - the presence is fresh either
-    way - but it is not worth calling a clean pull."""
+    """What the pulled picture lacks, named as routine-watchdog.py names it. A section that failed
+    on the Mac is still written, since the presence is fresh either way, but is not a clean pull."""
     short = []
     failed = doc.get("errors") if isinstance(doc.get("errors"), dict) else {}
     for name, (field, kind) in {"calendar": ("events", list), "mail": ("unread", int)}.items():
@@ -148,6 +115,7 @@ def write(doc, now):
     tmp = LIVE + ".pull.tmp"
     with open(tmp, "w") as handle:
         json.dump(doc, handle, separators=(",", ":"))
+    # Written beside the file, then moved over it, so the picture is never read half written.
     os.replace(tmp, LIVE)
     return True
 
@@ -180,6 +148,8 @@ def main(argv):
 
     now = time.time()
     old = age(LIVE, now)
+    # Every run ends in a ROUTINE-STATUS line: routine-deliver.py closes this routine's ticket only
+    # on a run that says it went well.
     if not args.force and old is not None and old < STALE:
         print("ROUTINE-STATUS: ok the Mac's live picture is %d seconds old, so there was nothing "
               "to pull" % old)
@@ -192,10 +162,12 @@ def main(argv):
         asleep = "Connection" in (why or "") or "Host" in (why or "") or "timed out" in (why or "")
         if asleep:
             if not args.dry_run:
+                # routine-watchdog.py looks once an hour and would read hours of sleep as breakage.
                 unreachable(now)
             print("ROUTINE-STATUS: ok the Mac is not answering, so there is nothing to pull: %s"
                   % why)
             return 0
+        # A Mac that answers while the pull comes back empty or malformed is a fault of this path.
         print("ROUTINE-STATUS: attention the Mac answers but its live picture cannot be pulled: %s"
               % why)
         return 0
@@ -217,6 +189,8 @@ def main(argv):
         print("ROUTINE-STATUS: attention the Mac's live picture had to be pulled (it was %s) and "
               "came back short: %s" % (was, "; ".join(short)))
         return 0
+    # A pull is never hidden: a push down for most of an hour is worth a ticket even while the
+    # picture stays fresh.
     if pulls > LOUD:
         print("ROUTINE-STATUS: attention the Mac's own push to the Pi has been down for %d of the "
               "last hour's minutes, so Sunday's live picture is being pulled instead" % pulls)

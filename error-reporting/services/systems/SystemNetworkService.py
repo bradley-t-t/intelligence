@@ -1,8 +1,5 @@
 """How the systems connect: the links their charts hold, the network drawn from them, and what no chart links.
-
-A link is the sixth item of a box in a chart: the slug of the system that box stands for, or a list of slugs.
-Nothing else records a connection. SystemDrawingService.py prints the counts and builds the page.
-"""
+SystemDrawingService.py prints the counts and builds the page."""
 import collections
 import html
 import os
@@ -60,6 +57,7 @@ def links(systems):
     for s in systems:
         nodes, edges = parts(s["now"])
         boxes, _ = colors.roles(nodes, edges)
+        # A link is a chart box's sixth item (a slug or a list of slugs); nothing else records a connection.
         found += [(s["slug"], other, node["label"], colors.paint(boxes[name], s.get("keep", "low")))
                   for name, node in nodes.items() for other in node["links"]]
     return found
@@ -119,9 +117,8 @@ def _ran(command, machine):
 
 
 def schedule():
-    """The Pi's schedule, as (its cron jobs by name, its own systemd timers by unit name). A job runs on a
-    timer exactly as it runs on a crontab line, so both halves are the schedule. Either half is None when it
-    cannot be read from here, because a half that was not read must never be counted as nothing."""
+    """Sunday's schedule as (cron jobs by name, own systemd timers by unit name); a timer job runs as a
+    crontab line does. A half is None when unreadable here: an unread half must never count as nothing."""
     for machine in ((), PI):
         text = _ran(["crontab", "-l"], machine)
         # The crontab that names the wrapper is the Pi's, so another computer's own cron is not read as it.
@@ -142,9 +139,7 @@ def cron_jobs(text):
 
 def timer_units(machine):
     """Every systemd timer on the machine's schedule that the owner installed, by unit name, or None when the
-    timers cannot be read from there. A unit the owner installed is kept in /etc/systemd/system, and the ones
-    the distribution ships are kept under /lib, so the two are told apart by where the unit file is rather
-    than by a list of names that would have to be kept up to date."""
+    timers cannot be read from there."""
     listed = _ran(["systemctl", "list-timers", "--all", "--no-legend"], machine)
     if listed is None:
         return None
@@ -157,6 +152,8 @@ def timer_units(machine):
     own = set()
     for block in shown.split("\n\n"):
         said = dict(line.partition("=")[::2] for line in block.splitlines() if "=" in line)
+        # Owner units live in /etc/systemd/system and the distribution's under /lib, so the unit file's place
+        # tells them apart, not a list of names that would have to be kept up to date.
         if "Id" in said and said.get("FragmentPath", "").startswith(OWN_UNITS):
             own.add(said["Id"])
     return own

@@ -69,14 +69,13 @@ def is_checkout(path):
 
 
 def workspace(path):
-    """A folder holding a git checkout: somebody's working area rather than a system's data. It
-    covers ~/work/worktrees, whose every child is a checkout, and a run folder that keeps its
-    clone beside its own notes. A system folder that happens to hold a checkout is missed, which
-    is the price of not naming every working copy on the machine every hour."""
+    """A folder holding a git checkout: a working area, not a system's data. That covers
+    ~/work/worktrees, every child a checkout, and a run folder keeping its clone beside its notes."""
     try:
         kids = [os.path.join(path, name) for name in os.listdir(path)]
     except OSError:
         return False
+    # A system folder holding a checkout is missed: the price of naming no working copy every hour.
     return any(os.path.isdir(k) and not os.path.islink(k) and is_checkout(k) for k in kids)
 
 
@@ -561,10 +560,7 @@ def outside(path):
 
 def appends_only(path):
     """Whether every descriptor open on the file right now is one a trim in place cannot hurt: a
-    reader, which sees the file shorten, or a writer holding O_APPEND, which seeks to the end on
-    every write and so writes after the lines that were kept. False when nothing holds it, when a
-    writer holds a place in it, or when a holder's flags cannot be read, because then the trim has
-    no grounds to believe the writer would keep up. Linux only: it reads /proc."""
+    reader, which sees the file shorten, or an O_APPEND writer. Linux only: it reads /proc."""
     if not sys.platform.startswith("linux"):
         return False
     real, found = os.path.realpath(path), False
@@ -584,21 +580,23 @@ def appends_only(path):
                     flags = next(int(line.split()[1], 8)
                                  for line in handle if line.startswith("flags:"))
             except (OSError, StopIteration, ValueError):
+                # Unreadable flags give the trim no grounds to believe the writer would keep up.
                 return False
             found = True
+            # An O_APPEND writer seeks to the end on every write, so it writes after the kept lines;
+            # a writer holding a place in the file gives no such grounds.
             if flags & (os.O_WRONLY | os.O_RDWR) and not flags & os.O_APPEND:
                 return False
-    return found
+    return found  # False when nothing holds it
 
 
 def trim_in_place(path, keep):
-    """Keeps the newest lines of a file a process holds open, in the file itself rather than in a
-    replacement: the inode stays, so the descriptor that writer already holds goes on writing to the
-    file the owner can still read instead of to an unlinked copy nothing can. A line appended in the
-    moment between the read and the truncate is lost, as it is in any trim of a file in use; that is
-    the price of a log in use having any outflow at all."""
+    """Keeps the newest lines of a file a process holds open in the file itself: the inode stays, so
+    the writer's descriptor writes to the file the owner reads, not an unlinked copy nothing can."""
     with open(path, "r+b") as handle:
         tail = b"".join(deque(handle, maxlen=keep))
+        # A line appended between the read and the truncate is lost, as in any trim of a file in
+        # use: the price of a log in use having any outflow at all.
         handle.seek(0)
         handle.write(tail)
         handle.truncate()
@@ -607,9 +605,8 @@ def trim_in_place(path, keep):
 
 def trim(path, keep):
     """Keeps the newest lines of a file, written beside it and renamed over it, or kept in the file
-    itself when a process holds it open and appends to it.
-    Never a link (the rename would turn it into a plain file), never outside home."""
-    if os.path.islink(path):
+    itself when a process holds it open and appends to it. Never a link, never outside home."""
+    if os.path.islink(path):  # the rename would turn it into a plain file
         return "link"
     if outside(path):
         return "outside"

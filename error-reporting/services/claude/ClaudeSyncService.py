@@ -361,8 +361,7 @@ def prompt_test(host):
 
 def read_skiplist(path):
     """Reads the skip list: (mode, skips, removals, shared sections, notes, reasons apply cannot
-    run, own headings as side -> list), or None. Only "mode: apply" applies; a file missing its
-    last "end" line is never trusted."""
+    run, own headings as side -> list), or None. Only "mode: apply" applies."""
     try:
         with open(path) as handle:
             raw = handle.read().splitlines()
@@ -398,6 +397,7 @@ def read_skiplist(path):
         else:
             notes.append("skip.txt line %d isn't a mode, a remove line or a pattern, so it was left out: %s" % (
                 number, line[:80]))
+    # A file missing its last "end" line is never trusted.
     unsure = [why for why, bad in (("it has no skip lines", not skip), ("it has no mode line", not modes),
                                    ("it has %d mode lines, so which one counts is unclear" % modes, modes > 1),
                                    ("it doesn't end with the end line", not ended),
@@ -407,16 +407,15 @@ def read_skiplist(path):
 
 
 def unlisted_sections(headings, shared, own, labels):
-    """The drift check: every CLAUDE.md section on a machine is either shared, so the sync keeps it
-    the same everywhere, or named on an "own" line as that machine's alone. Each other one is a rule
-    one machine follows and the rest never see, and an own line naming a heading the machine no longer
-    has is spent. Both are raised on every run until skip.txt or the machine is put right. headings
-    holds only the machines read this run. The own lines past OWN_CAP are raised too."""
+    """The drift check: a CLAUDE.md section neither shared nor on an "own" line, or an own line naming a
+    heading the machine no longer has, is raised every run until skip.txt or the machine is put right."""
     out = []
+    # The own lines past OWN_CAP are raised too.
     count = sum(len(names) for names in own.values())
     if count > OWN_CAP:
         out.append("skip.txt has %d own CLAUDE.md headings, over the cap of %d: share a rule or drop one" % (
             count, OWN_CAP))
+    # headings holds only the machines read this run.
     for side, have in sorted(headings.items()):
         label = labels[side]
         loose = [h for h in have if h not in shared and h not in own.get(side, [])]
@@ -436,8 +435,7 @@ def unlisted_sections(headings, shared, own, labels):
 
 def with_notes(source):
     """The Mac's listing as the Pi and the PC should match it: plus the section that imports the notes.
-    A Mac listing with no notes at all keeps every copy, since that is a read gone wrong, not a Mac
-    that deleted them all."""
+    A Mac listing with no notes keeps every copy: a read gone wrong, not a Mac that deleted them."""
     out = dict(source)
     out["sections"] = dict(source.get("sections") or {})
     out["sections"][NOTES_HEADING] = {"sha": hashlib.sha256(NOTES_SECTION.encode("utf-8")).hexdigest(),
@@ -642,12 +640,12 @@ def record_synced(synced, source, listing):
 
 
 def written_here(name, target, synced):
-    """Whether a file or CLAUDE.md section on the machine changed since it last matched the Mac.
-    That is an edit made there, so the Mac's copy never writes over it. A lessons file counts
-    even when it never matched, since all its lines were learned there."""
+    """Whether a file or CLAUDE.md section on the machine changed since it last matched the Mac: an edit
+    made there, which the Mac's copy never writes over. A lessons file counts even if never matched."""
     here = fingerprints(target)
     if name not in here or name in NEVER_COPIED:
         return False
+    # All of a lessons file's lines were learned on the machine.
     if name.split("/")[-1] == LESSONS and not name.startswith(SECTION):
         return here[name] != synced.get(name)
     return name in synced and here[name] != synced[name]
@@ -709,10 +707,8 @@ def setup_payload(source, target, diff, removable, synced):
 
 
 def lost_hooks(listing, label):
-    """One attention line when a machine's settings no longer hold every REQUIRED_HOOKS line.
-    Read from hook_names, every hook in the machine's settings.json, not the compared list, which a
-    skip line has already thinned: the PC skips its finish-loop entries, so reading the compared
-    list called all four of them lost on every run while they sat in its settings untouched."""
+    """One attention line when a machine's settings no longer hold every REQUIRED_HOOKS line. Reads
+    hook_names, every hook in its settings.json, not the compared list, which skip lines have thinned."""
     have = set(listing.get("hook_names") or [entry["name"] for entry in listing.get("hooks") or []])
     lost = [name for name in REQUIRED_HOOKS if name not in have]
     if not lost:
@@ -753,8 +749,7 @@ def setup_report(label, diff, removable):
 
 def setup_pass(machines, up, dry_run, state, held_by):
     """Compares each machine's skills, hooks, CLAUDE.md and settings hooks with the Mac's. Returns
-    (lines to print, attention); notes go out as @setup lines so the status line is unchanged.
-    A run held back because skip.txt changed on main puts that commit in held_by."""
+    (lines to print, attention); notes go out as @setup lines so the status line is unchanged."""
     listing = read_skiplist(SKIP_PATH)
     if listing is None:
         # A missing list copies nothing, and says so, since every hourly run would otherwise end ok.
@@ -777,6 +772,7 @@ def setup_pass(machines, up, dry_run, state, held_by):
             name for name in changed if name != "skip.txt"))
         mode = "report"
     if not why:
+        # A run held back because skip.txt changed on main puts that commit in held_by.
         mode = skip_change_seen(state, mode, skip_notes, refused, held_by)
     if unsure:
         # A skip list that may be cut off or incomplete never copies, and says so in the status
@@ -838,9 +834,8 @@ def setup_pass(machines, up, dry_run, state, held_by):
 
 
 def spent_removes(remove, extras, state, now):
-    """The remove lines that have had nothing left to remove for SPENT_HOURS: on every machine a line
-    names, its last compare found no such extra. extras holds only the machines compared this run, so
-    a machine asleep keeps what it last showed, and one never compared counts as still holding it."""
+    """Remove lines with nothing left to remove for SPENT_HOURS on every machine they name. extras holds
+    only machines compared now: one asleep keeps its last state, one never compared counts as holding it."""
     record = state.setdefault("setup", {}).setdefault("removes", {})
     for line in list(record):
         if line not in remove:
@@ -864,9 +859,8 @@ def spent_removes(remove, extras, state, now):
 
 
 def setup_machine(host, label, source, patterns, removable, shared, apply_on, synced, extras, side, headings):
-    """Compares one machine with the Mac and, with apply_on, copies to it and checks it
-    again from a fresh read. Returns (lines to print, attention), and puts the extras the
-    machine is left with in extras[side] and its CLAUDE.md headings in headings[side]."""
+    """Compares one machine with the Mac and, with apply_on, copies to it and rereads it. Returns (lines
+    to print, attention); fills extras[side] (extras left) and headings[side] (its CLAUDE.md headings)."""
     out, attention = [], []
     target = remote(host, "setup-list", payload={"skip": patterns})
     headings[side] = [h for h in target.get("sections") or {} if h != NOTES_HEADING]

@@ -1,10 +1,5 @@
-"""The one meaning each color has on every chart: whether a box or an arrow helps the system reach its goal.
-
-Green helps the goal and red works against it, judged by which way the system wants its stock to go (an entry's `keep`):
-when it keeps the stock low, whatever adds to it is red and whatever takes from it is green, and the other way round when
-it keeps the stock high. Blue is a feedback loop, amber is a loop that is missing and gray is a tool. A role is worked out from
-the arrows and the box kinds, never written in an entry, so no chart can color the same thing another way.
-"""
+"""Each color's one meaning on every chart. Green helps the goal, red works against it, by the entry's `keep`: kept low,
+inflows are red and outflows green; kept high, the reverse. Blue is a feedback loop, amber a missing loop, gray a tool."""
 import collections
 import html
 
@@ -37,10 +32,10 @@ VALVE = "A Valve That Opens or Holds a Flow"
 LEGEND_ROW = 20
 
 
+# A role comes from the arrows and the box kinds, never from an entry, so no chart can color the same thing another way.
 def roles(nodes, edges):
     """(role of each box by id, role of each arrow in order). A part is `in` when flow arrows lead from it to the stock,
-    `out` when it has any other flow arrow, and `help` when only feedback joins it. A feedback loop the stock flows straight
-    into or out of moves the stock itself, so it is `in` or `out` too, not `loop`."""
+    `out` when it has any other flow arrow, and `help` when only feedback joins it."""
     back = collections.defaultdict(list)
     for edge in edges:
         if edge["kind"] == "flow":
@@ -56,6 +51,7 @@ def roles(nodes, edges):
     beside = {edge["from"]: "in" for edge in edges if edge["kind"] == "flow" and edge["to"] in stocks}
     beside.update({edge["to"]: "out" for edge in edges if edge["kind"] == "flow" and edge["from"] in stocks})
     fixed = {"stock": "stock", "check": "loop", "miss": "miss"}
+    # A feedback loop the stock flows straight into or out of moves the stock itself, so it is `in` or `out`, not `loop`.
     boxes = {name: (beside.get(name) if node["kind"] == "check" else None) or fixed.get(node["kind"])
              or ("in" if name in toward else "out" if name in flowing else "help") for name, node in nodes.items()}
     arrows = [{"info": "loop", "miss": "miss"}.get(edge["kind"])
@@ -99,9 +95,8 @@ def css_classes():
 
 
 def legend(width, pad, paint_of, soft, shown, stock="", keep="low", items=False):
-    """(markup, height) of the legend, wrapped to the width; its first line sits at y 0. `paint_of` turns a meaning into a
-    color, `stock` is the name of the chart's stock and `keep` the way the system wants it to go. With `items`, a list of
-    (markup, x, y, width) instead, one per item, for the page to set in a row of its own."""
+    """(markup, height) of the legend wrapped to the width, first line at y 0. `paint_of` turns a meaning into a color,
+    `stock` names the stock, `keep` the way it should go. With `items`, (markup, x, y, width) per item instead."""
     out, x, y, each = [], pad, 0, []
     for role in shown:
         if role == "link":
@@ -148,4 +143,5 @@ def legend(width, pad, paint_of, soft, shown, stock="", keep="low", items=False)
         out.append(f'<text x="{text}" y="{y}" style="fill:{soft};font-size:10.5px">{html.escape(words)}</text>')
         each.append(("".join(out[start:]), x, y, wide))
         x = round(x + wide)
+    # Items are for the page to set in a row of its own.
     return each if items else ("".join(out), y + LEGEND_ROW)

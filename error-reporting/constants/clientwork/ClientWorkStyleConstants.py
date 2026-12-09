@@ -1,14 +1,5 @@
-"""Client Work.pdf's own look: the palette and the page metrics.
-
-These values started as the Pipeline Report's and are meant to match it, but they
-are this document's own copy. The Pipeline Report is free to change, drop or rename
-any of its colours without this document failing to build, which is what happened
-on 2026-12-03 when it dropped HAIR and Client Work stopped producing a PDF.
-
-The fonts and the drawing code (Pen, stat_card, wrap, mix, hexc) are still shared
-from ~/pipeline/build_report.py on purpose: those are behaviour, not look, and they
-take their colours as arguments.
-"""
+"""Client Work.pdf's own palette and page metrics: a copy, so Pipeline Report colour changes
+can't break this build. Fonts and drawing code still come from ~/pipeline/build_report.py."""
 from reportlab.lib.pagesizes import letter
 
 PW, PH = letter

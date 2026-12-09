@@ -1,17 +1,6 @@
 #!/usr/bin/env python3
-"""Work out what needs Trenton today and write it for the document. Sends nothing.
-
-The routine maintains Client Work.pdf and never messages anyone, Trenton
-included. What would otherwise be an alert is the "Needs you" panel on page 1,
-built from runs/<stamp>/needs.json, which this writes:
-
-  routine  a source or step that failed this run (from runs/<stamp>/problems.txt)
-  clients  the client list still to confirm: anyone whose confidence isn't high,
-           or who Trenton hasn't confirmed, with where the name came from
-  stale    the oldest open requests, and any open request with no next step
-
-Nothing here is sent: the panel is how he hears.
-"""
+"""Write runs/<stamp>/needs.json, what needs the owner today, for the "Needs you" panel on page 1 of
+Client Work.pdf. Sends nothing: the routine never messages anyone, so the panel is the alert."""
 import argparse, datetime, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cwlib as C
@@ -43,6 +32,7 @@ def main():
     opens = C.open_requests(rdoc)
 
     health = []
+    # routine: a source or step that failed this run.
     pf = os.path.join(a.run, "problems.txt")
     if os.path.exists(pf):
         # the log keeps the exception class; the page says what went wrong in words
@@ -51,6 +41,7 @@ def main():
 
     items = []
     # the client list, which only the owner can settle
+    # clients: confidence isn't high or not yet confirmed, with where the name came from
     unsure = [c for c in cdoc.get("clients", [])
               if c.get("confidence") != "high" or not c.get("confirmed_by_trenton")]
     if unsure:
@@ -61,6 +52,7 @@ def main():
                       "detail": ", ".join(C.client_label(c) for c in unsure[:6]) +
                                 (" and %d more" % (len(unsure) - 6) if len(unsure) > 6 else "")})
     # the oldest open work
+    # stale: the oldest open requests, and any open request with no next step
     for r in opens[:4]:
         age = C.age(r.get("asked_on"), today)
         c = clients.get(r["client_id"], {})

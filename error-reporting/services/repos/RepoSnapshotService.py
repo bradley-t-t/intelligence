@@ -67,10 +67,8 @@ TRANSIENT = re.compile(
     r"timed out|timeout|\bEOF\b|unexpected end of JSON input|"
     r"connection reset|connection refused|connection closed|broken pipe|"
     r"temporary failure in name resolution|no such host|i/o timeout", re.I)
-# gh's words for a thing GitHub does not have: a repo that has been deleted, a number nothing
-# answers to. The opposite of TRANSIENT - trying again never helps - so a caller holding a record
-# of that thing settles its line rather than failing the run. REST says 404, the pull request
-# commands go through GraphQL and say they cannot resolve the name.
+# gh's words for a deleted repo or a number nothing answers to: REST 404, and the pull request commands
+# (GraphQL) "could not resolve to a". Unlike TRANSIENT, retrying never helps: a caller settles its line.
 MISSING = re.compile(r"HTTP 404|not found|could not resolve to a", re.I)
 _spent = [0.0]
 

@@ -140,11 +140,11 @@ ROW_GAP = 6
 
 
 def fold(nodes, edges, roles):
-    """Each feedback loop or missing loop whose arrows all point at one box moves inside that box as a numbered row, and its
-    arrow goes. Rows are in the order the entry lists the loops, which is the order they run. A loop that others point at
-    takes them inside itself first. An arrow that aims at a valve, or loops that point at more than one box, stay arrows."""
+    """Each feedback or missing loop whose arrows all point at one box becomes a numbered row in it, and its arrow goes.
+    Rows follow the entry's loop order, the order they run; a loop that others point at takes them inside itself first."""
     order = {name: i for i, name in enumerate(nodes)}
     while True:
+        # An arrow that aims at a valve, or a loop that points at more than one box, stays an arrow.
         leaf = next((name for name, node in nodes.items() if node["kind"] in ("check", "miss")
                      and not any(e["to"] == name for e in edges)
                      and len({e["to"] for e in edges if e["from"] == name}) == 1
@@ -194,12 +194,11 @@ def box_kinds(nodes, boxes):
 GAP = (32, 26)
 def geometry(drawing, hide=frozenset()):
     """(boxes, arrows, width, floor, paths, steps): the chart laid out as a line when its flows make one (SystemLineService.py),
-    otherwise on the grid its entry gives. Each path is its SVG `d`, its label point and points along it.
-    `hide` names kinds of box the page has switched off (KINDS): those boxes and their arrows are left out, with any box
-    they leave cut off from the stock, and the rest close up. Every box keeps its words; a box whose rows a switch hides
-    keeps its width and closes up to the rows left, and the page slides it and its rows to their new places."""
+    otherwise on the grid its entry gives. Each path is its SVG `d`, its label point and points along it."""
     nodes, edges = network.parts(drawing)
     nodes, edges = fold(nodes, edges, colors.roles(nodes, edges)[0])
+    # `hide` names kinds of box the page has switched off (KINDS): those boxes and their arrows are left out, with any
+    # box they leave cut off from the stock, and the rest close up.
     if hide:
         for node in nodes.values():
             if node.get("loops"):
@@ -214,6 +213,7 @@ def geometry(drawing, hide=frozenset()):
             continue
         node["tag"] = ((f"Step {steps[name]} · " if name in steps else "") + colors.BOX[boxes[name]]
                        + (f": {kept}" if boxes[name] == "stock" else ""))
+    # Every box keeps its words; the page slides a box whose rows a switch hides, and its rows, to their new places.
     if hide:
         gone = {name for name, held in box_kinds(nodes, boxes).items() if hide & set(held)}
         nodes = {name: node for name, node in nodes.items() if name not in gone}
@@ -284,9 +284,7 @@ def grid(nodes, edges):
 
 def orthogonal(edge, box, frame, taken=()):
     """An arrow on the grid in straight runs and square turns: straight across or down when the boxes face each other,
-    else one turn, else two, else round the outside. Of the ways that run through no box it takes the one with the fewest
-    turns and crossings, then the shortest, and keeps off the runs of arrows already drawn; with none clear, the one through
-    the fewest boxes."""
+    else one turn, else two, else round the outside."""
     (ax, ay), (aw, ah) = box[edge["from"]]
     (bx, by), (bw, bh) = box[edge["to"]]
     a0, a1, b0, b1 = (ax - aw / 2 - 3, ay - ah / 2 - 3), (ax + aw / 2 + 3, ay + ah / 2 + 3), (bx - bw / 2 - 3, by - bh / 2 - 3), (bx + bw / 2 + 3, by + bh / 2 + 3)
@@ -350,6 +348,8 @@ def orthogonal(edge, box, frame, taken=()):
                 elif x1 == x2 and v1 == v2:
                     across += min(u1, u2) < x1 < max(u1, u2) and min(y1, y2) < v1 < max(y1, y2)
         return along_ > 8, across
+    # Of the ways through no box, the fewest turns and crossings, then the shortest, off the runs of arrows already drawn;
+    # with none clear, the one through the fewest boxes.
     best = min(ways, key=lambda points: (hits(points), *(lambda o, c: (o, c + len(points)))(*shared(points)), length(points)))
     return {"d": line_layout.polyline(best), "points": line_layout.sampled(best), "segments": list(zip(best, best[1:])), "ends": best}
 
@@ -462,11 +462,11 @@ def edge_key(edge):
 
 
 def views(drawing):
-    """How the chart lays out under every mix of switched-off kinds it has, for the page to move to as the reader
-    switches: per mix, its width and floor, where each box it keeps sits, each kept arrow's path and label point by the
-    arrow's place on the whole chart, and each step's number. Kinds this chart has no box of make no mix of their own."""
+    """How the chart lays out under every mix of switched-off kinds it has, for the page to move to as the reader switches.
+    Per mix: width, floor, kept boxes' places, kept arrows' paths and label points by place on the whole chart, step numbers."""
     nodes, edges = network.parts(drawing)
     held = box_kinds(nodes, colors.roles(nodes, edges)[0])
+    # A kind this chart has no box of makes no mix of its own.
     have = [key for key, _, _ in KINDS if any(key in kinds for kinds in held.values())]
     place = {edge_key(e): i for i, e in enumerate(edges)}
     whole = {name: box_size(node)[1] for name, node in geometry(drawing)[0].items()}
@@ -706,15 +706,12 @@ def git_out(*args, timeout=4):
 
 
 def from_main(path):
-    """The drawing `main` holds at drawings/<path>, when this checkout is behind main and its own file differs.
-
-    A checkout that has fallen behind is internally consistent, so every local check passes while the chart it
-    prints is an old one. What main holds is trustworthy because the landing check fails a pull request whose
-    drawings are not what systems.json gives. Any failure - offline, no remote, a detached worktree - returns
-    None, which leaves the behaviour the checkout had before this.
-    """
+    """The drawing `main` holds at drawings/<path>, when this checkout is behind main and its own file differs. Any
+    failure (offline, no remote, a detached worktree) returns None, which leaves the checkout's own behaviour."""
     blob = f"{SYSTEMS_PATH}/drawings/{path}"
     mine = (DRAWINGS / path).read_text().strip() if (DRAWINGS / path).exists() else None
+    # A checkout behind main passes every local check while printing an old chart. Main is trusted: the landing check
+    # fails a pull request whose drawings are not what systems.json gives.
     for ref in ("origin/main", "FETCH_HEAD"):
         if ref == "FETCH_HEAD" and git_out("fetch", "--quiet", "origin", "main", timeout=FETCH_SECONDS) is None:
             return None

@@ -635,9 +635,8 @@ def win_jar_hash():
 
 
 def look(state):
-    """Reads the jar each machine really has against the record of what was sent to it. A jar lost
-    or changed there clears that record, so the copy is owed again and this same pass sends it. A
-    jar lost LOST_TOLD times in LOST_WINDOW is raised, because something keeps removing it."""
+    """Reads each machine's jar against what was sent: a lost or changed jar clears the record, so
+    this pass resends it. LOST_TOLD losses in LOST_WINDOW are raised: something keeps removing it."""
     m, w = state.setdefault("mac", {}), state.setdefault("windows", {})
     found, away_from = [], False
     if m.get("dist_hash") or m.get("version"):

@@ -1,26 +1,12 @@
 #!/usr/bin/env python3
-"""Client Work.pdf: what clients asked for and haven't got yet.
-
-    build_report.py [--requests requests.json] [--clients clients.json]
-                    [--needs needs.json] [--out "Client Work.pdf"] [--asof YYYY-MM-DD]
-
-The look is the Pipeline Report's. The drawing code - the cards, the pills, the
-avatars, the footer and the fonts - is shared from ~/pipeline/build_report.py,
-because it takes its colours as arguments. The palette and the page metrics are
-this document's own, in cwstyle.py, so a change to the Pipeline Report's colours
-can no longer stop this document building. Two pages normally; a third only when
-there is more open work than two pages hold.
-
-Page 1   how much is open, what needs him, and every open request oldest first
-Page 2   the client list to confirm, what was finished lately with its proof,
-         and a line per client
-"""
+"""Client Work.pdf: what clients asked for and haven't got yet."""
 import argparse, datetime, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import cwlib as C
 
+# Drawing code is shared from ~/pipeline/build_report.py, because it takes its colours as arguments.
 R = C.pipeline_module("build_report")         # the Pipeline Report's own drawing code
 Pen, F, wrap, mix, mix_dark, hexc, stat_card = (R.Pen, R.F, R.wrap, R.mix, R.mix_dark,
                                                 R.hexc, R.stat_card)
@@ -36,6 +22,7 @@ def fit(text, width, size, font=None):
     while text and stringWidth(text + "\u2026", font, size) > width: text = text[:-1]
     return text.rstrip(" ,;\u00b7-") + "\u2026"
 
+# Palette and page metrics are this document's own (cwstyle.py), so the Pipeline Report's can't break it.
 from cwstyle import (PW, PH, M, CW, INK, NAVY, NAVY2, MUTED, FAINT, HAIR, BG, CARD, TRACK,
                      INDIGO, TEAL, TEAL_D, CORAL, CORAL_D, AMBER, BLUE, PURPLE, GRAY,
                      CIRCLE_A, CIRCLE_B)
@@ -99,12 +86,8 @@ def page_header(p, title, sub):
     p.text(PW - M - 43, PH - 50.5, "CLIENT WORK", 7, "b", "#FFFFFF", "c")
 
 def needs_inset(p, ctx, x, y, w, h):
-    """What needs him, inside the hero. Short lines; page 2 holds the detail.
-
-    Each line takes a second row only when its text won't fit on one and there
-    is room for it, so a long routine failure stays readable and a short one
-    doesn't waste the panel.
-    """
+    """What needs the owner, inside the hero; page 2 holds the detail. A line takes a second row only
+    when its text won't fit on one and there is room for it."""
     p.rrect(x, y, w, h, 12, NAVY2)
     p.text(x + 14, y + h - 17, "NEEDS YOU", 7, "b", "#AEB6E3")
     items = ctx["needs"].get("items", [])
@@ -187,12 +170,8 @@ def tiles(p, ctx, y):
     return y
 
 def open_rows(p, ctx, reqs, top, bottom, title, sub):
-    """The open requests as rows, oldest first. Returns how many were drawn.
-
-    Rows never squeeze below the height their two lines need: when there are
-    more than the card holds, the rest go to a third page rather than being
-    packed in until nothing can be read.
-    """
+    """The open requests as rows, oldest first. Returns how many were drawn. Rows never squeeze below
+    the height their two lines need: more than the card holds go to a third page."""
     h = top - bottom
     p.card(M, bottom, CW, h, 14)
     p.card_title(M + 18, top - 22, title, sub)
@@ -350,12 +329,8 @@ def per_client_card(p, ctx, top, h):
         p.text(M + 18, top - h + 12, "+%d more clients in clients.json" % (len(cs) - rows * ncol), 6.8, "r", MUTED)
 
 def page_two(p, ctx):
-    """The client list to confirm, what shipped lately, and a line per client.
-
-    The three cards are sized by what they hold and then grown to fill the page,
-    the one hiding the most rows growing first, so no card sits half empty while
-    another is cut short.
-    """
+    """The client list to confirm, what shipped lately, and a line per client. The three cards are
+    sized by what they hold, then grown to fill the page, the one hiding the most rows first."""
     asof = ctx["asof"]
     page_header(p, "Clients and what's finished",
                 "The client list to confirm  ·  what shipped lately, with its proof  ·  as of %s"
@@ -438,10 +413,10 @@ def build(requests_path, clients_path, out, asof, needs_path=None):
 OVERRIDES = os.path.join(HERE, "overrides.json")
 
 def load_overrides(path=OVERRIDES):
-    """overrides.json: Trenton's word on an item, above every other judgment.
-    {"<request id or todo text>": {"status": "done"|"open", "date": "YYYY-MM-DD", "note": "..."}}
-    A bare string ("done") is accepted for the status too."""
+    """overrides.json: the owner's word on an item, above every other judgment. A bare string
+    ("done") is accepted for the status too."""
     try:
+        # {"<request id or todo text>": {"status": "done"|"open", "date": "YYYY-MM-DD", "note": "..."}}
         raw = json.load(open(path))
     except FileNotFoundError:
         return {}
@@ -559,6 +534,8 @@ def build(requests_path, clients_path, out, asof, needs_path=None):
 
 
 if __name__ == "__main__":
+    # Usage: build_report.py [--requests requests.json] [--clients clients.json]
+    #        [--needs needs.json] [--out "Client Work.pdf"] [--asof YYYY-MM-DD]
     a = argparse.ArgumentParser()
     a.add_argument("--requests", default=C.REQUESTS)
     a.add_argument("--clients", default=C.CLIENTS)

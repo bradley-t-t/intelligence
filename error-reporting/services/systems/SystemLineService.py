@@ -1,10 +1,5 @@
-"""Lays a chart out as a line, read top to bottom: the steps in the order things happen down the left, each feedback loop
-beside the step it acts on, each missing loop beside what it fails to reach, and every arrow that goes back to an earlier step
-returning up the left edge, so a loop is drawn as a loop.
-
-A chart is laid out this way when its flow arrows make one line through the stock: no box has two flow arrows in or two out.
-Any other chart keeps the grid its entry gives.
-"""
+"""Lays a chart out as a line, top to bottom: steps down the left in the order things happen, each feedback loop beside
+its step, each missing loop beside what it fails to reach, and back-arrows up the left edge, so a loop is drawn as a loop."""
 import collections
 
 # Width of a lane, space between rows, distance between two loops on the left edge, the radius of a loop's corners,
@@ -40,9 +35,8 @@ def steps_of(nodes, edges):
 
 
 def place(nodes, edges, line, tight=False, reach=True):
-    """(lane, row) of every box. Loose, each step goes under every box placed so far, so its feedback loops sit beside it; tight,
-    each step goes right under the one before, and its feedback loops go beside it as far as they fit. With reach, a group of
-    boxes left over starts beside the box it reaches; without, from its own first box."""
+    """(lane, row) of every box. Loose: each step under every box placed so far, its feedback loops beside it. Tight: right
+    under the one before, loops beside it as far as they fit. With reach, a leftover group starts beside the box it reaches."""
     slot, taken, moved = {}, set(), []
     misses = [name for name, node in nodes.items() if node["kind"] == "miss"]
 
@@ -145,9 +139,10 @@ def sampled(points, each=6):
 
 
 def lay(nodes, edges, box_size, top, pad, faults=lambda paths: []):
-    """The chart laid out as a line, or None when it is not one: each box's center, each arrow's path and label point,
-    the size of the chart and the number of each step. It is laid out in each of the ways place() knows, and keeps the
-    one that takes the least room with no arrow through a box and no label on another (`faults` names those)."""
+    """The chart as a line, or None when it is not one: box centers, arrow paths and label points, chart size, step numbers.
+    Of each way place() knows, the one taking least room with no arrow through a box and no label on another (`faults`)."""
+    # A line only when the flow arrows make one through the stock (no box has two flow arrows in or two out); any other
+    # chart keeps the grid its entry gives.
     line = steps_of(nodes, edges)
     if not line:
         return None
@@ -208,9 +203,7 @@ def numbered(nodes, line):
 
 def route(edges, slot, box, back, x0, heights, nodes):
     """Each arrow's path: straight when its ends share a row or a lane with nothing between, up the left edge when it goes
-    back past a step, and otherwise across, along and into the box from the side, turning beside the box it reaches. When a
-    box sits between them on the row it leaves, it leaves from the top or bottom and crosses in the gap between rows.
-    Arrows that share a side of a box are spread along it in the order of their other ends, so none cross there."""
+    back past a step, and otherwise across, along and into the box from the side, turning beside the box it reaches."""
     taken = {slot[n]: n for n in nodes}
     plans = []
     for i, e in enumerate(edges):
@@ -235,6 +228,7 @@ def route(edges, slot, box, back, x0, heights, nodes):
             plans.append(("hop", "top" if rb < ra else "bottom", "left" if lb > la else "right"))
         else:
             plans.append(("turn", "right" if lb > la else "left", "left" if lb > la else "right"))
+    # Arrows that share a side of a box would cross there unless spread.
     # Spread the arrows on each side of each box, in the order of the boxes at their other ends.
     groups = collections.defaultdict(list)
     for i, (kind, out, into) in enumerate(plans):
@@ -332,9 +326,8 @@ def spots_of(path, half_w, half_h):
 
 
 def labels(paths, edges, box, nodes, spots_for=spots_of):
-    """Where each arrow's label sits: the first of its spots that is clear of every box, of the labels already placed,
-    so no label covers another, and of the other arrows, so it is not read as theirs. The label with the fewest clear spots goes first, so a crowded one is not left without
-    room. When no spot is clear, it takes the one that covers the least."""
+    """Where each arrow's label sits: the first spot clear of every box, of labels already placed and of other arrows (or it
+    reads as theirs). The most crowded label goes first, so it keeps room; with no spot clear, the one covering least."""
     def cut(x, y, half_w, half_h, px, py, pw, ph):
         return max(0, min(x + half_w, px + pw) - max(x - half_w, px - pw)) * max(0, min(y + half_h, py + ph) - max(y - half_h, py - ph))
     def on_box(x, y, half_w, half_h):

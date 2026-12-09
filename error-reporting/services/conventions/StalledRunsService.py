@@ -1,13 +1,6 @@
 #!/usr/bin/env python3
 """Finds conventions and orchestrate runs on the Pi that stopped partway, and the worktrees they left.
-A run is stalled when its folder under ~/runs/<skill>/ has not changed for IDLE_HOURS, it wrote no
-report, and no running process stands in it. A worktree under ~/runs/trees/ is stalled the same way.
-A folder holding a `keep.md` with a reason written in it is kept on purpose for KEEP_DAYS from the day the file
-was last written, so a run whose work is deliberately left standing is not ticketed every morning. Once that hold
-runs out the run is ticketed again, so someone checks whether its block has cleared and brings the repo back in,
-or writes the reason as it stands that day, which holds it again.
-Keeps one `tooling` ticket per stalled run or worktree and closes it once the run is finished, removed,
-marked kept or moving again. Usage: stalled-runs.py [--dry]. Prints one ROUTINE-STATUS line; exits 0."""
+One `tooling` ticket each, closed once the run is finished, removed, marked kept or moving again."""
 import datetime
 import json
 import os
@@ -25,6 +18,7 @@ SKILLS = ["conventions", "orchestrate"]
 # A Ralph loop rewrites its checklist every round, so half a day with no change is a run that stopped.
 IDLE_HOURS = 12
 LABEL = "tooling"
+# A keep.md with a reason holds a folder for KEEP_DAYS from its last write; then it is ticketed again.
 KEEP = "keep.md"
 # A hold is a judgment about a block that can clear, such as a branch rule or a retired repo, so it is read again.
 KEEP_DAYS = 14
@@ -83,9 +77,7 @@ def open_boxes(folder):
 
 def kept(folder, now):
     """The first line of the folder's `keep.md`, the reason it stays, and whether its hold still runs. An empty
-    marker says nothing, so it does not count: a run cannot be taken off this check without a reason a reader
-    can hold it to. A hold runs KEEP_DAYS from the day the file was last written; once it has run out the
-    reason comes back as a line for the ticket, so the run is checked again instead of left out for good."""
+    marker does not count: a run cannot leave this check without a reason a reader can hold it to."""
     marker = folder / KEEP
     if not marker.is_file():
         return "", None
@@ -94,6 +86,7 @@ def kept(folder, now):
         return "", None
     written = marker.stat().st_mtime
     until = datetime.date.fromtimestamp(written + KEEP_DAYS * 86400).isoformat()
+    # A hold runs KEEP_DAYS from the last write; after that the reason comes back as a ticket line.
     if now - written < KEEP_DAYS * 86400:
         return reason, until
     return "", "Its `%s` held it on purpose from %s until %s, and that hold has run out: %s" % (
@@ -102,6 +95,7 @@ def kept(folder, now):
 
 def stalled(now, busy):
     """Each stalled run or worktree by its tag, with the lines its ticket shows."""
+    # Stalled: unchanged for IDLE_HOURS (~/runs/<skill>/ or ~/runs/trees/), no report, no process in it.
     found = {}
     trees = sorted(p for p in (RUNS / "trees").glob("*") if p.is_dir()) if (RUNS / "trees").is_dir() else []
     claimed = set()
@@ -216,5 +210,6 @@ def main():
     return 0
 
 
+# Usage: stalled-runs.py [--dry]. Prints one ROUTINE-STATUS line; exits 0.
 if __name__ == "__main__":
     sys.exit(main())

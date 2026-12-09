@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
 """Re-runs a failed live-site check on main once; if it fails again, reverts that release by pull
-request when it can, else files one `tooling` issue. A repo whose host records no deployment on GitHub
-gets its live check here instead: its own run passes at once without loading anything, so after a green
-run on main this loads the repo's website field directly and files one `tooling` issue when it does not
-answer. Commits carry no AI attribution."""
+request when it can, else files one `tooling` issue. Commits carry no AI attribution."""
 import datetime
 import json
 import os
@@ -57,9 +54,8 @@ class Unreachable(RuntimeError):
 
 
 def unreadable(why, read=False):
-    """Whether this failure means GitHub could not be read, as against GitHub answering something
-    unwelcome. A request that never got out always counts; one of GitHub's own server-side faults
-    counts on a read, where asking again cannot repeat work at the other end."""
+    """Whether this failure means GitHub could not be read, not an unwelcome answer. A request that never
+    got out always counts; a GitHub 5xx counts only on a read, where asking again cannot repeat work."""
     if TRANSIENT.search(why):
         return True
     return bool(read and SERVER_FAULT.search(why))
@@ -70,9 +66,8 @@ REPOS = """query($o: String!) { repositoryOwner(login: $o) { repositories(first:
 
 
 def run(*args, cwd=None, check=True, tries=1):
-    """Runs the command. `tries` above one tries again when it failed before reaching GitHub, and
-    on the last of those raises Unreachable rather than RuntimeError, so the caller can tell a
-    missing route from an answer it does not like. Pass `tries` only for a call that reads."""
+    """Runs the command. `tries` above one retries a failure before GitHub and on the last raises Unreachable,
+    not RuntimeError, so a missing route reads apart from an unwelcome answer. Pass `tries` only for reads."""
     tries = max(1, tries)
     for attempt in range(1, tries + 1):
         done = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=300)
@@ -208,13 +203,8 @@ def site_host(url):
 
 
 def not_ours():
-    """The hosts `sites.ignore_hosts` in jobs.json says are not the owner's to serve.
-
-    A website field is free text and plenty of repos point it at a page somebody else runs - a Steam
-    Community listing, an npm package. Loading one of those after a merge proves nothing about the
-    release and files a ticket the moment that third party rate-limits us. Which hosts are not ours is
-    already written down once, for Job Watch, so this reads that list rather than keeping a second one.
-    """
+    """The hosts `sites.ignore_hosts` in jobs.json says are not the owner's to serve, such as a Steam or npm
+    page a website field points at. Job Watch's list is read, so it is written down only once."""
     for path in (os.path.join(BASE, os.pardir, os.pardir, "constants", "jobs", "jobs.json"),
                  os.path.expanduser("~/job-watch/jobs.json")):
         try:
@@ -226,17 +216,14 @@ def not_ours():
 
 
 def ours(host, ignored, served):
-    """Whether this repo's host is one we should load after its own release.
-
-    Three things disqualify it: no website field, a host `jobs.json` says is not ours, and a host
-    another repo already records deployments for - that repo's release is the one that puts the site
-    out, and TaylorURL/.github naming www.taylorurl.com is a shared workflow repo rather than the site.
-    """
+    """Whether this repo's host is one to load after its own release. Disqualified: no website field, a host
+    `jobs.json` says is not ours, or one another repo records deployments for (that release puts it out)."""
     if not host:
         return False
     bare = host[4:] if host.startswith("www.") else host
     if any(bare == i or bare.endswith("." + i) for i in ignored):
         return False
+    # TaylorURL/.github naming www.taylorurl.com is a shared workflow repo rather than the site.
     return bare not in served
 
 
@@ -289,6 +276,8 @@ def unrecorded_release(state, repo, r, host):
     """A green run on main for a repo with no deployment record: load the site the run did not load."""
     # The load is a plain GET, so a dry run makes it too and reports what it got; only filing is held back.
     why = load(host)
+    # A repo whose host records no deployment on GitHub gets its live check here; a site that does not
+    # answer gets one `tooling` issue.
     if DRY:
         print("loaded https://%s/ after %s on %s: %s" % (host, r["headSha"][:7], repo, why or "it answered"))
     if why is None:
@@ -357,16 +346,10 @@ def mark_unreachable(state):
 
 
 def track_unreadable(state, unreadable_now):
-    """Keeps, per repo, how long its runs have gone unread, and returns the ones past the grace.
-
-    A repo GitHub answers 5xx for, or one that cannot be reached while the other repos read fine,
-    is that repo's own trouble rather than this machine's route, so each carries its own clock
-    instead of sharing the route's. A blip is named and left ok; a repo nothing here has been able
-    to read for longer than the grace has had its releases go unwatched long enough to raise. The
-    clock is only ever wound by a tick that did read something, so an outage of the route leaves
-    no repo holding the blame for it.
-    """
+    """Keeps, per repo, how long its runs have gone unread, and returns the ones past the grace. A 5xx, or
+    one repo unreachable while others read fine, is that repo's trouble, so each carries its own clock."""
     now = time.time()
+    # Only a tick that read something winds the clock, so a route outage leaves no repo holding the blame.
     was = (state.get(UNREADABLE_KEY) or {}).get("repos") or {}
     repos = {repo: was.get(repo) or now for repo in unreadable_now}
     if not DRY:
@@ -375,6 +358,7 @@ def track_unreadable(state, unreadable_now):
             save_state(state)
         elif state.pop(UNREADABLE_KEY, None) is not None:
             save_state(state)
+    # A blip is named and left ok; unread past the grace, its releases went unwatched long enough to raise.
     return sorted(((repo, now - since) for repo, since in repos.items()
                    if now - since > UNREACHABLE_GRACE), key=lambda pair: -pair[1])
 
@@ -394,10 +378,8 @@ def plain_wait(seconds):
 
 
 def unreachable_status(state, did, why):
-    """The status line for a tick that could not read GitHub. Inside the grace it is named and left
-    ok, the way the janitor names a machine that is asleep: a few seconds with no route out is a
-    normal thing here and the next tick is five minutes away. Past the grace, releases have gone
-    unwatched long enough to be worth raising."""
+    """The status line for a tick that could not read GitHub: inside the grace named and left ok (a short
+    loss of route is normal, the next tick five minutes away); past it, releases went unwatched: attention."""
     waited = mark_unreachable(state)
     # gh's connection error is two lines, and routine-deliver.py reads the lines after a status
     # line as the rest of its sentence, so the reason is squashed onto one.

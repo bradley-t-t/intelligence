@@ -1,16 +1,6 @@
 #!/usr/bin/env python3
-"""Repo Upkeep's standing count, run every hour after snapshot.py check. Counts every branch
-that holds commits main lacks with no open PR, on every run until it lands or goes: the turn raises
-each one once, so this is what keeps it in front of Trenton. A branch reported-branches.md already
-settles, and a red check reported-checks.md already put to him, are printed but left out of the
-count and the attention line, because both files say a line in them is never raised again. Takes a
-reported line out once its branch is gone or its check is green, and records it in settled.tsv.
-A branch a run deleted that is back under the very head it was deleted at is not settled: its head
-was already proved dead, so it is deleted again and recorded, and one that comes back again within
-COME_BACK_DAYS is raised, because something still pushes it.
-A reported check whose repo has been deleted is settled as well: there is no check left to be red.
-Prints a summary, the waiting items, and `ATTENTION: <reason>` while anything waits. Exits 1 when
-GitHub could not be read."""
+"""Repo Upkeep's standing count, run hourly after snapshot.py check: every branch with commits main
+lacks and no open PR, on every run until it lands or goes, since the turn raises each only once."""
 import calendar, importlib.util, json, os, re, sys, time
 from pathlib import Path
 
@@ -77,9 +67,8 @@ def unlanded(repos, cache):
 
 
 def settled_branches():
-    """Every branch reported-branches.md settles, as (repo, branch, head SHA as written). The file
-    says a line in it is never raised again, and to match on the SHA as well as the name, so a
-    branch rebuilt under the same name with a new head is new work and is raised."""
+    """Every branch reported-branches.md settles, as (repo, branch, head SHA as written). Its lines
+    are never raised again and match on SHA too, so a branch rebuilt with a new head is raised."""
     if not BRANCHES.exists():
         return set()
     out = set()
@@ -146,9 +135,8 @@ def is_settled(repo, branch, sha, settled):
 
 
 def job_state(repo, job, _runs={}):
-    """The conclusion of the job on main's newest completed run that has it, None when no run
-    carries it, or GONE when the repo itself is not there any more. A repo that exists but has
-    never run anything answers with an empty list, so a 404 here is the repo, not the job."""
+    """The job's conclusion on main's newest completed run that has it, None when no run carries it,
+    or GONE for a deleted repo: one that never ran answers an empty list, so a 404 here is the repo."""
     if repo not in _runs:
         try:
             data = gh("api", "repos/%s/actions/runs?branch=main&status=completed&per_page=%d"
@@ -225,17 +213,15 @@ def repo_gone(repo, _seen={}):
 
 
 def settle_checks(settled):
-    """Takes out a reported red check once main's newest run of the job is green, and any reported
-    check whose repo has been deleted: there is nothing left to be red and nothing for him to
-    decide. The repo is read first because a deleted one 404s on every job read under it, which is
-    what held this whole helper for as long as such a line stayed in the file. Returns the checks
-    still red."""
+    """Takes out a reported red check once main's newest run of the job is green, or once its repo is
+    deleted and nothing is left to be red or to decide. Returns the checks still red."""
     if not CHECKS.exists():
         return []
     kept, red, changed = [], [], False
     for block in _verify.blocks(CHECKS.read_text(errors="ignore")):
         m = CHECK_LINE.match(block[0])
         named = CHECK_REPO.match(block[0])
+        # The repo is read first: a deleted one 404s on every job read under it.
         if named and repo_gone(named.group(1)):
             settled.append(("check", named.group(1), m.group(2) if m else "whole repo",
                             "acted on: the repo is gone"))
@@ -282,9 +268,14 @@ def main():
     deletions = deleted_branches()
     back = [row for row in found if is_settled(row[0], row[1], row[2], deletions)]
     held = [row for row in found if row not in back and is_settled(row[0], row[1], row[2], held_lines)]
+    # Settled branches and checks print but stay out of the count and the attention line:
+    # reported-branches.md and reported-checks.md say a line in them is never raised again.
     branches = [row for row in found if row not in held and row not in back]
     settled = []
+    # A branch back under the head a run deleted it at is not settled: that head was proved dead, so
+    # it is deleted again and recorded; back again within COME_BACK_DAYS, raised: something still pushes it.
     again, failed = delete_again(back, settled)
+    # A reported line leaves once its branch is gone or its check is green, recorded in settled.tsv.
     settle_branches(repos, settled)
     # Whatever has already been deleted on GitHub or taken out of reported-branches.md is recorded
     # even when the checks read fails, so settled.tsv never trails the work the run really did.
@@ -311,6 +302,7 @@ def main():
     for repo, name, sha in again:
         print("  - came back again %s %s, head %s: deleted again inside %d days of the last time"
               % (repo, name, sha[:7], COME_BACK_DAYS))
+    # After the summary and the waiting items, `ATTENTION: <reason>` while anything waits.
     why = []
     if failed:
         why.append("%d branches a run deleted came back under the same head and GitHub would not delete "
@@ -332,4 +324,4 @@ if __name__ == "__main__":
         main()
     except Exception as err:
         print("unlanded failed: %s" % err)
-        sys.exit(1)
+        sys.exit(1)  # GitHub could not be read
