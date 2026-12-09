@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 
 HOME = os.path.expanduser("~")
@@ -24,15 +25,28 @@ DESK = os.environ.get("SUNDAY_LIVE_DESK") or "trenton-mac"
 # hasn't reached. sunday's device check keeps it on main; without it the fallback runs old code.
 REMOTE = os.environ.get("SUNDAY_LIVE_MACLIVE") or ".sunday/live/clients/MacLive.py"
 FALLBACK = "Development/GitHub/AI/sunday/clients/MacLive.py"
-# ssh bounds the reach at ConnectTimeout and the session at ServerAliveInterval, not the time
-# between, so a Mac leaving the network as the session comes up hangs until PULL_TIMEOUT.
-SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=10",
-       "-o", "ServerAliveCountMax=3", DESK]
-# Reading the two stores on the Mac is the slow part, and it is slower when the Mac is busy.
+# ssh bounds the reach at ConnectTimeout and the session at ServerAliveInterval, not the key
+# exchange and login between them, so coming up over a lossy route can take most of a minute even
+# though the Mac is awake and answers. Timing that against the collect blamed the Mac for the route.
+SSH_OPTS = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o",
+            "ServerAliveInterval=10", "-o", "ServerAliveCountMax=3"]
+# One connection does both the reach question and the collect: ssh holds the first open on this
+# socket and the collect rides it, so the route is paid for before the collect's clock starts.
+# Named for this run's pid, so a run that is killed leaves no socket for the next one to trip on.
+MUX = os.path.join(tempfile.gettempdir(), "sunday-maclive-%d" % os.getpid())
+SSH = SSH_OPTS + ["-o", "ControlMaster=auto", "-o", "ControlPath=" + MUX,
+                  "-o", "ControlPersist=120", DESK]
+# Reading the two stores on the Mac is the slow part, and it is slower when the Mac is busy. This
+# is the collect's own clock and holds no part of the route: the held connection paid that already.
 PULL_TIMEOUT = 60
-# The one question asked after a pull ran out of time: is the Mac there at all. Short, because a
-# Mac that is awake answers a bare ssh in about a second.
-PROBE_TIMEOUT = 15
+# The reach question, asked first. Short, because a Mac that is awake answers a bare ssh in about a
+# second; a Mac that needs longer than this is one the route cannot carry a pull over either way.
+PROBE_TIMEOUT = 25
+# What a route that will not carry sounds like, as against a Mac that turns the Pi away, which is a
+# fault of this path and stays loud. A Mac that cannot be reached is asleep, and sleep pushes
+# nothing by design, so saying so every minute of a night would bury the faults that are real.
+GONE = ("Connection", "Host", "timed out", "not responding", "Network is unreachable",
+        "No route to host", "Broken pipe")
 
 # Seconds. Pushes are often two minutes late; routine-watchdog.py calls the picture stale at five,
 # so pulling at three finishes before it reports.
@@ -60,45 +74,87 @@ def said_at(path):
     return at if isinstance(at, (int, float)) else None
 
 
-def pull():
-    """(the Mac's document, None, False) or (None, why, ran_out_of_time). MacLive.py reads the
-    calendar and mail on the Mac itself, so this needs nothing of the leg that is down."""
-    far = 'f=%s; [ -f "$f" ] || f=%s; /usr/bin/python3 "$f" print' % (REMOTE, FALLBACK)
-    try:
-        done = subprocess.run(SSH + [far], stdin=subprocess.DEVNULL, capture_output=True,
-                              text=True, timeout=PULL_TIMEOUT)
-    # The third value tells a pull that ran out of time from one the Mac answered badly, because
-    # the two mean opposite things about whether the Mac was there.
-    except subprocess.TimeoutExpired:
-        return None, "the Mac took longer than %d seconds to collect its picture" % PULL_TIMEOUT, \
-            True
-    except OSError as e:
-        return None, "the pull could not start: %s" % e, False
-    if done.returncode != 0:
-        why = (done.stderr.strip().splitlines() or ["ssh exited %d" % done.returncode])[-1]
-        return None, why[:200], False
-    try:
-        doc = json.loads(done.stdout)
-    except ValueError:
-        return None, "the Mac answered with something that is not a picture", False
-    if not isinstance(doc, dict) or not isinstance(doc.get("at"), (int, float)):
-        return None, "the Mac's picture has no time on it", False
-    if not isinstance(doc.get("presence"), dict):
-        return None, "the Mac's picture has no presence in it", False
-    return doc, None, False
+def said(done, fallback):
+    """The last line ssh or the Mac put on stderr, which names the reason better than a code does."""
+    return (done.stderr.strip().splitlines() or [fallback])[-1][:200]
 
 
-def answering():
-    """Whether the Mac answers a bare ssh now. Asked only after a pull ran out of time, to tell a
-    Mac that went off the network mid-collect from one that is there and collecting too slowly."""
+def reaching():
+    """(whether the Mac answers a bare ssh, whether the connection is being held for the collect,
+    why not, which side was at fault). Asked before the collect, not after it: it is the same
+    question a timed-out pull used to ask too late, and asking it first both answers it while it is
+    still true and leaves the route open, so the collect is timed on its own work.
+
+    Which side is decided here, where ssh's own words are in hand, and never from the sentences
+    this file writes: a message built locally carries nothing to match on, and reading one as
+    though it did is what made a Mac that left the network look like a broken pull."""
     try:
         done = subprocess.run(SSH + ["true"], stdin=subprocess.DEVNULL, capture_output=True,
                               text=True, timeout=PROBE_TIMEOUT)
-    except (subprocess.TimeoutExpired, OSError):
-        return False
+    except subprocess.TimeoutExpired:
+        return False, False, "the Mac did not answer within %d seconds" % PROBE_TIMEOUT, "route"
+    except OSError as e:
+        return False, False, "the pull could not start: %s" % e, "fault"
     # Anything other than a clean exit counts as not answering: the question is reachability, and a
-    # Mac that cannot run `true` cannot have been running MacLive.py either.
-    return done.returncode == 0
+    # Mac that cannot run `true` cannot have been running MacLive.py either. 255 is ssh's own code,
+    # so a route that will not come up says so here, while a Mac that turns the Pi away stays loud.
+    if done.returncode != 0:
+        why = said(done, "ssh exited %d" % done.returncode)
+        route = done.returncode == 255 and any(word in why for word in GONE)
+        return False, False, why, "route" if route else "fault"
+    # Whether the first connection is actually being held. It normally is; when ssh declines to
+    # multiplex, the collect has to come up on its own again and is given the room to.
+    try:
+        held = subprocess.run(SSH_OPTS + ["-o", "ControlPath=" + MUX, "-O", "check", DESK],
+                              stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=10)
+        return True, held.returncode == 0, None, None
+    except (subprocess.TimeoutExpired, OSError):
+        return True, False, None, None
+
+
+def hang_up():
+    """Closes the held connection. ControlPersist drops it on its own, but not for two minutes, and
+    a socket per minute of cron is a thing that grows."""
+    try:
+        subprocess.run(SSH_OPTS + ["-o", "ControlPath=" + MUX, "-O", "exit", DESK],
+                       stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=10)
+    except (subprocess.TimeoutExpired, OSError):
+        pass
+
+
+def pull(held):
+    """(the Mac's document, None, None) or (None, why, which side was at fault). MacLive.py reads
+    the calendar and mail on the Mac itself, so this needs nothing of the leg that is down."""
+    far = 'f=%s; [ -f "$f" ] || f=%s; /usr/bin/python3 "$f" print' % (REMOTE, FALLBACK)
+    # On the held connection the clock is the collect's alone. Without one the route has to come up
+    # again, so it gets the reach question's allowance back and a run-out is charged to the route.
+    wall = PULL_TIMEOUT if held else PULL_TIMEOUT + PROBE_TIMEOUT
+    try:
+        done = subprocess.run(SSH + [far], stdin=subprocess.DEVNULL, capture_output=True,
+                              text=True, timeout=wall)
+    except subprocess.TimeoutExpired:
+        if not held:
+            return None, "the route to the Mac did not carry a pull within %d seconds" % wall, \
+                "route"
+        return None, "the Mac took longer than %d seconds to collect its picture" % wall, "collect"
+    except OSError as e:
+        return None, "the pull could not start: %s" % e, "collect"
+    if done.returncode != 0:
+        why = said(done, "ssh exited %d" % done.returncode)
+        # 255 is ssh's own code, so a session that died under the collect says so here rather than
+        # being read as the Mac answering badly. The Mac's own exit codes come through as faults.
+        if done.returncode == 255 and any(word in why for word in GONE):
+            return None, why, "route"
+        return None, why, "collect"
+    try:
+        doc = json.loads(done.stdout)
+    except ValueError:
+        return None, "the Mac answered with something that is not a picture", "collect"
+    if not isinstance(doc, dict) or not isinstance(doc.get("at"), (int, float)):
+        return None, "the Mac's picture has no time on it", "collect"
+    if not isinstance(doc.get("presence"), dict):
+        return None, "the Mac's picture has no presence in it", "collect"
+    return doc, None, None
 
 
 def watching(now):
@@ -214,24 +270,34 @@ def main(argv):
               "to pull" % old)
         return 0
 
-    doc, why, ran_out_of_time = pull()
-    if doc is None:
-        # A Mac that cannot be reached at all is asleep, and an asleep Mac pushes nothing by
-        # design. Saying so every minute of a night would bury the faults that are real.
-        asleep = "Connection" in (why or "") or "Host" in (why or "") or "timed out" in (why or "")
-        # A pull that ran out of time is no evidence the Mac was there; one short question settles
-        # it: gone means leaving, which is sleep; answering means this path failed and stays loud.
-        if ran_out_of_time and not answering():
-            asleep = True
-            why = "the Mac went off the network while it was collecting its picture"
-        if asleep:
+    there, held, why, side = reaching()
+    if not there:
+        # Asked even here: a reach that was killed on its way up can still have left a master.
+        hang_up()
+        # A Mac that turns the Pi away, or a Pi that cannot run ssh at all, is a fault of this path
+        # and stays loud; only a route that will not come up is the quiet one.
+        if side == "route":
             if not args.dry_run:
                 # routine-watchdog.py looks once an hour and would read hours of sleep as breakage.
                 unreachable(now)
             print("ROUTINE-STATUS: ok the Mac is not answering, so there is nothing to pull: %s"
                   % why)
             return 0
-        # A Mac that answers while the pull comes back empty or malformed is a fault of this path.
+        print("ROUTINE-STATUS: attention the Mac answers but its live picture cannot be pulled: %s"
+              % why)
+        return 0
+
+    doc, why, side = pull(held)
+    hang_up()
+    if doc is None:
+        if side == "route":
+            if not args.dry_run:
+                unreachable(now)
+            print("ROUTINE-STATUS: ok the Mac answered and then the route went, so there is "
+                  "nothing to pull: %s" % why)
+            return 0
+        # The Mac answered a moment ago over this same connection, so a collect that fails or runs
+        # out of time on it is this path's own fault and is worth waking somebody for.
         print("ROUTINE-STATUS: attention the Mac answers but its live picture cannot be pulled: %s"
               % why)
         return 0
