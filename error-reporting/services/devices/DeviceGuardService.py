@@ -170,8 +170,7 @@ def reviewed_units():
 
 def reviewed_jobs(device):
     """The owner's own jobs on one device as {"lists": {list: items}, "alerts": texts}, read from the
-    reviewed list ("<device>\t<list or alert>\t<item as the probe prints it>"), or None when there is
-    no list. Items match whole, so a listed job that starts running something else is news again."""
+    reviewed list, or None when there is no list."""
     try:
         with open(REVIEWED_JOBS_PATH) as handle:
             raw = handle.read().splitlines()
@@ -179,6 +178,8 @@ def reviewed_jobs(device):
         return None
     jobs = {"lists": {}, "alerts": set()}
     for line in raw:
+        # "<device>\t<list or alert>\t<item as the probe prints it>"; items match whole, so a listed job
+        # that starts running something else is news again.
         parts = line.split("\t")
         if len(parts) != 3 or line.startswith("#") or parts[0] != device:
             continue
@@ -191,8 +192,7 @@ def reviewed_jobs(device):
 
 def assess(entry, lists, facts, alerts, reviewed=None, units=None, jobs=None):
     """Every finding for one device this run, keyed so a finding keeps its key. `reviewed` and `units`
-    are the reviewed crontab copy and startup units for this machine, None for every other device.
-    `jobs` is what the reviewed list of the owner's own jobs holds for this device."""
+    are the reviewed crontab copy and startup units for this machine, None for every other device."""
     baseline = entry.get("baseline")
     if baseline is None:
         baseline = {"lists": {k: sorted(v) for k, v in lists.items()}, "facts": dict(facts)}
@@ -209,7 +209,8 @@ def assess(entry, lists, facts, alerts, reviewed=None, units=None, jobs=None):
         # The same for a systemd service or timer enabled at boot that units.reviewed lists.
         if list_name == "startup" and units is not None:
             known |= units
-        # And for a job one of the owner's own systems put on the device, on jobs.reviewed.
+        # And for a job one of the owner's own systems put on the device, on jobs.reviewed: `jobs` is
+        # what that list holds for this device.
         if jobs:
             known |= jobs["lists"].get(list_name, set())
         for item in sorted(items - known):
