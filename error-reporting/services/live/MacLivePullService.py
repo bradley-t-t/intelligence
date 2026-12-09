@@ -26,14 +26,13 @@ DESK = os.environ.get("SUNDAY_LIVE_DESK") or "trenton-mac"
 REMOTE = os.environ.get("SUNDAY_LIVE_MACLIVE") or ".sunday/live/clients/MacLive.py"
 FALLBACK = "Development/GitHub/AI/sunday/clients/MacLive.py"
 # ssh bounds the reach at ConnectTimeout and the session at ServerAliveInterval, not the key
-# exchange and login between them, so coming up over a lossy route can take most of a minute even
-# though the Mac is awake and answers. Timing that against the collect blamed the Mac for the route.
+# exchange and login between, which over a lossy route can take most of a minute with the Mac awake.
 SSH_OPTS = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o",
             "ServerAliveInterval=10", "-o", "ServerAliveCountMax=3"]
-# One connection does both the reach question and the collect: ssh holds the first open on this
-# socket and the collect rides it, so the route is paid for before the collect's clock starts.
 # Named for this run's pid, so a run that is killed leaves no socket for the next one to trip on.
 MUX = os.path.join(tempfile.gettempdir(), "sunday-maclive-%d" % os.getpid())
+# One connection does both the reach question and the collect, so the route is paid for before the
+# collect's clock starts: timing the route against the collect blamed the Mac for the route.
 SSH = SSH_OPTS + ["-o", "ControlMaster=auto", "-o", "ControlPath=" + MUX,
                   "-o", "ControlPersist=120", DESK]
 # Reading the two stores on the Mac is the slow part, and it is slower when the Mac is busy. This
@@ -42,9 +41,8 @@ PULL_TIMEOUT = 60
 # The reach question, asked first. Short, because a Mac that is awake answers a bare ssh in about a
 # second; a Mac that needs longer than this is one the route cannot carry a pull over either way.
 PROBE_TIMEOUT = 25
-# What a route that will not carry sounds like, as against a Mac that turns the Pi away, which is a
-# fault of this path and stays loud. A Mac that cannot be reached is asleep, and sleep pushes
-# nothing by design, so saying so every minute of a night would bury the faults that are real.
+# What a route that will not carry sounds like, as against a Mac that turns Sunday away, which is a
+# fault of this path and stays loud.
 GONE = ("Connection", "Host", "timed out", "not responding", "Network is unreachable",
         "No route to host", "Broken pipe")
 
@@ -80,14 +78,10 @@ def said(done, fallback):
 
 
 def reaching():
-    """(whether the Mac answers a bare ssh, whether the connection is being held for the collect,
-    why not, which side was at fault). Asked before the collect, not after it: it is the same
-    question a timed-out pull used to ask too late, and asking it first both answers it while it is
-    still true and leaves the route open, so the collect is timed on its own work.
-
-    Which side is decided here, where ssh's own words are in hand, and never from the sentences
-    this file writes: a message built locally carries nothing to match on, and reading one as
-    though it did is what made a Mac that left the network look like a broken pull."""
+    """(whether the Mac answers a bare ssh, whether the connection is held for the collect, why not,
+    which side was at fault). Asked before the collect, so the collect is timed on its own work."""
+    # A timed-out pull used to ask this too late; asked first, it is answered while it is still true
+    # and leaves the route open.
     try:
         done = subprocess.run(SSH + ["true"], stdin=subprocess.DEVNULL, capture_output=True,
                               text=True, timeout=PROBE_TIMEOUT)
@@ -96,11 +90,14 @@ def reaching():
     except OSError as e:
         return False, False, "the pull could not start: %s" % e, "fault"
     # Anything other than a clean exit counts as not answering: the question is reachability, and a
-    # Mac that cannot run `true` cannot have been running MacLive.py either. 255 is ssh's own code,
-    # so a route that will not come up says so here, while a Mac that turns the Pi away stays loud.
+    # Mac that cannot run `true` cannot have been running MacLive.py either.
     if done.returncode != 0:
         why = said(done, "ssh exited %d" % done.returncode)
+        # 255 is ssh's own code, so a route that will not come up says so here, while a Mac that
+        # turns Sunday away stays loud.
         route = done.returncode == 255 and any(word in why for word in GONE)
+        # Which side is decided from ssh's own words, never a sentence this file writes: a local one
+        # carries nothing to match; reading it so made a Mac off the network look like a broken pull.
         return False, False, why, "route" if route else "fault"
     # Whether the first connection is actually being held. It normally is; when ssh declines to
     # multiplex, the collect has to come up on its own again and is given the room to.
@@ -280,6 +277,8 @@ def main(argv):
             if not args.dry_run:
                 # routine-watchdog.py looks once an hour and would read hours of sleep as breakage.
                 unreachable(now)
+            # A Mac that cannot be reached is asleep and pushes nothing by design: saying so every
+            # minute of a night would bury the faults that are real.
             print("ROUTINE-STATUS: ok the Mac is not answering, so there is nothing to pull: %s"
                   % why)
             return 0
