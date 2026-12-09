@@ -16,8 +16,7 @@ LIVE = os.path.join(DATA, "live-mac.json")
 PULLS = os.path.join(DATA, "live-mac-pulls.json")
 WINDOW = 3600
 # The minutes the Mac didn't answer. routine-watchdog.py reads the last one so a picture gone stale
-# while the Mac slept isn't reported as a fault the minute it wakes, and the windowed list so the
-# minutes a push had no route are not counted against the push. Trimmed to the window it is read over.
+# while the Mac slept isn't reported as a fault the minute it wakes.
 REACH = os.path.join(DATA, "live-mac-reach.json")
 
 DESK = os.environ.get("SUNDAY_LIVE_DESK") or "trenton-mac"
@@ -25,6 +24,8 @@ DESK = os.environ.get("SUNDAY_LIVE_DESK") or "trenton-mac"
 # hasn't reached. sunday's device check keeps it on main; without it the fallback runs old code.
 REMOTE = os.environ.get("SUNDAY_LIVE_MACLIVE") or ".sunday/live/clients/MacLive.py"
 FALLBACK = "Development/GitHub/AI/sunday/clients/MacLive.py"
+# ssh bounds the reach at ConnectTimeout and the session at ServerAliveInterval, not the time
+# between, so a Mac leaving the network as the session comes up hangs until PULL_TIMEOUT.
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=10",
        "-o", "ServerAliveCountMax=3", DESK]
 # Reading the two stores on the Mac is the slow part, and it is slower when the Mac is busy.
@@ -61,13 +62,13 @@ def said_at(path):
 
 def pull():
     """(the Mac's document, None, False) or (None, why, ran_out_of_time). MacLive.py reads the
-    calendar and mail on the Mac itself, so this needs nothing of the leg that is down. The third
-    value is what tells a pull that ran out of time from one the Mac answered badly, because the
-    two mean opposite things about whether the Mac was there."""
+    calendar and mail on the Mac itself, so this needs nothing of the leg that is down."""
     far = 'f=%s; [ -f "$f" ] || f=%s; /usr/bin/python3 "$f" print' % (REMOTE, FALLBACK)
     try:
         done = subprocess.run(SSH + [far], stdin=subprocess.DEVNULL, capture_output=True,
                               text=True, timeout=PULL_TIMEOUT)
+    # The third value tells a pull that ran out of time from one the Mac answered badly, because
+    # the two mean opposite things about whether the Mac was there.
     except subprocess.TimeoutExpired:
         return None, "the Mac took longer than %d seconds to collect its picture" % PULL_TIMEOUT, \
             True
@@ -89,27 +90,28 @@ def pull():
 
 def answering():
     """Whether the Mac answers a bare ssh now. Asked only after a pull ran out of time, to tell a
-    Mac that went off the network mid-collect from one that is there and collecting too slowly.
-    Anything other than a clean exit counts as not answering: the question is reachability, and a
-    Mac that cannot run `true` cannot have been running MacLive.py either."""
+    Mac that went off the network mid-collect from one that is there and collecting too slowly."""
     try:
         done = subprocess.run(SSH + ["true"], stdin=subprocess.DEVNULL, capture_output=True,
                               text=True, timeout=PROBE_TIMEOUT)
     except (subprocess.TimeoutExpired, OSError):
         return False
+    # Anything other than a clean exit counts as not answering: the question is reachability, and a
+    # Mac that cannot run `true` cannot have been running MacLive.py either.
     return done.returncode == 0
 
 
 def watching(now):
     """Marks the minute this file started keeping reachability, so routine-watchdog.py judges no
-    lapse it has no record either way about. Written once, and again within a minute of the file
-    being lost, so the stretch nothing is known about is never longer than one pass."""
+    lapse it has no record either way about."""
     try:
         with open(REACH) as handle:
             had = json.load(handle)
         had = had if isinstance(had, dict) else {}
     except (OSError, ValueError):
         had = {}
+    # Written once, and again within a minute of the file being lost, so the stretch nothing is known
+    # about is never longer than one pass.
     if isinstance(had.get("watching_since"), (int, float)):
         return
     had["watching_since"] = now
@@ -123,9 +125,7 @@ def watching(now):
 
 def unreachable(now):
     """Records the Mac unreachable at now, so the watchdog can allow for sleep, and keeps the minute
-    in a windowed list, so the watchdog can tell which of an hour's late minutes the push had no
-    route for. A failed write is left alone: the watchdog then judges age alone, louder, and a real
-    fault stays reportable."""
+    in a windowed list so the watchdog can tell the hour's late minutes the push had no route for."""
     try:
         with open(REACH) as handle:
             held = json.load(handle)
@@ -133,6 +133,7 @@ def unreachable(now):
     except (OSError, ValueError):
         held = {}
     had = held.get("minutes") if isinstance(held.get("minutes"), list) else []
+    # Trimmed to the window it is read over; minutes a push had no route are not counted against it.
     keep = [t for t in had if isinstance(t, (int, float)) and 0 <= now - t <= WINDOW]
     keep.append(now)
     held.update({"unreachable_at": now, "minutes": keep})
@@ -141,6 +142,8 @@ def unreachable(now):
         with open(REACH + ".tmp", "w") as handle:
             json.dump(held, handle)
         os.replace(REACH + ".tmp", REACH)
+    # A failed write is left alone: the watchdog then judges age alone, louder, and a real fault stays
+    # reportable.
     except OSError:
         pass
 
@@ -216,12 +219,8 @@ def main(argv):
         # A Mac that cannot be reached at all is asleep, and an asleep Mac pushes nothing by
         # design. Saying so every minute of a night would bury the faults that are real.
         asleep = "Connection" in (why or "") or "Host" in (why or "") or "timed out" in (why or "")
-        # A pull that ran out of time is not an answer, so it is no evidence the Mac was there. ssh
-        # bounds the reach to the Mac at ConnectTimeout and the session after that at
-        # ServerAliveInterval, but nothing bounds the stretch between the two, so a Mac that leaves
-        # the network as the session comes up hangs until PULL_TIMEOUT. Asking the Mac one short
-        # question settles which happened: one that has gone was leaving, which is sleep, and one
-        # that answers while its collect overran is a fault of this path and stays loud.
+        # A pull that ran out of time is no evidence the Mac was there; one short question settles
+        # it: gone means leaving, which is sleep; answering means this path failed and stays loud.
         if ran_out_of_time and not answering():
             asleep = True
             why = "the Mac went off the network while it was collecting its picture"
