@@ -31,18 +31,29 @@ done
 # What opens at login, and what launchd is running for this user.
 osascript -e 'tell application "System Events" to get name of every login item' 2>/dev/null \
   | tr ',' '\n' | sed 's/^ *//' | while read -r n; do [ -n "$n" ] && item login-items "$n"; done
-# An application.<bundle id> label is an app that is open, which launchd holds only until it quits:
-# no way in, and the apps list below reports a new app. Only a label launchd says it started as an
-# app is left out, so a job that merely takes the name is still listed.
+# Two kinds of job a running program hands launchd, with no plist behind them, are left out: an app
+# that is open, and an app's Squirrel updater (ShipIt) that the app started from its own bundle. Both
+# end with the session, and the apps list below reports the app. Anything else launchd holds is listed.
+apps=(/Applications/*.app /Applications/*/*.app "$H"/Applications/*.app)
+shipit=Contents/Frameworks/Squirrel.framework/Resources/ShipIt
 uid=$(id -u)
+tab=$(printf '\t')
+nl='
+'
 launchctl print "gui/$uid" 2>/dev/null \
   | awk '/^\tservices = \{/ {f=1; next} f && /^\t\}/ {f=0} f {print $NF}' \
   | grep -v -E '^(com\.apple\.|application\.com\.apple\.)' \
   | while read -r s; do
-      case "$s" in
-        application.*)
-          d=$(launchctl print "gui/$uid/$s" 2>/dev/null) || continue
-          case "$d" in *"spawn type = app"*) continue ;; esac ;;
+      d=$(launchctl print "gui/$uid/$s" 2>/dev/null)
+      case "$d" in
+        *"$nl${tab}path = (submitted by "*)
+          case "$d" in *"$nl${tab}spawn type = app"*) continue ;; esac
+          by=$(printf '%s\n' "$d" | sed -n "s/^${tab}path = (submitted by .*\[\([0-9]*\)\])\$/\1/p")
+          who=$(ps -o comm= -p "${by:-0}" 2>/dev/null)
+          p=$(printf '%s\n' "$d" | sed -n "s/^${tab}program = //p")
+          for a in "${apps[@]}"; do
+            if [ "$p" = "$a/$shipit" ]; then case "$who" in "$a"/*) continue 2 ;; esac; fi
+          done ;;
       esac
       printf '%s\n' "$s"
     done \
@@ -60,7 +71,7 @@ profiles list 2>/dev/null | grep -o 'profileIdentifier: .*' | while read -r p; d
 grep -v -E '^[[:space:]]*(#|$)|localhost|broadcasthost' /etc/hosts 2>/dev/null | while read -r l; do item hosts "$l"; done
 
 # Every app and who signed it. A new one is new software, signed or not.
-for a in /Applications/*.app /Applications/*/*.app "$H"/Applications/*.app; do
+for a in "${apps[@]}"; do
   sig=$(codesign -dv "$a" 2>&1)
   team=$(printf '%s\n' "$sig" | sed -n 's/^TeamIdentifier=//p')
   case "$sig" in
