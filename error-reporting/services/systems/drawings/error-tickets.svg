@@ -8,7 +8,7 @@
 <path d="M174.0 189.0L174.0 278.0L496.5 278.0L496.5 367.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#error-tickets-bad)"/>
 <path d="M174.0 464.5L174.0 488.5L496.5 488.5L496.5 442.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#error-tickets-bad)"/>
 <path d="M593.0 404.5L722.5 404.5" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#error-tickets-good)"/>
-<path d="M988.5 404.5L1092.0 404.5" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#error-tickets-good)"/>
+<path d="M988.5 397.5L1092.0 397.5" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#error-tickets-good)"/>
 <path d="M855.5 559.0L855.5 660.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#error-tickets-loop)"/>
 <path d="M855.5 867.0L855.5 765.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#error-tickets-loop)"/>
 <path d="M503.5 821.0L503.5 845.0L167.0 845.0L167.0 765.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#error-tickets-loop)"/>
@@ -16,6 +16,7 @@
 <path d="M510.5 442.0L510.5 605.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#error-tickets-loop)"/>
 <path d="M510.5 204.0L510.5 367.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#error-tickets-bad)"/>
 <path d="M285.0 919.5L309.0 919.5L309.0 136.5L284.5 136.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#error-tickets-loop)"/>
+<path d="M1094.0 919.5L1041.2 919.5L1041.2 411.5L988.5 411.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#error-tickets-loop)"/>
 <rect x="79.0" y="663.5" width="190" height="99" rx="16" style="fill:var(--bad);fill-opacity:.16;stroke:var(--bad);stroke-width:1.6"/>
 <path d="M90.3 674.8L95.7 680.2M95.7 674.8L90.3 680.2" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/>
 <text x="101.0" y="681.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
@@ -129,6 +130,14 @@
 <text x="503.5" y="155.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">cron that leaves no run record and</text>
 <text x="503.5" y="170.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">a site the uptime monitor has seen</text>
 <text x="503.5" y="185.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">down too long.</text>
+<rect x="1097.0" y="870.0" width="216" height="99" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
+<circle cx="1111.0" cy="884.0" r="3.4" style="fill:var(--help)"/>
+<text x="1119.0" y="887.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
+<path d="M1297.0 884.0L1304.0 877.0M1298.6 877.0L1304.0 877.0L1304.0 882.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="1205.0" y="908.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Approval Hold</text>
+<text x="1205.0" y="923.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A fix that would contact anyone</text>
+<text x="1205.0" y="938.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">waits for the owner&#x27;s yes on the</text>
+<text x="1205.0" y="953.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Approvals page before it is built.</text>
 <rect x="318.4" y="395.5" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="364.3" y="408.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Opens a ticket</text>
 <rect x="128.1" y="224.5" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
@@ -137,8 +146,8 @@
 <text x="174.0" y="480.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Opens a ticket</text>
 <rect x="634.6" y="395.5" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="657.8" y="408.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Claims</text>
-<rect x="1020.0" y="395.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="1040.2" y="408.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fixes</text>
+<rect x="1020.0" y="388.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="1040.2" y="401.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fixes</text>
 <rect x="835.2" y="600.8" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="855.5" y="613.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
 <rect x="835.2" y="807.2" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
@@ -153,4 +162,6 @@
 <text x="510.5" y="256.4" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Opens a ticket</text>
 <rect x="260.2" y="299.8" width="97.5" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="309.0" y="312.3" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Checks its list</text>
+<rect x="1047.4" y="910.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="1067.6" y="923.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Holds</text>
 </g></svg>
