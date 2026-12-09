@@ -1,22 +1,5 @@
-<#
-Registers the Claude Bypass Guard task on the PC: the watcher that keeps
-permissions.defaultMode on bypassPermissions in ~/.claude/settings.json, so every new
-Claude session on that box starts in Bypass.
-
-The watcher has to run whether or not anyone is signed in. Headless Claude runs on the PC
-over ssh while the console sits at the sign-in screen, and until 3 December 2026 the task
-was registered with an interactive token: the restart that morning killed the watcher and
-nothing could start it again until someone sat down at the keyboard, so the hourly off-box
-check reported it down for six hours running. S4U is the fix. The watcher only reads and
-writes one file inside the profile, so it needs no desktop and no stored password.
-
-The five-minute trigger is what makes it mend itself. IgnoreNew keeps a single instance, so
-every firing while the watcher is alive does nothing, and the first firing after it dies
-brings it back within five minutes - after a restart, a crash or a kill, with nobody there.
-
-Run it on the PC:
-  powershell -NoProfile -ExecutionPolicy Bypass -File ClaudeBypassGuardTaskSetup.ps1
-#>
+# Registers the PC task that keeps ~/.claude/settings.json on bypassPermissions.
+# Run: powershell -NoProfile -ExecutionPolicy Bypass -File ClaudeBypassGuardTaskSetup.ps1
 $ErrorActionPreference = 'Stop'
 
 $name = 'Claude Bypass Guard'
@@ -29,7 +12,11 @@ if (-not (Test-Path $guard)) { throw "no bypass-guard.py at $guard" }
 
 $action = New-ScheduledTaskAction -Execute $python -Argument "`"$guard`" --watch"
 $atLogon = New-ScheduledTaskTrigger -AtLogOn -User $user
+# With IgnoreNew, each 5-minute firing does nothing while the watcher lives and restarts it
+# within 5 minutes of a restart, crash or kill.
 $everyFiveMinutes = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 5)
+# S4U runs it with nobody signed in, no desktop and no stored password; it edits one profile file.
+# An interactive token leaves it dead after a restart until someone signs in at the console.
 $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType S4U -RunLevel Limited
 $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew `
     -ExecutionTimeLimit ([TimeSpan]::Zero) -StartWhenAvailable `
