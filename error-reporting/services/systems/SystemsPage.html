@@ -113,6 +113,16 @@ h2 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spac
 .conns span { position: relative; display: block; color: var(--muted); font-size: 14px; padding-left: 16px; margin-top: 2px; }
 .conns span::before { content: ""; position: absolute; left: 0; top: 7px; width: 8px; height: 8px; border-radius: 3px; background: var(--hue); }
 .none { margin: 0; color: var(--muted); }
+.ask { max-width: 760px; padding: 14px 0 16px; border-top: 1px solid var(--line); }
+.ask h2 { margin-bottom: 6px; }
+.ask p { margin: 4px 0; color: var(--muted); max-width: 68ch; }
+.ask p b { color: var(--fg); font-weight: 600; }
+.ask .acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.ask .acts button { font: inherit; font-size: 14px; font-weight: 500; min-height: 36px; padding: 4px 16px; border-radius: 999px; border: 1px solid var(--edge); background: none; color: var(--fg); cursor: pointer; }
+.ask .acts .yes { background: var(--ink); color: var(--onink); border-color: var(--ink); }
+.ask .acts button:disabled { opacity: 0.5; cursor: default; }
+.ask .said { margin-top: 8px; font-size: 14px; font-weight: 500; color: var(--fg); }
+.asks-done { margin-top: 28px; }
 .net { display: grid; grid-template-columns: minmax(0, 760px) minmax(250px, 1fr); gap: 24px; align-items: start; }
 .net .scroll { overflow: hidden; }
 .net svg#net { margin: 0; }
@@ -155,7 +165,8 @@ h2 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spac
 <label class="search"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M228.24,219.76l-51.38-51.38a86.15,86.15,0,1,0-8.48,8.48l51.38,51.38a6,6,0,0,0,8.48-8.48ZM38,112a74,74,0,1,1,74,74A74.09,74.09,0,0,1,38,112Z"/></svg><input id="q" type="text" placeholder="Search Systems" autocomplete="off" aria-label="Search Systems"></label>
 <button type="button" class="fresh" id="fresh" aria-pressed="false" hidden>Only New or Updated<span class="n">0</span></button>
 <div class="first"><a class="item" href="#overview" data-open="overview"><span>How Every System Is Watched</span></a>
-<a class="item" href="#network" data-open="network"><span>How the Systems Connect</span></a></div>
+<a class="item" href="#network" data-open="network"><span>How the Systems Connect</span></a>
+<a class="item" href="#approvals" data-open="approvals"><span>Approvals</span><b class="tag" id="asks" hidden></b></a></div>
 <!--LIST-->
 <div class="empty" id="empty" hidden>No system matches.</div>
 <div class="key"><i class="dot r-miss"></i>An amber dot means a loop is missing.</div>
@@ -167,6 +178,9 @@ h2 { margin: 0; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spac
 <div class="facts"><!--STOCK--></div><!--SWITCHES--><div class="plate"><!--OVERVIEW--></div></section>
 <section class="view" id="view-network" data-view="network"><h1 tabindex="-1">How the Systems Connect</h1>
 <div class="plate net" id="network"><div class="scroll"><!--NETWORK--></div><div class="side" id="side" aria-live="polite"></div></div></section>
+<section class="view" id="view-approvals" data-view="approvals"><h1 tabindex="-1">Approvals</h1>
+<p class="goal">A new system, or a change to one, that would contact anyone (an email, a text, a call, a post or a message) is built only after you approve it here. Routine Watch brings new requests here and carries your answer back each day at 12:30 PM.</p>
+<div id="asklist" aria-live="polite"><p class="none">Loading requests.</p></div></section>
 <!--VIEWS-->
 </main>
 <script>
@@ -274,6 +288,55 @@ fresh.addEventListener('click', () => { only = !only; fresh.setAttribute('aria-p
 })();
 if (seen) tag();
 function say(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; }
+// Approvals: each request is a document in the page's store, approvals/<ticket number>, which Routine Watch writes from the tickets
+// labelled needs-approval and reads back each day. A button here only records the answer; Routine Watch acts on it.
+(async () => {
+  const list = document.getElementById('asklist'), badge = document.getElementById('asks');
+  const late = ms => new Promise(done => setTimeout(() => done(null), ms));
+  const line = (label, text) => { const p = document.createElement('p'), b = document.createElement('b'); b.textContent = label + ' '; p.append(b, document.createTextNode(text || 'Not given.')); return p; };
+  let db = null;
+  try { const use = window.claude && window.claude.use; db = use ? await Promise.race([use('db'), late(10000)]) : null; } catch (e) { db = null; }
+  if (!db) { list.replaceChildren(say('p', 'none', 'This view cannot reach the store, so requests cannot be shown here.')); return; }
+  function card(d) {
+    const v = d.data() || {}, box = say('div', 'ask', '');
+    box.append(say('h2', '', v.title || ('Ticket ' + d.id)));
+    if (v.system) box.append(line('System:', v.system));
+    box.append(line('Who it would contact, and how:', v.contacts));
+    if (v.why) box.append(line('Why:', v.why));
+    if (v.asked) box.append(line('Asked:', v.asked));
+    if (typeof v.url === 'string' && v.url.startsWith('https://')) { const a = document.createElement('a'); a.href = v.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open the ticket'; const p = document.createElement('p'); p.append(a); box.append(p); }
+    if (v.decision === 'approved' || v.decision === 'declined') {
+      box.append(say('p', 'said', (v.decision === 'approved' ? 'Approved' : 'Declined') + (v.decided ? ' on ' + v.decided : '') + (v.carried ? '. Routine Watch has carried it back.' : '. Routine Watch carries it back at 12:30 PM.')));
+      return box;
+    }
+    const acts = say('div', 'acts', ''), yes = say('button', 'yes', 'Approve'), no = say('button', '', 'Decline');
+    yes.type = no.type = 'button';
+    const answer = async word => {
+      yes.disabled = no.disabled = true;
+      try { await db.doc('approvals/' + d.id).update({ decision: word, decided: new Date().toISOString().slice(0, 10) }); }
+      catch (e) { yes.disabled = no.disabled = false; acts.append(say('span', 'none', ' The answer was not saved. Try again.')); }
+    };
+    yes.addEventListener('click', () => answer('approved'));
+    no.addEventListener('click', () => answer('declined'));
+    acts.append(yes, no); box.append(acts);
+    return box;
+  }
+  function draw(docs) {
+    const open = docs.filter(d => !['approved', 'declined'].includes((d.data() || {}).decision));
+    const done = docs.filter(d => !open.includes(d)).sort((a, b) => String((b.data() || {}).decided || '').localeCompare(String((a.data() || {}).decided || ''))).slice(0, 20);
+    badge.textContent = open.length; badge.hidden = !open.length;
+    const parts = [];
+    parts.push(open.length ? say('h2', '', open.length + (open.length === 1 ? ' request waits for you' : ' requests wait for you')) : say('p', 'none', 'Nothing waits for your approval.'));
+    open.forEach(d => parts.push(card(d)));
+    if (done.length) { const h = say('h2', 'asks-done', 'Answered'); parts.push(h); done.forEach(d => parts.push(card(d))); }
+    list.replaceChildren(...parts);
+  }
+  const timer = setTimeout(() => list.replaceChildren(say('p', 'none', 'The requests did not load. Open this page again later.')), 10000);
+  try {
+    db.collection('approvals').onSnapshot(snap => { clearTimeout(timer); draw(snap.docs || []); }, () => { clearTimeout(timer); list.replaceChildren(say('p', 'none', 'The requests could not be read.')); });
+  } catch (e) { clearTimeout(timer); list.replaceChildren(say('p', 'none', 'The requests could not be read.')); }
+})();
+
 function show(name, focus) {
   const view = views.get(name) || views.get('overview'), reading = views.has(name);
   saw(view);
