@@ -51,6 +51,10 @@ GONE = ("Connection", "Host", "timed out", "not responding", "Network is unreach
 STALE = 180
 # Pulls in the last hour that mean the Mac's own push is down rather than merely lossy.
 LOUD = 20
+# The Pi's own tailscaled, which already knows whether the Mac's node is on the tailnet and answers
+# in milliseconds without a packet to the Mac. A push cannot land from a node that is off, so a
+# minute like that belongs in the reach record even when there is nothing to pull.
+TAILSCALE = "/usr/bin/tailscale"
 
 
 def age(path, now):
@@ -152,6 +156,29 @@ def pull(held):
     if not isinstance(doc.get("presence"), dict):
         return None, "the Mac's picture has no presence in it", "collect"
     return doc, None, None
+
+
+def off_tailnet():
+    """Whether the Pi's tailscaled says the Mac's node is off the tailnet. False for an answer it
+    cannot read, so a tailscale that is missing or broken leaves this file exactly as it was: the
+    question is only ever asked to excuse a minute, never to blame one."""
+    try:
+        done = subprocess.run([TAILSCALE, "status", "--json"], stdin=subprocess.DEVNULL,
+                              capture_output=True, text=True, timeout=10)
+        peers = json.loads(done.stdout).get("Peer") if done.returncode == 0 else None
+        peers = peers.values() if isinstance(peers, dict) else []
+    except (OSError, subprocess.SubprocessError, ValueError, AttributeError):
+        return False
+    want = DESK.split(".")[0]
+    for peer in peers:
+        if not isinstance(peer, dict):
+            continue
+        names = {peer.get("HostName") or "", (peer.get("DNSName") or "").split(".")[0]}
+        # Only a node the tailnet says is off counts. A node it calls on whose packets never arrive
+        # is left to be counted late, because this cannot tell that from a push that is broken.
+        if want in names:
+            return peer.get("Online") is False
+    return False
 
 
 def watching(now):
@@ -260,6 +287,13 @@ def main(argv):
     if not args.dry_run:
         watching(now)
     old = age(LIVE, now)
+    # Asked every minute rather than only when a pull is due. routine-watchdog.py's late count
+    # excuses a lapse only for a minute this file recorded as having no route, and the lapses it
+    # reads are mostly shorter than STALE: the Mac dozes for a minute or three, pushes nothing, and
+    # is back before anything is stale enough to pull. Without this the hour's doze minutes were
+    # all counted as a push that was late while the Mac was awake, which is what it was not.
+    if not args.dry_run and off_tailnet():
+        unreachable(now)
     # Every run ends in a ROUTINE-STATUS line: routine-deliver.py closes this routine's ticket only
     # on a run that says it went well.
     if not args.force and old is not None and old < STALE:
