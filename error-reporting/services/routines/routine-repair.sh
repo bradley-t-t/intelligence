@@ -102,9 +102,8 @@ fi
   else
     printf -- '- Its ticket: none was filed for this failure.\n\n'
   fi
-  # An empty block here reads as a run that printed nothing, which sends the turn looking for a
-  # silent routine. The run logs are pruned, so by the time a repair starts behind another one the
-  # named log is often simply gone; say which it is and where the routine's own log is instead.
+  # Say why the block is empty (pruned log or none): an empty block sends the turn hunting for a
+  # silent routine.
   if [ -s "$LOGS/$LOG" ]; then
     printf 'The tail of that log:\n\n```\n'
     tail -c 6000 "$LOGS/$LOG"

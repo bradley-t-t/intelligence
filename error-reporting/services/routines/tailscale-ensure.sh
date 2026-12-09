@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Brings the tailnet back unless tailscaled is already Running. Runs as root, every 3 minutes, from
-# tailscale-ensure.service through routine-run.py. Every run says how it went, since
-# routine-deliver.py closes this routine's ticket only on a run whose log it reads as ok; when the
-# tailnet is still down after `tailscale up` it says so and exits 1, so the wrapper files a ticket.
+# Brings the tailnet back unless tailscaled is Running; root, every 3 min, via routine-run.py.
+# Always prints a status, and exits 1 if still down, since tickets close only on a readable ok run.
 running() { tailscale status --json 2>/dev/null | grep -q '"BackendState": *"Running"'; }
 running && { echo "ROUTINE-STATUS: ok the tailnet is up, so nothing needed doing"; exit 0; }
 echo "$(date -Iseconds) the tailnet is not running, so tailscale up was run"

@@ -16,32 +16,26 @@ TAIL_BYTES = 64 * 1024
 MARK_BYTES = 256
 # Added to the ledger reason when a trim during the run hid this run's status line.
 LOST = "log trimmed during the run, status line unreadable"
-# Said when nothing the run printed reached the wrapper: neither stdout nor stderr was a file it
-# could read back, and the latest log was never written. Silence then says nothing about the run,
-# so a status line the routine did print is unreadable and exit 0 is not evidence of a clean run.
+# Nothing the run printed could be read back, so exit 0 is not evidence of a clean run.
 UNREAD = "no output reached routine-run.py; read the routine's own log"
-# Said on an ok run whose output the wrapper read and found no ROUTINE-STATUS line in. routine-deliver.py
-# closes a ticket only on a log with an ok line, so such a routine's ticket can never close on its own;
-# routine-watchdog.py reads this marker to list every routine whose clean runs all carry it.
+# An ok run with no ROUTINE-STATUS line; its ticket can never close (routine-deliver.py needs an
+# ok line). routine-watchdog.py reads this marker.
 NOSTATUS = "exit 0 with no ROUTINE-STATUS line"
 # A deliver call that hangs must not keep the wrapper alive for ever.
 HELPER_SECONDS = 600
 # routine-install.sh is given this long to put the Pi's copy of the repository's files in
 # step before the routine starts. A hang there must not hold the wrapper up for ever either.
 INSTALL_SECONDS = 150
-# The endings the routines' own files carry. A path on a routine's command line with one of these
-# is a file the run reads or executes; the lock and log paths beside it are made by the run itself
-# and are meant to be missing on a first run, so they are not on this list.
+# Endings of files a run reads or executes. Lock and log paths are left off: a first run makes
+# them.
 ROUTINE_FILE_ENDINGS = (".py", ".sh", ".md", ".json", ".tsv", ".prompt")
 KEEP_RUN_LOGS = 5
 FORWARDED = (signal.SIGTERM, signal.SIGINT)
 # Lines routine-deliver.py prints when it handled a run (sent, held, quiet, dispatched, filed).
 # "not sent", gh errors and "no ticket filed" mean it did not.
 HANDLED = re.compile(r"^(delivered |held: |quiet: |dispatched: |filed ticket #)")
-# The same status line routine-deliver.py reads, including its third verb, `decision`: a run whose
-# own work is done and whose one remaining item is a person's to decide. The ledger calls it
-# attention like any other run that needs somebody, so the watchdog and the review read it as they
-# always have; what it changes is in routine-deliver.py, which sends no repair agent for one.
+# Same status line routine-deliver.py reads. The ledger records `decision` as attention; only
+# routine-deliver.py treats it differently (no repair agent).
 STATUS_LINE = re.compile(r"^ROUTINE-STATUS:\s*(ok|attention|decision)\b.*$", re.I | re.M)
 
 
@@ -299,10 +293,8 @@ class Run:
         elif re.match(r"^ROUTINE-STATUS:\s*(attention|decision)", line, re.I):
             outcome, reason = "attention", line
         else:
-            # An ok the wrapper could not see is still an ok, because from here a quiet routine
-            # and an unreadable one look the same. What it may not do is record it as a clean run
-            # it read: the marker says the grade rests on the exit code alone, and
-            # routine-watchdog.py reads it to find a routine that has never once been readable.
+            # A quiet routine and an unreadable one look the same here, so it stays ok but carries
+            # the marker that the grade rests on the exit code alone.
             outcome, reason = "ok", UNREAD if unread and not self.outputs else ""
             if not reason and not line and not trimmed:
                 reason = NOSTATUS

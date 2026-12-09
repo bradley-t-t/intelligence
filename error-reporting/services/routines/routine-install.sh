@@ -1,31 +1,12 @@
 #!/bin/bash
-# Puts the Pi's copy of every file this repository owns in step with origin/main.
-#
-# Each routine on the Pi reads its prompt and its scripts from a local directory, not from a
-# checkout, so a change landed here used to reach the running machine only when somebody
-# remembered to copy it. Nothing said when they forgot: the pull request was green, the ticket
-# was closed, and the next scheduled turn went on reading yesterday's instructions.
-#
-# The pairs live in error-reporting/constants/routines/installed.tsv. routine-run.py calls
-# `install` at the start of every routine, so the door is the place the check happens and there
-# is no extra schedule to go quietly missing. A fetch is made at most once every
-# ROUTINE_INSTALL_FETCH_EVERY seconds however many routines start in that window.
-#
-# A fetch that fails is not fatal. GitHub being unreachable must not stop every routine on the
-# machine, so the run goes on against the checkout already here and the log says the copy is old.
-#
-# Anything it overwrites is kept under ~/Archives/routine-install/<date>/ first, so a file edited
-# on the Pi by hand is recoverable. The repository is the source of truth: an edit that is only
-# here is replaced the next time a routine starts.
-#
-#   routine-install.sh install    copy every file whose content differs (the default)
-#   routine-install.sh check      list the files that differ and exit 1; writes nothing
-#   routine-install.sh show       print every pair and whether it is in step
-#   routine-install.sh manifest   check the list itself against the repository; writes nothing
-#
-# --no-fetch compares against the checkout as it stands, with no network call. --now makes the
-# fetch happen whatever the wait between fetches says, for a caller that already knows a file it
-# needs is not on this machine.
+# Puts the Pi's copy of every file in constants/routines/installed.tsv in step with origin/main.
+# Run by routine-run.py as each routine starts; one fetch per ROUTINE_INSTALL_FETCH_EVERY seconds.
+
+# A failed fetch is not fatal: routines run on the checkout here. Overwritten files are kept under
+# ~/Archives/routine-install/<date>/ first; a hand edit on the Pi is replaced at the next start.
+
+# Modes: install (default, copy what differs), check (list, exit 1), show (every pair), manifest
+# (check the list). Only install writes. --no-fetch skips the network; --now fetches regardless.
 set -uo pipefail
 
 REPO_URL=${ROUTINE_INSTALL_REPO:-https://github.com/bradley-t-t/intelligence.git}
@@ -50,11 +31,8 @@ for arg in "$@"; do
   esac
 done
 
-# `manifest` checks the list itself against the repository, and is the check at the door. A source
-# file renamed or deleted without its line being changed stops being installed, and an install run
-# only notes that to a log and carries on by design, so without this nothing fails until a routine
-# on the Pi reads a file that main quietly stopped filling. It writes nothing, makes no network
-# call and takes no lock, so a pull request can run it on a plain checkout.
+# `manifest` is the pull request check: an install only logs a renamed or deleted source, so this
+# fails instead. No writes, network or lock, so it runs on a plain checkout.
 if [ "$MODE" = manifest ]; then
   here=$(cd "$(dirname "$0")" && pwd)
   root=$(cd "$here/../../.." 2>/dev/null && pwd || echo "$here")
@@ -102,11 +80,8 @@ if [ "$MODE" = manifest ]; then
   done <<EOF
 $(printf '%s' "$targets" | grep -v '^$' | sort | uniq -d)
 EOF
-  # A routine that gains a file used to get no question about it: the file landed on main and the
-  # Pi kept running without it, or with the copy someone made by hand once. So every file in a
-  # folder this list installs from must be on it or on not-installed.tsv with a reason, a row of
-  # deploy.map must also be a line here so nothing is copied only by hand, and a reason is refused
-  # for a file an installed file names, because a routine reads that file.
+  # Every file beside installed ones is on this list or on not-installed.tsv with a reason, every
+  # deploy.map row is here too, and a file an installed file names cannot be kept off.
   found=$(python3 - "$root" "$MANIFEST" <<'PY'
 import os, re, subprocess, sys
 root, manifest = sys.argv[1], sys.argv[2]
@@ -185,10 +160,8 @@ mkdir -p "$BASE" "$(dirname "$LOG")" 2>/dev/null
 
 note() { printf '%s routine-install: %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" >> "$LOG"; }
 
-# One installer at a time. Several cron lines start in the same second, so without this they race
-# on the same file: each writes the copy the other is moving into place, and a half-written script
-# can land. A run that cannot take the lock does nothing, because the run holding it is already
-# doing this run's work.
+# One installer at a time: cron lines starting in the same second would race and land a
+# half-written script. A run that misses the lock does nothing; the holder does its work.
 if [ "${ROUTINE_INSTALL_HOLDS_LOCK:-}" != yes ]; then
   export ROUTINE_INSTALL_HOLDS_LOCK=yes
   flock -w 30 -E 75 "$BASE/lock" "$0" "$@"
@@ -219,9 +192,7 @@ refresh() {
   if [ "$NOW" != yes ] && [ $((now - last)) -lt "$FETCH_EVERY" ]; then
     return 0
   fi
-  # --now: the caller is about to run a file this machine does not have, and a copy that is absent
-  # is not the stale copy this wait was a fair trade for. See install_from_main in
-  # RoutineRunService.py, which is what passes it.
+  # --now: the caller needs a file this machine lacks (install_from_main in RoutineRunService.py).
   if [ "$NOW" = yes ] && [ $((now - last)) -lt "$FETCH_EVERY" ]; then
     note "fetching $((now - last))s after the last one, inside the usual ${FETCH_EVERY}s wait, because the run starting needs a file this machine does not have"
   fi
@@ -254,12 +225,8 @@ while IFS=$'\t' read -r source target; do
     continue
   fi
   if cmp -s "$from" "$target"; then
-    # Matching bytes are not the whole of being in step. An install copies the repository's mode
-    # along with the content, so a mode put right in the repository on its own - a run script
-    # committed executable at last - changes no byte and never reaches the Pi, and the comparison
-    # above calls the file in step while the copy here cannot be run. That is how ship-janitor
-    # sat unrunnable with `check` reporting nothing to do: flock exited 69 on Permission denied
-    # every night while the repository and the Pi were, by content, identical.
+    # Compare modes too: an install copies the mode, and a mode-only change in the repository
+    # alters no byte, so a script could stay unrunnable here while `check` saw nothing.
     want=$(stat -c '%a' "$from" 2>/dev/null)
     have=$(stat -c '%a' "$target" 2>/dev/null)
     if [ -z "$want" ] || [ "$want" = "$have" ]; then
@@ -270,9 +237,7 @@ while IFS=$'\t' read -r source target; do
     case $MODE in
       check|show) printf 'mode      %s is %s where the repository says %s\n' "$target" "$have" "$want" ;;
       install)
-        # A chmod, not a copy: the bytes already match, so there is nothing to write, and changing
-        # the mode of a script a routine is part way through leaves its bytes and its inode alone,
-        # where replacing the file under it does not.
+        # A chmod, not a copy: it leaves the inode of a script a routine is running alone.
         if chmod "$want" "$target" 2>>"$LOG"; then
           note "set $target to $want, the mode the repository has"
           changed=$((changed + 1))

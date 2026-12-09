@@ -60,10 +60,8 @@ require_safe_map() {
   return 1
 }
 
-# The routine list the public feed serves is held twice: ROUTINES in the service, and
-# host.routines_feed in the host's own profile, which replaces the whole list whenever it is set.
-# So every file can match and the Pi still serve a sentence this checkout corrected, which is how
-# the error-monitor row had to be fixed twice. Read both and name what they disagree on.
+# The feed's routine list lives in ROUTINES in the service and in host.routines_feed on the host,
+# which replaces the whole list when set, so the two can disagree even when every file matches.
 FEED_SOURCE=services/errors/ServerFeedService.py
 check_routines_feed() {
   local served status

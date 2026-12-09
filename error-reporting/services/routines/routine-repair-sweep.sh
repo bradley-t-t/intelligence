@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Reports a repair whose runner died (reboot, kill, never started), then starts the next queued
-# repair: a failure that came in while another repair ran. Cron runs it every 5 minutes.
-# Neither step needs a credential to look, so the usual case, nothing pending, never opens the vault.
+# Reports a repair whose runner died, then starts the next queued repair; cron, every 5 min.
+# Needs no credential to look, so the usual idle run never opens the vault.
 set -uo pipefail
 
 LOGS=$HOME/routine-logs

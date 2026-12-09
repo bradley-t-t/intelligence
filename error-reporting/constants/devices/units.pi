@@ -1,17 +1,13 @@
-# The reviewed startup units on the Pi: every systemd service or timer enabled at boot that landed
-# through a pull request, one unit name a line. Device Guard reads it (installed as
-# ~/device-guard/units.reviewed): a unit listed here is not a new way in, and a unit listed here that is
-# no longer enabled is a finding. A unit enabled on the Pi that is missing here, and was not there when
-# Device Guard first read the Pi, is a finding too. Add a unit here in the same pull request that adds
-# its unit file; routine-install.sh manifest fails a pull request whose unit file with an [Install]
-# section is missing here. Units from the sunday repository are listed by hand.
-#
+# Units enabled at boot on the Pi, one a line (~/device-guard/units.reviewed). Device Guard reports
+# one listed but off, or one on, missing here and not there when it first read the Pi.
+
+# Add a unit with its unit file; routine-install.sh manifest checks it.
 # From this repository (error-reporting/services/*/):
 device-guard.timer
 error-reporter.service
 machine-sweep.timer
 uptime-monitor.timer
-#
+# Listed by hand: routine-install.sh manifest checks only this repository's unit files.
 # From the sunday repository (deploy/):
 sunday-car.service
 transcripts-sync.timer
