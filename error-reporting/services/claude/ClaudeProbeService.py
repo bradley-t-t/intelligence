@@ -362,7 +362,7 @@ def powershell(script, timeout=120):
 MACHINE_ENV = os.path.join(HOME, ".claude", "machine.env")
 CREDENTIALS = os.path.join(HOME, ".claude", ".credentials.json")
 TOKEN_NAME = "CLAUDE_CODE_OAUTH_TOKEN"
-# A setup-token has no expiry, so one is filed a year out, matching ~/bin/claude-login.py on the Pi:
+# A setup-token has no expiry, so one is filed a year out:
 # nothing tries to refresh it, and a revoked token still shows up as a refused call.
 TOKEN_LIFETIME = 365 * 24 * 3600
 # A login with less than this left is replaced rather than handed to a turn.
