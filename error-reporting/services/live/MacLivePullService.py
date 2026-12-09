@@ -15,8 +15,9 @@ LIVE = os.path.join(DATA, "live-mac.json")
 # dropped one connection. Trimmed to the window it is read over.
 PULLS = os.path.join(DATA, "live-mac-pulls.json")
 WINDOW = 3600
-# The last minute the Mac didn't answer; routine-watchdog.py reads it so a picture gone stale while
-# the Mac slept isn't reported as a fault the minute it wakes.
+# The minutes the Mac didn't answer. routine-watchdog.py reads the last one so a picture gone stale
+# while the Mac slept isn't reported as a fault the minute it wakes, and the windowed list so the
+# minutes a push had no route are not counted against the push. Trimmed to the window it is read over.
 REACH = os.path.join(DATA, "live-mac-reach.json")
 
 DESK = os.environ.get("SUNDAY_LIVE_DESK") or "trenton-mac"
@@ -100,11 +101,20 @@ def answering():
 
 
 def unreachable(now):
-    """Records the Mac unreachable at now, so the watchdog can allow for sleep. A failed write is
-    left alone: the watchdog then judges age alone, louder, and a real fault stays reportable."""
+    """Records the Mac unreachable at now, so the watchdog can allow for sleep, and keeps the minute
+    in a windowed list, so the watchdog can tell which of an hour's late minutes the push had no
+    route for. A failed write is left alone: the watchdog then judges age alone, louder, and a real
+    fault stays reportable."""
+    try:
+        with open(REACH) as handle:
+            had = json.load(handle).get("minutes") or []
+    except (OSError, ValueError, AttributeError):
+        had = []
+    keep = [t for t in had if isinstance(t, (int, float)) and 0 <= now - t <= WINDOW]
+    keep.append(now)
     try:
         with open(REACH + ".tmp", "w") as handle:
-            json.dump({"unreachable_at": now}, handle)
+            json.dump({"unreachable_at": now, "minutes": keep}, handle)
         os.replace(REACH + ".tmp", REACH)
     except OSError:
         pass
