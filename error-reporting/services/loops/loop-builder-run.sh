@@ -1,13 +1,6 @@
 #!/usr/bin/env bash
-# Loop Builder (cron every 10 minutes, under flock, through routine-run.py): while a missing loop waits,
-# a Claude turn builds the worst two on the system charts, a group of gaps with one cause counting as
-# one, or declines one not worth its cost for the systems judge to rule on. The next run starts within
-# ten minutes of it ending. No turn starts when no loop waits, or when neither main nor the waiting
-# tickets changed since a run that built nothing. This script, not the turn, decides whether the run is
-# ok, and it reports a builder that draws its own loop as a check: only the systems judge, after a run
-# proves the loop, may do that. When nothing waits to be built, the turn starts the proof run of each
-# built loop that has none yet, so a fix is proven within the hour rather than at its next schedule.
-# Nothing here ever asks the owner anything: a question the turn writes goes back to the queue.
+# Loop Builder: cron every 10 minutes, under flock. This script, not the Claude turn, decides whether
+# the run is ok; only the systems judge may mark a missing loop's box as checked.
 set -uo pipefail
 
 ID=loop-builder
@@ -89,8 +82,7 @@ done
 
 [ "$TURN" -eq 0 ] || attention "the Loop Builder's turn ended with exit $TURN"
 [ -z "$GRADED" ] || attention "the Loop Builder changed a missing loop's box itself, which only the systems judge may do:$GRADED"
-# Nothing waits on the owner. A question the turn writes anyway goes back to the queue with a
-# SENT-BACK: line, which the prompt tells the next turn to build without him, and never reaches him.
+# A question the turn writes goes back to the queue as a SENT-BACK: line and is built without an answer.
 # Only a ticket the queue would not take, because GitHub could not be written, is a fault.
 UNSENT=
 while IFS= read -r LINE; do

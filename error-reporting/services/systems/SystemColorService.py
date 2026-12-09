@@ -8,9 +8,8 @@ the arrows and the box kinds, never written in an entry, so no chart can color t
 import collections
 import html
 
-# meaning: (what the legend calls it, color on white, color on black). The four hues pass every palette check on both pages
-# (red and green stay at least 8 apart for a reader who cannot tell them apart), each stands at least 3:1 against its page,
-# and the gray is far enough from all four. A good or bad box also carries a tick or a cross, so no meaning rests on color.
+# meaning: (legend name, color on white, color on black). Each is 3:1 against its page, red and green
+# stay at least 8 apart for color-blind readers, and the gray stays clear of all four colors.
 ROLES = {
     "good": ("Helps the Goal", "#00a383", "#2ab593"),
     "bad": ("Works Against the Goal", "#c42b3a", "#dc3b4a"),
@@ -18,11 +17,8 @@ ROLES = {
     "miss": ("A Missing Loop", "#c47f00", "#d28e05"),
     "help": ("A Tool", "#6e6e73", "#7c7c80"),
 }
-# A box that is another system wears its own color, so what this system does itself stands apart from what it leans on.
-# Its mark and arrows keep the meaning of what it does. The color passes every palette check against the five above, and
-# the box also carries the corner arrow that opens the other system, so it is never told by color alone. A box that is
-# another system and also adds to the stock or takes from it keeps the green or red of what it does, with this color on its
-# edge, so another system that drains the stock still reads as a drain.
+# Another system's box also carries the corner arrow, so it is never told by color alone. One that adds
+# to or takes from the stock keeps green or red, with this color on its edge.
 SYSTEM = ("Another System", "#a02f9a", "#cf5fbc")
 LINK_FLOW = {"link-in": "Another System That Adds to the Stock", "link-out": "Another System That Takes From the Stock"}
 # Which way the stock should go decides what is good. The stock itself wears the color of what fills it. A stock that

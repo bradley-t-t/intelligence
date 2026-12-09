@@ -92,9 +92,8 @@ def place(nodes, edges, line, tight=False, reach=True):
         for name in [n for n in nodes if n not in line and n not in misses and step in near(n) and not fed(n)]:
             if name not in slot:
                 at = grow(name, CHECKS, at) + 1
-    # What is left is a group that reaches the steps only through a box the page hid, or through a box placed above.
-    # Each group goes beside what it reaches, or else as high as it fits, into the room the steps leave on the right,
-    # rather than under the whole chart.
+    # A group reaching the steps only through a hidden box or one above goes beside what it reaches,
+    # or as high as fits right of the steps, rather than under the whole chart.
     left = [name for name in nodes if name not in slot]
     while left:
         group, todo = set(), [left[0]]
