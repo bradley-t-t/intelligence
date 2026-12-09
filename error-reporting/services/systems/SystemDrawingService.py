@@ -488,7 +488,8 @@ def views(drawing):
     held = box_kinds(nodes, colors.roles(nodes, edges)[0])
     # A kind this chart has no box of makes no mix of its own.
     have = [key for key, _, _ in KINDS if any(key in kinds for kinds in held.values())]
-    place = {edge_key(e): i for i, e in enumerate(edges)}
+    # An arrow's number is the one draw() gives it: its place once the loops are folded into their boxes, not before.
+    place = {edge_key(e): i for i, e in enumerate(geometry(drawing)[1])}
     whole = {name: box_size(node)[1] for name, node in geometry(drawing)[0].items()}
     whole.update({loop["id"]: height for node in geometry(drawing)[0].values() for loop, _, _, _, height in rows_of(node)})
     found = {}
@@ -531,10 +532,11 @@ def draw(drawing, inline=False):
     # row of its own (key_html), so it keeps the page's width when the chart closes up.
     drop = 0 if inline else key_h + 6
     height = floor + drop + 14
-    font = "font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif"
+    # On the page a chart is set in the page's own type; a stored chart names its own, since a chat gives it none.
+    font = "" if inline else "font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;"
     own = "" if inline else f' class="chart-{uid}"'
     out = [f'<svg xmlns="http://www.w3.org/2000/svg"{own} viewBox="0 {HEAD * inline} {width} {height - HEAD * inline}" role="img" '
-           f'aria-label="{html.escape(drawing["title"])}" style="{font};max-width:{width}px;width:100%;height:auto">']
+           f'aria-label="{html.escape(drawing["title"])}" style="{font}max-width:{width}px;width:100%;height:auto">']
     if not inline:
         out.append(theme(uid))
     out.append("<defs>" + "".join(
@@ -976,11 +978,12 @@ def check(at_door=False):
 
 
 def goal_html(system):
-    return f'<p class="goal"><b>Goal</b>{html.escape(system["goal"])}</p>'
+    return f'<div class="fact"><p class="fl">Goal</p><p>{html.escape(system["goal"])}</p></div>'
 
 
 def stock_html(system, drawing):
-    return f'<p class="goal"><b>The Stock: {html.escape(network.stock_name(drawing))}</b>{html.escape(system["stock"])}</p>'
+    return (f'<div class="fact"><p class="fl">The Stock</p><p class="ft">{html.escape(network.stock_name(drawing))}</p>'
+            f'<p>{html.escape(system["stock"])}</p></div>')
 
 
 def lacks(system):
@@ -1072,9 +1075,9 @@ def page_html():
             f'<section class="view" id="view-{slug}" data-view="{slug}"{last_change(system)}><p class="kind">{html.escape(system["project"])}</p>'
             f'<h1 tabindex="-1">{html.escape(system["name"])}</h1><p class="news" hidden></p>'
             f'<div class="facts">{goal_html(system)}{stock_html(system, system["now"])}</div>'
-            f'{switches(system["now"])}'
-            + (f'<div class="cmpbar"><button type="button" class="compare" aria-pressed="false">Compare With Before</button>'
-               f'<h2 class="cmp">Now: Changed Boxes Are Marked</h2></div>' if system.get("prior") else "") +
+            f'<div class="tools">{switches(system["now"])}'
+            + ('<button type="button" class="compare" aria-pressed="false">Compare With Before</button></div>'
+               '<h2 class="cmp">Now: Changed Boxes Are Marked</h2>' if system.get("prior") else "</div>") +
             f'<div class="plate">{plate(dict(system["now"], slug=slug, title=system["name"], keep=system.get("keep", "low")))}</div>'
             f'{before_html(system)}'
             f'<div class="joins"><div class="jhead"><h2>{heading}</h2>'
