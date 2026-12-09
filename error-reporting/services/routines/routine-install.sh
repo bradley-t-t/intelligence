@@ -83,7 +83,7 @@ EOF
   # Every file beside installed ones is on this list or on not-installed.tsv with a reason, every
   # deploy.map row is here too, and a file an installed file names cannot be kept off.
   found=$(python3 - "$root" "$MANIFEST" <<'PY'
-import os, re, subprocess, sys
+import json, os, re, subprocess, sys
 root, manifest = sys.argv[1], sys.argv[2]
 def rows(path, sep):
     try:
@@ -145,6 +145,13 @@ for path in sorted(listed):
             continue
         if re.search(r"^\[Install\]", text, re.M) and os.path.basename(path) not in reviewed_units:
             print("unreviewed %s can be enabled at boot; add its name to error-reporting/constants/devices/units.pi" % path)
+# A LaunchAgent or scheduled task offbox.json watches on the Mac or the PC is one of the owner's own jobs,
+# and Device Guard raises any it does not find in jobs.offpi, so the job lands with its line there.
+reviewed_jobs = open(os.path.join(root, "error-reporting/constants/devices/jobs.offpi")).read()
+for job in json.load(open(os.path.join(root, "error-reporting/constants/routines/offbox.json"))):
+    named = re.search(r"launchctl list (\S+)|/tn \"([^\"]+)\"", job.get("command", ""))
+    if named and (named.group(1) or named.group(2)) not in reviewed_jobs:
+        print("unreviewed offbox.json %s names a job Device Guard will raise; add its lines to error-reporting/constants/devices/jobs.offpi" % job["id"])
 PY
 )
   if [ -n "$found" ]; then
