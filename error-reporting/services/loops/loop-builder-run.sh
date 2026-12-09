@@ -41,7 +41,7 @@ BASE=$(git rev-parse HEAD)
 python3 $SYSTEMS/LoopTicketService.py sync | tail -1 || attention "the loop tickets could not be kept in step with the charts"
 # Waiting: a loop to build, or a built loop whose proof run nobody has started (no PROOF-RUN: line).
 WAITING=$(gh issue list --repo "$TICKETS" --label loop --state open --limit 1000 --json number,labels,comments \
-  --jq '[.[] | ([.labels[].name]) as $l | select(($l | index("declined") or index("in-progress")) | not)
+  --jq '[.[] | ([.labels[].name]) as $l | select(($l | index("declined") or index("in-progress") or index("needs-approval")) | not)
          | select(($l | index("built") | not) or ([.comments[].body | test("(?m)^PROOF-RUN: ")] | any | not)) | .number] | sort | join(" ")') \
   || attention "the loop tickets could not be read"
 if [ -z "$WAITING" ]; then
