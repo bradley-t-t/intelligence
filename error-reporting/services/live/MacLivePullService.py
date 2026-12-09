@@ -53,7 +53,11 @@ WINDOW = 3600
 REACH = os.path.join(DATA, "live-mac-reach.json")
 
 DESK = os.environ.get("SUNDAY_LIVE_DESK") or "trenton-mac"
-REMOTE = os.environ.get("SUNDAY_LIVE_MACLIVE") or "Development/GitHub/AI/sunday/clients/MacLive.py"
+# Sunday's autodeploy (ops/voice-autodeploy.sh) copies main's push code to ~/.sunday/live on the Mac and
+# points the LaunchAgent at it, so the pull runs that same copy. The Mac's own checkout is only the
+# fallback for a Mac the autodeploy has not reached yet: nothing keeps that checkout on main.
+REMOTE = os.environ.get("SUNDAY_LIVE_MACLIVE") or ".sunday/live/clients/MacLive.py"
+FALLBACK = "Development/GitHub/AI/sunday/clients/MacLive.py"
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=10",
        "-o", "ServerAliveCountMax=3", DESK]
 # Reading the two stores on the Mac is the slow part, and it is slower when the Mac is busy.
@@ -90,7 +94,7 @@ def pull():
     """(the Mac's document, None) or (None, why). Run over ssh, MacLive.py reads the calendar and
     the mail on the Mac itself rather than through the Pi, so this needs nothing of the leg that
     is down."""
-    far = "/usr/bin/python3 " + REMOTE + " print"
+    far = 'f=%s; [ -f "$f" ] || f=%s; /usr/bin/python3 "$f" print' % (REMOTE, FALLBACK)
     try:
         done = subprocess.run(SSH + [far], stdin=subprocess.DEVNULL, capture_output=True,
                               text=True, timeout=PULL_TIMEOUT)
