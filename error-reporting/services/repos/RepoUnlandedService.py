@@ -8,6 +8,7 @@ reported line out once its branch is gone or its check is green, and records it 
 A branch a run deleted that is back under the very head it was deleted at is not settled: its head
 was already proved dead, so it is deleted again and recorded, and one that comes back again within
 COME_BACK_DAYS is raised, because something still pushes it.
+A reported check whose repo has been deleted is settled as well: there is no check left to be red.
 Prints a summary, the waiting items, and `ATTENTION: <reason>` while anything waits. Exits 1 when
 GitHub could not be read."""
 import calendar, importlib.util, json, os, re, sys, time
@@ -32,9 +33,13 @@ CACHE_CAP = 2000
 # copy is still told apart from a new dead branch.
 DELETED_KEEP_DAYS = 30
 CHECK_LINE = re.compile(r"^-\s+([A-Za-z0-9._-]+/[A-Za-z0-9._-]+),\s+job\s+`([^`]+)`")
+# Every reported check names its repo first, whether or not what is red is a named job.
+CHECK_REPO = re.compile(r"^-\s+([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)\b")
 DELETION = re.compile(r"head\s+[0-9a-f]+,\s+deleted\b")
 DATE = re.compile(r"\b(20\d\d-\d\d-\d\d)\b")
 RUNS_READ = 5
+# job_state's answer for a repo GitHub no longer has.
+GONE = object()
 # A branch deleted again that is back again inside this many days is raised: the Ship Janitor no longer
 # pushes such a branch back, so whatever does is a fault to find.
 COME_BACK_DAYS = 7
@@ -140,14 +145,35 @@ def is_settled(repo, branch, sha, settled):
     return any(r == repo and b == branch and sha.startswith(head) for r, b, head in settled)
 
 
+def gone(err):
+    """Whether a gh error says the thing asked for is not there, rather than that GitHub is unwell."""
+    return "404" in str(err) or "Not Found" in str(err)
+
+
 def job_state(repo, job, _runs={}):
-    """The conclusion of the job on main's newest completed run that has it, or None."""
+    """The conclusion of the job on main's newest completed run that has it, None when no run
+    carries it, or GONE when the repo itself is not there any more. A repo that exists but has
+    never run anything answers with an empty list, so a 404 here is the repo, not the job."""
     if repo not in _runs:
-        data = gh("api", "repos/%s/actions/runs?branch=main&status=completed&per_page=%d"
-                  % (repo, RUNS_READ), parse=True)
-        _runs[repo] = data.get("workflow_runs", [])
+        try:
+            data = gh("api", "repos/%s/actions/runs?branch=main&status=completed&per_page=%d"
+                      % (repo, RUNS_READ), parse=True)
+        except RuntimeError as err:
+            if not gone(err):
+                raise
+            _runs[repo] = GONE
+        else:
+            _runs[repo] = data.get("workflow_runs", [])
+    if _runs[repo] is GONE:
+        return GONE
     for run in _runs[repo]:
-        jobs = gh("api", "repos/%s/actions/runs/%s/jobs" % (repo, run["id"]), parse=True)
+        try:
+            jobs = gh("api", "repos/%s/actions/runs/%s/jobs" % (repo, run["id"]), parse=True)
+        except RuntimeError as err:
+            # A run aged out of the log between the two reads: the next run can still carry the job.
+            if not gone(err):
+                raise
+            continue
         for j in jobs.get("jobs", []):
             if j.get("name") == job:
                 return j.get("conclusion")
@@ -190,19 +216,45 @@ def settle_branches(repos, settled):
         _verify.write_beside(str(BRANCHES), body + "\n")
 
 
+def repo_gone(repo, _seen={}):
+    """Whether GitHub no longer has the repo at all."""
+    if repo not in _seen:
+        try:
+            gh("api", "repos/%s" % repo, parse=True)
+            _seen[repo] = False
+        except RuntimeError as err:
+            if not gone(err):
+                raise
+            _seen[repo] = True
+    return _seen[repo]
+
+
 def settle_checks(settled):
-    """Takes out a reported red check once main's newest run of the job is green. Returns the
-    checks still red."""
+    """Takes out a reported red check once main's newest run of the job is green, and any reported
+    check whose repo has been deleted: there is nothing left to be red and nothing for him to
+    decide. The repo is read first because a deleted one 404s on every job read under it, which is
+    what held this whole helper for as long as such a line stayed in the file. Returns the checks
+    still red."""
     if not CHECKS.exists():
         return []
     kept, red, changed = [], [], False
     for block in _verify.blocks(CHECKS.read_text(errors="ignore")):
         m = CHECK_LINE.match(block[0])
+        named = CHECK_REPO.match(block[0])
+        if named and repo_gone(named.group(1)):
+            settled.append(("check", named.group(1), m.group(2) if m else "whole repo",
+                            "acted on: the repo is gone"))
+            changed = True
+            continue
         if not m:
             kept.append(block)
             continue
         repo, job = m.group(1), m.group(2)
         state = job_state(repo, job)
+        if state is GONE:
+            settled.append(("check", repo, job, "acted on: the repo is gone"))
+            changed = True
+            continue
         if state == "success":
             settled.append(("check", repo, job, "acted on: green on main"))
             changed = True
@@ -239,8 +291,12 @@ def main():
     settled = []
     again, failed = delete_again(back, settled)
     settle_branches(repos, settled)
-    red = settle_checks(settled)
-    record(settled)
+    # Whatever has already been deleted on GitHub or taken out of reported-branches.md is recorded
+    # even when the checks read fails, so settled.tsv never trails the work the run really did.
+    try:
+        red = settle_checks(settled)
+    finally:
+        record(settled)
     acted = sum(1 for row in settled if row[3].startswith("acted on"))
     print("unlanded: %d branches with commits main lacks and no PR, %d of them settled in "
           "reported-branches.md, %d back under the head a run deleted; %d reported red checks; "
