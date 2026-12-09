@@ -31,9 +31,21 @@ done
 # What opens at login, and what launchd is running for this user.
 osascript -e 'tell application "System Events" to get name of every login item' 2>/dev/null \
   | tr ',' '\n' | sed 's/^ *//' | while read -r n; do [ -n "$n" ] && item login-items "$n"; done
-launchctl print "gui/$(id -u)" 2>/dev/null \
+# An application.<bundle id> label is an app that is open, which launchd holds only until it quits:
+# no way in, and the apps list below reports a new app. Only a label launchd says it started as an
+# app is left out, so a job that merely takes the name is still listed.
+uid=$(id -u)
+launchctl print "gui/$uid" 2>/dev/null \
   | awk '/^\tservices = \{/ {f=1; next} f && /^\t\}/ {f=0} f {print $NF}' \
   | grep -v -E '^(com\.apple\.|application\.com\.apple\.)' \
+  | while read -r s; do
+      case "$s" in
+        application.*)
+          d=$(launchctl print "gui/$uid/$s" 2>/dev/null) || continue
+          case "$d" in *"spawn type = app"*) continue ;; esac ;;
+      esac
+      printf '%s\n' "$s"
+    done \
   | sed -E 's/(\.[0-9]+)+$//' | sort -u | while read -r s; do item user-services "$s"; done
 
 # Who can log in, who is an admin, and every key that opens this account.
