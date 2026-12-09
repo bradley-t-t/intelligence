@@ -24,8 +24,7 @@ BOT = re.compile(r"\[bot\]$|^dependabot|^github-actions|^renovate", re.I)
 # The Pi's routines commit under the owner's name, so routine churn is told apart by the
 # subject lines they write, not by the author.
 BOT_MSG = re.compile(
-    r"\A(?:Fix what the preview review found|"
-    r"Add preview sites? for |Add \d+ companies and refresh the record|"
+    r"\A(?:Add \d+ companies and refresh the record|"
     r"Re-measure every portfolio site|Bump \S+ from |chore\(deps)|"
     r"portfolio[- ]?captures?|pagespeed|re-?measure|dependabot", re.I)
 MANIFEST = re.compile(

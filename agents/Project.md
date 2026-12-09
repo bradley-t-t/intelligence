@@ -7,7 +7,7 @@ This repo holds the services a Raspberry Pi runs to watch the TaylorURL sites, p
 - The Pi is `sunday-pi` on the LAN and `sunday` over Tailscale. It keeps America/Chicago time.
 - Each live site carries a snippet that sends browser errors to the Pi. Each distinct error becomes a GitHub issue in this repo.
 - The Pi also checks each site every minute and serves the public status feed. It reads client billing in Stripe each morning, checks the owner's machines over SSH, clears junk off them each night, and keeps Claude set up the same on the Mac and the PC.
-- Scheduled Claude Code routines on the Pi work the error tickets, do site maintenance, build preview sites, keep the repos in order, update the sales pipeline, update OneTickBot and review the routines each night.
+- Scheduled Claude Code routines on the Pi work the error tickets, do site maintenance, keep the repos in order, update the sales pipeline, update OneTickBot and review the routines each night.
 - The reporter, the uptime monitor, the device guard and disk upkeep are systemd units and timers. The rest are cron entries.
 - `supabase-cli-agent/services/supabase/SupabaseCLIAgentService.py` runs on the Mac, not the Pi. It lets an SSH session run the Supabase CLI with the Mac's keychain login. `supabase-cli-agent/install.sh` installs it as `~/.local/share/supabase-cli-agent/supabase_cli_agent.py`; keep that installed name, because the LaunchAgent and `~/bin/mac-supabase` name it.
 
