@@ -177,22 +177,22 @@ def known_heads(cwd):
 
 
 def keep_heads(cwd, known, branches):
-    """Saves the heads, kept only for names origin or this checkout still has, so the file never outgrows them."""
+    """Saves the heads origin or this checkout still has, by name or by head, so a rescue push never comes back."""
     live = origin_heads(cwd)
     known.update(live)
-    rows = sorted((n, s) for n, s in known.items() if n in live or n in branches)
+    rows = sorted((n, s) for n, s in known.items() if n in live or n in branches or s in branches.values())
     with open(heads_file(cwd), "w") as handle:
         handle.write("".join("%s\t%s\n" % row for row in rows))
 
 
 def deleted_at(cwd, name, sha, known, live):
-    """The head origin had when it deleted this branch, when this checkout holds nothing beyond it, else None."""
-    gone = known.get(name)
-    if name in live or not gone:
-        return None
-    if subprocess.run(["git", "-C", cwd, "merge-base", "--is-ancestor", sha, gone], capture_output=True).returncode:
-        return None
-    return gone
+    """The head origin had when it deleted this branch or the rescue name a push of it would land under, when this
+    checkout holds nothing beyond it, else None. origin keeps `main`, so only the rescue name can say it went up."""
+    for ref in (name, "rescue/" + sha[:7]):
+        if (gone := known.get(ref)) and ref not in live and not subprocess.run(
+                ["git", "-C", cwd, "merge-base", "--is-ancestor", sha, gone], capture_output=True).returncode:
+            return gone
+    return None
 
 
 def unpushed(cwd, ref, main):
