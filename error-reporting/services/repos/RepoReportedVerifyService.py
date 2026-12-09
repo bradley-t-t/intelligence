@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Removes lines from reported-prs.md whose PR has merged, closed or opened mid-run; keeps a
-dependabot ask on its replacement number. Never rewrites the status line; exits 1 if gh failed."""
+"""Removes lines from reported-prs.md whose PR has merged, closed or opened mid-run, or whose repo
+has been deleted; keeps a dependabot ask on its replacement number. Never rewrites the status line;
+exits 1 if gh failed."""
 import argparse, calendar, json, os, re, subprocess, sys, tempfile, time
 
 BULLET = re.compile(r"^-\s+([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)\s+#(\d+)\b")
@@ -12,7 +13,7 @@ HOME = os.environ.get("REPO_UPKEEP_HOME", "/home/sunday/repo-upkeep")
 REPLACED_WINDOW = 3600
 
 sys.path.insert(0, HOME)
-from snapshot import dependabot_family
+from snapshot import dependabot_family, missing
 
 
 def gh_pr(repo, num):
@@ -149,7 +150,17 @@ def main():
             kept.append(block)
             continue
         repo, num = m.group(1), m.group(2)
-        pr = gh_pr(repo, num)
+        try:
+            pr = gh_pr(repo, num)
+        except RuntimeError as err:
+            # A deleted repo answers nothing about its pull requests, and a line nobody can act on
+            # would fail this helper every hour for as long as it stayed in the file.
+            if not missing(err):
+                raise
+            dropped.append("%s #%s (gone: %s)" % (repo, num, err))
+            if block[0].strip() not in was:
+                notes.append("%s #%s no longer exists, so it needs nothing from you." % (repo, num))
+            continue
         state, why, note = pr.get("state"), None, None
         if state == "MERGED":
             why = "merged at %s" % iso(pr.get("mergedAt"))

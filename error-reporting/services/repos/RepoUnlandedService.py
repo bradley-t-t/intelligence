@@ -16,7 +16,7 @@ from pathlib import Path
 
 HOME = Path(os.environ.get("REPO_UPKEEP_HOME", "/home/sunday/repo-upkeep"))
 sys.path.insert(0, str(HOME))
-from snapshot import DEAD_AGE_HOURS, SETTLED_LINE, gh, compare  # noqa: E402
+from snapshot import DEAD_AGE_HOURS, SETTLED_LINE, gh, compare, missing  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("verify_reported", HOME / "verify-reported.py")
 _verify = importlib.util.module_from_spec(_spec)
@@ -145,11 +145,6 @@ def is_settled(repo, branch, sha, settled):
     return any(r == repo and b == branch and sha.startswith(head) for r, b, head in settled)
 
 
-def gone(err):
-    """Whether a gh error says the thing asked for is not there, rather than that GitHub is unwell."""
-    return "404" in str(err) or "Not Found" in str(err)
-
-
 def job_state(repo, job, _runs={}):
     """The conclusion of the job on main's newest completed run that has it, None when no run
     carries it, or GONE when the repo itself is not there any more. A repo that exists but has
@@ -159,7 +154,7 @@ def job_state(repo, job, _runs={}):
             data = gh("api", "repos/%s/actions/runs?branch=main&status=completed&per_page=%d"
                       % (repo, RUNS_READ), parse=True)
         except RuntimeError as err:
-            if not gone(err):
+            if not missing(err):
                 raise
             _runs[repo] = GONE
         else:
@@ -171,7 +166,7 @@ def job_state(repo, job, _runs={}):
             jobs = gh("api", "repos/%s/actions/runs/%s/jobs" % (repo, run["id"]), parse=True)
         except RuntimeError as err:
             # A run aged out of the log between the two reads: the next run can still carry the job.
-            if not gone(err):
+            if not missing(err):
                 raise
             continue
         for j in jobs.get("jobs", []):
@@ -223,7 +218,7 @@ def repo_gone(repo, _seen={}):
             gh("api", "repos/%s" % repo, parse=True)
             _seen[repo] = False
         except RuntimeError as err:
-            if not gone(err):
+            if not missing(err):
                 raise
             _seen[repo] = True
     return _seen[repo]

@@ -68,7 +68,17 @@ TRANSIENT = re.compile(
     r"timed out|timeout|\bEOF\b|unexpected end of JSON input|"
     r"connection reset|connection refused|connection closed|broken pipe|"
     r"temporary failure in name resolution|no such host|i/o timeout", re.I)
+# gh's words for a thing GitHub does not have: a repo that has been deleted, a number nothing
+# answers to. The opposite of TRANSIENT - trying again never helps - so a caller holding a record
+# of that thing settles its line rather than failing the run. REST says 404, the pull request
+# commands go through GraphQL and say they cannot resolve the name.
+MISSING = re.compile(r"HTTP 404|not found|could not resolve to a", re.I)
 _spent = [0.0]
+
+
+def missing(err):
+    """Whether a gh failure says the thing asked for is not there, rather than that GitHub is unwell."""
+    return bool(MISSING.search(str(err)))
 
 
 def gh(*args, input=None, parse=False):
