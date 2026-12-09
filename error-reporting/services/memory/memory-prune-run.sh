@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Weekly memory prune (cron from Sunday evening, hourly until it is done, through routine-run.py).
-# The notes live on the Mac: MemoryPruneService.py pulls copies, a Claude turn prunes the copies,
-# and the service checks the result and sends back only files nobody changed on the Mac meanwhile.
+# The notes live on the Mac: the turn prunes copies, and only files unchanged on the Mac meanwhile
+# are sent back.
 set -uo pipefail
 
 ID=memory-prune

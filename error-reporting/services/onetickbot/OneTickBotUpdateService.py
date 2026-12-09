@@ -750,12 +750,8 @@ def main():
     try:
         target = observe(state)
     except NetAway as e:
-        # Both reads are network, and nothing can be judged owed without them, so an outage waits
-        # for the next tick and is written to the log alone. It is never reported: the only way a
-        # line here reaches the owner is routine-deliver.py opening a ticket, which needs the
-        # internet the Pi has just lost, and a Pi that is off the internet is already watched from
-        # outside it by the Pi heartbeat workflow, which opens its own ticket when the status feed
-        # stops answering. How long the outage has lasted stays in the log below.
+        # Logged, never reported: a ticket needs the internet just lost, and the heartbeat workflow
+        # already tickets a Pi that is offline.
         blind = state.setdefault("net_blind_since", time.time())
         save_state(state)
         waited = int(time.time() - blind)

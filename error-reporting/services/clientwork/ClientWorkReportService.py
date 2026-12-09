@@ -433,10 +433,8 @@ def build(requests_path, clients_path, out, asof, needs_path=None):
             "waiting": len(ctx["waiting"]), "carried": len(carry),
             "pages": 3 if carry else 2}
 
-# to-do content (Nov 5)
-# The design above is unchanged; only the content is. Page 1: the navy hero with the
-# open count and the date, then one white card holding the to-do list by client.
-# More pages continue the card. No stats, ages, evidence, activity or sources.
+# The second build() below replaces the one above, so editing the first build() or the page
+# functions only it calls changes nothing.
 OVERRIDES = os.path.join(HERE, "overrides.json")
 
 def load_overrides(path=OVERRIDES):
@@ -527,6 +525,8 @@ def paginate(groups, first_room, room):
 def page_num(p, page, total):
     p.text(PW / 2, 26, "%d / %d" % (page, total) if total > 1 else "", 7, "r", FAINT, "c")
 
+# Page 1 is the hero with the open count and date, then one card with the to-do list by client;
+# later pages continue the card. No stats, ages, evidence or sources.
 def build(requests_path, clients_path, out, asof, needs_path=None):
     rdoc = apply_overrides(json.load(open(requests_path)), load_overrides())
     cdoc = json.load(open(clients_path))

@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
-# Cron runs this every three minutes. It starts a run only when RuneLite has a client for a new
-# OSRS revision that main, the Mac or the PC lacks, or when the hourly look at the jar each machine
-# really has is due; the lock stops a second run during a long one.
-# The tick exits 0 when a pass is owed and 3 when nothing is. Any other exit is a crash: its tail
-# goes into a run log with a ROUTINE-STATUS line, linked as the latest log, and the tick exits with
-# it, so routine-run.py files a ticket and closes it on the next clean tick.
+# The --tick call exits 0 when a pass is owed (this starts the run) and 3 when not (this exits 0);
+# any other code is a crash: this exits with it, so routine-run.py tickets it until a clean tick.
 set -uo pipefail
 LOCK=/home/sunday/routine-logs/onetickbot-update.lock
 mkdir -p /home/sunday/routine-logs

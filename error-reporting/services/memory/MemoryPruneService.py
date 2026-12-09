@@ -40,9 +40,8 @@ PACK = ("cd ~/.claude && COPYFILE_DISABLE=1 tar -cf - projects/-Users-trentontay
         "projects/-Users-trentontaylor/memory-archive $(for d in projects/*/memory; do "
         "[ \"$d\" != projects/-Users-trentontaylor/memory ] && [ -n \"$(ls -A \"$d\")\" ] && echo \"$d\"; done)")
 LATE_DAYS = 9
-# The window cron starts the prune in: Sunday 18:10-23:10 and Monday 7:10-21:10, this machine's own
-# time. A prune counts as this week's only when it ran after the window opened, so a run on an
-# off day never cancels the next scheduled one.
+# Cron window: Sunday 18:10-23:10 and Monday 7:10-21:10, local time. A prune counts as this week's
+# only after the window opens, so a run on an off day never cancels the next scheduled one.
 WINDOW_WEEKDAY, WINDOW_HOUR = 6, 18
 
 

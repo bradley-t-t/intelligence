@@ -1,45 +1,6 @@
 #!/usr/bin/env bash
-# Run the TaylorURL client work routine once.
-#
-# Installed at /home/sunday/bin/client-work-run.sh, with everything else in
-# /home/sunday/client-work (requests.json is the source of truth), fired by cron:
-#
-#   0 6 * * *        /home/sunday/bin/routine-run.py business-reports -- /home/sunday/bin/business-reports-run.sh
-#
-# It has no cron line of its own any more: business-reports-run.sh runs it as its
-# "client work" step, under that lock, and pipeline-run.sh after it.
-#
-# Steps, all logged to one file:
-#   1. collect.py    pulls the evidence that work happened: GitHub commits and pull
-#                    requests, the live sites, Claude Code sessions here, and Supabase
-#                    client_sites; the Mac's texts, Claude sessions and checkouts only
-#                    when the Mac is on (skipped, not failed, when it is off, and read
-#                    from where they stopped the next run it is on). The one key
-#                    reaches that one process only.
-#   2. Claude turn   checks each open request against the evidence, applies the owner's
-#                    instructions and overrides, and updates requests.json.
-#                    No keys in its environment, nothing it can send with.
-#   3. validate.py   puts back anything the owner's rules don't allow. Done needs proof.
-#   4. needs.py      what needs the owner today (the client list to confirm, the oldest
-#                    open work, clients whose texts can't be read), plus anything that failed.
-#   5. build_report  Client Work.pdf, two pages (three only when open work overflows),
-#                    into ~/Documents/Business on the Pi (the one copy, replaced in place),
-#                    copied to the Mac's ~/Documents/Business when it is on. Nothing else
-#                    on the Mac is written, and the Mac being off is not a problem.
-#   6. cursors       committed only now, so a failed run is read again next time.
-#
-# This routine maintains the document and messages no one: not a client, and not
-# the owner. It holds no mail key and does not call routine-deliver.py itself, but
-# a bad run is not unreported: its attention line becomes business-reports' status,
-# and that wrapper files a ticket and dispatches a repair turn. A failure is also
-# written into the PDF's "Needs you" panel (as "Routine: ...") and this log, and
-# the run still exits 0 so the next morning simply tries again. Do not add a
-# second failure path here.
-#
-# --retry is accepted and does nothing: the document no longer waits on the Mac.
-#
-# The owner (or an agent acting for the owner) can leave instructions as text files in
-# /home/sunday/client-work/instructions/pending/. The next run applies them and moves them to done/.
+# Run by business-reports-run.sh and client-work-catchup.sh; it messages no one and sends no mail.
+# Problems go only in its ROUTINE-STATUS line, which both callers relay: add no second failure path.
 set -uo pipefail
 
 ID=client-work
@@ -53,6 +14,7 @@ RUN="$CWD/runs/$STAMP"
 CRED=/home/sunday/bin/with-credential.py
 DOC="Client Work.pdf"
 RETRY=0
+# --retry stops after the input check and exits 0 without a run.
 [ "${1:-}" = "--retry" ] && RETRY=1
 
 mkdir -p "$LOGS" "$CWD/instructions/pending" "$CWD/instructions/done" "$CWD/backups"
@@ -93,6 +55,8 @@ cp "$CWD/requests.json" "$CWD/backups/requests-$STAMP.json"
 cp "$CWD/clients.json" "$CWD/backups/clients-$STAMP.json"
 ls -1t "$CWD"/backups/requests-*.json 2>/dev/null | tail -n +61 | xargs -r rm -f
 ls -1t "$CWD"/backups/clients-*.json 2>/dev/null | tail -n +61 | xargs -r rm -f
+# Text files in instructions/pending are the owner's instructions for the turn; step 6 moves them
+# to done/.
 python3 - "$CWD/instructions/pending" "$RUN/instructions.json" <<'PY'
 import json, os, sys
 d, out = sys.argv[1], sys.argv[2]
@@ -102,6 +66,7 @@ PY
 
 # 1. collect
 say "collect"
+# The Supabase key reaches this one process only, never the Claude turn.
 timeout 2400 "$CRED" supabase-service-role-sunday=SUPABASE_SERVICE_ROLE_KEY \
   -- python3 "$CWD/collect.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("collect exited $?")
 if [ ! -s "$RUN/digest.json" ]; then
@@ -122,6 +87,8 @@ else
   export ROUTINE_DEADLINE_EPOCH=$(( $(date +%s) + LIMIT ))
   export CLIENT_WORK_RUN="$RUN"
   say "claude turn"
+  # The turn runs with permissions skipped and inherits machine.env: never export a mail or service
+  # key into this environment.
   CLAUDE=$(command -v claude || echo "$HOME/.local/bin/claude")
   ( cd "$CWD" && timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions < "$LOGS/$ID.prompt" ) > "$RUN/turn.log" 2>&1
   TURN=$?
@@ -130,7 +97,7 @@ else
   [ "$TURN" -ne 0 ] && PROBLEMS+=("Claude turn exited $TURN")
   case "$TURNLINE" in *attention*) PROBLEMS+=("${TURNLINE#ROUTINE-STATUS: attention }");; "") PROBLEMS+=("Claude turn printed no status line");; esac
 
-  # 3. rules
+  # 3. rules: validate.py corrects what the owner's rules don't allow; Done needs evidence
   say "validate"
   python3 "$CWD/validate.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("requests.json was broken after the turn and was restored")
 fi
@@ -151,7 +118,7 @@ else
 fi
 
 if [ -s "$RUN/digest.json" ]; then
-  # 6. cursors
+  # 6. cursors, saved last: a run that stops before this step reads the same items again next time
   python3 - "$CWD/state.json" "$RUN/cursors.json" "$STAMP" <<'PY'
 import json, os, sys, time
 sp, cp, stamp = sys.argv[1:]
