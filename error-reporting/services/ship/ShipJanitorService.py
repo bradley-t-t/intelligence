@@ -27,6 +27,11 @@ RESCUED = ".rescued-to-origin"
 # In each checkout's git folder: the last head this janitor saw origin hold for every branch name, so a branch
 # deleted on origin, even by a fetch that pruned it before this run, is known by the head it was deleted at.
 ORIGIN_HEADS = "janitor-origin-heads"
+# Reflog subjects that only move HEAD onto a commit something else wrote: a checkout, a reset, a clone, a fetch
+# or a fast-forward. A commit this checkout only visited is origin's own and cannot be work this disk holds
+# alone, so it is never counted as dropped even once origin has deleted the branch it was the tip of.
+FETCHED = re.compile(r"^(checkout:|reset:|clone:|fetch|pull|switch:|branch:|rebase \((start|abort|finish)\))"
+                     r"|: Fast-forward$")
 report = {"host": socket.gethostname(), "checkouts": 0, "pushed": [], "swept": [], "left": [], "errors": [],
           "dropped": [], "kept": []}
 
@@ -146,6 +151,23 @@ def landed(cwd, ref, main):
     return git(cwd, "cherry", main, squashed).startswith("-")
 
 
+def squashed_onto(cwd, sha, main):
+    """True when main carries a commit made no earlier than this one and holding the same subject, give or take
+    the `(#12)` a squash merge adds. GitHub's squash keeps the subject and rewrites the patch against main's head
+    at merge time, so once main has moved under the branch neither `git cherry` nor the blobs can tell that the
+    work landed. This only ever stops a report, never a branch delete: a wrong yes here costs a quiet night,
+    and in `landed` it would cost the branch."""
+    subject, _, when = git(cwd, "log", "-1", "--format=%s%x09%ct", sha, check=False).rpartition("\t")
+    base = git(cwd, "merge-base", main, sha, check=False)
+    if not subject or not base:
+        return False
+    # The date is what keeps an older namesake out: a routine that repeats its subjects week to week can only
+    # be answered for by a commit that landed after the one in hand.
+    same = re.compile(re.escape(subject) + r"( \(#\d+\))?\t(\d+)$")
+    found = git(cwd, "log", "--format=%s%x09%ct", "-F", "--grep", subject, "%s..%s" % (base, main), check=False)
+    return any(hit and int(hit.group(2)) >= int(when) for hit in map(same.match, found.splitlines()))
+
+
 def origin_heads(cwd):
     """Every branch origin holds as this checkout last fetched it, name to head."""
     rows = git(cwd, "for-each-ref", "refs/remotes/origin", "--format=%(refname:lstrip=3)\t%(objectname)")
@@ -206,6 +228,10 @@ def dropped(cwd, main):
         # The tip HEAD moved away from: one agent's work undone by another that did not know of it.
         if subject.startswith("reset:") or subject.startswith("checkout:"):
             tips.append(rows[index + 1][0])
+    # A commit this checkout wrote has a reflog entry of its own that is not one of the moves onto something
+    # fetched. Reading a remote branch and stepping off it again loses nothing, so those tips are left alone.
+    written = {row[0] for row in rows if not FETCHED.search(row[2])}
+    tips = [t for t in tips if t in written]
     # Written into .git/janitor-dropped so a commit is never counted or pushed twice.
     seen_file = os.path.join(git(cwd, "rev-parse", "--absolute-git-dir"), "janitor-dropped")
     seen = set(open(seen_file).read().split()) if os.path.isfile(seen_file) else set()
@@ -215,6 +241,12 @@ def dropped(cwd, main):
     loose = set(git(cwd, "rev-list", "--no-walk", *tips, "--not", "--all", check=False).split())
     heads = git(cwd, "for-each-ref", "refs/heads", "refs/remotes/origin", "--format=%(objectname)").split()
     for tip in [t for t in tips if t in loose and not landed(cwd, t, main)]:
+        if squashed_onto(cwd, tip, main):
+            report["kept"].append("%s: commit %s was left behind by a reset or a branch delete, and its work is "
+                                  "on main under a squash merge, so it is not pushed back" % (cwd, tip[:7]))
+            if not DRY:
+                seen.add(tip)
+            continue
         base = git(cwd, "merge-base", main, tip, check=False)
         names = git(cwd, "diff", "--name-only", "--no-renames", base, tip, check=False).splitlines() if base else []
         gone = []
