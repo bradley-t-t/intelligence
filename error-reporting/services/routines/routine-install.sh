@@ -137,6 +137,24 @@ for path in sorted(listed):
             continue
         if re.search(r"^\[Install\]", text, re.M) and os.path.basename(path) not in reviewed_units:
             print("unreviewed %s can be enabled at boot; add its name to error-reporting/constants/devices/units.pi" % path)
+# A file with a line cap is refused at the door when a change leaves it over, because the nightly
+# review only ever counted it: ship-watch.py and ship-janitor.py sat 205 and 135 lines over a cap of
+# 250 for weeks while the count reported it every night and nothing acted. The figures are written
+# here as the installed path each cap names, and installed.tsv is what turns that path back into the
+# file in this repository. The nightly review prints the same two figures in its recap and its prompt
+# says they are held here, so a change to one is a change to both.
+for installed_path, cap in (("/bin/ship-watch.py", 470), ("/ship/ship-janitor.py", 400)):
+    source = next((s for s, t in pairs if t.endswith(installed_path)), None)
+    if not source:
+        print("nocap     no line installs %s, so its line cap checks nothing" % installed_path)
+        continue
+    try:
+        held = len(open(os.path.join(root, source)).read().splitlines())
+    except OSError:
+        continue
+    if held > cap:
+        print("overcap   %s is %d lines, over its cap of %d; cut it before adding to it, or move the cap here and in the review, and say why" % (source, held, cap))
+
 # A LaunchAgent or scheduled task offbox.json watches on the Mac or the PC is one of the owner's own jobs,
 # and Device Guard raises any it does not find in jobs.offpi, so the job lands with its line there.
 reviewed_jobs = open(os.path.join(root, "error-reporting/constants/devices/jobs.offpi")).read()
