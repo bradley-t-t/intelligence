@@ -8,7 +8,7 @@ Read these before you touch anything, they are the rules:
 - `/home/sunday/ship/SHIP.md`: how to land a change on main
 - `/home/sunday/repo-upkeep/voice-guide.md`: Trenton's voice for anything you write
 - `/home/sunday/repo-upkeep/ai-tells-checklist.md`: what makes a profile README read as AI-written
-- `/home/sunday/repo-upkeep/reported-prs.md`: the open PRs you have already put to Trenton. Create it if it isn't there, and append to it when you report one, so he hears about a PR once.
+- `/home/sunday/repo-upkeep/reported-prs.md`: the open PRs you have already put to Trenton. Create it if it isn't there, and append to it when you report one, so he hears about a PR once. It stops a second report and nothing else: every dependency bump line in it is re-tested against the small-bump rule in standard.md on every run, landed if it passes, and its line deleted - see Small bumps below.
 - `/home/sunday/repo-upkeep/reported-checks.md`: the same for a check that was red before you touched the repo. Create it if it isn't there, and append to it when you report one.
 - `/home/sunday/repo-upkeep/reported-branches.md`: the same for a branch holding unique unmerged work, and the record of every branch a run has deleted as rewritten past. Create it if it isn't there, and append to it when you report one or delete one, with the head SHA. A branch in that file is settled: leave it and say nothing about it. It is also how the runner's count tells a dead branch nobody has seen from one a run already deleted that a checkout pushed back.
 
@@ -20,7 +20,7 @@ The list is at the end of this prompt, as JSON from the check. Each repo has a `
 - `branches`: only the branching rules from the standard, plus whatever pull requests the list names below. Routine churn (PageSpeed measures, portfolio captures, dependabot commits) lands here and needs nothing else.
 - `open PRs waiting: #n` is a reason of its own, and it is not churn. Those pull requests have been open a day or more and no turn has ever been given them, so work every one of them under Open PRs in standard.md: close the ones main already has, unblock the machine's own, and put what is left to Trenton once, in reported-prs.md. The repo itself may need nothing; the pull requests are the work. The check only raises each one once, so a PR you leave without an answer is a PR nobody hears about again.
 - `branches with commits main lacks and no PR: ...` names branches a day old that no turn has been given, in a repo that may be quiet otherwise. Work each one under Branching in standard.md: delete it when it is dead by one of those tests, and report what is left once, in reported-branches.md.
-- A pull request the list does **not** name is not yours this run, whatever scope its repo came in at. It is either one a turn has already answered or one that has not been open a day yet, and the check raises it the day it comes due, as a reason of its own, without anybody asking. So leave it where it is: don't read it, don't judge it, and never put it to Trenton. A bump dependabot opened this morning has not finished moving - it closes its own pull request and opens a replacement within seconds of the base branch shifting - and a repo woken for an About box edit is not the hour to decide it. The one thing that doesn't wait is the machine's own parked pull request under Open PRs in standard.md: automerge-unblock.py re-asserts that every hour whether a turn ever sees it.
+- A pull request the list does **not** name is not yours this run, whatever scope its repo came in at, with the two standing exceptions: the machine's own parked pull request under Open PRs in standard.md, and a dependency bump already listed in reported-prs.md, which Small bumps below re-tests every run. Otherwise it is either one a turn has already answered or one that has not been open a day yet, and the check raises it the day it comes due, as a reason of its own, without anybody asking. So leave it where it is: don't read it, don't judge it, and never put it to Trenton. A bump dependabot opened this morning has not finished moving - it closes its own pull request and opens a replacement within seconds of the base branch shifting - and a repo woken for an About box edit is not the hour to decide it. The one thing that doesn't wait is the machine's own parked pull request under Open PRs in standard.md: automerge-unblock.py re-asserts that every hour whether a turn ever sees it.
 - `bradley-t-t/bradley-t-t` and `TaylorURL/.github` appear when a repo was added, deleted, renamed, archived, or had its description or visibility changed. Make the two profile READMEs (`README.md` and `profile/README.md`, the only READMEs this routine touches) match: every project that is not archived by its current name and link (a listed repo that becomes archived has its line removed), nothing claimed that the code doesn't back, the two spoilers, no gaming repos.
 
 A repo that already meets the standard gets no commit. Most runs should end with nothing changed.
@@ -64,6 +64,17 @@ turn's job:
 
 A pull request you left on auto-merge is not `attention` and does not go in
 reported-prs.md. standard.md says why under Open PRs.
+
+## Small bumps
+
+Every run, whatever woke it, do this before you write the summary. It is cheap and it is the only thing that ever takes a stranded bump off Trenton's plate.
+
+1. Read every dependency line in `/home/sunday/repo-upkeep/reported-prs.md`, plus any bump the change list named.
+2. For each, read the live pull request (`gh pr view <n> --repo <repo> --json state,mergeStateStatus,files,headRefOid` and `gh pr checks <n> --repo <repo>`) and apply the small-bump rule in standard.md: inside its major, manifests and lockfiles only, CLEAN, and the required `check` green on that head.
+3. One that passes goes on `gh pr merge <n> --auto --squash` and its line comes out of reported-prs.md in the same run. One that is superseded by a newer pull request for the same ask is closed, naming the newer. One that is a major, or whose gate is red, missing or behind, keeps its line and stays Trenton's.
+4. Say in the summary how many you landed and how many lines you removed, and name the ones left as his with the reason - major, or the gate.
+
+The count this is measured by: at the end of a run, no line in reported-prs.md is a patch or minor dependency bump whose gate is green. A line that is one means the run left work it was supposed to do.
 
 ## How to finish
 
