@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="chart-agent-coordination" viewBox="0 0 771 1304" role="img" aria-label="Agent Coordination" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:771px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-agent-coordination" viewBox="0 0 770 1304" role="img" aria-label="Agent Coordination" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:770px;width:100%;height:auto">
 <style>.chart-agent-coordination { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --good: #00a383; --bad: #c42b3a; --loop: #1b64be; --miss: #c47f00; --help: #6e6e73; --system: #a02f9a; } @media (prefers-color-scheme: dark) { .chart-agent-coordination { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --good: #2ab593; --bad: #dc3b4a; --loop: #338ced; --miss: #d28e05; --help: #7c7c80; --system: #cf5fbc; } } [data-mode=light] .chart-agent-coordination, [data-theme=light] .chart-agent-coordination { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --good: #00a383; --bad: #c42b3a; --loop: #1b64be; --miss: #c47f00; --help: #6e6e73; --system: #a02f9a; } [data-mode=dark] .chart-agent-coordination, [data-theme=dark] .chart-agent-coordination { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --good: #2ab593; --bad: #dc3b4a; --loop: #338ced; --miss: #d28e05; --help: #7c7c80; --system: #cf5fbc; }</style>
 <defs><marker id="agent-coordination-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="agent-coordination-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--bad)"/></marker><marker id="agent-coordination-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--loop)"/></marker><marker id="agent-coordination-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--miss)"/></marker><marker id="agent-coordination-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--help)"/></marker></defs>
-<rect width="771" height="1304" style="fill:var(--label)"/>
+<rect width="770" height="1304" style="fill:var(--label)"/>
 <text x="24" y="27" style="fill:var(--text);font-size:15px;font-weight:700;letter-spacing:-.01em">Agent Coordination</text>
 <g transform="translate(0 52)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:var(--help);fill-opacity:0.3;stroke:var(--help);stroke-width:2.2"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Agents at Work (Keep It Moving)</text><rect x="308" y="-10" width="16" height="12" rx="4" style="fill:var(--good);fill-opacity:0.16;stroke:var(--good);stroke-width:1.3"/><path d="M313.3 -3.8L315.2 -1.9L318.9 -6.1" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M327 -4L339 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M338 -8L345 -4L338 0z" style="fill:var(--good)"/><text x="350" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><rect x="447" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.16;stroke:var(--bad);stroke-width:1.3"/><path d="M452.8 -6.2L457.2 -1.8M457.2 -6.2L452.8 -1.8" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/><path d="M466 -4L478 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M477 -8L484 -4L477 0z" style="fill:var(--bad)"/><text x="489" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><rect x="24" y="10" width="16" height="12" rx="4" style="fill:var(--loop);fill-opacity:0.16;stroke:var(--loop);stroke-width:1.3"/><path d="M43 16L55 16" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M54 12L61 16L54 20z" style="fill:var(--loop)"/><text x="66" y="20" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><rect x="168" y="10" width="16" height="12" rx="4" style="fill:var(--miss);fill-opacity:0;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M187 16L199 16" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M198 12L205 16L198 20z" style="fill:var(--miss)"/><text x="210" y="20" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><rect x="307" y="10" width="16" height="12" rx="4" style="fill:var(--help);fill-opacity:0;stroke:var(--help);stroke-width:1.3"/><text x="329" y="20" style="fill:var(--soft);font-size:10.5px">A Tool</text><rect x="378" y="10" width="16" height="12" rx="4" style="fill:var(--system);fill-opacity:0.16;stroke:var(--system);stroke-width:1.3"/><path d="M383 18.5L389 12.5M384.6 12.5L389 12.5L389 16.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/><text x="400" y="20" style="fill:var(--soft);font-size:10.5px">Another System</text></g><g transform="translate(0 46)">
 <path d="M225.5 310.0L225.5 356.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#agent-coordination-good)"/>
 <path d="M225.5 543.0L225.5 589.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#agent-coordination-good)"/>
 <path d="M225.5 174.0L225.5 220.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-loop)"/>
-<path d="M474.5 444.0L338.5 444.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-loop)"/>
-<path d="M474.0 265.0L327.0 265.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-loop)"/>
+<path d="M474.0 444.0L338.5 444.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-loop)"/>
+<path d="M473.5 265.0L327.0 265.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-loop)"/>
 <path d="M472.0 822.0L387.0 822.0L387.0 455.0L338.5 455.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-loop)"/>
-<path d="M585.0 957.0L585.0 1101.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-loop)"/>
-<path d="M474.0 1161.0L44.0 1161.0L44.0 449.5L112.5 449.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-loop)"/>
+<path d="M584.5 957.0L584.5 1101.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-loop)"/>
+<path d="M473.5 1161.0L44.0 1161.0L44.0 449.5L112.5 449.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-loop)"/>
 <rect x="124.5" y="72.0" width="202" height="99" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
 <circle cx="138.5" cy="86.0" r="3.4" style="fill:var(--help)"/>
 <text x="146.5" y="89.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 1 · A Tool</text>
@@ -20,13 +20,13 @@
 <text x="225.5" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Two skills and a memory note</text>
 <text x="225.5" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">say at most 24 agents run</text>
 <text x="225.5" y="155.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">at once.</text>
-<rect x="477.5" y="400.0" width="215" height="99" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
-<circle cx="491.5" cy="414.0" r="3.4" style="fill:var(--help)"/>
-<text x="499.5" y="417.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
-<text x="585.0" y="438.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Computer Use Block</text>
-<text x="585.0" y="453.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A hook on the Mac denies the</text>
-<text x="585.0" y="468.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">computer-use tools, so no</text>
-<text x="585.0" y="483.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">approval card stalls an agent.</text>
+<rect x="477.0" y="400.0" width="215" height="99" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
+<circle cx="491.0" cy="414.0" r="3.4" style="fill:var(--help)"/>
+<text x="499.0" y="417.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
+<text x="584.5" y="438.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Computer Use Block</text>
+<text x="584.5" y="453.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A hook on the Mac denies the</text>
+<text x="584.5" y="468.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">computer-use tools, so no</text>
+<text x="584.5" y="483.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">approval card stalls an agent.</text>
 <rect x="127.0" y="223.0" width="197" height="84" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
 <path d="M137.6 237.2L140.0 239.6L144.6 234.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
 <text x="149.0" y="240.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 2 · Adds to the Stock</text>
@@ -82,56 +82,56 @@
 <text x="225.5" y="994.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">with 3 or more refused waits in a</text>
 <text x="225.5" y="1008.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">week, so its prompt is changed</text>
 <text x="225.5" y="1021.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">and its turns are not wasted.</text>
-<rect x="477.0" y="223.0" width="216" height="84" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
-<circle cx="491.0" cy="237.0" r="3.4" style="fill:var(--help)"/>
-<text x="499.0" y="240.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
-<path d="M677.0 237.0L684.0 230.0M678.6 230.0L684.0 230.0L684.0 235.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="585.0" y="261.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Own Worktree</text>
-<text x="585.0" y="276.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A rule in CLAUDE.md gives each</text>
-<text x="585.0" y="291.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">session its own branch and folder.</text>
-<rect x="475.0" y="690.0" width="220" height="264" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
+<rect x="476.5" y="223.0" width="216" height="84" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
+<circle cx="490.5" cy="237.0" r="3.4" style="fill:var(--help)"/>
+<text x="498.5" y="240.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
+<path d="M676.5 237.0L683.5 230.0M678.1 230.0L683.5 230.0L683.5 235.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="584.5" y="261.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Own Worktree</text>
+<text x="584.5" y="276.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A rule in CLAUDE.md gives each</text>
+<text x="584.5" y="291.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">session its own branch and folder.</text>
+<rect x="475.0" y="690.0" width="219" height="264" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
 <circle cx="489.0" cy="704.0" r="3.4" style="fill:var(--loop)"/>
 <text x="497.0" y="707.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<path d="M679.0 704.0L686.0 697.0M680.6 697.0L686.0 697.0L686.0 702.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="585.0" y="728.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Check Before Edits</text>
-<text x="585.0" y="743.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A rule in CLAUDE.md has each</text>
-<text x="585.0" y="758.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">agent read the other agents,</text>
-<text x="585.0" y="773.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">worktrees and pull requests.</text>
-<rect x="484.6" y="789.0" width="200.7" height="155.0" rx="11" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"/>
-<circle cx="496.6" cy="801.0" r="3.4" style="fill:var(--loop)"/>
-<text x="504.6" y="804.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Shows</text>
-<path d="M670.4 802.0L677.4 795.0M672.0 795.0L677.4 795.0L677.4 800.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="585.0" y="823.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Unpushed and Dropped Work</text>
-<text x="585.0" y="836.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">At 7:30 PM the janitor pushes</text>
-<text x="585.0" y="850.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">commits found only on the Mac,</text>
-<text x="585.0" y="863.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">the PC or the Pi, so a repair</text>
-<text x="585.0" y="877.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">turn can see them.</text>
-<text x="585.0" y="890.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">It rescues a commit one agent&#x27;s</text>
-<text x="585.0" y="904.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">reset or branch delete left</text>
-<text x="585.0" y="917.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">behind and raises it, which it</text>
-<text x="585.0" y="931.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">has not needed to do yet.</text>
-<rect x="477.0" y="1104.0" width="216" height="114" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
-<circle cx="491.0" cy="1118.0" r="3.4" style="fill:var(--help)"/>
-<text x="499.0" y="1121.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
-<text x="585.0" y="1142.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Message</text>
-<text x="585.0" y="1157.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Only an agent changing the same</text>
-<text x="585.0" y="1172.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">files or system is told. One with</text>
-<text x="585.0" y="1187.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">no overlap gets one line back,</text>
-<text x="585.0" y="1202.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and the owner never hears of it.</text>
+<path d="M678.0 704.0L685.0 697.0M679.6 697.0L685.0 697.0L685.0 702.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="584.5" y="728.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Check Before Edits</text>
+<text x="584.5" y="743.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A rule in CLAUDE.md has each</text>
+<text x="584.5" y="758.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">agent read the other agents,</text>
+<text x="584.5" y="773.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">worktrees and pull requests.</text>
+<rect x="485.0" y="789.0" width="199.0" height="155.0" rx="11" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"/>
+<circle cx="497.0" cy="801.0" r="3.4" style="fill:var(--loop)"/>
+<text x="505.0" y="804.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Shows</text>
+<path d="M669.0 802.0L676.0 795.0M670.6 795.0L676.0 795.0L676.0 800.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="584.5" y="823.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Unpushed and Dropped Work</text>
+<text x="584.5" y="836.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">At 7:30 PM the janitor pushes</text>
+<text x="584.5" y="850.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">commits found only on the Mac,</text>
+<text x="584.5" y="863.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">the PC or the Pi, so a repair</text>
+<text x="584.5" y="877.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">turn can see them.</text>
+<text x="584.5" y="890.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">It pushes a commit one agent&#x27;s</text>
+<text x="584.5" y="904.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">reset or branch delete left</text>
+<text x="584.5" y="917.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">behind to a rescue branch and</text>
+<text x="584.5" y="931.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">raises it.</text>
+<rect x="476.5" y="1104.0" width="216" height="114" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
+<circle cx="490.5" cy="1118.0" r="3.4" style="fill:var(--help)"/>
+<text x="498.5" y="1121.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
+<text x="584.5" y="1142.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Message</text>
+<text x="584.5" y="1157.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Only an agent changing the same</text>
+<text x="584.5" y="1172.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">files or system is told. One with</text>
+<text x="584.5" y="1187.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">no overlap gets one line back,</text>
+<text x="584.5" y="1202.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and the owner never hears of it.</text>
 <rect x="202.4" y="324.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="225.5" y="336.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Starts</text>
 <rect x="196.7" y="557.0" width="57.6" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="225.5" y="569.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Finishes</text>
 <rect x="202.4" y="188.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="225.5" y="200.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Limits</text>
-<rect x="383.4" y="435.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="406.5" y="447.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Denies</text>
-<rect x="368.9" y="256.0" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="400.5" y="268.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Separates</text>
+<rect x="383.1" y="435.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="406.2" y="447.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Denies</text>
+<rect x="368.6" y="256.0" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="400.2" y="268.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Separates</text>
 <rect x="375.1" y="813.0" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="421.0" y="825.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Checks overlap</text>
-<rect x="567.6" y="1020.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="585.0" y="1032.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Asks</text>
-<rect x="235.9" y="1152.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="259.0" y="1164.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Splits</text>
+<rect x="567.1" y="1020.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="584.5" y="1032.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Asks</text>
+<rect x="235.7" y="1152.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="258.8" y="1164.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Splits</text>
 </g></svg>
