@@ -5,6 +5,7 @@ A new or still-open finding ends the run with `attention`; `show` lists them, on
 import fcntl
 import getpass
 import hashlib
+import ipaddress
 import json
 import os
 import re
@@ -71,6 +72,9 @@ SAFE_CAP = 40
 
 # A daily scan, not one every run.
 PATCH_EVERY_SECONDS = 20 * 3600
+
+# How many passes a device remembers, so a run can print and count every one of them.
+PASSED_CAP = 100
 
 
 def load(path, default):
@@ -231,10 +235,44 @@ def reviewed_safe(device):
     return patterns, problems
 
 
-def assess(entry, lists, facts, alerts, reviewed=None, units=None, jobs=None, safe=None):
+def in_prefixes(network, prefixes):
+    """True when a login source's network sits inside one of the prefixes config.json names as home.
+    The prefix is read from the config and never hardcoded: the home IPv6 /64 rotates, so no fixed
+    pattern can name it, and a prefix shorter than a /64 covers it as it moves."""
+    try:
+        source = ipaddress.ip_network(network, strict=False)
+    except ValueError:
+        return False
+    for prefix in prefixes:
+        try:
+            home = ipaddress.ip_network(prefix, strict=False)
+        except ValueError:
+            continue
+        if source.version == home.version and source.subnet_of(home):
+            return True
+    return False
+
+
+def named_pass(list_name, item, patterns, home_prefixes):
+    """The name of the rule that passes this item, or None when no rule does. Every pass is named, so
+    the run prints and counts it: a finding that stopped being raised silently is a check nobody can
+    see has gone, and a pass nobody can count is one nobody can tell has grown."""
+    if any(pattern.fullmatch(item) for pattern in patterns):
+        return "known-safe list"
+    if list_name == "ssh-logins" and home_prefixes:
+        _, found, source = item.partition(" from ")
+        if found and in_prefixes(source, home_prefixes):
+            return "home network prefix"
+    return None
+
+
+def assess(entry, lists, facts, alerts, reviewed=None, units=None, jobs=None, safe=None,
+           home_prefixes=(), passed=None):
     """Every finding for one device this run, keyed so a finding keeps its key. `reviewed` and `units`
     are the reviewed crontab copy and startup units for this machine, None for every other device. `safe`
-    is what reviewed_safe gives for this device: a new item a reviewer passed there is not a finding."""
+    is what reviewed_safe gives for this device: a new item a reviewer passed there is not a finding,
+    `home_prefixes` is what config.json names as the owner's own networks, and every pass a rule
+    makes is appended to `passed` by the name of the rule that made it."""
     baseline = entry.get("baseline")
     if baseline is None:
         baseline = {"lists": {k: sorted(v) for k, v in lists.items()}, "facts": dict(facts)}
@@ -255,11 +293,16 @@ def assess(entry, lists, facts, alerts, reviewed=None, units=None, jobs=None, sa
         # what that list holds for this device.
         if jobs:
             known |= jobs["lists"].get(list_name, set())
-        passed = (safe or ({}, []))[0].get(list_name, [])
+        patterns = (safe or ({}, []))[0].get(list_name, [])
         for item in sorted(items - known):
-            # A reviewer outside the guard passed this item by a pull request, so it does not stand
-            # among the findings and hide a real new way in.
-            if any(pattern.fullmatch(item) for pattern in passed):
+            # A reviewer outside the guard passed this item by a pull request, or a rule recognises
+            # the owner's own network, so it does not stand among the findings and hide a real new
+            # way in. Which rule passed it is recorded, so the run says so and counts it.
+            rule = named_pass(list_name, item, patterns, home_prefixes)
+            if rule:
+                if passed is not None:
+                    passed.append("%s passed this %s: %s" % (
+                        rule, LABELS.get(list_name, list_name), item))
                 continue
             findings["new:%s:%s" % (list_name, digest(item))] = "New %s: %s" % (
                 LABELS.get(list_name, list_name), item)
@@ -310,7 +353,7 @@ def assess(entry, lists, facts, alerts, reviewed=None, units=None, jobs=None, sa
     return findings
 
 
-def check(device, entry, now):
+def check(device, entry, now, home_prefixes=()):
     """Reads one device, updates its entry, and returns nothing."""
     patch = device.get("patch") and device["kind"] == "windows" and \
         now - entry.get("last_patch", 0) >= PATCH_EVERY_SECONDS
@@ -335,9 +378,11 @@ def check(device, entry, now):
         return
     lists, facts, infos, alerts = parse(output)
     local = device.get("local")
+    passed = []
     current = assess(entry, lists, facts, alerts, reviewed_cron() if local else None,
                      reviewed_units() if local else None, reviewed_jobs(device["name"]),
-                     reviewed_safe(device["name"]))
+                     reviewed_safe(device["name"]), home_prefixes, passed)
+    entry["passed"] = sorted(passed)[:PASSED_CAP]
     previous = rekeyed(entry.get("findings", {}))
     entry["findings"] = {
         key: {"text": text, "since": previous.get(key, {}).get("since", now)}
@@ -376,7 +421,9 @@ def run_all():
     before = {name: set(rekeyed(entry.get("findings", {}))) | set(entry.get("seen", []))
               for name, entry in devices.items()}
     with ThreadPoolExecutor(max_workers=len(config["devices"])) as pool:
-        jobs = {device["name"]: pool.submit(check, device, devices.setdefault(device["name"], {}), now)
+        home_prefixes = config.get("home_prefixes", [])
+        jobs = {device["name"]: pool.submit(check, device, devices.setdefault(device["name"], {}),
+                                            now, home_prefixes)
                 for device in config["devices"]}
     for name, job in jobs.items():
         try:
@@ -392,10 +439,17 @@ def run_all():
     state["checked_at"] = now
     save_state(state)
     total = sum(len(e.get("findings", {})) for e in devices.values())
-    print("device guard: %d device(s), %d open finding(s)" % (len(devices), total))
+    passes = sum(len(e.get("passed", [])) for e in devices.values())
+    print("device guard: %d device(s), %d open finding(s), %d passed by rule" % (
+        len(devices), total, passes))
     for name, entry in sorted(devices.items()):
         for finding in entry.get("findings", {}).values():
             print("  %s: %s" % (name, finding["text"]))
+    # Printed beside the findings every run, so what a rule is passing is read as often as what it
+    # raises and a list that has grown past what anyone meant to pass is visible.
+    for name, entry in sorted(devices.items()):
+        for line in entry.get("passed", []):
+            print("  %s passed: %s" % (name, line))
     print(status_line(devices, before, now))
     return 0
 

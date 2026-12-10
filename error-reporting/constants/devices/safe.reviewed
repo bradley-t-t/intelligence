@@ -16,10 +16,12 @@ Desktop	auto-services	GamingServices(Net)? -> "C:\\Program Files\\WindowsApps\\M
 Desktop	auto-services	GoogleUpdater(Internal)?Service[0-9.]+ -> "C:\\Program Files \(x86\)\\Google\\GoogleUpdater\\[0-9.]+\\updater\.exe" --system --windows-service --service=update(-internal)?	Chrome's updater; its name and folder carry its version.
 Desktop	auto-services	CoworkVMService -> "C:\\Program Files\\WindowsApps\\Claude_[0-9.]+_x64__pzs8sxrjxfjjc\\app\\resources\\cowork-svc\.exe"	The Claude desktop app's own service, from the Store package; its folder carries the version.
 Desktop	scheduled-tasks	\\GoogleSystem\\GoogleUpdater\\GoogleUpdaterTaskSystem[0-9.]+\{[0-9A-F-]+\} -> "C:\\Program Files \(x86\)\\Google\\GoogleUpdater\\[0-9.]+\\updater\.exe"	Chrome's updater task.
+Desktop	auto-services	XboxService -> "C:\\Program Files\\XboxService\\x64\\XboxService\.exe"	Microsoft's Xbox service, run from Program Files.
 Desktop	scheduled-tasks	\\Lenovo\\Vantage\\Schedule\\[A-Za-z]+Task -> C:\\Program Files \(x86\)\\Lenovo\\VantageService\\[0-9.]+\\ScheduleEventAction\.exe	Lenovo Vantage, the PC maker's own tool, run from Program Files.
 
 # Mac
 Mac	apps	Applications/(Xcode|TestFlight|Developer)\.app \((59GAB85EFG|243LU875E5|9JA89QQLNQ)\)	Apple's own developer apps from the App Store, by their team ids.
+Mac	apps	Applications/Grok Bot\.app \(DCNK4UB866\)	xAI, signed with its team id.
 Mac	apps	Applications/IntelliJ IDEA\.app \(2ZEFAR8TH3\)	JetBrains, signed with its team id.
 Mac	apps	Applications/ExpressVPN\.app \(TC292Y5427\)	ExpressVPN, signed with its team id.
 Mac	apps	Applications/Jagex Launcher\.app \(UG2BR73SV5\)	Jagex, signed with its team id.
