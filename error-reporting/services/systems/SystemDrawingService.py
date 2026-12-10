@@ -786,13 +786,23 @@ def title_cased(words):
                for index, part in enumerate(parts))
 
 
-# An arrow says what the box it leaves does, in the present tense: "Counts", "Files a ticket", "Is read".
+# An arrow says what the box it leaves does, in the present tense: "Counts", "Opens a ticket", "Is read".
 # The arrow of a missing loop says what does not happen: "Not counted", "No ticket", "Never pruned".
 MISSING_WORDS = ("Not", "No", "Never")
 
+# One act has one label on every chart (SYSTEMS.md, Wording). The Failure Door is the box headed
+# "Failure Door"; the many boxes that only link to `routine-failure-door` stand for something else
+# in their own chart (a watchdog, a sign-in helper, a ticket list) and keep their own labels.
+DOOR_HEADING = "Failure Door"
+DOOR_LABEL = "Fails"
+TICKET_LABEL = "Opens a ticket"
+# A label that means opening a ticket: a verb for making one, and the ticket it makes.
+OPENS_A_TICKET = re.compile(r"^(Opens|Files|Raises|Mints|Creates|Writes|Adds|Logs|Reports)\b.*\btickets?\b")
 
-def arrow_fault(label, kind):
-    """Why an arrow label breaks the one grammar every chart uses, or None."""
+
+def arrow_fault(label, kind, into=None):
+    """Why an arrow label breaks the one grammar every chart uses, or None. `into` is the box the
+    arrow points at, whose heading decides the two labels that are fixed."""
     if not label:
         return "has no label"
     if not label[0].isupper() or any(mark in label for mark in ".?:;!"):
@@ -802,7 +812,21 @@ def arrow_fault(label, kind):
         return None if first in MISSING_WORDS else 'does not say what does not happen, starting "Not", "No" or "Never"'
     if first in MISSING_WORDS or not (first.endswith("s") or first == "Are"):
         return "does not say what the box it leaves does, starting with a verb such as Counts or Is"
+    if door(into) and label != DOOR_LABEL:
+        return f'into the {DOOR_HEADING} does not say "{DOOR_LABEL}", the one label for that act'
+    if OPENS_A_TICKET.match(label) and label != TICKET_LABEL:
+        return f'says a ticket is opened in its own words, not "{TICKET_LABEL}", the one label for that act'
     return None
+
+
+def door(node):
+    """Whether a box is the Routine Failure Door: the heading every chart gives it, and the link
+    that says which system it is, where the chart carries one."""
+    if not node:
+        return False
+    heading = str(node.get("label", "")).partition("\n")[0].strip()
+    return heading == DOOR_HEADING or (
+        "routine-failure-door" in (node.get("links") or []) and heading.endswith(DOOR_HEADING))
 
 
 # The newest prior's why is the note the page shows above the chart as "Last redrawn", read by the owner.
@@ -842,7 +866,7 @@ def wording_faults(system):
         # A prior is the record of how a chart was; it meets the arrow grammar once it is copied from a `now` that does.
         # The pipe into a valve is half of one flow, whose label rides on the half that leaves the valve.
         for edge in [e for e in edges if not e.get("pipe")] if which == "now" else []:
-            fault = arrow_fault(edge["label"], edge["kind"])
+            fault = arrow_fault(edge["label"], edge["kind"], nodes.get(edge["to"]))
             if fault:
                 found.append(f'{slug} {which} arrow "{edge["label"]}" from {edge["from"]} to {edge["to"]} {fault}')
     return found
