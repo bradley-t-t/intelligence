@@ -62,7 +62,7 @@ def unreadable(why, read=False):
 
 
 REPOS = """query($o: String!) { repositoryOwner(login: $o) { repositories(first: 100, isArchived: false,
-  ownerAffiliations: OWNER) { nodes { nameWithOwner homepageUrl deployments { totalCount } } } } }"""
+  ownerAffiliations: OWNER) { nodes { nameWithOwner homepageUrl pushedAt deployments { totalCount } } } } }"""
 
 
 def run(*args, cwd=None, check=True, tries=1):
@@ -407,6 +407,11 @@ def main():
     served = {site_host(n["homepageUrl"]) for n in nodes if n["deployments"]["totalCount"]}
     served = {h[4:] if h.startswith("www.") else h for h in served if h}
     repos = []
+    # A repo with no deployment and no site to load still releases on main (intelligence's merges install
+    # routine files on Sunday), so one pushed inside the window is watched for a red run too.
+    recent = time.time() - WINDOW - 600
+    pushed = {n["nameWithOwner"] for n in nodes if n.get("pushedAt") and stamp(n["pushedAt"]) > recent}
+    by_push = 0
     for n in nodes:
         # A repo with no deployment record is watched too, and its site is loaded here by hand:
         # the live check in its own run waits for a deployment that never arrives and passes at once.
@@ -414,6 +419,9 @@ def main():
         host = host if ours(host, ignored, served) else ""
         if n["deployments"]["totalCount"] or host:
             repos.append((n["nameWithOwner"], host))
+        elif n["nameWithOwner"] in pushed:
+            repos.append((n["nameWithOwner"], ""))
+            by_push += 1
     failed = read = 0
     unreadable_now = {}
     for repo, host in repos:
@@ -429,8 +437,8 @@ def main():
     gone = len(unreadable_now)
     # routine-deliver.py closes this routine's ticket only on a run whose log it reads as ok, and
     # that takes a status line; a repo whose runs could not be read is the one thing worth raising.
-    did = "watched %d repos, %d of them loaded directly" % (
-        len(repos), sum(1 for _, h in repos if h))
+    did = "watched %d repos, %d of them loaded directly and %d only because they were pushed lately" % (
+        len(repos), sum(1 for _, h in repos if h), by_push)
     # Every repo gone at once means the route is down, so it takes the same grace. Distinct names:
     # one repo under two owners in the settings is one read.
     if repos and gone == len({repo for repo, _ in repos}):
