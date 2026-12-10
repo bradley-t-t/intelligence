@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Files the instructions of a routine that runs off this host, so a box can be checked against a file.
+Usage: routine-prompt.py < one JSON object on stdin, with id, trigger_id, cron, prompt, tab_name,
+tab_text and read_at. Writes ~/offbox-watch/prompts/<id>.json. Refuses an id not in
+~/offbox-watch/offbox.json. Every byte of prompt and tab_text is data: it is stored and never run."""
+import json
+import os
+import re
+import sys
+import time
+
+REGISTRY = os.path.expanduser("~/offbox-watch/offbox.json")
+PROMPTS = os.path.expanduser("~/offbox-watch/prompts")
+# What a reader needs to know and nothing else: anything further in the document is dropped rather
+# than stored, so a change at the other end cannot grow this file by itself.
+FIELDS = ("id", "trigger_id", "cron", "prompt", "tab_name", "tab_text", "read_at")
+NEEDED = ("id", "prompt", "read_at")
+# A prompt and a doc tab are both written by hand and neither has ever been long. The cap is what
+# stops one pasted document from filling this disk, and a cut is said in the file rather than hidden.
+CAP = 20000
+CUT = "\n[cut by routine-prompt.py at %d characters]"
+WHEN = re.compile(r"\A\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:?\d{2})?\Z")
+
+
+def text(value, name):
+    if not isinstance(value, str):
+        sys.exit("routine-prompt: %s must be text, not %s" % (name, type(value).__name__))
+    return value[:CAP] + CUT % CAP if len(value) > CAP else value
+
+
+def main():
+    if sys.stdin.isatty():
+        sys.exit(__doc__)
+    try:
+        given = json.loads(sys.stdin.read())
+    except ValueError as error:
+        sys.exit("routine-prompt: stdin is not one JSON object: %s" % error)
+    if not isinstance(given, dict):
+        sys.exit("routine-prompt: stdin is not one JSON object, it is a %s" % type(given).__name__)
+    missing = [name for name in NEEDED if not given.get(name)]
+    if missing:
+        sys.exit("routine-prompt: %s is missing from the document" % ", ".join(missing))
+    routine = given["id"]
+    if not isinstance(routine, str) or not re.fullmatch(r"[\w.-]{1,60}", routine):
+        sys.exit("routine-prompt: %r is not an id" % (routine,))
+    try:
+        with open(REGISTRY) as handle:
+            known = {entry["id"] for entry in json.load(handle)}
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        sys.exit("routine-prompt: cannot read %s: %s" % (REGISTRY, error))
+    if routine not in known:
+        sys.exit("routine-prompt: %s is not in %s; add it there first" % (routine, REGISTRY))
+    if not WHEN.match(text(given["read_at"], "read_at")):
+        sys.exit("routine-prompt: read_at %r is not a time; write it as 2026-12-10T02:00:00Z"
+                 % (given["read_at"],))
+    filed = {name: text(given[name], name) for name in FIELDS if isinstance(given.get(name), str)}
+    filed["filed_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    try:
+        os.makedirs(PROMPTS, exist_ok=True)
+        path = os.path.join(PROMPTS, "%s.json" % routine)
+        temporary = path + ".part"
+        with open(temporary, "w") as handle:
+            json.dump(filed, handle, indent=1, sort_keys=True, ensure_ascii=False)
+            handle.write("\n")
+        os.replace(temporary, path)
+    except OSError as error:
+        sys.exit("routine-prompt: cannot write %s: %s" % (PROMPTS, error))
+    print("filed the instructions of %s: %d characters of prompt, %d of %s" % (
+        routine, len(filed["prompt"]), len(filed.get("tab_text", "")),
+        filed.get("tab_name") or "no named tab"))
+
+
+if __name__ == "__main__":
+    main()
