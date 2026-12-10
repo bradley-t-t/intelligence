@@ -57,6 +57,13 @@ SEEN_CAP = 200
 # The probe keeps this many characters of a crontab line, after "<account>: ".
 CRON_CHARS = 160
 
+# A device that has not answered for this long is retired rather than kept as a finding nobody can
+# retire: only the owner may run `accept`, so a server that is gone sat unread for 887 hours and
+# counted as attention on every run. A retired device is still probed every run and its return is a
+# finding of its own, so nothing is hidden by retiring one - what stops is a machine that no longer
+# exists taking a line in a list the owner has to read.
+RETIRE_AFTER_HOURS = 21 * 24
+
 # A daily scan, not one every run.
 PATCH_EVERY_SECONDS = 20 * 3600
 
@@ -277,6 +284,12 @@ def check(device, entry, now):
                 "text": "Could not check it for %d hours: %s" % (hours, entry["last_error"]),
                 "since": entry.get("findings", {}).get("unreachable", {}).get("since", now),
             }
+            # Past the limit the device is retired: its findings go, because a machine nothing can
+            # reach is not a way in, and it is the only finding class a run may close by itself.
+            # It keeps being probed, and `check` below makes its return a finding.
+            if now - entry["misses_since"] >= device.get("retire_after_hours", RETIRE_AFTER_HOURS) * 3600:
+                entry.setdefault("retired", {"since": now, "hours": hours})
+                entry["findings"] = {}
         return
     lists, facts, infos, alerts = parse(output)
     local = device.get("local")
@@ -287,6 +300,13 @@ def check(device, entry, now):
         key: {"text": text, "since": previous.get(key, {}).get("since", now)}
         for key, text in current.items()
     }
+    # A device retired as gone that answers again is news in itself, whatever it reports: its baseline
+    # is kept, so anything added while it was away is a finding beside this one.
+    came_back = entry.pop("retired", None)
+    if came_back:
+        entry["findings"]["back:retired"] = {
+            "text": "A device retired after %d hours without an answer has answered again" % came_back["hours"],
+            "since": now}
     # A windowed finding drops out when its source goes quiet and comes back when it
     # logs in again; remembering it keeps the return from reading as new.
     seen = [k for k in entry.get("seen", []) if k not in current]
@@ -344,6 +364,7 @@ def kind_of(key):
     if key.startswith("fact:"):
         return "%s changed" % key[5:] if key[5:] in FACTS else "other"
     return {"alert": "alert", "unreachable": "unreachable", "guard-error": "guard error",
+            "back": "retired device answering again",
             "cron-gone": "reviewed crontab line gone", "unit-gone": "reviewed startup unit gone",
             "job-gone": "reviewed job gone"}.get(
         key.split(":")[0], "other")
