@@ -1,0 +1,33 @@
+# Known-safe findings (~/device-guard/safe.reviewed): a new item that fully matches a pattern here is not
+# raised, so findings a reviewer has passed stop standing beside a real new way in. One a line, tab-separated:
+# the device's name in config.json, the probe's list, a Python regular expression matched against the whole
+# item as the probe prints it, and why it is safe.
+# A line lands only through a pull request, so the guard never passes its own findings: the reviewer is
+# whoever writes the line and the pull request's check is who reads it. Pass a publisher only by a path or a
+# signature a stranger cannot take (Program Files, WindowsApps with its publisher id, an Apple team id), and
+# let a version number vary so an update is not news. Never pass an alert, an unsigned or ad-hoc app, or a
+# path a user account can write. At most 40 lines: past that the guard raises a finding of its own, and a new
+# line replaces the weakest.
+
+# Desktop
+Desktop	auto-services	(WinDefend|MDCoreSvc|WdNisSvc) -> "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\[0-9.]+-[0-9]+\\(MsMpEng|MpDefenderCoreService|NisSrv)\.exe"	Microsoft Defender's own services; the folder moves with every platform update.
+Desktop	auto-services	(sshd|ssh-agent) -> "C:\\Program Files\\OpenSSH\\(sshd|ssh-agent)\.exe"	Win32-OpenSSH, installed in Program Files so the Pi and the Mac can reach the PC.
+Desktop	auto-services	GamingServices(Net)? -> "C:\\Program Files\\WindowsApps\\Microsoft\.GamingServices_[0-9.]+_x64__8wekyb3d8bbwe\\GamingServices(Net)?\.exe"	Microsoft Gaming Services from the Store; 8wekyb3d8bbwe is Microsoft's publisher id.
+Desktop	auto-services	GoogleUpdater(Internal)?Service[0-9.]+ -> "C:\\Program Files \(x86\)\\Google\\GoogleUpdater\\[0-9.]+\\updater\.exe" --system --windows-service --service=update(-internal)?	Chrome's updater; its name and folder carry its version.
+Desktop	auto-services	CoworkVMService -> "C:\\Program Files\\WindowsApps\\Claude_[0-9.]+_x64__pzs8sxrjxfjjc\\app\\resources\\cowork-svc\.exe"	The Claude desktop app's own service, from the Store package; its folder carries the version.
+Desktop	scheduled-tasks	\\GoogleSystem\\GoogleUpdater\\GoogleUpdaterTaskSystem[0-9.]+\{[0-9A-F-]+\} -> "C:\\Program Files \(x86\)\\Google\\GoogleUpdater\\[0-9.]+\\updater\.exe"	Chrome's updater task.
+Desktop	scheduled-tasks	\\Lenovo\\Vantage\\Schedule\\[A-Za-z]+Task -> C:\\Program Files \(x86\)\\Lenovo\\VantageService\\[0-9.]+\\ScheduleEventAction\.exe	Lenovo Vantage, the PC maker's own tool, run from Program Files.
+
+# Mac
+Mac	apps	Applications/(Xcode|TestFlight|Developer)\.app \((59GAB85EFG|243LU875E5|9JA89QQLNQ)\)	Apple's own developer apps from the App Store, by their team ids.
+Mac	apps	Applications/IntelliJ IDEA\.app \(2ZEFAR8TH3\)	JetBrains, signed with its team id.
+Mac	apps	Applications/ExpressVPN\.app \(TC292Y5427\)	ExpressVPN, signed with its team id.
+Mac	apps	Applications/Jagex Launcher\.app \(UG2BR73SV5\)	Jagex, signed with its team id.
+Mac	apps	Applications/Sunday\.app \(4M6Q8K6369\)	The owner's own Sunday app, signed with his team id.
+
+# Pi
+Pi	authorized-keys	sunday: ssh-ed25519 \.\.\.EN34A6awjAW0 trentons-desktop-sunday	The PC's key for reaching the Pi.
+Pi	authorized-keys	sunday: ssh-ed25519 \.\.\.9KgK5iHDMBCM sunday@pi	The Pi's own key, for the hop through itself.
+Pi	ssh-logins	sunday from 100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.0/24	A login to the Pi's own account over the tailnet, which only the owner's devices are on.
+Pi	ssh-logins	sunday from ::1:::/64	A login from the Pi to itself.
+Pi	ssh-logins	sunday from 192\.168\.1\.0/24	A login to the Pi's own account from the home network.

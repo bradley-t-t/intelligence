@@ -19,6 +19,7 @@ STATE_PATH = os.path.join(BASE, "state.json")
 REVIEWED_CRON_PATH = os.path.join(BASE, "crontab.reviewed")
 REVIEWED_UNITS_PATH = os.path.join(BASE, "units.reviewed")
 REVIEWED_JOBS_PATH = os.path.join(BASE, "jobs.reviewed")
+REVIEWED_SAFE_PATH = os.path.join(BASE, "safe.reviewed")
 PROBES = {"mac": "probe_mac.sh", "linux": "probe_linux.sh", "windows": "probe_windows.ps1"}
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "-o", "ServerAliveInterval=15"]
 REMOTE_PS1 = "device-guard-probe.ps1"
@@ -63,6 +64,10 @@ CRON_CHARS = 160
 # finding of its own, so nothing is hidden by retiring one - what stops is a machine that no longer
 # exists taking a line in a list the owner has to read.
 RETIRE_AFTER_HOURS = 21 * 24
+
+# How many patterns safe.reviewed may hold before the guard raises the list itself, so passing findings
+# cannot grow into a second baseline nobody reads.
+SAFE_CAP = 40
 
 # A daily scan, not one every run.
 PATCH_EVERY_SECONDS = 20 * 3600
@@ -197,9 +202,39 @@ def reviewed_jobs(device):
     return jobs
 
 
-def assess(entry, lists, facts, alerts, reviewed=None, units=None, jobs=None):
+def reviewed_safe(device):
+    """The known-safe patterns for one device as ({list: [compiled patterns]}, problems), read from the
+    reviewed list a pull request lands, or ({}, []) when there is none. A line that does not compile, and a
+    list past SAFE_CAP, are problems the run raises rather than skips."""
+    try:
+        with open(REVIEWED_SAFE_PATH) as handle:
+            raw = handle.read().splitlines()
+    except OSError:
+        return {}, []
+    patterns, problems, count = {}, [], 0
+    for line in raw:
+        # "<device>\t<list>\t<pattern>\t<why>"; the pattern must match the whole item.
+        parts = line.split("\t")
+        if line.startswith("#") or len(parts) != 4:
+            continue
+        count += 1
+        if parts[0] != device or count > SAFE_CAP:
+            continue
+        try:
+            patterns.setdefault(parts[1], []).append(re.compile(parts[2]))
+        except re.error:
+            problems.append("The reviewed list of known-safe findings has a pattern that does not compile: %s"
+                            % parts[2][:80])
+    if count > SAFE_CAP:
+        problems.append("The reviewed list of known-safe findings holds %d patterns, over its cap of %d; "
+                        "the ones past the cap are not used" % (count, SAFE_CAP))
+    return patterns, problems
+
+
+def assess(entry, lists, facts, alerts, reviewed=None, units=None, jobs=None, safe=None):
     """Every finding for one device this run, keyed so a finding keeps its key. `reviewed` and `units`
-    are the reviewed crontab copy and startup units for this machine, None for every other device."""
+    are the reviewed crontab copy and startup units for this machine, None for every other device. `safe`
+    is what reviewed_safe gives for this device: a new item a reviewer passed there is not a finding."""
     baseline = entry.get("baseline")
     if baseline is None:
         baseline = {"lists": {k: sorted(v) for k, v in lists.items()}, "facts": dict(facts)}
@@ -220,7 +255,12 @@ def assess(entry, lists, facts, alerts, reviewed=None, units=None, jobs=None):
         # what that list holds for this device.
         if jobs:
             known |= jobs["lists"].get(list_name, set())
+        passed = (safe or ({}, []))[0].get(list_name, [])
         for item in sorted(items - known):
+            # A reviewer outside the guard passed this item by a pull request, so it does not stand
+            # among the findings and hide a real new way in.
+            if any(pattern.fullmatch(item) for pattern in passed):
+                continue
             findings["new:%s:%s" % (list_name, digest(item))] = "New %s: %s" % (
                 LABELS.get(list_name, list_name), item)
         # A dropped item is news again when it returns. Only lists the probe returned, so a failed
@@ -257,6 +297,8 @@ def assess(entry, lists, facts, alerts, reviewed=None, units=None, jobs=None):
         for text in sorted(jobs["alerts"] - set(alerts)):
             findings["job-gone:%s" % digest("alert" + text)] = (
                 "The reviewed list of the owner's jobs names an alert this device no longer raises: %s" % text)
+    for text in (safe or ({}, []))[1]:
+        findings["safe-list:%s" % digest(text)] = text
     accepted = entry.get("accepted_alerts", {})
     for text in alerts:
         if jobs and text in jobs["alerts"]:
@@ -294,7 +336,8 @@ def check(device, entry, now):
     lists, facts, infos, alerts = parse(output)
     local = device.get("local")
     current = assess(entry, lists, facts, alerts, reviewed_cron() if local else None,
-                     reviewed_units() if local else None, reviewed_jobs(device["name"]))
+                     reviewed_units() if local else None, reviewed_jobs(device["name"]),
+                     reviewed_safe(device["name"]))
     previous = rekeyed(entry.get("findings", {}))
     entry["findings"] = {
         key: {"text": text, "since": previous.get(key, {}).get("since", now)}
@@ -366,7 +409,7 @@ def kind_of(key):
     return {"alert": "alert", "unreachable": "unreachable", "guard-error": "guard error",
             "back": "retired device answering again",
             "cron-gone": "reviewed crontab line gone", "unit-gone": "reviewed startup unit gone",
-            "job-gone": "reviewed job gone"}.get(
+            "job-gone": "reviewed job gone", "safe-list": "known-safe list fault"}.get(
         key.split(":")[0], "other")
 
 
