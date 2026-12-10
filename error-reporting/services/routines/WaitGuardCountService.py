@@ -55,7 +55,7 @@ def prompt_of(routine):
 
 def body_for(routine, count, since, whys):
     prompt = prompt_of(routine)
-    where = ("Its prompt is `%s` on the Pi; change it at its source in this repository (`deploy/deploy.map` "
+    where = ("Its prompt is `%s` on the Pi; change it at its source in this repository (`error-reporting/constants/routines/installed.tsv` "
              "names it)." % prompt) if prompt else (
             "Find the prompt it runs from its line in the Pi's crontab (`routine-run.py %s -- ...`) and its "
             "run script, and change it at its source in this repository." % routine)

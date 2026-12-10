@@ -14,13 +14,13 @@ This repo holds the services a Raspberry Pi runs to watch the TaylorURL sites, p
 ## Installed names never change
 
 - The Pi runs installed copies, not a checkout. Services run from `/home/sunday/<service>/`.
-- `deploy/deploy.map` pairs each repo file with its installed path. A file with no row there does not travel, so a new file the Pi runs needs a row.
+- `error-reporting/constants/routines/installed.tsv` pairs each repo file with its installed path, and is the only such list. A file with no row there does not travel, so a new file the Pi runs needs a row.
 - Never change an installed path. Crontab lines, systemd units, other repos and the routine prompts name installed paths. A repo move changes only the source column of its row.
-- Python modules import each other by installed name (`import server_feed`, `import mtoa_config`). The round check resolves imports in the layout deploy.map builds, not in the repo tree.
+- Python modules import each other by installed name (`import server_feed`, `import mtoa_config`). The round check resolves imports in the layout installed.tsv builds, not in the repo tree.
 
 ## Secrets and config
 
-- Never commit a secret. The GitHub token is in each service's `config.json`. Other keys come from the credential store through `services/credentials/CredentialService.py` when a script runs. Call it as `~/bin/with-credential.py` on every machine: on the Pi, deploy.map copies it there; on the Mac, `~/bin/with-credential.py` is a symlink to this file in the primary checkout, so re-point the link whenever this file moves.
+- Never commit a secret. The GitHub token is in each service's `config.json`. Other keys come from the credential store through `services/credentials/CredentialService.py` when a script runs. Call it as `~/bin/with-credential.py` on every machine: on the Pi, installed.tsv copies it there; on the Mac, `~/bin/with-credential.py` is a symlink to this file in the primary checkout, so re-point the link whenever this file moves.
 - The real `config.json` files live only on the Pi. A `config.example.json` beside a service shows the shape.
 - A deploy never touches `config.json`, `state.json` or other data files on the Pi.
 

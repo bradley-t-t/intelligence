@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy the files in deploy.map to the host, and say when the host has drifted from them.
+# Copy the files installed.tsv lists to the host, and say when the host has drifted from them.
 #
 #   deploy.sh check          what differs between this checkout and the Pi
 #   deploy.sh push [file]    copy the tracked files across and restart what changed
@@ -23,9 +23,25 @@ if [ -z "$HOST" ]; then
   exit 64
 fi
 
-# Every file this repository is the source of, and where it lives on the host,
-# is a row of deploy.map beside this script; see the head of that file.
-MAP=$(sed -e '/^[[:space:]]*#/d' "$(dirname "${BASH_SOURCE[0]}")/deploy.map")
+# Every file this repository is the source of, and where it lives on the host, is a row of
+# error-reporting/constants/routines/installed.tsv, the one list of what this repository puts on
+# the Pi - the same list routine-install.sh reads hourly. Its two tab-separated columns are the
+# repository path and the absolute path on the Pi; this script keeps them as `source|dest|unit`,
+# with the source relative to error-reporting/ and the unit a push restarts named by UNITS_FOR_ERRORS
+# just below. A file not on that list does not travel.
+UNITS_FOR_ERRORS=error-reporter.service
+
+MAP=$(awk -F'\t' -v u="$UNITS_FOR_ERRORS" '
+  /^[[:space:]]*#/ || NF < 2 { next }
+  {
+    src = $1; sub(/^error-reporting\//, "", src)
+    # installed.tsv writes the Pi path in full; this script keeps a path relative to the
+    # account home, which is what ssh and scp start in.
+    dest = $2; sub(/^\/home\/[^\/]+\//, "", dest)
+    # The one unit a push restarts: the reporter service runs the files installed beside it.
+    unit = (dest ~ /^error-reporter\//) ? u : ""
+    print src "|" dest "|" unit
+  }' "$(dirname "${BASH_SOURCE[0]}")/../error-reporting/constants/routines/installed.tsv")
 
 rows() { echo "$MAP" | sed '/^[[:space:]]*$/d'; }
 

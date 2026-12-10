@@ -1,6 +1,6 @@
 # Deploy
 
-A deploy copies files to the Pi. It is not a checkout on the Pi. `deploy.sh` reads `deploy/deploy.map` for where each file goes, and `push` restarts only what changed.
+A deploy copies files to the Pi. It is not a checkout on the Pi. `deploy.sh` reads `error-reporting/constants/routines/installed.tsv` for where each file goes, and `push` restarts only what changed.
 
 ## Commands
 
@@ -13,10 +13,10 @@ deploy/deploy.sh push <subset>  # copy changes over and restart what changed
 deploy/deploy.sh units [push]   # compare or push the systemd units
 ```
 
-- Sources in `deploy.map` and `push` subsets are relative to `error-reporting/`.
+- Sources in `installed.tsv` and `push` subsets are relative to `error-reporting/` in a `push` subset.
 - Give `push` a path substring that names only the files to send. A bare `push` sends every mapped file that differs, including ones that differ on the Pi on purpose.
 - `units` renders `services/*/*.service` and `services/*/*.timer` to `/etc/systemd/system/` under the same names.
-- A new file the Pi runs needs a row in `deploy.map`. A file with no row does not travel.
+- A new file the Pi runs needs a row in `installed.tsv`. A file with no row does not travel. That list is also what the hourly installer reads, so there is one list and not two.
 - `check` also compares the routine list the public feed serves. `ROUTINES` in `ServerFeedService.py` is live only where the host's profile leaves `host.routines_feed` unset; where it is set, the feed replaces the whole list with it. Matching files therefore do not mean a matching feed, so `check` reads both and names every row they disagree on. Rows only the host holds are allowed and reported as extra; anything else is drift, and the fix is to change `ROUTINES` and `mtoa_config.py set host.routines_feed` together.
 
 ## When something looks wrong

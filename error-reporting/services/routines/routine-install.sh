@@ -80,8 +80,8 @@ if [ "$MODE" = manifest ]; then
   done <<EOF
 $(printf '%s' "$targets" | grep -v '^$' | sort | uniq -d)
 EOF
-  # Every file beside installed ones is on this list or on not-installed.tsv with a reason, every
-  # deploy.map row is here too, and a file an installed file names cannot be kept off.
+  # Every file beside installed ones is on this list or on not-installed.tsv with a reason, and a
+  # file an installed file names cannot be kept off.
   found=$(python3 - "$root" "$MANIFEST" <<'PY'
 import json, os, re, subprocess, sys
 root, manifest = sys.argv[1], sys.argv[2]
@@ -126,14 +126,6 @@ for source in sorted(installed):
                 print("needed    %s names %s, which not-installed.tsv keeps off the Pi" % (source, path))
                 names.pop(name)
                 break
-for row in rows("deploy/deploy.map", "|"):
-    if len(row) < 2:
-        continue
-    source, dest = "error-reporting/" + row[0], row[1][2:] if row[1].startswith("~/") else row[1]
-    if dest.endswith("/"):
-        dest += os.path.basename(source)
-    if not any(t.endswith("/" + dest) for s, t in pairs if s == source):
-        print("handcopy  deploy.map installs %s at ~/%s with no line here, so only a hand copy updates it" % (source, dest))
 # A unit enabled at boot is a way into the Pi, and Device Guard raises any it does not find in its
 # reviewed copy, so a unit file that can be enabled lands with its name there or stays a finding.
 reviewed_units = {r[0].strip() for r in rows("error-reporting/constants/devices/units.pi", "\t")}

@@ -89,10 +89,10 @@ def names_of(files):
     """The names another file would call each file by -> the systems that own it: its own name when no other file
     has it, and its installed path on the Pi."""
     installed = {}
-    for line in (REPO / "deploy/deploy.map").read_text().splitlines():
+    for line in (REPO / "error-reporting/constants/routines/installed.tsv").read_text().splitlines():
         if line.strip() and not line.startswith("#"):
-            source, target, _ = line.split("|")
-            installed["error-reporting/" + source] = target + os.path.basename(source) if target.endswith("/") else target
+            source, target = line.split("\t")
+            installed[source] = target
     same = collections.Counter(os.path.basename(f) for f in tracked())
     names = collections.defaultdict(set)
     for slug, owned in files.items():
