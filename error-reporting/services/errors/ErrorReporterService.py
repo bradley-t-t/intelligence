@@ -115,6 +115,12 @@ DISMISSED_LOCK = threading.Lock()
 # recur often enough to deserve another look.
 RECUR_THRESHOLD = 10
 RECUR_WINDOW = 86400
+# An entry only ever leaves when its ticket is reopened or relabelled, so without this the ledger
+# only grows, and the whole of it is read on every report. A verdict on an error nobody has met for
+# three months is holding nothing back: it goes, and the error files fresh if it ever returns. The
+# verdicts themselves are not lost with it - history.json keeps every one, and that is what writes
+# the `## Previously` block. Disk Upkeep's caps.json carries the matching row for this file.
+DISMISSED_MAX_AGE = 90 * 86400
 
 
 # Every verdict a fingerprint's tickets reached, kept while it keeps arriving and written into the
@@ -269,11 +275,29 @@ def read_dismissed():
         return {}
 
 
+def prune_dismissed(ledger):
+    """Drops the verdict on every error nobody has met in DISMISSED_MAX_AGE, in place. Returns how
+    many went. An entry's age is the later of its ruling and its last recurrence, so one that keeps
+    arriving is never dropped while it does."""
+    cutoff = time.time() - DISMISSED_MAX_AGE
+    stale = [fingerprint for fingerprint, entry in ledger.items()
+             if max(entry.get("at") or 0, entry.get("first_recurrence") or 0) < cutoff]
+    for fingerprint in stale:
+        del ledger[fingerprint]
+    return len(stale)
+
+
 def write_dismissed(ledger):
+    # Every change to the ledger comes through here, so this is the one place the pruning has to be
+    # for the file to shrink at all: a cap row on a file nothing prunes is half a fix.
+    dropped = prune_dismissed(ledger)
     tmp_path = DISMISSED_PATH + ".tmp"
     with open(tmp_path, "w") as handle:
         json.dump(ledger, handle, indent=2)
     os.replace(tmp_path, DISMISSED_PATH)
+    if dropped:
+        print("dropped %d hold-back verdict(s) on errors not seen in %d days"
+              % (dropped, DISMISSED_MAX_AGE // 86400))
 
 
 def fingerprint_of(title):
@@ -353,6 +377,12 @@ def keep_verdicts_current():
             # sweep was running is read again rather than stepped over.
             since = started - VERDICT_SWEEP_SECONDS
             print("verdict sweep read %d ticket(s)" % read)
+            # A quiet stretch writes the ledger at no other point, so the sweep compacts it too and
+            # the file cannot sit over its cap waiting for the next no-defect close.
+            with DISMISSED_LOCK:
+                ledger = read_dismissed()
+                if prune_dismissed(ledger):
+                    write_dismissed(ledger)
         except Exception as error:
             print("verdict sweep failed: %s" % error)
         time.sleep(VERDICT_SWEEP_SECONDS)
