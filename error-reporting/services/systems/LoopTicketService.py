@@ -5,8 +5,9 @@
                      open a ticket for each `miss` box that has none, and close each ticket whose box
                      is no longer a `miss` (the daily judge drew it as a feedback loop, or it left the chart)
   gap <history> [--receipt <path>]
-                     add today's count to the history file and say whether it fell since the day before;
-                     exits 1 when missing loops are standing still, or when a box has no ticket
+                     add today's count to the history file and say whether any missing loop has been
+                     built since the day before; exits 1 when none has, when one nobody has started is
+                     older than UNBUILT_DAYS, or when a box has no ticket
 
 The chart stays the record of what a system lacks. The ticket is what puts that lack in front of the
 Loop Builder, and its age is what the gap count reads. Only the chart closes a ticket: a builder that
@@ -47,8 +48,12 @@ DATA = HERE / "systems.json"
 LABEL = "loop"
 KEY = re.compile(r"\(loop:([\w.-]+/[\w.-]+)\)\s*$")
 CHART_URL = "https://github.com/bradley-t-t/intelligence/blob/main/error-reporting/services/systems/drawings/%s.svg"
-# Days the open count may stand still before the run reports it.
+# Days back the count is read against: the drain has to have moved since then.
 STILL_DAYS = 1
+# Days a missing loop may wait with nobody on it before the run reports it. A ticket labelled `built`
+# waits on the judge's proof instead, which is the system working, so its age is not counted here.
+UNBUILT_DAYS = 3
+LABEL_BUILT = "built"
 # Seconds between two new tickets, under GitHub's limit on how fast issues may be created.
 PACE = 3
 # Seconds a sync receipt may stand in for what GitHub's issue list has not caught up with.
@@ -143,6 +148,15 @@ def boxes():
             kind = node[4] if len(node) > 4 and node[4] else "part"
             found["%s/%s" % (system["slug"], node[0])] = (system, node[0], node[1], kind)
     return found
+
+
+def closed_since(repo, day):
+    """The loop tickets closed after `day`: the drain, which is what the gap count grades. GitHub reads
+    the date in UTC and the history's days are this machine's, so a ticket closed within the offset of
+    midnight can fall either side of it; a few lenient hours once a day beat a false alarm."""
+    rows = json.loads(gh("issue", "list", "--repo", repo, "--label", LABEL, "--state", "closed",
+                         "--search", "closed:>%s" % day, "--limit", "200", "--json", "number,title"))
+    return sorted(row["number"] for row in rows if KEY.search(row["title"] or ""))
 
 
 def open_tickets(repo):
@@ -254,8 +268,9 @@ def read_receipt(path, repo):
 
 
 def gap(history, receipt):
-    """Today's open count against the count a day before. The count must fall while any loop is missing.
-    Every open ticket counts: no loop may wait on the owner, so none is left out."""
+    """Today's open count, written beside the count a day before, and the two things that have to hold
+    while any loop is missing: a loop has been built since that day, and nobody is sitting on one that
+    has never been started. Every open ticket counts: no loop may wait on the owner, so none is left out."""
     with held():
         return counted(history, receipt)
 
@@ -273,7 +288,14 @@ def counted(history, receipt):
     for key in sorted(set(listed) - set(kept)) if kept else []:
         print("left out #%d %s, which the sync just closed and the list still shows open" % (listed[key][0], key))
     today = datetime.date.today()
-    oldest = max(((today - datetime.date.fromisoformat(created)).days for _, created, _ in have.values()), default=0)
+
+    def days_old(created):
+        try:
+            return (today - datetime.date.fromisoformat(created)).days
+        except ValueError:
+            return 0
+
+    oldest = max((days_old(created) for _, created, _ in have.values()), default=0)
     unticketed = sorted(missing - set(have))
     path = pathlib.Path(history)
     rows = {}
@@ -292,10 +314,26 @@ def counted(history, receipt):
           % (len(have), oldest, "%d on %s" % (then[1][0], then[0]) if then else "no earlier day in the history", len(unticketed)))
     for key in unticketed:
         print("unticketed %s" % key)
-    standing = bool(have) and then is not None and len(have) >= then[1][0]
+    # The level is not the grade. The judge's own full pass finds missing loops as it charts systems it
+    # has just taken on, and that inflow is the good half of its job: on 2026-12-09 it closed thirteen
+    # tickets, drew nine new missing loops across eight systems it had added, and the count read as a
+    # rise, which asked the owner to act on work nobody could do. What has to keep happening is the
+    # drain, and what nobody may sit on is a missing loop that has never been started.
+    drained = closed_since(repo, then[0]) if have and then else []
+    standing = bool(have) and then is not None and not drained
+    if drained:
+        print("drained since %s: %d closed, newest %s"
+              % (then[0], len(drained), ", ".join("#%d" % number for number in drained[-5:])))
     if standing:
-        print("standing: %d missing loops are open, and there were %d on %s" % (len(have), then[1][0], then[0]))
-    return 1 if standing or unticketed else 0
+        print("standing: nothing has been built since %s, with %d missing loops open, the oldest %d days"
+              % (then[0], len(have), oldest))
+    # The labels come from the list, which carries them. The receipt stands in only for a ticket written
+    # seconds ago, and one that new is younger than UNBUILT_DAYS whatever the receipt says of it.
+    unstarted = sorted(key for key, (_, created, _) in have.items()
+                       if LABEL_BUILT not in (listed.get(key) or have[key])[2] and days_old(created) > UNBUILT_DAYS)
+    for key in unstarted:
+        print("standing: nobody has started %s, open %d days" % (key, days_old(have[key][1])))
+    return 1 if standing or unstarted or unticketed else 0
 
 
 if __name__ == "__main__":
