@@ -1,88 +1,87 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="chart-dependency-security" viewBox="0 0 715 944" role="img" aria-label="Dependency and Security Scans" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:715px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-dependency-security" viewBox="0 0 736 917" role="img" aria-label="Dependency and Security Scans" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:736px;width:100%;height:auto">
 <style>.chart-dependency-security { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --good: #00a383; --bad: #c42b3a; --loop: #1b64be; --miss: #c47f00; --help: #6e6e73; --system: #a02f9a; } @media (prefers-color-scheme: dark) { .chart-dependency-security { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --good: #2ab593; --bad: #dc3b4a; --loop: #338ced; --miss: #d28e05; --help: #7c7c80; --system: #cf5fbc; } } [data-mode=light] .chart-dependency-security, [data-theme=light] .chart-dependency-security { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --good: #00a383; --bad: #c42b3a; --loop: #1b64be; --miss: #c47f00; --help: #6e6e73; --system: #a02f9a; } [data-mode=dark] .chart-dependency-security, [data-theme=dark] .chart-dependency-security { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --good: #2ab593; --bad: #dc3b4a; --loop: #338ced; --miss: #d28e05; --help: #7c7c80; --system: #cf5fbc; }</style>
 <defs><marker id="dependency-security-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="dependency-security-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--bad)"/></marker><marker id="dependency-security-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--loop)"/></marker><marker id="dependency-security-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--miss)"/></marker><marker id="dependency-security-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--help)"/></marker></defs>
-<rect width="715" height="944" style="fill:var(--label)"/>
+<rect width="736" height="917" style="fill:var(--label)"/>
 <text x="24" y="27" style="fill:var(--text);font-size:15px;font-weight:700;letter-spacing:-.01em">Dependency and Security Scans</text>
 <g transform="translate(0 52)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.3;stroke:var(--bad);stroke-width:2.2"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Known Weaknesses (Keep It Low)</text><rect x="302" y="-10" width="16" height="12" rx="4" style="fill:var(--good);fill-opacity:0.16;stroke:var(--good);stroke-width:1.3"/><path d="M307.3 -3.8L309.2 -1.9L312.9 -6.1" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M321 -4L333 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M332 -8L339 -4L332 0z" style="fill:var(--good)"/><text x="344" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><rect x="441" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.16;stroke:var(--bad);stroke-width:1.3"/><path d="M446.8 -6.2L451.2 -1.8M451.2 -6.2L446.8 -1.8" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/><path d="M460 -4L472 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M471 -8L478 -4L471 0z" style="fill:var(--bad)"/><text x="483" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><rect x="24" y="10" width="16" height="12" rx="4" style="fill:var(--loop);fill-opacity:0.16;stroke:var(--loop);stroke-width:1.3"/><path d="M43 16L55 16" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M54 12L61 16L54 20z" style="fill:var(--loop)"/><text x="66" y="20" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><rect x="168" y="10" width="16" height="12" rx="4" style="fill:var(--miss);fill-opacity:0;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M187 16L199 16" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M198 12L205 16L198 20z" style="fill:var(--miss)"/><text x="210" y="20" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><rect x="307" y="10" width="16" height="12" rx="4" style="fill:var(--help);fill-opacity:0;stroke:var(--help);stroke-width:1.3"/><text x="329" y="20" style="fill:var(--soft);font-size:10.5px">A Tool</text><rect x="378" y="10" width="16" height="12" rx="4" style="fill:var(--system);fill-opacity:0.16;stroke:var(--system);stroke-width:1.3"/><path d="M383 18.5L389 12.5M384.6 12.5L389 12.5L389 16.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/><text x="400" y="20" style="fill:var(--soft);font-size:10.5px">Another System</text></g><g transform="translate(0 46)">
-<path d="M197.5 174.0L197.5 220.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#dependency-security-bad)"/>
-<path d="M197.5 463.0L197.5 509.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#dependency-security-good)"/>
-<path d="M197.5 725.0L197.5 771.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#dependency-security-good)"/>
-<path d="M420.0 617.0L335.0 617.0L335.0 347.0L322.0 347.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#dependency-security-loop)"/>
-<path d="M531.0 401.5L531.0 557.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#dependency-security-loop)"/>
-<path d="M420.0 336.0L322.0 336.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#dependency-security-loop)"/>
-<rect x="89.5" y="72.0" width="216" height="99" rx="16" style="fill:var(--bad);fill-opacity:.16;stroke:var(--bad);stroke-width:1.6"/>
-<path d="M100.8 83.3L106.2 88.7M106.2 83.3L100.8 88.7" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/>
-<text x="111.5" y="89.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 1 · Adds to the Stock</text>
-<text x="197.5" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Advisories and Changes</text>
-<text x="197.5" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A package gets a security notice</text>
-<text x="197.5" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">or a new version, or a change</text>
-<text x="197.5" y="155.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">adds risky code.</text>
-<rect x="76.0" y="223.0" width="243" height="237" rx="16" style="fill:var(--bad);fill-opacity:.28;stroke:var(--bad);stroke-width:2.6"/>
+<path d="M208.0 174.0L208.0 220.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#dependency-security-bad)"/>
+<path d="M208.0 436.0L208.0 482.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#dependency-security-good)"/>
+<path d="M208.0 698.0L208.0 744.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#dependency-security-good)"/>
+<path d="M441.0 590.0L356.0 590.0L356.0 333.5L343.0 333.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#dependency-security-loop)"/>
+<path d="M552.0 388.0L552.0 530.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#dependency-security-loop)"/>
+<path d="M441.0 322.5L343.0 322.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#dependency-security-loop)"/>
+<rect x="100.0" y="72.0" width="216" height="99" rx="16" style="fill:var(--bad);fill-opacity:.16;stroke:var(--bad);stroke-width:1.6"/>
+<path d="M111.3 83.3L116.7 88.7M116.7 83.3L111.3 88.7" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/>
+<text x="122.0" y="89.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 1 · Adds to the Stock</text>
+<text x="208.0" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Advisories and Changes</text>
+<text x="208.0" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A package gets a security notice</text>
+<text x="208.0" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">or a new version, or a change</text>
+<text x="208.0" y="155.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">adds risky code.</text>
+<rect x="76.0" y="223.0" width="264" height="210" rx="16" style="fill:var(--bad);fill-opacity:.28;stroke:var(--bad);stroke-width:2.6"/>
 <circle cx="90.0" cy="237.0" r="3.4" style="fill:var(--bad)"/>
 <text x="98.0" y="240.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 2 · The Stock: Keep It Low</text>
-<text x="197.5" y="261.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Known Weaknesses</text>
-<text x="197.5" y="276.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">They are risky code and packages</text>
-<text x="197.5" y="291.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">with a known hole or a newer</text>
-<text x="197.5" y="306.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">version.</text>
-<rect x="85.8" y="322.0" width="223.5" height="128.0" rx="11" style="fill:none;stroke:var(--miss);stroke-width:1.2;stroke-dasharray:4 4"/>
-<circle cx="97.8" cy="334.0" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
-<text x="105.8" y="337.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Missing Loop · Not held</text>
-<text x="197.5" y="356.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Red Scan Not Held</text>
-<text x="197.5" y="369.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">A merge waits only on the shared</text>
-<text x="197.5" y="383.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">check, and Job Watch reads only the</text>
-<text x="197.5" y="396.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Monday runs. A red scan on a pull</text>
-<text x="197.5" y="410.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">request or a push is told to nobody</text>
-<text x="197.5" y="423.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">for up to a week while the hole</text>
-<text x="197.5" y="437.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">is live.</text>
-<rect x="76.0" y="512.0" width="243" height="210" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
-<path d="M86.6 526.2L89.0 528.6L93.6 523.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
-<text x="98.0" y="529.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 3 · Takes From the Stock</text>
-<text x="197.5" y="550.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Dependabot</text>
-<text x="197.5" y="565.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each week it opens pull requests</text>
-<text x="197.5" y="580.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">that update the packages, at most</text>
-<text x="197.5" y="595.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">5 open at once.</text>
-<rect x="85.8" y="611.0" width="223.5" height="101.0" rx="11" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"/>
-<circle cx="97.8" cy="623.0" r="3.4" style="fill:var(--loop)"/>
-<text x="105.8" y="626.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Merges</text>
-<path d="M294.2 624.0L301.2 617.0M295.9 617.0L301.2 617.0L301.2 622.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="197.5" y="645.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Repo Upkeep</text>
-<text x="197.5" y="658.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Each hour it merges an update that</text>
-<text x="197.5" y="672.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">stays inside its major version once</text>
-<text x="197.5" y="685.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">the shared check is green, and puts</text>
-<text x="197.5" y="699.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">any other to the owner once.</text>
-<rect x="90.0" y="774.0" width="215" height="84" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
-<path d="M100.6 788.2L103.0 790.6L107.6 785.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
-<text x="112.0" y="791.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 4 · Takes From the Stock</text>
-<text x="197.5" y="812.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Fixed on Main</text>
-<text x="197.5" y="827.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The update or the fix lands</text>
-<text x="197.5" y="842.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">on main.</text>
-<rect x="423.0" y="560.0" width="216" height="114" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
-<circle cx="437.0" cy="574.0" r="3.4" style="fill:var(--loop)"/>
-<text x="445.0" y="577.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="531.0" y="598.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Security Scan</text>
-<text x="531.0" y="613.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Every Monday, on each push to main</text>
-<text x="531.0" y="628.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and on each pull request, it reads</text>
-<text x="531.0" y="643.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Tire Tracker&#x27;s code and packages.</text>
-<text x="531.0" y="658.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A high finding turns it red.</text>
-<rect x="423.0" y="284.5" width="216" height="114" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
-<circle cx="437.0" cy="298.5" r="3.4" style="fill:var(--loop)"/>
-<text x="445.0" y="302.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<path d="M623.0 298.5L630.0 291.5M624.6 291.5L630.0 291.5L630.0 296.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="531.0" y="323.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Job Watch</text>
-<text x="531.0" y="338.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Every hour it opens a ticket for a</text>
-<text x="531.0" y="353.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Monday scan that failed and has</text>
-<text x="531.0" y="368.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">not run clean since, and the Error</text>
-<text x="531.0" y="383.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Monitor works the ticket.</text>
-<rect x="180.1" y="188.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="197.5" y="200.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
-<rect x="163.0" y="477.0" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="197.5" y="489.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is updated</text>
-<rect x="177.2" y="739.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="197.5" y="751.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Lands</text>
-<rect x="357.2" y="608.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="377.5" y="620.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Finds</text>
-<rect x="505.1" y="470.2" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="531.0" y="482.8" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Watches</text>
-<rect x="325.1" y="327.0" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="371.0" y="339.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Opens a ticket</text>
+<text x="208.0" y="261.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Known Weaknesses</text>
+<text x="208.0" y="276.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">They are risky code and packages</text>
+<text x="208.0" y="291.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">with a known hole or a newer</text>
+<text x="208.0" y="306.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">version.</text>
+<rect x="86.0" y="322.0" width="244.0" height="101.0" rx="11" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"/>
+<circle cx="98.0" cy="334.0" r="3.4" style="fill:var(--loop)"/>
+<text x="106.0" y="337.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Opens a ticket</text>
+<path d="M315.0 335.0L322.0 328.0M316.6 328.0L322.0 328.0L322.0 333.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="208.0" y="356.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Red Run on Main</text>
+<text x="208.0" y="369.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Each hour Job Watch also reads the</text>
+<text x="208.0" y="383.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">newest scan on main, and a red one</text>
+<text x="208.0" y="396.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">opens a ticket the Error Monitor</text>
+<text x="208.0" y="410.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">works. It has not been needed yet.</text>
+<rect x="86.5" y="485.0" width="243" height="210" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
+<path d="M97.1 499.2L99.5 501.6L104.1 496.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
+<text x="108.5" y="502.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 3 · Takes From the Stock</text>
+<text x="208.0" y="523.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Dependabot</text>
+<text x="208.0" y="538.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each week it opens pull requests</text>
+<text x="208.0" y="553.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">that update the packages, at most</text>
+<text x="208.0" y="568.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">5 open at once.</text>
+<rect x="96.2" y="584.0" width="223.5" height="101.0" rx="11" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"/>
+<circle cx="108.2" cy="596.0" r="3.4" style="fill:var(--loop)"/>
+<text x="116.2" y="599.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Merges</text>
+<path d="M304.8 597.0L311.8 590.0M306.4 590.0L311.8 590.0L311.8 595.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="208.0" y="618.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Repo Upkeep</text>
+<text x="208.0" y="631.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Each hour it merges an update that</text>
+<text x="208.0" y="645.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">stays inside its major version once</text>
+<text x="208.0" y="658.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">the shared check is green, and puts</text>
+<text x="208.0" y="672.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">any other to the owner once.</text>
+<rect x="100.5" y="747.0" width="215" height="84" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
+<path d="M111.1 761.2L113.5 763.6L118.1 758.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
+<text x="122.5" y="764.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 4 · Takes From the Stock</text>
+<text x="208.0" y="785.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Fixed on Main</text>
+<text x="208.0" y="800.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The update or the fix lands</text>
+<text x="208.0" y="815.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">on main.</text>
+<rect x="444.0" y="533.0" width="216" height="114" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="458.0" cy="547.0" r="3.4" style="fill:var(--loop)"/>
+<text x="466.0" y="550.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="552.0" y="571.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Security Scan</text>
+<text x="552.0" y="586.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Every Monday, on each push to main</text>
+<text x="552.0" y="601.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and on each pull request, it reads</text>
+<text x="552.0" y="616.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Tire Tracker&#x27;s code and packages.</text>
+<text x="552.0" y="631.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A high finding turns it red.</text>
+<rect x="444.0" y="271.0" width="216" height="114" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
+<circle cx="458.0" cy="285.0" r="3.4" style="fill:var(--loop)"/>
+<text x="466.0" y="288.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<path d="M644.0 285.0L651.0 278.0M645.6 278.0L651.0 278.0L651.0 283.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="552.0" y="309.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Job Watch</text>
+<text x="552.0" y="324.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Every hour it opens a ticket for a</text>
+<text x="552.0" y="339.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Monday scan that failed and has</text>
+<text x="552.0" y="354.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">not run clean since, and the Error</text>
+<text x="552.0" y="369.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Monitor works the ticket.</text>
+<rect x="190.6" y="188.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="208.0" y="200.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
+<rect x="173.5" y="450.0" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="208.0" y="462.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is updated</text>
+<rect x="187.8" y="712.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="208.0" y="724.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Lands</text>
+<rect x="378.2" y="581.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="398.5" y="593.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Finds</text>
+<rect x="526.0" y="450.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="552.0" y="462.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Watches</text>
+<rect x="346.1" y="313.5" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="392.0" y="326.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Opens a ticket</text>
 </g></svg>
