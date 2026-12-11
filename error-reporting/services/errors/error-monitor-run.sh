@@ -57,8 +57,9 @@ TXT
 } > "$LOGS/$ID.prompt"
 
 # Set here, not machine-wide, so a session started by hand is unaffected. This routine lands fixes
-# on live sites, so it uses the strongest model.
-MODEL=${ROUTINE_MODEL:-claude-opus-5}
+# on live sites, so it uses the newest Opus, which is also priced below claude-opus-5; its workers
+# inherit it, and they spend most of the routine's usage.
+MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
 
 # Print mode kills background workers ten minutes after the main turn ends, which cut runs off
 # mid-fix. Zero turns that off, so the timeout below is the only limit.
