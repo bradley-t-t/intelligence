@@ -30,6 +30,16 @@ git checkout -q -f --detach origin/main || attention "main could not be read"
 git clean -fdq
 BASE=$(git rev-parse HEAD)
 
+# This run holds the lock, so a loop ticket still marked in-progress was claimed by a turn that died
+# before it finished. Its claim is released so this run's turn can take it again. A `tooling` ticket is
+# the Error Monitor's to hold.
+for N in $(gh issue list --repo "$TICKETS" --label loop --label in-progress --state open --limit 1000 --json number,labels \
+    --jq '.[] | select([.labels[].name] | index("tooling") | not) | .number') ; do
+  gh issue comment "$N" --repo "$TICKETS" --body "The Loop Builder turn that claimed this ended before it finished, so its claim is released and the next turn takes it again." >/dev/null \
+    && gh issue edit "$N" --repo "$TICKETS" --remove-label in-progress >/dev/null \
+    && echo "released the claim a dead turn left on #$N" \
+    || attention "the claim a dead turn left on #$N could not be released"
+done
 # The tickets come from the charts on main, so each run starts from what is really missing.
 python3 $SYSTEMS/LoopTicketService.py sync | tail -1 || attention "the loop tickets could not be kept in step with the charts"
 # Waiting: a loop to build, or a built loop whose proof run nobody has started (no PROOF-RUN: line).
@@ -58,7 +68,13 @@ timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions < 
 TURN=$?
 tail -c 1500 "$LOG"
 ls -t "$LOGS/$ID"-2*.log 2>/dev/null | tail -n +15 | xargs -r rm -f
-if grep -qE '^(BUILT|DECLINED|PROVED-RUN|PROOF-RUN): ' "$LOG"; then rm -f "$IDLE"; else echo "$SEEN" > "$IDLE"; fi
+# Only a turn that ended well and said it built nothing is idle. A turn that failed, or stopped before
+# its report, is not, so the next run starts a turn again and the failure stays told until one ends well.
+if [ "$TURN" -eq 0 ] && grep -qE '^NOTHING-BUILT: ' "$LOG" && ! grep -qE '^(BUILT|DECLINED|PROVED-RUN|PROOF-RUN): ' "$LOG"; then
+  echo "$SEEN" > "$IDLE"
+else
+  rm -f "$IDLE"
+fi
 
 # The builder may change a system's files, never its verdict. Every commit that reached main from a
 # loop/ branch during the run is read, and a box it turned from a miss into anything else is reported.
