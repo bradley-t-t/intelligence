@@ -177,7 +177,8 @@ def sparse(routine, now=None, ledger=None):
         rows = ledger.read(now - 7 * 86400)
     except Exception:
         return False
-    times = sorted(float(row.get("at") or 0) for row in rows
+    # `start` is the ledger's own name for when a run began; a row carries no other time.
+    times = sorted(float(row.get("start") or 0) for row in rows
                    if str(row.get("id") or "") == str(routine))
     times = [when for when in times if when]
     if len(times) < 3:
