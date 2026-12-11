@@ -168,6 +168,15 @@ def squashed_onto(cwd, sha, main):
     return any(hit and int(hit.group(2)) >= int(when) for hit in map(same.match, found.splitlines()))
 
 
+def last_on_main(cwd, base, name, main):
+    """The short sha of the last commit main landed over one file since a dropped tip's base, or None when main
+    has not written it. `squashed_onto` answers only for work that landed under its own subject, so two agents
+    who each wrote the same thing their own way leave a tip reading as work nobody holds when it is really a
+    design main answered another way. Per file and never across them: a registry every change touches would
+    otherwise answer for the one file the reader has to open."""
+    return base and git(cwd, "log", "-1", "--format=%h", "%s..%s" % (base, main), "--", name, check=False) or None
+
+
 def origin_heads(cwd):
     """Every branch origin holds as this checkout last fetched it, name to head."""
     rows = git(cwd, "for-each-ref", "refs/remotes/origin", "--format=%(refname:lstrip=3)\t%(objectname)")
@@ -257,9 +266,13 @@ def dropped(cwd, main):
                 gone.append(name)
         if gone:
             push(cwd, None, tip)
+            # Each file carries the last commit main wrote it under, because whether this is work nobody has
+            # or a rival design main already landed turns on that alone: "main none" is a file main never
+            # held, and a sha is the one commit to read to settle it.
+            named = ["%s [main %s]" % (name, last_on_main(cwd, base, name, main) or "none") for name in gone[:4]]
             report["dropped"].append("%s: commit %s left by a reset or a deleted branch, changes %s that no "
                                      "branch holds, is on origin as rescue/%s"
-                                     % (cwd, tip[:7], ", ".join(gone[:4]) + (" and more" if len(gone) > 4 else ""),
+                                     % (cwd, tip[:7], ", ".join(named) + (" and more" if len(gone) > 4 else ""),
                                         tip[:7]))
         if not DRY:
             seen.add(tip)
