@@ -199,7 +199,41 @@ class Run:
         except OSError:
             pass
 
+    def held(self):
+        """The ledger line for a run a shared cause is holding, or None to run it.
+
+        The brake sits here, in front of the command, because that is where the cost is: a run that
+        never starts spends nothing. Reading it is guarded like every other helper here, since a
+        broken hold must never be why a routine did not run."""
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+            import routine_shared_hold
+            return routine_shared_hold.check(self.routine, self.start, self.command)
+        except Exception:
+            return None
+
+    def released(self):
+        """After a run that worked, drop the shared hold and start, once, the slots it skipped for
+        routines whose next tick is hours away. Each is started the way cron started it, detached,
+        so this wrapper does not wait on work that is not its own."""
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+            import routine_shared_hold
+            for name, command in routine_shared_hold.clear(self.routine):
+                subprocess.Popen(command, stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL, start_new_session=True)
+                sys.stderr.write("routine-run: released the %s slot the hold skipped\n" % name)
+        except Exception:
+            pass
+
     def go(self):
+        line = self.held()
+        if line:
+            try:
+                self.ledger.append(self.routine, "skip", SKIP_EXIT, 0.0, line, self.start)
+            finally:
+                self.remove_pid()
+            return SKIP_EXIT
         try:
             self.child = subprocess.Popen(self.command, close_fds=False, env=start_environment())
         except Exception as error:
@@ -222,6 +256,10 @@ class Run:
             except Exception:
                 pass
         if report:
+            if report[0] == "ok":
+                # A run that worked is the proof the shared cause has gone, and the only proof
+                # there is: nothing else watches the account's limit from here.
+                self.released()
             try:
                 self.hand_off(*report)
             except Exception:
