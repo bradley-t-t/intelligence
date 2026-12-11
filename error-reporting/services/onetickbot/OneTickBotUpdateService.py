@@ -39,7 +39,7 @@ MAC_DIST = "/Users/trentontaylor/.runelite/onetickbot-dist"
 WIN = "trentons-desktop"
 WIN_DIR = "AppData/Local/OneTickBot"
 
-MODEL = os.environ.get("ROUTINE_MODEL", "claude-opus-5")
+MODEL = os.environ.get("ROUTINE_MODEL", "claude-opus-5-5")
 # A failing Mac build is usually unfinished work that fixes itself; report it only after this long.
 MAC_PATIENCE = 6 * 3600
 RETRY = 15 * 60

@@ -27,7 +27,7 @@ fi
 
 # The model routines are judged by. Set here rather than on the machine, so an
 # interactive session started by hand is unaffected by it.
-MODEL=${ROUTINE_MODEL:-claude-opus-5}
+MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
 
 # The turn gets its deadline as ROUTINE_DEADLINE_EPOCH, so it can finish the release step before
 # the timeout kills it. One constant sets both, so they can never disagree.

@@ -81,7 +81,7 @@ else
     printf 'CLIENT_WORK_RUN=%s\nToday is %s.\n\n' "$RUN" "$(date '+%A, %B %-d, %Y')"
     cat "$PROMPT"
   } > "$LOGS/$ID.prompt"
-  MODEL=${ROUTINE_MODEL:-claude-opus-5}
+  MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
   LIMIT=3000
   export ROUTINE_LIMIT="$LIMIT"
   export ROUTINE_DEADLINE_EPOCH=$(( $(date +%s) + LIMIT ))
