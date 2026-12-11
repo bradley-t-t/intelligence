@@ -1034,8 +1034,6 @@ def devices():
 
 def run_all(dry, force, only):
     machines = [d for d in devices() if not only or d["name"].lower() == only.lower()]
-    for name in sorted(guard_retired()):
-        print("disk upkeep: %s skipped, the device guard has retired it" % name)
     if not machines:
         print("disk upkeep: no machines to clean", file=sys.stderr)
         return 1
@@ -1044,6 +1042,12 @@ def run_all(dry, force, only):
     if not isinstance(state, dict) or not all(isinstance(state.get(k, {}), dict) for k in ("devices", "caps")):
         state = {}
     entries = state.setdefault("devices", {})
+    # A machine the guard has retired keeps no record here either: a finding nothing can clear and a miss
+    # that only grows would go on being reported long after the machine stopped being cleaned.
+    for name in sorted(guard_retired()):
+        print("disk upkeep: %s skipped, the device guard has retired it" % name)
+        if entries.get(name):
+            entries[name] = {}
     for name, entry in list(entries.items()):
         numbers = [entry.get(k, 0) for k in ("misses_since", "last_ok")] if isinstance(entry, dict) else [""]
         if not all(isinstance(n, (int, float)) and not isinstance(n, bool) for n in numbers):
