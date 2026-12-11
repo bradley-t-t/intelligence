@@ -28,7 +28,7 @@ if ! python3 "$SERVICE" pull; then
   echo "the Mac does not answer; the next hour tries again"; echo "ROUTINE-STATUS: ok"; exit 0
 fi
 cd "$HOME_DIR/work" || attention "the copies could not be opened"
-timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions < "$PROMPT" > "$LOG" 2>&1
+timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions < <(printf '[SCHEDULED TASK memory-prune]\n\n'; cat "$PROMPT") > "$LOG" 2>&1
 TURN=$?
 tail -c 1200 "$LOG"
 ls -t "$LOGS/$ID"-2*.log 2>/dev/null | tail -n +9 | xargs -r rm -f

@@ -1045,7 +1045,7 @@ def listed(system):
     words = html.escape(f'{system["name"]} {system["slug"]} {system["project"]} {system["stock"]} {system["goal"]}'.lower(), quote=True)
     dot = '<i class="dot r-miss"><span class="sr">A loop is missing.</span></i>' if lacks(system) else ""
     return (f'<a class="item" href="#{system["slug"]}" data-open="{system["slug"]}" data-mark="{mark(system)}" data-k="{words}">'
-            f'<span>{html.escape(system["name"])}</span><b class="tag" hidden></b>{dot}</a>')
+            f'<span>{html.escape(system["name"])}</span><small class="use" hidden></small><b class="tag" hidden></b>{dot}</a>')
 
 
 def mark(system):

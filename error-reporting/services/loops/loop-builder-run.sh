@@ -64,7 +64,7 @@ fi
 
 TURN_PROMPT="$LOGS/$ID.prompt"
 python3 /home/sunday/bin/mtoa_config.py render "$PROMPT" "$ID" > "$TURN_PROMPT" || attention "the prompt could not be filled from the profile"
-timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions < "$TURN_PROMPT" > "$LOG" 2>&1
+timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions < <(printf '[SCHEDULED TASK loop-builder]\n\n'; cat "$TURN_PROMPT") > "$LOG" 2>&1
 TURN=$?
 tail -c 1500 "$LOG"
 ls -t "$LOGS/$ID"-2*.log 2>/dev/null | tail -n +15 | xargs -r rm -f
