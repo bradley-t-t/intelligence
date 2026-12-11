@@ -5,7 +5,7 @@
   SystemDrawingService.py chat <name>      print one stored chart (a slug, overview, or a prior's file name) exactly as its file
                                            holds it, for the chat's diagram tool; exit 1 when the file is not what systems.json
                                            gives, and print what `main` holds when this checkout has fallen behind it
-  SystemDrawingService.py check            print `systems: N undrawn: N undated: N unchecked: N overcap: N unworded: N undefined: N crossed: N unlinked: N
+  SystemDrawingService.py check            print `systems: N undrawn: N undated: N unchecked: N overcap: N unordered: N unworded: N undefined: N crossed: N unlinked: N
                                            unowned: N unpublished: N stale: N untested: N` on one line; exit 1 unless every count but untested is 0
   SystemDrawingService.py door             the counts a pull request must leave at 0, the ones its own change can break, and
                                            `selfchecked`: a chart the change both edits and dates, compared with SYSTEMS_BASE
@@ -683,6 +683,30 @@ def projects():
     return json.loads(DATA.read_text())["projects"]
 
 
+def moment(prior):
+    """When a redraw happened, as one value that sorts. `until` is a day, and a day and a time where two redraws share a day."""
+    return prior["until"] if "T" in prior["until"] else prior["until"] + "T00:00"
+
+
+def day_of(prior):
+    """The day a prior's `until` names, for a file name, a heading or the page's date."""
+    return prior["until"][:10]
+
+
+def newest_prior(system):
+    """A system's newest prior, which is the first in its list. `unordered` counts a list that is in any other order, so
+    nothing here has to guess between two redraws that share a day."""
+    return (system.get("prior") or [None])[0]
+
+
+def misordered(system):
+    """The priors of a system whose list is not newest first, as one line, or nothing when it is."""
+    priors = system.get("prior", [])
+    if all(moment(older) < moment(newer) for newer, older in zip(priors, priors[1:])):
+        return []
+    return [f'{system["slug"]} priors are not newest first: {", ".join(p["until"] for p in priors)}']
+
+
 def drawings_of(system):
     """(file path relative to drawings/, drawing) for the current drawing and each prior one."""
     now = dict(system["now"], slug=system["slug"], title=system["name"], keep=system.get("keep", "low"))
@@ -690,9 +714,9 @@ def drawings_of(system):
     seen = {}
     for prior in system.get("prior", []):
         # Two priors from the same day get -2, -3 on the older ones, so neither overwrites the other.
-        seen[prior["until"]] = seen.get(prior["until"], 0) + 1
-        name = f'{system["slug"]}-{prior["until"]}' + (f'-{seen[prior["until"]]}' if seen[prior["until"]] > 1 else "")
-        yield (f'prior/{name}.svg', dict(prior, slug=name, title=f'{system["name"]}, As It Was Until {prior["until"]}',
+        seen[day_of(prior)] = seen.get(day_of(prior), 0) + 1
+        name = f'{system["slug"]}-{day_of(prior)}' + (f'-{seen[day_of(prior)]}' if seen[day_of(prior)] > 1 else "")
+        yield (f'prior/{name}.svg', dict(prior, slug=name, title=f'{system["name"]}, As It Was Until {day_of(prior)}',
                                          keep=system.get("keep", "low")))
 
 
@@ -852,7 +876,7 @@ def wording_faults(system):
         found.append(f'{slug} name "{system["name"]}" is not in Title Case')
     if not system.get("goal", "").endswith("."):
         found.append(f"{slug} goal does not end with a period")
-    newest = max(system.get("prior", []), key=lambda p: p["until"], default=None)
+    newest = newest_prior(system)
     if newest and update_note_fault(newest["why"]):
         found.append(f"{slug} update note {update_note_fault(newest['why'])}")
     for which, drawing in [("now", system["now"])] + [(p["until"], p) for p in system.get("prior", [])]:
@@ -962,6 +986,7 @@ def counts(at_door=False):
                          for mix in views(s["now"]) for line in crossings(s["now"], frozenset(filter(None, mix.split(","))))],
              "split": [f'{s["slug"]} {" / ".join(", ".join(group) for group in groups)}' for s in systems + [overview]
                        for groups in [pieces(s["now"])] if len(groups) > 1],
+             "unordered": [line for s in systems for line in misordered(s)],
              "unlinked": network.unlinked(systems, projects())}
     # The overview is compared too, by the full pass, so it carries a date like every system.
     dated = systems + [overview]
@@ -992,7 +1017,7 @@ def counts(at_door=False):
 
 def check(at_door=False):
     found = counts(at_door)
-    shown = [name for name in ("undrawn", "undated", "unchecked", "overcap", "unworded", "undefined", "crossed", "split", "unlinked", "unowned",
+    shown = [name for name in ("undrawn", "undated", "unchecked", "overcap", "unordered", "unworded", "undefined", "crossed", "split", "unlinked", "unowned",
                                "unpublished", "stale", "selfchecked", "untested") if name in found]
     print(" ".join([f"systems: {len(load())}"] + [f"{name}: {len(found[name])}" for name in shown]))
     bad = [(name, line) for name in shown if name not in ("unpublished", "untested") for line in found[name]]
@@ -1032,12 +1057,12 @@ def mark(system):
 
 def last_change(system):
     """The data attributes that let the page say when the chart was last redrawn and why, from its newest prior."""
-    prior = max(system.get("prior", []), key=lambda p: p["until"], default=None)
+    prior = newest_prior(system)
     if not prior:
         return ""
     added, changed, removed = changes(prior, system["now"])
     ids = lambda found: html.escape(" ".join(found), quote=True)
-    return (f' data-until="{html.escape(prior["until"], quote=True)}" data-why="{html.escape(prior["why"], quote=True)}"'
+    return (f' data-until="{html.escape(day_of(prior), quote=True)}" data-why="{html.escape(prior["why"], quote=True)}"'
             f' data-added="{ids(added)}" data-changed="{ids(changed)}" data-removed="{ids(removed)}"')
 
 
@@ -1055,10 +1080,10 @@ def changes(before, after):
 
 def before_html(system):
     """The chart as it was before its newest redraw, shown under the chart as it is now when the reader compares them."""
-    prior = max(system.get("prior", []), key=lambda p: p["until"], default=None)
+    prior = newest_prior(system)
     if not prior:
         return ""
-    day = datetime.date.fromisoformat(prior["until"])
+    day = datetime.date.fromisoformat(day_of(prior))
     drawing = dict(prior, slug=f'{system["slug"]}-before', title=f'{system["name"]} Before', keep=system.get("keep", "low"))
     return (f'<div class="cmp before"><h2>Before: As It Was Until {day:%b} {day.day}</h2>'
             f'<div class="plate was">{draw(drawing, inline=True)}</div></div>')
