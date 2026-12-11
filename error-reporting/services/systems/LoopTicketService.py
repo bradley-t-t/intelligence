@@ -22,7 +22,7 @@ list, naming every key the two disagree on. An older receipt, or none, masks not
 to the list, so a ticket closed by hand still reads as unticketed the next day.
 
 One ticket per box needs two things of `sync`, because two routines call it from their own checkouts
-under their own locks - the systems judge hourly at :40, which syncs about twenty minutes into its
+under their own locks - the systems judge every third hour at :40, which syncs about twenty minutes into its
 turn, and the Loop Builder every ten minutes, which syncs as it starts. Nothing in either lock keeps
 them off each other, and on 2026-12-09 at 01:00 they both read the list before either had written and
 each opened a ticket for all four missing boxes. So `sync` and `gap` hold one machine-wide lock, SYNC_DIR
