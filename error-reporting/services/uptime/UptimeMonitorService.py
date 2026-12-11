@@ -17,6 +17,8 @@ from urllib.request import Request, urlopen
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE, "config.json")
+# Where the device guard keeps what it knows about each machine, including which it has retired.
+GUARD_STATE = os.path.join(os.path.expanduser("~"), "device-guard", "state.json")
 STATE_PATH = os.path.join(BASE, "state.json")
 HISTORY_PATH = os.path.join(BASE, "history.jsonl")
 FAILURES_PATH = os.path.join(BASE, "failures.jsonl")
@@ -205,6 +207,17 @@ def save_state(state):
     os.replace(tmp_path, STATE_PATH)
 
 
+def retired_devices():
+    """The machines the device guard has retired after days without an answer. It drops `retired` the moment
+    one answers again, so a site it serves is checked again from the next run with nothing else to change."""
+    try:
+        with open(GUARD_STATE) as handle:
+            devices = json.load(handle).get("devices") or {}
+    except (OSError, ValueError, AttributeError):
+        return set()
+    return {name for name, entry in devices.items() if isinstance(entry, dict) and entry.get("retired")}
+
+
 def main():
     with open(CONFIG_PATH) as handle:
         config = json.load(handle)
@@ -214,6 +227,18 @@ def main():
 
     state = load_state()
     now = time.time()
+
+    # A site served by a machine the device guard has retired is not down, it is gone: it cannot come back
+    # until the machine does, so checking it reports an outage that only grows and that nothing here can
+    # end. It leaves the list with its machine, and its record goes with it so the status page and anything
+    # reading state.json stop counting the outage. `device` on a site is the whole tie between the two, so
+    # the next machine retired needs no change here - only that its sites name it.
+    retired = retired_devices()
+    parked = [site for site in sites if site.get("device") in retired]
+    sites = [site for site in sites if site.get("device") not in retired]
+    for site in parked:
+        state.pop(site["url"], None)
+        print("%s left out: %s is retired" % (site["name"], site["device"]))
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         results = list(pool.map(lambda site: check_site(site, timeout), sites))

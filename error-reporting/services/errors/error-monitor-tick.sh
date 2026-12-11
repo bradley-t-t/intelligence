@@ -30,9 +30,42 @@ fi
 # blocker may have cleared. in-progress is not excluded, so a re-check that died is picked up too.
 RECHECK_BEFORE=$(date -u -d '12 hours ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null)
 if [ -n "$RECHECK_BEFORE" ]; then
-  PARKED=$(gh issue list --repo "$REPO" --state open \
+  PARKED_JSON=$(gh issue list --repo "$REPO" --state open \
     --search "label:auto-report,tooling label:unresolved updated:<$RECHECK_BEFORE" \
-    --limit 1 --json number --jq length 2>/dev/null)
+    --limit 50 --json number,title,body 2>/dev/null)
+  # A parked ticket whose cause is a machine the device guard has retired has nothing to re-check: the
+  # machine stays gone until the owner brings it back, so every twelve hours a worker is spent saying so
+  # again. The machine's own hosts come from the uptime monitor's site list, where `device` ties a site to
+  # a machine, so a machine retired later needs no change here. An unanswered query still writes nothing.
+  PARKED=$(PARKED_JSON="$PARKED_JSON" python3 <<'READ_PARKED' 2>/dev/null
+import json
+import os
+from urllib.parse import urlsplit
+
+raw = os.environ.get("PARKED_JSON") or ""
+if not raw.strip():
+    raise SystemExit(1)
+
+
+def read(*parts):
+    try:
+        with open(os.path.join(os.path.expanduser("~"), *parts)) as handle:
+            return json.load(handle) or {}
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+retired = {name for name, entry in (read("device-guard", "state.json").get("devices") or {}).items()
+           if isinstance(entry, dict) and entry.get("retired")}
+gone = [name.lower() for name in retired]
+gone += [urlsplit(site.get("url") or "").netloc.lower()
+         for site in (read("uptime-monitor", "config.json").get("sites") or [])
+         if site.get("device") in retired]
+due = [t for t in json.loads(raw)
+       if not any(g and g in ((t.get("title") or "") + " " + (t.get("body") or "")).lower() for g in gone)]
+print(len(due))
+READ_PARKED
+)
 else
   PARKED=0
 fi

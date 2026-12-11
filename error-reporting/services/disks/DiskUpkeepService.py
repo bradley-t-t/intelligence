@@ -250,6 +250,15 @@ def guard_says_unreachable(name):
     return "unreachable" in findings
 
 
+def guard_retired():
+    """The machines the device guard has retired after days without an answer. A retired machine has no disk
+    to clean and no end to its missing: cleaning it raises the same unreachable line every hour, which is an
+    alarm nobody can answer. The guard drops `retired` the moment one answers again and raises that return
+    itself, so the machine is cleaned again on the next run with nothing else to change."""
+    devices = load(GUARD_STATE, {}).get("devices", {})
+    return {name for name, entry in devices.items() if isinstance(entry, dict) and entry.get("retired")}
+
+
 def clean(device, entry, now, dry, force):
     """Cleans one machine and updates its entry. Returns a line for the log, or None when skipped."""
     if not dry and not force and entry.get("last_ok", 0) >= cycle_start(now):
@@ -1019,12 +1028,14 @@ def caps_main(argv):
 def devices():
     own = load(CONFIG_PATH, {})
     listed = own.get("devices") or load(GUARD_CONFIG, {}).get("devices", [])
-    skip = set(own.get("skip", []))
+    skip = set(own.get("skip", [])) | guard_retired()
     return [d for d in listed if d.get("kind") in CLEANERS and d["name"] not in skip]
 
 
 def run_all(dry, force, only):
     machines = [d for d in devices() if not only or d["name"].lower() == only.lower()]
+    for name in sorted(guard_retired()):
+        print("disk upkeep: %s skipped, the device guard has retired it" % name)
     if not machines:
         print("disk upkeep: no machines to clean", file=sys.stderr)
         return 1
