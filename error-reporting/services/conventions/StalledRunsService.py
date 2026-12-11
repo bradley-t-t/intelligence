@@ -22,6 +22,18 @@ LABEL = "tooling"
 KEEP = "keep.md"
 # A hold is a judgment about a block that can clear, such as a branch rule or a retired repo, so it is read again.
 KEEP_DAYS = 14
+# A run writes what it is doing, and whether anyone reviewed it, into `status.md`. That file is what
+# says whether a run stopped by failing or was stopped on purpose, so it is read before the ticket
+# offers any exit that moves the work.
+STATUS = "status.md"
+# A heading or a line in `status.md` saying the run was halted rather than that it failed.
+STOPPED = re.compile(
+    r"^\s{0,3}#{1,6}\s[^\n]*\bSTOPPED\b|\bstop(?:ped)? everything\b|\bdo not resume\b"
+    r"|\bowner stopped\b|\bstopped (?:by|at) the owner\b", re.I | re.M)
+# A piece `status.md` marks as nobody's having read it. Unreviewed work is not landed from here.
+UNREVIEWED = re.compile(r"\bnot reviewed\b", re.I)
+# Prefix on the ticket lines that take the landing and resuming exits off a ticket.
+HOLD = "Not this check's to move:"
 TAG = re.compile(r"\(stalled-run:([^)]+)\)")
 DRY = "--dry" in sys.argv[1:]
 
@@ -75,6 +87,40 @@ def open_boxes(folder):
     return len(re.findall(r"^\s*[-*] \[ \]", checklist.read_text(errors="replace"), re.M))
 
 
+def held_back(folder):
+    """The lines a run's own `status.md` puts on its ticket: that it was stopped on purpose, and how many
+    of its pieces nobody reviewed. Either one takes the landing and resuming exits off the ticket, because
+    a run the owner halted, and work no reviewer read, are not this check's to put on a live site."""
+    report = folder / STATUS
+    if not report.is_file():
+        return []
+    text = report.read_text(errors="replace")
+    lines = []
+    said = next((l.strip().lstrip("#").strip() for l in text.splitlines() if STOPPED.search(l)), "")
+    if said:
+        lines.append('%s its `%s` says it was stopped on purpose, not by failing: "%s"' % (
+            HOLD, STATUS, said[:200]))
+    unread = len([l for l in text.splitlines() if UNREVIEWED.search(l)])
+    if unread:
+        lines.append("%s its `%s` marks %d line%s of its work as not reviewed." % (
+            HOLD, STATUS, unread, "" if unread == 1 else "s"))
+    return lines
+
+
+def run_behind(tree, branch):
+    """The run folder whose `status.md` names this worktree or the branch it is on, so an orphan worktree
+    is read against the run it came from rather than as a nameless leftover."""
+    for skill in SKILLS:
+        for folder in sorted(p for p in (RUNS / skill).glob("*") if p.is_dir()) if (RUNS / skill).is_dir() else []:
+            report = folder / STATUS
+            if not report.is_file():
+                continue
+            text = report.read_text(errors="replace")
+            if tree.name in text or (branch not in ("", "unknown", "HEAD") and branch in text):
+                return folder
+    return None
+
+
 def kept(folder, now):
     """The first line of the folder's `keep.md`, the reason it stays, and whether its hold still runs. An empty
     marker does not count: a run cannot leave this check without a reason a reader can hold it to."""
@@ -119,6 +165,7 @@ def stalled(now, busy):
                      "Open boxes in its checklist: %s." % ("none written" if boxes is None else boxes)]
             lines += ["Worktree `%s`: %s." % (t, tree_state(t)[1]) for t in mine]
             lines += [held] if held else []
+            lines += held_back(folder)
             found["%s/%s" % (skill, name)] = lines
     for tree in trees:
         if tree in claimed:
@@ -130,33 +177,64 @@ def stalled(now, busy):
         stamp, state = tree_state(tree)
         if now - stamp < IDLE_HOURS * 3600 or in_use(tree):
             continue
-        found["tree/%s" % tree.name] = ["Worktree `%s` belongs to no run folder: %s, last changed %s." % (
-            tree, state, datetime.datetime.fromtimestamp(stamp).isoformat(timespec="minutes"))] + ([held] if held else [])
+        lines = ["Worktree `%s` belongs to no run folder: %s, last changed %s." % (
+            tree, state, datetime.datetime.fromtimestamp(stamp).isoformat(timespec="minutes"))]
+        lines += [held] if held else []
+        source = run_behind(tree, git(tree, "rev-parse", "--abbrev-ref", "HEAD"))
+        if source is not None:
+            lines.append("It came from the run in `%s`, which names it." % source)
+            lines += held_back(source)
+        found["tree/%s" % tree.name] = lines
     return found
 
 
 def body_for(tag, lines):
     skill, _, name = tag.partition("/")
-    if skill == "tree":
+    tree = lines[0].split("`")[1] if skill == "tree" else ""
+    # What its own `status.md` said. Either of these takes the moving exits off this ticket.
+    stopped = [l for l in lines if l.startswith(HOLD) and "stopped on purpose" in l]
+    unread = [l for l in lines if l.startswith(HOLD) and "not reviewed" in l]
+    gone = ("remove it with `python3 ~/.claude/skills/orchestrate/disk.py --remove %s`" % tree if skill == "tree"
+            else "delete the run folder and remove the worktree with "
+                 "`python3 ~/.claude/skills/orchestrate/disk.py --remove <worktree>`")
+    mark = ("If it is being held on purpose, write `%s` in the %s with the reason on its first line, and this "
+            "check will leave it alone for %d days." % (
+                KEEP, "worktree" if skill == "tree" else "run folder", KEEP_DAYS))
+    if stopped:
+        fix = ("This one is not for landing, resuming or deleting from here. Its own `%s` says it was stopped on "
+               "purpose rather than by failing, so whether its work goes on, lands or comes out is the owner's "
+               "call and no routine's: never take it to `/ship`, never resume it, and never remove it to clear "
+               "the ticket. Write `%s` in the %s with that reason on its first line - that is the honest exit "
+               "for work held on purpose, and it is what closes this ticket. Put the decision to the owner once, "
+               "as one line in the next report, and leave it with him." % (
+                   STATUS, KEEP, "worktree" if skill == "tree" else "run folder"))
+    elif skill == "tree" and unread:
+        fix = ("Nothing on the Pi is working in it, and by its own run's account the work in it is unreviewed, so "
+               "it is not landed from here: never take it to `/ship`. Once its work is on origin/main or worth "
+               "nothing, %s. %s" % (gone, mark))
+    elif skill == "tree":
         fix = ("Nothing on the Pi is working in it. Land what it holds with `/ship` from the worktree, or, once "
-               "its work is on origin/main or worth nothing, remove it with "
-               "`python3 ~/.claude/skills/orchestrate/disk.py --remove %s`. If it is being held on purpose, "
-               "write `%s/%s` saying why, and this check will leave it alone for %d days." % (
-                   lines[0].split("`")[1], lines[0].split("`")[1], KEEP, KEEP_DAYS))
+               "its work is on origin/main or worth nothing, %s. %s" % (gone, mark))
     else:
-        fix = ("It stopped partway: it has not changed for %d hours, wrote no report to `~/runs/reports/` and no "
-               "session stands in it, so its repo is still off the standard and its worktree still holds the "
-               "Pi's disk. Resume it with `/%s %s` (a run that finds an open checklist goes on from it), or, if "
-               "the work is not wanted, delete the run folder and remove the worktree with "
-               "`python3 ~/.claude/skills/orchestrate/disk.py --remove <worktree>`. If the run is being kept "
-               "on purpose, write `%s` in the run folder with the reason on its first line, and this check "
-               "will leave it alone for %d days." % (IDLE_HOURS, skill, name, KEEP, KEEP_DAYS))
+        stop_point = ("It stopped partway: it has not changed for %d hours, wrote no report to `~/runs/reports/` "
+                      "and no session stands in it, so its repo is still off the standard and its worktree still "
+                      "holds the Pi's disk. " % IDLE_HOURS)
+        if unread:
+            fix = (stop_point + "By its own account the work it holds is unreviewed, so none of it is landed from "
+                   "here: never take its branches or worktrees to `/ship`. Resume it with `/%s %s`, which reviews "
+                   "its own pieces and goes on from an open checklist, or, if the work is not wanted, %s. %s" % (
+                       skill, name, gone, mark))
+        else:
+            fix = (stop_point + "Resume it with `/%s %s` (a run that finds an open checklist goes on from it), or, "
+                   "if the work is not wanted, %s. %s" % (skill, name, gone, mark))
     if any(l.startswith("Its `%s`" % KEEP) for l in lines):
-        fix = ("It was kept on purpose and its hold has run out, so read whether the block in its reason has "
-               "cleared. If it has, bring the work in: land it, resume the run, or remove the run and its "
-               "worktree as said below, so the repo comes back under the standard. If the block still stands, write "
-               "`%s` again with the reason as it stands today on its first line; that holds it for %d more "
-               "days. ") % (KEEP, KEEP_DAYS) + fix
+        held_out = ("It was kept on purpose and its hold has run out, so read whether the block in its reason has "
+                    "cleared. If the block still stands, write `%s` again with the reason as it stands today on "
+                    "its first line; that holds it for %d more days. " % (KEEP, KEEP_DAYS))
+        if not stopped:
+            held_out += ("If it has cleared, bring the work in: land it, resume the run, or remove the run and its "
+                         "worktree as said below, so the repo comes back under the standard. ")
+        fix = held_out + fix
     return ("The Pi's stalled-run check found `%s` stopped.\n\n%s\n\n%s\n\nThe check runs each morning and closes "
             "this ticket once the run has written its report, is gone, is marked kept or is moving again.\n" % (
                 tag, "\n".join("- " + l for l in lines), fix))
