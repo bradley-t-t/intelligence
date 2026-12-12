@@ -1,5 +1,6 @@
 #!/bin/bash
-# Puts the Pi's copy of every file in constants/routines/installed.tsv in step with origin/main.
+# Puts the Pi's copy of every file in constants/routines/installed.tsv, and every systemd unit under
+# services/, in step with origin/main.
 # Run by routine-run.py as each routine starts; one fetch per ROUTINE_INSTALL_FETCH_EVERY seconds.
 
 # A failed fetch is not fatal: routines run on the checkout here. Overwritten files are kept under
@@ -290,6 +291,66 @@ while IFS=$'\t' read -r source target; do
       ;;
   esac
 done < "$CHECKOUT/$MANIFEST"
+
+# Systemd units: every services/*/*.service and *.timer on main, with @USER@ and @HOME@ filled in
+# for this account the way deploy.sh renders them, against /etc/systemd/system. A unit that
+# differs or is missing is installed (installing does not enable it), systemd is reloaded, and a
+# changed timer or long-running service is restarted so a new schedule or command takes effect.
+# A oneshot service is left to pick the change up at its next start, since restarting one could
+# end a run that is under way, this installer's own included. Counted with the files above, so
+# `check` and Job Watch's hourly install check see a unit out of step.
+UNIT_DIR=${ROUTINE_INSTALL_UNIT_DIR:-/etc/systemd/system}
+reload=0
+restart=""
+if [ -d "$UNIT_DIR" ] && command -v systemctl >/dev/null 2>&1; then
+  account=$(id -un)
+  for unit in "$CHECKOUT"/error-reporting/services/*/*.service "$CHECKOUT"/error-reporting/services/*/*.timer; do
+    [ -f "$unit" ] || continue
+    name=$(basename "$unit")
+    target=$UNIT_DIR/$name
+    rendered=$(sed -e "s|@USER@|$account|g" -e "s|@HOME@|$HOME|g" "$unit")
+    if [ -f "$target" ] && [ "$rendered" = "$(cat "$target" 2>/dev/null)" ]; then
+      [ "$MODE" = show ] && printf 'in step   %s\n' "$target"
+      continue
+    fi
+    differ=$((differ + 1))
+    case $MODE in
+      check|show) printf 'differs   %s\n' "$target" ;;
+      install)
+        if [ -f "$target" ]; then
+          keep=$ARCHIVE/$(date -u '+%Y-%m-%d')/$name
+          mkdir -p "$(dirname "$keep")" 2>/dev/null && cp -p "$target" "$keep" 2>/dev/null
+        fi
+        new=$BASE/$name.routine-install.$$
+        if printf '%s\n' "$rendered" > "$new" && sudo -n install -m644 "$new" "$target" 2>>"$LOG"; then
+          note "installed unit $name at $target"
+          changed=$((changed + 1))
+          differ=$((differ - 1))
+          reload=1
+          case $name in
+            *.timer) restart="$restart $name" ;;
+            *) [ "$(systemctl show -p Type --value "$name" 2>/dev/null)" = oneshot ] || restart="$restart $name" ;;
+          esac
+        else
+          note "could not install unit $name at $target"
+        fi
+        rm -f "$new" 2>/dev/null
+        ;;
+    esac
+  done
+  if [ "$reload" = 1 ]; then
+    if sudo -n systemctl daemon-reload 2>>"$LOG"; then
+      note "systemd reloaded after a unit changed"
+      for name in $restart; do
+        sudo -n systemctl try-restart "$name" 2>>"$LOG" \
+          && note "restarted $name so its new unit takes effect" \
+          || note "could not install unit $name: the restart that applies it failed"
+      done
+    else
+      note "could not install unit changes: systemd did not reload, so the old units still run"
+    fi
+  fi
+fi
 
 case $MODE in
   install)
