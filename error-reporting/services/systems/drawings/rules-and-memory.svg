@@ -1,107 +1,108 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="chart-rules-and-memory" viewBox="0 0 784 1108" role="img" aria-label="Rules and Memory" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:784px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-rules-and-memory" viewBox="0 0 784 1122" role="img" aria-label="Rules and Memory" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:784px;width:100%;height:auto">
 <style>.chart-rules-and-memory { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --good: #00a383; --bad: #c42b3a; --loop: #1b64be; --miss: #c47f00; --help: #6e6e73; --system: #a02f9a; } @media (prefers-color-scheme: dark) { .chart-rules-and-memory { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --good: #2ab593; --bad: #dc3b4a; --loop: #338ced; --miss: #d28e05; --help: #7c7c80; --system: #cf5fbc; } } [data-mode=light] .chart-rules-and-memory, [data-theme=light] .chart-rules-and-memory { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --good: #00a383; --bad: #c42b3a; --loop: #1b64be; --miss: #c47f00; --help: #6e6e73; --system: #a02f9a; } [data-mode=dark] .chart-rules-and-memory, [data-theme=dark] .chart-rules-and-memory { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --good: #2ab593; --bad: #dc3b4a; --loop: #338ced; --miss: #d28e05; --help: #7c7c80; --system: #cf5fbc; }</style>
 <defs><marker id="rules-and-memory-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="rules-and-memory-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--bad)"/></marker><marker id="rules-and-memory-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--loop)"/></marker><marker id="rules-and-memory-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--miss)"/></marker><marker id="rules-and-memory-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--help)"/></marker></defs>
-<rect width="784" height="1108" style="fill:var(--label)"/>
+<rect width="784" height="1122" style="fill:var(--label)"/>
 <text x="24" y="27" style="fill:var(--text);font-size:15px;font-weight:700;letter-spacing:-.01em">Rules and Memory</text>
 <g transform="translate(0 52)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.3;stroke:var(--bad);stroke-width:2.2"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Rules (Keep It Low)</text><rect x="237" y="-10" width="16" height="12" rx="4" style="fill:var(--good);fill-opacity:0.16;stroke:var(--good);stroke-width:1.3"/><path d="M242.3 -3.8L244.2 -1.9L247.9 -6.1" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M256 -4L268 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M267 -8L274 -4L267 0z" style="fill:var(--good)"/><text x="279" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><rect x="376" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.16;stroke:var(--bad);stroke-width:1.3"/><path d="M381.8 -6.2L386.2 -1.8M386.2 -6.2L381.8 -1.8" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/><path d="M395 -4L407 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M406 -8L413 -4L406 0z" style="fill:var(--bad)"/><text x="418" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><rect x="562" y="-10" width="16" height="12" rx="4" style="fill:var(--loop);fill-opacity:0.16;stroke:var(--loop);stroke-width:1.3"/><path d="M581 -4L593 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M592 -8L599 -4L592 0z" style="fill:var(--loop)"/><text x="604" y="0" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><rect x="24" y="10" width="16" height="12" rx="4" style="fill:var(--miss);fill-opacity:0;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M43 16L55 16" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M54 12L61 16L54 20z" style="fill:var(--miss)"/><text x="66" y="20" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><rect x="163" y="10" width="16" height="12" rx="4" style="fill:var(--help);fill-opacity:0;stroke:var(--help);stroke-width:1.3"/><text x="185" y="20" style="fill:var(--soft);font-size:10.5px">A Tool</text><rect x="234" y="10" width="16" height="12" rx="4" style="fill:var(--system);fill-opacity:0.16;stroke:var(--system);stroke-width:1.3"/><path d="M239 18.5L245 12.5M240.6 12.5L245 12.5L245 16.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/><text x="256" y="20" style="fill:var(--soft);font-size:10.5px">Another System</text></g><g transform="translate(0 46)">
 <path d="M213.5 159.0L213.5 205.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#rules-and-memory-bad)"/>
-<path d="M213.5 793.0L213.5 839.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#rules-and-memory-good)"/>
-<path d="M354.0 499.0L452.0 499.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#rules-and-memory-loop)"/>
+<path d="M213.5 807.0L213.5 853.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#rules-and-memory-good)"/>
+<path d="M354.0 506.0L452.0 506.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#rules-and-memory-loop)"/>
 <rect x="105.5" y="72.0" width="216" height="84" rx="16" style="fill:var(--bad);fill-opacity:.16;stroke:var(--bad);stroke-width:1.6"/>
 <path d="M116.8 83.3L122.2 88.7M122.2 83.3L116.8 88.7" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/>
 <text x="127.5" y="89.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 1 · Adds to the Stock</text>
 <text x="213.5" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">New Rules</text>
 <text x="213.5" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The owner corrects Claude, or a</text>
 <text x="213.5" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">session saves what it learned.</text>
-<rect x="76.0" y="208.0" width="275" height="582" rx="16" style="fill:var(--bad);fill-opacity:.28;stroke:var(--bad);stroke-width:2.6"/>
+<rect x="76.0" y="208.0" width="275" height="596" rx="16" style="fill:var(--bad);fill-opacity:.28;stroke:var(--bad);stroke-width:2.6"/>
 <circle cx="90.0" cy="222.0" r="3.4" style="fill:var(--bad)"/>
 <text x="98.0" y="225.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 2 · The Stock: Keep It Low</text>
 <text x="213.5" y="246.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Rules</text>
 <text x="213.5" y="261.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">They are CLAUDE.md and</text>
 <text x="213.5" y="276.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the memory notes.</text>
-<rect x="86.0" y="292.0" width="255.0" height="87.5" rx="11" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"/>
+<rect x="86.0" y="292.0" width="255.0" height="101.0" rx="11" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"/>
 <circle cx="98.0" cy="304.0" r="3.4" style="fill:var(--loop)"/>
 <text x="106.0" y="307.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Counts</text>
 <path d="M326.0 305.0L333.0 298.0M327.6 298.0L333.0 298.0L333.0 303.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
 <text x="213.5" y="326.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Caps List</text>
-<text x="213.5" y="339.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Disk Upkeep counts CLAUDE.md</text>
-<text x="213.5" y="353.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">against 100 lines and the notes</text>
-<text x="213.5" y="366.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">against 30, and raises one over.</text>
-<rect x="86.0" y="385.5" width="255.0" height="395.0" rx="11" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"/>
-<circle cx="98.0" cy="397.5" r="3.4" style="fill:var(--loop)"/>
-<text x="106.0" y="401.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Feedback Loop · Merges and fixes</text>
-<path d="M326.0 398.5L333.0 391.5M327.6 391.5L333.0 391.5L333.0 396.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="213.5" y="419.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Memory Prune</text>
-<text x="213.5" y="433.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Each week the Pi merges, fixes</text>
-<text x="213.5" y="446.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">and archives copies of the notes.</text>
-<text x="213.5" y="460.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">No prune in 9 days is reported.</text>
-<rect x="94.0" y="471.0" width="239.0" height="101.0" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
-<circle cx="106.0" cy="483.0" r="3.4" style="fill:var(--loop)"/>
-<text x="114.0" y="486.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Adds folders</text>
-<text x="213.5" y="505.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Other Folders</text>
-<text x="213.5" y="518.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">The prune also reads every</text>
-<text x="213.5" y="532.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">project&#x27;s notes on the Mac, prunes</text>
-<text x="213.5" y="545.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">them and raises a folder that is</text>
-<text x="213.5" y="559.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">over its cap.</text>
-<rect x="94.0" y="578.0" width="239.0" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
-<circle cx="106.0" cy="590.0" r="3.4" style="fill:var(--loop)"/>
-<text x="114.0" y="593.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Feedback Loop · Checks facts</text>
-<text x="213.5" y="612.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">A Stale-Fact Check</text>
-<text x="213.5" y="625.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">The prune checks each note&#x27;s facts</text>
-<text x="213.5" y="639.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">against their live source and fixes</text>
-<text x="213.5" y="652.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">a fact that is out of date.</text>
-<rect x="94.0" y="671.5" width="239.0" height="101.0" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
-<circle cx="106.0" cy="683.5" r="3.4" style="fill:var(--loop)"/>
-<text x="114.0" y="687.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">3 · A Feedback Loop · Guards</text>
-<text x="213.5" y="705.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Write-Back Guard</text>
-<text x="213.5" y="719.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">It sends nothing with a broken</text>
-<text x="213.5" y="732.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">index, and leaves alone a note</text>
-<text x="213.5" y="746.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">the Mac changed. It has not been</text>
-<text x="213.5" y="759.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">needed yet.</text>
-<rect x="76.0" y="842.0" width="275" height="180" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
-<path d="M86.6 856.2L89.0 858.6L93.6 853.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
-<text x="98.0" y="859.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 3 · Takes From the Stock</text>
-<text x="213.5" y="880.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Merged or Archived</text>
-<text x="213.5" y="895.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Nothing is ever deleted.</text>
-<rect x="86.0" y="911.0" width="255.0" height="101.0" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
-<circle cx="98.0" cy="923.0" r="3.4" style="fill:var(--loop)"/>
-<text x="106.0" y="926.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Cuts the weakest</text>
-<text x="213.5" y="945.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">A Way Under the Cap</text>
-<text x="213.5" y="958.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">When the notes are over the cap,</text>
-<text x="213.5" y="972.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">the weekly prune merges or archives</text>
-<text x="213.5" y="985.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">the weakest and raises a folder</text>
-<text x="213.5" y="999.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">that is still over.</text>
-<rect x="455.0" y="334.0" width="253" height="330" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
-<circle cx="469.0" cy="348.0" r="3.4" style="fill:var(--help)"/>
-<text x="477.0" y="351.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
-<path d="M692.0 348.0L699.0 341.0M693.6 341.0L699.0 341.0L699.0 346.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="581.5" y="372.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Claude Sync</text>
-<text x="581.5" y="387.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It carries the sections skip.txt</text>
-<text x="581.5" y="402.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">names and the Mac&#x27;s memory notes</text>
-<text x="581.5" y="417.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">to the Pi and the PC.</text>
-<rect x="465.0" y="433.0" width="233.0" height="114.5" rx="11" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"/>
-<circle cx="477.0" cy="445.0" r="3.4" style="fill:var(--loop)"/>
-<text x="485.0" y="448.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Raises drift</text>
-<path d="M683.0 446.0L690.0 439.0M684.6 439.0L690.0 439.0L690.0 444.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="581.5" y="467.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Drift Correction</text>
-<text x="581.5" y="480.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Each sync raises a CLAUDE.md</text>
-<text x="581.5" y="494.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">section that one machine keeps</text>
-<text x="581.5" y="507.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">alone, and the raise opens a</text>
-<text x="581.5" y="521.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">ticket until it is shared or</text>
-<text x="581.5" y="534.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">listed as that machine&#x27;s own.</text>
-<rect x="465.0" y="553.5" width="233.0" height="101.0" rx="11" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"/>
-<circle cx="477.0" cy="565.5" r="3.4" style="fill:var(--loop)"/>
-<text x="485.0" y="569.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Feedback Loop · Sends notes</text>
-<path d="M683.0 566.5L690.0 559.5M684.6 559.5L690.0 559.5L690.0 564.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="581.5" y="587.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Notes Off the Mac</text>
-<text x="581.5" y="601.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">The sync copies the Mac&#x27;s notes</text>
-<text x="581.5" y="614.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">to the Pi and the PC and reads</text>
-<text x="581.5" y="628.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">each copy back, so a rule kept</text>
-<text x="581.5" y="641.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">in a note reaches routines there.</text>
+<text x="213.5" y="339.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Disk Upkeep counts the copies of</text>
+<text x="213.5" y="353.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">the notes on the Pi and the PC</text>
+<text x="213.5" y="366.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">against 40, and the PC&#x27;s own notes</text>
+<text x="213.5" y="380.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">against 30, and raises one over.</text>
+<rect x="86.0" y="399.0" width="255.0" height="395.0" rx="11" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"/>
+<circle cx="98.0" cy="411.0" r="3.4" style="fill:var(--loop)"/>
+<text x="106.0" y="414.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Feedback Loop · Merges and fixes</text>
+<path d="M326.0 412.0L333.0 405.0M327.6 405.0L333.0 405.0L333.0 410.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="213.5" y="433.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Memory Prune</text>
+<text x="213.5" y="446.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Each week the Pi merges, fixes</text>
+<text x="213.5" y="460.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">and archives copies of the notes.</text>
+<text x="213.5" y="473.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">No prune in 9 days is reported.</text>
+<rect x="94.0" y="484.5" width="239.0" height="101.0" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
+<circle cx="106.0" cy="496.5" r="3.4" style="fill:var(--loop)"/>
+<text x="114.0" y="500.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Adds folders</text>
+<text x="213.5" y="518.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Other Folders</text>
+<text x="213.5" y="532.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">The prune also reads every</text>
+<text x="213.5" y="545.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">project&#x27;s notes on the Mac, prunes</text>
+<text x="213.5" y="559.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">them and raises a folder that is</text>
+<text x="213.5" y="572.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">over its cap.</text>
+<rect x="94.0" y="591.5" width="239.0" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
+<circle cx="106.0" cy="603.5" r="3.4" style="fill:var(--loop)"/>
+<text x="114.0" y="607.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Feedback Loop · Checks facts</text>
+<text x="213.5" y="625.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">A Stale-Fact Check</text>
+<text x="213.5" y="639.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">The prune checks each note&#x27;s facts</text>
+<text x="213.5" y="652.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">against their live source and fixes</text>
+<text x="213.5" y="666.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">a fact that is out of date.</text>
+<rect x="94.0" y="685.0" width="239.0" height="101.0" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
+<circle cx="106.0" cy="697.0" r="3.4" style="fill:var(--loop)"/>
+<text x="114.0" y="700.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">3 · A Feedback Loop · Guards</text>
+<text x="213.5" y="719.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Write-Back Guard</text>
+<text x="213.5" y="732.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">It sends nothing with a broken</text>
+<text x="213.5" y="746.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">index, and leaves alone a note</text>
+<text x="213.5" y="759.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">the Mac changed. It has not been</text>
+<text x="213.5" y="773.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">needed yet.</text>
+<rect x="76.0" y="856.0" width="275" height="180" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
+<path d="M86.6 870.2L89.0 872.6L93.6 867.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
+<text x="98.0" y="873.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 3 · Takes From the Stock</text>
+<text x="213.5" y="894.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Merged or Archived</text>
+<text x="213.5" y="909.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Nothing is ever deleted.</text>
+<rect x="86.0" y="925.0" width="255.0" height="101.0" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
+<circle cx="98.0" cy="937.0" r="3.4" style="fill:var(--loop)"/>
+<text x="106.0" y="940.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Cuts the weakest</text>
+<text x="213.5" y="959.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">A Way Under the Cap</text>
+<text x="213.5" y="972.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">When the notes are over the cap,</text>
+<text x="213.5" y="986.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">the weekly prune merges or archives</text>
+<text x="213.5" y="999.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">the weakest and raises a folder</text>
+<text x="213.5" y="1013.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">that is still over.</text>
+<rect x="455.0" y="341.0" width="253" height="330" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
+<circle cx="469.0" cy="355.0" r="3.4" style="fill:var(--help)"/>
+<text x="477.0" y="358.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
+<path d="M692.0 355.0L699.0 348.0M693.6 348.0L699.0 348.0L699.0 353.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="581.5" y="379.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Claude Sync</text>
+<text x="581.5" y="394.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It carries the sections skip.txt</text>
+<text x="581.5" y="409.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">names and the Mac&#x27;s memory notes</text>
+<text x="581.5" y="424.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">to the Pi and the PC.</text>
+<rect x="465.0" y="440.0" width="233.0" height="114.5" rx="11" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"/>
+<circle cx="477.0" cy="452.0" r="3.4" style="fill:var(--loop)"/>
+<text x="485.0" y="455.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Raises drift</text>
+<path d="M683.0 453.0L690.0 446.0M684.6 446.0L690.0 446.0L690.0 451.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="581.5" y="474.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Drift Correction</text>
+<text x="581.5" y="487.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Each sync raises a CLAUDE.md</text>
+<text x="581.5" y="501.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">section that one machine keeps</text>
+<text x="581.5" y="514.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">alone, and the raise opens a</text>
+<text x="581.5" y="528.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">ticket until it is shared or</text>
+<text x="581.5" y="541.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">listed as that machine&#x27;s own.</text>
+<rect x="465.0" y="560.5" width="233.0" height="101.0" rx="11" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"/>
+<circle cx="477.0" cy="572.5" r="3.4" style="fill:var(--loop)"/>
+<text x="485.0" y="576.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Feedback Loop · Sends notes</text>
+<path d="M683.0 573.5L690.0 566.5M684.6 566.5L690.0 566.5L690.0 571.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="581.5" y="594.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Notes Off the Mac</text>
+<text x="581.5" y="608.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">The sync copies the Mac&#x27;s notes</text>
+<text x="581.5" y="621.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">to the Pi and the PC and reads</text>
+<text x="581.5" y="635.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">each copy back, so a rule kept</text>
+<text x="581.5" y="648.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">in a note reaches routines there.</text>
 <rect x="196.1" y="173.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="213.5" y="185.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
-<rect x="179.0" y="807.0" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="213.5" y="819.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Are pruned</text>
-<rect x="368.5" y="490.0" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="403.0" y="502.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Are copied</text>
+<rect x="179.0" y="821.0" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="213.5" y="833.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Are pruned</text>
+<rect x="368.5" y="497.0" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="403.0" y="509.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Are copied</text>
 </g></svg>
