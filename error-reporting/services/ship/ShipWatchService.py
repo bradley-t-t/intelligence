@@ -15,6 +15,7 @@ import urllib.request
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [BASE, os.path.expanduser("~/bin"), os.path.join(BASE, os.pardir, "lib")]
 import mtoa_config  # noqa: E402
+ship_behind = __import__("ShipBehindService" if os.path.exists(os.path.join(BASE, "ShipBehindService.py")) else "ship_behind")
 
 SHIP = os.path.expanduser("~/ship")
 STATE = os.path.join(SHIP, "watch-state.json")
@@ -434,11 +435,13 @@ def main():
         except (RuntimeError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
             failed += 1
             print("%s: %s" % (repo, error), file=sys.stderr)
+    behind, uncompared = ship_behind.behind_builds(run, gh_json, DRY)
     gone = len(unreadable_now)
     # routine-deliver.py closes this routine's ticket only on a run whose log it reads as ok, and
     # that takes a status line; a repo whose runs could not be read is the one thing worth raising.
     did = "watched %d repos, %d of them loaded directly and %d only because they were pushed lately" % (
         len(repos), sum(1 for _, h in repos if h), by_push)
+    did, failed = did + ship_behind.summary(behind, uncompared), failed + bool(uncompared)
     # Every repo gone at once means the route is down, so it takes the same grace. Distinct names:
     # one repo under two owners in the settings is one read.
     if repos and gone == len({repo for repo, _ in repos}):
