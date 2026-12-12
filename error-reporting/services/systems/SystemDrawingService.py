@@ -32,7 +32,8 @@ import SystemNetworkService as network
 HERE = pathlib.Path(__file__).resolve().parent
 DATA = HERE / "systems.json"
 DRAWINGS = HERE / "drawings"
-CHECK_DAYS = 2
+# Days a chart may go undated: the judge compares each one weekly, and one it edits waits a pass more.
+CHECK_DAYS = 15
 PUBLISHED = HERE / "published.txt"
 MAX_PRIOR, MAX_APART = 3, 2
 # Feedback loops one chart may hold, so a new one replaces the weakest rather than piling up beside it.
@@ -988,7 +989,7 @@ def counts(at_door=False):
                        for groups in [pieces(s["now"])] if len(groups) > 1],
              "unordered": [line for s in systems for line in misordered(s)],
              "unlinked": network.unlinked(systems, projects())}
-    # The overview is compared too, by the full pass, so it carries a date like every system.
+    # The overview is compared too, so it carries a date like every system.
     dated = systems + [overview]
     found["undated"] = [f'{s["slug"]} has no `checked` date; an entry is dated the day its chart is drawn'
                         for s in dated if read_date(s) is None]

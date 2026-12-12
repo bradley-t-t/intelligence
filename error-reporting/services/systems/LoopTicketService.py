@@ -3,10 +3,10 @@
 
   sync [--dry-run] [--receipt <path>]
                      open a ticket for each `miss` box that has none, and close each ticket whose box
-                     is no longer a `miss` (the daily judge drew it as a feedback loop, or it left the chart)
+                     is no longer a `miss` (the weekly judge drew it as a feedback loop, or it left the chart)
   gap <history> [--receipt <path>]
                      add today's count to the history file and say whether any missing loop has been
-                     built since the day before; exits 1 when none has, when one nobody has started is
+                     built since the count before; exits 1 when none has, when one nobody has started is
                      older than UNBUILT_DAYS, or when a box has no ticket
 
 The chart stays the record of what a system lacks. The ticket is what puts that lack in front of the
@@ -22,8 +22,7 @@ list, naming every key the two disagree on. An older receipt, or none, masks not
 to the list, so a ticket closed by hand still reads as unticketed the next day.
 
 One ticket per box needs two things of `sync`, because two routines call it from their own checkouts
-under their own locks - the systems judge every third hour at :40, which syncs about twenty minutes into its
-turn, and the Loop Builder every ten minutes, which syncs as it starts. Nothing in either lock keeps
+under their own locks - the systems judge, which syncs once its weekly turn has ended, and the Loop Builder every ten minutes, which syncs as it starts. Nothing in either lock keeps
 them off each other, and on 2026-12-09 at 01:00 they both read the list before either had written and
 each opened a ticket for all four missing boxes. So `sync` and `gap` hold one machine-wide lock, SYNC_DIR
 / "lock", for as long as they run; and `sync` records every ticket it opens in SYNC_DIR / "created.json",
@@ -268,7 +267,7 @@ def read_receipt(path, repo):
 
 
 def gap(history, receipt):
-    """Today's open count, written beside the count a day before, and the two things that have to hold
+    """Today's open count, written beside the count before it, and the two things that have to hold
     while any loop is missing: a loop has been built since that day, and nobody is sitting on one that
     has never been started. Every open ticket counts: no loop may wait on the owner, so none is left out."""
     with held():
@@ -314,7 +313,7 @@ def counted(history, receipt):
           % (len(have), oldest, "%d on %s" % (then[1][0], then[0]) if then else "no earlier day in the history", len(unticketed)))
     for key in unticketed:
         print("unticketed %s" % key)
-    # The level is not the grade. The judge's own full pass finds missing loops as it charts systems it
+    # The level is not the grade. The judge's own pass finds missing loops as it charts systems it
     # has just taken on, and that inflow is the good half of its job: on 2026-12-09 it closed thirteen
     # tickets, drew nine new missing loops across eight systems it had added, and the count read as a
     # rise, which asked the owner to act on work nobody could do. What has to keep happening is the
