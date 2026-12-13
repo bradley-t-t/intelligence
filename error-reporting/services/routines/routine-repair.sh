@@ -115,7 +115,7 @@ fi
 } > "$TURN"
 
 # The strongest model: this turn edits, unattended, the plumbing every routine runs on.
-MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
+MODEL=${ROUTINE_MODEL:-claude-opus-5}
 
 timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions \
   < "$TURN" > "$LOGS/$REPAIR_LOG" 2>&1
