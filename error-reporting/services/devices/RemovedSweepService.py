@@ -89,8 +89,22 @@ def fresh_ledger_row(line, now):
     return (now - when).total_seconds() <= LEDGER_WINDOW_HOURS * 3600
 
 
+def ledger_subject(line):
+    """The part of a run-ledger row that says what ran: its routine column. The row's last column is
+    that routine's own status message, free prose that may name anything - including a thing it is
+    reporting as left somewhere a reading here cannot reach - so searching it turns every report of a
+    leftover into a leftover of its own, filed against the wrong place. A row with no routine column is
+    read whole, so a format change shows up as a hit to look at rather than as a silent zero."""
+    parts = line.split("\t")
+    if len(parts) < 2:
+        return line
+    return parts[1]
+
+
 def routine_hits(terms):
-    """Every line of the Pi's own routine records that holds one of the terms."""
+    """Every line of the Pi's own routine records that holds one of the terms. A run-ledger row counts
+    only when its routine column names the thing; the other records are registrations, so they are read
+    whole."""
     hits = []
     now = datetime.datetime.now(datetime.timezone.utc)
     for label, path in sorted(PI_ROUTINE_FILES.items()):
@@ -102,7 +116,7 @@ def routine_hits(terms):
             hits.append("%s: could not be read at %s" % (label, path))
             continue
         for line in text.splitlines():
-            low = line.lower()
+            low = (ledger_subject(line) if label == "run-ledger" else line).lower()
             if not any(term in low for term in terms):
                 continue
             if label == "run-ledger" and not fresh_ledger_row(line, now):
