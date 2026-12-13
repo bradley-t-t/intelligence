@@ -109,12 +109,20 @@ python3 "$CWD/needs.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("needs.py fail
 
 # 5. the document
 say "report"
-if python3 "$CWD/build_report.py" --requests "$CWD/requests.json" --clients "$CWD/clients.json" \
-     --needs "$RUN/needs.json" --out "$RUN/$DOC" >> "$LOG" 2>&1 \
-   && PAGES=$(pdfinfo "$RUN/$DOC" | awk '/^Pages:/{print $2}') && [ "$PAGES" -ge 1 ] && [ "$PAGES" -le 3 ]; then
-  deliver "$RUN" || PROBLEMS+=("could not save $DOC in ~/Documents/Business on the Pi")
+# Three different things end this step, and each says which, because the problem reaches the review
+# only as this line: a build that crashed is read in the traceback above it, a document that cannot be
+# measured in the file, and a page count in the count. One message for all three sent the review after a
+# page count that was never the problem (2026-12-04: build_report.py raised AttributeError on R.HAIR and
+# wrote no document at all, and the cause went unread for eight nights).
+if ! python3 "$CWD/build_report.py" --requests "$CWD/requests.json" --clients "$CWD/clients.json" \
+       --needs "$RUN/needs.json" --out "$RUN/$DOC" >> "$LOG" 2>&1; then
+  PROBLEMS+=("build_report.py failed and wrote no $DOC; its error is at the end of the run log")
+elif ! PAGES=$(pdfinfo "$RUN/$DOC" 2>>"$LOG" | awk '/^Pages:/{print $2}') || [ -z "$PAGES" ]; then
+  PROBLEMS+=("$DOC was built but its page count could not be read")
+elif [ "$PAGES" -lt 1 ] || [ "$PAGES" -gt 3 ]; then
+  PROBLEMS+=("the document built as $PAGES pages, not one to three")
 else
-  PROBLEMS+=("the document did not build as one to three pages")
+  deliver "$RUN" || PROBLEMS+=("could not save $DOC in ~/Documents/Business on the Pi")
 fi
 
 if [ -s "$RUN/digest.json" ]; then
