@@ -39,6 +39,8 @@ CHECKED_FILES = (("skip.txt", SKIP_ON_MAIN, os.path.join(BASE, "skip.txt")),
 # The last good copy of the Mac's setup: its list and its files. The Mac is
 # asleep most hours, and an unreachable Mac is never a Mac that deleted everything.
 SOURCE_DIR = os.path.join(BASE, "source")
+# The Mac copy each machine last agreed on, by hash, so a later difference can be read three ways.
+AGREED_DIR = os.path.join(SOURCE_DIR, "agreed")
 SKIP_CAP = 15
 # At most this many CLAUDE.md headings may be kept as one machine's own with an "own" line.
 OWN_CAP = 12
@@ -638,6 +640,28 @@ def record_synced(synced, source, listing):
     for name, sha in mac.items():
         if here.get(name) == sha:
             synced[name] = sha
+            keep_agreed(name, sha)
+
+
+def keep_agreed(rel, sha):
+    blob = os.path.join(AGREED_DIR, sha)
+    if rel.startswith(SECTION) or os.path.isfile(blob):
+        return
+    try:
+        with open(source_file(rel), "rb") as handle:
+            data = handle.read()
+    except OSError:
+        return
+    if hashlib.sha256(data).hexdigest() == sha:
+        write_by_rename(blob, data)
+
+
+def prune_agreed(state):
+    """Drops every agreed copy no machine's record still names, so the folder never outgrows the record."""
+    wanted = {sha for record in state.get("setup", {}).get("synced", {}).values() for sha in record.values()}
+    for name in os.listdir(AGREED_DIR) if os.path.isdir(AGREED_DIR) else []:
+        if name not in wanted:
+            os.remove(os.path.join(AGREED_DIR, name))
 
 
 def written_here(name, target, synced):
@@ -652,9 +676,13 @@ def written_here(name, target, synced):
     return name in synced and here[name] != synced[name]
 
 
-def nothing_lost(here, mac):
-    """Whether the Mac's copy holds every line of the machine's copy, in order, so writing it over
-    loses nothing written there: an older Mac copy put on the machine by hand, not an edit."""
+def nothing_lost(here, mac, base=None):
+    """Whether writing the Mac's copy over the machine's loses nothing written there: an older Mac copy
+    put on the machine by hand, not an edit. With the copy both last agreed on, every line the machine
+    added is in the Mac's and none it took out is; without it, the Mac's holds all of the machine's in order."""
+    if base is not None:
+        h, m, b = set(here.splitlines()), set(mac.splitlines()), set(base.splitlines())
+        return h - b <= m and not (b - h) & m
     opcodes = difflib.SequenceMatcher(None, here.splitlines(True), mac.splitlines(True), autojunk=False).get_opcodes()
     return all(tag in ("equal", "insert") for tag, *_ in opcodes)
 
@@ -670,11 +698,15 @@ def superseded(host, source, target, diff, synced):
     for rel in held:
         try:
             with open(source_file(rel), "rb") as handle:
-                mac = handle.read()
+                mac = handle.read().decode("utf-8", "replace")
         except OSError:
             continue
-        if rel in packed and nothing_lost(base64.b64decode(packed[rel]).decode("utf-8", "replace"),
-                                          mac.decode("utf-8", "replace")):
+        try:
+            with open(os.path.join(AGREED_DIR, synced.get(rel) or "-"), "rb") as handle:
+                base = handle.read().decode("utf-8", "replace")
+        except OSError:
+            base = None
+        if rel in packed and nothing_lost(base64.b64decode(packed[rel]).decode("utf-8", "replace"), mac, base):
             out.add(rel)
     return out
 
@@ -853,6 +885,7 @@ def setup_pass(machines, up, dry_run, state, held_by):
             out.append("@setup note: the %s's setup compare broke: %s" % (label, error))
             attention += ["the setup sync broke on the %s: %s" % (label, error)] if apply_on else []
     attention += unlisted_sections(headings, shared, own, {side: machines[side]["label"] for side in headings})
+    prune_agreed(state)
     spent = spent_removes(remove, extras, state, time.time())
     out += ["@setup spent remove line: " + line for line in spent]
     if spent:
