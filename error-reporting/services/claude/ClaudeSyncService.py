@@ -3,6 +3,7 @@
 and sends the PC a test prompt. Args: --dry-run, show. The last printed line is the verdict."""
 
 import base64
+import difflib
 import fnmatch
 import hashlib
 import json
@@ -651,9 +652,37 @@ def written_here(name, target, synced):
     return name in synced and here[name] != synced[name]
 
 
-def setup_payload(source, target, diff, removable, synced):
+def nothing_lost(here, mac):
+    """Whether the Mac's copy holds every line of the machine's copy, in order, so writing it over
+    loses nothing written there: an older Mac copy put on the machine by hand, not an edit."""
+    opcodes = difflib.SequenceMatcher(None, here.splitlines(True), mac.splitlines(True), autojunk=False).get_opcodes()
+    return all(tag in ("equal", "insert") for tag, *_ in opcodes)
+
+
+def superseded(host, source, target, diff, synced):
+    """Names written_here would keep whose Mac copy loses nothing of the machine's, read off the machine."""
+    files = source.get("files") or {}
+    held = [rel for rel in sorted((set(diff[0]) | set(diff[1])) & set(files)) if written_here(rel, target, synced)]
+    if not held:
+        return set()
+    packed = remote(host, "setup-pack", payload={"paths": held})
+    out = set()
+    for rel in held:
+        try:
+            with open(source_file(rel), "rb") as handle:
+                mac = handle.read()
+        except OSError:
+            continue
+        if rel in packed and nothing_lost(base64.b64decode(packed[rel]).decode("utf-8", "replace"),
+                                          mac.decode("utf-8", "replace")):
+            out.add(rel)
+    return out
+
+
+def setup_payload(source, target, diff, removable, synced, replace=frozenset()):
     """What one machine needs written to match the Mac. Returns (payload, names waiting on a Mac
-    mid-edit, [name, why] for names that can't be copied, names edited on the machine and kept)."""
+    mid-edit, [name, why] for names that can't be copied, names edited on the machine and kept).
+    replace names machine copies the Mac's copy wholly contains, which are copied, never kept."""
     missing, different, extra = diff
     todo = set(missing) | set(different)
     files = source.get("files") or {}
@@ -666,7 +695,7 @@ def setup_payload(source, target, diff, removable, synced):
         return changed is not None and source["at"] - changed < QUIET_SECONDS
 
     for rel in sorted(todo & set(files)):
-        if written_here(rel, target, synced):
+        if written_here(rel, target, synced) and rel not in replace:
             kept.append(rel)
             continue
         if fresh(files[rel]["mtime"]):
@@ -870,7 +899,8 @@ def setup_machine(host, label, source, patterns, removable, shared, apply_on, sy
         record_synced(synced, source, target)
         extras[side] = set(diff[2])
         return out, attention + lost_hooks(target, label)
-    payload, waiting, refused, kept = setup_payload(source, target, diff, removable, synced)
+    payload, waiting, refused, kept = setup_payload(source, target, diff, removable, synced,
+                                                    superseded(host, source, target, diff, synced))
     # An edit made on the machine is never lost or overwritten unseen: both copies stay, and each
     # run raises it until a person copies it to the Mac or puts the Mac's copy back.
     attention += ["%s on %s since it last matched the Mac, kept: %s" % (
