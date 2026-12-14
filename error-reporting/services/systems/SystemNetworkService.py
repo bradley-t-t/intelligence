@@ -159,6 +159,30 @@ def timer_units(machine):
     return own
 
 
+def pi_missing(paths):
+    """(gone, unread): of the paths an entry names on the Pi, the ones that are not there and the ones the Pi
+    could not be asked about. The Pi answers for its own files, so a path named as the Pi's while it is kept on
+    another computer reads as gone here rather than passing as something nothing could look up."""
+    paths = list(dict.fromkeys(paths))
+    if not paths:
+        return [], []
+    for machine in ((), PI):
+        text = _ran(["crontab", "-l"], machine)
+        if text and "routine-run.py" in text:
+            break
+    else:
+        return [], paths
+    # The home directory rides along as the first operand: a reply that lists nothing at all is a door that shut
+    # between the two commands, not a machine whose every file has gone.
+    home = "~" if machine else str(pathlib.Path.home())
+    asked = [home] + [p if machine else str(pathlib.Path(p).expanduser()) for p in paths]
+    said = _ran(["ls", "-d", "--"] + [p.rstrip("/") for p in asked], machine)
+    there = [line.rstrip("/") for line in (said or "").splitlines() if line.strip()]
+    if not there:
+        return [], paths
+    return [p for p in paths if not any(line.endswith(p.rstrip("/").lstrip("~")) for line in there)], []
+
+
 def unlinked(systems, projects):
     """Every link that is missing or leads nowhere, as one line each."""
     slugs = {s["slug"] for s in systems}

@@ -45,6 +45,9 @@ REPO = HERE.parents[2]
 CHECKOUTS = {"sunday": [pathlib.Path(p).expanduser() for p in ("~/Development/GitHub/AI/sunday", "~/work/sunday")]}
 # A `files` path that a run writes, so it may not exist yet: "<path> (made by a run)".
 RUN_MADE = " (made by a run)"
+# What an entry writes in front of a path the Pi holds, and the note some paths carry after them.
+PI_HELD = "pi:"
+ANNOTATION = re.compile(r" \(.*\)$")
 
 CELL_W, CELL_H, BOX_H, BOX_MAX, PAD, TITLE_H = 300, 136, 54, 216, 24, 46
 # Height of the line at the top of a box that names what the box is.
@@ -1001,6 +1004,17 @@ def counts(at_door=False):
                           if read_date(s) is None or (today - read_date(s)).days > CHECK_DAYS]
     found["unpublished"] = [] if PUBLISHED.exists() and PUBLISHED.read_text().strip() == page_hash() else ["the page"]
     found["stale"], found["untested"] = stale_paths(systems)
+    # A `pi:` path is a file on the Pi, so the Pi is the computer asked for it. Without that every one of them
+    # counted as untested, and a path for one computer written as another's went by with nothing printing it.
+    on_pi = {}
+    for system in systems:
+        for name in system["files"]:
+            if name.startswith(PI_HELD) and not name.startswith(network.JOB) and not name.endswith(RUN_MADE):
+                on_pi.setdefault(ANNOTATION.sub("", name[len(PI_HELD):]), []).append(f'{system["slug"]} {name}')
+    gone, unread = network.pi_missing(list(on_pi))
+    found["misplaced"] = [f"{line} is not on the Pi; name the computer the file is really kept on"
+                          for path in gone for line in on_pi[path]]
+    found["untested"] += [line for path in unread for line in on_pi[path]]
     jobs, timers = network.schedule()
     found["unowned"] = []
     if jobs is None:
@@ -1018,7 +1032,7 @@ def counts(at_door=False):
 
 def check(at_door=False):
     found = counts(at_door)
-    shown = [name for name in ("undrawn", "undated", "unchecked", "overcap", "unordered", "unworded", "undefined", "crossed", "split", "unlinked", "unowned",
+    shown = [name for name in ("undrawn", "undated", "unchecked", "overcap", "unordered", "unworded", "undefined", "crossed", "split", "unlinked", "unowned", "misplaced",
                                "unpublished", "stale", "selfchecked", "untested") if name in found]
     print(" ".join([f"systems: {len(load())}"] + [f"{name}: {len(found[name])}" for name in shown]))
     bad = [(name, line) for name in shown if name not in ("unpublished", "untested") for line in found[name]]
