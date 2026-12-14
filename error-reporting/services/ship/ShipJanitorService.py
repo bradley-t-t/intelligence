@@ -34,6 +34,8 @@ FETCHED = re.compile(r"^(checkout:|reset:|clone:|fetch|pull|switch:|branch:|reba
                      r"|: Fast-forward$")
 report = {"host": socket.gethostname(), "checkouts": 0, "pushed": [], "swept": [], "left": [], "errors": [],
           "dropped": [], "kept": []}
+# Per checkout, what `git ls-remote` answered for origin's branches, for the checkouts that have to ask.
+LISTED = {}
 
 
 def git(cwd, *args, **kwargs):
@@ -177,10 +179,39 @@ def last_on_main(cwd, base, name, main):
     return base and git(cwd, "log", "-1", "--format=%h", "%s..%s" % (base, main), "--", name, check=False) or None
 
 
+def narrow(cwd):
+    """True when this checkout's fetch refspec covers only some of origin's branches, so its remote-tracking refs
+    cannot say which branches origin holds. A single-branch clone, which most tool-made checkouts are, is one."""
+    spec = git(cwd, "config", "--get-all", "remote.origin.fetch", check=False).splitlines()
+    return not any(row.strip().endswith("refs/remotes/origin/*") and "refs/heads/*" in row for row in spec)
+
+
+def listed_heads(cwd):
+    """Every branch origin holds, asked of origin itself, or None when it cannot be asked. Kept for the run, since
+    only a push of this run's own can change the answer, and push() drops it when it does."""
+    if cwd not in LISTED:
+        done = subprocess.run(["git", "-C", cwd, "ls-remote", "--heads", "origin"], capture_output=True,
+                              text=True, timeout=600)
+        LISTED[cwd] = None if done.returncode else {
+            ref[len("refs/heads/"):]: sha for sha, _, ref in
+            (row.partition("\t") for row in done.stdout.splitlines()) if ref.startswith("refs/heads/")}
+    return LISTED[cwd]
+
+
 def origin_heads(cwd):
     """Every branch origin holds as this checkout last fetched it, name to head."""
     rows = git(cwd, "for-each-ref", "refs/remotes/origin", "--format=%(refname:lstrip=3)\t%(objectname)")
-    return dict(row.split("\t", 1) for row in rows.splitlines() if "\t" in row and not row.startswith("HEAD\t"))
+    heads = dict(row.split("\t", 1) for row in rows.splitlines() if "\t" in row and not row.startswith("HEAD\t"))
+    # A single-branch clone fetches one branch, so its remote-tracking refs can neither show a branch this
+    # checkout pushed nor lose one origin deleted, even under --prune. origin is asked outright there and its
+    # answer stands in place of them, because it is the whole of what origin holds. Without this the head a
+    # branch was deleted at is never recorded, deleted_at can never see the delete, and the branch is pushed
+    # back on every run: bradley-t-t/intelligence fix/job-watch-ignore-preview-repos came back four nights.
+    if narrow(cwd):
+        listed = listed_heads(cwd)
+        if listed is not None:
+            return listed
+    return heads
 
 
 def heads_file(cwd):
@@ -285,6 +316,9 @@ def push(cwd, branch, sha):
     if DRY:
         report["pushed"].append("%s: would push %s" % (cwd, branch or "detached HEAD " + sha[:7]))
         return
+    # origin is about to hold a branch it did not, and keep_heads has to see it to record the head it went up
+    # at, or the next run cannot tell a later delete of it from a branch origin never had.
+    LISTED.pop(cwd, None)
     if branch and branch not in ("main", "develop"):  # pushing develop by name would bring the old branch back
         if subprocess.run(["git", "-C", cwd, "push", "-u", "origin", branch], capture_output=True).returncode == 0:
             report["pushed"].append("%s: %s" % (cwd, branch))
