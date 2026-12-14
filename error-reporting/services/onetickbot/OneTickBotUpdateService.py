@@ -34,14 +34,11 @@ JAR_DIR_IN_REPO = "runelite-client/build/libs"
 JAR_GLOB = "onetickbot-*.jar"
 
 MAC = "trenton-mac"
-MAC_REPO = "/Users/trentontaylor/Development/GitHub/Games/onetickbot"
 MAC_DIST = "/Users/trentontaylor/.runelite/onetickbot-dist"
 WIN = "trentons-desktop"
 WIN_DIR = "AppData/Local/OneTickBot"
 
 MODEL = os.environ.get("ROUTINE_MODEL", "claude-opus-5")
-# A failing Mac build is usually unfinished work that fixes itself; report it only after this long.
-MAC_PATIENCE = 6 * 3600
 RETRY = 15 * 60
 # How often the run reads the jar each machine really has, and how many losses of one jar in
 # LOST_WINDOW make a ticket: one lost jar is copied again quietly, a jar that keeps going is news.
@@ -237,20 +234,6 @@ def jar_in_repo(repo=None):
     if not jars:
         raise RuntimeError(f"{libs} holds no {JAR_GLOB}: the build made no jar")
     return jars[-1]
-
-
-def mac_jar_shell():
-    """Shell that prints the Mac checkout's newest OneTickBot jar, or nothing. The glob is
-    unquoted on purpose: the Mac's shell expands it."""
-    return f"ls -t {shlex.quote(MAC_REPO + '/' + JAR_DIR_IN_REPO)}/{JAR_GLOB} 2>/dev/null | head -1"
-
-
-def mac_jar(require=False):
-    """That jar's path as the Mac spells it, or None when it has built none."""
-    path = ssh(MAC, mac_jar_shell(), check=False).stdout.strip()
-    if not path and require:
-        raise RuntimeError(f"the Mac checkout holds no {JAR_GLOB} to copy")
-    return path or None
 
 
 def gradle(*tasks, timeout=3600):
@@ -474,143 +457,35 @@ def pi_build(state):
     log(f"built {jar.name}")
 
 
-def mac_jar_version():
-    path = mac_jar()
-    if not path:
-        return None
-    q = shlex.quote(path)
-    p = ssh(MAC, f"unzip -p {q} net/runelite/client/runelite.properties 2>/dev/null | sed -n 's/^runelite.version=//p'", check=False)
-    return p.stdout.strip() or None
-
-
-def update_commits(after, upto):
-    """The commits on main that moved the RuneLite version past `after`, up to
-    `upto`, oldest first. A Mac that slept through two updates takes both."""
-    out = []
-    for sha in git("log", "--reverse", "--format=%H", "-G", r"^project\.build\.version=",
-                   "origin/main", "--", "gradle.properties").stdout.split():
-        v = version_on(sha)
-        if vt(after) < vt(v) <= vt(upto):
-            out.append((v, sha))
-    return out
-
-
-def mac_drift(repo):
-    """(behind, ahead) of the Mac's branch against origin/main, or None. Any "behind" means a
-    patch failed for that reason, not because of work in progress."""
-    p = ssh(MAC, f"git -C {repo} rev-list --left-right --count origin/main...HEAD", check=False)
-    try:
-        behind, ahead = (int(x) for x in p.stdout.split())
-    except ValueError:
-        return None
-    return behind, ahead
-
-
-def mac_untouched(repo, files):
-    """Of `files`, the ones the Mac's working tree has NOT changed since its own
-    HEAD - so the ones no work in progress can account for."""
-    out = []
-    for f in files:
-        q = shlex.quote(f)
-        if ssh(MAC, f"git -C {repo} diff --quiet HEAD -- {q}", check=False).returncode == 0:
-            out.append(f)
-    return out
-
-
 def mac(target, state):
+    """Puts the jar main built where the Mac's launcher finds it, and reads it back.
+
+    The routine never writes to the Mac's checkout. That checkout is where the game is worked on,
+    so it carries commits and edits of its own and drifts from main by design; a release is a diff
+    against main's history and cannot be patched onto a tree that has moved. The launcher starts
+    whichever of the two jars is on the newer RuneLite, so the copy below is what the Mac logs in
+    with once a game update has left the checkout's own build unable to."""
     m = state.setdefault("mac", {})
     pi = state.get("pi", {})
-    repo = shlex.quote(MAC_REPO)
-
-    # The fallback first: it only needs a copy.
-    if pi.get("hash") and m.get("dist_hash") != pi["hash"]:
-        ssh(MAC, f"mkdir -p {shlex.quote(MAC_DIST)}")
-        scp(pi["jar"], f"{MAC}:{MAC_DIST}/OneTickBot.jar.part", timeout=900)
-        ssh(MAC, f"mv -f {shlex.quote(MAC_DIST)}/OneTickBot.jar.part {shlex.quote(MAC_DIST)}/OneTickBot.jar")
-        m["dist_hash"] = pi["hash"]
-        log("Mac fallback jar updated")
-    if m.get("version") == target:
-        m.pop("held", None)
+    if not pi.get("hash"):
         return
-
-    tree = ssh(MAC, f"sed -n 's/^project.build.version=//p' {repo}/gradle.properties").stdout.strip()
-    if vt(tree) < vt(target):
-        ssh(MAC, f"git -C {repo} fetch -q origin", timeout=300)
-        for version, sha in update_commits(tree, target):
-            patch = f"/tmp/onetickbot-update-{version}.patch"
-            ssh(MAC, f"git -C {repo} diff --binary {sha}^ {sha} > {patch}")
-            # gradle.properties carries the Mac's own lines beside the versions,
-            # so the versions are set directly rather than patched.
-            check = ssh(MAC, f"git -C {repo} apply --check --exclude=gradle.properties {patch}", check=False)
-            if check.returncode != 0:
-                files = sorted(set(re.findall(r"patch failed: ([^:]+):", check.stderr)))
-                # Whole lines from the end, so the message never starts mid-word.
-                log(f"the {version} update would not apply to the Mac working tree: "
-                    + " | ".join(check.stderr.strip().splitlines()[-4:]))
-                # Why it failed decides the fix. Unfinished edits clear when that work lands;
-                # an untouched file means the Mac's branch is behind main, and waiting won't help.
-                untouched = mac_untouched(repo, files)
-                drift = mac_drift(repo)
-                behind, ahead = drift if drift else (0, 0)
-                # Said on every pass while it stands, so its ticket stays open until the Mac takes the update.
-                m["conflict"] = version
-                if untouched or behind:
-                    if behind:
-                        why = (f"its branch is {behind} commits behind main ({ahead} ahead of it), so "
-                               f"the update is a diff against a tree the Mac has never had")
-                    elif drift:
-                        why = (f"its own {ahead} unpushed commits have moved files the update changes, so "
-                               f"the diff no longer matches what is there")
-                    else:
-                        why = ("its branch is out of step with main, so the diff no longer matches "
-                               "what is there")
-                    m["held"] = (
-                        f"The RuneLite {version} update cannot be patched into the Mac checkout: {why}. "
-                        f"Waiting will not clear it and every later release fails the same way, because "
-                        f"nothing here reconciles the branch. The Mac plays the Pi build until its work "
-                        f"is merged with main and the client rebuilt there. Files that clash with no "
-                        f"unsaved work behind them: {', '.join(untouched) or 'none - see the log'}.")
-                else:
-                    m["held"] = (f"The RuneLite {version} update overlaps unsaved work in the Mac "
-                                 f"checkout ({', '.join(files) or 'see the log'}), so the Mac plays the "
-                                 f"Pi build until that work takes in main.")
-                backoff(state, "mac", 3600)
-                return
-            ssh(MAC, f"git -C {repo} apply --exclude=gradle.properties {patch} && rm -f {patch}")
-            ssh(MAC, f"sed -i '' -e 's/^project.build.version=.*/project.build.version={version}/' "
-                     f"-e 's/^runelite.injected-client.version=.*/runelite.injected-client.version={version}/' "
-                     f"{repo}/gradle.properties")
-            log(f"applied the {version} update to the Mac working tree")
-
-    if vt(mac_jar_version()) < vt(target):
-        build = ssh(MAC, f"cd {repo} && JAVA_HOME=$(/usr/libexec/java_home -v 17) ./gradlew -q :client:assemble",
-                    timeout=3600, check=False)
-        if build.returncode != 0:
-            m.setdefault("failing_since", time.time())
-            if time.time() - m["failing_since"] > MAC_PATIENCE:
-                m["held"] = (f"The Mac checkout has not built on RuneLite {target} for six hours, "
-                             f"so the Mac plays the Pi build meanwhile.")
-            log(f"Mac build failed: {(build.stdout + build.stderr)[-600:]}")
-            backoff(state, "mac", RETRY)
-            return
-    m.pop("failing_since", None)
-    m.pop("held", None)
-    m.pop("told", None)
-    m["version"] = mac_jar_version()
-    log(f"Mac jar is on {m['version']}")
+    if m.get("dist_hash") != pi["hash"]:
+        dist = shlex.quote(MAC_DIST)
+        ssh(MAC, f"mkdir -p {dist}")
+        scp(pi["jar"], f"{MAC}:{MAC_DIST}/OneTickBot.jar.part", timeout=900)
+        ssh(MAC, f"mv -f {dist}/OneTickBot.jar.part {dist}/OneTickBot.jar")
+        got = ssh(MAC, f"shasum -a 256 {dist}/OneTickBot.jar").stdout.split()
+        if not got or got[0].lower() != pi["hash"]:
+            raise RuntimeError("the Mac's copy does not match the jar sent")
+        m["dist_hash"] = pi["hash"]
+        log(f"the Mac has the {pi['version']} jar")
 
 
 def windows(target, state):
     w = state.setdefault("windows", {})
-    mac_ready = state.get("mac", {}).get("version") == target
-    if w.get("version") == target and (w.get("source") == "mac" or not mac_ready):
+    if w.get("version") == target:
         return
-    if mac_ready:
-        jar = DIST / f"mac-{target}.jar"
-        scp(f"{MAC}:{shlex.quote(mac_jar(require=True))}", jar, timeout=900)
-        source = "mac"
-    else:
-        jar, source = Path(state["pi"]["jar"]), "pi"
+    jar = Path(state["pi"]["jar"])
     if jar_version(jar) != target:
         raise RuntimeError(f"{jar.name} is not on {target}")
     want = run(["sha256sum", str(jar)]).stdout.split()[0]
@@ -621,8 +496,8 @@ def windows(target, state):
     got = ssh(WIN, f"powershell -NoProfile -EncodedCommand {enc}", timeout=300).stdout
     if want.upper() not in got.upper():
         raise RuntimeError("the Windows copy does not match the jar sent")
-    w.update(version=target, source=source, hash=want)
-    log(f"Windows has the {source} jar on {target}")
+    w.update(version=target, hash=want)
+    log(f"Windows has the jar on {target}")
 
 
 def win_jar_hash():
@@ -641,7 +516,7 @@ def look(state):
     this pass resends it. LOST_TOLD losses in LOST_WINDOW are raised: something keeps removing it."""
     m, w = state.setdefault("mac", {}), state.setdefault("windows", {})
     found, away_from = [], False
-    if m.get("dist_hash") or m.get("version"):
+    if m.get("dist_hash"):
         if reachable(MAC):
             out = ssh(MAC, f"shasum -a 256 {shlex.quote(MAC_DIST)}/OneTickBot.jar 2>/dev/null",
                       check=False).stdout.split()
@@ -649,11 +524,6 @@ def look(state):
             if m.get("dist_hash") and have != m["dist_hash"]:
                 found.append(("mac-fallback", "the Mac's fallback jar is " + ("gone" if not have else "not the one sent")))
                 m.pop("dist_hash")
-                state.get("next", {}).pop("mac", None)
-            own = mac_jar_version()
-            if m.get("version") and vt(own) < vt(m["version"]):
-                found.append(("mac-build", f"the Mac's own build is on {own or 'nothing'}, not {m['version']}"))
-                m["version"] = own
                 state.get("next", {}).pop("mac", None)
         else:
             away_from = True
@@ -710,11 +580,12 @@ def needs(state, target):
     mac, win, pi = state.get("mac", {}), state.get("windows", {}), state.get("pi", {})
     owed = {
         # First, so a jar found lost is copied again in the same pass.
-        "look": bool(mac.get("dist_hash") or mac.get("version") or win.get("hash")),
+        "look": bool(mac.get("dist_hash") or win.get("hash")),
         "land": vt(target) > vt(main),
         "pi": pi.get("sha") != state.get("main_sha"),
-        "mac": mac.get("version") != main or mac.get("dist_hash") != pi.get("hash"),
-        "windows": win.get("version") != main or (win.get("source") != "mac" and mac.get("version") == main),
+        # The jar's own hash is the proof the Mac has it, so nothing else can leave the step owed.
+        "mac": mac.get("dist_hash") != pi.get("hash"),
+        "windows": win.get("version") != main,
     }
     return [step for step, owe in owed.items() if owe and due(state, step)]
 
@@ -725,9 +596,13 @@ def observe(state):
         if state.get("osrs_revision"):
             log(f"OSRS moved from revision {state['osrs_revision']} to {revision}")
         state["osrs_revision"], state["osrs_changed_at"] = revision, time.time()
-    # Left by the old develop-then-release flow; nothing reads them now.
+    # Left by the old develop-then-release flow and by the Mac build that used to run here;
+    # nothing reads them now, and a held complaint must not outlive the step that wrote it.
     for key in ("develop", "develop_sha", "release_held"):
         state.pop(key, None)
+    for key in ("held", "conflict", "failing_since", "told", "version"):
+        state.get("mac", {}).pop(key, None)
+    state.get("windows", {}).pop("source", None)
     state.get("next", {}).pop("release", None)
     git("fetch", "-q", "origin", "main")
     state["main"] = version_on("origin/main")
@@ -817,10 +692,9 @@ def main():
               f"{str(e).splitlines()[0][:300]}")
         sys.exit(1)
     save_state(state)
-    # A Mac that cannot take an update stays on every pass's line until its own jar is current, so a
-    # pass that touches nothing on the Mac never reads as clean and closes the ticket while it is behind.
-    # A repeated line is the same standing complaint to routine-deliver.py, so it is not sent again.
-    attention = "; ".join(filter(None, [state.get("attention"), state.get("mac", {}).get("held")]))
+    # A jar that keeps being removed stays on the pass's line while it stands. A repeated line is the
+    # same standing complaint to routine-deliver.py, so it is not sent again.
+    attention = state.get("attention")
     if attention:
         print(f"ROUTINE-STATUS: attention {attention}")
     else:
