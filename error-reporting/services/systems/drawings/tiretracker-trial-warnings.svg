@@ -7,7 +7,7 @@
 <path d="M213.5 159.0L213.5 205.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#tiretracker-trial-warnings-bad)"/>
 <path d="M213.5 433.0L213.5 479.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#tiretracker-trial-warnings-good)"/>
 <path d="M213.5 787.0L213.5 833.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#tiretracker-trial-warnings-good)"/>
-<path d="M349.5 633.0L452.0 633.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#tiretracker-trial-warnings-loop)"/>
+<path d="M352.5 633.0L452.0 633.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#tiretracker-trial-warnings-loop)"/>
 <rect x="105.5" y="72.0" width="216" height="84" rx="16" style="fill:var(--bad);fill-opacity:.16;stroke:var(--bad);stroke-width:1.6"/>
 <path d="M116.8 83.3L122.2 88.7M122.2 83.3L116.8 88.7" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/>
 <text x="127.5" y="89.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 1 · Adds to the Stock</text>
@@ -31,28 +31,29 @@
 <text x="213.5" y="380.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">error, and Job Watch opens a ticket</text>
 <text x="213.5" y="393.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">when 2 runs in a row carry one.</text>
 <text x="213.5" y="407.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">No shop has been skipped yet.</text>
-<rect x="80.5" y="482.0" width="266" height="302" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
-<path d="M91.1 496.2L93.5 498.6L98.1 493.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
-<text x="102.5" y="499.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 3 · Takes From the Stock</text>
+<rect x="77.5" y="482.0" width="272" height="302" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
+<path d="M88.1 496.2L90.5 498.6L95.1 493.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
+<text x="99.5" y="499.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 3 · Takes From the Stock</text>
 <text x="213.5" y="520.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Daily Trial Email</text>
 <text x="213.5" y="535.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Once a day it emails each due</text>
 <text x="213.5" y="550.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">shop&#x27;s admin how many days are left.</text>
-<rect x="90.3" y="566.0" width="246.3" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
-<circle cx="102.3" cy="578.0" r="3.4" style="fill:var(--loop)"/>
-<text x="110.3" y="581.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Decides</text>
+<rect x="87.5" y="566.0" width="252.0" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
+<circle cx="99.5" cy="578.0" r="3.4" style="fill:var(--loop)"/>
+<text x="107.5" y="581.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Decides</text>
 <text x="213.5" y="600.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Trial Days Rule</text>
 <text x="213.5" y="613.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">The app&#x27;s own trial count decides,</text>
 <text x="213.5" y="627.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">so a shop given more days is not</text>
 <text x="213.5" y="640.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">warned on the old date.</text>
-<rect x="90.3" y="659.5" width="246.3" height="114.5" rx="11" style="fill:none;stroke:var(--miss);stroke-width:1.2;stroke-dasharray:4 4"/>
-<circle cx="102.3" cy="671.5" r="3" style="fill:none;stroke:var(--miss);stroke-width:1.3"/>
-<text x="110.3" y="675.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Missing Loop · Not counted</text>
+<rect x="87.5" y="659.5" width="252.0" height="114.5" rx="11" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"/>
+<circle cx="99.5" cy="671.5" r="3.4" style="fill:var(--loop)"/>
+<text x="107.5" y="675.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Feedback Loop · Counts</text>
+<path d="M324.5 672.5L331.5 665.5M326.1 665.5L331.5 665.5L331.5 670.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
 <text x="213.5" y="693.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Rejected Warnings</text>
 <text x="213.5" y="707.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">A warning the mail service rejects is</text>
-<text x="213.5" y="720.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">counted as not sent in a merged change,</text>
-<text x="213.5" y="734.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">but that build is not live yet, so a</text>
-<text x="213.5" y="747.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">rejected warning still leaves a shop</text>
-<text x="213.5" y="761.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">unwarned with no notice.</text>
+<text x="213.5" y="720.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">counted as not sent and written as</text>
+<text x="213.5" y="734.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">the run&#x27;s error, and Job Watch opens</text>
+<text x="213.5" y="747.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">a ticket when 2 runs in a row carry one.</text>
+<text x="213.5" y="761.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">None has been rejected yet.</text>
 <rect x="105.5" y="836.0" width="216" height="69" rx="16" style="fill:var(--good);fill-opacity:.16;stroke:var(--good);stroke-width:1.6"/>
 <path d="M116.1 850.2L118.5 852.6L123.1 847.4" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>
 <text x="127.5" y="853.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 4 · Takes From the Stock</text>
@@ -72,6 +73,6 @@
 <text x="213.5" y="459.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is emailed</text>
 <rect x="193.2" y="801.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="213.5" y="813.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Warns</text>
-<rect x="360.6" y="624.0" width="80.4" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="400.8" y="636.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Writes a row</text>
+<rect x="362.1" y="624.0" width="80.4" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="402.2" y="636.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Writes a row</text>
 </g></svg>

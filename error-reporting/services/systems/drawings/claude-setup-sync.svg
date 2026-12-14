@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="chart-claude-setup-sync" viewBox="0 0 1109 1589" role="img" aria-label="Claude Setup Sync" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1109px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-claude-setup-sync" viewBox="0 0 1109 1603" role="img" aria-label="Claude Setup Sync" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1109px;width:100%;height:auto">
 <style>.chart-claude-setup-sync { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --good: #00a383; --bad: #c42b3a; --loop: #1b64be; --miss: #c47f00; --help: #6e6e73; --system: #a02f9a; } @media (prefers-color-scheme: dark) { .chart-claude-setup-sync { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --good: #2ab593; --bad: #dc3b4a; --loop: #338ced; --miss: #d28e05; --help: #7c7c80; --system: #cf5fbc; } } [data-mode=light] .chart-claude-setup-sync, [data-theme=light] .chart-claude-setup-sync { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --good: #00a383; --bad: #c42b3a; --loop: #1b64be; --miss: #c47f00; --help: #6e6e73; --system: #a02f9a; } [data-mode=dark] .chart-claude-setup-sync, [data-theme=dark] .chart-claude-setup-sync { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --good: #2ab593; --bad: #dc3b4a; --loop: #338ced; --miss: #d28e05; --help: #7c7c80; --system: #cf5fbc; }</style>
 <defs><marker id="claude-setup-sync-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="claude-setup-sync-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--bad)"/></marker><marker id="claude-setup-sync-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--loop)"/></marker><marker id="claude-setup-sync-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--miss)"/></marker><marker id="claude-setup-sync-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--help)"/></marker></defs>
-<rect width="1109" height="1589" style="fill:var(--label)"/>
+<rect width="1109" height="1603" style="fill:var(--label)"/>
 <text x="24" y="27" style="fill:var(--text);font-size:15px;font-weight:700;letter-spacing:-.01em">Claude Setup Sync</text>
 <g transform="translate(0 52)"><rect x="24" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.3;stroke:var(--bad);stroke-width:2.2"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Setup Differences (Keep It Low)</text><rect x="308" y="-10" width="16" height="12" rx="4" style="fill:var(--good);fill-opacity:0.16;stroke:var(--good);stroke-width:1.3"/><path d="M313.3 -3.8L315.2 -1.9L318.9 -6.1" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/><path d="M327 -4L339 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M338 -8L345 -4L338 0z" style="fill:var(--good)"/><text x="350" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><rect x="447" y="-10" width="16" height="12" rx="4" style="fill:var(--bad);fill-opacity:0.16;stroke:var(--bad);stroke-width:1.3"/><path d="M452.8 -6.2L457.2 -1.8M457.2 -6.2L452.8 -1.8" style="fill:none;stroke:var(--bad);stroke-width:1.8;stroke-linecap:round"/><path d="M466 -4L478 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M477 -8L484 -4L477 0z" style="fill:var(--bad)"/><text x="489" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><rect x="633" y="-10" width="16" height="12" rx="4" style="fill:var(--loop);fill-opacity:0.16;stroke:var(--loop);stroke-width:1.3"/><path d="M652 -4L664 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M663 -8L670 -4L663 0z" style="fill:var(--loop)"/><text x="675" y="0" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><rect x="778" y="-10" width="16" height="12" rx="4" style="fill:var(--miss);fill-opacity:0;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M797 -4L809 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M808 -8L815 -4L808 0z" style="fill:var(--miss)"/><text x="820" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><rect x="917" y="-10" width="16" height="12" rx="4" style="fill:var(--help);fill-opacity:0;stroke:var(--help);stroke-width:1.3"/><text x="939" y="0" style="fill:var(--soft);font-size:10.5px">A Tool</text><rect x="24" y="10" width="16" height="12" rx="4" style="fill:var(--system);fill-opacity:0.16;stroke:var(--system);stroke-width:1.3"/><path d="M29 18.5L35 12.5M30.6 12.5L35 12.5L35 16.9" style="fill:none;stroke:var(--system);stroke-width:1.2"/><text x="46" y="20" style="fill:var(--soft);font-size:10.5px">Another System</text><rect x="143" y="10" width="16" height="12" rx="4" style="fill:var(--good);fill-opacity:0.16;stroke:var(--system);stroke-width:2"/><path d="M148.3 16.2L150.2 18.1L153.9 13.9" style="fill:none;stroke:var(--good);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/><text x="165" y="20" style="fill:var(--soft);font-size:10.5px">Another System That Takes From the Stock</text></g><g transform="translate(0 46)">
 <path d="M204.5 285.0L204.5 331.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#claude-setup-sync-bad)"/>
 <path d="M204.5 421.0L204.5 467.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#claude-setup-sync-good)"/>
 <path d="M204.5 602.0L204.5 648.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#claude-setup-sync-good)"/>
-<path d="M446.5 1009.0L44.0 1009.0L44.0 376.0L93.5 376.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#claude-setup-sync-loop)"/>
+<path d="M446.5 1016.0L44.0 1016.0L44.0 376.0L93.5 376.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#claude-setup-sync-loop)"/>
 <path d="M446.5 534.5L315.5 534.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#claude-setup-sync-loop)"/>
-<path d="M783.0 1009.0L668.5 1009.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#claude-setup-sync-loop)"/>
-<path d="M557.5 807.5L557.5 956.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#claude-setup-sync-loop)"/>
-<path d="M557.5 1061.5L557.5 1156.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#claude-setup-sync-loop)"/>
+<path d="M783.0 1016.0L668.5 1016.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#claude-setup-sync-loop)"/>
+<path d="M557.5 807.5L557.5 963.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#claude-setup-sync-loop)"/>
+<path d="M557.5 1068.5L557.5 1170.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#claude-setup-sync-loop)"/>
 <path d="M557.5 594.5L557.5 702.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#claude-setup-sync-loop)"/>
 <path d="M798.5 755.0L668.5 755.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#claude-setup-sync-loop)"/>
 <rect x="86.0" y="72.0" width="237" height="210" rx="16" style="fill:var(--bad);fill-opacity:.16;stroke:var(--bad);stroke-width:1.6"/>
@@ -61,13 +61,13 @@
 <text x="204.5" y="809.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">sign-in is renewed from the PC&#x27;s</text>
 <text x="204.5" y="823.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">long-lived token. That has not</text>
 <text x="204.5" y="836.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">been needed yet.</text>
-<rect x="449.5" y="959.5" width="216" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
-<circle cx="463.5" cy="973.5" r="3.4" style="fill:var(--loop)"/>
-<text x="471.5" y="977.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="557.5" y="998.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Claude Sync</text>
-<text x="557.5" y="1013.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">It runs at ten minutes to every</text>
-<text x="557.5" y="1028.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">hour. Four times a day it first</text>
-<text x="557.5" y="1043.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">updates the Pi&#x27;s Claude Code.</text>
+<rect x="449.5" y="966.5" width="216" height="99" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
+<circle cx="463.5" cy="980.5" r="3.4" style="fill:var(--loop)"/>
+<text x="471.5" y="984.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="557.5" y="1005.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Claude Sync</text>
+<text x="557.5" y="1020.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">It runs at ten minutes to every</text>
+<text x="557.5" y="1035.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">hour. Four times a day it first</text>
+<text x="557.5" y="1050.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">updates the Pi&#x27;s Claude Code.</text>
 <rect x="449.5" y="477.5" width="216" height="114" rx="16" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.6"/>
 <circle cx="463.5" cy="491.5" r="3.4" style="fill:var(--loop)"/>
 <text x="471.5" y="495.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
@@ -76,7 +76,7 @@
 <text x="557.5" y="546.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">main. After a change, one run only</text>
 <text x="557.5" y="561.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">reports. A remove line with nothing</text>
 <text x="557.5" y="576.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">to remove for a day is raised.</text>
-<rect x="786.0" y="911.0" width="247" height="196" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
+<rect x="786.0" y="911.0" width="247" height="210" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
 <circle cx="800.0" cy="925.0" r="3.4" style="fill:var(--help)"/>
 <text x="808.0" y="928.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
 <path d="M1017.0 925.0L1024.0 918.0M1018.6 918.0L1024.0 918.0L1024.0 923.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
@@ -84,40 +84,41 @@
 <text x="909.5" y="964.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A lesson written on the Pi</text>
 <text x="909.5" y="979.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">or the PC is never</text>
 <text x="909.5" y="994.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">overwritten.</text>
-<rect x="795.8" y="1010.0" width="227.5" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
+<rect x="795.8" y="1010.0" width="227.5" height="101.0" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
 <circle cx="807.8" cy="1022.0" r="3.4" style="fill:var(--loop)"/>
 <text x="815.8" y="1025.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Keeps edits</text>
 <text x="909.5" y="1044.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Edits Off the Mac</text>
 <text x="909.5" y="1057.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">An edit on the Pi or the PC is</text>
-<text x="909.5" y="1071.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">kept and raised on every run. It</text>
-<text x="909.5" y="1084.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">has not been needed yet.</text>
-<rect x="433.0" y="1159.0" width="249" height="344" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
-<circle cx="447.0" cy="1173.0" r="3.4" style="fill:var(--loop)"/>
-<text x="455.0" y="1176.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<path d="M666.0 1173.0L673.0 1166.0M667.6 1166.0L673.0 1166.0L673.0 1171.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="557.5" y="1197.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Failure Door</text>
-<text x="557.5" y="1212.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A machine that still differs, a</text>
-<text x="557.5" y="1227.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">stopped write, a lost skip list</text>
-<text x="557.5" y="1242.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">or a lost hook line is a ticket.</text>
-<rect x="442.9" y="1258.0" width="229.2" height="128.0" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
-<circle cx="454.9" cy="1270.0" r="3.4" style="fill:var(--loop)"/>
-<text x="462.9" y="1273.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Fails</text>
-<text x="557.5" y="1292.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Connectors</text>
-<text x="557.5" y="1305.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">It reads each app&#x27;s log and raises a</text>
-<text x="557.5" y="1319.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">machine whose sessions now get none</text>
-<text x="557.5" y="1332.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">of the account&#x27;s connectors. It</text>
-<text x="557.5" y="1346.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">compares names when both logs hold</text>
-<text x="557.5" y="1359.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">them. An app file it cannot find is</text>
-<text x="557.5" y="1373.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">a ticket.</text>
-<rect x="442.9" y="1392.0" width="229.2" height="101.0" rx="11" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"/>
-<circle cx="454.9" cy="1404.0" r="3.4" style="fill:var(--loop)"/>
-<text x="462.9" y="1407.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Feedback Loop · Fails</text>
-<path d="M657.1 1405.0L664.1 1398.0M658.7 1398.0L664.1 1398.0L664.1 1403.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="557.5" y="1426.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Lone CLAUDE.md Sections</text>
-<text x="557.5" y="1439.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">A section only one machine keeps,</text>
-<text x="557.5" y="1453.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">not shared and not listed as that</text>
-<text x="557.5" y="1466.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">machine&#x27;s own, is raised on</text>
-<text x="557.5" y="1480.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">every run.</text>
+<text x="909.5" y="1071.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">kept and raised on every run. A</text>
+<text x="909.5" y="1084.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Mac copy that already holds the</text>
+<text x="909.5" y="1098.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">edit is copied over.</text>
+<rect x="433.0" y="1173.0" width="249" height="344" rx="16" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"/>
+<circle cx="447.0" cy="1187.0" r="3.4" style="fill:var(--loop)"/>
+<text x="455.0" y="1190.8" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<path d="M666.0 1187.0L673.0 1180.0M667.6 1180.0L673.0 1180.0L673.0 1185.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="557.5" y="1211.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Failure Door</text>
+<text x="557.5" y="1226.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A machine that still differs, a</text>
+<text x="557.5" y="1241.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">stopped write, a lost skip list</text>
+<text x="557.5" y="1256.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">or a lost hook line is a ticket.</text>
+<rect x="442.9" y="1272.0" width="229.2" height="128.0" rx="11" style="fill:var(--loop);fill-opacity:.16;stroke:var(--loop);stroke-width:1.3"/>
+<circle cx="454.9" cy="1284.0" r="3.4" style="fill:var(--loop)"/>
+<text x="462.9" y="1287.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Fails</text>
+<text x="557.5" y="1306.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Connectors</text>
+<text x="557.5" y="1319.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">It reads each app&#x27;s log and raises a</text>
+<text x="557.5" y="1333.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">machine whose sessions now get none</text>
+<text x="557.5" y="1346.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">of the account&#x27;s connectors. It</text>
+<text x="557.5" y="1360.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">compares names when both logs hold</text>
+<text x="557.5" y="1373.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">them. An app file it cannot find is</text>
+<text x="557.5" y="1387.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">a ticket.</text>
+<rect x="442.9" y="1406.0" width="229.2" height="101.0" rx="11" style="fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"/>
+<circle cx="454.9" cy="1418.0" r="3.4" style="fill:var(--loop)"/>
+<text x="462.9" y="1421.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Feedback Loop · Fails</text>
+<path d="M657.1 1419.0L664.1 1412.0M658.7 1412.0L664.1 1412.0L664.1 1417.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="557.5" y="1440.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Lone CLAUDE.md Sections</text>
+<text x="557.5" y="1453.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">A section only one machine keeps,</text>
+<text x="557.5" y="1467.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">not shared and not listed as that</text>
+<text x="557.5" y="1480.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">machine&#x27;s own, is raised on</text>
+<text x="557.5" y="1494.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">every run.</text>
 <rect x="449.5" y="705.5" width="216" height="99" rx="16" style="fill:var(--film);stroke:var(--help);stroke-width:1.2"/>
 <circle cx="463.5" cy="719.5" r="3.4" style="fill:var(--help)"/>
 <text x="471.5" y="723.3" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
@@ -137,16 +138,16 @@
 <text x="204.5" y="447.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is copied</text>
 <rect x="181.4" y="616.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="204.5" y="628.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Copies</text>
-<rect x="222.2" y="1000.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="245.2" y="1012.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Counts</text>
+<rect x="222.2" y="1007.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="245.2" y="1019.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Counts</text>
 <rect x="346.5" y="525.5" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="381.0" y="538.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Sets scope</text>
-<rect x="691.2" y="1000.0" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="725.8" y="1012.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Keeps both</text>
-<rect x="534.4" y="873.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="557.5" y="885.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Clears</text>
-<rect x="537.2" y="1099.8" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="557.5" y="1112.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
+<rect x="691.2" y="1007.0" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="725.8" y="1019.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Keeps both</text>
+<rect x="534.4" y="876.5" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="557.5" y="889.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Clears</text>
+<rect x="537.2" y="1110.2" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="557.5" y="1122.8" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
 <rect x="500.2" y="639.5" width="114.6" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="557.5" y="652.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Raises spent lines</text>
 <rect x="707.5" y="746.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
