@@ -134,7 +134,7 @@ fi
   printf '\n```\n'
 } > "$LOGS/$ID.prompt"
 
-MODEL=${ROUTINE_MODEL:-claude-opus-5}
+MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
 LIMIT=3600
 START_EPOCH=$(date +%s)
 export ROUTINE_LIMIT="$LIMIT"
