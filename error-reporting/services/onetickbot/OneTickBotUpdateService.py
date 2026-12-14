@@ -530,6 +530,7 @@ def mac(target, state):
         m["dist_hash"] = pi["hash"]
         log("Mac fallback jar updated")
     if m.get("version") == target:
+        m.pop("held", None)
         return
 
     tree = ssh(MAC, f"sed -n 's/^project.build.version=//p' {repo}/gradle.properties").stdout.strip()
@@ -551,28 +552,28 @@ def mac(target, state):
                 untouched = mac_untouched(repo, files)
                 drift = mac_drift(repo)
                 behind, ahead = drift if drift else (0, 0)
-                if m.get("conflict") != version:
-                    m["conflict"] = version
-                    if untouched or behind:
-                        if behind:
-                            why = (f"its branch is {behind} commits behind main ({ahead} ahead of it), so "
-                                   f"the update is a diff against a tree the Mac has never had")
-                        elif drift:
-                            why = (f"its own {ahead} unpushed commits have moved files the update changes, so "
-                                   f"the diff no longer matches what is there")
-                        else:
-                            why = ("its branch is out of step with main, so the diff no longer matches "
-                                   "what is there")
-                        state["attention"] = (
-                            f"The RuneLite {version} update cannot be patched into the Mac checkout: {why}. "
-                            f"Waiting will not clear it and every later release fails the same way, because "
-                            f"nothing here reconciles the branch. The Mac plays the Pi build until its work "
-                            f"is merged with main and the client rebuilt there. Files that clash with no "
-                            f"unsaved work behind them: {', '.join(untouched) or 'none - see the log'}.")
+                # Said on every pass while it stands, so its ticket stays open until the Mac takes the update.
+                m["conflict"] = version
+                if untouched or behind:
+                    if behind:
+                        why = (f"its branch is {behind} commits behind main ({ahead} ahead of it), so "
+                               f"the update is a diff against a tree the Mac has never had")
+                    elif drift:
+                        why = (f"its own {ahead} unpushed commits have moved files the update changes, so "
+                               f"the diff no longer matches what is there")
                     else:
-                        state["attention"] = (f"The RuneLite {version} update overlaps unsaved work in the Mac "
-                                              f"checkout ({', '.join(files) or 'see the log'}), so the Mac plays the "
-                                              f"Pi build until that work takes in main.")
+                        why = ("its branch is out of step with main, so the diff no longer matches "
+                               "what is there")
+                    m["held"] = (
+                        f"The RuneLite {version} update cannot be patched into the Mac checkout: {why}. "
+                        f"Waiting will not clear it and every later release fails the same way, because "
+                        f"nothing here reconciles the branch. The Mac plays the Pi build until its work "
+                        f"is merged with main and the client rebuilt there. Files that clash with no "
+                        f"unsaved work behind them: {', '.join(untouched) or 'none - see the log'}.")
+                else:
+                    m["held"] = (f"The RuneLite {version} update overlaps unsaved work in the Mac "
+                                 f"checkout ({', '.join(files) or 'see the log'}), so the Mac plays the "
+                                 f"Pi build until that work takes in main.")
                 backoff(state, "mac", 3600)
                 return
             ssh(MAC, f"git -C {repo} apply --exclude=gradle.properties {patch} && rm -f {patch}")
@@ -586,14 +587,15 @@ def mac(target, state):
                     timeout=3600, check=False)
         if build.returncode != 0:
             m.setdefault("failing_since", time.time())
-            if time.time() - m["failing_since"] > MAC_PATIENCE and m.get("told") != target:
-                m["told"] = target
-                state["attention"] = (f"The Mac checkout has not built on RuneLite {target} for six hours, "
-                                      f"so the Mac plays the Pi build meanwhile.")
+            if time.time() - m["failing_since"] > MAC_PATIENCE:
+                m["held"] = (f"The Mac checkout has not built on RuneLite {target} for six hours, "
+                             f"so the Mac plays the Pi build meanwhile.")
             log(f"Mac build failed: {(build.stdout + build.stderr)[-600:]}")
             backoff(state, "mac", RETRY)
             return
     m.pop("failing_since", None)
+    m.pop("held", None)
+    m.pop("told", None)
     m["version"] = mac_jar_version()
     log(f"Mac jar is on {m['version']}")
 
@@ -674,8 +676,8 @@ def look(state):
     again = [key for key, times in lost.items()
              if len([t for t in times if now - t < LOST_WINDOW]) >= LOST_TOLD and now - told.get(key, 0) > LOST_WINDOW]
     if again:
-        # Told once a window per jar, the way a Mac conflict is told once per release: a tick between
-        # passes reads as clean, so a line repeated every pass would open and mail a fresh ticket each hour.
+        # Told once a window per jar: each loss was already put right by copying the jar again, so only a
+        # jar that keeps going is news.
         told.update({key: now for key in again})
         state["attention"] = (f"The OneTickBot jar keeps going missing or being replaced on {', '.join(sorted(again))}: "
                               f"each time it was copied again, but something there keeps removing it, so that "
@@ -815,8 +817,12 @@ def main():
               f"{str(e).splitlines()[0][:300]}")
         sys.exit(1)
     save_state(state)
-    if state.get("attention"):
-        print(f"ROUTINE-STATUS: attention {state['attention']}")
+    # A Mac that cannot take an update stays on every pass's line until its own jar is current, so a
+    # pass that touches nothing on the Mac never reads as clean and closes the ticket while it is behind.
+    # A repeated line is the same standing complaint to routine-deliver.py, so it is not sent again.
+    attention = "; ".join(filter(None, [state.get("attention"), state.get("mac", {}).get("held")]))
+    if attention:
+        print(f"ROUTINE-STATUS: attention {attention}")
     else:
         print("ROUTINE-STATUS: ok")
 
