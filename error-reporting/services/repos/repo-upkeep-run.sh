@@ -85,6 +85,15 @@ if [ -n "$UNBLOCK" ]; then
   echo "$(date -u +%Y-%m-%dT%H:%M:%SZ)  $UNBLOCK" >> "$CHECK_LOG"
 fi
 
+# Second, put any ci.yml back that the shared caller has moved away from. Nothing in a repo
+# changes when TaylorURL/.github ship/caller.yml moves, so the check below would see no work and
+# the copies would sit on the old file until the goal count noticed. Matching it is a byte test,
+# so this lands it by pull request without a turn.
+SYNC=$(python3 "$HOME_DIR/ci-sync.py" 2>&1) || helper_failed "ci-sync.py"
+if [ -n "$SYNC" ]; then
+  echo "$(date -u +%Y-%m-%dT%H:%M:%SZ)  $SYNC" >> "$CHECK_LOG"
+fi
+
 # The cheap half. One line a run in the check log, so a quiet hour is still on
 # record without a log file of its own.
 CHECK_OUT=$(python3 "$HOME_DIR/snapshot.py" check 2>&1)
