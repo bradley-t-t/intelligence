@@ -407,6 +407,9 @@ def main():
     ignored = not_ours()
     served = {site_host(n["homepageUrl"]) for n in nodes if n["deployments"]["totalCount"]}
     served = {h[4:] if h.startswith("www.") else h for h in served if h}
+    # A repo built and served from another repository is put out by that repository's deploy, so loading its
+    # website field answers off the last build pushed across: the pair ShipBehindService reads is the proof.
+    built_away = set(mtoa_config.get("github.elsewhere") or {})
     repos = []
     # A repo with no deployment and no site to load still releases on main (intelligence's merges install
     # routine files on Sunday), so one pushed inside the window is watched for a red run too.
@@ -416,7 +419,7 @@ def main():
     for n in nodes:
         # A repo with no deployment record is watched too, and its site is loaded here by hand:
         # the live check in its own run waits for a deployment that never arrives and passes at once.
-        host = "" if n["deployments"]["totalCount"] else site_host(n["homepageUrl"])
+        host = "" if n["deployments"]["totalCount"] or n["nameWithOwner"] in built_away else site_host(n["homepageUrl"])
         host = host if ours(host, ignored, served) else ""
         if n["deployments"]["totalCount"] or host:
             repos.append((n["nameWithOwner"], host))
