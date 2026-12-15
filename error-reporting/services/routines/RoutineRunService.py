@@ -30,6 +30,9 @@ INSTALL_SECONDS = 150
 # them.
 ROUTINE_FILE_ENDINGS = (".py", ".sh", ".md", ".json", ".tsv", ".prompt")
 KEEP_RUN_LOGS = 5
+# Put first on every job's PATH: the `claude` there runs each turn on the PC's local model first and
+# on Claude only when that try needs help (RoutineLocalFirstService.py).
+LOCAL_FIRST = os.path.expanduser("~/bin/local-first")
 FORWARDED = (signal.SIGTERM, signal.SIGINT)
 # Lines routine-deliver.py prints when it handled a run (sent, held, quiet, dispatched, filed).
 # "not sent", gh errors and "no ticket filed" mean it did not.
@@ -110,6 +113,17 @@ def start_environment():
         if b"=" in item:
             key, value = item.split(b"=", 1)
             env[os.fsdecode(key)] = os.fsdecode(value)
+    return env
+
+
+def job_environment(routine):
+    """The environment cron gave, with the local-first `claude` ahead of the real one and the routine named."""
+    env = start_environment()
+    if env is None:
+        env = dict(os.environ)
+    if os.path.isdir(LOCAL_FIRST):
+        env["PATH"] = LOCAL_FIRST + os.pathsep + env.get("PATH", "/usr/local/bin:/usr/bin:/bin")
+    env["ROUTINE_ID"] = routine
     return env
 
 
@@ -235,7 +249,7 @@ class Run:
                 self.remove_pid()
             return SKIP_EXIT
         try:
-            self.child = subprocess.Popen(self.command, close_fds=False, env=start_environment())
+            self.child = subprocess.Popen(self.command, close_fds=False, env=job_environment(self.routine))
         except Exception as error:
             return unwrapped(self.command, self.routine, error, self)
         for number in self.pending:

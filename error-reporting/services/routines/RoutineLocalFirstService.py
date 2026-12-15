@@ -1,0 +1,249 @@
+#!/usr/bin/env python3
+"""Stands in for `claude` in every Pi routine, so each routine turn runs first on the PC's local model.
+
+routine-run.py puts this file's folder first on the PATH of every job it runs, so the `command -v claude`
+each run script does finds this. A `claude -p` call with its prompt on stdin is taken over; any other call
+runs the real Claude Code unchanged.
+
+The local try runs the same command, prompt, tools and hooks against Magnitude on the PC, the model
+/locust uses, with the prompt's ending asking it to stop with `LOCAL-NEEDS-HELP: <why>` when it cannot do
+the run. Claude runs the turn instead, as it did before, when:
+  - the local model does not answer (the PC is off or asleep): `unavailable`
+  - the local try ends with a LOCAL-NEEDS-HELP line, exits non-zero, runs past its time, or, for a prompt
+    that asks for a ROUTINE-STATUS line, prints none or a fail one: `handed_over`, with the local try's
+    last words handed to Claude so it picks up where the try stopped.
+The local model never decides it is done: this script reads its exit, its time and its status line.
+
+Each turn adds one line to ~/routine-usage/local-first.jsonl, which usage-count.py counts each day. A
+handed-over try's whole output is kept in ~/routine-logs/local-first/, and the job's own log gets one line
+naming it. LOCAL_FIRST=off in a job's environment runs Claude straight away."""
+import importlib.util
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+import threading
+import time
+
+HOME = os.path.expanduser("~")
+LEDGER = HOME + "/routine-usage/local-first.jsonl"
+# The ledger keeps this many turns, about a month of every routine.
+LEDGER_LINES = 6000
+TRIES = HOME + "/routine-logs/local-first"
+LOCUST = HOME + "/.claude/skills/locust/locust.py"
+# A local try gets this long, or this share of the time left before ROUTINE_DEADLINE_EPOCH, so Claude still
+# has most of the run's time when it takes over.
+LOCAL_SECONDS = int(os.environ.get("LOCAL_FIRST_SECONDS", "900"))
+LOCAL_SHARE = 0.4
+LOCAL_FLOOR = 120
+# Starting Magnitude on a PC that is on takes about two minutes; one that is off fails its SSH in seconds.
+READY_SECONDS = 240
+HANDED_CHARS = 4000
+NEED = re.compile(r"^\s*LOCAL-NEEDS-HELP:\s*(.*)$", re.M)
+STATUS = re.compile(r"^ROUTINE-STATUS:\s*(\S+)", re.M)
+# A small model often sets the line it was told to print in bold or code; the marks are taken off so the
+# job's own scripts read it as the plain line they expect.
+DRESSED = re.compile(r"^[ \t>*_`]*((?:ROUTINE-STATUS|LOCAL-NEEDS-HELP):.*?)[*_` \t]*$", re.M)
+STAMP = re.compile(r"\[(?:SCHEDULED TASK|ROUTINE REPAIR) ([\w-]+)\]|<scheduled-task name=\"([\w-]+)\"")
+
+ENDING = """
+
+[LOCAL MODEL TRY]
+You are the first try at this run, on a local model. A script reads how you end, and Claude takes the run
+over if you stop, so stopping costs little and a wrong result costs a lot.
+- If you cannot do this run correctly (a step is beyond what you can do reliably, you are unsure what an
+  instruction means, the text is too long to hold, or a step keeps failing), stop. Print as the very last
+  line of your final message: LOCAL-NEEDS-HELP: <one sentence saying what you could not do>
+- Before you stop that way, leave nothing half done, or name what is half done in that sentence.
+- You have until %s UTC; read the time with `date -u`. Stop with LOCAL-NEEDS-HELP before then if the
+  work will not be done in time.
+- When you finish, end exactly as the instructions above ask, with no LOCAL-NEEDS-HELP line."""
+
+HANDOVER = """
+
+[A LOCAL MODEL TRIED THIS RUN FIRST]
+It stopped because it %s. It may have changed files or started work: read what it says below and check
+the state (such as `git status`) before you redo anything, then finish the run exactly as the instructions
+above ask. Its last words:
+
+%s"""
+
+child = None
+
+
+def real_claude():
+    me = os.path.realpath(__file__)
+    for folder in os.environ.get("PATH", "").split(os.pathsep):
+        path = os.path.join(folder, "claude")
+        if os.path.isfile(path) and os.access(path, os.X_OK) and os.path.realpath(path) != me:
+            return path
+    local = HOME + "/.local/bin/claude"
+    return local if os.path.exists(local) else "/usr/bin/claude"
+
+
+def stop_child(number, frame):
+    """A `timeout` around the job ends this script; the turn it started goes with it."""
+    if child and child.poll() is None:
+        try:
+            os.killpg(child.pid, signal.SIGTERM)
+        except OSError:
+            pass
+    sys.exit(128 + number)
+
+
+def note(row):
+    row["at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    try:
+        os.makedirs(os.path.dirname(LEDGER), exist_ok=True)
+        try:
+            with open(LEDGER) as handle:
+                kept = handle.readlines()[-(LEDGER_LINES - 1):]
+        except OSError:
+            kept = []
+        with open(LEDGER + ".tmp", "w") as handle:
+            handle.writelines(kept + [json.dumps(row, sort_keys=True) + "\n"])
+        os.replace(LEDGER + ".tmp", LEDGER)
+    except OSError:
+        pass
+
+
+def local_model():
+    """(locust's model, the module) once the model answers, or (None, reason)."""
+    try:
+        spec = importlib.util.spec_from_file_location("locust", LOCUST)
+        locust = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(locust)
+    except Exception as error:
+        return None, "could not load %s: %s" % (LOCUST, error)
+    stop = threading.Event()
+    model = locust.Model(stop)
+    answer = []
+    waiter = threading.Thread(target=lambda: answer.append(model.ready()), daemon=True)
+    waiter.start()
+    waiter.join(READY_SECONDS)
+    if not answer or not answer[0]:
+        stop.set()
+        model.close()
+        return None, "the local model did not answer"
+    return (model, locust), ""
+
+
+def with_model(args, model_id):
+    out, skip = [], False
+    for arg in args:
+        if skip:
+            out.append(model_id)
+            skip = False
+        elif arg == "--model":
+            out.append(arg)
+            skip = True
+        elif arg.startswith("--model="):
+            out.append("--model=" + model_id)
+        else:
+            out.append(arg)
+    if "--model" not in args and not any(a.startswith("--model=") for a in args):
+        out += ["--model", model_id]
+    return out
+
+
+def run(command, prompt, env, seconds=None, capture=False):
+    """(exit code, output, ran out of time)."""
+    global child
+    child = subprocess.Popen(command, stdin=subprocess.PIPE, env=env, start_new_session=True, text=True,
+                             stdout=subprocess.PIPE if capture else None, errors="replace")
+    try:
+        out, _ = child.communicate(prompt, timeout=seconds)
+        return child.returncode, out or "", False
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(child.pid, signal.SIGTERM)
+            time.sleep(5)
+            os.killpg(child.pid, signal.SIGKILL)
+        except OSError:
+            pass
+        out, _ = child.communicate()
+        return 124, out or "", True
+
+
+def main():
+    args = sys.argv[1:]
+    real = real_claude()
+    printing = "-p" in args or "--print" in args
+    if os.environ.get("LOCAL_FIRST_INSIDE") or os.environ.get("LOCAL_FIRST") == "off" or not printing \
+            or sys.stdin.isatty():
+        os.execv(real, [real] + args)
+    prompt = sys.stdin.read()
+    if not prompt.strip():
+        return run([real] + args, prompt, dict(os.environ))[0]
+    signal.signal(signal.SIGTERM, stop_child)
+    signal.signal(signal.SIGINT, stop_child)
+    stamp = STAMP.search(prompt[:600])
+    routine = (stamp.group(1) or stamp.group(2)) if stamp else os.environ.get("ROUTINE_ID", "unknown")
+    began = time.time()
+    found, why = local_model()
+    if not found:
+        note({"routine": routine, "outcome": "unavailable", "why": why})
+        return run([real] + args, prompt, dict(os.environ))[0]
+    model, locust = found
+    deadline = os.environ.get("ROUTINE_DEADLINE_EPOCH")
+    seconds = LOCAL_SECONDS
+    if deadline and deadline.isdigit():
+        seconds = max(LOCAL_FLOOR, min(LOCAL_SECONDS, int(LOCAL_SHARE * (int(deadline) - time.time()))))
+    env = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY")}
+    env.update({
+        "ANTHROPIC_BASE_URL": "http://127.0.0.1:%d/inference/anthropic" % model.port,
+        "ANTHROPIC_AUTH_TOKEN": "local", "ANTHROPIC_MODEL": model.id, "ANTHROPIC_DEFAULT_HAIKU_MODEL": model.id,
+        "ANTHROPIC_DEFAULT_SONNET_MODEL": model.id, "ANTHROPIC_DEFAULT_OPUS_MODEL": model.id,
+        "CLAUDE_CODE_SUBAGENT_MODEL": model.id, "CLAUDE_CODE_AUTO_COMPACT_WINDOW": str(locust.CONTEXT),
+        "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "8192", "MAX_THINKING_TOKENS": "0", "CLAUDE_CODE_EFFORT_LEVEL": "unset",
+        # The model's server thinks unless told not to, and refuses an effort setting beside that.
+        "CLAUDE_CODE_EXTRA_BODY": json.dumps({"thinking": {"type": "disabled"}}),
+        # The owner's rules files and memory are written for Claude in a live session; a routine's prompt
+        # carries what the run needs, and the rules pushed a small model off its instructions (2026-12-14).
+        "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1", "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "DISABLE_AUTOUPDATER": "1", "LOCAL_FIRST_INSIDE": "1"})
+    until = time.strftime("%H:%M", time.gmtime(time.time() + seconds - 60))
+    try:
+        code, out, late = run([real] + with_model(args, model.id), prompt + ENDING % until, env, seconds, True)
+    finally:
+        model.close()
+    out = DRESSED.sub(r"\1", out)
+    need = NEED.findall(out)
+    statuses = STATUS.findall(out) if "ROUTINE-STATUS" in prompt else None
+    if late:
+        why = "ran past its %d seconds" % seconds
+    elif need:
+        why = "asked for help: %s" % need[-1].strip(" *_`")[:300]
+    elif code != 0:
+        why = "exited %d" % code
+    elif statuses is not None and not statuses:
+        why = "printed no ROUTINE-STATUS line"
+    elif statuses and statuses[-1].lower().startswith("fail"):
+        why = "ended on a fail status"
+    else:
+        sys.stdout.write(out)
+        sys.stdout.flush()
+        note({"routine": routine, "outcome": "local", "model": model.id, "seconds": round(time.time() - began)})
+        return 0
+    kept = ""
+    try:
+        os.makedirs(TRIES, exist_ok=True)
+        kept = os.path.join(TRIES, "%s-%s.log" % (routine, time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())))
+        with open(kept, "w") as handle:
+            handle.write(out)
+    except OSError:
+        kept = ""
+    sys.stderr.write("local-first: the local model %s, so Claude ran this turn%s\n"
+                     % (why, "; the local try's output is in " + kept if kept else ""))
+    sys.stderr.flush()
+    note({"routine": routine, "outcome": "handed_over", "why": why, "model": model.id,
+          "seconds": round(time.time() - began)})
+    handed = out.strip()[-HANDED_CHARS:] or "(it printed nothing)"
+    handed = STATUS.sub(lambda m: "(local) " + m.group(0), handed)
+    return run([real] + args, prompt + HANDOVER % (why, handed), dict(os.environ))[0]
+
+
+if __name__ == "__main__":
+    sys.exit(main())
