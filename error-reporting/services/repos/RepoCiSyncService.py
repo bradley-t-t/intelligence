@@ -94,6 +94,49 @@ def repos():
     return found
 
 
+STATE = """
+query($owner:String!, $repo:String!, $number:Int!) {
+  repository(owner:$owner, name:$repo) {
+    pullRequest(number:$number) {
+      state mergeStateStatus
+      autoMergeRequest { enabledAt }
+      commits(last:1) { nodes { commit { statusCheckRollup { state } } } }
+    }
+  }
+}"""
+
+
+def land(name, number):
+    """Takes a sync pull request the rest of the way, and says why when it cannot.
+
+    GitHub refuses auto-merge on a pull request already clear to merge, which is what a check that
+    has already gone green leaves - 11 of the 36 opened on 15 December came back that way. So a
+    run that cannot set auto-merge merges the pull request itself once the check it carries has
+    passed, and a run that finds one still open from an earlier hour does the same, rather than
+    leaving a pull request nobody finishes and the goal count reading drift either way.
+    """
+    owner, repo = name.split("/")
+    pr = graphql(STATE, owner=owner, repo=repo, number=number)["repository"]["pullRequest"]
+    if pr["state"] != "OPEN":
+        return "%s ci.yml sync #%d is %s" % (name, number, pr["state"].lower())
+    if pr["autoMergeRequest"]:
+        return "%s ci.yml sync #%d is on auto-merge" % (name, number)
+    nodes = pr["commits"]["nodes"]
+    rollup = ((nodes[0]["commit"]["statusCheckRollup"] or {}).get("state") if nodes else None)
+    if rollup in ("FAILURE", "ERROR"):
+        return "%s ci.yml sync #%d has a red check" % (name, number)
+    if rollup != "SUCCESS" or pr["mergeStateStatus"] not in ("CLEAN", "UNSTABLE"):
+        auto = gh("pr", "merge", "--repo", name, str(number), "--squash", "--auto", check=False)
+        if auto is not None:
+            return "%s ci.yml sync #%d set to auto-merge" % (name, number)
+        return "%s ci.yml sync #%d is waiting on its check" % (name, number)
+    merged = gh("pr", "merge", "--repo", name, str(number), "--squash", "--delete-branch",
+                check=False)
+    if merged is None:
+        return "%s ci.yml sync #%d would not merge" % (name, number)
+    return "%s ci.yml sync #%d landed" % (name, number)
+
+
 def put(name, text, head_sha):
     """The caller's bytes on this repo's sync branch, and the pull request that lands them."""
     ref = gh("api", "repos/%s/git/refs/heads/%s" % (name, BRANCH), parse=True, check=False)
@@ -120,10 +163,11 @@ def put(name, text, head_sha):
     if not opened:
         raise RuntimeError("%s: the pull request for %s did not open" % (name, BRANCH))
     number = opened[0]["number"]
-    # Auto-merge where the repo allows it; where it does not, the pull request waits for a turn
-    # rather than this leaving the copy behind without a word.
     auto = gh("pr", "merge", "--repo", name, str(number), "--squash", "--auto", check=False)
-    return number, auto is not None
+    if auto is not None:
+        return "%s ci.yml drifted from the caller: #%d opened, on auto-merge" % (name, number)
+    return "%s ci.yml drifted from the caller: #%d opened, %s" % (name, number,
+                                                                 land(name, number).split(": ")[-1])
 
 
 def main():
@@ -140,16 +184,16 @@ def main():
         if not have:
             lines.append("%s carries no %s, which is a turn's to answer" % (name, CI_PATH))
             continue
-        if any(p["headRefName"] == BRANCH for p in repo["pullRequests"]["nodes"]):
-            lines.append("%s ci.yml is already waiting on its sync pull request" % name)
+        open_sync = [p["number"] for p in repo["pullRequests"]["nodes"]
+                     if p["headRefName"] == BRANCH]
+        if open_sync:
+            lines.append(land(name, open_sync[0]))
             continue
         head = (repo["defaultBranchRef"] or {}).get("target", {}).get("oid")
         if not head:
             lines.append("%s has no main to branch from" % name)
             continue
-        number, auto = put(name, text, head)
-        lines.append("%s ci.yml drifted from the caller: #%d opened%s"
-                     % (name, number, "" if auto else ", auto-merge refused"))
+        lines.append(put(name, text, head))
     print("\n".join(lines))
     return 0
 
