@@ -10,8 +10,12 @@ The local try runs the same command, prompt, tools and hooks against Magnitude o
 the run. Claude runs the turn instead, as it did before, when:
   - the local model does not answer (the PC is off or asleep): `unavailable`
   - the local try ends with a LOCAL-NEEDS-HELP line, exits non-zero, runs past its time, or, for a prompt
-    that asks for a ROUTINE-STATUS line, prints none or a fail one: `handed_over`, with the local try's
-    last words handed to Claude so it picks up where the try stopped.
+    that asks for a ROUTINE-STATUS line, prints none or ends on anything but `ok` or `nothing`:
+    `handed_over`, with the local try's last words handed to Claude so it picks up where the try stopped.
+    `attention` and `decision` are in that set on purpose. They are the verdicts that wake the owner or
+    ask him to choose, and a small model reaching one on its own is how a run fabricated a missing
+    credential and a ticket number on 2026-12-15; so a local try may finish a run only by finding
+    nothing to report.
 The local model never decides it is done: this script reads its exit, its time and its status line.
 
 Each turn adds one line to ~/routine-usage/local-first.jsonl, which usage-count.py counts each day. A
@@ -43,6 +47,11 @@ READY_SECONDS = 240
 HANDED_CHARS = 4000
 NEED = re.compile(r"^\s*LOCAL-NEEDS-HELP:\s*(.*)$", re.M)
 STATUS = re.compile(r"^ROUTINE-STATUS:\s*(\S+)", re.M)
+# The only verdicts a local try may close a run on. Every other one - `attention`, `decision`, and
+# anything a small model invents - asks a person to act or to choose, and those are the two endings
+# this machine cannot take back, so Claude reaches them rather than the local model. Tested as an
+# allowlist, not as a list of bad words: a word nobody foresaw has to hand over, not pass.
+LOCAL_MAY_CLOSE = ("ok", "nothing")
 # A small model often sets the line it was told to print in bold or code; the marks are taken off so the
 # job's own scripts read it as the plain line they expect.
 DRESSED = re.compile(r"^[ \t>*_`]*((?:ROUTINE-STATUS|LOCAL-NEEDS-HELP):.*?)[*_` \t]*$", re.M)
@@ -59,6 +68,11 @@ over if you stop, so stopping costs little and a wrong result costs a lot.
 - Before you stop that way, leave nothing half done, or name what is half done in that sentence.
 - You have until %s UTC; read the time with `date -u`. Stop with LOCAL-NEEDS-HELP before then if the
   work will not be done in time.
+- You may only finish a run that found nothing for a person to do. The moment the run is heading for a
+  verdict that asks the owner to act or to choose, stop with LOCAL-NEEDS-HELP and say what you found:
+  Claude reaches that verdict, and a report you write toward it is thrown away.
+- Never report anything you have not read yourself this run. A name, a number, a ticket or a file you
+  cannot point at in output you actually saw is a reason to stop with LOCAL-NEEDS-HELP, not to write it.
 - When you finish, end exactly as the instructions above ask, with no LOCAL-NEEDS-HELP line."""
 
 HANDOVER = """
@@ -220,8 +234,8 @@ def main():
         why = "exited %d" % code
     elif statuses is not None and not statuses:
         why = "printed no ROUTINE-STATUS line"
-    elif statuses and statuses[-1].lower().startswith("fail"):
-        why = "ended on a fail status"
+    elif statuses and statuses[-1].strip(" *_`:.").lower() not in LOCAL_MAY_CLOSE:
+        why = "ended on a %s status, which is a person's to act on" % statuses[-1].strip(" *_`:.").lower()[:40]
     else:
         sys.stdout.write(out)
         sys.stdout.flush()
