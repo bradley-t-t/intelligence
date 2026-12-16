@@ -97,14 +97,14 @@ a:focus-visible, button:focus-visible, h1:focus-visible { outline: 2px solid var
 .crumbs .ico { width: 14px; height: 14px; }
 .crumbs [aria-current] { overflow: hidden; color: var(--foreground); text-overflow: ellipsis; }
 main { flex: 1; min-height: 0; overflow-y: auto; padding: 24px clamp(16px, 3vw, 32px) 48px; }
-.view { display: flex; flex-direction: column; gap: 16px; max-width: 1240px; margin: 0 auto; }
+.view { display: flex; flex-direction: column; gap: 16px; }
 .js .view:not(.on) { display: none; }
 .view + .view { margin-top: 72px; }
 .js .view + .view { margin-top: 0; }
 .kind { display: none; }
 h1 { margin: 0; font-size: clamp(24px, 2.6vw, 30px); line-height: 1.2; font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; outline: none; }
 h2 { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; }
-.goal { margin: 0; max-width: 68ch; color: var(--muted-foreground); }
+.goal { margin: 0; color: var(--muted-foreground); }
 .none { margin: 0; color: var(--muted-foreground); }
 .tile, .plate, .joins, .ask, .change { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); }
 /* The top of a system: project, name and goal on the left, what changed last on the right, its numbers in a row beneath. */
@@ -112,7 +112,7 @@ h2 { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; }
 .hero:not(:has(.change)) { grid-template-columns: minmax(0, 1fr); }
 .intro { display: flex; flex-direction: column; gap: 10px; }
 .eyebrow { margin: 0; color: var(--muted-foreground); font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
-.lede { margin: 0; max-width: 62ch; color: color-mix(in oklab, var(--foreground) 78%, transparent); font-size: 16px; line-height: 1.55; text-wrap: pretty; }
+.lede { margin: 0; color: color-mix(in oklab, var(--foreground) 78%, transparent); font-size: 16px; line-height: 1.55; text-wrap: pretty; }
 .tl { display: inline-flex; align-items: center; gap: 8px; color: var(--muted-foreground); font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
 .change { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; box-shadow: none; transition: border-color 0.2s, box-shadow 0.2s; }
 .change .ch { display: flex; align-items: center; gap: 8px; }
@@ -158,30 +158,24 @@ h2 { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; }
 .conns button:hover { text-decoration-color: currentColor; }
 .conns span { position: relative; display: block; margin-top: 4px; padding-left: 16px; color: var(--muted-foreground); }
 .conns span::before { content: ""; position: absolute; left: 0; top: 7px; width: 8px; height: 8px; border-radius: 999px; background: var(--hue); }
-#asklist { display: flex; flex-direction: column; gap: 16px; max-width: 760px; }
+#asklist { display: flex; flex-direction: column; gap: 16px; }
 #asklist > .none { padding: 32px 24px; border: 1px dashed var(--input); border-radius: var(--radius-xl); text-align: center; }
 .ask { display: flex; flex-direction: column; gap: 6px; padding: 20px 24px; }
-.ask p { margin: 0; max-width: 68ch; color: var(--muted-foreground); }
+.ask p { margin: 0; color: var(--muted-foreground); }
 .ask p b, .ask a, .ask .said { color: var(--foreground); font-weight: 500; }
 .ask a { text-underline-offset: 4px; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .asks-done { margin-top: 12px; }
-#recaplist { display: flex; flex-direction: column; gap: 16px; max-width: 760px; }
+#recaplist { display: flex; flex-direction: column; gap: 16px; }
 #recaplist > .none { padding: 32px 24px; border: 1px dashed var(--input); border-radius: var(--radius-xl); text-align: center; }
 .day > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; }
-.day > summary::-webkit-details-marker, .spoil > summary::-webkit-details-marker { display: none; }
+.day > summary::-webkit-details-marker { display: none; }
 .day > summary h2 { margin: 0; }
 .day[open] > summary { margin-bottom: 8px; }
 .day .tag.ok { background: var(--muted); color: var(--foreground); }
 .day h3 { margin: 12px 0 4px; font-size: 14px; font-weight: 600; }
 .day ul { margin: 0; padding-left: 20px; color: var(--muted-foreground); }
 .day li b { color: var(--foreground); font-weight: 500; }
-.spoils { display: flex; flex-direction: column; margin-top: 4px; border-top: 1px solid var(--border); }
-.spoil { border-bottom: 1px solid var(--border); }
-.spoil > summary { padding: 8px 0; cursor: pointer; list-style: none; color: var(--foreground); }
-.spoil > summary::before { content: "+"; display: inline-block; width: 18px; color: var(--muted-foreground); }
-.spoil[open] > summary::before { content: "\2212"; }
-.spoil p { padding: 0 0 10px 18px; }
 .net { display: grid; grid-template-columns: minmax(0, 760px) minmax(250px, 1fr); gap: 24px; align-items: start; }
 .net .scroll { overflow: hidden; }
 .net svg#net { margin: 0; }
@@ -270,7 +264,7 @@ h2 { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; }
 <p class="goal">A new system, or a change to one, that would contact anyone (an email, a text, a call, a post or a message) is built only after you approve it here. Routine Watch brings new requests here and carries your answer back each day at 12:30 PM.</p>
 <div id="asklist" aria-live="polite"><p class="none">Loading requests.</p></div></section>
 <section class="view" id="view-recap" data-view="recap"><h1 tabindex="-1">Daily Recap</h1>
-<p class="goal">Where every routine stands each night, written between midnight and 4 AM. A routine needs attention only when something in it is seriously broken. Open a routine to see its status.</p>
+<p class="goal">Where every routine stands each night, written between midnight and 4 AM. A routine needs attention only when something in it is seriously broken.</p>
 <div id="recaplist" aria-live="polite"><p class="none">Loading the recap.</p></div></section>
 <!--VIEWS-->
 </main>
@@ -429,7 +423,7 @@ function say(tag, cls, text) { const e = document.createElement(tag); if (cls) e
 })();
 
 // Daily Recap: recap/<YYYY-MM-DD> in the page's store, one document a day, which the Routine Recap task on the Mac
-// writes between midnight and 4 AM. Each routine's status sits in a closed spoiler until it is opened.
+// writes between midnight and 4 AM: a summary and the routines that need attention.
 (async () => {
   const list = document.getElementById('recaplist'), badge = document.getElementById('recapn');
   const late = ms => new Promise(done => setTimeout(() => done(null), ms));
@@ -439,7 +433,7 @@ function say(tag, cls, text) { const e = document.createElement(tag); if (cls) e
   const when = d => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   function day(v, first) {
     const box = say('details', 'ask day', ''), head = document.createElement('summary');
-    const need = Array.isArray(v.attention) ? v.attention : [], rs = Array.isArray(v.routines) ? v.routines : [];
+    const need = Array.isArray(v.attention) ? v.attention : [];
     const tag = say('b', need.length ? 'tag' : 'tag ok', need.length ? need.length + ' need' + (need.length === 1 ? 's' : '') + ' attention' : 'All good');
     head.append(say('h2', '', when(v.day)), tag); box.append(head); box.open = first;
     if (v.summary) box.append(say('p', '', v.summary));
@@ -448,17 +442,6 @@ function say(tag, cls, text) { const e = document.createElement(tag); if (cls) e
       const ul = document.createElement('ul');
       need.forEach(n => { const li = document.createElement('li'); li.append(say('b', '', (n.name || '') + ': '), document.createTextNode(n.issue || '')); ul.append(li); });
       box.append(ul);
-    }
-    if (rs.length) {
-      box.append(say('h3', '', 'Routines'));
-      const wrap = say('div', 'spoils', '');
-      rs.forEach(r => {
-        const s = say('details', 'spoil', ''), sum = say('summary', '', r.name || '');
-        const p = document.createElement('p');
-        p.append(say('b', '', r.status === 'attention' ? 'Needs attention. ' : 'Good. '), document.createTextNode(r.line || ''));
-        s.append(sum, p); wrap.append(s);
-      });
-      box.append(wrap);
     }
     return box;
   }
