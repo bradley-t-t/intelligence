@@ -134,7 +134,9 @@ h2 { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .chips .lead { margin-right: 4px; color: var(--muted-foreground); }
 .view:not(.comparing) .cmp, .view:not(.comparing) .badge { display: none; }
-.before { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.before { margin-top: 8px; }
+.before[open] > summary { margin-bottom: 12px; }
+.joins > summary.jhead { justify-content: flex-start; }
 .badge { pointer-events: none; }
 /* A chart sits on a card, so what it draws over its own lines takes the card's color. */
 .plate { --label: var(--card); --film: var(--muted); padding: 16px; overflow: hidden; }
@@ -168,6 +170,12 @@ h2 { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; }
 .asks-done { margin-top: 12px; }
 #recaplist { display: flex; flex-direction: column; gap: 16px; }
 #recaplist > .none { padding: 32px 24px; border: 1px dashed var(--input); border-radius: var(--radius-xl); text-align: center; }
+.fold > summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary h2 { margin: 0; }
+.fold > summary::before { content: ""; width: 7px; height: 7px; flex: none; border-right: 2px solid var(--muted-foreground); border-bottom: 2px solid var(--muted-foreground); transform: rotate(-45deg); transition: transform .15s; }
+.fold[open] > summary::before { transform: rotate(45deg); }
+.jbar { padding: 0 24px 12px; }
 .day > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; }
 .day > summary::-webkit-details-marker { display: none; }
 .day > summary h2 { margin: 0; }
@@ -219,6 +227,7 @@ h2 { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; }
   .fresh, .compare, .chip, .map, .open, .acts button { min-height: 44px; }
   .conns button { padding: 10px 0; }
   .ask, .jhead { padding: 16px; }
+  .jbar { padding: 0 16px 12px; }
   .stats { gap: 8px; }
   .tile { padding: 14px; }
   .tile.num { min-height: 84px; }
@@ -340,7 +349,7 @@ function compare(view, on) {
   view.classList.toggle('comparing', on);
   button.setAttribute('aria-pressed', String(on));
 }
-document.addEventListener('click', e => { const b = e.target.closest('.compare'); if (b) { const v = b.closest('.view'); compare(v, !v.classList.contains('comparing')); } });
+document.addEventListener('click', e => { const b = e.target.closest('.compare'); if (b) { const v = b.closest('.view'), on = !v.classList.contains('comparing'), was = v.querySelector('details.before'); compare(v, on); if (was) was.open = on; } });
 function settle(kept) {
   const mine = seen, now = Object.fromEntries(marked.map(i => [i.dataset.open, i.dataset.mark]));
   if (!mine && !kept) seen = { ...now };  // The first visit anywhere counts every chart as seen, so nothing opens tagged.
@@ -458,8 +467,8 @@ function say(tag, cls, text) { const e = document.createElement(tag); if (cls) e
   } catch (e) { clearTimeout(timer); list.replaceChildren(say('p', 'none', 'The recap could not be read.')); }
 })();
 
-// Routine usage: usage/latest in the page's store holds the newest day Routine Usage counted, which Routine Watch
-// copies there each day: what routines spent that day, priced at API rates.
+// Routine usage: usage/latest in the page's store holds what Routine Usage counted last, which Routine Watch
+// copies there each day: in limit_week, how much of the plan's weekly limit is used and routines' part of it.
 (async () => {
   const late = ms => new Promise(done => setTimeout(() => done(null), ms));
   let db = null;
@@ -468,10 +477,12 @@ function say(tag, cls, text) { const e = document.createElement(tag); if (cls) e
   let snap = null;
   try { snap = await Promise.race([db.doc('usage/latest').get(), late(10000)]); } catch (e) { snap = null; }
   const v = snap && snap.exists ? snap.data() || {} : null;
-  if (!v || typeof v.routines_total !== 'number' || !v.day) return;
-  const day = new Date(v.day + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const w = v && v.limit_week;
+  if (!w || typeof w.routines !== 'number' || typeof w.used !== 'number' || !w.resets) return;
+  const resets = new Date(w.resets).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
   const head = document.getElementById('usage');
-  head.textContent = 'Routines spent $' + Math.round(v.routines_total) + ' of Claude usage on ' + day + ', at API prices.';
+  head.textContent = 'Routines used ' + Math.round(w.routines) + '% of this week\'s usage limit. ' +
+    Math.round(w.used) + '% is used in all, and it resets ' + resets + '.';
   head.hidden = false;
 })();
 

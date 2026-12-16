@@ -859,7 +859,7 @@ def door(node):
 
 # The newest prior's why is the note the page shows at the top of a system as What Changed, read by the owner. It says what
 # the system now does differently, in plain words, and never describes the chart itself.
-NOTE_LIMIT = 170
+NOTE_LIMIT = 200
 NOTE_JARGON = re.compile(r"#\d|\b[0-9a-f]{7,40}\b|\bUTC\b|\w\.(py|json|md|sh|tsv|svg|yml|txt)\b|\bsunday#", re.I)
 NOTE_CHART = re.compile(r"\bbox(es)?\b|\blabels?\b|\bnow says\b|\bno longer says\b|\bis drawn\b|\bredrawn\b", re.I)
 
@@ -874,6 +874,10 @@ def update_note_fault(why):
         return "names a ticket, commit, file or UTC time"
     if NOTE_CHART.search(why):
         return "describes the chart instead of what the system does"
+    if not re.search(r"\bbecause\b", why, re.I):
+        return 'gives no reason: say what changed, "because" why, "so" what it means'
+    if not re.search(r"\bso\b", why, re.I):
+        return 'gives no outcome: say what changed, "because" why, "so" what it means'
     return None
 
 
@@ -1137,8 +1141,8 @@ def before_html(system):
         return ""
     day = datetime.date.fromisoformat(day_of(prior))
     drawing = dict(prior, slug=f'{system["slug"]}-before', title=f'{system["name"]} Before', keep=system.get("keep", "low"))
-    return (f'<div class="cmp before"><h2>Before: As It Was Until {day:%b} {day.day}</h2>'
-            f'<div class="plate was">{draw(drawing, inline=True)}</div></div>')
+    return (f'<details class="cmp before fold"><summary><h2>Before: As It Was Until {day:%b} {day.day}</h2></summary>'
+            f'<div class="plate was">{draw(drawing, inline=True)}</div></details>')
 
 
 def switches(drawing):
@@ -1180,9 +1184,9 @@ def page_html():
                '<h2 class="cmp">Now: Changed Boxes Are Marked</h2>' if system.get("prior") else "</div>") +
             f'<div class="plate">{plate(dict(system["now"], slug=slug, title=system["name"], keep=system.get("keep", "low")))}</div>'
             f'{before_html(system)}'
-            f'<div class="joins"><div class="jhead"><h2>{heading}</h2>'
-            f'<button type="button" class="map" data-pick="{slug}">Show It in the Network</button></div>'
-            f'{network.connections_html(slug, systems, found)}</div></section>')
+            f'<details class="joins fold"><summary class="jhead"><h2>{heading}</h2></summary>'
+            f'<div class="jbar"><button type="button" class="map" data-pick="{slug}">Show It in the Network</button></div>'
+            f'{network.connections_html(slug, systems, found)}</details></section>')
     template = (HERE / "SystemsPage.html").read_text()
     return (template.replace("<!--LIST-->", groups).replace("<!--VIEWS-->", "\n".join(views)).replace("<!--COUNT-->", str(len(systems)))
             .replace("<!--NETWORK-->", network.network(systems, projects()))
