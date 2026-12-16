@@ -857,9 +857,11 @@ def door(node):
         "routine-failure-door" in (node.get("links") or []) and heading.endswith(DOOR_HEADING))
 
 
-# The newest prior's why is the note the page shows above the chart as "Last redrawn", read by the owner.
+# The newest prior's why is the note the page shows at the top of a system as What Changed, read by the owner. It says what
+# the system now does differently, in plain words, and never describes the chart itself.
 NOTE_LIMIT = 170
 NOTE_JARGON = re.compile(r"#\d|\b[0-9a-f]{7,40}\b|\bUTC\b|\w\.(py|json|md|sh|tsv|svg|yml|txt)\b|\bsunday#", re.I)
+NOTE_CHART = re.compile(r"\bbox(es)?\b|\blabels?\b|\bnow says\b|\bno longer says\b|\bis drawn\b|\bredrawn\b", re.I)
 
 
 def update_note_fault(why):
@@ -870,6 +872,8 @@ def update_note_fault(why):
         return "is more than two sentences"
     if NOTE_JARGON.search(why):
         return "names a ticket, commit, file or UTC time"
+    if NOTE_CHART.search(why):
+        return "describes the chart instead of what the system does"
     return None
 
 
@@ -1041,13 +1045,47 @@ def check(at_door=False):
     return 1 if bad or found.get("unpublished") else 0
 
 
-def goal_html(system):
-    return f'<div class="fact"><p class="fl">Goal</p><p>{html.escape(system["goal"])}</p></div>'
+KEEP_WORDS = {"low": "Keep It Low", "high": "Keep It High", "moving": "Keep It Moving"}
 
 
 def stock_html(system, drawing):
-    return (f'<div class="fact"><p class="fl">The Stock</p><p class="ft">{html.escape(network.stock_name(drawing))}</p>'
-            f'<p>{html.escape(system["stock"])}</p></div>')
+    """The stock tile: what the system manages, which way it wants it to go, and what counts as one."""
+    keep = KEEP_WORDS.get(system.get("keep", "low"), "")
+    return (f'<div class="tile stock"><div class="th"><span class="tl">The Stock</span><span class="pill">{keep}</span></div>'
+            f'<p class="sn">{html.escape(network.stock_name(drawing))}</p><p class="sd">{html.escape(system["stock"])}</p></div>')
+
+
+def count_tile(label, n, dot=""):
+    return (f'<div class="tile num"><span class="tl">{dot}{label}</span>'
+            f'<span class="nv">{n}</span></div>')
+
+
+def stats_html(system, drawing, joined=None):
+    """The row under a system's heading: its stock, then how many feedback loops it has, how many it lacks and how many systems it joins."""
+    kinds = [node["kind"] for node in network.parts(drawing)[0].values()]
+    tiles = [stock_html(system, drawing), count_tile("Feedback Loops", kinds.count("check"), '<i class="dot r-loop"></i>'),
+             count_tile("Missing Loops", kinds.count("miss"), '<i class="dot r-miss"></i>')]
+    if joined is not None:
+        tiles.append(count_tile("Connected Systems", joined, '<i class="dot" style="--hue:var(--system)"></i>'))
+    return f'<div class="stats">{"".join(tiles)}</div>'
+
+
+def change_html(system):
+    """The What Changed card beside a system's heading: the day of its newest redraw and the owner's note on it."""
+    prior = newest_prior(system)
+    if not prior:
+        return ""
+    day = datetime.date.fromisoformat(day_of(prior))
+    return (f'<aside class="change"><div class="ch"><span class="tl">What Changed</span><b class="tag" hidden></b>'
+            f'<time datetime="{day.isoformat()}">{day:%b} {day.day}</time></div><p>{html.escape(prior["why"])}</p></aside>')
+
+
+def hero_html(system, drawing, joined=None):
+    """The top of a system's view: project, name and goal, with what changed beside them, and its numbers underneath."""
+    eyebrow = f'<p class="eyebrow">{html.escape(system["project"])}</p>' if system.get("project") else ""
+    goal = f'<p class="lede">{html.escape(system["goal"])}</p>' if system.get("goal") else ""
+    return (f'<header class="hero"><div class="intro">{eyebrow}<h1 tabindex="-1">{html.escape(system["name"])}</h1>{goal}</div>'
+            f'{change_html(system)}</header>{stats_html(system, drawing, joined)}')
 
 
 def lacks(system):
@@ -1071,14 +1109,13 @@ def mark(system):
 
 
 def last_change(system):
-    """The data attributes that let the page say when the chart was last redrawn and why, from its newest prior."""
+    """The boxes the newest redraw added, changed and removed, which the page marks when the reader compares charts."""
     prior = newest_prior(system)
     if not prior:
         return ""
     added, changed, removed = changes(prior, system["now"])
     ids = lambda found: html.escape(" ".join(found), quote=True)
-    return (f' data-until="{html.escape(day_of(prior), quote=True)}" data-why="{html.escape(prior["why"], quote=True)}"'
-            f' data-added="{ids(added)}" data-changed="{ids(changed)}" data-removed="{ids(removed)}"')
+    return (f' data-added="{ids(added)}" data-changed="{ids(changed)}" data-removed="{ids(removed)}"')
 
 
 def changes(before, after):
@@ -1137,8 +1174,7 @@ def page_html():
         heading = f'It Connects to {joined} System{"" if joined == 1 else "s"}'
         views.append(
             f'<section class="view" id="view-{slug}" data-view="{slug}"{last_change(system)}><p class="kind">{html.escape(system["project"])}</p>'
-            f'<h1 tabindex="-1">{html.escape(system["name"])}</h1><p class="news" hidden></p>'
-            f'<div class="facts">{goal_html(system)}{stock_html(system, system["now"])}</div>'
+            f'{hero_html(system, system["now"], joined)}'
             f'<div class="tools">{switches(system["now"])}'
             + ('<button type="button" class="compare" aria-pressed="false">Compare With Before</button></div>'
                '<h2 class="cmp">Now: Changed Boxes Are Marked</h2>' if system.get("prior") else "</div>") +
@@ -1152,7 +1188,7 @@ def page_html():
             .replace("<!--NETWORK-->", network.network(systems, projects()))
             .replace("/*LIGHT*/", colors.css()).replace("/*DARK*/", colors.css(dark=True)).replace("/*ROLES*/", colors.css_classes())
             .replace("<!--LINKS-->", str(len(network.pairs(systems))))
-            .replace("<!--STOCK-->", stock_html(overview, overview)).replace("<!--SWITCHES-->", switches(overview))
+            .replace("<!--STATS-->", stats_html(overview, overview)).replace("<!--SWITCHES-->", switches(overview))
             .replace("<!--OVERVIEW-->", plate(dict(overview, slug="overview", title=overview["name"]))))
 
 

@@ -101,22 +101,35 @@ main { flex: 1; min-height: 0; overflow-y: auto; padding: 24px clamp(16px, 3vw, 
 .js .view:not(.on) { display: none; }
 .view + .view { margin-top: 72px; }
 .js .view + .view { margin-top: 0; }
-.kind { margin: 0; color: var(--muted-foreground); }
-.js .kind { display: none; }
+.kind { display: none; }
 h1 { margin: 0; font-size: clamp(24px, 2.6vw, 30px); line-height: 1.2; font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; outline: none; }
 h2 { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; }
 .goal { margin: 0; max-width: 68ch; color: var(--muted-foreground); }
 .none { margin: 0; color: var(--muted-foreground); }
-.fact, .plate, .joins, .ask, .news { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); }
-.news { display: flex; flex-direction: column; gap: 2px; max-width: 760px; margin: 0; padding: 12px 16px; border-radius: var(--radius); box-shadow: none; }
-.news b { font-weight: 500; }
-.news span { color: var(--muted-foreground); }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
-.fact { display: flex; flex-direction: column; gap: 6px; padding: 20px 24px; }
-.fact p { margin: 0; max-width: 68ch; }
-.fact .fl { color: var(--muted-foreground); }
-.fact .ft { font-size: 18px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
-.fact .ft ~ p { color: var(--muted-foreground); }
+.tile, .plate, .joins, .ask, .change { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); }
+/* The top of a system: project, name and goal on the left, what changed last on the right, its numbers in a row beneath. */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 20px 32px; align-items: start; padding: 8px 0 4px; }
+.hero:not(:has(.change)) { grid-template-columns: minmax(0, 1fr); }
+.intro { display: flex; flex-direction: column; gap: 10px; }
+.eyebrow { margin: 0; color: var(--muted-foreground); font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+.lede { margin: 0; max-width: 62ch; color: color-mix(in oklab, var(--foreground) 78%, transparent); font-size: 16px; line-height: 1.55; text-wrap: pretty; }
+.tl { display: inline-flex; align-items: center; gap: 8px; color: var(--muted-foreground); font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+.change { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; box-shadow: none; transition: border-color 0.2s, box-shadow 0.2s; }
+.change .ch { display: flex; align-items: center; gap: 8px; }
+.change time { margin-left: auto; color: var(--muted-foreground); font-size: 12px; font-variant-numeric: tabular-nums; }
+.change p { margin: 0; line-height: 1.5; text-wrap: pretty; }
+.change.fresh { border-color: var(--foreground); box-shadow: var(--shadow-sm), 0 0 0 3px color-mix(in oklab, var(--ring) 35%, transparent); }
+.stats { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap: 12px; }
+.stats:has(> :nth-child(4)) { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
+.tile { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; box-shadow: none; }
+.tile .th { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tile p { margin: 0; }
+.tile .sn { font-size: 16px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+.tile .sd { color: var(--muted-foreground); line-height: 1.5; }
+.tile.num { justify-content: space-between; min-height: 96px; }
+.tile .nv { font-size: 30px; font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.pill { flex: none; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--muted); color: var(--foreground); font-size: 12px; font-weight: 500; white-space: nowrap; }
+@media (max-width: 1100px) { .hero { grid-template-columns: minmax(0, 1fr); } .stats, .stats:has(> :nth-child(4)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .stats:not(:has(> :nth-child(4))) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stats .stock { grid-column: 1 / -1; } }
 .tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .chips .lead { margin-right: 4px; color: var(--muted-foreground); }
@@ -173,8 +186,8 @@ h2 { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; }
 .net .scroll { overflow: hidden; }
 .net svg#net { margin: 0; }
 .side { display: flex; flex-direction: column; gap: 12px; max-height: 660px; overflow-y: auto; padding: 4px 4px 4px 24px; border-left: 1px solid var(--border); }
-.side .fact { gap: 2px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
-.side .fact .ft { font-size: 14px; }
+.side .tile { gap: 4px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.side .lede { font-size: 14px; }
 .side .open { align-self: flex-start; }
 .side .conns { grid-template-columns: minmax(0, 1fr); }
 .ngroup { fill: var(--soft); font-size: 11px; }
@@ -211,7 +224,12 @@ h2 { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; }
   .js body.reading .rail, .js body:not(.reading) .inset { display: none; }
   .fresh, .compare, .chip, .map, .open, .acts button { min-height: 44px; }
   .conns button { padding: 10px 0; }
-  .fact, .ask, .jhead { padding: 16px; }
+  .ask, .jhead { padding: 16px; }
+  .stats { gap: 8px; }
+  .tile { padding: 14px; }
+  .tile.num { min-height: 84px; }
+  .tile.num .tl { font-size: 11px; letter-spacing: 0.02em; }
+  .tile .nv { font-size: 26px; }
   .joins > .conns { padding: 0 16px 8px; }
   .joins > .none { padding: 0 16px 16px; }
   .plate { padding: 12px; }
@@ -244,8 +262,8 @@ h2 { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; }
 <header class="bar"><a class="back" href="#systems" data-open="systems" aria-label="Back to All Systems"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>All Systems</a><span class="sep"></span>
 <nav class="crumbs" aria-label="You Are Here"><span id="crumb-group"></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg><span id="crumb-name" aria-current="page"></span></nav></header>
 <main>
-<section class="view" id="view-overview" data-view="overview"><h1 tabindex="-1">How Every System Is Watched and Corrected</h1>
-<div class="facts"><!--STOCK--></div><div class="tools"><!--SWITCHES--></div><div class="plate"><!--OVERVIEW--></div></section>
+<section class="view" id="view-overview" data-view="overview"><header class="hero"><div class="intro"><h1 tabindex="-1">How Every System Is Watched and Corrected</h1></div></header>
+<!--STATS--><div class="tools"><!--SWITCHES--></div><div class="plate"><!--OVERVIEW--></div></section>
 <section class="view" id="view-network" data-view="network"><h1 tabindex="-1">How the Systems Connect</h1>
 <div class="plate net"><div class="scroll"><!--NETWORK--></div><div class="side" id="side" aria-live="polite"></div></div></section>
 <section class="view" id="view-approvals" data-view="approvals"><h1 tabindex="-1">Approvals</h1>
@@ -292,11 +310,10 @@ function keep() {
 function saw(view) {
   if (!view || view === looked) return;
   looked = view;
-  const slug = view.dataset.view, item = marked.find(i => i.dataset.open === slug), news = view.querySelector('.news');
+  const slug = view.dataset.view, item = marked.find(i => i.dataset.open === slug), card = view.querySelector('.change');
   if (!item) return;
-  const day = view.dataset.until ? new Date(`${view.dataset.until}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
-  const s = state(item), why = view.dataset.why ? `Last redrawn ${day}: ${view.dataset.why}` : '';
-  if (news) { news.hidden = !s; news.replaceChildren(...(s ? [say('b', '', `${s} since you last looked.`), ...(why ? [say('span', '', why)] : [])] : [])); }
+  const s = state(item);
+  if (card) { const t = card.querySelector('.tag'); card.classList.toggle('fresh', !!s); t.textContent = s; t.hidden = !s; }
   compare(view, s === 'Updated');
   if (!seen) { opened.add(slug); return; }
   if (seen[slug] === item.dataset.mark) return;
@@ -459,7 +476,7 @@ function say(tag, cls, text) { const e = document.createElement(tag); if (cls) e
 })();
 
 // Routine usage: usage/latest in the page's store holds the newest day Routine Usage counted, which Routine Watch
-// copies there each day: routines' share of that day's Claude usage.
+// copies there each day: what routines spent that day, priced at API rates.
 (async () => {
   const late = ms => new Promise(done => setTimeout(() => done(null), ms));
   let db = null;
@@ -468,10 +485,10 @@ function say(tag, cls, text) { const e = document.createElement(tag); if (cls) e
   let snap = null;
   try { snap = await Promise.race([db.doc('usage/latest').get(), late(10000)]); } catch (e) { snap = null; }
   const v = snap && snap.exists ? snap.data() || {} : null;
-  if (!v || typeof v.share !== 'number' || !v.day) return;
+  if (!v || typeof v.routines_total !== 'number' || !v.day) return;
   const day = new Date(v.day + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   const head = document.getElementById('usage');
-  head.textContent = 'Routines used ' + Math.round(v.share * 100) + '% of Claude usage on ' + day + '.';
+  head.textContent = 'Routines spent $' + Math.round(v.routines_total) + ' of Claude usage on ' + day + ', at API prices.';
   head.hidden = false;
 })();
 
@@ -528,7 +545,8 @@ function pick(slug) {
   const open = say('button', 'open', 'Open Its Chart'), conns = view.querySelector('.joins').lastElementChild.cloneNode(true);
   open.type = 'button'; open.dataset.open = slug;
   all('button', conns).forEach(b => { b.dataset.pick = b.dataset.open; delete b.dataset.open; });
-  side.replaceChildren(say('h2', '', view.querySelector('h1').textContent), ...all('.facts .fact', view).map(g => g.cloneNode(true)), open, say('h2', '', view.querySelector('.joins h2').textContent), conns);
+  const lede = view.querySelector('.lede'), stock = view.querySelector('.stats .stock');
+  side.replaceChildren(say('h2', '', view.querySelector('h1').textContent), ...(lede ? [lede.cloneNode(true)] : []), ...(stock ? [stock.cloneNode(true)] : []), open, say('h2', '', view.querySelector('.joins h2').textContent), conns);
   side.scrollTop = 0;
   const spot = net.querySelector('.node.self'), box = net.parentElement;
   if (spot) box.scrollLeft += spot.getBoundingClientRect().left - box.getBoundingClientRect().left - (box.clientWidth - spot.getBoundingClientRect().width) / 2;
