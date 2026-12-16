@@ -189,7 +189,10 @@ def main():
             or sys.stdin.isatty():
         os.execv(real, [real] + args)
     prompt = sys.stdin.read()
-    if not prompt.strip():
+    # A repair ends on REPAIR-STATUS, and every verdict it can give (fixed or not) is a claim a ticket and
+    # the owner act on, so no ending of a repair is one a local try may close; on 2026-12-15 one reported
+    # error-monitor's wrapper fixed with no file changed.
+    if not prompt.strip() or "REPAIR-STATUS" in prompt:
         return run([real] + args, prompt, dict(os.environ))[0]
     signal.signal(signal.SIGTERM, stop_child)
     signal.signal(signal.SIGINT, stop_child)
