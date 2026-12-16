@@ -10,11 +10,18 @@ is `flagged`: it ran and raised something, and the reader decides whether its ma
 Everything else is good. A watcher's attention line about another routine is that routine's,
 not the watcher's.
 
+Every verdict is then compared with the tickets the Failure Door holds open (label
+`routine-repair`). A routine the ledger calls good while the door still holds a ticket for it is
+`flagged` with that ticket as its reason, so the reader weighs it and a good verdict never hides an
+open failure. A watcher's ticket about another routine is that routine's. When the tickets cannot
+be read, `door.read` is false and the comparison did not happen.
+
 Usage: routine-recap.py [YYYY-MM-DD]  (the day the recap is for; default the Central day just ended)."""
 import datetime
 import json
 import os
 import re
+import subprocess
 import sys
 from zoneinfo import ZoneInfo
 
@@ -25,6 +32,38 @@ BAD = {"fail", "died", "missing"}
 LOOK_DAYS = 8
 FREQUENT = 14
 ABOUT_ANOTHER = re.compile(r"^ROUTINE-STATUS: decision [\w.-]+:")
+TICKETS = "bradley-t-t/intelligence"
+DOOR_LABEL = "routine-repair"
+NAMED = re.compile(r"^routine:\s*([\w.-]+)\s*$", re.M)
+
+
+def door_tickets(known):
+    """Open Failure Door tickets by routine id, or None when GitHub cannot be read."""
+    try:
+        done = subprocess.run(["gh", "issue", "list", "--repo", TICKETS, "--label", DOOR_LABEL,
+                               "--state", "open", "--limit", "500", "--json", "number,title,body"],
+                              capture_output=True, text=True, timeout=60)
+        issues = json.loads(done.stdout) if done.returncode == 0 else None
+    except (OSError, subprocess.SubprocessError, ValueError):
+        issues = None
+    if issues is None:
+        print("routine-recap: could not read the Failure Door tickets", file=sys.stderr)
+        return None
+    held = {}
+    for issue in issues:
+        named = NAMED.search(issue.get("body") or "")
+        if not named:
+            continue
+        rid = named.group(1)
+        title = issue.get("title") or ""
+        if title.startswith(rid + ": "):
+            title = title[len(rid) + 2:]
+        other = re.match(r"([\w-]+):\s", title)
+        if other and other.group(1).lower() in known:
+            rid = other.group(1).lower()
+            title = title[other.end():]
+        held.setdefault(rid, []).append({"number": issue["number"], "title": title})
+    return held
 
 
 def parse(stamp):
@@ -65,6 +104,8 @@ def main():
     except (OSError, ValueError):
         pass
 
+    held = door_tickets(set(rows))
+    disagreed = 0
     routines = []
     for rid in sorted(rows):
         runs = sorted(rows[rid])
@@ -85,6 +126,11 @@ def main():
             status = "flagged"
         else:
             status = "good"
+        tickets = (held or {}).get(rid, [])
+        if status == "good" and tickets:
+            status, disagreed = "flagged", disagreed + 1
+            reason = "; ".join("Failure Door ticket #%d is still open: %s" % (t["number"], t["title"])
+                               for t in tickets)
         routines.append({
             "id": rid,
             "status": status,
@@ -93,12 +139,16 @@ def main():
             "last_outcome": newest,
             "reason": reason if status != "good" else "",
             "bad_in_a_row": streak,
+            "open_tickets": [t["number"] for t in tickets],
         })
 
     counts = {s: sum(1 for r in routines if r["status"] == s) for s in ("good", "flagged", "broken")}
     counts["total"] = len(routines)
     print(json.dumps({"day": day.isoformat(), "made": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                      "counts": counts, "routines": routines}, indent=1))
+                      "counts": counts, "routines": routines,
+                      "door": {"read": held is not None,
+                               "open": sum(len(t) for t in (held or {}).values()),
+                               "good_with_ticket": disagreed}}, indent=1))
 
 
 if __name__ == "__main__":
