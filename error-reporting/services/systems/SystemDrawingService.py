@@ -70,7 +70,7 @@ def loop_size(loop):
     """(width, height) of a feedback loop drawn as a row inside the box it points at, with any loop it holds in turn."""
     lines = loop["label"].split("\n")
     inner = [loop_size(held) for held in loop["loops"]]
-    width = max(len(lines[0]) * 7.0, *(len(line) * 5.7 for line in lines), len(loop["tag"]) * 5.5 + 22) + 24
+    width = max(len(lines[0]) * 7.0, *(len(line) * 5.7 for line in lines), len(loop["tag"]) * 5.5 + 28) + 24
     width = max([width] + [w + 16 for w, _ in inner])
     return width, 24 + 15 + 13.5 * (len(lines) - 1) + 8 + sum(h + ROW_GAP for _, h in inner)
 
@@ -78,7 +78,7 @@ def loop_size(loop):
 def head_size(node):
     lines, tag = node["label"].split("\n"), node.get("tag", "")
     width = max(124, min(BOX_MAX, max(int(max(len(lines[0]) * 7.7, *(len(line) * 6.1 for line in lines))) + 32,
-                                      int(len(tag) * 5.9 + 44))))
+                                      int(len(tag) * 5.9 + 52))))
     height = BOX_H if len(lines) <= 2 else BOX_H + 15 * (len(lines) - 2)
     return width, height + TAG_H * bool(tag)
 
@@ -529,7 +529,7 @@ def draw(drawing, inline=False):
         """The class that lets the page fade a box or an arrow of a kind the reader switched off."""
         found = list(more) + [f"t-{k}" for k in dict.fromkeys(k for name in names for k in kinds.get(name, []))]
         return f' class="{" ".join(found)}"' if inline and found else ""
-    text, soft, film, label = (f"var(--{k})" for k in ("text", "soft", "film", "label"))
+    text, soft, label = (f"var(--{k})" for k in ("text", "soft", "label"))
     hues = {role: f"var(--{role})" for role in colors.ROLES}
     key, key_h = colors.legend(width, PAD, hues.get, soft, keyed(nodes, boxes), network.stock_name(drawing), keep)
     # The key is read first, under the title, and the chart starts below it. On the page the key sits above the chart in a
@@ -546,7 +546,10 @@ def draw(drawing, inline=False):
     out.append("<defs>" + "".join(
         f'<marker id="{uid}-{name}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
         f'orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:{fill}"/></marker>'
-        for name, fill in hues.items()) + "</defs>")
+        for name, fill in hues.items())
+        # Every box is a card raised on a soft shadow; the shadow takes its strength from the theme.
+        + f'<filter id="{uid}-lift" x="-20%" y="-25%" width="140%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="5" '
+          f'style="flood-color:var(--shade)"/></filter>' + "</defs>")
     if not inline:
         out.append(f'<rect width="{width}" height="{height}" style="fill:{label}"/>')
     if not inline:
@@ -561,11 +564,6 @@ def draw(drawing, inline=False):
         if kind == "miss":
             return f"fill:none;stroke:{hue};stroke-width:1.3;stroke-dasharray:4 4"
         return f"fill:none;stroke:{hue};stroke-width:{2.4 if kind == 'flow' else 1.6}"
-
-    def dot(x, y, solid, hue):
-        if solid:
-            return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.4" style="fill:{hue}"/>'
-        return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" style="fill:none;stroke:{hue};stroke-width:1.3"/>'
 
     def corner(x, y, stroke):
         return (f'<path d="M{x:.1f} {y + 7:.1f}L{x + 7:.1f} {y:.1f}M{x + 1.6:.1f} {y:.1f}L{x + 7:.1f} {y:.1f}L{x + 7:.1f} {y + 5.4:.1f}" '
@@ -595,39 +593,42 @@ def draw(drawing, inline=False):
         # A box that is another system wears that color; its mark keeps the meaning of what it does here. One that adds to
         # the stock or takes from it keeps the green or red of that, with the other system's color on a heavier edge.
         other = bool(node["links"]) and kind not in ("stock", "miss")
-        look = f"fill:{hue};fill-opacity:.16;stroke:{hue};stroke-width:1.6"
-        if other and boxes[node["id"]] in ("in", "out"):
-            look = f"fill:{hue};fill-opacity:.16;stroke:var(--system);stroke-width:2.4"
-        elif other:
-            look = "fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.6"
+        moves = other and boxes[node["id"]] in ("in", "out")
+        # Every box is a plain card on a soft shadow; its color is in its mark. The stock is ringed in the color of what
+        # fills it, a missing loop is edged with a dashed line, and another system that moves the stock is ringed in that
+        # system's color.
+        look = f"fill:var(--box);filter:url(#{uid}-lift)"
         if kind == "stock":
-            # The stock wears the color of what fills it, deeper and with a heavier edge so it reads as the thing kept.
-            look = f"fill:{hue};fill-opacity:.28;stroke:{hue};stroke-width:2.6"
+            look += f";stroke:{hue};stroke-width:2.6"
         elif kind == "miss":
-            look = f"fill:none;stroke:{hue};stroke-width:1.4;stroke-dasharray:4 4"
-        elif boxes[node["id"]] == "help" and not other:
-            look = f"fill:{film};stroke:{hue};stroke-width:1.2"
+            look += f";stroke:{hue};stroke-width:1.4;stroke-dasharray:4 4"
+        elif moves:
+            look += ";stroke:var(--system);stroke-width:2.4"
+        if other and not moves:
+            hue = "var(--system)"
         if node["links"] and inline:
             # A box for one system opens it; a box for several shows this system's own connections.
             go = node["links"][0] if len(node["links"]) == 1 else drawing["slug"]
             out.append(f'<g{marked([node["id"]], "go")}{which} data-{"open" if len(node["links"]) == 1 else "pick"}="{go}" role="link" tabindex="0">')
         elif inline:
             out.append(f'<g{marked([node["id"]], "box")}{which}>')
-        out.append(f'<rect x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w}" height="{h}" rx="16" '
+        out.append(f'<rect x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w}" height="{h}" rx="14" '
                    f'style="{look}"/>')
-        # The box names what it is beside its mark: a tick when it helps the goal, a cross when it works against it,
-        # otherwise a dot of its color, hollow for a missing loop, as on the key.
-        mx, my = cx - w / 2 + 14, cy - h / 2 + 14
+        # The box names what it is beside its mark: a check when it helps the goal, an x when it works against it, else
+        # the icon of its kind, as on the key. Another system that does neither carries the arrow of a link.
+        mx, my = cx - w / 2 + 18, cy - h / 2 + 15
         flows = kind != "stock" and meaning in ("good", "bad")
-        out.append(colors.glyph(meaning, mx, my, hue) if flows else dot(mx, my, kind != "miss", hue))
+        icon = (meaning if flows else "stock" if kind == "stock" else "link" if other
+                else "miss" if kind == "miss" else "help" if boxes[node["id"]] == "help" else "loop")
+        out.append(colors.mark(icon, mx, my, hue, hollow=kind == "miss"))
         tag = html.escape(node["tag"])
         if inline:
             # The step number sits apart, so the page can renumber the steps when a hidden box leaves the line.
             step, _, rest = node["tag"].rpartition(" · ") if node["tag"].startswith("Step ") else ("", "", node["tag"])
             tag = f'<tspan class="st">{html.escape(step + " · " if step else "")}</tspan>{html.escape(rest)}'
-        out.append(f'<text x="{cx - w / 2 + 22:.1f}" y="{cy - h / 2 + 17.8:.1f}" style="fill:{second};font-size:10.5px;font-weight:600;'
+        out.append(f'<text x="{cx - w / 2 + 32:.1f}" y="{cy - h / 2 + 18.6:.1f}" style="fill:{second};font-size:10.5px;font-weight:600;'
                    f'letter-spacing:.02em">{tag}</text>')
-        if node["links"]:
+        if node["links"] and icon != "link":
             out.append(corner(cx + w / 2 - 16, cy - h / 2 + 7, "var(--system)" if other else first))
         lines = node["label"].split("\n")
         head_h = head_size(node)[1] if node.get("loops") else h
@@ -642,22 +643,24 @@ def draw(drawing, inline=False):
         for loop, x, y, width, rh in rows_of(node):
             meaning = colors.paint(loop["role"], keep)
             hue = hues[meaning]
+            # A row sits flat inside its card, tinted with its color; a missing one is a dashed outline.
             if loop["kind"] == "miss":
                 look = f"fill:none;stroke:{hue};stroke-width:1.2;stroke-dasharray:4 4"
             elif loop["links"]:
-                look = "fill:var(--system);fill-opacity:.16;stroke:var(--system);stroke-width:1.3"
+                look, hue = "fill:var(--system);fill-opacity:.09", "var(--system)"
             else:
-                look = f"fill:{hue};fill-opacity:.16;stroke:{hue};stroke-width:1.3"
+                look = f"fill:{hue};fill-opacity:.09"
             if inline and loop["links"]:
                 go = loop["links"][0] if len(loop["links"]) == 1 else drawing["slug"]
                 out.append(f'<g class="row" data-n="{html.escape(loop["id"])}" data-{"open" if len(loop["links"]) == 1 else "pick"}="{go}" role="link" tabindex="0">')
             elif inline:
                 out.append(f'<g class="row" data-n="{html.escape(loop["id"])}">')
             out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{width:.1f}" height="{rh:.1f}" rx="11" style="{look}"/>')
-            out.append(dot(x + 12, y + 12, loop["kind"] != "miss", hue))
-            out.append(f'<text x="{x + 20:.1f}" y="{y + 15.5:.1f}" style="fill:{second};font-size:9.5px;font-weight:600;'
+            sign = meaning if meaning in ("good", "bad") else "miss" if loop["kind"] == "miss" else "link" if loop["links"] else "loop"
+            out.append(colors.mark(sign, x + 13, y + 12.5, hue, r=7.5, hollow=loop["kind"] == "miss"))
+            out.append(f'<text x="{x + 25:.1f}" y="{y + 16:.1f}" style="fill:{second};font-size:9.5px;font-weight:600;'
                        f'letter-spacing:.02em">{html.escape(loop["tag"])}</text>')
-            if loop["links"]:
+            if loop["links"] and sign != "link":
                 out.append(corner(x + width - 15, y + 6, "var(--system)"))
             for i, line in enumerate(loop["label"].split("\n")):
                 style = f"fill:{first};font-size:11.5px;font-weight:600" if i == 0 else f"fill:{second};font-size:10.5px"
@@ -683,8 +686,68 @@ def load():
     return json.loads(DATA.read_text())["systems"]
 
 
+def categories():
+    """The list's top level: [name, [projects]] pairs in the order the list shows them."""
+    return json.loads(DATA.read_text())["categories"]
+
+
 def projects():
-    return json.loads(DATA.read_text())["projects"]
+    """Every project in list order, read from the categories so each project sits in exactly one."""
+    return [project for _, members in categories() for project in members]
+
+
+def name_groups(project, members):
+    """A project's systems in order of name, as (words, systems) pairs: systems whose names start with the same words
+    share a group headed by those words, and a system that shares none stands alone under an empty heading. Words
+    that only repeat the project's own name are no group, since the project already heads them."""
+    own = {word.lower().rstrip("s") for word in project.split()}
+
+    def lead(a, b):
+        words = []
+        for x, y in zip(a.split(), b.split()):
+            if x != y:
+                break
+            words.append(x)
+        return " ".join(words)
+
+    names = [s["name"] for s in members]
+    heads = {}
+    for system in members:
+        shared = max((lead(system["name"], other) for other in names if other != system["name"]), key=len, default="")
+        if shared and shared.split()[-1].lower() not in SMALL_WORDS and not {w.lower().rstrip("s") for w in shared.split()} <= own:
+            heads[system["slug"]] = shared
+    groups = []
+    for system in sorted(members, key=lambda s: s["name"].lower()):
+        words = heads.get(system["slug"], "")
+        if words and groups and groups[-1][0] == words:
+            groups[-1][1].append(system)
+        else:
+            groups.append((words, [system]))
+    return groups
+
+
+CHEVRON = '<i data-lucide="chevron-down" class="ico"></i>'
+
+
+def list_html(systems):
+    """The list down the left: each category, the projects in it, and in a project the systems that share leading words
+    folded under those words. Every level starts folded; the page opens the way to the system that is picked."""
+    out = []
+    for category, members in categories():
+        blocks = []
+        for project in members:
+            inside = [s for s in systems if s.get("project") == project]
+            if not inside:
+                continue
+            rows = "".join(f'<details class="sub"><summary class="subname">{CHEVRON}<span>{html.escape(words)}</span></summary>'
+                           f'<div class="kids">{"".join(listed(s, words) for s in group)}</div></details>'
+                           if words else "".join(map(listed, group)) for words, group in name_groups(project, inside))
+            blocks.append(f'<details class="grp"><summary class="proj">{CHEVRON}<span>{html.escape(project)}</span></summary>'
+                          f'<div class="kids">{rows}</div></details>')
+        if blocks:
+            out.append(f'<details class="cat"><summary class="catname">{CHEVRON}'
+                       f'<span>{html.escape(category)}</span></summary><div class="kids">{"".join(blocks)}</div></details>')
+    return "".join(out)
 
 
 def moment(prior):
@@ -805,6 +868,9 @@ def build():
     print(f"drawings: {len(wanted)}")
 
 
+# A system's name is only what it is: no brackets and no slash command such as /ship.
+NAME_NOISE = re.compile(r"[()\[\]{}]|(^|\s)/\w")
+
 SMALL_WORDS = {"a", "an", "and", "as", "at", "by", "for", "from", "in", "of", "off", "on", "or", "the", "to", "with"}
 
 
@@ -886,6 +952,8 @@ def wording_faults(system):
     slug, found = system["slug"], []
     if not title_cased(system["name"]):
         found.append(f'{slug} name "{system["name"]}" is not in Title Case')
+    if NAME_NOISE.search(system["name"]):
+        found.append(f'{slug} name "{system["name"]}" carries brackets or a command; a name says what the system is, and its files say how it is run')
     if not system.get("goal", "").endswith("."):
         found.append(f"{slug} goal does not end with a period")
     newest = newest_prior(system)
@@ -1055,22 +1123,22 @@ KEEP_WORDS = {"low": "Keep It Low", "high": "Keep It High", "moving": "Keep It M
 def stock_html(system, drawing):
     """The stock tile: what the system manages, which way it wants it to go, and what counts as one."""
     keep = KEEP_WORDS.get(system.get("keep", "low"), "")
-    return (f'<div class="tile stock"><div class="th"><span class="tl">The Stock</span><span class="pill">{keep}</span></div>'
+    return (f'<div class="tile stock"><div class="th"><span class="tl"><i data-lucide="database" class="tic"></i>The Stock</span><span class="pill">{keep}</span></div>'
             f'<p class="sn">{html.escape(network.stock_name(drawing))}</p><p class="sd">{html.escape(system["stock"])}</p></div>')
 
 
-def count_tile(label, n, dot=""):
-    return (f'<div class="tile num"><span class="tl">{dot}{label}</span>'
-            f'<span class="nv">{n}</span></div>')
+def count_tile(label, n, dot="", icon="circle"):
+    return (f'<div class="tile num"><span class="tl">{dot}{label}</span><i data-lucide="{icon}" class="tic"></i>'
+            f'<span class="nv" data-to="{n}">{n}</span></div>')
 
 
 def stats_html(system, drawing, joined=None):
     """The row under a system's heading: its stock, then how many feedback loops it has, how many it lacks and how many systems it joins."""
     kinds = [node["kind"] for node in network.parts(drawing)[0].values()]
-    tiles = [stock_html(system, drawing), count_tile("Feedback Loops", kinds.count("check"), '<i class="dot r-loop"></i>'),
-             count_tile("Missing Loops", kinds.count("miss"), '<i class="dot r-miss"></i>')]
+    tiles = [stock_html(system, drawing), count_tile("Feedback Loops", kinds.count("check"), '<i class="dot r-loop"></i>', "refresh-cw"),
+             count_tile("Missing Loops", kinds.count("miss"), '<i class="dot r-miss"></i>', "circle-dashed")]
     if joined is not None:
-        tiles.append(count_tile("Connected Systems", joined, '<i class="dot" style="--hue:var(--system)"></i>'))
+        tiles.append(count_tile("Connected Systems", joined, '<i class="dot" style="--hue:var(--system)"></i>', "waypoints"))
     return f'<div class="stats">{"".join(tiles)}</div>'
 
 
@@ -1080,7 +1148,7 @@ def change_html(system):
     if not prior:
         return ""
     day = datetime.date.fromisoformat(day_of(prior))
-    return (f'<aside class="change"><div class="ch"><span class="tl">What Changed</span><b class="tag" hidden></b>'
+    return (f'<aside class="change"><div class="ch"><span class="tl"><i data-lucide="history" class="tic"></i>What Changed</span><b class="tag" hidden></b>'
             f'<time datetime="{day.isoformat()}">{day:%b} {day.day}</time></div><p>{html.escape(prior["why"])}</p></aside>')
 
 
@@ -1097,12 +1165,13 @@ def lacks(system):
     return sum(node["kind"] == "miss" for node in network.parts(system["now"])[0].values())
 
 
-def listed(system):
-    """The system's line in the list, with a dot when its chart has a missing loop."""
+def listed(system, under=""):
+    """The system's line in the list, with a dot when its chart has a missing loop. Under a heading of shared leading
+    words the line shows only the rest of the name."""
     words = html.escape(f'{system["name"]} {system["slug"]} {system["project"]} {system["stock"]} {system["goal"]}'.lower(), quote=True)
     dot = '<i class="dot r-miss"><span class="sr">A loop is missing.</span></i>' if lacks(system) else ""
     return (f'<a class="item" href="#{system["slug"]}" data-open="{system["slug"]}" data-mark="{mark(system)}" data-k="{words}">'
-            f'<span>{html.escape(system["name"])}</span><b class="tag" hidden></b>{dot}</a>')
+            f'<span>{html.escape(system["name"][len(under):].strip() if under else system["name"])}</span><b class="tag" hidden></b>{dot}</a>')
 
 
 def mark(system):
@@ -1141,7 +1210,7 @@ def before_html(system):
         return ""
     day = datetime.date.fromisoformat(day_of(prior))
     drawing = dict(prior, slug=f'{system["slug"]}-before', title=f'{system["name"]} Before', keep=system.get("keep", "low"))
-    return (f'<details class="cmp before fold"><summary><h2>Before: As It Was Until {day:%b} {day.day}</h2></summary>'
+    return (f'<details class="cmp before fold"><summary><i data-lucide="history"></i><h2>Before: As It Was Until {day:%b} {day.day}</h2></summary>'
             f'<div class="plate was">{draw(drawing, inline=True)}</div></details>')
 
 
@@ -1155,7 +1224,7 @@ def switches(drawing):
         f'<button type="button" class="chip" data-kind="{key}" aria-pressed="true">'
         + f'<i class="dot" style="--hue:{hue}"></i>'
         + f'{words}<span class="n">{count}</span></button>' for key, words, hue, count in rows if count)
-    return f'<div class="chips" role="group" aria-label="Show on the Chart"><span class="lead">Show</span>{buttons}</div>'
+    return f'<div class="chips" role="group" aria-label="Show on the Chart"><span class="lead"><i data-lucide="sliders-horizontal"></i>Show</span>{buttons}</div>'
 
 
 def plate(drawing):
@@ -1169,27 +1238,27 @@ def page_html():
     systems = load()
     found = network.connections(systems)
     overview = json.loads(DATA.read_text())["overview"]
-    groups = [(p, [s for s in systems if s.get("project") == p]) for p in projects()]
-    groups = "".join(f'<div class="grp"><div class="proj">{html.escape(p)}</div>{"".join(map(listed, members))}</div>'
-                     for p, members in groups if members)
+    groups = list_html(systems)
+    category = {project: name for name, members in categories() for project in members}
     views = []
     for system in systems:
         slug, joined = system["slug"], len(found[system["slug"]])
         heading = f'It Connects to {joined} System{"" if joined == 1 else "s"}'
         views.append(
-            f'<section class="view" id="view-{slug}" data-view="{slug}"{last_change(system)}><p class="kind">{html.escape(system["project"])}</p>'
+            f'<section class="view" id="view-{slug}" data-view="{slug}"{last_change(system)}><p class="kind" data-cat="{html.escape(category.get(system["project"], ""))}">{html.escape(system["project"])}</p>'
             f'{hero_html(system, system["now"], joined)}'
-            f'<div class="tools">{switches(system["now"])}'
-            + ('<button type="button" class="compare" aria-pressed="false">Compare With Before</button></div>'
-               '<h2 class="cmp">Now: Changed Boxes Are Marked</h2>' if system.get("prior") else "</div>") +
+            f'<div class="tools">{switches(system["now"])}<div class="acts2">'
+            + ('<button type="button" class="compare" aria-pressed="false"><i data-lucide="git-compare"></i>Compare With Before</button>' if system.get("prior") else "")
+            + f'<button type="button" class="work" data-slug="{slug}" data-name="{html.escape(system["name"])}"><i data-lucide="square-terminal"></i>Work on This System</button></div></div>'
+            + ('<h2 class="cmp">Now: Changed Boxes Are Marked</h2>' if system.get("prior") else "") +
             f'<div class="plate">{plate(dict(system["now"], slug=slug, title=system["name"], keep=system.get("keep", "low")))}</div>'
             f'{before_html(system)}'
-            f'<details class="joins fold"><summary class="jhead"><h2>{heading}</h2></summary>'
-            f'<div class="jbar"><button type="button" class="map" data-pick="{slug}">Show It in the Network</button></div>'
+            f'<details class="joins fold"><summary class="jhead"><i data-lucide="waypoints"></i><h2>{heading}</h2></summary>'
+            f'<div class="jbar"><button type="button" class="map" data-pick="{slug}"><i data-lucide="share-2"></i>Show It in the Network</button></div>'
             f'{network.connections_html(slug, systems, found)}</details></section>')
     template = (HERE / "SystemsPage.html").read_text()
     return (template.replace("<!--LIST-->", groups).replace("<!--VIEWS-->", "\n".join(views)).replace("<!--COUNT-->", str(len(systems)))
-            .replace("<!--NETWORK-->", network.network(systems, projects()))
+            .replace("<!--NETWORK-->", network.network(systems, projects())).replace("<!--NETSIDE-->", network.summary_html(systems, projects()))
             .replace("/*LIGHT*/", colors.css()).replace("/*DARK*/", colors.css(dark=True)).replace("/*ROLES*/", colors.css_classes())
             .replace("<!--LINKS-->", str(len(network.pairs(systems))))
             .replace("<!--STATS-->", stats_html(overview, overview)).replace("<!--SWITCHES-->", switches(overview))

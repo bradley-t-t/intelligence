@@ -1,20 +1,21 @@
-"""Each color's one meaning on every chart. Green helps the goal, red works against it, by the entry's `keep`: kept low,
-inflows are red and outflows green; kept high, the reverse. Blue is a feedback loop, amber a missing loop, gray a tool."""
+"""Each color's one meaning on every chart, and the mark each box wears. Green helps the goal, red works against it, by the
+entry's `keep`: kept low, inflows are red and outflows green; kept high, the reverse. Blue is a feedback loop, amber a missing
+loop, gray a tool. Every box is a raised card with its mark, a Lucide icon in a circle of its color, at its top left."""
 import collections
 import html
 
-# meaning: (legend name, color on white, color on black). Each is 3:1 against its page, red and green
-# stay at least 8 apart for color-blind readers, and the gray stays clear of all four colors.
+# meaning: (legend name, color on white, color on black). Each is 3:1 against its page and its card, red and green
+# stay at least 20 apart for red-green color-blind readers, and the gray stays clear of all four colors.
 ROLES = {
-    "good": ("Helps the Goal", "#00a383", "#2ab593"),
-    "bad": ("Works Against the Goal", "#c42b3a", "#dc3b4a"),
-    "loop": ("A Feedback Loop", "#1b64be", "#338ced"),
-    "miss": ("A Missing Loop", "#c47f00", "#d28e05"),
-    "help": ("A Tool", "#6e6e73", "#7c7c80"),
+    "good": ("Helps the Goal", "#059669", "#34d399"),
+    "bad": ("Works Against the Goal", "#e11d48", "#f43f5e"),
+    "loop": ("A Feedback Loop", "#4f46e5", "#818cf8"),
+    "miss": ("A Missing Loop", "#d97706", "#fbbf24"),
+    "help": ("A Tool", "#71717a", "#a1a1aa"),
 }
 # Another system's box also carries the corner arrow, so it is never told by color alone. One that adds
 # to or takes from the stock keeps green or red, with this color on its edge.
-SYSTEM = ("Another System", "#a02f9a", "#cf5fbc")
+SYSTEM = ("Another System", "#c026d3", "#e879f9")
 LINK_FLOW = {"link-in": "Another System That Adds to the Stock", "link-out": "Another System That Takes From the Stock"}
 # Which way the stock should go decides what is good. The stock itself wears the color of what fills it. A stock that
 # should only keep moving, such as leads that should be won or dropped, has both its flows good and a plain gray stock.
@@ -23,7 +24,20 @@ KEEP = {"low": {"stock": "bad", "in": "bad", "out": "good"}, "high": {"stock": "
 KEPT = {"low": "Keep It Low", "high": "Keep It High", "moving": "Keep It Moving"}
 # The black and white every chart is drawn on, (on white, on black): the page and every stored chart take it from here.
 BASE = {"ink": ("#0a0a0a", "#ededed"), "onink": ("#ffffff", "#0a0a0a"), "text": ("#0a0a0a", "#ededed"),
-        "soft": ("#5c5c61", "#98989d"), "film": ("#f4f4f5", "#19191b"), "label": ("#ffffff", "#0a0a0a")}
+        "soft": ("#5c5c61", "#98989d"), "film": ("#f4f4f5", "#19191b"), "label": ("#ffffff", "#0a0a0a"),
+        "box": ("#ffffff", "#232326"), "shade": ("rgba(0,0,0,.13)", "rgba(0,0,0,.6)")}
+# Each box's mark, a Lucide icon (24 by 24, drawn in strokes) inlined so a chart needs no font or script: a check when it
+# helps the goal, an x when it works against it, the stock, a feedback loop, a missing loop, a tool and another system.
+ICONS = {
+    "good": '<path d="M20 6 9 17l-5-5"/>',
+    "bad": '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    "stock": '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
+    "loop": '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+    "miss": '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    "help": ('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3'
+             'l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),
+    "link": '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+}
 # What each box says it is, at its top beside its mark, so a color is never read from the legend alone.
 BOX = {"stock": "The Stock", "in": "Adds to the Stock", "out": "Takes From the Stock", "loop": "A Feedback Loop",
        "miss": "A Missing Loop", "help": "A Tool"}
@@ -64,16 +78,23 @@ def paint(role, keep="low"):
     return KEEP[keep].get(role, role)
 
 
+def icon(name, x, y, size, hue, weight=2.2):
+    """The Lucide icon `name`, `size` across and centered on (x, y), drawn in `hue`."""
+    k = size / 24
+    return (f'<g transform="translate({x - size / 2:.1f} {y - size / 2:.1f}) scale({k:.3f})" style="fill:none;stroke:{hue};'
+            f'stroke-width:{weight};stroke-linecap:round;stroke-linejoin:round">{ICONS[name]}</g>')
+
+
+def mark(name, x, y, hue, r=9.0, hollow=False):
+    """A box's mark centered on (x, y): its icon in a circle tinted with its color, or, for a missing loop, a dashed ring."""
+    ring = (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r - 0.6:.1f}" style="fill:none;stroke:{hue};stroke-width:1.2;stroke-dasharray:2.4 2"/>'
+            if hollow else f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" style="fill:{hue};fill-opacity:.15"/>')
+    return ring + icon(name, x, y, r * 1.2, hue)
+
+
 def glyph(meaning, x, y, hue, size=1.0):
-    """The tick on a good box and the cross on a bad one, centered on (x, y); a plain dot for the rest."""
-    k = size
-    if meaning == "good":
-        return (f'<path d="M{x - 3.4 * k:.1f} {y + 0.2 * k:.1f}L{x - 1 * k:.1f} {y + 2.6 * k:.1f}L{x + 3.6 * k:.1f} {y - 2.6 * k:.1f}" '
-                f'style="fill:none;stroke:{hue};stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"/>')
-    if meaning == "bad":
-        return (f'<path d="M{x - 2.7 * k:.1f} {y - 2.7 * k:.1f}L{x + 2.7 * k:.1f} {y + 2.7 * k:.1f}M{x + 2.7 * k:.1f} {y - 2.7 * k:.1f}'
-                f'L{x - 2.7 * k:.1f} {y + 2.7 * k:.1f}" style="fill:none;stroke:{hue};stroke-width:1.8;stroke-linecap:round"/>')
-    return ""
+    """The check on a good box and the x on a bad one, centered on (x, y); nothing for the rest."""
+    return icon(meaning, x, y, 9 * size, hue, 2.6) if meaning in ("good", "bad") else ""
 
 
 def valve(x, y, hue, edge):
@@ -118,23 +139,19 @@ def legend(width, pad, paint_of, soft, shown, stock="", keep="low", items=False)
             out.append(f'<path d="M{x + 3} {y - 10}L{x + 13} {y - 10}L{x + 8} {y - 4}ZM{x + 3} {y + 2}L{x + 13} {y + 2}L{x + 8} {y - 4}Z" '
                        f'style="fill:none;stroke:var(--text);stroke-width:1.2;stroke-linejoin:round"/>')
         elif role == "link":
-            out.append(f'<rect x="{x}" y="{y - 10}" width="16" height="12" rx="4" '
-                       f'style="fill:var(--system);fill-opacity:0.16;stroke:var(--system);stroke-width:1.3"/>'
-                       f'<path d="M{x + 5} {y - 1.5}L{x + 11} {y - 7.5}M{x + 6.6} {y - 7.5}L{x + 11} {y - 7.5}L{x + 11} {y - 3.1}" '
-                       f'style="fill:none;stroke:var(--system);stroke-width:1.2"/>')
+            out.append(mark("link", x + 8, y - 4, "var(--system)", r=7.5))
         elif role in LINK_FLOW:
+            # Another system that moves the stock wears the mark of what it does, ringed in the other system's color.
             meaning = KEEP[keep][role.partition("-")[2]]
-            hue = paint_of(meaning)
-            out.append(f'<rect x="{x}" y="{y - 10}" width="16" height="12" rx="4" '
-                       f'style="fill:{hue};fill-opacity:0.16;stroke:var(--system);stroke-width:2"/>' + glyph(meaning, x + 8, y - 4, hue, 0.8))
+            out.append(mark(meaning, x + 8, y - 4, paint_of(meaning), r=7.5)
+                       + f'<circle cx="{x + 8}" cy="{y - 4}" r="7.5" style="fill:none;stroke:var(--system);stroke-width:1.8"/>')
         else:
             meaning = KEEP[keep]["stock"] if role == "stock" else role
             hue, dash = paint_of(meaning), ";stroke-dasharray:3 3" if role == "miss" else ""
-            solid = 0.3 if role == "stock" else 0 if role in ("miss", "help") else 0.16
-            out.append(f'<rect x="{x}" y="{y - 10}" width="16" height="12" rx="4" '
-                       f'style="fill:{hue};fill-opacity:{solid};stroke:{hue};stroke-width:{2.2 if role == "stock" else 1.3}{dash}"/>')
-            if role in ("good", "bad"):
-                out.append(glyph(role, x + 8, y - 4, hue, 0.8))
+            out.append(mark(role, x + 8, y - 4, hue, r=7.5, hollow=role == "miss"))
+            if role == "stock":
+                # The stock is the one box ringed in its color.
+                out.append(f'<circle cx="{x + 8}" cy="{y - 4}" r="7.5" style="fill:none;stroke:{hue};stroke-width:1.6"/>')
             if role not in ("stock", "help"):
                 thick = 2.4 if role in ("good", "bad") else 1.3
                 out.append(f'<path d="M{x + 19} {y - 4}L{x + 31} {y - 4}" style="fill:none;stroke:{hue};stroke-width:{thick}{dash}"/>'

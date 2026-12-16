@@ -5,6 +5,8 @@ import collections
 # Width of a lane, space between rows, distance between two loops on the left edge, the radius of a loop's corners,
 # space between two arrows on one side of a box, and between two arrows that turn beside the same box.
 LANE_W, GAP_Y, LOOP_STEP, PORT, BUS = 320, 52, 14, 11, 13
+# How far back from a turn an arrow starts to round it.
+BEND = 10
 STEPS, CHECKS, MISSING = 0, 1, 2
 
 
@@ -125,8 +127,20 @@ def place(nodes, edges, line, tight=False, reach=True):
 
 
 def polyline(points):
-    """An SVG path through the points: straight runs with square corners, never a curve."""
-    return "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in points)
+    """An SVG path through the points: straight runs whose turns are rounded off, each corner at most BEND across and never
+    more than half of either run beside it, so the path keeps its route and only softens where it turns."""
+    out = [f"M{points[0][0]:.1f} {points[0][1]:.1f}"]
+    for (ax, ay), (bx, by), (cx, cy) in zip(points, points[1:], points[2:]):
+        before, after = abs(bx - ax) + abs(by - ay), abs(cx - bx) + abs(cy - by)
+        r = min(BEND, before / 2, after / 2)
+        if r < 0.5:
+            out.append(f"L{bx:.1f} {by:.1f}")
+            continue
+        sx, sy = bx - (bx - ax) / before * r, by - (by - ay) / before * r
+        ex, ey = bx + (cx - bx) / after * r, by + (cy - by) / after * r
+        out.append(f"L{sx:.1f} {sy:.1f}Q{bx:.1f} {by:.1f} {ex:.1f} {ey:.1f}")
+    out.append(f"L{points[-1][0]:.1f} {points[-1][1]:.1f}")
+    return "".join(out)
 
 
 def sampled(points, each=6):

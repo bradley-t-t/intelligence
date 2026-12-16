@@ -190,7 +190,7 @@ def unlinked(systems, projects):
     apart = {frozenset((s["slug"], other)) for s in systems for other, _ in s.get("apart", [])}
     found = [f'{a} has a box that points to {b}, which is {"itself" if a == b else "no system"}'
              for a, b, *_ in links(systems) if a == b or b not in slugs]
-    found += [f'{s["slug"]} has no project in the projects list' for s in systems if s.get("project") not in projects]
+    found += [f'{s["slug"]} has no project in any category' for s in systems if s.get("project") not in projects]
     found += [f'{s["slug"]} runs on the Pi and no chart links it to {DOOR}' for s in systems if s["slug"] != DOOR
               and any(f.startswith(JOB) for f in s["files"]) and frozenset((s["slug"], DOOR)) not in joined]
 
@@ -318,3 +318,54 @@ def network(systems, projects):
             f'aria-label="How the Systems Connect" style="max-width:{WIDTH}px;width:100%;height:auto">'
             f'{"".join(lines)}{"".join(marks)}'
             f'<g transform="translate(0 {int(deepest) + 26})">{key}</g></svg>')
+
+
+def _bar(share):
+    return f'<span class="nbar"><i style="width:{max(share, 0.04) * 100:.0f}%"></i></span>'
+
+
+def summary_html(systems, projects):
+    """The panel beside the network before a system is picked: the totals, what joins the systems, the busiest ones,
+    the project pairs with the most links between them, and the systems no chart links."""
+    held = pairs(systems)
+    name = {s["slug"]: s["name"] for s in systems}
+    project = {s["slug"]: s.get("project", "") for s in systems}
+    degree = collections.Counter()
+    for pair in held:
+        for slug in pair:
+            degree[slug] += 1
+    alone = [s for s in systems if not degree[s["slug"]]]
+    tiles = "".join(f'<div class="nstat"><span class="nv" data-to="{n}">{n}</span><span class="tl">{label}</span></div>'
+                    for label, n in (("Systems", len(systems)), ("Links", len(held)), ("Projects", len({project[slug] for slug in name}))))
+    roles = collections.Counter(role for kinds in held.values() for role in kinds)
+    top = max(roles.values(), default=1)
+    kinds = "".join(f'<li class="r-{role}" data-role="{role}"><span class="nk"><i class="dot"></i>{html.escape(colors.ROLES[role][0])}</span>'
+                    f'<b>{roles[role]}</b>{_bar(roles[role] / top)}</li>' for role in colors.ROLES if roles[role])
+    busy = sorted((s for s in systems if degree[s["slug"]]), key=lambda s: -degree[s["slug"]])[:8]
+    most = degree[busy[0]["slug"]] if busy else 1
+    hubs = "".join(f'<li><button type="button" data-pick="{s["slug"]}"><span class="nk">{html.escape(s["name"])}</span>'
+                   f'<b>{degree[s["slug"]]}</b>{_bar(degree[s["slug"]] / most)}</button></li>' for s in busy)
+    order = {p: i for i, p in enumerate(projects)}
+    across = collections.Counter()
+    for pair in held:
+        a, b = sorted((project[slug] for slug in pair), key=lambda p: order.get(p, len(order)))
+        if a != b:
+            across[(a, b)] += 1
+    ranked = across.most_common(6)
+    widest = ranked[0][1] if ranked else 1
+    spans = "".join(f'<li><span class="nk">{html.escape(a)}<i data-lucide="arrow-left-right" class="ico"></i>{html.escape(b)}</span>'
+                    f'<b>{n}</b>{_bar(n / widest)}</li>' for (a, b), n in ranked)
+    lonely = "".join(f'<button type="button" class="nchip" data-pick="{s["slug"]}">{html.escape(s["name"])}</button>' for s in alone)
+    parts_ = [
+        '<h2>Pick a System</h2>',
+        '<p class="goal">Every line joins two systems that work together. Its color says what the box that joins them does in its chart. '
+        'Pick a system to see which ones it touches and how.</p>',
+        f'<div class="nstats">{tiles}</div>',
+        f'<section class="nsec"><h3>What Joins Them</h3><ul class="nlist nkinds">{kinds}</ul></section>',
+        f'<section class="nsec"><h3>Most Connected</h3><ul class="nlist nhubs">{hubs}</ul></section>',
+    ]
+    if spans:
+        parts_.append(f'<section class="nsec"><h3>Most Links Between Projects</h3><ul class="nlist">{spans}</ul></section>')
+    if lonely:
+        parts_.append(f'<section class="nsec"><h3>Not Linked to Any System</h3><div class="nchips">{lonely}</div></section>')
+    return "".join(parts_)
