@@ -153,6 +153,22 @@ h2 { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; }
 .ask a { text-underline-offset: 4px; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .asks-done { margin-top: 12px; }
+#recaplist { display: flex; flex-direction: column; gap: 16px; max-width: 760px; }
+#recaplist > .none { padding: 32px 24px; border: 1px dashed var(--input); border-radius: var(--radius-xl); text-align: center; }
+.day > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; }
+.day > summary::-webkit-details-marker, .spoil > summary::-webkit-details-marker { display: none; }
+.day > summary h2 { margin: 0; }
+.day[open] > summary { margin-bottom: 8px; }
+.day .tag.ok { background: var(--muted); color: var(--foreground); }
+.day h3 { margin: 12px 0 4px; font-size: 14px; font-weight: 600; }
+.day ul { margin: 0; padding-left: 20px; color: var(--muted-foreground); }
+.day li b { color: var(--foreground); font-weight: 500; }
+.spoils { display: flex; flex-direction: column; margin-top: 4px; border-top: 1px solid var(--border); }
+.spoil { border-bottom: 1px solid var(--border); }
+.spoil > summary { padding: 8px 0; cursor: pointer; list-style: none; color: var(--foreground); }
+.spoil > summary::before { content: "+"; display: inline-block; width: 18px; color: var(--muted-foreground); }
+.spoil[open] > summary::before { content: "\2212"; }
+.spoil p { padding: 0 0 10px 18px; }
 .net { display: grid; grid-template-columns: minmax(0, 760px) minmax(250px, 1fr); gap: 24px; align-items: start; }
 .net .scroll { overflow: hidden; }
 .net svg#net { margin: 0; }
@@ -216,7 +232,8 @@ h2 { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; }
 <div class="rbody">
 <div class="first"><a class="item" href="#overview" data-open="overview"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>How Every System Is Watched</span></a>
 <a class="item" href="#network" data-open="network"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.5 6h9M6.3 8.2l4.4 7.6M17.7 8.2l-4.4 7.6"/></svg><span>How the Systems Connect</span></a>
-<a class="item" href="#approvals" data-open="approvals"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.3 2.4 2.4 4.6-5.2"/></svg><span>Approvals</span><b class="tag" id="asks" hidden></b></a></div>
+<a class="item" href="#approvals" data-open="approvals"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.3 2.4 2.4 4.6-5.2"/></svg><span>Approvals</span><b class="tag" id="asks" hidden></b></a>
+<a class="item" href="#recap" data-open="recap"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h3"/></svg><span>Daily Recap</span><b class="tag" id="recapn" hidden></b></a></div>
 <!--LIST-->
 <div class="empty" id="empty" hidden>No system matches.</div>
 <div class="notes"><div class="note"><i class="dot r-miss"></i>An amber dot means a loop is missing.</div>
@@ -234,6 +251,9 @@ h2 { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600; }
 <section class="view" id="view-approvals" data-view="approvals"><h1 tabindex="-1">Approvals</h1>
 <p class="goal">A new system, or a change to one, that would contact anyone (an email, a text, a call, a post or a message) is built only after you approve it here. Routine Watch brings new requests here and carries your answer back each day at 12:30 PM.</p>
 <div id="asklist" aria-live="polite"><p class="none">Loading requests.</p></div></section>
+<section class="view" id="view-recap" data-view="recap"><h1 tabindex="-1">Daily Recap</h1>
+<p class="goal">Where every routine stands each night, written between midnight and 4 AM. A routine needs attention only when something in it is seriously broken. Open a routine to see its status.</p>
+<div id="recaplist" aria-live="polite"><p class="none">Loading the recap.</p></div></section>
 <!--VIEWS-->
 </main>
 </div>
@@ -389,6 +409,53 @@ function say(tag, cls, text) { const e = document.createElement(tag); if (cls) e
   try {
     db.collection('approvals').onSnapshot(snap => { clearTimeout(timer); draw(snap.docs || []); }, () => { clearTimeout(timer); list.replaceChildren(say('p', 'none', 'The requests could not be read.')); });
   } catch (e) { clearTimeout(timer); list.replaceChildren(say('p', 'none', 'The requests could not be read.')); }
+})();
+
+// Daily Recap: recap/<YYYY-MM-DD> in the page's store, one document a day, which the Routine Recap task on the Mac
+// writes between midnight and 4 AM. Each routine's status sits in a closed spoiler until it is opened.
+(async () => {
+  const list = document.getElementById('recaplist'), badge = document.getElementById('recapn');
+  const late = ms => new Promise(done => setTimeout(() => done(null), ms));
+  let db = null;
+  try { const use = window.claude && window.claude.use; db = use ? await Promise.race([use('db'), late(10000)]) : null; } catch (e) { db = null; }
+  if (!db) { list.replaceChildren(say('p', 'none', 'This view cannot reach the store, so the recap cannot be shown here.')); return; }
+  const when = d => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  function day(v, first) {
+    const box = say('details', 'ask day', ''), head = document.createElement('summary');
+    const need = Array.isArray(v.attention) ? v.attention : [], rs = Array.isArray(v.routines) ? v.routines : [];
+    const tag = say('b', need.length ? 'tag' : 'tag ok', need.length ? need.length + ' need' + (need.length === 1 ? 's' : '') + ' attention' : 'All good');
+    head.append(say('h2', '', when(v.day)), tag); box.append(head); box.open = first;
+    if (v.summary) box.append(say('p', '', v.summary));
+    if (need.length) {
+      box.append(say('h3', '', 'Needs Attention'));
+      const ul = document.createElement('ul');
+      need.forEach(n => { const li = document.createElement('li'); li.append(say('b', '', (n.name || '') + ': '), document.createTextNode(n.issue || '')); ul.append(li); });
+      box.append(ul);
+    }
+    if (rs.length) {
+      box.append(say('h3', '', 'Routines'));
+      const wrap = say('div', 'spoils', '');
+      rs.forEach(r => {
+        const s = say('details', 'spoil', ''), sum = say('summary', '', r.name || '');
+        const p = document.createElement('p');
+        p.append(say('b', '', r.status === 'attention' ? 'Needs attention. ' : 'Good. '), document.createTextNode(r.line || ''));
+        s.append(sum, p); wrap.append(s);
+      });
+      box.append(wrap);
+    }
+    return box;
+  }
+  function draw(docs) {
+    const days = docs.map(d => d.data() || {}).filter(v => typeof v.day === 'string').sort((a, b) => b.day.localeCompare(a.day));
+    if (!days.length) { list.replaceChildren(say('p', 'none', 'No recap has been written yet.')); badge.hidden = true; return; }
+    const n = Array.isArray(days[0].attention) ? days[0].attention.length : 0;
+    badge.textContent = n; badge.hidden = !n;
+    list.replaceChildren(...days.map((v, i) => day(v, i === 0)));
+  }
+  const timer = setTimeout(() => list.replaceChildren(say('p', 'none', 'The recap did not load. Open this page again later.')), 10000);
+  try {
+    db.collection('recap').onSnapshot(snap => { clearTimeout(timer); draw(snap.docs || []); }, () => { clearTimeout(timer); list.replaceChildren(say('p', 'none', 'The recap could not be read.')); });
+  } catch (e) { clearTimeout(timer); list.replaceChildren(say('p', 'none', 'The recap could not be read.')); }
 })();
 
 // Routine usage: usage/latest in the page's store holds the newest day Routine Usage counted, which Routine Watch
