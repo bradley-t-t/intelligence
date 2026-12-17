@@ -46,6 +46,11 @@ TXT
 # interactive session started by hand is unaffected by it.
 MODEL=${ROUTINE_MODEL:-claude-opus-5}
 
+# A local-model try closes this run on "ok" without measuring anything: on Dec 15 and 16 it
+# printed scores it never read and the run met 0 of 83 readings. The run's whole job is the
+# readings, so it goes to Claude straight away.
+export LOCAL_FIRST=off
+
 # The turn gets its deadline as ROUTINE_DEADLINE_EPOCH, so it can finish the release step before
 # the timeout kills it. One constant sets both, so they can never disagree.
 LIMIT=3600
