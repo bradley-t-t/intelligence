@@ -64,6 +64,9 @@ AWAY_SIGNS = (
 AWAY_CAP = 300
 
 # Signs, in git's stderr (lowercased), that the internet failed rather than the far end.
+# GitHub answering 429 or 5xx is one of these: the transport worked and the far side is simply
+# having a bad minute, which the next tick gets past. A 403 or 404 is not here, because those
+# mean the credential or the name is wrong and no amount of waiting mends either.
 NET_SIGNS = (
     "could not resolve host", "couldn't resolve host", "name or service not known",
     "temporary failure in name resolution", "failed to connect to",
@@ -72,9 +75,11 @@ NET_SIGNS = (
     "handshake operation timed out", "gnutls_handshake", "ssl connect error",
     "the read operation timed out", "remote end hung up unexpectedly",
     "early eof", "rpc failed", "transfer closed",
+    "returned error: 429", "returned error: 500", "returned error: 502",
+    "returned error: 503", "returned error: 504",
 )
-# Both URLs are read every tick, so a dropped handshake is retried; three tries fit inside
-# the three-minute tick.
+# Every URL and every remote git call is retried, so a dropped handshake or a single bad answer
+# costs seconds rather than the tick; three tries fit inside the three-minute tick.
 NET_TRIES = 3
 NET_WAIT = 5
 
@@ -113,13 +118,21 @@ def run(cmd, cwd=None, check=True, timeout=None, env=None, input=None):
 
 
 def git(*args, check=True, timeout=600):
-    """Runs git in the checkout here. A network failure raises NetAway, not an update failure."""
-    try:
-        return run(["git", "-C", str(REPO), *args], check=check, timeout=timeout)
-    except RuntimeError as e:
-        if net_away(str(e)):
-            raise NetAway(str(e).strip().splitlines()[-1][:300]) from None
-        raise
+    """Runs git in the checkout here, retrying a call the internet spoiled. A network failure that
+    survives every try raises NetAway, not an update failure. Only the calls that talk to a remote
+    can fail this way, and those are safe to repeat: a fetch asks again, and a push that landed
+    before the answer was lost comes back up to date."""
+    for attempt in range(1, NET_TRIES + 1):
+        try:
+            return run(["git", "-C", str(REPO), *args], check=check, timeout=timeout)
+        except RuntimeError as e:
+            if not net_away(str(e)):
+                raise
+            said = str(e).strip().splitlines()[-1][:300]
+            if attempt == NET_TRIES:
+                raise NetAway(said) from None
+            log(f"git {args[0]} did not get out ({said}); trying again")
+            time.sleep(NET_WAIT * attempt)
 
 
 def ssh(host, command, timeout=60, check=True):
