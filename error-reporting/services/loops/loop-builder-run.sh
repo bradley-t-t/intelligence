@@ -22,10 +22,40 @@ CLAUDE=$(command -v claude || echo "$HOME/.local/bin/claude")
 
 attention() { echo "ROUTINE-STATUS: attention $1"; exit 0; }
 
+# GitHub is the only part of this run that needs the public internet, and when it cannot be reached
+# nothing here is lost: the run does no work and the next one is ten minutes away. So each fetch is
+# tried three times, five seconds apart, and a run that still cannot reach GitHub before its turn
+# leaves the first failure's time behind and raises nothing until the fetches have been failing for
+# FETCH_GRACE minutes together - three straight runs, past the short outages this house's network
+# and GitHub both have, and short enough that a network that is really gone is still reported while
+# the loop queue sits unbuilt.
+FETCH_SINCE=$LOGS/$ID.fetch-failing
+FETCH_GRACE=30
+fetch_origin() {
+  for TRY in 1 2 3; do
+    [ "$TRY" -eq 1 ] || sleep 5
+    git fetch -q origin && { rm -f "$FETCH_SINCE"; return 0; }
+  done
+  return 1
+}
+# Minutes the fetches have been failing, counting from the first run that could not reach GitHub.
+fetch_failing_for() {
+  local SINCE
+  SINCE=$(cat "$FETCH_SINCE" 2>/dev/null)
+  case $SINCE in ""|*[!0-9]*) SINCE=$(date +%s); echo "$SINCE" > "$FETCH_SINCE" ;; esac
+  echo $(( ( $(date +%s) - SINCE ) / 60 ))
+}
+
 [ -f "$PROMPT" ] || attention "no prompt at $PROMPT"
 [ -d "$REPO/.git" ] || gh repo clone bradley-t-t/intelligence "$REPO" -- -q || attention "the repo could not be cloned"
 cd "$REPO" || attention "$REPO could not be opened"
-git fetch -q origin || attention "the repo could not be fetched"
+if ! fetch_origin; then
+  WAITED=$(fetch_failing_for)
+  [ "$WAITED" -ge "$FETCH_GRACE" ] && attention "GitHub has not been reachable for $WAITED minutes, so the missing loops cannot be read or built"
+  echo "GitHub could not be reached, failing $WAITED min; the next run fetches again."
+  echo "ROUTINE-STATUS: ok"
+  exit 0
+fi
 git checkout -q -f --detach origin/main || attention "main could not be read"
 git clean -fdq
 BASE=$(git rev-parse HEAD)
@@ -78,7 +108,7 @@ fi
 
 # The builder may change a system's files, never its verdict. Every commit that reached main from a
 # loop/ branch during the run is read, and a box it turned from a miss into anything else is reported.
-git fetch -q origin && git checkout -q -f --detach origin/main || attention "main could not be read after the turn"
+fetch_origin && git checkout -q -f --detach origin/main || attention "main could not be read after the turn"
 GRADED=
 for SHA in $(git log --format=%H "$BASE..HEAD" -- $SYSTEMS/systems.json); do
   HEADS=$(gh api "repos/bradley-t-t/intelligence/commits/$SHA/pulls" --jq '.[].head.ref' 2>/dev/null) \
