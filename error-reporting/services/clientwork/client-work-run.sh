@@ -86,6 +86,10 @@ else
   export ROUTINE_LIMIT="$LIMIT"
   export ROUTINE_DEADLINE_EPOCH=$(( $(date +%s) + LIMIT ))
   export CLIENT_WORK_RUN="$RUN"
+  # A local-model try closes this run on "ok" without re-auditing anything: on Dec 17 it closed the
+  # turn in 270 seconds and the client work met 29 of 45, every miss a request not re-audited. The
+  # re-audits are the run's job, so it goes to Claude straight away.
+  export LOCAL_FIRST=off
   say "claude turn"
   # The turn runs with permissions skipped and inherits machine.env: never export a mail or service
   # key into this environment.
