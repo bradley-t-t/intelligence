@@ -63,20 +63,22 @@ AWAY_SIGNS = (
 # itself stalled, which needs attention.
 AWAY_CAP = 300
 
-# Signs, in git's stderr (lowercased), that the internet failed rather than the far end.
-# GitHub answering 429 or 5xx is one of these: the transport worked and the far side is simply
-# having a bad minute, which the next tick gets past. A 403 or 404 is not here, because those
-# mean the credential or the name is wrong and no amount of waiting mends either.
-NET_SIGNS = (
-    "could not resolve host", "couldn't resolve host", "name or service not known",
-    "temporary failure in name resolution", "failed to connect to",
-    "connection timed out", "operation timed out", "connection refused",
-    "connection reset by peer", "network is unreachable", "no route to host",
-    "handshake operation timed out", "gnutls_handshake", "ssl connect error",
-    "the read operation timed out", "remote end hung up unexpectedly",
-    "early eof", "rpc failed", "transfer closed",
-    "returned error: 429", "returned error: 500", "returned error: 502",
-    "returned error: 503", "returned error: 504",
+# A remote git call that failed is read the other way round: everything the transport can complain
+# about is the internet, and only these say a person is needed. Naming the failures instead would
+# mean naming every wording libcurl has, and each one missed ends a tick as a crash; these are
+# finite, because they are the only answers another minute cannot mend.
+NET_FATAL_SIGNS = (
+    "authentication failed", "could not read username", "could not read password",
+    "invalid username or password", "terminal prompts disabled",
+    "support for password authentication was removed",
+    "repository not found", "permission denied", "access denied",
+    "returned error: 401", "returned error: 403", "returned error: 404",
+)
+# git prefixes every transport failure of an https remote with this line, whatever libcurl called
+# the thing that broke: a dropped handshake, an SSL timeout, a 503, a reset mid-transfer.
+NET_TRANSPORT_SIGNS = (
+    "unable to access", "could not read from remote repository",
+    "the remote end hung up unexpectedly", "rpc failed",
 )
 # Every URL and every remote git call is retried, so a dropped handshake or a single bad answer
 # costs seconds rather than the tick; three tries fit inside the three-minute tick.
@@ -100,8 +102,11 @@ def away(text):
 
 
 def net_away(text):
+    """True when a remote git call failed in the transport rather than at the far side's door."""
     low = (text or "").lower()
-    return any(sign in low for sign in NET_SIGNS)
+    if any(sign in low for sign in NET_FATAL_SIGNS):
+        return False
+    return any(sign in low for sign in NET_TRANSPORT_SIGNS)
 
 
 def log(msg):
