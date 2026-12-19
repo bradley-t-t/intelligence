@@ -27,6 +27,19 @@ RESCUED = ".rescued-to-origin"
 # In each checkout's git folder: the last head this janitor saw origin hold for every branch name, so a branch
 # deleted on origin, even by a fetch that pruned it before this run, is known by the head it was deleted at.
 ORIGIN_HEADS = "janitor-origin-heads"
+# What a remote git call says when the far side answered and the answer is no. Another minute cannot mend
+# any of them, so they are never asked again. The set is finite; the wordings of a broken transport are not.
+NET_FATAL_SIGNS = ("authentication failed", "could not read username", "could not read password",
+                   "invalid username or password", "terminal prompts disabled", "access denied",
+                   "support for password authentication was removed", "repository not found",
+                   "permission denied", "returned error: 401", "returned error: 403", "returned error: 404")
+# git prefixes every transport failure of an https remote with this line, whatever libcurl called the thing
+# that broke: a dropped handshake, an SSL timeout, a 503, a reset mid-transfer.
+NET_TRANSPORT_SIGNS = ("unable to access", "could not read from remote repository",
+                       "the remote end hung up unexpectedly", "rpc failed")
+# A run reaches hundreds of checkouts, so a blip costs seconds on the one checkout it hit, not the run.
+NET_TRIES = 3
+NET_WAIT = 5
 # Reflog subjects that only move HEAD onto a commit something else wrote: a checkout, a reset, a clone, a fetch
 # or a fast-forward. A commit this checkout only visited is origin's own and cannot be work this disk holds
 # alone, so it is never counted as dropped even once origin has deleted the branch it was the tip of.
@@ -38,14 +51,33 @@ report = {"host": socket.gethostname(), "checkouts": 0, "pushed": [], "swept": [
 LISTED = {}
 
 
+def net_away(text):
+    """True when a remote git call failed in the transport rather than at the far side's door. Read
+    transport-first, as OneTickBotUpdateService.net_away is, so a wording libcurl has not used yet is
+    still the internet having a bad minute rather than a broken checkout."""
+    low = (text or "").lower()
+    if any(sign in low for sign in NET_FATAL_SIGNS):
+        return False
+    return any(sign in low for sign in NET_TRANSPORT_SIGNS)
+
+
 def git(cwd, *args, **kwargs):
+    """Runs git in `cwd`, asking again when the internet spoiled a call that had to leave the machine. Only
+    remote calls fail that way and all of them bear repeating: a fetch asks again, and a push that landed
+    before its answer was lost comes back up to date. A local call never says "unable to access"."""
     check = kwargs.pop("check", True)
     env = kwargs.pop("env", None)
     assert not kwargs, kwargs
-    done = subprocess.run(["git", "-C", cwd] + list(args), capture_output=True, text=True, timeout=600, env=env)
-    if check and done.returncode:
-        raise RuntimeError("git %s in %s: %s" % (" ".join(args[:2]), cwd, (done.stderr or done.stdout).strip()[-300:]))
-    return done.stdout.strip()
+    for attempt in range(1, NET_TRIES + 1):
+        done = subprocess.run(["git", "-C", cwd] + list(args), capture_output=True, text=True, timeout=600, env=env)
+        if not done.returncode:
+            return done.stdout.strip()
+        said = (done.stderr or done.stdout).strip()[-300:]
+        if not check:
+            return done.stdout.strip()
+        if attempt == NET_TRIES or not net_away(said):
+            raise RuntimeError("git %s in %s: %s" % (" ".join(args[:2]), cwd, said))
+        time.sleep(NET_WAIT * attempt)
 
 
 def ours(cwd):
@@ -190,11 +222,15 @@ def listed_heads(cwd):
     """Every branch origin holds, asked of origin itself, or None when it cannot be asked. Kept for the run, since
     only a push of this run's own can change the answer, and push() drops it when it does."""
     if cwd not in LISTED:
-        done = subprocess.run(["git", "-C", cwd, "ls-remote", "--heads", "origin"], capture_output=True,
-                              text=True, timeout=600)
-        LISTED[cwd] = None if done.returncode else {
+        try:
+            rows = git(cwd, "ls-remote", "--heads", "origin").splitlines()
+        except RuntimeError:
+            # Not answered after every try: the caller falls back to the remote-tracking refs, which on a
+            # narrow clone cannot show a delete, so a branch is pushed back rather than quietly swept.
+            rows = None
+        LISTED[cwd] = None if rows is None else {
             ref[len("refs/heads/"):]: sha for sha, _, ref in
-            (row.partition("\t") for row in done.stdout.splitlines()) if ref.startswith("refs/heads/")}
+            (row.partition("\t") for row in rows) if ref.startswith("refs/heads/")}
     return LISTED[cwd]
 
 

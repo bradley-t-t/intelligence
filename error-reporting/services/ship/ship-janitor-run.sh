@@ -46,6 +46,10 @@ print("%s pushed %d, swept %d, left %d, kept off origin %d, unreachable %s" % (m
       len(merged["swept"]), len(merged["left"]), len(merged["kept"]), ", ".join(merged["unreachable"]) or "none"))
 for item in merged["kept"]:
     print("kept: " + item)
+# The status line counts these, so the log has to say what they were: a run reported "2 errors" on 18 December
+# and the only record of what they were was janitor.json, which nobody reading the log can see.
+for item in merged["errors"]:
+    print("error: " + item)
 # A machine asleep is a normal night, so it is named but not attention.
 skipped = " (%s unreachable, skipped)" % ", ".join(merged["unreachable"]) if merged["unreachable"] else ""
 # A commit one agent's reset or branch delete left behind is work another agent lost unaware: it is rescued to
