@@ -21,6 +21,7 @@ This repo holds the services a Raspberry Pi runs to watch the TaylorURL sites, p
 ## Secrets and config
 
 - Never commit a secret. The GitHub token is in each service's `config.json`. Other keys come from the credential store through `services/credentials/CredentialService.py` when a script runs. Call it as `~/bin/with-credential.py` on every machine: on the Pi, installed.tsv copies it there; on the Mac, `~/bin/with-credential.py` is a symlink to this file in the primary checkout, so re-point the link whenever this file moves.
+- The owner's names and settings come from `error-reporting/constants/profiles/ProfileConfig.py`, installed as `mtoa_config.py` and read by that name across the services. It takes the first of `$MTOA_CONFIG`, `~/.claude/profile/mtoa.json` and `~/.config/mtoa/mtoa.json`, and an unset key falls back to its `DEFAULTS`, which name nobody. `get <key> [default]` prints one value by dotted key, `path` the file in use, `show` the merged settings, and `render <file> [name]` a prompt file with those values filled in.
 - The real `config.json` files live only on the Pi. A `config.example.json` beside a service shows the shape.
 - A deploy never touches `config.json`, `state.json` or other data files on the Pi.
 
