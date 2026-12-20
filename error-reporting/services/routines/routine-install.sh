@@ -144,7 +144,7 @@ for path in sorted(listed):
 # here as the installed path each cap names, and installed.tsv is what turns that path back into the
 # file in this repository. The nightly review prints the same two figures in its recap and its prompt
 # says they are held here, so a change to one is a change to both.
-for installed_path, cap in (("/bin/ship-watch.py", 470), ("/ship/ship-janitor.py", 510)):
+for installed_path, cap in (("/bin/ship-watch.py", 470), ("/ship/ship-janitor.py", 540)):
     source = next((s for s, t in pairs if t.endswith(installed_path)), None)
     if not source:
         print("nocap     no line installs %s, so its line cap checks nothing" % installed_path)

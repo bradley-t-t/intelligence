@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Pushes commits that exist on only this disk, then removes finished worktrees and branches that lose
 nothing. It is piped over ssh to the Mac (Python 3.9) and the PC, so it uses the standard library only."""
+import calendar
 import json
 import os
 import re
@@ -24,6 +25,11 @@ HOME_CACHES = {".cache", ".npm", ".gradle", ".deno", ".java", ".keras", ".m2", "
                ".pyenv", ".mozilla", ".pki", ".dbus", ".runelite", ".hawtjni", "Trash", "node_modules"}
 # Written into a folder whose files have been rescued, so a later run names the branch, not pushes it twice.
 RESCUED = ".rescued-to-origin"
+# One row a try of the local model each routine turn runs first, with the second it ended and how long it ran.
+# A commit written inside one of those spans is that model's provisional work, since the script and not the
+# model decides whether a try is kept and the turn taking a handed-over one over is told to undo what it
+# changed: reset away, it is a turn throwing away its own work, not an agent losing work it never saw.
+LOCAL_TRIES = os.path.join(os.path.expanduser("~"), "routine-usage", "local-first.jsonl")
 # In each checkout's git folder: the last head this janitor saw origin hold for every branch name, so a branch
 # deleted on origin, even by a fetch that pruned it before this run, is known by the head it was deleted at.
 ORIGIN_HEADS = "janitor-origin-heads"
@@ -290,6 +296,24 @@ def unpushed(cwd, ref, main):
     return bool(git(cwd, "rev-list", "-n1", ref, "--not", "--remotes=origin")) and not landed(cwd, ref, main)
 
 
+def local_try(when):
+    """The local-model try that was running when a commit was written, or None. Only the machine that runs the
+    tries holds the ledger, and its rows are appended in the order the tries ended, so reading back stops at
+    the first one that ended before the commit."""
+    rows = open(LOCAL_TRIES, errors="ignore").read().splitlines() if when and os.path.isfile(LOCAL_TRIES) else []
+    for row in reversed(rows):
+        try:
+            got = json.loads(row)
+            end = calendar.timegm(time.strptime(got["at"], "%Y-%m-%dT%H:%M:%SZ"))
+        except (ValueError, KeyError):
+            continue
+        if end < when:
+            break
+        if end - int(got.get("seconds", 0)) <= when:
+            return got
+    return None
+
+
 def dropped(cwd, main):
     """Commits a reset or a deleted branch left in the last DROP_DAYS, reachable from no branch here or on origin,
     holding a file version no tip has. Each goes up once as a rescue branch and is raised in the status line."""
@@ -320,6 +344,13 @@ def dropped(cwd, main):
         if squashed_onto(cwd, tip, main):
             report["kept"].append("%s: commit %s was left behind by a reset or a branch delete, and its work is "
                                   "on main under a squash merge, so it is not pushed back" % (cwd, tip[:7]))
+            if not DRY:
+                seen.add(tip)
+            continue
+        if made := local_try(int(git(cwd, "log", "-1", "--format=%ct", tip, check=False) or 0)):
+            report["kept"].append("%s: commit %s was written by the local model's try at the %s run, whose work "
+                                  "the turn that took the run over undid, so it is not pushed back"
+                                  % (cwd, tip[:7], made.get("routine", "unnamed")))
             if not DRY:
                 seen.add(tip)
             continue
