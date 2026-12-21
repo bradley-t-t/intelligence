@@ -16,6 +16,11 @@ any wording, which `routine-deliver.py` already recognises. The second reads no 
 three or more routines fail inside ten minutes with the same exit, something they share is down,
 whatever it is. A cause nobody has worded yet still trips it, which is the point.
 
+A third trips it slowly: a Mac that is off fails each routine that needs it hours apart, too far
+apart for the second to see. A failure that names the Mac, confirmed by the Mac not answering, holds
+cause "mac". That one stops no run at the door; it only folds every such failure onto the first
+one's ticket and email, with no repair turn, until a folded routine runs clean or the Mac answers.
+
 Folding three unrelated failures into one cause is the risk that buys this. It is bounded: the
 owner still hears, once, and the email names every routine folded in, so nothing goes quiet. An
 unrecognised cause holds for THIRTY_MINUTES only, so a wrong fold costs each routine one slot.
@@ -38,6 +43,13 @@ TOGETHER_COUNT = 3
 # A routine that runs less often than this loses real work when a slot is skipped, so its slot is
 # run once when the hold clears. The rest catch their next tick on their own.
 RARE_SECONDS = 2 * 60 * 60
+# A Mac that is off stays off for hours, and the routines that need it report it one by one across
+# them, never ten minutes apart. Each report of it renews the hold by this much, so one closed lid is
+# one ticket however long it stays closed.
+MAC_SECONDS = 12 * 60 * 60
+# Causes that fold the tickets of the routines that meet them but stop no run at the door: a routine
+# that needs the Mac often does other work too, and its own run is how the Mac's return is seen.
+FOLD_ONLY = {"mac"}
 # Wordings that carry a reset time, so a hold can end when the limit does instead of guessing.
 RESETS_AT = re.compile(r"resets?(?:\s+at)?\s+(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m", re.I)
 
@@ -120,10 +132,12 @@ def hold(cause, routine, said="", now=None, seconds=None):
     kept = _read()
     if kept and kept.get("cause") == cause and now < kept.get("clears_at", 0):
         kept["folded"] = sorted(set(kept.get("folded") or []) | {str(routine)})
+        if cause == "mac":
+            kept["clears_at"] = max(kept.get("clears_at", 0), now + MAC_SECONDS)
         _write(kept)
         return False
     if seconds is None:
-        seconds = LIMIT_SECONDS if cause == "limit" else UNKNOWN_SECONDS
+        seconds = {"limit": LIMIT_SECONDS, "mac": MAC_SECONDS}.get(cause, UNKNOWN_SECONDS)
     clears = resets_at(said, now) or (now + seconds)
     _write({"cause": cause, "said": " ".join((said or "").split())[:300],
             "at": now, "clears_at": clears, "by": str(routine),
@@ -142,7 +156,7 @@ def check(routine, now=None, command=()):
     cron starts this routine, and releasing the slot later means running exactly that again."""
     now = time.time() if now is None else now
     kept = _read()
-    if not kept:
+    if not kept or kept.get("cause") in FOLD_ONLY:
         return None
     if now >= kept.get("clears_at", 0):
         probe = kept.get("probe") or {}
@@ -197,6 +211,10 @@ def clear(routine=None, now=None):
     kept = _read()
     if not kept:
         return []
+    if kept.get("cause") in FOLD_ONLY and routine is not None and \
+            str(routine) not in (kept.get("folded") or []):
+        # A routine that never needed the Mac working says nothing about whether the Mac is back.
+        return []
     if routine is not None and kept.get("probe") and \
             kept["probe"].get("routine") not in (None, str(routine)):
         # Another routine is the probe. A run that got through on its own schedule proving the
@@ -223,10 +241,22 @@ def reason(kept=None):
     kept = kept or _read() or {}
     if kept.get("cause") == "limit":
         return "Claude's usage limit is used up"
+    if kept.get("cause") == "mac":
+        return "the Mac is not answering"
     folded = kept.get("folded") or []
     if len(folded) > 1:
         return "%s routines failed together, so one thing they share is down" % len(folded)
     return "a cause outside the routine is holding every run"
+
+
+def drop(cause):
+    """Take out a hold of this cause, once the thing it waited on is seen back."""
+    kept = _read()
+    if kept and kept.get("cause") == cause:
+        try:
+            os.unlink(HOLD)
+        except OSError:
+            pass
 
 
 def live(now=None):
