@@ -76,6 +76,12 @@ PATCH_EVERY_SECONDS = 20 * 3600
 # How many passes a device remembers, so a run can print and count every one of them.
 PASSED_CAP = 100
 
+# The Pi's checkout of the Sunday repository, which its voice autodeploy keeps on main. A unit file in
+# its deploy/ folder and a scheduled task its code registers landed through that repository's pull
+# requests, so they are the owner's own installs, read from main on every run rather than copied here
+# by hand. config.json may name another path as "sunday_checkout".
+SUNDAY_CHECKOUT = os.path.expanduser("~/voice-src/Sunday")
+
 
 def load(path, default):
     try:
@@ -235,6 +241,35 @@ def reviewed_safe(device):
     return patterns, problems
 
 
+def sunday_installs(checkout=SUNDAY_CHECKOUT):
+    """What the Sunday repository installs, read from the commit its checkout is on, as
+    ({"startup": units on the Pi, "scheduled-tasks": tasks on a Windows PC}, problems). Only committed
+    files are read, so nothing written into the checkout outside a pull request is passed. A checkout
+    that cannot be read is a problem the run raises, so the pass cannot stop with nobody told."""
+    def git(*args):
+        return subprocess.run(["git", "-C", checkout] + list(args), capture_output=True, text=True,
+                              timeout=60)
+    installs = {"startup": set(), "scheduled-tasks": set()}
+    units = git("ls-files", "--", "deploy/*.service", "deploy/*.timer")
+    if units.returncode != 0:
+        return installs, ["The Sunday repository's checkout on the Pi could not be read, so its own "
+                          "installs are not told apart: %s" % (units.stderr.strip()[-200:] or checkout)]
+    installs["startup"] = {os.path.basename(path) for path in units.stdout.split()}
+    found = git("grep", "-l", "-e", "Register-ScheduledTask", "HEAD", "--")
+    for ref in found.stdout.split():
+        text = git("show", ref).stdout
+        # A task is passed as the probe prints it, its root path, name and program, and only where the
+        # file names one program, so a task whose program cannot be told stays a finding.
+        programs = set(re.findall(r"New-ScheduledTaskAction\s+-Execute\s+['\"]([^'\"]+)['\"]", text))
+        if len(programs) != 1:
+            continue
+        for line in text.splitlines():
+            if "Register-ScheduledTask" in line and "-TaskPath" not in line:
+                for name in re.findall(r"-TaskName\s+['\"]?([\w.-]+)", line):
+                    installs["scheduled-tasks"].add("\\%s -> %s" % (name, next(iter(programs))))
+    return installs, []
+
+
 def in_prefixes(network, prefixes):
     """True when a login source's network sits inside one of the prefixes config.json names as home.
     The prefix is read from the config and never hardcoded: the home IPv6 /64 rotates, so no fixed
@@ -267,12 +302,13 @@ def named_pass(list_name, item, patterns, home_prefixes):
 
 
 def assess(entry, lists, facts, alerts, reviewed=None, units=None, jobs=None, safe=None,
-           home_prefixes=(), passed=None):
+           home_prefixes=(), passed=None, sunday=None):
     """Every finding for one device this run, keyed so a finding keeps its key. `reviewed` and `units`
     are the reviewed crontab copy and startup units for this machine, None for every other device. `safe`
     is what reviewed_safe gives for this device: a new item a reviewer passed there is not a finding,
     `home_prefixes` is what config.json names as the owner's own networks, and every pass a rule
-    makes is appended to `passed` by the name of the rule that made it."""
+    makes is appended to `passed` by the name of the rule that made it. `sunday` is what the Sunday
+    repository installs on this device, from sunday_installs, by list."""
     baseline = entry.get("baseline")
     if baseline is None:
         baseline = {"lists": {k: sorted(v) for k, v in lists.items()}, "facts": dict(facts)}
@@ -298,7 +334,8 @@ def assess(entry, lists, facts, alerts, reviewed=None, units=None, jobs=None, sa
             # A reviewer outside the guard passed this item by a pull request, or a rule recognises
             # the owner's own network, so it does not stand among the findings and hide a real new
             # way in. Which rule passed it is recorded, so the run says so and counts it.
-            rule = named_pass(list_name, item, patterns, home_prefixes)
+            rule = ("Sunday repository" if item in (sunday or {}).get(list_name, ())
+                    else named_pass(list_name, item, patterns, home_prefixes))
             if rule:
                 if passed is not None:
                     passed.append("%s passed this %s: %s" % (
@@ -353,7 +390,7 @@ def assess(entry, lists, facts, alerts, reviewed=None, units=None, jobs=None, sa
     return findings
 
 
-def check(device, entry, now, home_prefixes=()):
+def check(device, entry, now, home_prefixes=(), sunday=None):
     """Reads one device, updates its entry, and returns nothing."""
     patch = device.get("patch") and device["kind"] == "windows" and \
         now - entry.get("last_patch", 0) >= PATCH_EVERY_SECONDS
@@ -379,9 +416,15 @@ def check(device, entry, now, home_prefixes=()):
     lists, facts, infos, alerts = parse(output)
     local = device.get("local")
     passed = []
+    installs, problems = sunday or ({}, [])
+    own = {"startup": installs.get("startup", set())} if local else \
+        {"scheduled-tasks": installs.get("scheduled-tasks", set())} if device["kind"] == "windows" else {}
     current = assess(entry, lists, facts, alerts, reviewed_cron() if local else None,
                      reviewed_units() if local else None, reviewed_jobs(device["name"]),
-                     reviewed_safe(device["name"]), home_prefixes, passed)
+                     reviewed_safe(device["name"]), home_prefixes, passed, own)
+    if local:
+        for text in problems:
+            current["sunday-repo:%s" % digest(text)] = text
     entry["passed"] = sorted(passed)[:PASSED_CAP]
     previous = rekeyed(entry.get("findings", {}))
     entry["findings"] = {
@@ -422,8 +465,13 @@ def run_all():
               for name, entry in devices.items()}
     with ThreadPoolExecutor(max_workers=len(config["devices"])) as pool:
         home_prefixes = config.get("home_prefixes", [])
+        try:
+            sunday = sunday_installs(os.path.expanduser(config.get("sunday_checkout", SUNDAY_CHECKOUT)))
+        except (OSError, subprocess.SubprocessError) as error:
+            sunday = ({}, ["The Sunday repository's checkout on the Pi could not be read, so its own "
+                           "installs are not told apart: %s" % error])
         jobs = {device["name"]: pool.submit(check, device, devices.setdefault(device["name"], {}),
-                                            now, home_prefixes)
+                                            now, home_prefixes, sunday)
                 for device in config["devices"]}
     for name, job in jobs.items():
         try:
@@ -463,7 +511,8 @@ def kind_of(key):
     return {"alert": "alert", "unreachable": "unreachable", "guard-error": "guard error",
             "back": "retired device answering again",
             "cron-gone": "reviewed crontab line gone", "unit-gone": "reviewed startup unit gone",
-            "job-gone": "reviewed job gone", "safe-list": "known-safe list fault"}.get(
+            "job-gone": "reviewed job gone", "safe-list": "known-safe list fault",
+            "sunday-repo": "Sunday repository unread"}.get(
         key.split(":")[0], "other")
 
 
