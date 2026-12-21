@@ -5,7 +5,7 @@ routine-run.py puts this file's folder first on the PATH of every job it runs, s
 each run script does finds this. A `claude -p` call with its prompt on stdin is taken over; any other call
 runs the real Claude Code unchanged.
 
-The local try runs the same command, prompt, tools and hooks against Magnitude on the PC, the model
+The local try runs the same command, prompt, tools and hooks against the model on the PC that
 /locust uses, with the prompt's ending asking it to stop with `LOCAL-NEEDS-HELP: <why>` when it cannot do
 the run. Claude runs the turn instead, as it did before, when:
   - the local model does not answer (the PC is off or asleep): `unavailable`
@@ -42,8 +42,8 @@ LOCUST = HOME + "/.claude/skills/locust/locust.py"
 LOCAL_SECONDS = int(os.environ.get("LOCAL_FIRST_SECONDS", "900"))
 LOCAL_SHARE = 0.4
 LOCAL_FLOOR = 120
-# Starting Magnitude on a PC that is on takes about two minutes; one that is off fails its SSH in seconds.
-READY_SECONDS = 240
+# Loading the model on a PC that is on takes about two and a half minutes; one that is off fails its SSH in seconds.
+READY_SECONDS = 300
 HANDED_CHARS = 4000
 NEED = re.compile(r"^\s*LOCAL-NEEDS-HELP:\s*(.*)$", re.M)
 STATUS = re.compile(r"^ROUTINE-STATUS:\s*(\S+)", re.M)
@@ -210,7 +210,7 @@ def main():
         seconds = max(LOCAL_FLOOR, min(LOCAL_SECONDS, int(LOCAL_SHARE * (int(deadline) - time.time()))))
     env = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY")}
     env.update({
-        "ANTHROPIC_BASE_URL": "http://127.0.0.1:%d/inference/anthropic" % model.port,
+        "ANTHROPIC_BASE_URL": "http://127.0.0.1:%d/inference" % model.port,
         "ANTHROPIC_AUTH_TOKEN": "local", "ANTHROPIC_MODEL": model.id, "ANTHROPIC_DEFAULT_HAIKU_MODEL": model.id,
         "ANTHROPIC_DEFAULT_SONNET_MODEL": model.id, "ANTHROPIC_DEFAULT_OPUS_MODEL": model.id,
         "CLAUDE_CODE_SUBAGENT_MODEL": model.id, "CLAUDE_CODE_AUTO_COMPACT_WINDOW": str(locust.CONTEXT),
