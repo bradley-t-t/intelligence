@@ -17,7 +17,9 @@ Desktop	auto-services	GoogleUpdater(Internal)?Service[0-9.]+ -> "C:\\Program Fil
 Desktop	auto-services	CoworkVMService -> "C:\\Program Files\\WindowsApps\\Claude_[0-9.]+_x64__pzs8sxrjxfjjc\\app\\resources\\cowork-svc\.exe"	The Claude desktop app's own service, from the Store package; its folder carries the version.
 Desktop	scheduled-tasks	\\GoogleSystem\\GoogleUpdater\\GoogleUpdaterTaskSystem[0-9.]+\{[0-9A-F-]+\} -> "C:\\Program Files \(x86\)\\Google\\GoogleUpdater\\[0-9.]+\\updater\.exe"	Chrome's updater task.
 Desktop	auto-services	XboxService -> "C:\\Program Files\\XboxService\\x64\\XboxService\.exe"	Microsoft's Xbox service, run from Program Files.
-Desktop	scheduled-tasks	\\Lenovo\\Vantage\\Schedule\\[A-Za-z]+Task -> C:\\Program Files \(x86\)\\Lenovo\\VantageService\\[0-9.]+\\ScheduleEventAction\.exe	Lenovo Vantage, the PC maker's own tool, run from Program Files.
+Desktop	scheduled-tasks	\\Lenovo\\Vantage\\Schedule\\[A-Za-z0-9_.]+ -> C:\\Program Files \(x86\)\\Lenovo\\VantageService\\[0-9.]+\\ScheduleEventAction\.exe	Lenovo Vantage, the PC maker's own tool, run from Program Files; its task names carry digits, dots and underscores.
+Desktop	scheduled-tasks	\\Lenovo\\Vantage\\Schedule\\VantageCoreAddinIdleScheduleTask -> C:\\ProgramData\\Lenovo\\Vantage\\Addins\\VantageCoreAddin\\[0-9.]+\\x86\\IdleScheduleEventAction\.exe	Lenovo Vantage's core add-in idle task, by its exact task name and executable; the folder carries the add-in version.
+Desktop	auto-services	LenovoVantageService -> "C:\\Program Files \(x86\)\\Lenovo\\VantageService\\\\?[0-9.]+\\LenovoVantageService\.exe"	Lenovo Vantage's own service, run from Program Files; the folder carries its version.
 
 # Mac
 Mac	apps	Applications/(Xcode|TestFlight|Developer)\.app \((59GAB85EFG|243LU875E5|9JA89QQLNQ)\)	Apple's own developer apps from the App Store, by their team ids.

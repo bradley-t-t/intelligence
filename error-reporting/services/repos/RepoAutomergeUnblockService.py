@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Approves GitHub's parked CI runs on PRs with auto-merge on, and sets auto-merge on dependabot
-Actions bumps the required check proved. Prints one line per action; exits 1 if gh failed."""
+Actions bumps and small (patch or minor) dependency bumps the required check proved, testing every open
+dependabot PR each hour against the four small-bump conditions in constants/repos/standard.md.
+Prints one line per action; exits 1 if gh failed. --dry-run reads everything and changes nothing."""
 import base64, json, re, subprocess, sys
 
 # The same two owners snapshot.py walks.
@@ -10,7 +12,7 @@ query($q:String!) {
   search(query:$q, type:ISSUE, first:50) {
     nodes {
       ... on PullRequest {
-        number isDraft mergeStateStatus
+        number isDraft mergeStateStatus title body
         headRefName headRefOid baseRefName baseRefOid
         author { login }
         repository { nameWithOwner }
@@ -33,6 +35,14 @@ ACTIONS_BRANCH = "dependabot/github_actions/"
 # A workflow, or a composite action's own definition. Nothing else may be in a
 # pull request this pass will land.
 WORKFLOW_PATH = re.compile(r"^\.github/(workflows/[^/]+\.ya?ml|actions/.+/action\.ya?ml)$")
+# The manifests and lockfiles a small bump may touch, and nothing else.
+BUMP_FILES = {"package.json", "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "pyproject.toml", "uv.lock",
+              "Cargo.toml", "Cargo.lock"}
+REQUIREMENTS = re.compile(r"^requirements[^/]*\.txt$")
+LOCKFILES = {"package-lock.json", "pnpm-lock.yaml", "yarn.lock", "uv.lock", "Cargo.lock"}
+FROM_TO = re.compile(r"from `?v?([0-9][^\s`]*)`? to `?v?([0-9][^\s`]*?)`?(?:[\s.,]|$)", re.M)
+VERSION = re.compile(r"\d+(\.\d+)+")
+DRY = "--dry-run" in sys.argv
 USES_LINE = re.compile(r"^[+-]\s*(- )?uses:\s*\S+\s*$")
 STEP = re.compile(r"^(\s*)-\s+(\S.*)$")
 KEY = re.compile(r"^(\s*)([A-Za-z_][\w-]*)\s*:\s*(.*)$")
@@ -194,8 +204,65 @@ def land_actions_bump(pr):
     if missing:
         return "%s #%s: actions bump not landed, the gate never passed %s" % (
             repo, num, "; ".join(missing))
+    if DRY:
+        return "%s #%s: would set auto-merge, the gate proved %s" % (repo, num, "; ".join(names))
     gh("pr", "merge", str(num), "--repo", repo, "--auto", "--squash")
     return "%s #%s: auto-merge set, the gate proved %s" % (repo, num, "; ".join(names))
+
+
+def major(version):
+    return version.lstrip("v^~=").split(".")[0]
+
+
+def bump_files_ok(paths):
+    return bool(paths) and all(p.rsplit("/", 1)[-1] in BUMP_FILES or REQUIREMENTS.match(p.rsplit("/", 1)[-1])
+                               for p in paths)
+
+
+def manifest_lines_ok(diff):
+    """Every line a manifest (not a lockfile) gains or loses carries a version, so nothing beside one moved."""
+    name = None
+    for line in diff.splitlines():
+        if line.startswith("diff --git"):
+            name = line.rsplit("/", 1)[-1]
+        elif name and name not in LOCKFILES and line[:1] in "+-" and not line.startswith(("+++", "---")):
+            if line[1:].strip() and not VERSION.search(line):
+                return False
+    return True
+
+
+def check_passed(repo, sha):
+    runs = json.loads(gh("api", "repos/%s/commits/%s/check-runs?check_name=check&per_page=20" % (repo, sha)))
+    return any(r.get("conclusion") == "success" for r in runs.get("check_runs", []))
+
+
+def land_small_bump(pr):
+    """Sets auto-merge on a dependabot dependency bump that passes the four small-bump conditions read on its
+    own head. Returns the line to print, or None for a pull request that is not a dependency bump."""
+    repo, num = pr["repository"]["nameWithOwner"], pr["number"]
+    if (pr.get("author") or {}).get("login") not in DEPENDABOT or pr["headRefName"].startswith(ACTIONS_BRANCH):
+        return None
+    if not pr["headRefName"].startswith("dependabot/"):
+        return None
+    paths = [n["path"] for n in pr["files"]["nodes"]]
+    if not bump_files_ok(paths):
+        return "%s #%s: bump not landed, it touches more than manifests and lockfiles" % (repo, num)
+    moves = FROM_TO.findall(pr.get("title", "") + "\n" + pr.get("body", ""))
+    if not moves:
+        return "%s #%s: bump not landed, no version it moves could be read" % (repo, num)
+    big = sorted({"%s -> %s" % m for m in moves if major(m[0]) != major(m[1])})
+    if big:
+        return "%s #%s: bump not landed, a major: %s" % (repo, num, ", ".join(big))
+    if pr["mergeStateStatus"] != "CLEAN":
+        return "%s #%s: bump not landed, gate is %s" % (repo, num, pr["mergeStateStatus"].lower())
+    if not manifest_lines_ok(gh("pr", "diff", str(num), "--repo", repo)):
+        return "%s #%s: bump not landed, a manifest line beside a version moved" % (repo, num)
+    if not check_passed(repo, pr["headRefOid"]):
+        return "%s #%s: bump not landed, the required check has not passed on its head" % (repo, num)
+    if DRY:
+        return "%s #%s: would set auto-merge, a small bump the gate proved" % (repo, num)
+    gh("pr", "merge", str(num), "--repo", repo, "--auto", "--squash")
+    return "%s #%s: auto-merge set, a small bump the gate proved" % (repo, num)
 
 
 def main():
@@ -208,26 +275,29 @@ def main():
         repo, num = pr["repository"]["nameWithOwner"], pr["number"]
         held = parked(pr)
         for run in held:
-            gh("api", "-X", "POST", "repos/%s/actions/runs/%s/approve" % (repo, run))
-            did.append("%s #%s: approved parked run %s" % (repo, num, run))
+            if not DRY:
+                gh("api", "-X", "POST", "repos/%s/actions/runs/%s/approve" % (repo, run))
+            did.append("%s #%s: %s parked run %s" % (repo, num, "would approve" if DRY else "approved", run))
         # Nothing parked and nothing else in the way, so the merge GitHub was
         # asked for is simply not happening. Asking again does it now.
         if not held and pr["mergeStateStatus"] == "CLEAN":
             flag = METHOD.get(pr["autoMergeRequest"]["mergeMethod"], "--squash")
-            gh("pr", "merge", str(num), "--repo", repo, "--auto", flag)
-            did.append("%s #%s: re-asserted auto-merge" % (repo, num))
+            if not DRY:
+                gh("pr", "merge", str(num), "--repo", repo, "--auto", flag)
+            did.append("%s #%s: %s auto-merge" % (repo, num, "would re-assert" if DRY else "re-asserted"))
     # The actions bumps, after the pass above, and never at its expense: one
     # that throws is one pull request left alone, not a failed hour.
     for pr in prs:
         if pr.get("isDraft") or pr.get("autoMergeRequest"):
             continue
-        try:
-            line = land_actions_bump(pr)
-        except Exception as err:
-            line = "%s #%s: actions bump not landed, %s" % (
-                pr["repository"]["nameWithOwner"], pr["number"], err)
-        if line:
-            did.append(line)
+        for land, what in ((land_actions_bump, "actions bump"), (land_small_bump, "bump")):
+            try:
+                line = land(pr)
+            except Exception as err:
+                line = "%s #%s: %s not landed, %s" % (
+                    pr["repository"]["nameWithOwner"], pr["number"], what, err)
+            if line:
+                did.append(line)
     if did:
         print("; ".join(did))
 
