@@ -1,7 +1,8 @@
 name: Routines
 
 # Fails a pull request whose list of files installed on the Pi has drifted from the repository, or
-# that leaves a scheduled routine unable to say what a clean run did.
+# that leaves a scheduled routine unable to say what a clean run did, or that puts one back on a
+# model every routine was moved off.
 #
 # Every routine on the Pi reads its prompt and its scripts from a local directory, and
 # routine-install.sh fills those from main using the pairs in installed.tsv. A source file renamed
@@ -32,3 +33,15 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: python3 error-reporting/services/routines/RoutineStatusLineCheck.py .
+
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        # The merge commit and the main it lands on, so a change that drops a model from the list is seen.
+        with:
+          fetch-depth: 2
+      - run: python3 error-reporting/services/routines/RoutineModelCheck.py . HEAD^1

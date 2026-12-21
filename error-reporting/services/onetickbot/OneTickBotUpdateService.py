@@ -38,7 +38,7 @@ MAC_DIST = "/Users/trentontaylor/.runelite/onetickbot-dist"
 WIN = "trentons-desktop"
 WIN_DIR = "AppData/Local/OneTickBot"
 
-MODEL = os.environ.get("ROUTINE_MODEL", "claude-opus-5")
+MODEL = os.environ.get("ROUTINE_MODEL", "claude-opus-5-5")
 RETRY = 15 * 60
 # How often the run reads the jar each machine really has, and how many losses of one jar in
 # LOST_WINDOW make a ticket: one lost jar is copied again quietly, a jar that keeps going is news.

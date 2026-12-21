@@ -58,7 +58,7 @@ TXT
 
 # Set here, not machine-wide, so a session started by hand is unaffected. This routine lands fixes
 # on live sites, so it uses the strongest model.
-MODEL=${ROUTINE_MODEL:-claude-opus-5}
+MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
 
 # Print mode kills background workers ten minutes after the main turn ends, which cut runs off
 # mid-fix. Zero turns that off, so the timeout below is the only limit.
