@@ -878,7 +878,7 @@ def setup_pass(machines, up, dry_run, state, held_by):
             synced = state.setdefault("setup", {}).setdefault("synced", {}).setdefault(side, {})
             lines, found = setup_machine(machines[side]["ssh"], label, source, for_machine(skip, side),
                                          for_machine(remove, side), shared, apply_on, synced, extras, side,
-                                         headings)
+                                         headings, "mac" in up)
             out += lines
             attention += found
         except Exception as error:
@@ -920,9 +920,11 @@ def spent_removes(remove, extras, state, now):
     return out
 
 
-def setup_machine(host, label, source, patterns, removable, shared, apply_on, synced, extras, side, headings):
+def setup_machine(host, label, source, patterns, removable, shared, apply_on, synced, extras, side, headings,
+                  live=True):
     """Compares one machine with the Mac and, with apply_on, copies to it and rereads it. Returns (lines
-    to print, attention); fills extras[side] (extras left) and headings[side] (its CLAUDE.md headings)."""
+    to print, attention); fills extras[side] (extras left) and headings[side] (its CLAUDE.md headings).
+    live is whether source was listed off the Mac this run rather than read from the Pi's last copy."""
     out, attention = [], []
     target = remote(host, "setup-list", payload={"skip": patterns})
     headings[side] = [h for h in target.get("sections") or {} if h != NOTES_HEADING]
@@ -935,9 +937,15 @@ def setup_machine(host, label, source, patterns, removable, shared, apply_on, sy
     payload, waiting, refused, kept = setup_payload(source, target, diff, removable, synced,
                                                     superseded(host, source, target, diff, synced))
     # An edit made on the machine is never lost or overwritten unseen: both copies stay, and each
-    # run raises it until a person copies it to the Mac or puts the Mac's copy back.
-    attention += ["%s on %s since it last matched the Mac, kept: %s" % (
+    # run raises it until a person copies it to the Mac or puts the Mac's copy back. Against the
+    # Pi's last copy of an asleep Mac's list, a change made on the Mac after that copy and written
+    # to every machine looks the same as one made here, so it is kept and raised once the Mac answers.
+    found = ["%s on %s since it last matched the Mac, kept: %s" % (
         "lesson written" if rel.endswith(LESSONS) else "edited", label, rel) for rel in kept]
+    if live:
+        attention += found
+    else:
+        out += ["  %s; raised when the Mac answers" % line for line in found]
     payload["shared"] = sorted(shared)
     done = remote(host, "setup-apply", payload=payload, timeout=600)
     out.append("@setup %s: copied %d files, wrote %d CLAUDE.md sections, added %d hooks, "
