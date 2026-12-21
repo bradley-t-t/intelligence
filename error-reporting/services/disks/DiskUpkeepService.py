@@ -549,9 +549,14 @@ def git_root(path):
 
 
 def git_holds_work(root):
-    """True when a work tree is dirty, has a stash, or has commits not on a remote, or git cannot tell."""
-    checks = (["status", "--porcelain"], ["stash", "list"],
-              ["log", "--oneline", "--branches", "--not", "--remotes"])
+    """True when a work tree is dirty, has a stash, or has commits not on a remote, or git cannot tell.
+    A linked worktree (its .git is a file) holds only its checked-out files: its branches, commits and
+    stash live in the repository it was added from, which moving the folder leaves in place, so only
+    a dirty tree is work there. Reading the shared branches instead kept a clean worktree forever over
+    its cap for every merged branch of that repository whose remote copy was deleted."""
+    checks = [["status", "--porcelain"]]
+    if not os.path.isfile(os.path.join(root, ".git")):
+        checks += [["stash", "list"], ["log", "--oneline", "--branches", "--not", "--remotes"]]
     try:
         results = [subprocess.run(["git", "-C", root] + c, capture_output=True, text=True, timeout=120)
                    for c in checks]
