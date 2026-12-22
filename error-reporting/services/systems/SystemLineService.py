@@ -5,6 +5,8 @@ import collections
 # Width of a lane, space between rows, distance between two loops on the left edge, the radius of a loop's corners,
 # space between two arrows on one side of a box, and between two arrows that turn beside the same box.
 LANE_W, GAP_Y, LOOP_STEP, PORT, BUS = 320, 52, 14, 11, 13
+# How far a gate's No runs out before it turns back, so its label fits on it, and the room that adds beside the steps.
+NO_RUN, NO_ROOM = 112, 84
 # The least room between two arrows that run side by side, and how far along they may run closer than that.
 APART, BESIDE = 10, 4
 # How far back from a turn an arrow starts to round it.
@@ -165,10 +167,15 @@ def together(one, other):
     return run if run > BESIDE else 0
 
 
+def one_way_back(one, other):
+    """Whether two arrows are the No of gates on one flow, which share one line back to the box the flow leaves."""
+    return bool(one.get("no") and other.get("no") and one["to"] == other["to"])
+
+
 def beside_each_other(edges, paths):
     """Every two arrows that run along the same lane, so they read as one."""
     return [(e, o) for k, (e, path) in enumerate(zip(edges, paths)) for o, other in zip(edges[:k], paths)
-            if any(together(s, t) for s in path["segments"] for t in other["segments"])]
+            if not one_way_back(e, o) and any(together(s, t) for s in path["segments"] for t in other["segments"])]
 
 
 def apart(paths, edges, box, frame):
@@ -182,7 +189,7 @@ def apart(paths, edges, box, frame):
         """(how far it shares a lane, how many arrows it crosses)"""
         shared = crossed = 0
         for j, other in enumerate(lines):
-            if j == i:
+            if j == i or one_way_back(edges[i], edges[j]):
                 continue
             for one in runs(points):
                 for two in runs(other):
@@ -215,7 +222,8 @@ def apart(paths, edges, box, frame):
             if not now[0]:
                 continue
             for k, one in enumerate(runs(points)):
-                if not any(together(one, two) for j, other in enumerate(lines) if j != i for two in runs(other)):
+                if not any(together(one, two) for j, other in enumerate(lines)
+                           if j != i and not one_way_back(edges[i], edges[j]) for two in runs(other)):
                     continue
                 axis = 1 if abs(one[0][1] - one[1][1]) < 0.1 else 0
                 for by in (sign * d for d in range(1, 81) for sign in (1, -1)):
@@ -265,7 +273,7 @@ def arranged(nodes, edges, line, slot, box_size, top, pad):
     heights = [max([size[n][1] for n, (_, r) in slot.items() if r == row] or [0]) + GAP_Y for row in range(rows)]
     # An arrow back to an earlier step, past another step, returns up the left edge. The shorter loop runs closer in.
     back = [i for i, e in enumerate(edges)
-            if slot[e["to"]][0] == STEPS and slot[e["to"]][1] < slot[e["from"]][1]
+            if not e.get("no") and slot[e["to"]][0] == STEPS and slot[e["to"]][1] < slot[e["from"]][1]
             and any(slot[n][0] == STEPS and slot[e["to"]][1] < slot[n][1] < slot[e["from"]][1] for n in line)]
     back.sort(key=lambda i: slot[edges[i]["from"]][1] - slot[edges[i]["to"]][1])
     gutter = max(0, LOOP_STEP * len(back) - 10)
@@ -277,24 +285,25 @@ def arranged(nodes, edges, line, slot, box_size, top, pad):
     # A lane is as wide as its widest box needs, so a box that holds its feedback loops keeps the gap beside it clear.
     lanes = max(lane for lane, _ in slot.values()) + 1
     wide = [max([LANE_W] + [size[n][0] + LANE_W - 216 for n, (lane_at, _) in slot.items() if lane_at == lane]) for lane in range(lanes)]
-    xs = [x0 + sum(wide[:lane]) + wide[lane] / 2 for lane in range(lanes)]
+    room = NO_ROOM if lanes > 1 and any(e.get("no") for e in edges) else 0
+    xs = [x0 + sum(wide[:lane]) + wide[lane] / 2 + room * (lane > 0) for lane in range(lanes)]
     centers = {name: (xs[lane], ys[row]) for name, (lane, row) in slot.items()}
     box = {name: (centers[name], size[name]) for name in nodes}
     for name, node in nodes.items():
         node["x"], node["y"] = centers[name]
     paths = route(edges, slot, box, back, x0, heights, nodes)
-    apart(paths, edges, box, (min(pad / 2, x0 - LOOP_STEP * len(back)), top - 4, x0 + sum(wide) + pad, y - 4))
+    apart(paths, edges, box, (min(pad / 2, x0 - LOOP_STEP * len(back)), top - 4, x0 + sum(wide) + (NO_ROOM if any(e.get("no") for e in edges) else 0) + pad, y - 4))
     labels(paths, edges, box, nodes)
     # The chart is as wide as its lanes, or as an arrow or label that runs out past them.
     reach = [x for path in paths for x, _ in path["points"]]
     reach += [path["label"][0] + len(e["label"]) * 2.85 + 6 for e, path in zip(edges, paths) if e["label"]]
-    return {"width": int(max(pad * 2 + gutter + sum(wide), max(reach, default=0) + pad / 2)), "floor": int(y), "paths": paths,
+    return {"width": int(max(pad * 2 + gutter + sum(wide) + room, max(reach, default=0) + pad / 2)), "floor": int(y), "paths": paths,
             "steps": numbered(nodes, line), "centers": centers}
 
 
 def numbered(nodes, line):
-    """The number of each step; a valve sits on the line between two steps and has none."""
-    boxes = [name for name in line if nodes[name]["kind"] != "valve"]
+    """The number of each step; a gate or a valve sits on the line between two steps and has none."""
+    boxes = [name for name in line if nodes[name]["kind"] not in ("valve", "gate", "nogate")]
     return {name: i + 1 for i, name in enumerate(boxes)}
 
 
@@ -305,7 +314,9 @@ def route(edges, slot, box, back, x0, heights, nodes):
     plans = []
     for i, e in enumerate(edges):
         (la, ra), (lb, rb) = slot[e["from"]], slot[e["to"]]
-        if i in back:
+        if e.get("no"):
+            plans.append(("no", "right", "right"))
+        elif i in back:
             # It leaves from the bottom when any box sits to its left on its own row.
             low = any((lane, ra) in taken for lane in range(STEPS, la))
             plans.append(("loop", "bottom" if low else "left", "left"))
@@ -328,9 +339,11 @@ def route(edges, slot, box, back, x0, heights, nodes):
     # Arrows that share a side of a box would cross there unless spread.
     # Spread the arrows on each side of each box, in the order of the boxes at their other ends.
     groups = collections.defaultdict(list)
+    nos = {}
     for i, (kind, out, into) in enumerate(plans):
         groups[(edges[i]["from"], out)].append((i, edges[i]["to"]))
-        groups[(edges[i]["to"], into)].append((i, edges[i]["from"]))
+        if kind != "no" or nos.setdefault(edges[i]["to"], i) == i:
+            groups[(edges[i]["to"], into)].append((i, edges[i]["from"]))
     offset = {}
     for (name, side), members in groups.items():
         (_, _), (w, h) = box[name]
@@ -340,6 +353,11 @@ def route(edges, slot, box, back, x0, heights, nodes):
         step = min(PORT, 2 * room / max(1, len(members) - 1))
         for k, (i, _) in enumerate(members):
             offset[(i, name, side)] = (k - (len(members) - 1) / 2) * step
+    # The gates on one flow share one way back, so each No comes in where the first does.
+    for i, (kind, _, into) in enumerate(plans):
+        if kind == "no":
+            name = edges[i]["to"]
+            offset[(i, name, into)] = offset[(nos[name], name, into)]
     def port(i, name, side):
         (cx, cy), (w, h) = box[name]
         d = offset[(i, name, side)]
@@ -377,6 +395,12 @@ def route(edges, slot, box, back, x0, heights, nodes):
             elif out in ("top", "bottom") and abs(end[0] - ax) < aw / 2 - 4:
                 start = (end[0], start[1])
             points = [start, end]
+        elif kind == "no":
+            mine = [slot[o["from"]][1] for o in edges if o.get("no") and o["to"] == b]
+            past = [box[n] for n, (lane, row) in slot.items() if lane == slot[b][0] and slot[b][1] <= row <= max(mine)]
+            x = max(max(box[o["from"]][0][0] + box[o["from"]][1][0] / 2 for o in edges if o.get("no") and o["to"] == b) + NO_RUN,
+                    max(cx + w / 2 for (cx, _), (w, _) in past) + 2 * BUS)
+            points = [start, (x, start[1]), (x, end[1]), end]
         elif kind == "loop":
             x = loops[i]
             if out == "bottom":
@@ -436,6 +460,10 @@ def labels(paths, edges, box, nodes, spots_for=spots_of):
         if e["label"]:
             half_w, half_h = len(e["label"]) * 2.85 + 6, 8.5
             spots = spots_for(path, half_w, half_h)
+            if e.get("no"):
+                # A No is read at the gate that says it, so its first run comes before any other spot.
+                (ax, ay), (bx, by) = path["segments"][0]
+                spots = [((ax + bx) / 2, (ay + by) / 2), *spots]
             wanted.append((sum(not on_box(x, y, half_w, half_h) for x, y in spots), path, spots, half_w, half_h))
     placed = []
     for _, path, spots, half_w, half_h in sorted(wanted, key=lambda w: w[0]):

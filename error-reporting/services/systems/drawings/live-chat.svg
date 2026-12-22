@@ -1,110 +1,114 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="chart-live-chat" viewBox="0 0 856 1595" role="img" aria-label="Live Chat" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:856px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-live-chat" viewBox="0 0 571 1669" role="img" aria-label="Live Chat" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:571px;width:100%;height:auto">
 <style>.chart-live-chat { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --box: #ffffff; --shade: rgba(0,0,0,.13); --good: #059669; --bad: #e11d48; --loop: #4f46e5; --miss: #d97706; --help: #71717a; --system: #c026d3; } @media (prefers-color-scheme: dark) { .chart-live-chat { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --box: #232326; --shade: rgba(0,0,0,.6); --good: #34d399; --bad: #f43f5e; --loop: #818cf8; --miss: #fbbf24; --help: #a1a1aa; --system: #e879f9; } } [data-mode=light] .chart-live-chat, [data-theme=light] .chart-live-chat { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --box: #ffffff; --shade: rgba(0,0,0,.13); --good: #059669; --bad: #e11d48; --loop: #4f46e5; --miss: #d97706; --help: #71717a; --system: #c026d3; } [data-mode=dark] .chart-live-chat, [data-theme=dark] .chart-live-chat { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --box: #232326; --shade: rgba(0,0,0,.6); --good: #34d399; --bad: #f43f5e; --loop: #818cf8; --miss: #fbbf24; --help: #a1a1aa; --system: #e879f9; }</style>
 <defs><marker id="live-chat-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="live-chat-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--bad)"/></marker><marker id="live-chat-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--loop)"/></marker><marker id="live-chat-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--miss)"/></marker><marker id="live-chat-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--help)"/></marker><filter id="live-chat-lift" x="-20%" y="-25%" width="140%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="5" style="flood-color:var(--shade)"/></filter></defs>
-<rect width="856" height="1595" style="fill:var(--label)"/>
+<rect width="571" height="1669" style="fill:var(--label)"/>
 <text x="24" y="27" style="fill:var(--text);font-size:15px;font-weight:700;letter-spacing:-.01em">Live Chat</text>
-<g transform="translate(0 52)"><circle cx="32.0" cy="-4.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(27.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g><circle cx="32" cy="-4" r="7.5" style="fill:none;stroke:var(--bad);stroke-width:1.6"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Waiting Messages (Keep It Low)</text><circle cx="310.0" cy="-4.0" r="7.5" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(305.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g><path d="M321 -4L333 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M332 -8L339 -4L332 0z" style="fill:var(--good)"/><text x="344" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><circle cx="449.0" cy="-4.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(444.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g><path d="M460 -4L472 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M471 -8L478 -4L471 0z" style="fill:var(--bad)"/><text x="483" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><circle cx="635.0" cy="-4.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(630.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><path d="M646 -4L658 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M657 -8L664 -4L657 0z" style="fill:var(--loop)"/><text x="669" y="0" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><circle cx="32.0" cy="16.0" r="6.9" style="fill:none;stroke:var(--miss);stroke-width:1.2;stroke-dasharray:2.4 2"/><g transform="translate(27.5 11.5) scale(0.375)" style="fill:none;stroke:var(--miss);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></g><path d="M43 16L55 16" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M54 12L61 16L54 20z" style="fill:var(--miss)"/><text x="66" y="20" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><circle cx="171.0" cy="16.0" r="7.5" style="fill:var(--help);fill-opacity:.15"/><g transform="translate(166.5 11.5) scale(0.375)" style="fill:none;stroke:var(--help);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g><text x="185" y="20" style="fill:var(--soft);font-size:10.5px">A Tool</text><path d="M237 10L247 10L242 16ZM237 22L247 22L242 16Z" style="fill:none;stroke:var(--text);stroke-width:1.2;stroke-linejoin:round"/><text x="256" y="20" style="fill:var(--soft);font-size:10.5px">A Valve That Opens or Holds a Flow</text><circle cx="479.0" cy="16.0" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(474.5 11.5) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g><text x="493" y="20" style="fill:var(--soft);font-size:10.5px">Another System</text></g><g transform="translate(0 46)">
-<path d="M216.5 159.0L216.5 307.5" style="fill:none;stroke:var(--bad);stroke-width:2.4"/>
-<path d="M216.5 345.5L216.5 494.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#live-chat-bad)"/>
-<path d="M216.5 681.0L216.5 783.0" style="fill:none;stroke:var(--good);stroke-width:2.4"/>
-<path d="M216.5 821.0L216.5 923.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#live-chat-good)"/>
-<path d="M216.5 1125.0L216.5 1171.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#live-chat-good)"/>
-<path d="M458.0 326.5L236.5 326.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#live-chat-loop)"/>
-<path d="M509.5 802.0L236.5 802.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#live-chat-loop)"/>
-<rect x="114.0" y="72.0" width="205" height="84" rx="14" style="fill:var(--box);filter:url(#live-chat-lift)"/>
-<circle cx="132.0" cy="87.0" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(126.6 81.6) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
-<text x="146.0" y="90.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 1 · Adds to the Stock</text>
-<text x="216.5" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Visitor Message</text>
-<text x="216.5" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A visitor types in the chat</text>
-<text x="216.5" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">widget on taylorurl.com.</text>
-<rect x="76.0" y="497.0" width="281" height="181" rx="14" style="fill:var(--box);filter:url(#live-chat-lift);stroke:var(--bad);stroke-width:2.6"/>
-<circle cx="94.0" cy="512.0" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(88.6 506.6) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g>
-<text x="108.0" y="515.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 2 · The Stock: Keep It Low</text>
-<text x="216.5" y="535.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Waiting Messages</text>
-<text x="216.5" y="550.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each was sent and has no</text>
-<text x="216.5" y="565.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">answer yet.</text>
-<rect x="86.0" y="581.0" width="261.0" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
-<circle cx="99.0" cy="593.5" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(94.5 589.0) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="111.0" y="597.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Hides the widget</text>
-<text x="216.5" y="615.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Reachability Knock</text>
-<text x="216.5" y="628.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">The site asks the Pi before it shows</text>
-<text x="216.5" y="642.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">the widget and hides it while the</text>
-<text x="216.5" y="655.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Pi does not answer.</text>
-<rect x="103.5" y="926.0" width="226" height="196" rx="14" style="fill:var(--box);filter:url(#live-chat-lift)"/>
-<circle cx="121.5" cy="941.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(116.1 935.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
-<text x="135.5" y="944.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 3 · Takes From the Stock</text>
-<text x="216.5" y="964.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Live Agent</text>
-<text x="216.5" y="979.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The Pi spends one Claude turn on</text>
-<text x="216.5" y="994.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">each message, at most 45 seconds</text>
-<text x="216.5" y="1009.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and 3 at a time.</text>
-<rect x="113.3" y="1025.0" width="206.4" height="87.5" rx="11" style="fill:var(--system);fill-opacity:.09"/>
-<circle cx="126.3" cy="1037.5" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(121.8 1033.0) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="138.3" y="1041.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Reads</text>
-<text x="216.5" y="1059.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Uptime Check</text>
-<text x="216.5" y="1072.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Every minute the uptime monitor</text>
-<text x="216.5" y="1086.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">reads the backend. A long outage</text>
-<text x="216.5" y="1099.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">becomes a Job Watch ticket.</text>
-<rect x="81.5" y="1174.0" width="270" height="335" rx="14" style="fill:var(--box);filter:url(#live-chat-lift)"/>
-<circle cx="99.5" cy="1189.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(94.1 1183.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
-<text x="113.5" y="1192.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 4 · Takes From the Stock</text>
-<text x="216.5" y="1212.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Answered</text>
-<text x="216.5" y="1227.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The reply goes back to the</text>
-<text x="216.5" y="1242.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">visitor, and a likely customer</text>
-<text x="216.5" y="1257.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">is emailed to the owner. When</text>
-<text x="216.5" y="1272.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the Pi does not answer, the site</text>
-<text x="216.5" y="1287.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">sends a set reply instead and</text>
-<text x="216.5" y="1302.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">tells the owner once an hour.</text>
-<rect x="91.5" y="1318.0" width="250.0" height="74.0" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
-<circle cx="104.5" cy="1330.5" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(100.0 1326.0) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="116.5" y="1334.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Deletes</text>
-<text x="216.5" y="1352.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Session Prune</text>
-<text x="216.5" y="1365.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">The Pi deletes the assistant&#x27;s own</text>
-<text x="216.5" y="1379.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">copy of a chat after 72 hours.</text>
-<rect x="91.5" y="1398.0" width="250.0" height="101.0" rx="11" style="fill:var(--system);fill-opacity:.09"/>
-<circle cx="104.5" cy="1410.5" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(100.0 1406.0) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="116.5" y="1414.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Feedback Loop · Files the lead</text>
-<text x="216.5" y="1432.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Chat Leads</text>
-<text x="216.5" y="1445.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Five times an hour the pipeline&#x27;s</text>
-<text x="216.5" y="1459.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">intake files a chat that left an</text>
-<text x="216.5" y="1472.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">email or phone into the leads.</text>
-<text x="216.5" y="1486.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">It has not been needed yet.</text>
-<rect x="461.0" y="208.0" width="319" height="237" rx="14" style="fill:var(--box);filter:url(#live-chat-lift)"/>
-<circle cx="479.0" cy="223.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(473.6 217.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="493.0" y="226.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="620.5" y="246.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Rate Limit</text>
-<text x="620.5" y="261.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The site refuses a caller past 12</text>
-<text x="620.5" y="276.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">messages in 5 minutes and ends a</text>
-<text x="620.5" y="291.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">chat at 30 turns.</text>
-<rect x="470.8" y="307.0" width="299.5" height="128.0" rx="11" style="fill:var(--system);fill-opacity:.09"/>
-<circle cx="483.8" cy="319.5" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(479.2 315.0) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="495.8" y="323.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Keeps the caps counting</text>
-<text x="620.5" y="341.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Message Record Check</text>
-<text x="620.5" y="354.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Each hour Job Watch opens a ticket</text>
-<text x="620.5" y="368.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">for a chat whose newest turn left no</text>
-<text x="620.5" y="381.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">stored message, so the caps of 25 an</text>
-<text x="620.5" y="395.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">hour and 60 a day per caller and 600</text>
-<text x="620.5" y="408.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">a day keep counting. It has not</text>
-<text x="620.5" y="422.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">been needed yet.</text>
-<rect x="512.5" y="730.0" width="216" height="144" rx="14" style="fill:var(--box);filter:url(#live-chat-lift)"/>
-<circle cx="530.5" cy="745.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(525.1 739.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="544.5" y="748.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="620.5" y="768.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Message Screen</text>
-<text x="620.5" y="783.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The site answers a message that</text>
-<text x="620.5" y="798.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">tries to steer the assistant with a</text>
-<text x="620.5" y="813.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">plain refusal, replaces a reply that</text>
-<text x="620.5" y="828.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">recites its instructions, and emails</text>
-<text x="620.5" y="843.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the owner what it caught.</text>
-<text x="620.5" y="858.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It has not been needed yet.</text>
-<rect x="201.5" y="311.5" width="30" height="30" rx="7" style="fill:var(--label)"/><path d="M205.5 313.5L227.5 313.5L216.5 326.5ZM205.5 339.5L227.5 339.5L216.5 326.5Z" style="fill:var(--bad);fill-opacity:.35;stroke:var(--bad);stroke-width:1.8;stroke-linejoin:round"/><circle cx="216.5" cy="326.5" r="3" style="fill:var(--text)"/>
-<rect x="201.5" y="787.0" width="30" height="30" rx="7" style="fill:var(--label)"/><path d="M205.5 789.0L227.5 789.0L216.5 802.0ZM205.5 815.0L227.5 815.0L216.5 802.0Z" style="fill:var(--good);fill-opacity:.35;stroke:var(--good);stroke-width:1.8;stroke-linejoin:round"/><circle cx="216.5" cy="802.0" r="3" style="fill:var(--text)"/>
-<rect x="199.1" y="410.8" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="216.5" y="423.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
-<rect x="179.2" y="863.0" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="216.5" y="875.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is answered</text>
-<rect x="190.6" y="1139.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="216.5" y="1151.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Replies</text>
-<rect x="321.3" y="317.5" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="347.2" y="330.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Refuses</text>
-<rect x="347.1" y="793.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="373.0" y="805.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Refuses</text>
+<g transform="translate(0 52)"><circle cx="32.0" cy="-4.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(27.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g><circle cx="32" cy="-4" r="7.5" style="fill:none;stroke:var(--bad);stroke-width:1.6"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Waiting Messages (Keep It Low)</text><circle cx="310.0" cy="-4.0" r="7.5" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(305.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g><path d="M321 -4L333 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M332 -8L339 -4L332 0z" style="fill:var(--good)"/><text x="344" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><circle cx="32.0" cy="16.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(27.5 11.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g><path d="M43 16L55 16" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M54 12L61 16L54 20z" style="fill:var(--bad)"/><text x="66" y="20" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><circle cx="218.0" cy="16.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(213.5 11.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><path d="M229 16L241 16" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M240 12L247 16L240 20z" style="fill:var(--loop)"/><text x="252" y="20" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><circle cx="362.0" cy="16.0" r="6.9" style="fill:none;stroke:var(--miss);stroke-width:1.2;stroke-dasharray:2.4 2"/><g transform="translate(357.5 11.5) scale(0.375)" style="fill:none;stroke:var(--miss);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></g><path d="M373 16L385 16" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M384 12L391 16L384 20z" style="fill:var(--miss)"/><text x="396" y="20" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><circle cx="32.0" cy="36.0" r="7.5" style="fill:var(--help);fill-opacity:.15"/><g transform="translate(27.5 31.5) scale(0.375)" style="fill:none;stroke:var(--help);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g><text x="46" y="40" style="fill:var(--soft);font-size:10.5px">A Tool</text><circle cx="103.0" cy="36.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(98.5 31.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 5h10l5 7-5 7H7l-5-7z"/></g><text x="117" y="40" style="fill:var(--soft);font-size:10.5px">A Gate: Only a Yes Goes On</text><circle cx="292.0" cy="36.0" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(287.5 31.5) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g><text x="306" y="40" style="fill:var(--soft);font-size:10.5px">Another System</text></g><g transform="translate(0 66)">
+<path d="M261.5 159.0L261.5 205.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#live-chat-bad)"/>
+<path d="M261.5 310.0L261.5 356.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#live-chat-bad)"/>
+<path d="M261.5 599.0L261.5 645.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#live-chat-bad)"/>
+<path d="M398.5 257.5L549.0 257.5Q559.0 257.5 559.0 247.5L559.0 124.0Q559.0 114.0 549.0 114.0L367.0 114.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#live-chat-loop)"/>
+<path d="M450.0 477.5L549.0 477.5Q559.0 477.5 559.0 467.5L559.0 124.0Q559.0 114.0 549.0 114.0L367.0 114.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#live-chat-loop)"/>
+<path d="M261.5 735.0L261.5 781.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#live-chat-good)"/>
+<path d="M261.5 931.0L261.5 977.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#live-chat-good)"/>
+<path d="M398.5 856.0L497.5 856.0Q507.5 856.0 507.5 846.0L507.5 700.0Q507.5 690.0 497.5 690.0L372.5 690.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#live-chat-loop)"/>
+<path d="M261.5 1179.0L261.5 1225.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#live-chat-good)"/>
+<rect x="159.0" y="72.0" width="205" height="84" rx="14" style="fill:var(--box);filter:url(#live-chat-lift)"/>
+<circle cx="177.0" cy="87.0" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(171.6 81.6) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
+<text x="191.0" y="90.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 1 · Adds to the Stock</text>
+<text x="261.5" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Visitor Message</text>
+<text x="261.5" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A visitor types in the chat</text>
+<text x="261.5" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">widget on taylorurl.com.</text>
+<rect x="153.5" y="648.0" width="216" height="84" rx="14" style="fill:var(--box);filter:url(#live-chat-lift);stroke:var(--bad);stroke-width:2.6"/>
+<circle cx="171.5" cy="663.0" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(166.1 657.6) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g>
+<text x="185.5" y="666.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 2 · The Stock: Keep It Low</text>
+<text x="261.5" y="686.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Waiting Messages</text>
+<text x="261.5" y="701.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each was sent and has no</text>
+<text x="261.5" y="716.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">answer yet.</text>
+<rect x="148.5" y="980.0" width="226" height="196" rx="14" style="fill:var(--box);filter:url(#live-chat-lift)"/>
+<circle cx="166.5" cy="995.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(161.1 989.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="180.5" y="998.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 3 · Takes From the Stock</text>
+<text x="261.5" y="1018.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Live Agent</text>
+<text x="261.5" y="1033.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The Pi spends one Claude turn on</text>
+<text x="261.5" y="1048.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">each message, at most 45 seconds</text>
+<text x="261.5" y="1063.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and 3 at a time.</text>
+<rect x="158.3" y="1079.0" width="206.4" height="87.5" rx="11" style="fill:var(--system);fill-opacity:.09"/>
+<circle cx="171.3" cy="1091.5" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(166.8 1087.0) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="183.3" y="1095.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Reads</text>
+<text x="261.5" y="1113.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Uptime Check</text>
+<text x="261.5" y="1126.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Every minute the uptime monitor</text>
+<text x="261.5" y="1140.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">reads the backend. A long outage</text>
+<text x="261.5" y="1153.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">becomes a Job Watch ticket.</text>
+<rect x="126.5" y="1228.0" width="270" height="335" rx="14" style="fill:var(--box);filter:url(#live-chat-lift)"/>
+<circle cx="144.5" cy="1243.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(139.1 1237.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="158.5" y="1246.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 4 · Takes From the Stock</text>
+<text x="261.5" y="1266.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Answered</text>
+<text x="261.5" y="1281.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The reply goes back to the</text>
+<text x="261.5" y="1296.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">visitor, and a likely customer</text>
+<text x="261.5" y="1311.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">is emailed to the owner. When</text>
+<text x="261.5" y="1326.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the Pi does not answer, the site</text>
+<text x="261.5" y="1341.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">sends a set reply instead and</text>
+<text x="261.5" y="1356.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">tells the owner once an hour.</text>
+<rect x="136.5" y="1372.0" width="250.0" height="74.0" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
+<circle cx="149.5" cy="1384.5" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(145.0 1380.0) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="161.5" y="1388.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Deletes</text>
+<text x="261.5" y="1406.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Session Prune</text>
+<text x="261.5" y="1419.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">The Pi deletes the assistant&#x27;s own</text>
+<text x="261.5" y="1433.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">copy of a chat after 72 hours.</text>
+<rect x="136.5" y="1452.0" width="250.0" height="101.0" rx="11" style="fill:var(--system);fill-opacity:.09"/>
+<circle cx="149.5" cy="1464.5" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(145.0 1460.0) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="161.5" y="1468.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Feedback Loop · Files the lead</text>
+<text x="261.5" y="1486.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Chat Leads</text>
+<text x="261.5" y="1499.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Five times an hour the pipeline&#x27;s</text>
+<text x="261.5" y="1513.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">intake files a chat that left an</text>
+<text x="261.5" y="1526.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">email or phone into the leads.</text>
+<text x="261.5" y="1540.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">It has not been needed yet.</text>
+<path class="hex" d="M100.5 365.8Q102.0 359.0 109.0 359.0L414.0 359.0Q421.0 359.0 422.5 365.8L445.5 470.7Q447.0 477.5 445.5 484.3L422.5 589.2Q421.0 596.0 414.0 596.0L109.0 596.0Q102.0 596.0 100.5 589.2L77.5 484.3Q76.0 477.5 77.5 470.7Z" style="fill:var(--box);filter:url(#live-chat-lift);stroke:var(--loop);stroke-width:2"/>
+<circle cx="120.0" cy="374.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(114.6 368.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 5h10l5 7-5 7H7l-5-7z"/></g>
+<text x="134.0" y="377.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Gate</text>
+<text x="261.5" y="397.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Rate Limit</text>
+<text x="261.5" y="412.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The site refuses a caller past 12</text>
+<text x="261.5" y="427.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">messages in 5 minutes and ends a</text>
+<text x="261.5" y="442.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">chat at 30 turns.</text>
+<rect x="111.8" y="458.0" width="299.5" height="128.0" rx="11" style="fill:var(--system);fill-opacity:.09"/>
+<circle cx="124.8" cy="470.5" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(120.2 466.0) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="136.8" y="474.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Keeps the caps counting</text>
+<text x="261.5" y="492.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Message Record Check</text>
+<text x="261.5" y="505.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Each hour Job Watch opens a ticket</text>
+<text x="261.5" y="519.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">for a chat whose newest turn left no</text>
+<text x="261.5" y="532.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">stored message, so the caps of 25 an</text>
+<text x="261.5" y="546.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">hour and 60 a day per caller and 600</text>
+<text x="261.5" y="559.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">a day keep counting. It has not</text>
+<text x="261.5" y="573.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">been needed yet.</text>
+<path class="hex" d="M150.2 214.2Q153.5 208.0 160.5 208.0L362.5 208.0Q369.5 208.0 372.8 214.2L392.2 251.3Q395.5 257.5 392.2 263.7L372.8 300.8Q369.5 307.0 362.5 307.0L160.5 307.0Q153.5 307.0 150.2 300.8L130.8 263.7Q127.5 257.5 130.8 251.3Z" style="fill:var(--box);filter:url(#live-chat-lift);stroke:var(--loop);stroke-width:2"/>
+<circle cx="171.5" cy="223.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(166.1 217.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 5h10l5 7-5 7H7l-5-7z"/></g>
+<text x="185.5" y="226.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Gate</text>
+<text x="261.5" y="246.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Reachability Knock</text>
+<text x="261.5" y="261.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The site asks the Pi before it shows</text>
+<text x="261.5" y="276.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the widget and hides it while the</text>
+<text x="261.5" y="291.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Pi does not answer.</text>
+<path class="hex" d="M151.1 790.6Q153.5 784.0 160.5 784.0L362.5 784.0Q369.5 784.0 371.9 790.6L393.1 849.4Q395.5 856.0 393.1 862.6L371.9 921.4Q369.5 928.0 362.5 928.0L160.5 928.0Q153.5 928.0 151.1 921.4L129.9 862.6Q127.5 856.0 129.9 849.4Z" style="fill:var(--box);filter:url(#live-chat-lift);stroke:var(--loop);stroke-width:2"/>
+<circle cx="171.5" cy="799.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(166.1 793.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 5h10l5 7-5 7H7l-5-7z"/></g>
+<text x="185.5" y="802.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Gate</text>
+<text x="261.5" y="822.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Message Screen</text>
+<text x="261.5" y="837.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The site answers a message that</text>
+<text x="261.5" y="852.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">tries to steer the assistant with a</text>
+<text x="261.5" y="867.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">plain refusal, replaces a reply that</text>
+<text x="261.5" y="882.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">recites its instructions, and emails</text>
+<text x="261.5" y="897.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the owner what it caught.</text>
+<text x="261.5" y="912.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It has not been needed yet.</text>
+<rect x="246.9" y="324.0" width="29.1" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="261.5" y="336.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Yes</text>
+<rect x="229.8" y="613.0" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="261.5" y="625.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Yes, adds</text>
+<rect x="447.1" y="248.5" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="478.8" y="261.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">No, holds</text>
+<rect x="467.1" y="468.5" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="504.5" y="481.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">No, refuses</text>
+<rect x="209.9" y="945.0" width="103.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="261.5" y="957.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Yes, is answered</text>
+<rect x="415.6" y="847.0" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="453.0" y="859.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">No, refuses</text>
+<rect x="235.6" y="1193.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="261.5" y="1205.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Replies</text>
 </g></svg>

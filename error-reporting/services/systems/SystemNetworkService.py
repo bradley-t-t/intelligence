@@ -35,9 +35,28 @@ def parts(drawing):
              for n in drawing["nodes"]}
     edges = [{"from": e[0], "to": e[1], "label": e[2] if len(e) > 2 else "", "kind": e[3] if len(e) > 3 else "flow"}
              for e in drawing["edges"]]
-    # A feedback loop can aim at a flow instead of a box, written "from>to": the flow gets a valve the loop opens or holds.
+    # A gate aims at a flow instead of a box, written "from>to", and stands on it: the flow runs through each of its gates in the
+    # entry's order, and what a gate turns away goes back to the box it came from. A missing gate stands there and turns nothing away.
+    valves = any(">" in e["to"] and nodes[e["from"]]["kind"] not in ("gate", "miss") for e in edges)
     for name in dict.fromkeys(e["to"] for e in edges if ">" in e["to"]):
         a, b = name.split(">")
+        held = [e for e in edges if e["to"] == name and nodes[e["from"]]["kind"] in ("gate", "miss")]
+        if held and not valves:
+            at = next(i for i, e in enumerate(edges) if e["kind"] == "flow" and (e["from"], e["to"]) == (a, b))
+            flow, ways, stop, yes = edges[at], [], a, ""
+            for e in held:
+                ways.append(dict(flow, **{"from": stop, "to": e["from"], "label": yes, "made": True}))
+                stop, yes = e["from"], "Yes" if nodes[e["from"]]["kind"] == "gate" else ""
+                if nodes[stop]["kind"] == "miss":
+                    nodes[stop]["kind"] = "nogate"
+            last = f'Yes, {flow["label"][:1].lower()}{flow["label"][1:]}' if yes else flow["label"]
+            ways.append(dict(flow, **{"from": stop, "label": last, "made": True}))
+            ways += [{"from": e["from"], "to": a, "label": f'No, {e["label"].lower()}', "kind": "info", "no": True, "made": True}
+                     for e in held if nodes[e["from"]]["kind"] == "gate"]
+            edges[at:at + 1] = ways
+            edges = [e for e in edges if e not in held]
+            continue
+        # A valve is how a chart from before gates marks a loop on a flow; only priors still hold one.
         nodes[name] = {"id": name, "label": "", "c": (nodes[a]["c"] + nodes[b]["c"]) / 2,
                        "r": (nodes[a]["r"] + nodes[b]["r"]) / 2, "kind": "valve", "links": []}
         at = next(i for i, e in enumerate(edges) if e["kind"] == "flow" and (e["from"], e["to"]) == (a, b))

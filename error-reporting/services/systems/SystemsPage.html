@@ -237,9 +237,9 @@ input::placeholder, textarea::placeholder { color: var(--quiet); opacity: 1; }
 .plate.still svg * { transition: none !important; }
 .badge { pointer-events: none; }
 .node, .go, .row[role="link"] { cursor: pointer; outline: none; }
-.go:hover > rect, .row[role="link"]:hover > rect { stroke: var(--ink) !important; stroke-width: 2.4 !important; }
-:is(.go, .row[role="link"]):focus-visible > rect, .node:focus-visible rect { stroke: var(--focus) !important; stroke-width: 2.4 !important; }
-.spot > rect { stroke: var(--accent) !important; stroke-width: 4 !important; stroke-dasharray: none !important; }
+.go:hover > :is(rect, .hex), .row[role="link"]:hover > rect { stroke: var(--ink) !important; stroke-width: 2.4 !important; }
+:is(.go, .row[role="link"]):focus-visible > :is(rect, .hex), .node:focus-visible rect { stroke: var(--focus) !important; stroke-width: 2.4 !important; }
+.spot > :is(rect, .hex) { stroke: var(--accent) !important; stroke-width: 4 !important; stroke-dasharray: none !important; }
 
 /* Loops, connections and what changed, in words. */
 .panel ul + h2 { margin-top: 36px; }
@@ -867,7 +867,7 @@ const isDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d), dayName = d => new Date(d + 'T
 /* Charts. Each carries how it lays out under every mix of switched-off kinds: boxes and labels slide to their new places,
    arrows redraw and the chart's size follows. One set of choices holds for every chart and is kept for the next visit. */
 const kinds = ['system', 'check', 'miss', 'help'], TIME = 450, ease = t => 1 - (1 - t) ** 3;
-const TIPS = { system: 'Boxes that stand for another system.', check: 'Feedback loops the system has.', miss: 'Feedback loops the system lacks.', help: 'Tools that do a job but decide nothing.' };
+const TIPS = { system: 'Boxes that stand for another system.', check: 'Feedback loops the system has. Gates always show.', miss: 'Feedback loops the system lacks.', help: 'Tools that do a job but decide nothing.' };
 let off = new Set(), ready = false, copies = 0;
 try { off = new Set(JSON.parse(localStorage.getItem('systems-index-off') || '[]').filter(k => kinds.includes(k))); } catch (e) { /* Nothing kept. */ }
 // The drawing gets a frame of its own, so a phone can scroll it while its key stays put.
@@ -959,8 +959,9 @@ function plan(svg) {
   const light = (id, at, hue) => {
     const g = boxes.get(id), first = !lights.has(id); if (!g) return;
     if (first) {
-      const r = g.querySelector(':scope > rect'), b = r ? null : g.getBBox(), of = k => r ? r.getAttribute(k) : b[k];
-      const ring = drawn('rect', { class: 'flow', x: of('x'), y: of('y'), width: of('width'), height: of('height'), rx: r ? r.getAttribute('rx') : 6, opacity: 0 });
+      const hex = g.querySelector(':scope > .hex'), r = hex ? null : g.querySelector(':scope > rect'), b = r ? null : g.getBBox(), of = k => r ? r.getAttribute(k) : b[k];
+      // A gate lights along its own six sides.
+      const ring = hex ? drawn('path', { class: 'flow', d: hex.getAttribute('d'), opacity: 0 }) : drawn('rect', { class: 'flow', x: of('x'), y: of('y'), width: of('width'), height: of('height'), rx: r ? r.getAttribute('rx') : 6, opacity: 0 });
       ring.style.cssText = `fill:${hue};fill-opacity:.14;stroke:${hue};stroke-width:3`;
       if (hue.includes('--miss')) { ring.style.fill = 'none'; ring.style.strokeDasharray = '4 4'; }
       g.append(ring); lights.set(id, { ring, at: [] });
@@ -1069,9 +1070,9 @@ function copyOf(svg) {
 /* What Changed: the chart before and the chart now in one place, with a badge on each box the newest redraw touched. */
 const SVGNS = SVG;
 function badge(svg, id, word) {
-  const box = all('[data-n]', svg).find(g => g.dataset.n === id), edge = box && box.querySelector('rect');
+  const box = all('[data-n]', svg).find(g => g.dataset.n === id), edge = box && box.querySelector(':scope > .hex, :scope > rect');
   if (!edge || box.querySelector('.badge')) return;
-  const x = +edge.getAttribute('x') + +edge.getAttribute('width'), y = +edge.getAttribute('y'), wide = word.length * 6.2 + 16;
+  const at = edge.getBBox(), x = at.x + at.width, y = at.y, wide = word.length * 6.2 + 16;
   const g = document.createElementNS(SVGNS, 'g'), r = document.createElementNS(SVGNS, 'rect'), t = document.createElementNS(SVGNS, 'text');
   g.setAttribute('class', 'badge');
   Object.entries({ x: x - wide - 8, y: y - 10, width: wide, height: 20, rx: 10 }).forEach(([k, v]) => r.setAttribute(k, v));

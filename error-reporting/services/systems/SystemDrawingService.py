@@ -38,6 +38,8 @@ PUBLISHED = HERE / "published.txt"
 MAX_PRIOR, MAX_APART = 3, 2
 # Feedback loops one chart may hold, so a new one replaces the weakest rather than piling up beside it.
 MAX_CHECKS = 8
+# Gates stand on the line itself rather than beside it, so they have a cap of their own.
+MAX_GATES = 4
 # What a chart says. A change to any of these needs a second reader before its `checked` date moves.
 CHART_FIELDS = ("now", "goal", "stock", "keep")
 REPO = HERE.parents[2]
@@ -105,6 +107,9 @@ def box_size(node):
     block_w, block_h, _ = row_block(node)
     if block_w:
         width, height = max(width, block_w + 20), height + block_h + 4
+    if node["kind"] in colors.GATE:
+        # Its words sit between its long top and bottom, with a point out past them at each side.
+        width, height = width + 2 * colors.SLANT, max(height, node.get("tall", 0))
     return int(max(width, node.get("wide", 0))), int(height)
 
 
@@ -188,6 +193,10 @@ def box_kinds(nodes, boxes):
     found = {}
     for name, node in nodes.items():
         kind, moves = node["kind"], boxes[name] in ("in", "out")
+        if kind in colors.GATE:
+            # A gate stands on the main line, so no switch hides it.
+            found[name] = []
+            continue
         found[name] = (["system"] * (bool(node["links"]) and boxes[name] not in ("stock", "in", "out", "miss"))
                        + [kind] * (kind in ("check", "miss") and not moves) + ["help"] * (boxes[name] == "help"))
     return found
@@ -208,12 +217,17 @@ def geometry(drawing, hide=frozenset()):
             if node.get("loops"):
                 # It keeps its width, so the rows left keep theirs; only its height closes up.
                 node["wide"] = box_size(node)[0]
+                if node["kind"] in colors.GATE:
+                    node["tall"] = box_size(node)[1]
                 node["loops"] = prune(node["loops"], hide)
     boxes, _ = colors.roles(nodes, edges)
     kept = colors.KEPT[drawing.get("keep", "low")]
     steps = line_layout.numbered(nodes, line_layout.steps_of(nodes, edges) or [])
     for name, node in nodes.items():
         if node["kind"] == "valve":
+            continue
+        if node["kind"] in colors.GATE:
+            node["tag"] = "A Gate" if node["kind"] == "gate" else "A Missing Gate"
             continue
         node["tag"] = ((f"Step {steps[name]} · " if name in steps else "") + colors.BOX[boxes[name]]
                        + (f": {kept}" if boxes[name] == "stock" else ""))
@@ -255,6 +269,10 @@ def geometry(drawing, hide=frozenset()):
 def grid(nodes, edges):
     """(width, floor, paths) of a chart on the grid its boxes' columns and rows give. A column or row is as wide or tall as
     its biggest box needs, so a box that holds its feedback loops keeps the room around it a smaller box would have."""
+    # Two boxes side by side leave no room for more than the Yes on the arrow between them.
+    for edge in edges:
+        if edge.get("made") and edge["label"].startswith("Yes"):
+            edge["label"] = "Yes"
     size = {name: box_size(node) for name, node in nodes.items()}
 
     def axis(key, cell, box, start):
@@ -469,7 +487,7 @@ def keyed(nodes, boxes):
     """What a chart's key names: the stock, the five meanings, the valve when the chart has one, another system, and
     another system that adds to the stock or takes from it when the chart has one."""
     moving = [f"link-{role}" for role in ("in", "out") if any(node["links"] and boxes[name] == role for name, node in nodes.items())]
-    return ["stock", *colors.ROLES, *(["valve"] * any(node["kind"] == "valve" for node in nodes.values())), "link", *moving]
+    return ["stock", *colors.ROLES, *[kind for kind in (*colors.GATE, "valve") if any(node["kind"] == kind for node in nodes.values())], "link", *moving]
 
 
 def key_html(drawing):
@@ -602,7 +620,9 @@ def draw(drawing, inline=False):
         # fills it, a missing loop is edged with a dashed line, and another system that moves the stock is ringed in that
         # system's color.
         look = f"fill:var(--box);filter:url(#{uid}-lift)"
-        if kind == "stock":
+        if kind in colors.GATE:
+            look += f";stroke:{hue};stroke-width:2" + ";stroke-dasharray:5 4" * (kind == "nogate")
+        elif kind == "stock":
             look += f";stroke:{hue};stroke-width:2.6"
         elif kind == "miss":
             look += f";stroke:{hue};stroke-width:1.4;stroke-dasharray:4 4"
@@ -616,15 +636,18 @@ def draw(drawing, inline=False):
             out.append(f'<g{marked([node["id"]], "go")}{which} data-{"open" if len(node["links"]) == 1 else "pick"}="{go}" role="link" tabindex="0">')
         elif inline:
             out.append(f'<g{marked([node["id"]], "box")}{which}>')
-        out.append(f'<rect x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w}" height="{h}" rx="14" '
-                   f'style="{look}"/>')
+        out.append(colors.gate(cx, cy, w, h, look) if kind in colors.GATE else
+                   f'<rect x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w}" height="{h}" rx="14" style="{look}"/>')
+        if kind in colors.GATE:
+            # The words keep to the width of its long sides.
+            w -= 2 * colors.SLANT
         # The box names what it is beside its mark: a check when it helps the goal, an x when it works against it, else
         # the icon of its kind, as on the key. Another system that does neither carries the arrow of a link.
         mx, my = cx - w / 2 + 18, cy - h / 2 + 15
         flows = kind != "stock" and meaning in ("good", "bad")
-        icon = (meaning if flows else "stock" if kind == "stock" else "link" if other
+        icon = ("gate" if kind in colors.GATE else meaning if flows else "stock" if kind == "stock" else "link" if other
                 else "miss" if kind == "miss" else "help" if boxes[node["id"]] == "help" else "loop")
-        out.append(colors.mark(icon, mx, my, hue, hollow=kind == "miss"))
+        out.append(colors.mark(icon, mx, my, hue, hollow=kind in ("miss", "nogate")))
         tag = html.escape(node["tag"])
         if inline:
             # The step number sits apart, so the page can renumber the steps when a hidden box leaves the line.
@@ -888,6 +911,25 @@ def arrow_fault(label, kind, into=None):
     return None
 
 
+# What a gate does with a thing it says no to, the only three words its arrow may carry.
+GATE_SAYS = ("Refuses", "Sends back", "Holds")
+
+
+def gate_faults(drawing):
+    """Every gate that does not stand on exactly one flow or says no in its own words, and every other loop drawn on a flow."""
+    kinds = {n[0]: n[4] if len(n) > 4 else "part" for n in drawing["nodes"]}
+    found, on = [], collections.Counter()
+    for start, end, label in (e[:3] for e in drawing["edges"]):
+        if ">" not in end:
+            continue
+        on[start] += 1
+        if kinds[start] == "gate" and label not in GATE_SAYS:
+            found.append(f'gate {start} says "{label}", not one of {", ".join(GATE_SAYS)}')
+        elif kinds[start] not in ("gate", "miss"):
+            found.append(f"box {start} points at a flow and is not a gate")
+    return found + [f"gate {name} stands on {on[name]} flows, not one" for name, kind in kinds.items() if kind == "gate" and on[name] != 1]
+
+
 def door(node):
     """Whether a box is the Routine Failure Door: the heading every chart gives it, and the link
     that says which system it is, where the chart carries one."""
@@ -943,8 +985,10 @@ def wording_faults(system):
             if rest and not rest.endswith("."):
                 found.append(f'{slug} {which} box "{heading}" does not end its sentence with a period')
         # A prior is the record of how a chart was; it meets the arrow grammar once it is copied from a `now` that does.
-        # The pipe into a valve is half of one flow, whose label rides on the half that leaves the valve.
-        for edge in [e for e in edges if not e.get("pipe")] if which == "now" else []:
+        # The arrows a gate makes on its flow are worded by the drawing, so its own arrow is read from the entry.
+        if which == "now":
+            found += [f"{slug} now {line}" for line in gate_faults(drawing)]
+        for edge in [e for e in edges if not e.get("pipe") and not e.get("made")] if which == "now" else []:
             fault = arrow_fault(edge["label"], edge["kind"], nodes.get(edge["to"]))
             if fault:
                 found.append(f'{slug} {which} arrow "{edge["label"]}" from {edge["from"]} to {edge["to"]} {fault}')
@@ -1033,7 +1077,8 @@ def counts(at_door=False):
     found = {"undrawn": [f"drawings/{name} is missing or is not the chart systems.json gives" for name, drawing in stored()
                          if out_of_date(name, drawing)],
              "overcap": [s["slug"] for s in systems if len(s.get("prior", [])) > MAX_PRIOR or len(s.get("apart", [])) > MAX_APART
-                         or sum(1 for node in s["now"]["nodes"] if len(node) > 4 and node[4] == "check") > MAX_CHECKS],
+                         or any(sum(1 for node in s["now"]["nodes"] if len(node) > 4 and node[4] == kind) > most
+                                for kind, most in (("check", MAX_CHECKS), ("gate", MAX_GATES)))],
              "unworded": [line for s in systems + [overview] for line in wording_faults(s)],
              "undefined": [line for s in systems + [overview] for line in undefined(s)],
              # Every mix of switched-off kinds is a chart the page shows, so each one is counted too.
@@ -1098,7 +1143,8 @@ KEEP_WORDS = {"low": "Keep It Low", "high": "Keep It High", "moving": "Keep It M
 def loops_of(drawing, kind):
     """The label of every loop of one kind on a chart, by box id: `check` is in place and `miss` is missing. A loop drawn
     as a row inside another box counts too."""
-    return {name: node["label"] for name, node in network.parts(drawing)[0].items() if node["kind"] == kind}
+    kinds = {"check": ("check", "gate"), "miss": ("miss", "nogate")}.get(kind, (kind,))
+    return {name: node["label"] for name, node in network.parts(drawing)[0].items() if node["kind"] in kinds}
 
 
 def day_html(prior):
@@ -1110,6 +1156,9 @@ def facts_html(system, drawing, joined=None):
     """The facts beside a chart: its stock and its counts, and for a system (`joined` given) its links and newest redraw."""
     keep = KEEP_WORDS[system.get("keep", "low")]
     rows = [(' class="r-loop"', "Loops in Place", len(loops_of(drawing, "check"))), (' class="r-miss"', "Missing Loops", len(loops_of(drawing, "miss")))]
+    gates = len(loops_of(drawing, "gate"))
+    if gates:
+        rows.insert(1, (' class="r-loop"', "Loops That Are Gates", gates))
     if joined is not None:
         rows.append(("", "Connected Systems", joined))
     nums = "".join(f'<div{role}><dt>{label}</dt><dd>{n}</dd></div>' for role, label, n in rows)
@@ -1166,10 +1215,12 @@ def changes(before, after):
 
 def loops_html(drawing):
     """Every feedback loop and missing loop of a chart in words."""
-    out = []
-    for kind, role, heading in (("check", "r-loop", "Loops in Place"), ("miss", "r-miss", "Missing Loops")):
+    out, gates = [], loops_of(drawing, "gate")
+    for kind, role, heading in (("gate", "r-loop", "Gates"), ("check", "r-loop", "Loops in Place"), ("miss", "r-miss", "Missing Loops")):
         rows = []
         for name, label in loops_of(drawing, kind).items():
+            if kind == "check" and name in gates:
+                continue
             head, _, rest = label.partition("\n")
             rest = f'<p>{html.escape(" ".join(rest.split()))}</p>' if rest.strip() else ""
             rows.append(f'<li class="loop {role}" data-box="{html.escape(name)}"><b>{html.escape(head)}</b>{rest}</li>')

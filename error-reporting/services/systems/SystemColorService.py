@@ -34,6 +34,7 @@ ICONS = {
     "stock": '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
     "loop": '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
     "miss": '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    "gate": '<path d="M7 5h10l5 7-5 7H7l-5-7z"/>',
     "help": ('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3'
              'l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),
     "link": '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
@@ -43,6 +44,9 @@ BOX = {"stock": "The Stock", "in": "Adds to the Stock", "out": "Takes From the S
        "miss": "A Missing Loop", "help": "A Tool"}
 LINK = "Another System"
 VALVE = "A Valve That Opens or Holds a Flow"
+GATE = {"gate": "A Gate: Only a Yes Goes On", "nogate": "A Missing Gate"}
+# How far a gate's two side points stand out past its long top and bottom, where its words sit.
+SLANT = 26
 LEGEND_ROW = 20
 
 
@@ -62,9 +66,17 @@ def roles(nodes, edges):
                 toward.add(name)
                 queue.append(name)
     flowing = {edge[end] for edge in edges if edge["kind"] == "flow" for end in ("from", "to")}
-    beside = {edge["from"]: "in" for edge in edges if edge["kind"] == "flow" and edge["to"] in stocks}
-    beside.update({edge["to"]: "out" for edge in edges if edge["kind"] == "flow" and edge["from"] in stocks})
-    fixed = {"stock": "stock", "check": "loop", "miss": "miss"}
+    # A flow with gates on it still joins the two boxes at its ends.
+    onward = {edge["from"]: edge["to"] for edge in edges if edge["kind"] == "flow" and nodes[edge["from"]]["kind"] in GATE}
+
+    def past(name):
+        while name in onward:
+            name = onward[name]
+        return name
+    flows = [(edge["from"], past(edge["to"])) for edge in edges if edge["kind"] == "flow" and edge["from"] not in onward]
+    beside = {start: "in" for start, end in flows if end in stocks}
+    beside.update({end: "out" for start, end in flows if start in stocks})
+    fixed = {"stock": "stock", "check": "loop", "gate": "loop", "miss": "miss", "nogate": "miss"}
     # A feedback loop the stock flows straight into or out of moves the stock itself, so it is `in` or `out`, not `loop`.
     boxes = {name: (beside.get(name) if node["kind"] == "check" else None) or fixed.get(node["kind"])
              or ("in" if name in toward else "out" if name in flowing else "help") for name, node in nodes.items()}
@@ -105,6 +117,19 @@ def valve(x, y, hue, edge):
             f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" style="fill:{edge}"/>')
 
 
+def gate(cx, cy, w, h, look, r=7):
+    """A gate's six sides, centered on (cx, cy): a long top and bottom and a point at each side, its corners softened."""
+    x, y, s = w / 2, h / 2, SLANT
+    points = [(-x + s, -y), (x - s, -y), (x, 0), (x - s, y), (-x + s, y), (-x, 0)]
+    out = []
+    for i, (px, py) in enumerate(points):
+        (ax, ay), (bx, by) = points[i - 1], points[(i + 1) % 6]
+        before, after = ((px - ax) ** 2 + (py - ay) ** 2) ** 0.5, ((bx - px) ** 2 + (by - py) ** 2) ** 0.5
+        out.append(f'{"L" if i else "M"}{cx + px + (ax - px) / before * r:.1f} {cy + py + (ay - py) / before * r:.1f}'
+                   f'Q{cx + px:.1f} {cy + py:.1f} {cx + px + (bx - px) / after * r:.1f} {cy + py + (by - py) / after * r:.1f}')
+    return f'<path class="hex" d="{"".join(out)}Z" style="{look}"/>'
+
+
 def css(dark=False):
     return " ".join([f"--{name}: {values[1 if dark else 0]};" for name, values in BASE.items()]
                     + [f"--{role}: {values[2 if dark else 1]};" for role, values in ROLES.items()]
@@ -126,11 +151,13 @@ def legend(width, pad, paint_of, soft, shown, stock="", keep="low", items=False)
             words = LINK_FLOW[role]
         elif role == "valve":
             words = VALVE
+        elif role in GATE:
+            words = GATE[role]
         elif role == "stock":
             words = f"The Stock: {stock} ({KEPT[keep]})" if stock else "The Stock"
         else:
             words = ROLES[role][0]
-        bare = role in ("link", "stock", "help", "valve", *LINK_FLOW)
+        bare = role in ("link", "stock", "help", "valve", *GATE, *LINK_FLOW)
         wide = (22 if bare else 42) + len(words) * 5.9 + 14
         if x > pad and x + wide > width - pad:
             x, y = pad, y + LEGEND_ROW
@@ -138,6 +165,9 @@ def legend(width, pad, paint_of, soft, shown, stock="", keep="low", items=False)
         if role == "valve":
             out.append(f'<path d="M{x + 3} {y - 10}L{x + 13} {y - 10}L{x + 8} {y - 4}ZM{x + 3} {y + 2}L{x + 13} {y + 2}L{x + 8} {y - 4}Z" '
                        f'style="fill:none;stroke:var(--text);stroke-width:1.2;stroke-linejoin:round"/>')
+        elif role in GATE:
+            hue = paint_of("loop" if role == "gate" else "miss")
+            out.append(mark("gate", x + 8, y - 4, hue, r=7.5, hollow=role == "nogate"))
         elif role == "link":
             out.append(mark("link", x + 8, y - 4, "var(--system)", r=7.5))
         elif role in LINK_FLOW:
