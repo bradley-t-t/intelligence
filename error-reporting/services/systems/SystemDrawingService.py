@@ -575,7 +575,9 @@ def draw(drawing, inline=False):
         # The half of a flow that runs into its valve is pipe, with no head; the half that leaves it carries the arrow.
         head = "" if edge.get("pipe") else f' marker-end="url(#{uid}-{meaning})"'
         ends = (edge["from"], edge["to"])
-        which = f' data-e="{at}"' if inline else ""
+        # The page's flow animation reads which boxes an arrow joins and whether it is a flow, feedback or a missing loop's.
+        which = (f' data-e="{at}" data-from="{html.escape(ends[0])}" data-to="{html.escape(ends[1])}" data-way="{edge["kind"]}"'
+                 if inline else "")
         out.append(f'<path{marked(ends)}{which} d="{path["d"]}" style="{line_style(edge["kind"], hues[meaning])}"{head}/>')
         if edge["label"]:
             labels.append((*path["label"], edge["label"], text, ends, at))
@@ -643,6 +645,7 @@ def draw(drawing, inline=False):
         for loop, x, y, width, rh in rows_of(node):
             meaning = colors.paint(loop["role"], keep)
             hue = hues[meaning]
+            held = f' data-n="{html.escape(loop["id"])}" data-in="{html.escape(node["id"])}"'
             # A row sits flat inside its card, tinted with its color; a missing one is a dashed outline.
             if loop["kind"] == "miss":
                 look = f"fill:none;stroke:{hue};stroke-width:1.2;stroke-dasharray:4 4"
@@ -652,9 +655,9 @@ def draw(drawing, inline=False):
                 look = f"fill:{hue};fill-opacity:.09"
             if inline and loop["links"]:
                 go = loop["links"][0] if len(loop["links"]) == 1 else drawing["slug"]
-                out.append(f'<g class="row" data-n="{html.escape(loop["id"])}" data-{"open" if len(loop["links"]) == 1 else "pick"}="{go}" role="link" tabindex="0">')
+                out.append(f'<g class="row"{held} data-{"open" if len(loop["links"]) == 1 else "pick"}="{go}" role="link" tabindex="0">')
             elif inline:
-                out.append(f'<g class="row" data-n="{html.escape(loop["id"])}">')
+                out.append(f'<g class="row"{held}>')
             out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{width:.1f}" height="{rh:.1f}" rx="11" style="{look}"/>')
             sign = meaning if meaning in ("good", "bad") else "miss" if loop["kind"] == "miss" else "link" if loop["links"] else "loop"
             out.append(colors.mark(sign, x + 13, y + 12.5, hue, r=7.5, hollow=loop["kind"] == "miss"))
