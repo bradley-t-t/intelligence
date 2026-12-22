@@ -10,7 +10,7 @@
   SystemDrawingService.py door             the counts a pull request must leave at 0, the ones its own change can break, and
                                            `selfchecked`: a chart the change both edits and dates, compared with SYSTEMS_BASE
                                            (default: where the branch left origin/main)
-  SystemDrawingService.py page <out.html>  write the Systems Index page: the list of systems, and a view each for the overview, the network and every system
+  SystemDrawingService.py page <out.html>  write the Systems Index page: the directory of systems, and a view each for the overview, the network and every system
   SystemDrawingService.py stamp            record that the page as it builds now is the one published
 """
 import collections
@@ -696,57 +696,27 @@ def projects():
     return [project for _, members in categories() for project in members]
 
 
-def name_groups(project, members):
-    """A project's systems in order of name, as (words, systems) pairs: systems whose names start with the same words
-    share a group headed by those words, and a system that shares none stands alone under an empty heading. Words
-    that only repeat the project's own name are no group, since the project already heads them."""
-    own = {word.lower().rstrip("s") for word in project.split()}
-
-    def lead(a, b):
-        words = []
-        for x, y in zip(a.split(), b.split()):
-            if x != y:
-                break
-            words.append(x)
-        return " ".join(words)
-
-    names = [s["name"] for s in members]
-    heads = {}
-    for system in members:
-        shared = max((lead(system["name"], other) for other in names if other != system["name"]), key=len, default="")
-        if shared and shared.split()[-1].lower() not in SMALL_WORDS and not {w.lower().rstrip("s") for w in shared.split()} <= own:
-            heads[system["slug"]] = shared
-    groups = []
-    for system in sorted(members, key=lambda s: s["name"].lower()):
-        words = heads.get(system["slug"], "")
-        if words and groups and groups[-1][0] == words:
-            groups[-1][1].append(system)
-        else:
-            groups.append((words, [system]))
-    return groups
+def by_name(systems, project):
+    """A project's systems in order of name."""
+    return sorted((s for s in systems if s.get("project") == project), key=lambda s: s["name"].lower())
 
 
-CHEVRON = '<i data-lucide="chevron-down" class="ico"></i>'
-
-
-def list_html(systems):
-    """The list down the left: each category, the projects in it, and in a project the systems that share leading words
-    folded under those words. Every level starts folded; the page opens the way to the system that is picked."""
+def list_html(systems, found):
+    """The directory: each category, the projects in it, and a card for each system in a project."""
     out = []
     for category, members in categories():
-        blocks = []
+        blocks, total = [], 0
         for project in members:
-            inside = [s for s in systems if s.get("project") == project]
+            inside = by_name(systems, project)
             if not inside:
                 continue
-            rows = "".join(f'<details class="sub"><summary class="subname">{CHEVRON}<span>{html.escape(words)}</span></summary>'
-                           f'<div class="kids">{"".join(listed(s, words) for s in group)}</div></details>'
-                           if words else "".join(map(listed, group)) for words, group in name_groups(project, inside))
-            blocks.append(f'<details class="grp"><summary class="proj">{CHEVRON}<span>{html.escape(project)}</span></summary>'
-                          f'<div class="kids">{rows}</div></details>')
+            total += len(inside)
+            cards = "".join(card_html(s, category, len(found[s["slug"]])) for s in inside)
+            blocks.append(f'<div class="proj" data-proj="{html.escape(project)}"><h3 class="proj-n">{html.escape(project)}</h3>'
+                          f'<div class="cards">{cards}</div></div>')
         if blocks:
-            out.append(f'<details class="cat"><summary class="catname">{CHEVRON}'
-                       f'<span>{html.escape(category)}</span></summary><div class="kids">{"".join(blocks)}</div></details>')
+            out.append(f'<section class="cat" data-cat="{html.escape(category)}"><h2 class="cat-n">{html.escape(category)} '
+                       f'<span class="n">{total}</span></h2>{"".join(blocks)}</section>')
     return "".join(out)
 
 
@@ -1120,58 +1090,44 @@ def check(at_door=False):
 KEEP_WORDS = {"low": "Keep It Low", "high": "Keep It High", "moving": "Keep It Moving"}
 
 
-def stock_html(system, drawing):
-    """The stock tile: what the system manages, which way it wants it to go, and what counts as one."""
-    keep = KEEP_WORDS.get(system.get("keep", "low"), "")
-    return (f'<div class="tile stock"><div class="th"><span class="tl"><i data-lucide="database" class="tic"></i>The Stock</span><span class="pill">{keep}</span></div>'
-            f'<p class="sn">{html.escape(network.stock_name(drawing))}</p><p class="sd">{html.escape(system["stock"])}</p></div>')
+def loops_of(drawing, kind):
+    """The label of every loop of one kind on a chart, by box id: `check` is in place and `miss` is missing. A loop drawn
+    as a row inside another box counts too."""
+    return {name: node["label"] for name, node in network.parts(drawing)[0].items() if node["kind"] == kind}
 
 
-def count_tile(label, n, dot="", icon="circle"):
-    return (f'<div class="tile num"><span class="tl">{dot}{label}</span><i data-lucide="{icon}" class="tic"></i>'
-            f'<span class="nv" data-to="{n}">{n}</span></div>')
-
-
-def stats_html(system, drawing, joined=None):
-    """The row under a system's heading: its stock, then how many feedback loops it has, how many it lacks and how many systems it joins."""
-    kinds = [node["kind"] for node in network.parts(drawing)[0].values()]
-    tiles = [stock_html(system, drawing), count_tile("Feedback Loops", kinds.count("check"), '<i class="dot r-loop"></i>', "refresh-cw"),
-             count_tile("Missing Loops", kinds.count("miss"), '<i class="dot r-miss"></i>', "circle-dashed")]
-    if joined is not None:
-        tiles.append(count_tile("Connected Systems", joined, '<i class="dot" style="--hue:var(--system)"></i>', "waypoints"))
-    return f'<div class="stats">{"".join(tiles)}</div>'
-
-
-def change_html(system):
-    """The What Changed card beside a system's heading: the day of its newest redraw and the owner's note on it."""
-    prior = newest_prior(system)
-    if not prior:
-        return ""
+def day_html(prior):
     day = datetime.date.fromisoformat(day_of(prior))
-    return (f'<aside class="change"><div class="ch"><span class="tl"><i data-lucide="history" class="tic"></i>What Changed</span><b class="tag" hidden></b>'
-            f'<time datetime="{day.isoformat()}">{day:%b} {day.day}</time></div><p>{html.escape(prior["why"])}</p></aside>')
+    return f'<time datetime="{day.isoformat()}">{day:%b} {day.day}</time>'
 
 
-def hero_html(system, drawing, joined=None):
-    """The top of a system's view: project, name and goal, with what changed beside them, and its numbers underneath."""
-    eyebrow = f'<p class="eyebrow">{html.escape(system["project"])}</p>' if system.get("project") else ""
-    goal = f'<p class="lede">{html.escape(system["goal"])}</p>' if system.get("goal") else ""
-    return (f'<header class="hero"><div class="intro">{eyebrow}<h1 tabindex="-1">{html.escape(system["name"])}</h1>{goal}</div>'
-            f'{change_html(system)}</header>{stats_html(system, drawing, joined)}')
+def facts_html(system, drawing, joined=None):
+    """The facts beside a chart: its stock and its counts, and for a system (`joined` given) its links and newest redraw."""
+    keep = KEEP_WORDS[system.get("keep", "low")]
+    rows = [(' class="r-loop"', "Loops in Place", len(loops_of(drawing, "check"))), (' class="r-miss"', "Missing Loops", len(loops_of(drawing, "miss")))]
+    if joined is not None:
+        rows.append(("", "Connected Systems", joined))
+    nums = "".join(f'<div{role}><dt>{label}</dt><dd>{n}</dd></div>' for role, label, n in rows)
+    prior = newest_prior(system) if joined is not None else None
+    change = (f'<div class="fact-b change"><h2>Last Changed</h2><b class="tag" hidden></b>{day_html(prior)}'
+              f'<p>{html.escape(prior["why"])}</p></div>') if prior else ""
+    return (f'<aside class="facts" aria-label="Facts"><div class="fact-b stock"><h2>The Stock</h2>'
+            f'<p class="sn">{html.escape(network.stock_name(drawing))}</p><span class="pill">{keep}</span>'
+            f'<p class="sd">{html.escape(system["stock"])}</p></div><dl class="nums">{nums}</dl>{change}</aside>')
 
 
-def lacks(system):
-    """How many loops the system's chart says it lacks."""
-    return sum(node["kind"] == "miss" for node in network.parts(system["now"])[0].values())
-
-
-def listed(system, under=""):
-    """The system's line in the list, with a dot when its chart has a missing loop. Under a heading of shared leading
-    words the line shows only the rest of the name."""
-    words = html.escape(f'{system["name"]} {system["slug"]} {system["project"]} {system["stock"]} {system["goal"]}'.lower(), quote=True)
-    dot = '<i class="dot r-miss"><span class="sr">A loop is missing.</span></i>' if lacks(system) else ""
-    return (f'<a class="item" href="#{system["slug"]}" data-open="{system["slug"]}" data-mark="{mark(system)}" data-k="{words}">'
-            f'<span>{html.escape(system["name"][len(under):].strip() if under else system["name"])}</span><b class="tag" hidden></b>{dot}</a>')
+def card_html(system, category, joined):
+    """A system's card in the directory: its name, its goal, and how many loops and links it has."""
+    words = html.escape(f'{system["name"]} {system["slug"]} {system["project"]} {system["stock"]} {system["goal"]}'.lower())
+    loops, missing = len(loops_of(system["now"], "check")), len(loops_of(system["now"], "miss"))
+    facts = f'<span class="fact r-loop"><i class="dot"></i>{loops} Loop{"" if loops == 1 else "s"}</span>'
+    if missing:
+        facts += f'<span class="fact r-miss"><i class="dot"></i>{missing} Missing</span>'
+    facts += f'<span class="fact"><i data-lucide="waypoints"></i>{joined} Link{"" if joined == 1 else "s"}</span>'
+    return (f'<a class="card item" href="#{system["slug"]}" data-open="{system["slug"]}" data-mark="{mark(system)}" data-k="{words}" '
+            f'data-cat="{html.escape(category)}" data-proj="{html.escape(system["project"])}" data-name="{html.escape(system["name"])}" '
+            f'data-miss="{missing}"><span class="card-h"><b class="card-n">{html.escape(system["name"])}</b><b class="tag" hidden></b></span>'
+            f'<span class="card-g">{html.escape(system["goal"])}</span><span class="card-f">{facts}</span></a>')
 
 
 def mark(system):
@@ -1203,15 +1159,27 @@ def changes(before, after):
     return ([k for k in now if k not in was], [k for k in now if k in was and now[k] != was[k]], [k for k in was if k not in now])
 
 
-def before_html(system):
-    """The chart as it was before its newest redraw, shown under the chart as it is now when the reader compares them."""
-    prior = newest_prior(system)
-    if not prior:
-        return ""
-    day = datetime.date.fromisoformat(day_of(prior))
-    drawing = dict(prior, slug=f'{system["slug"]}-before', title=f'{system["name"]} Before', keep=system.get("keep", "low"))
-    return (f'<details class="cmp before fold"><summary><i data-lucide="history"></i><h2>Before: As It Was Until {day:%b} {day.day}</h2></summary>'
-            f'<div class="plate was">{draw(drawing, inline=True)}</div></details>')
+def loops_html(drawing):
+    """Every feedback loop and missing loop of a chart in words."""
+    out = []
+    for kind, role, heading in (("check", "r-loop", "Loops in Place"), ("miss", "r-miss", "Missing Loops")):
+        rows = []
+        for name, label in loops_of(drawing, kind).items():
+            head, _, rest = label.partition("\n")
+            rest = f'<p>{html.escape(" ".join(rest.split()))}</p>' if rest.strip() else ""
+            rows.append(f'<li class="loop {role}" data-box="{html.escape(name)}"><b>{html.escape(head)}</b>{rest}</li>')
+        if rows:
+            out.append(f'<h2>{heading}</h2><ul class="loops">{"".join(rows)}</ul>')
+    return "".join(out)
+
+
+def changed_html(system, prior):
+    """The note on a system's newest redraw and its chart before it, with the switch between that chart and the one now."""
+    before = dict(prior, slug=f'{system["slug"]}-before', title=f'{system["name"]} Before', keep=system.get("keep", "low"))
+    return (f'<p class="why">{day_html(prior)} {html.escape(prior["why"])}</p><div class="flip" role="group" aria-label="Chart Version">'
+            f'<button type="button" data-flip="before" aria-pressed="false">Before</button>'
+            f'<button type="button" data-flip="now" aria-pressed="true">Now</button></div>'
+            f'<div class="plate was">{draw(before, inline=True)}</div>')
 
 
 def switches(drawing):
@@ -1233,35 +1201,49 @@ def plate(drawing):
     return f'{key_html(drawing)}{draw(drawing, inline=True)}<script type="application/json" class="mixes">{mixes}</script>'
 
 
+def view_html(system, category, systems, found):
+    """One system's view: its heading and siblings, then a tab each for its chart, loops, connections and last change."""
+    slug, name, project = system["slug"], html.escape(system["name"]), html.escape(system["project"])
+    now, joined, prior = system["now"], len(found[slug]), newest_prior(system)
+    loops = len(loops_of(now, "check")) + len(loops_of(now, "miss"))
+    current = ' aria-current="page"'
+    siblings = "".join(f'<a class="sib" href="#{s["slug"]}" data-open="{s["slug"]}"{current if s is system else ""}>{html.escape(s["name"])}</a>'
+                       for s in by_name(systems, system["project"]))
+    chart = plate(dict(now, slug=slug, title=system["name"], keep=system.get("keep", "low")))
+    panels = [("chart", "Chart", f'<div class="tools">{switches(now)}</div><div class="plate">{chart}</div>'),
+              ("loops", f'Loops<span class="n">{loops}</span>', loops_html(now)),
+              ("links", f'Connections<span class="n">{joined}</span>',
+               f'<button type="button" class="map" data-pick="{slug}"><i data-lucide="share-2"></i>Show It in the Network</button>'
+               f'{network.connections_html(slug, systems, found)}')]
+    if prior:
+        panels.append(("changed", "What Changed", changed_html(system, prior)))
+    tabs = "".join(f'<button type="button" class="tab" role="tab" id="tab-{slug}-{key}" aria-controls="panel-{slug}-{key}" data-tab="{key}" '
+                   f'aria-selected="{"true" if key == "chart" else "false"}">{label}</button>' for key, label, _ in panels)
+    bodies = "".join(f'<section class="panel" role="tabpanel" id="panel-{slug}-{key}" aria-labelledby="tab-{slug}-{key}" '
+                     f'data-panel="{key}">{body}</section>' for key, _, body in panels)
+    return (f'<section class="view sys" id="view-{slug}" data-view="{slug}" data-cat="{html.escape(category)}" data-proj="{project}" '
+            f'data-name="{name}"{last_change(system)}><header class="sys-h"><nav class="trail" aria-label="You Are Here">'
+            f'<a href="#systems">All Systems</a><span>{html.escape(category)}</span><span>{project}</span></nav>'
+            f'<div class="sys-t"><h1 tabindex="-1">{name}</h1><button type="button" class="work" data-slug="{slug}" data-name="{name}">'
+            f'<i data-lucide="square-terminal"></i>Work on This System</button></div><p class="lede">{html.escape(system["goal"])}</p>'
+            f'<nav class="sibs" aria-label="Systems in {project}">{siblings}</nav></header>'
+            f'<div class="tabset" role="tablist" aria-label="About {name}">{tabs}</div>'
+            f'<div class="sys-b"><div class="panels">{bodies}</div>{facts_html(system, now, joined)}</div></section>')
+
+
 def page_html():
-    """The Systems Index page: the list of systems by project, and one view each for the overview, the network and every system."""
+    """The Systems Index page: the directory of systems, and one view each for the overview, the network and every system."""
     systems = load()
     found = network.connections(systems)
     overview = json.loads(DATA.read_text())["overview"]
-    groups = list_html(systems)
     category = {project: name for name, members in categories() for project in members}
-    views = []
-    for system in systems:
-        slug, joined = system["slug"], len(found[system["slug"]])
-        heading = f'It Connects to {joined} System{"" if joined == 1 else "s"}'
-        views.append(
-            f'<section class="view" id="view-{slug}" data-view="{slug}"{last_change(system)}><p class="kind" data-cat="{html.escape(category.get(system["project"], ""))}">{html.escape(system["project"])}</p>'
-            f'{hero_html(system, system["now"], joined)}'
-            f'<div class="tools">{switches(system["now"])}<div class="acts2">'
-            + ('<button type="button" class="compare" aria-pressed="false"><i data-lucide="git-compare"></i>Compare With Before</button>' if system.get("prior") else "")
-            + f'<button type="button" class="work" data-slug="{slug}" data-name="{html.escape(system["name"])}"><i data-lucide="square-terminal"></i>Work on This System</button></div></div>'
-            + ('<h2 class="cmp">Now: Changed Boxes Are Marked</h2>' if system.get("prior") else "") +
-            f'<div class="plate">{plate(dict(system["now"], slug=slug, title=system["name"], keep=system.get("keep", "low")))}</div>'
-            f'{before_html(system)}'
-            f'<details class="joins fold"><summary class="jhead"><i data-lucide="waypoints"></i><h2>{heading}</h2></summary>'
-            f'<div class="jbar"><button type="button" class="map" data-pick="{slug}"><i data-lucide="share-2"></i>Show It in the Network</button></div>'
-            f'{network.connections_html(slug, systems, found)}</details></section>')
+    views = [view_html(system, category.get(system["project"], ""), systems, found) for system in systems]
     template = (HERE / "SystemsPage.html").read_text()
-    return (template.replace("<!--LIST-->", groups).replace("<!--VIEWS-->", "\n".join(views)).replace("<!--COUNT-->", str(len(systems)))
+    return (template.replace("<!--LIST-->", list_html(systems, found)).replace("<!--VIEWS-->", "\n".join(views)).replace("<!--COUNT-->", str(len(systems)))
             .replace("<!--NETWORK-->", network.network(systems, projects())).replace("<!--NETSIDE-->", network.summary_html(systems, projects()))
             .replace("/*LIGHT*/", colors.css()).replace("/*DARK*/", colors.css(dark=True)).replace("/*ROLES*/", colors.css_classes())
             .replace("<!--LINKS-->", str(len(network.pairs(systems))))
-            .replace("<!--STATS-->", stats_html(overview, overview)).replace("<!--SWITCHES-->", switches(overview))
+            .replace("<!--STATS-->", facts_html(overview, overview)).replace("<!--SWITCHES-->", switches(overview))
             .replace("<!--OVERVIEW-->", plate(dict(overview, slug="overview", title=overview["name"]))))
 
 

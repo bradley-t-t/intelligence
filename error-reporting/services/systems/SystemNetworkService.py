@@ -335,7 +335,7 @@ def summary_html(systems, projects):
         for slug in pair:
             degree[slug] += 1
     alone = [s for s in systems if not degree[s["slug"]]]
-    tiles = "".join(f'<div class="nstat"><span class="nv" data-to="{n}">{n}</span><span class="tl">{label}</span></div>'
+    tiles = "".join(f'<div class="nstat"><span class="nv">{n}</span><span class="tl">{label}</span></div>'
                     for label, n in (("Systems", len(systems)), ("Links", len(held)), ("Projects", len({project[slug] for slug in name}))))
     roles = collections.Counter(role for kinds in held.values() for role in kinds)
     top = max(roles.values(), default=1)
