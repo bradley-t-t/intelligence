@@ -15,6 +15,8 @@ LOG="$LOGS/$ID-$(date -u +%Y%m%dT%H%M%SZ).log"
 MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
 LIMIT=${ROUTINE_LIMIT:-3600}
 export CORRECTIONS_STATE=$HOME_DIR/corrections.jsonl
+# The count proves every message was ruled on, not that a ruling is right, so the local model never makes them.
+export LOCAL_FIRST=off
 
 mkdir -p "$LOGS" "$WORK"
 set -a
