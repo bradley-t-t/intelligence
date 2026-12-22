@@ -5,6 +5,8 @@ import collections
 # Width of a lane, space between rows, distance between two loops on the left edge, the radius of a loop's corners,
 # space between two arrows on one side of a box, and between two arrows that turn beside the same box.
 LANE_W, GAP_Y, LOOP_STEP, PORT, BUS = 320, 52, 14, 11, 13
+# The least room between two arrows that run side by side, and how far along they may run closer than that.
+APART, BESIDE = 10, 4
 # How far back from a turn an arrow starts to round it.
 BEND = 10
 STEPS, CHECKS, MISSING = 0, 1, 2
@@ -152,6 +154,86 @@ def sampled(points, each=6):
     return out + [points[-1]]
 
 
+def together(one, other):
+    """How far two straight runs go side by side with less than APART between them."""
+    ((x1, y1), (x2, y2)), ((u1, v1), (u2, v2)) = one, other
+    level, across = abs(y1 - y2) < 0.1, abs(v1 - v2) < 0.1
+    if level != across or abs(y1 - v1 if level else x1 - u1) >= APART - 0.1:
+        return 0
+    a, b, c, d = (x1, x2, u1, u2) if level else (y1, y2, v1, v2)
+    run = min(max(a, b), max(c, d)) - max(min(a, b), min(c, d))
+    return run if run > BESIDE else 0
+
+
+def beside_each_other(edges, paths):
+    """Every two arrows that run along the same lane, so they read as one."""
+    return [(e, o) for k, (e, path) in enumerate(zip(edges, paths)) for o, other in zip(edges[:k], paths)
+            if any(together(s, t) for s in path["segments"] for t in other["segments"])]
+
+
+def apart(paths, edges, box, frame):
+    """Slides a run of an arrow that lies along another arrow's run sideways, by the least that clears it, so any two keep
+    APART between them. A run that meets a box stays on that side of it; none goes through a box or out of the frame."""
+    left, top, right, bottom = frame
+    lines = [[path["segments"][0][0], *(end for _, end in path["segments"])] for path in paths]
+    runs = lambda points: list(zip(points, points[1:]))
+
+    def cost(i, points):
+        """(how far it shares a lane, how many arrows it crosses)"""
+        shared = crossed = 0
+        for j, other in enumerate(lines):
+            if j == i:
+                continue
+            for one in runs(points):
+                for two in runs(other):
+                    shared += together(one, two)
+                    (a, b), (c, d) = (one, two) if abs(one[0][1] - one[1][1]) < 0.1 else (two, one)
+                    if abs(c[0] - d[0]) < 0.1 and abs(a[1] - b[1]) < 0.1:
+                        crossed += min(a[0], b[0]) < c[0] < max(a[0], b[0]) and min(c[1], d[1]) < a[1] < max(c[1], d[1])
+        return shared, crossed
+
+    def fits(i, before, points, k):
+        if any(not (left <= x <= right and top <= y <= bottom) for x, y in points[k:k + 2]):
+            return False
+        axis = 1 if abs(before[k][1] - before[k + 1][1]) < 0.1 else 0
+        for at, name in ((0, edges[i]["from"]), (len(points) - 1, edges[i]["to"])):
+            if at in (k, k + 1) and abs(points[at][axis] - box[name][0][axis]) > box[name][1][axis] / 2 - 6:
+                return False
+        # The runs on either side keep their direction, and enough length to turn and to hold an arrowhead.
+        for n in (k - 1, k + 1):
+            if 0 <= n < len(points) - 1:
+                was, now = before[n + 1][axis] - before[n][axis], points[n + 1][axis] - points[n][axis]
+                if was * now <= 0 or abs(now) < min(abs(was), BUS):
+                    return False
+        return not any(abs(x - cx) < w / 2 + 4 and abs(y - cy) < h / 2 + 4 for x, y in sampled(points)
+                       for name, ((cx, cy), (w, h)) in box.items() if name not in (edges[i]["from"], edges[i]["to"]))
+
+    for _ in range(4 * len(paths)):
+        best = None
+        for i, points in enumerate(lines):
+            now = cost(i, points)
+            if not now[0]:
+                continue
+            for k, one in enumerate(runs(points)):
+                if not any(together(one, two) for j, other in enumerate(lines) if j != i for two in runs(other)):
+                    continue
+                axis = 1 if abs(one[0][1] - one[1][1]) < 0.1 else 0
+                for by in (sign * d for d in range(1, 81) for sign in (1, -1)):
+                    moved = [tuple(v + by * (n in (k, k + 1) and a == axis) for a, v in enumerate(p)) for n, p in enumerate(points)]
+                    if fits(i, points, moved, k):
+                        shared, crossed = cost(i, moved)
+                        if shared < now[0]:
+                            # A move that clears the arrow comes first, then one that crosses no more arrows, then the shortest.
+                            score = (shared > 0, crossed - now[1], shared, abs(by), i, k, by)
+                            if best is None or score < best[0]:
+                                best = (score, i, moved)
+        if best is None:
+            break
+        lines[best[1]] = best[2]
+    for path, points in zip(paths, lines):
+        path.update(d=polyline(points), points=sampled(points), segments=runs(points))
+
+
 def lay(nodes, edges, box_size, top, pad, faults=lambda paths: []):
     """The chart as a line, or None when it is not one: box centers, arrow paths and label points, chart size, step numbers.
     Of each way place() knows, the one taking least room with no arrow through a box and no label on another (`faults`)."""
@@ -201,6 +283,7 @@ def arranged(nodes, edges, line, slot, box_size, top, pad):
     for name, node in nodes.items():
         node["x"], node["y"] = centers[name]
     paths = route(edges, slot, box, back, x0, heights, nodes)
+    apart(paths, edges, box, (min(pad / 2, x0 - LOOP_STEP * len(back)), top - 4, x0 + sum(wide) + pad, y - 4))
     labels(paths, edges, box, nodes)
     # The chart is as wide as its lanes, or as an arrow or label that runs out past them.
     reach = [x for path in paths for x, _ in path["points"]]

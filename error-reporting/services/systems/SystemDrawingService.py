@@ -281,6 +281,7 @@ def grid(nodes, edges):
         paths.append(orthogonal(edge, box, (48, TITLE_H - 4, right + PAD - 48, bottom - 4), taken))
         taken += paths[-1]["segments"]
     spread(paths, edges, box)
+    line_layout.apart(paths, edges, box, (PAD / 2, TITLE_H - 4, right + PAD / 2, bottom - 4))
     # A label sits on its arrow, on the longest level run first, and never on a box or another label.
     line_layout.labels(paths, edges, box, nodes)
     return int(right + PAD), int(bottom), paths
@@ -416,15 +417,16 @@ def spread(paths, edges, box):
 
 
 def crossings(drawing, hide=frozenset()):
-    """Every arrow that runs through a box it does not join, every arrow label that sits on a box, and every label that
-    covers another, on the whole chart or with the kinds in `hide` switched off."""
+    """Every arrow that runs through a box it does not join or along another arrow, every arrow label that sits on a box, and
+    every label that covers another, on the whole chart or with the kinds in `hide` switched off."""
     nodes, edges, _, _, paths, _ = geometry(drawing, hide)
     return overlaps(nodes, edges, paths)
 
 
 def overlaps(nodes, edges, paths):
     """The crossings of boxes already laid out with their arrows' paths."""
-    found = []
+    found = [f'arrow {e["from"]} to {e["to"]} runs along arrow {o["from"]} to {o["to"]}'
+             for e, o in line_layout.beside_each_other(edges, paths)]
     for edge, path in zip(edges, paths):
         (lx, ly), half = path["label"], len(edge["label"]) * 2.85 + 6
         for name, node in nodes.items():
