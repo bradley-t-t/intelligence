@@ -1,74 +1,90 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="chart-icloud-mail-sweep" viewBox="0 0 1318 607" role="img" aria-label="Mail Sweep" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1318px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-icloud-mail-sweep" viewBox="0 0 1324 823" role="img" aria-label="Mail Sweep" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1324px;width:100%;height:auto">
 <style>.chart-icloud-mail-sweep { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --box: #ffffff; --shade: rgba(0,0,0,.13); --good: #059669; --bad: #e11d48; --loop: #4f46e5; --miss: #d97706; --help: #71717a; --system: #c026d3; } @media (prefers-color-scheme: dark) { .chart-icloud-mail-sweep { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --box: #232326; --shade: rgba(0,0,0,.6); --good: #34d399; --bad: #f43f5e; --loop: #818cf8; --miss: #fbbf24; --help: #a1a1aa; --system: #e879f9; } } [data-mode=light] .chart-icloud-mail-sweep, [data-theme=light] .chart-icloud-mail-sweep { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --box: #ffffff; --shade: rgba(0,0,0,.13); --good: #059669; --bad: #e11d48; --loop: #4f46e5; --miss: #d97706; --help: #71717a; --system: #c026d3; } [data-mode=dark] .chart-icloud-mail-sweep, [data-theme=dark] .chart-icloud-mail-sweep { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --box: #232326; --shade: rgba(0,0,0,.6); --good: #34d399; --bad: #f43f5e; --loop: #818cf8; --miss: #fbbf24; --help: #a1a1aa; --system: #e879f9; }</style>
 <defs><marker id="icloud-mail-sweep-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="icloud-mail-sweep-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--bad)"/></marker><marker id="icloud-mail-sweep-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--loop)"/></marker><marker id="icloud-mail-sweep-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--miss)"/></marker><marker id="icloud-mail-sweep-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--help)"/></marker><filter id="icloud-mail-sweep-lift" x="-20%" y="-25%" width="140%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="5" style="flood-color:var(--shade)"/></filter></defs>
-<rect width="1318" height="607" style="fill:var(--label)"/>
+<rect width="1324" height="823" style="fill:var(--label)"/>
 <text x="24" y="27" style="fill:var(--text);font-size:15px;font-weight:700;letter-spacing:-.01em">Mail Sweep</text>
 <g transform="translate(0 52)"><circle cx="32.0" cy="-4.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(27.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g><circle cx="32" cy="-4" r="7.5" style="fill:none;stroke:var(--bad);stroke-width:1.6"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Mail Out of Place (Keep It Low)</text><circle cx="316.0" cy="-4.0" r="7.5" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(311.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g><path d="M327 -4L339 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M338 -8L345 -4L338 0z" style="fill:var(--good)"/><text x="350" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><circle cx="455.0" cy="-4.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(450.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g><path d="M466 -4L478 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M477 -8L484 -4L477 0z" style="fill:var(--bad)"/><text x="489" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><circle cx="641.0" cy="-4.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(636.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><path d="M652 -4L664 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M663 -8L670 -4L663 0z" style="fill:var(--loop)"/><text x="675" y="0" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><circle cx="786.0" cy="-4.0" r="6.9" style="fill:none;stroke:var(--miss);stroke-width:1.2;stroke-dasharray:2.4 2"/><g transform="translate(781.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--miss);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></g><path d="M797 -4L809 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M808 -8L815 -4L808 0z" style="fill:var(--miss)"/><text x="820" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><circle cx="925.0" cy="-4.0" r="7.5" style="fill:var(--help);fill-opacity:.15"/><g transform="translate(920.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--help);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g><text x="939" y="0" style="fill:var(--soft);font-size:10.5px">A Tool</text><circle cx="996.0" cy="-4.0" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(991.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g><text x="1010" y="0" style="fill:var(--soft);font-size:10.5px">Another System</text></g><g transform="translate(0 26)">
-<path d="M284.5 238.5L363.0 238.5" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#icloud-mail-sweep-bad)"/>
-<path d="M285.0 499.0L483.0 499.0Q493.0 499.0 493.0 489.0L493.0 332.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#icloud-mail-sweep-bad)"/>
-<path d="M623.0 238.5L701.0 238.5" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#icloud-mail-sweep-good)"/>
-<path d="M828.0 408.0L828.0 489.0Q828.0 499.0 838.0 499.0L1043.0 499.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#icloud-mail-sweep-loop)"/>
-<rect x="66.5" y="196.5" width="215" height="84" rx="14" style="fill:var(--box);filter:url(#icloud-mail-sweep-lift)"/>
-<circle cx="84.5" cy="211.5" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(79.1 206.1) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
-<text x="98.5" y="215.1" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
-<text x="174.0" y="235.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Mail the Owner Has Read</text>
-<text x="174.0" y="250.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">A message opened on any device</text>
-<text x="174.0" y="265.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">stays in the inbox.</text>
-<rect x="66.0" y="457.0" width="216" height="84" rx="14" style="fill:var(--box);filter:url(#icloud-mail-sweep-lift)"/>
-<circle cx="84.0" cy="472.0" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(78.6 466.6) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
-<text x="98.0" y="475.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
-<text x="174.0" y="495.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Junk Mail</text>
-<text x="174.0" y="510.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">iCloud&#x27;s own filter, or the owner,</text>
-<text x="174.0" y="525.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">puts a message in Junk.</text>
-<rect x="366.0" y="148.0" width="254" height="181" rx="14" style="fill:var(--box);filter:url(#icloud-mail-sweep-lift);stroke:var(--bad);stroke-width:2.6"/>
-<circle cx="384.0" cy="163.0" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(378.6 157.6) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g>
-<text x="398.0" y="166.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">The Stock: Keep It Low</text>
-<text x="493.0" y="186.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Mail Out of Place</text>
-<text x="493.0" y="201.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A read message is in the inbox,</text>
-<text x="493.0" y="216.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">or any message is in Junk.</text>
-<rect x="375.6" y="232.0" width="234.9" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
-<circle cx="388.6" cy="244.5" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(384.1 240.0) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="400.6" y="248.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Counts</text>
-<text x="493.0" y="266.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Recount</text>
-<text x="493.0" y="279.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">A pass is clean only when nothing it</text>
-<text x="493.0" y="293.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">found is left out of place. The next</text>
-<text x="493.0" y="306.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">pass counts again and takes the rest.</text>
-<rect x="704.0" y="72.0" width="248" height="333" rx="14" style="fill:var(--box);filter:url(#icloud-mail-sweep-lift)"/>
+<path d="M284.5 339.0L363.0 339.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#icloud-mail-sweep-bad)"/>
+<path d="M285.0 707.5L483.0 707.5Q493.0 707.5 493.0 697.5L493.0 432.5" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#icloud-mail-sweep-bad)"/>
+<path d="M623.0 339.0L701.0 339.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#icloud-mail-sweep-good)"/>
+<path d="M831.0 609.0L831.0 697.5Q831.0 707.5 841.0 707.5L1049.0 707.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#icloud-mail-sweep-loop)"/>
+<rect x="66.5" y="297.0" width="215" height="84" rx="14" style="fill:var(--box);filter:url(#icloud-mail-sweep-lift)"/>
+<circle cx="84.5" cy="312.0" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(79.1 306.6) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
+<text x="98.5" y="315.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
+<text x="174.0" y="335.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Mail the Owner Has Read</text>
+<text x="174.0" y="350.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A message opened on any device</text>
+<text x="174.0" y="365.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">stays in the inbox.</text>
+<rect x="66.0" y="658.0" width="216" height="99" rx="14" style="fill:var(--box);filter:url(#icloud-mail-sweep-lift)"/>
+<circle cx="84.0" cy="673.0" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(78.6 667.6) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
+<text x="98.0" y="676.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
+<text x="174.0" y="696.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Junk Mail</text>
+<text x="174.0" y="711.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A company or a scammer sends it, and</text>
+<text x="174.0" y="726.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Apple puts it in Junk or lets it</text>
+<text x="174.0" y="741.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">through to the inbox.</text>
+<rect x="366.0" y="248.5" width="254" height="181" rx="14" style="fill:var(--box);filter:url(#icloud-mail-sweep-lift);stroke:var(--bad);stroke-width:2.6"/>
+<circle cx="384.0" cy="263.5" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(378.6 258.1) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g>
+<text x="398.0" y="267.1" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">The Stock: Keep It Low</text>
+<text x="493.0" y="287.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Mail Out of Place</text>
+<text x="493.0" y="302.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Junk is in the inbox or in Junk,</text>
+<text x="493.0" y="317.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">or a read message is in the inbox.</text>
+<rect x="375.6" y="332.5" width="234.9" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
+<circle cx="388.6" cy="345.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(384.1 340.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="400.6" y="348.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Counts</text>
+<text x="493.0" y="366.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Recount</text>
+<text x="493.0" y="380.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">A pass is clean only when nothing it</text>
+<text x="493.0" y="393.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">found is left out of place. The next</text>
+<text x="493.0" y="407.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">pass counts again and takes the rest.</text>
+<rect x="704.0" y="72.0" width="254" height="534" rx="14" style="fill:var(--box);filter:url(#icloud-mail-sweep-lift)"/>
 <circle cx="722.0" cy="87.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(716.6 81.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
 <text x="736.0" y="90.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
-<text x="828.0" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Sweep Pass</text>
-<text x="828.0" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Every 15 minutes the Pi signs in to</text>
-<text x="828.0" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Apple&#x27;s mail server and moves read</text>
-<text x="828.0" y="155.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">mail to Archive and Junk to Deleted</text>
-<text x="828.0" y="170.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Messages. It needs no other computer,</text>
-<text x="828.0" y="185.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Claude turn or chat.</text>
-<rect x="714.0" y="201.0" width="228.0" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
-<circle cx="727.0" cy="213.5" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(722.5 209.0) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="739.0" y="217.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Checks</text>
-<text x="828.0" y="235.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Copy Receipt</text>
-<text x="828.0" y="248.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">An original is erased only once the</text>
-<text x="828.0" y="262.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">server has named the copy it made.</text>
-<text x="828.0" y="275.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">It has not been needed yet.</text>
-<rect x="714.0" y="294.5" width="228.0" height="101.0" rx="11" style="fill:none;stroke:var(--miss);stroke-width:1.2;stroke-dasharray:4 4"/>
-<circle cx="727.0" cy="307.0" r="6.9" style="fill:none;stroke:var(--miss);stroke-width:1.2;stroke-dasharray:2.4 2"/><g transform="translate(722.5 302.5) scale(0.375)" style="fill:none;stroke:var(--miss);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></g>
-<text x="739.0" y="310.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Missing Loop · Not run yet</text>
-<text x="828.0" y="328.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Silence Alarm</text>
-<text x="828.0" y="342.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">An hour of failed sweeps, such as a</text>
-<text x="828.0" y="355.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">revoked password, raises attention.</text>
-<text x="828.0" y="369.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">No run has carried it yet, so mail</text>
-<text x="828.0" y="382.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">could pile up unnoticed.</text>
-<rect x="1046.0" y="457.0" width="196" height="84" rx="14" style="fill:var(--box);filter:url(#icloud-mail-sweep-lift)"/>
-<circle cx="1064.0" cy="472.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(1058.6 466.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="1078.0" y="475.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="1144.0" y="495.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Failure Door</text>
-<text x="1144.0" y="510.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A pass that fails or raises</text>
-<text x="1144.0" y="525.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">attention opens a ticket.</text>
-<rect x="306.4" y="229.5" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="323.8" y="242.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
-<rect x="371.6" y="490.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="389.0" y="502.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
-<rect x="633.2" y="229.5" width="57.6" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="662.0" y="242.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is moved</text>
-<rect x="915.2" y="490.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="935.5" y="502.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
+<text x="831.0" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Sweep Pass</text>
+<text x="831.0" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The Pi stays signed in to Apple&#x27;s</text>
+<text x="831.0" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">mail server and moves junk to Deleted</text>
+<text x="831.0" y="155.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Messages within seconds, unread or</text>
+<text x="831.0" y="170.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">not. Once a pass, it moves read mail</text>
+<text x="831.0" y="185.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">to Archive.</text>
+<rect x="713.5" y="201.0" width="234.9" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
+<circle cx="726.5" cy="213.5" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(722.0 209.0) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="738.5" y="217.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Sorts</text>
+<text x="831.0" y="235.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Junk Call</text>
+<text x="831.0" y="248.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Claude reads each new sender and</text>
+<text x="831.0" y="262.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">subject, and says which are junk.</text>
+<text x="831.0" y="275.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Mail it cannot tell about is kept.</text>
+<rect x="713.5" y="294.5" width="234.9" height="101.0" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
+<circle cx="726.5" cy="307.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(722.0 302.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="738.5" y="310.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Feedback Loop · Teaches</text>
+<text x="831.0" y="328.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Owner&#x27;s Corrections</text>
+<text x="831.0" y="342.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Mail the owner puts back stays, and</text>
+<text x="831.0" y="355.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">what the owner puts back or moves to</text>
+<text x="831.0" y="369.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Junk is an example for the next call.</text>
+<text x="831.0" y="382.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">It has not been needed yet.</text>
+<rect x="713.5" y="401.5" width="234.9" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
+<circle cx="726.5" cy="414.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(722.0 409.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="738.5" y="417.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">3 · A Feedback Loop · Checks</text>
+<text x="831.0" y="435.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Copy Receipt</text>
+<text x="831.0" y="449.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">An original is erased only once the</text>
+<text x="831.0" y="462.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">server has named the copy it made.</text>
+<text x="831.0" y="476.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">It has not been needed yet.</text>
+<rect x="713.5" y="495.0" width="234.9" height="101.0" rx="11" style="fill:none;stroke:var(--miss);stroke-width:1.2;stroke-dasharray:4 4"/>
+<circle cx="726.5" cy="507.5" r="6.9" style="fill:none;stroke:var(--miss);stroke-width:1.2;stroke-dasharray:2.4 2"/><g transform="translate(722.0 503.0) scale(0.375)" style="fill:none;stroke:var(--miss);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></g>
+<text x="738.5" y="511.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">4 · A Missing Loop · Not run yet</text>
+<text x="831.0" y="529.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Silence Alarm</text>
+<text x="831.0" y="542.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">An hour of failed sweeps, such as a</text>
+<text x="831.0" y="556.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">revoked password, raises attention.</text>
+<text x="831.0" y="569.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">No run has carried it yet, so mail</text>
+<text x="831.0" y="583.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">could pile up unnoticed.</text>
+<rect x="1052.0" y="665.5" width="196" height="84" rx="14" style="fill:var(--box);filter:url(#icloud-mail-sweep-lift)"/>
+<circle cx="1070.0" cy="680.5" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(1064.6 675.1) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="1084.0" y="684.1" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="1150.0" y="704.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Failure Door</text>
+<text x="1150.0" y="719.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">A pass that fails or raises</text>
+<text x="1150.0" y="734.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">attention opens a ticket.</text>
+<rect x="306.4" y="330.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="323.8" y="342.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
+<rect x="371.6" y="698.5" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="389.0" y="711.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
+<rect x="633.2" y="330.0" width="57.6" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="662.0" y="342.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is moved</text>
+<rect x="919.8" y="698.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="940.0" y="711.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
 </g></svg>
