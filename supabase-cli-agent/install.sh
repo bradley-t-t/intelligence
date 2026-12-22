@@ -30,6 +30,10 @@ cat > "$PLIST" <<PLIST
 </dict>
 </plist>
 PLIST
+# Every SSH command starts zsh, which reads this file, so git and gh are signed in there.
+SOCK='$HOME/Library/Application Support/supabase-cli-agent/github.sock'
+LINE='[[ -n "$SSH_CONNECTION" && -z "$GH_TOKEN" && -S "'$SOCK'" ]] && export GH_TOKEN="$(/usr/bin/nc -U "'$SOCK'" < /dev/null)"'
+grep -qF "$LINE" "$HOME/.zshenv" 2>/dev/null || printf '%s\n' "$LINE" >> "$HOME/.zshenv"
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
 echo "supabase-cli-agent: installed in $APP, ~/bin/mac-supabase points at it"

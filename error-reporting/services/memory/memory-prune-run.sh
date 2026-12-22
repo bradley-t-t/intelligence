@@ -24,8 +24,8 @@ attention() { echo "ROUTINE-STATUS: attention $1"; exit 0; }
 DUE=$(python3 "$SERVICE" due) || attention "whether a prune is due could not be read"
 if [ "$DUE" = done ]; then echo "done this week"; echo "ROUTINE-STATUS: ok"; exit 0; fi
 if ! python3 "$SERVICE" pull; then
-  [ "$DUE" = late ] && attention "no prune in over 9 days, because the Mac has not answered"
-  echo "the Mac does not answer; the next hour tries again"; echo "ROUTINE-STATUS: ok"; exit 0
+  # A MacBook that stays closed gains no notes, so there is nothing to raise.
+  echo "the MacBook does not answer; the next hour tries again"; echo "ROUTINE-STATUS: ok"; exit 0
 fi
 cd "$HOME_DIR/work" || attention "the copies could not be opened"
 timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions < <(printf '[SCHEDULED TASK memory-prune]\n\n'; cat "$PROMPT") > "$LOG" 2>&1

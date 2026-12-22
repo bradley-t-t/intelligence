@@ -1,15 +1,15 @@
 # Project
 
-This repo holds the services a Raspberry Pi runs to watch the TaylorURL sites, plus one Mac service.
+This repo holds the services a Raspberry Pi runs to watch the TaylorURL sites, plus one service on the Mac mini.
 
 ## What runs where
 
 - The Pi is `sunday-pi` on the LAN and `sunday` over Tailscale. It keeps America/Chicago time.
 - Each live site carries a snippet that sends browser errors to the Pi. Each distinct error becomes a GitHub issue in this repo.
-- The Pi also checks each site every minute and serves the public status feed. It reads client billing in Stripe each morning, checks the owner's machines over SSH, clears junk off them each night, and keeps Claude set up the same on the Mac and the PC.
+- The Pi also checks each site every minute and serves the public status feed. It reads client billing in Stripe each morning, checks the owner's machines over SSH, clears junk off them each night, and keeps Claude set up the same on both Macs and the PC.
 - Scheduled Claude Code routines on the Pi work the error tickets, do site maintenance, keep the repos in order, update the sales pipeline, update OneTickBot and review the routines each night.
 - The reporter, the uptime monitor, the device guard and disk upkeep are systemd units and timers. The rest are cron entries.
-- `supabase-cli-agent/services/supabase/SupabaseCLIAgentService.py` runs on the Mac mini (`trenton-mini`), not the Pi. It lets an SSH session run the Supabase CLI with the Mac's keychain login. `supabase-cli-agent/install.sh` installs it as `~/.local/share/supabase-cli-agent/supabase_cli_agent.py`; keep that installed name, because the LaunchAgent and `~/bin/mac-supabase` name it.
+- `supabase-cli-agent/services/supabase/SupabaseCLIAgentService.py` runs on the Mac mini (`trenton-mini`), not the Pi. It lets an SSH session run the Supabase CLI with the Mac's keychain login, and lends SSH shells the GitHub login through a socket (`~/.zshenv` reads it into `GH_TOKEN`), so git and gh work there with no token on disk. `supabase-cli-agent/install.sh` installs it as `~/.local/share/supabase-cli-agent/supabase_cli_agent.py`; keep that installed name, because the LaunchAgent and `~/bin/mac-supabase` name it.
 
 ## Installed names never change
 

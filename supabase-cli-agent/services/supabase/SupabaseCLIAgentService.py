@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Runs the Supabase CLI in the Mac's GUI session, where its keychain login works.
-SSH only queues a job. Job files never hold a credential, and command output is never logged."""
+SSH only queues a job. Job files never hold a credential, and command output is never logged.
+It also lends SSH shells the keychain's GitHub login over a socket only this user can open, never on disk."""
 from __future__ import annotations
 
 import argparse
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
+import threading
 import time
 import uuid
 from pathlib import Path
@@ -16,6 +19,7 @@ from pathlib import Path
 HOME = Path.home()
 APP_SUPPORT = HOME / "Library/Application Support/supabase-cli-agent"
 JOBS = APP_SUPPORT / "jobs"
+GITHUB_SOCKET = APP_SUPPORT / "github.sock"
 SUPABASE = os.environ.get("SUPABASE_BIN") or (
     "/opt/homebrew/bin/supabase" if os.path.exists("/opt/homebrew/bin/supabase") else shutil.which("supabase")
 )
@@ -127,8 +131,26 @@ def prune(now: float) -> None:
                 pass
 
 
+def lend_github_login() -> None:
+    """Answers each connection with the login gh keeps in the keychain, or nothing when gh has none."""
+    GITHUB_SOCKET.unlink(missing_ok=True)
+    server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    server.bind(str(GITHUB_SOCKET))
+    os.chmod(GITHUB_SOCKET, 0o600)
+    server.listen(8)
+    while True:
+        connection, _ = server.accept()
+        with connection:
+            try:
+                connection.sendall(subprocess.run(["/opt/homebrew/bin/gh", "auth", "token"], capture_output=True,
+                                                  timeout=10).stdout.strip())
+            except (OSError, subprocess.TimeoutExpired) as e:
+                print("github login not lent: %s" % type(e).__name__, file=sys.stderr, flush=True)
+
+
 def daemon() -> int:
     jobs_dir()
+    threading.Thread(target=lend_github_login, daemon=True).start()
     while True:
         now = time.time()
         for path in sorted(jobs_dir().glob("*.json")):

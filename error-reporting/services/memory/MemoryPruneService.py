@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Carries the Mac's memory notes to the Pi for the weekly prune and back.
 
-  memory_prune.py due     print `done`, `due` or `late` from when the last prune finished
+  memory_prune.py due     print `done` or `due` from when the last prune finished
   memory_prune.py pull    copy the notes and their archive from the Mac, and note what each file was
   memory_prune.py push    check the pruned copies, then write them back; a file the Mac changed since
                           the pull is left alone and named. Exit 1 when anything was not written.
@@ -26,6 +26,7 @@ HOME_DIR = os.path.expanduser("~/memory-prune")
 WORK = os.path.join(HOME_DIR, "work")
 PULLED = os.path.join(HOME_DIR, "pulled.json")
 LAST = os.path.join(HOME_DIR, "last-done")
+# The MacBook is where notes are written; the Claude sync copies them to the other machines.
 MAC = "trenton-mac"
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", MAC]
 # Relative to the Mac's home directory, where the ssh command starts.
@@ -39,7 +40,6 @@ NOTES_CAP = 30
 PACK = ("cd ~/.claude && COPYFILE_DISABLE=1 tar -cf - projects/-Users-trentontaylor/memory "
         "projects/-Users-trentontaylor/memory-archive $(for d in projects/*/memory; do "
         "[ \"$d\" != projects/-Users-trentontaylor/memory ] && [ -n \"$(ls -A \"$d\")\" ] && echo \"$d\"; done)")
-LATE_DAYS = 9
 # Cron window: Sunday 18:10-23:10 and Monday 7:10-21:10, local time. A prune counts as this week's
 # only after the window opens, so a run on an off day never cancels the next scheduled one.
 WINDOW_WEEKDAY, WINDOW_HOUR = 6, 18
@@ -140,10 +140,7 @@ def due():
             last = float(handle.read())
     except FileNotFoundError:
         return "due"
-    now = time.time()
-    if last >= window_start(now):
-        return "done"
-    return "late" if (now - last) / 86400 > LATE_DAYS else "due"
+    return "done" if last >= window_start(time.time()) else "due"
 
 
 def pull():
