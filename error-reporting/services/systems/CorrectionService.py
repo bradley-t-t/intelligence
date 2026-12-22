@@ -24,7 +24,7 @@ REPO = "bradley-t-t/intelligence"
 LOOKBACK = 7    # days of chats read each run
 KEEP = 21       # days a ruling is kept; longer than LOOKBACK, or a message would be ruled on twice
 BATCH = 500     # messages one run takes, oldest first
-TICKETS = 5     # tickets one run may open or reopen
+TICKETS = 5     # tickets one run may name that no earlier run did
 MACHINES = (("MacBook", "trenton-mac", "python3 -"), ("Mac mini", "trenton-mini", "python3 -"),
             ("PC", "trentons-desktop", "python -"))
 PREFIX = "Owner correction: "
@@ -167,8 +167,9 @@ def check(folder, keeping=True):
                 continue
             entry.update(ticket=number, said=row["said"][:300])
         keep.append(entry)
-    if len(checked) > TICKETS:
-        faults.append("the run named %d tickets, over its cap of %d" % (len(checked), TICKETS))
+    fresh = set(checked) - {r.get("ticket") for r in kept()}
+    if len(fresh) > TICKETS:
+        faults.append("the run opened %d tickets, over its cap of %d" % (len(fresh), TICKETS))
     if keeping:
         floor = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(time.time() - KEEP * 86400))
         temp = STATE + ".tmp"
