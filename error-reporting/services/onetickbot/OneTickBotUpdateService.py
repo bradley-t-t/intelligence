@@ -23,7 +23,6 @@ STATE = ROOT / "state.json"
 TICK = HOME / "routine-logs" / "onetickbot-update.tick.json"
 PROMPT = ROOT / "onetickbot-update.prompt.md"
 
-SLUG = "bradley-t-t/onetickbot"
 UPSTREAM = "https://github.com/runelite/runelite.git"
 JAV_CONFIG = "https://oldschool.runescape.com/jav_config.ws"
 METADATA = "https://repo.runelite.net/net/runelite/injected-client/maven-metadata.xml"
@@ -72,6 +71,7 @@ NET_FATAL_SIGNS = (
     "invalid username or password", "terminal prompts disabled",
     "support for password authentication was removed",
     "repository not found", "permission denied", "access denied",
+    "does not appear to be a git repository",
     "returned error: 401", "returned error: 403", "returned error: 404",
 )
 # git prefixes every transport failure of an https remote with this line, whatever libcurl called
@@ -254,9 +254,10 @@ def jar_in_repo(repo=None):
     return jars[-1]
 
 
-def gradle(*tasks, timeout=3600):
+def gradle(*tasks, timeout=3600, display=False):
     env = dict(os.environ, JAVA_HOME=PI_JAVA)
-    return run(["./gradlew", "--no-daemon", "-q", *tasks], cwd=REPO, check=False,
+    screen = ["xvfb-run", "-a"] if display else []
+    return run([*screen, "./gradlew", "--no-daemon", "-q", *tasks], cwd=REPO, check=False,
                timeout=timeout, env=env)
 
 
@@ -343,113 +344,45 @@ def apply_upstream(old, new):
 
 
 def local_gate():
-    p = gradle(":client:compileJava", ":client:checkstyleMain", ":client:pmdMain")
+    """The whole check a change to main has to pass, unit tests included: nothing else runs it.
+    Some tests open a window, so it runs on a virtual display; a busy Pi takes 40 minutes over it."""
+    p = gradle(":client:compileJava", ":client:checkstyleMain", ":client:pmdMain", ":client:runUnitTests",
+               timeout=5400, display=True)
     return p.returncode == 0, ((p.stdout or "") + (p.stderr or ""))[-6000:]
 
 
-def pr_checks(number, timeout=5400):
-    """Waits for the PR's checks: True green, False red. Reads the API, since this gh is too old
-    to print checks as JSON."""
-    deadline = time.time() + timeout
-    time.sleep(30)
-    while time.time() < deadline:
-        head = run(["gh", "pr", "view", str(number), "--repo", SLUG, "--json", "headRefOid",
-                    "--jq", ".headRefOid"], check=False).stdout.strip()
-        p = run(["gh", "api", f"repos/{SLUG}/commits/{head}/check-runs", "--jq",
-                 "[.check_runs[] | {status, conclusion}]"], check=False)
-        try:
-            checks = json.loads(p.stdout or "[]")
-        except ValueError:
-            checks = []
-        if checks and all(c["status"] == "completed" for c in checks):
-            return all(c["conclusion"] in ("success", "skipped", "neutral") for c in checks)
-        time.sleep(45)
-    raise RuntimeError(f"checks on #{number} did not settle within {timeout // 60} minutes")
-
-
-def failed_log(number):
-    head = run(["gh", "pr", "view", str(number), "--repo", SLUG, "--json", "headRefOid", "--jq", ".headRefOid"]).stdout.strip()
-    ids = run(["gh", "api", f"repos/{SLUG}/actions/runs?head_sha={head}", "--jq",
-               '[.workflow_runs[] | select(.conclusion == "failure") | .id] | .[]'], check=False).stdout.split()
-    for run_id in ids:
-        return run(["gh", "run", "view", run_id, "--repo", SLUG, "--log-failed"], check=False).stdout[-8000:]
-    return "(no failed run log found)"
-
-
 def land(old, new, revision, state):
-    branch = f"update/runelite-{new}"
+    """Takes RuneLite's old->new changes onto main in the origin, a bare repository on this machine.
+    Nothing is pushed until the whole check passes, so a stopped pass starts again from main."""
     title = f"Update to RuneLite {new} for OSRS revision {revision}" if revision else f"Update to RuneLite {new}"
-    open_pr = run(["gh", "pr", "list", "--repo", SLUG, "--head", branch, "--state", "open",
-                   "--json", "number", "--jq", ".[0].number"], check=False).stdout.strip()
     git("fetch", "-q", "origin")
     git("reset", "-q", "--hard")
     git("clean", "-qfd")
-    if open_pr:
-        log(f"resuming #{open_pr}")
-        git("checkout", "-q", "-B", branch, f"origin/{branch}")
-        number = int(open_pr)
-    else:
-        git("checkout", "-q", "-B", branch, "origin/main")
-        left = apply_upstream(old, new)
-        if left:
-            log(f"conflicts left for a turn: {', '.join(left)}")
-            claude_turn("resolve", "Upstream RuneLite " + old + " -> " + new + " was applied with "
-                        "git apply --3way. These files still hold conflicts: " + ", ".join(left))
-            if has_markers() or unmerged():
-                raise RuntimeError(f"conflicts the turn did not resolve: {', '.join(has_markers() or unmerged())}")
-            git("add", "-A")
-        ok, out = local_gate()
-        if not ok:
-            claude_turn("build", f"The client no longer builds after the RuneLite {new} update. "
-                        f"Gradle printed:\n\n{out}")
-            git("add", "-A")
-            ok, out = local_gate()
-            if not ok:
-                raise RuntimeError(f"the RuneLite {new} update does not build:\n{out[-1500:]}")
+    git("checkout", "-q", "-B", f"update/runelite-{new}", "origin/main")
+    left = apply_upstream(old, new)
+    if left:
+        log(f"conflicts left for a turn: {', '.join(left)}")
+        claude_turn("resolve", "Upstream RuneLite " + old + " -> " + new + " was applied with "
+                    "git apply --3way. These files still hold conflicts: " + ", ".join(left))
+        if has_markers() or unmerged():
+            raise RuntimeError(f"conflicts the turn did not resolve: {', '.join(has_markers() or unmerged())}")
         git("add", "-A")
-        git("commit", "-q", "-m", title)
-        git("push", "-q", "--force-with-lease", "-u", "origin", branch)
-        body = (f"OSRS moved to revision {revision} and RuneLite published {new} for it. This takes "
-                f"RuneLite's changes from {old} to {new} - the new injected client, the API and the "
-                f"stock plugins - so the client can log in on the new revision.")
-        url = run(["gh", "pr", "create", "--repo", SLUG, "--base", "main", "--head", branch,
-                   "--title", title, "--body", body]).stdout.strip()
-        number = int(url.rstrip("/").rsplit("/", 1)[-1])
-        log(f"opened #{number}")
-
     for attempt in range(3):
-        if pr_checks(number):
+        ok, out = local_gate()
+        if ok:
             break
         if attempt == 2:
-            raise RuntimeError(f"CI stayed red on #{number}")
-        claude_turn("ci", f"CI failed on pull request #{number} for the RuneLite {new} update. "
-                    f"The failed log ends:\n\n{failed_log(number)}")
-        git("add", "-A")
-        if git("diff", "--cached", "--quiet", check=False).returncode == 0:
-            raise RuntimeError(f"CI red on #{number} and the turn changed nothing")
-        ok, out = local_gate()
-        if not ok:
-            raise RuntimeError(f"the CI fix for #{number} does not build:\n{out[-1500:]}")
-        git("commit", "-q", "-m", f"Fix the RuneLite {new} update for CI")
-        git("push", "-q", "origin", branch)
-
-    for _ in range(3):
-        p = run(["gh", "pr", "merge", str(number), "--repo", SLUG, "--squash", "--delete-branch"], check=False)
-        if p.returncode == 0:
-            break
-        # main moved while the checks ran: take it in and prove it again.
-        git("fetch", "-q", "origin", "main")
-        git("rebase", "-q", "origin/main")
-        git("push", "-q", "--force-with-lease", "origin", branch)
-        if not pr_checks(number):
-            raise RuntimeError(f"CI red on #{number} after taking in main")
-    else:
-        raise RuntimeError(f"#{number} would not merge")
-    sha = run(["gh", "pr", "view", str(number), "--repo", SLUG, "--json", "mergeCommit",
-               "--jq", ".mergeCommit.oid"]).stdout.strip()
-    state.setdefault("landed", {})[new] = {"pr": number, "sha": sha, "at": time.time()}
-    log(f"landed #{number} on main as {sha[:8]}")
+            raise RuntimeError(f"the RuneLite {new} update does not pass its checks:\n{out[-1500:]}")
+        claude_turn("build", f"The client no longer passes its checks after the RuneLite {new} update. "
+                    f"Gradle printed:\n\n{out}")
+    git("add", "-A")
+    git("commit", "-q", "-m", title)
+    # Not forced: if main moved during the checks the push is refused and the next pass starts from it.
+    git("push", "-q", "origin", "HEAD:refs/heads/main")
     git("fetch", "-q", "origin")
+    sha = git("rev-parse", "origin/main").stdout.strip()
+    state.setdefault("landed", {})[new] = {"sha": sha, "at": time.time()}
+    log(f"landed RuneLite {new} on main as {sha[:8]}")
 
 
 def pi_build(state):

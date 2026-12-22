@@ -1,4 +1,4 @@
-# Trenton's voice for the profile READMEs
+# Trenton's voice for the profile README
 
 Source: everything he typed himself. That's 289 entries in `claude-code-user-messages.txt` plus `claude-user-messages.md`; `claude-user-messages-more.md` was empty. About half the Claude Code entries were skipped because they weren't him typing: Sunday voice-judge payloads (HIS QUESTION / SPEECH blocks, where only the quoted question is his), "reply with exactly ..." test prompts, relayed notes, and pasted tables. Nothing from his GitHub, which he didn't write.
 

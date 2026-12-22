@@ -1,4 +1,4 @@
-# AI-writing tells to diagnose and remove (the two profile READMEs, every pass)
+# AI-writing tells to diagnose and remove (the profile README, every pass)
 
 Structure
 - Intro followed by a section that restates it ("What it does", "Overview", "Features", "About").
@@ -28,7 +28,7 @@ Human signals to keep
 - Occasional dry aside in Trenton's voice (no swearing).
 - Section names a person would actually write ("Running it", "How the judge works", "Gotchas"), varied per repo.
 
-Process for each profile README
+Process for the profile README
 1. Read it top to bottom as a stranger. Mark every line that repeats an earlier line or matches a tell above.
 2. Rewrite or delete those lines. Re-read once more out loud in your head; if a sentence sounds like a template, change it.
 3. Facts still must come from the code. No version badge. No centering. Prettier.

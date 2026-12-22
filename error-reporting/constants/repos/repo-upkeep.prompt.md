@@ -4,7 +4,7 @@ You keep Trenton's GitHub repos (bradley-t-t and the TaylorURL org) at his stand
 
 Read these before you touch anything, they are the rules:
 
-- `/home/sunday/repo-upkeep/standard.md`: the full standard (About box, branching, open PRs, the two profile READMEs)
+- `/home/sunday/repo-upkeep/standard.md`: the full standard (About box, branching, open PRs, the profile README)
 - `/home/sunday/ship/SHIP.md`: how to land a change on main
 - `/home/sunday/repo-upkeep/voice-guide.md`: Trenton's voice for anything you write
 - `/home/sunday/repo-upkeep/ai-tells-checklist.md`: what makes a profile README read as AI-written
@@ -16,12 +16,12 @@ Read these before you touch anything, they are the rules:
 
 The list is at the end of this prompt, as JSON from the check. Each repo has a `scope` and the reasons:
 
-- `full`: apply the whole standard to that repo. The About box, manifests, and branching. Never create, restore, move, edit or delete a README or any other MD file, and never treat one as something to fix; the only MD you write is the two profile READMEs. Trenton's file standard keeps MD only in the `agents/` folder at the top of the repo, plus the exceptions listed under MD files in standard.md; putting MD there is the conventions skill's job, not yours.
+- `full`: apply the whole standard to that repo. The About box, manifests, and branching. Never create, restore, move, edit or delete a README or any other MD file, and never treat one as something to fix; the only MD you write is the profile README. Trenton's file standard keeps MD only in the `agents/` folder at the top of the repo, plus the exceptions listed under MD files in standard.md; putting MD there is the conventions skill's job, not yours.
 - `branches`: only the branching rules from the standard, plus whatever pull requests the list names below. Routine churn (PageSpeed measures, portfolio captures, dependabot commits) lands here and needs nothing else.
 - `open PRs waiting: #n` is a reason of its own, and it is not churn. Those pull requests have been open a day or more and no turn has ever been given them, so work every one of them under Open PRs in standard.md: close the ones main already has, unblock the machine's own, and put what is left to Trenton once, in reported-prs.md. The repo itself may need nothing; the pull requests are the work. The check only raises each one once, so a PR you leave without an answer is a PR nobody hears about again.
 - `branches with commits main lacks and no PR: ...` names branches a day old that no turn has been given, in a repo that may be quiet otherwise. Work each one under Branching in standard.md: delete it when it is dead by one of those tests, and report what is left once, in reported-branches.md.
 - A pull request the list does **not** name is not yours this run, whatever scope its repo came in at, with the two standing exceptions: the machine's own parked pull request under Open PRs in standard.md, and a dependency bump already listed in reported-prs.md, which Small bumps below re-tests every run. Otherwise it is either one a turn has already answered or one that has not been open a day yet, and the check raises it the day it comes due, as a reason of its own, without anybody asking. So leave it where it is: don't read it, don't judge it, and never put it to Trenton. A bump dependabot opened this morning has not finished moving - it closes its own pull request and opens a replacement within seconds of the base branch shifting - and a repo woken for an About box edit is not the hour to decide it. The one thing that doesn't wait is the machine's own parked pull request under Open PRs in standard.md: automerge-unblock.py re-asserts that every hour whether a turn ever sees it.
-- `bradley-t-t/bradley-t-t` and `TaylorURL/.github` appear when a repo was added, deleted, renamed, archived, or had its description or visibility changed. Make the two profile READMEs (`README.md` and `profile/README.md`, the only READMEs this routine touches) match: every project that is not archived by its current name and link (a listed repo that becomes archived has its line removed), nothing claimed that the code doesn't back, the two spoilers, no gaming repos.
+- `TaylorURL/.github` appears when a repo was added, deleted, renamed, archived, or had its description or visibility changed. Make the profile README (`profile/README.md`, the only README this routine touches) match: every project that is not archived by its current name and link (a listed repo that becomes archived has its line removed), nothing claimed that the code doesn't back, the two spoilers, no gaming repos.
 
 A repo that already meets the standard gets no commit. Most runs should end with nothing changed.
 

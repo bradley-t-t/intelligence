@@ -8,7 +8,7 @@ HOME = Path(os.environ.get("REPO_UPKEEP_HOME", Path.home() / "repo-upkeep"))
 STATE = HOME / "state.json"
 CHANGES = HOME / "changes.json"
 OWNERS = [("user", "bradley-t-t"), ("organization", "TaylorURL")]
-PROFILES = ["bradley-t-t/bradley-t-t", "TaylorURL/.github"]
+PROFILES = ["TaylorURL/.github"]
 DRIFT_HOURS = 6
 DEAD_AGE_HOURS = 24
 # A PR must be open this long to wake a turn: the Pi's own pipelines open and merge theirs
