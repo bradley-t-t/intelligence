@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Pulls the Mac's share of Sunday's live picture over the route to the Mac when the Mac's own push
-has gone stale. Cron runs it plain; --force pulls whatever the picture's age."""
+"""Pulls the calendar and mail for Sunday's live picture from the Mac mini when the MacBook's push,
+which carries them with the owner's presence, has gone stale. Cron runs it plain; --force pulls
+whatever the picture's age."""
 import argparse
 import json
 import os
@@ -16,15 +17,16 @@ LIVE = os.path.join(DATA, "live-mac.json")
 # dropped one connection. Trimmed to the window it is read over.
 PULLS = os.path.join(DATA, "live-mac-pulls.json")
 WINDOW = 3600
-# The minutes the Mac didn't answer. routine-watchdog.py reads the last one so a picture gone stale
+# The minutes the MacBook didn't answer. routine-watchdog.py reads the last one so a picture gone stale
 # while the Mac slept isn't reported as a fault the minute it wakes.
 REACH = os.path.join(DATA, "live-mac-reach.json")
 
-DESK = os.environ.get("SUNDAY_LIVE_DESK") or "trenton-mac"
-# The copy ops/voice-autodeploy.sh installs from main; the checkout is the fallback on a Mac it
-# hasn't reached. sunday's device check keeps it on main; without it the fallback runs old code.
+# The MacBook pushes and sleeps. The Mac mini holds the same calendar and mail and is always on, so
+# they are pulled from it.
+PUSHER = "trenton-mac"
+SOURCE = os.environ.get("SUNDAY_LIVE_SOURCE") or "trenton-mini"
+# The copy ops/voice-autodeploy.sh installs from main.
 REMOTE = os.environ.get("SUNDAY_LIVE_MACLIVE") or ".sunday/live/clients/MacLive.py"
-FALLBACK = "Development/GitHub/AI/sunday/clients/MacLive.py"
 # ssh bounds the reach at ConnectTimeout and the session at ServerAliveInterval, not the key
 # exchange and login between, which over a lossy route can take most of a minute with the Mac awake.
 SSH_OPTS = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o",
@@ -34,13 +36,15 @@ MUX = os.path.join(tempfile.gettempdir(), "sunday-maclive-%d" % os.getpid())
 # One connection does both the reach question and the collect, so the route is paid for before the
 # collect's clock starts: timing the route against the collect blamed the Mac for the route.
 SSH = SSH_OPTS + ["-o", "ControlMaster=auto", "-o", "ControlPath=" + MUX,
-                  "-o", "ControlPersist=120", DESK]
+                  "-o", "ControlPersist=120", SOURCE]
 # Reading the two stores on the Mac is the slow part, and it is slower when the Mac is busy. This
 # is the collect's own clock and holds no part of the route: the held connection paid that already.
 PULL_TIMEOUT = 60
 # The reach question, asked first. Short, because a Mac that is awake answers a bare ssh in about a
 # second; a Mac that needs longer than this is one the route cannot carry a pull over either way.
 PROBE_TIMEOUT = 25
+# A push lands every minute, so a picture older than this has missed one.
+MISSED = 75
 # What a route that will not carry sounds like, as against a Mac that turns Sunday away, which is a
 # fault of this path and stays loud.
 GONE = ("Connection", "Host", "timed out", "not responding", "Network is unreachable",
@@ -51,9 +55,8 @@ GONE = ("Connection", "Host", "timed out", "not responding", "Network is unreach
 STALE = 180
 # Pulls in the last hour that mean the Mac's own push is down rather than merely lossy.
 LOUD = 20
-# The Pi's own tailscaled, which already knows whether the Mac's node is on the tailnet and answers
-# in milliseconds without a packet to the Mac. A push cannot land from a node that is off, so a
-# minute like that belongs in the reach record even when there is nothing to pull.
+# The Pi's own tailscaled, which already knows whether the MacBook's node is on the tailnet and
+# answers in milliseconds without a packet to it. A push cannot land from a node that is off.
 TAILSCALE = "/usr/bin/tailscale"
 
 
@@ -106,7 +109,7 @@ def reaching():
     # Whether the first connection is actually being held. It normally is; when ssh declines to
     # multiplex, the collect has to come up on its own again and is given the room to.
     try:
-        held = subprocess.run(SSH_OPTS + ["-o", "ControlPath=" + MUX, "-O", "check", DESK],
+        held = subprocess.run(SSH_OPTS + ["-o", "ControlPath=" + MUX, "-O", "check", SOURCE],
                               stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=10)
         return True, held.returncode == 0, None, None
     except (subprocess.TimeoutExpired, OSError):
@@ -117,16 +120,15 @@ def hang_up():
     """Closes the held connection. ControlPersist drops it on its own, but not for two minutes, and
     a socket per minute of cron is a thing that grows."""
     try:
-        subprocess.run(SSH_OPTS + ["-o", "ControlPath=" + MUX, "-O", "exit", DESK],
+        subprocess.run(SSH_OPTS + ["-o", "ControlPath=" + MUX, "-O", "exit", SOURCE],
                        stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=10)
     except (subprocess.TimeoutExpired, OSError):
         pass
 
 
 def pull(held):
-    """(the Mac's document, None, None) or (None, why, which side was at fault). MacLive.py reads
-    the calendar and mail on the Mac itself, so this needs nothing of the leg that is down."""
-    far = 'f=%s; [ -f "$f" ] || f=%s; /usr/bin/python3 "$f" print' % (REMOTE, FALLBACK)
+    """(the calendar and mail, None, None) or (None, why, which side was at fault)."""
+    far = "/usr/bin/python3 %s read" % REMOTE
     # On the held connection the clock is the collect's alone. Without one the route has to come up
     # again, so it gets the reach question's allowance back and a run-out is charged to the route.
     wall = PULL_TIMEOUT if held else PULL_TIMEOUT + PROBE_TIMEOUT
@@ -151,10 +153,8 @@ def pull(held):
         doc = json.loads(done.stdout)
     except ValueError:
         return None, "the Mac answered with something that is not a picture", "collect"
-    if not isinstance(doc, dict) or not isinstance(doc.get("at"), (int, float)):
-        return None, "the Mac's picture has no time on it", "collect"
-    if not isinstance(doc.get("presence"), dict):
-        return None, "the Mac's picture has no presence in it", "collect"
+    if not isinstance(doc, dict):
+        return None, "the Mac answered with something that is not a picture", "collect"
     return doc, None, None
 
 
@@ -169,7 +169,7 @@ def off_tailnet():
         peers = peers.values() if isinstance(peers, dict) else []
     except (OSError, subprocess.SubprocessError, ValueError, AttributeError):
         return False
-    want = DESK.split(".")[0]
+    want = PUSHER.split(".")[0]
     for peer in peers:
         if not isinstance(peer, dict):
             continue
@@ -179,6 +179,21 @@ def off_tailnet():
         if want in names:
             return peer.get("Online") is False
     return False
+
+
+def asleep(old):
+    """Whether the MacBook cannot push: off the tailnet, or a push missed and no answer to ssh. A
+    MacBook that turns Sunday away has answered, so its missed pushes still count against it."""
+    if off_tailnet():
+        return True
+    if old is not None and old <= MISSED:
+        return False
+    try:
+        done = subprocess.run(SSH_OPTS + [PUSHER, "true"], stdin=subprocess.DEVNULL,
+                              capture_output=True, text=True, timeout=PROBE_TIMEOUT)
+    except (OSError, subprocess.TimeoutExpired):
+        return True
+    return done.returncode == 255 and any(word in said(done, "") for word in GONE)
 
 
 def watching(now):
@@ -204,7 +219,7 @@ def watching(now):
 
 
 def unreachable(now):
-    """Records the Mac unreachable at now, so the watchdog can allow for sleep, and keeps the minute
+    """Records the MacBook unreachable at now, so the watchdog can allow for sleep, and keeps the minute
     in a windowed list so the watchdog can tell the hour's late minutes the push had no route for."""
     try:
         with open(REACH) as handle:
@@ -229,8 +244,8 @@ def unreachable(now):
 
 
 def thin(doc):
-    """What the pulled picture lacks, named as routine-watchdog.py names it. A section that failed
-    on the Mac is still written, since the presence is fresh either way, but is not a clean pull."""
+    """What the pulled picture lacks, named as routine-watchdog.py names it. The section that was read
+    is still written when the other failed, but that is not a clean pull."""
     short = []
     failed = doc.get("errors") if isinstance(doc.get("errors"), dict) else {}
     for name, (field, kind) in {"calendar": ("events", list), "mail": ("unread", int)}.items():
@@ -247,6 +262,15 @@ def write(doc, now):
     there = said_at(LIVE)
     if there is not None and there >= doc["at"]:
         return False
+    # Only the MacBook knows whether the owner is at it. Its last word keeps its own time, and
+    # LivePictureService.py stops using it after five minutes.
+    try:
+        with open(LIVE) as handle:
+            presence = json.load(handle).get("presence")
+    except (OSError, ValueError, AttributeError):
+        presence = None
+    if isinstance(presence, dict):
+        doc["presence"] = presence
     doc["via"] = "pull"
     doc["pulled_at"] = now
     tmp = LIVE + ".pull.tmp"
@@ -288,11 +312,10 @@ def main(argv):
         watching(now)
     old = age(LIVE, now)
     # Asked every minute rather than only when a pull is due. routine-watchdog.py's late count
-    # excuses a lapse only for a minute this file recorded as having no route, and the lapses it
-    # reads are mostly shorter than STALE: the Mac dozes for a minute or three, pushes nothing, and
-    # is back before anything is stale enough to pull. Without this the hour's doze minutes were
-    # all counted as a push that was late while the Mac was awake, which is what it was not.
-    if not args.dry_run and off_tailnet():
+    # excuses a lapse only for a minute this file recorded as having no route, and a MacBook that
+    # dozes for a minute or three is back before anything is stale enough to pull.
+    away = asleep(old)
+    if away and not args.dry_run:
         unreachable(now)
     # Every run ends in a ROUTINE-STATUS line: routine-deliver.py closes this routine's ticket only
     # on a run that says it went well.
@@ -308,15 +331,11 @@ def main(argv):
         # A Mac that turns the Pi away, or a Pi that cannot run ssh at all, is a fault of this path
         # and stays loud; only a route that will not come up is the quiet one.
         if side == "route":
-            if not args.dry_run:
-                # routine-watchdog.py looks once an hour and would read hours of sleep as breakage.
-                unreachable(now)
-            # A Mac that cannot be reached is asleep and pushes nothing by design: saying so every
-            # minute of a night would bury the faults that are real.
-            print("ROUTINE-STATUS: ok the Mac is not answering, so there is nothing to pull: %s"
+            # offbox-watch reports a Mac mini that stays silent, so a lost minute is not said here.
+            print("ROUTINE-STATUS: ok the Mac mini is not answering, so there is nothing to pull: %s"
                   % why)
             return 0
-        print("ROUTINE-STATUS: attention the Mac answers but its live picture cannot be pulled: %s"
+        print("ROUTINE-STATUS: attention the Mac mini answers but its calendar and mail cannot be pulled: %s"
               % why)
         return 0
 
@@ -324,28 +343,28 @@ def main(argv):
     hang_up()
     if doc is None:
         if side == "route":
-            if not args.dry_run:
-                unreachable(now)
-            print("ROUTINE-STATUS: ok the Mac answered and then the route went, so there is "
+            print("ROUTINE-STATUS: ok the Mac mini answered and then the route went, so there is "
                   "nothing to pull: %s" % why)
             return 0
         # The Mac answered a moment ago over this same connection, so a collect that fails or runs
         # out of time on it is this path's own fault and is worth waking somebody for.
-        print("ROUTINE-STATUS: attention the Mac answers but its live picture cannot be pulled: %s"
+        print("ROUTINE-STATUS: attention the Mac mini answers but its calendar and mail cannot be pulled: %s"
               % why)
         return 0
 
+    doc["at"], doc["machine"] = now, "mini"
     if args.dry_run:
         print("would write a picture %.0f seconds newer than the one here"
               % (doc["at"] - (said_at(LIVE) or doc["at"])))
         return 0
 
     wrote = write(doc, now)
-    pulls = counted(now, wrote)
+    # A MacBook that is asleep is not a push that is down.
+    pulls = counted(now, wrote and not away)
     short = thin(doc)
     was = "missing" if old is None else "%d seconds old" % old
     if not wrote:
-        print("ROUTINE-STATUS: ok the Mac pushed while this was collecting, so nothing was "
+        print("ROUTINE-STATUS: ok the MacBook pushed while this was collecting, so nothing was "
               "written")
         return 0
     if short:
@@ -354,12 +373,12 @@ def main(argv):
         return 0
     # A pull is never hidden: a push down for most of an hour is worth a ticket even while the
     # picture stays fresh.
-    if pulls > LOUD:
-        print("ROUTINE-STATUS: attention the Mac's own push to the Pi has been down for %d of the "
+    if pulls > LOUD and not away:
+        print("ROUTINE-STATUS: attention the MacBook's own push to the Pi has been down for %d of the "
               "last hour's minutes, so Sunday's live picture is being pulled instead" % pulls)
         return 0
-    print("ROUTINE-STATUS: ok pulled the Mac's live picture, which was %s (%d %s this hour)"
-          % (was, pulls, "pull" if pulls == 1 else "pulls"))
+    print("ROUTINE-STATUS: ok pulled the calendar and mail from the Mac mini, since the picture was %s "
+          "and the MacBook %s" % (was, "is asleep" if away else "had not pushed"))
     return 0
 
 
