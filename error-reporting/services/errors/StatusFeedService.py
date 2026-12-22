@@ -12,7 +12,7 @@ from urllib.request import Request, urlopen
 
 # The owner's profile reader, deployed beside the services in ../lib.
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "lib"))
-import mtoa_config  # noqa: E402
+import owner_config  # noqa: E402
 
 MONITOR_DIR = os.path.join(os.path.expanduser("~"), "uptime-monitor")
 # The routine run ledger, written by routine-run.py and routine-watchdog.py.
@@ -28,7 +28,7 @@ HIDDEN_NAME_MARKERS = ("Backend", "Error Reporter")
 
 # The name a ticket shows under when it belongs to no site: to a visitor, everything behind the
 # sites is one service.
-INFRASTRUCTURE_NAME = mtoa_config.get("host.status_name", "Cloud Services")
+INFRASTRUCTURE_NAME = owner_config.get("host.status_name", "Cloud Services")
 HOSTLIKE = re.compile(r"(https?://\S+|\b[\w.-]+\.(?:com|org|net|co|io|app|dev)\b(?:/\S*)?)", re.I)
 
 TEMPLATES = {

@@ -443,7 +443,7 @@ class Run:
         log = found_in or self.write_tail(tail)
         bin_dir = os.path.join(self.home, "bin")
         credential = subprocess.run(
-            ["python3", os.path.join(bin_dir, "mtoa_config.py"), "get", "notify.mail_credential",
+            ["python3", os.path.join(bin_dir, "owner_config.py"), "get", "notify.mail_credential",
              "resend-api-key"], stdin=subprocess.DEVNULL, capture_output=True, text=True,
             timeout=HELPER_SECONDS).stdout.strip() or "resend-api-key"
         self.helper([os.path.join(bin_dir, "with-credential.py"), credential + "=RESEND_API_KEY", "--",

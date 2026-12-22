@@ -9,13 +9,13 @@ import subprocess
 from pathlib import Path
 
 def _profile():
-    """The profile reader, mtoa_config.py, loaded by path: from beside this file first, then from
+    """The profile reader, owner_config.py, loaded by path: from beside this file first, then from
     the installed tree."""
     import importlib.util
-    for path in (Path(__file__).resolve().parent / "mtoa_config.py",
-                 Path.home() / "bin" / "mtoa_config.py"):
+    for path in (Path(__file__).resolve().parent / "owner_config.py",
+                 Path.home() / "bin" / "owner_config.py"):
         if path.is_file():
-            spec = importlib.util.spec_from_file_location("mtoa_config", str(path))
+            spec = importlib.util.spec_from_file_location("owner_config", str(path))
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
             return module
@@ -33,7 +33,7 @@ def _profile():
 
 
 def setting(key, default=None):
-    """One value from the owner's profile by dotted key (see mtoa_config.py)."""
+    """One value from the owner's profile by dotted key (see owner_config.py)."""
     return _profile().get(key, default)
 
 

@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.expanduser("~/bin")]
-import mtoa_config  # noqa: E402
+import owner_config  # noqa: E402
 
 LOG = os.path.expanduser(os.environ.get("WAIT_GUARD_LOG", "~/.claude/state/no-timed-waits/blocks.log"))
 # One refused wait is a slip a turn corrects itself; three in a week is the prompt asking for it.
@@ -75,7 +75,7 @@ def body_for(routine, count, since, whys):
 def main():
     now = datetime.datetime.now().astimezone()
     try:
-        repo = mtoa_config.get("github.tickets")
+        repo = owner_config.get("github.tickets")
         if not repo:
             raise ValueError("github.tickets is not set in the profile")
         standing = {m.group(1): i["number"] for i in tickets(repo, "open") for m in [TAG.search(i["title"])] if m}

@@ -12,7 +12,7 @@ LOGS=$HOME/routine-logs
 PROMPT=$HOME/routine-repair/routine-repair.prompt.md
 DELIVER=$HOME/bin/routine-deliver.py
 WITH=$HOME/bin/with-credential.py
-MAIL_CRED=$(python3 "$HOME/bin/mtoa_config.py" get notify.mail_credential resend-api-key)
+MAIL_CRED=$(python3 "$HOME/bin/owner_config.py" get notify.mail_credential resend-api-key)
 
 # 1 until the turn sets its own. Every early exit below is a repair that did not
 # happen, and the report has to read that way rather than as a clean turn.
@@ -81,7 +81,7 @@ TXT
 )
 
 TURN="$LOGS/$ROUTINE-repair.prompt"
-if ! python3 "$HOME/bin/mtoa_config.py" render "$PROMPT" routine-repair > "$LOGS/$ROUTINE-repair.prompt.body"; then
+if ! python3 "$HOME/bin/owner_config.py" render "$PROMPT" routine-repair > "$LOGS/$ROUTINE-repair.prompt.body"; then
   echo "routine-repair: the prompt could not be filled from the profile" >&2
   exit 1
 fi
@@ -97,7 +97,7 @@ fi
   printf -- '- Its run script: `%s/bin/%s-run.sh`\n' "$HOME" "$ROUTINE"
   printf -- '- Your budget: %s seconds from now, and the runner stops you at it.\n' "$LIMIT"
   if [ -n "${TICKET:-}" ]; then
-    TICKETS_REPO=$(python3 "$HOME/bin/mtoa_config.py" get github.tickets)
+    TICKETS_REPO=$(python3 "$HOME/bin/owner_config.py" get github.tickets)
     printf -- '- Its ticket: `%s#%s`, opened for this failure before you started.\n\n' "$TICKETS_REPO" "$TICKET"
   else
     printf -- '- Its ticket: none was filed for this failure.\n\n'

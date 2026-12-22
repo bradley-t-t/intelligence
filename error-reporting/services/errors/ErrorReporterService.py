@@ -29,7 +29,7 @@ with open(CONFIG_PATH) as handle:
 
 # The shared helpers are deployed beside the services rather than inside one.
 sys.path.insert(0, os.path.join(BASE, os.pardir, "lib"))
-import mtoa_config  # noqa: E402  the owner's names, from the profile
+import owner_config  # noqa: E402  the owner's names, from the profile
 
 LOCK = threading.Lock()
 PER_IP = {}
@@ -530,7 +530,7 @@ def origin_allowed(origin):
     if origin in CONFIG["allowed_origins"]:
         return True
     host = origin.split("//", 1)[-1]
-    suffix = CONFIG.get("preview_suffix") or mtoa_config.get("agency.vercel_preview_suffix", "")
+    suffix = CONFIG.get("preview_suffix") or owner_config.get("agency.vercel_preview_suffix", "")
     return bool(suffix) and host.endswith(suffix)
 
 

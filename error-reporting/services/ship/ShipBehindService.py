@@ -7,7 +7,7 @@ import json
 import sys
 import time
 
-import mtoa_config
+import owner_config
 
 # Step 9 of SHIP.md pushes main across minutes after the merge, so an hour without it means it never happened.
 GRACE = 3600
@@ -31,7 +31,7 @@ def age(commit):
 
 def ticket(run, gh_json, dry, source, build, src, lacking, extra):
     """Opens one issue a pair while the build lacks main, and closes its own once the build holds main again."""
-    tickets = mtoa_config.get("github.tickets")
+    tickets = owner_config.get("github.tickets")
     title = TITLE % (build, source)
     found = gh_json("issue", "list", "--repo", tickets, "--state", "open", "-L", "50", "--search",
                     '"build repository" "%s" in:title' % source.split("/")[1], "--json", "number,title") or []
@@ -79,7 +79,7 @@ def behind_builds(run, gh_json, dry):
     """Every pair the profile names, compared. Returns (the build repositories lacking main, why a pair could
     not be compared or ""), so a failed compare reaches the run's status line rather than ending the run."""
     behind, why = [], ""
-    for source, build in sorted((mtoa_config.get("github.elsewhere") or {}).items()):
+    for source, build in sorted((owner_config.get("github.elsewhere") or {}).items()):
         try:
             if pair(run, gh_json, dry, source, build):
                 behind.append(build)

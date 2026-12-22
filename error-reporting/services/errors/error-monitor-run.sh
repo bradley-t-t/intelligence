@@ -29,7 +29,7 @@ RETURN_BY=$(date -u -d "+$((CAP - RESERVE)) seconds" +%Y-%m-%dT%H:%M:%SZ)
 
 # The prompt as this owner's profile fills it in. A prompt that cannot be
 # filled is not run half-filled.
-if ! python3 "$HOME/bin/mtoa_config.py" render "$PROMPT" "$ID" > "$LOGS/$ID.prompt.body"; then
+if ! python3 "$HOME/bin/owner_config.py" render "$PROMPT" "$ID" > "$LOGS/$ID.prompt.body"; then
   echo "$ID: the prompt could not be filled from the profile" | tee "$LOG"
   exit 1
 fi
@@ -77,7 +77,7 @@ fi
 
 # Delivers without a terminal and emails the owner only when needed (rules in routine-deliver.py).
 # The send key goes to that process only, never to the unattended turn; its result is logged.
-MAIL_CRED=$(python3 "$HOME/bin/mtoa_config.py" get notify.mail_credential resend-api-key)
+MAIL_CRED=$(python3 "$HOME/bin/owner_config.py" get notify.mail_credential resend-api-key)
 $HOME/bin/with-credential.py "$MAIL_CRED"=RESEND_API_KEY \
   -- python3 $HOME/bin/routine-deliver.py "$ID" "$STATUS" "$LOG" 2>&1 \
   | sed "s|^|$(date -u +%Y-%m-%dT%H:%M:%SZ)  $ID  |" >> "$LOGS/deliver.log"

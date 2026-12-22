@@ -11,7 +11,7 @@ LOGS=/home/sunday/routine-logs
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 LOG="$LOGS/$ID-$STAMP.log"
 CHECK_LOG="$LOGS/$ID-check.log"
-MAIL_CRED=$(python3 /home/sunday/bin/mtoa_config.py get notify.mail_credential resend-api-key)
+MAIL_CRED=$(python3 /home/sunday/bin/owner_config.py get notify.mail_credential resend-api-key)
 
 mkdir -p "$LOGS"
 set -a

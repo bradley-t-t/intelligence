@@ -21,15 +21,15 @@ from urllib.request import Request, urlopen
 
 
 def _profile():
-    """The owner's profile reader (mtoa_config.py): constants/profiles in the checkout,
+    """The owner's profile reader (owner_config.py): constants/profiles in the checkout,
     or ~/lib or ~/bin on the host."""
     import importlib.util
     here = Path(__file__).resolve().parent
     for path in (here.parents[1] / "constants" / "profiles" / "ProfileConfig.py",
-                 Path.home() / "lib" / "mtoa_config.py",
-                 Path.home() / "bin" / "mtoa_config.py"):
+                 Path.home() / "lib" / "owner_config.py",
+                 Path.home() / "bin" / "owner_config.py"):
         if path.is_file():
-            spec = importlib.util.spec_from_file_location("mtoa_config", str(path))
+            spec = importlib.util.spec_from_file_location("owner_config", str(path))
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
             return module

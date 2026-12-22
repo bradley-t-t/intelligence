@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""The owner's names and settings, from $MTOA_CONFIG, ~/.claude/profile/mtoa.json or
-~/.config/mtoa/mtoa.json. An unset key falls back to DEFAULTS, which name nobody.
+"""The owner's names and settings, from $OWNER_CONFIG or ~/.config/owner/owner.json. An unset key falls back to DEFAULTS, which name nobody.
 
-  mtoa_config.py get <key> [default]   print one value by dotted key (a list or object as JSON)
-  mtoa_config.py path                  print the file in use, or nothing
-  mtoa_config.py show                  print the merged settings as JSON
-  mtoa_config.py render <file> [name]  print a prompt file with the profile's values filled in
+  owner_config.py get <key> [default]   print one value by dotted key (a list or object as JSON)
+  owner_config.py path                  print the file in use, or nothing
+  owner_config.py show                  print the merged settings as JSON
+  owner_config.py render <file> [name]  print a prompt file with the profile's values filled in
 """
 import copy
 import json
@@ -69,12 +68,11 @@ _CACHE = {}
 
 
 def candidates():
-    explicit = os.environ.get("MTOA_CONFIG")
+    explicit = os.environ.get("OWNER_CONFIG")
     if explicit:
         return [Path(explicit).expanduser()]
     home = Path.home()
-    return [home / ".claude" / "profile" / "mtoa.json",
-            home / ".config" / "mtoa" / "mtoa.json"]
+    return [home / ".config" / "owner" / "owner.json"]
 
 
 def path():
@@ -113,7 +111,7 @@ def load():
             if isinstance(data, dict):
                 _merge(merged, data)
         except (OSError, ValueError) as problem:
-            sys.stderr.write("mtoa_config: %s is unreadable (%s); using defaults\n"
+            sys.stderr.write("owner_config: %s is unreadable (%s); using defaults\n"
                              % (found, problem))
     _CACHE.clear()
     _CACHE[key] = merged
@@ -195,7 +193,7 @@ def main(argv):
         try:
             text = Path(argv[2]).read_text(encoding="utf-8")
         except OSError as problem:
-            sys.stderr.write("mtoa_config: cannot read %s (%s)\n" % (argv[2], problem))
+            sys.stderr.write("owner_config: cannot read %s (%s)\n" % (argv[2], problem))
             return 1
         own = get("routines.%s" % argv[3]) if len(argv) > 3 else None
         extra = {k: v for k, v in (own or {}).items() if isinstance(v, str)}

@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.expanduser("~/bin")]
-import mtoa_config  # noqa: E402
+import owner_config  # noqa: E402
 
 HOME = Path(os.environ.get("CONVENTIONS_RECOUNT_HOME", Path.home() / "conventions-recount"))
 CLONES = HOME / "repos"
@@ -119,7 +119,7 @@ def main():
         print("ROUTINE-STATUS: attention the conventions checker is missing, so no repo was counted")
         return 0
     try:
-        tickets = mtoa_config.get("github.tickets")
+        tickets = owner_config.get("github.tickets")
         if not tickets:
             raise Unreadable("github.tickets is not set in the profile")
         names = repos()

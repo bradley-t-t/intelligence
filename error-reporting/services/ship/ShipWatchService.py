@@ -14,7 +14,7 @@ import urllib.request
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [BASE, os.path.expanduser("~/bin"), os.path.join(BASE, os.pardir, "lib")]
-import mtoa_config  # noqa: E402
+import owner_config  # noqa: E402
 ship_behind = __import__("ShipBehindService" if os.path.exists(os.path.join(BASE, "ShipBehindService.py")) else "ship_behind")
 
 SHIP = os.path.expanduser("~/ship")
@@ -143,7 +143,7 @@ def annotation(repo, r):
 
 
 def ticket(repo, r, kind, why):
-    tickets = mtoa_config.get("github.tickets")
+    tickets = owner_config.get("github.tickets")
     title = "ship: %s on %s at %s" % (kind, repo, r["headSha"][:7])
     body = ("The CI run on `main` of %s failed twice and was not reverted.\n\n- Commit: %s (%s)\n- Kind: `%s`\n"
             "- Run: %s\n- Why it was not reverted: %s\n" % (repo, r["headSha"], r["displayTitle"], kind, r["url"], why))
@@ -176,7 +176,7 @@ def push_revert(repo, r, message, branch):
         os.makedirs(os.path.dirname(work), exist_ok=True)
         run("gh", "repo", "clone", repo, work, tries=READ_TRIES)
     run("git", "checkout", "-q", "-B", branch, "origin/main", cwd=work)
-    who = ["-c", "user.name=" + mtoa_config.get("user.git_name"), "-c", "user.email=" + mtoa_config.get("user.git_email")]
+    who = ["-c", "user.name=" + owner_config.get("user.git_name"), "-c", "user.email=" + owner_config.get("user.git_email")]
     if run("git", *who, "revert", "--no-edit", r["headSha"], cwd=work, check=False).returncode:
         run("git", "revert", "--abort", cwd=work, check=False)
         return "the revert conflicts"
@@ -254,7 +254,7 @@ def load(host):
 
 def unloaded_ticket(repo, r, host, why):
     """One open issue a repo: a host that stays down would otherwise file one on every release."""
-    tickets = mtoa_config.get("github.tickets")
+    tickets = owner_config.get("github.tickets")
     title = "ship: live load of %s failed after a release of %s" % (host, repo)
     body = ("%s records no deployment on GitHub, so the live check in its own run passes at once without "
             "loading anything and Ship Watch loads the site directly instead. It did not answer.\n\n"
@@ -396,7 +396,7 @@ def main():
     os.makedirs(SHIP, exist_ok=True)
     state = load_state()
     nodes = []
-    for owner in mtoa_config.get("github.owners") or []:
+    for owner in owner_config.get("github.owners") or []:
         try:
             found = gh_json("api", "graphql", "-f", "query=" + REPOS, "-f", "o=" + owner)
         except Unreachable as error:
@@ -409,7 +409,7 @@ def main():
     served = {h[4:] if h.startswith("www.") else h for h in served if h}
     # A repo built and served from another repository is put out by that repository's deploy, so loading its
     # website field answers off the last build pushed across: the pair ShipBehindService reads is the proof.
-    built_away = set(mtoa_config.get("github.elsewhere") or {})
+    built_away = set(owner_config.get("github.elsewhere") or {})
     repos = []
     # A repo with no deployment and no site to load still releases on main (intelligence's merges install
     # routine files on Sunday), so one pushed inside the window is watched for a red run too.

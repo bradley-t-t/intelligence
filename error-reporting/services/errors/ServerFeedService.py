@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "lib"))
-import mtoa_config  # noqa: E402  the owner's names, from the profile
+import owner_config  # noqa: E402  the owner's names, from the profile
 
 HOME = Path.home()
 ROUTINE_LOGS = HOME / "routine-logs"
@@ -404,7 +404,7 @@ def _sweep_row(spec):
 def routines():
     """Every routine that is meant to be running, and whether it is."""
     rows = []
-    own = mtoa_config.get("host.routines_feed")
+    own = owner_config.get("host.routines_feed")
     for spec in (own if isinstance(own, list) and own else ROUTINES):
         if spec["kind"] in ("service", "timer"):
             reading = _unit_row(spec)

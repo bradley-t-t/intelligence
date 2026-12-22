@@ -13,7 +13,7 @@ HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")/../error-reporting" && pwd)
 # The host is the profile's (host.ssh); SUNDAY_HOST names another for one run.
 profile() {
   local reader
-  for reader in "$HERE/constants/profiles/ProfileConfig.py" "$HOME/bin/mtoa_config.py"; do
+  for reader in "$HERE/constants/profiles/ProfileConfig.py" "$HOME/bin/owner_config.py"; do
     [ -f "$reader" ] && { python3 "$reader" get "$@"; return; }
   done
 }
@@ -81,7 +81,7 @@ require_safe_map() {
 FEED_SOURCE=services/errors/ServerFeedService.py
 check_routines_feed() {
   local served status
-  served=$(ssh -o ConnectTimeout=20 "$HOST" "python3 bin/mtoa_config.py get host.routines_feed" 2>/dev/null)
+  served=$(ssh -o ConnectTimeout=20 "$HOST" "python3 bin/owner_config.py get host.routines_feed" 2>/dev/null)
   status=$?
   if [ "$status" != 0 ]; then
     echo "  the Pi's profile could not be read, so its routine list is unchecked"

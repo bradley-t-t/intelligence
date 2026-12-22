@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.expanduser("~/bin")]
-import mtoa_config  # noqa: E402
+import owner_config  # noqa: E402
 
 RUNS = Path(os.environ.get("STALLED_RUNS_HOME", Path.home() / "runs"))
 SKILLS = ["conventions", "orchestrate"]
@@ -243,7 +243,7 @@ def body_for(tag, lines):
 def main():
     today = datetime.date.today().isoformat()
     try:
-        tickets = mtoa_config.get("github.tickets")
+        tickets = owner_config.get("github.tickets")
         if not tickets:
             raise ValueError("github.tickets is not set in the profile")
         listed = json.loads(subprocess.run(

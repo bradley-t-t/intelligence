@@ -4,12 +4,12 @@
     ~/bin/with-credential.py <credential-name>=<ENV_VAR> [...] -- <command> [args...]
 
 A credential the store doesn't hold is named on stderr and left unset. The store is `secrets.backend`
-in the profile, or MTOA_SECRETS_BACKEND for one run: cryptofort, env, keychain or 1password.
+in the profile, or SECRETS_BACKEND for one run: cryptofort, env, keychain or 1password.
 A silent vault gets 20 seconds per call. Its handshake is retried with a growing pause, and the
 first try waits only 5 seconds because a handshake that is going to answer answers in about one,
 doubling toward the 20-second cap on each try, until a 150-second budget runs out
-(MTOA_VAULT_START_FIRST_TIMEOUT, MTOA_VAULT_START_TIMEOUT, MTOA_VAULT_CALL_TIMEOUT,
-MTOA_VAULT_START_BUDGET, MTOA_VAULT_START_TRIES).
+(VAULT_START_FIRST_TIMEOUT, VAULT_START_TIMEOUT, VAULT_CALL_TIMEOUT,
+VAULT_START_BUDGET, VAULT_START_TRIES).
 """
 
 import json
@@ -24,14 +24,14 @@ from pathlib import Path
 
 
 def _profile_value(key, default=None):
-    """One value from the owner's profile (mtoa_config.py), or the default."""
+    """One value from the owner's profile (owner_config.py), or the default."""
     import importlib.util
     here = Path(__file__).resolve().parent
-    for path in (here / "mtoa_config.py",
+    for path in (here / "owner_config.py",
                  here.parents[1] / "constants" / "profiles" / "ProfileConfig.py",
-                 Path.home() / "bin" / "mtoa_config.py"):
+                 Path.home() / "bin" / "owner_config.py"):
         if path.is_file():
-            spec = importlib.util.spec_from_file_location("mtoa_config", str(path))
+            spec = importlib.util.spec_from_file_location("owner_config", str(path))
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
             return module.get(key, default)
@@ -40,19 +40,19 @@ def _profile_value(key, default=None):
 
 # Seconds the vault gets to answer. A store that accepts the connection and then goes silent would
 # otherwise hang the caller forever; past this, the credential is left unset.
-VAULT_START_TIMEOUT = float(os.environ.get("MTOA_VAULT_START_TIMEOUT", "20"))
-VAULT_CALL_TIMEOUT = float(os.environ.get("MTOA_VAULT_CALL_TIMEOUT", "20"))
+VAULT_START_TIMEOUT = float(os.environ.get("VAULT_START_TIMEOUT", "20"))
+VAULT_CALL_TIMEOUT = float(os.environ.get("VAULT_CALL_TIMEOUT", "20"))
 
 # Seconds. A slow-opening store stalls the handshake for minutes, so tries share this budget with
 # doubling pauses; 150s plus 30s of pauses stays under the watchdog's 300s for its mail helper.
-VAULT_START_BUDGET = float(os.environ.get("MTOA_VAULT_START_BUDGET", "150"))
-VAULT_START_TRIES = max(1, int(os.environ.get("MTOA_VAULT_START_TRIES", "6")))
-VAULT_RETRY_PAUSE = float(os.environ.get("MTOA_VAULT_RETRY_PAUSE", "1"))
-VAULT_RETRY_PAUSE_CAP = float(os.environ.get("MTOA_VAULT_RETRY_PAUSE_CAP", "15"))
+VAULT_START_BUDGET = float(os.environ.get("VAULT_START_BUDGET", "150"))
+VAULT_START_TRIES = max(1, int(os.environ.get("VAULT_START_TRIES", "6")))
+VAULT_RETRY_PAUSE = float(os.environ.get("VAULT_RETRY_PAUSE", "1"))
+VAULT_RETRY_PAUSE_CAP = float(os.environ.get("VAULT_RETRY_PAUSE_CAP", "15"))
 
 # Seconds for the first try, sized to the slowest healthy handshake (about 3s under load) so a
 # stall costs 5s, not 20; later tries double toward VAULT_START_TIMEOUT.
-VAULT_START_FIRST_TIMEOUT = float(os.environ.get("MTOA_VAULT_START_FIRST_TIMEOUT", "5"))
+VAULT_START_FIRST_TIMEOUT = float(os.environ.get("VAULT_START_FIRST_TIMEOUT", "5"))
 
 
 class VaultUnreachable(RuntimeError):
@@ -213,9 +213,9 @@ class EnvFile:
     """NAME=value lines in a file only its owner can read."""
 
     def __init__(self, path=None):
-        self.path = Path(path or os.environ.get("MTOA_SECRETS_FILE")
+        self.path = Path(path or os.environ.get("SECRETS_FILE")
                          or _profile_value("secrets.env_file")
-                         or Path.home() / ".config" / "mtoa" / "secrets.env").expanduser()
+                         or Path.home() / ".config" / "owner" / "secrets.env").expanduser()
         if not self.path.is_file():
             raise RuntimeError("no secrets file at %s" % self.path)
         if os.name == "posix" and self.path.stat().st_mode & 0o077:
@@ -290,17 +290,17 @@ def open_vault(tries=None, budget=None):
 
 def open_backend():
     """The store the profile names, opened once for every credential asked for."""
-    kind = (os.environ.get("MTOA_SECRETS_BACKEND")
+    kind = (os.environ.get("SECRETS_BACKEND")
             or _profile_value("secrets.backend") or "env").lower()
     if kind == "cryptofort":
         return open_vault()
     if kind == "env":
         return EnvFile()
     if kind == "keychain":
-        return Command(lambda name: ["security", "find-generic-password", "-s", "mtoa",
+        return Command(lambda name: ["security", "find-generic-password", "-s", "owner",
                                      "-a", name, "-w"], "the Keychain")
     if kind in ("1password", "op"):
-        vault = _profile_value("secrets.op_vault") or "mtoa"
+        vault = _profile_value("secrets.op_vault") or "owner"
         return Command(lambda name: ["op", "read", "op://%s/%s/credential" % (vault, name)],
                        "1Password")
     raise RuntimeError("secrets.backend %r is not one of cryptofort, env, keychain, "

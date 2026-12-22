@@ -6,7 +6,7 @@ set -uo pipefail
 SHIP=/home/sunday/ship
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
-OWNERS=$(python3 /home/sunday/bin/mtoa_config.py get github.owners | python3 -c 'import json,sys; print(" ".join(json.load(sys.stdin)))')
+OWNERS=$(python3 /home/sunday/bin/owner_config.py get github.owners | python3 -c 'import json,sys; print(" ".join(json.load(sys.stdin)))')
 
 for host in trenton-mac trentons-desktop; do
   timeout 1800 ssh -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15 "$host" \

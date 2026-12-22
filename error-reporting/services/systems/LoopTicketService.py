@@ -117,9 +117,9 @@ def remember(repo, key, number, day):
 def tickets_repo():
     """The ticket queue named in the owner's profile, or this repository where none is set."""
     for path in (HERE.parents[1] / "constants" / "profiles" / "ProfileConfig.py",
-                 pathlib.Path.home() / "bin" / "mtoa_config.py"):
+                 pathlib.Path.home() / "bin" / "owner_config.py"):
         if path.is_file():
-            spec = importlib.util.spec_from_file_location("mtoa_config", str(path))
+            spec = importlib.util.spec_from_file_location("owner_config", str(path))
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
             repo = module.get("github.tickets", "")

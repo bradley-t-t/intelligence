@@ -8,7 +8,7 @@ DELIVER=$HOME/bin/routine-deliver.py
 WITH=$HOME/bin/with-credential.py
 
 if python3 "$DELIVER" --overdue "$LOGS" >/dev/null 2>&1; then
-  MAIL_CRED=$(python3 "$HOME/bin/mtoa_config.py" get notify.mail_credential resend-api-key)
+  MAIL_CRED=$(python3 "$HOME/bin/owner_config.py" get notify.mail_credential resend-api-key)
   "$WITH" "$MAIL_CRED"=RESEND_API_KEY \
     -- python3 "$DELIVER" --sweep "$LOGS" 2>&1 \
     | sed "s|^|$(date -u +%Y-%m-%dT%H:%M:%SZ)  repair-sweep  |" >> "$LOGS/deliver.log"
