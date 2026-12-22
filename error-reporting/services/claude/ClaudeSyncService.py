@@ -482,6 +482,16 @@ def on_main(repo_path):
     return shown.stdout if shown.returncode == 0 else None
 
 
+def install_now():
+    """Runs routine-install.sh with a fresh fetch of main, the one way a tracked file reaches the Pi."""
+    script = os.path.expanduser("~/bin/routine-install.sh")
+    try:
+        subprocess.run([script, "install", "--now"], env=dict(os.environ, ROUTINE_INSTALL_FETCH_EVERY="0"),
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
 def installed_differs():
     """The installed claude-sync files that aren't the copy on main."""
     out = []
@@ -811,6 +821,18 @@ def setup_report(label, diff, removable):
 def setup_pass(machines, up, dry_run, state, held_by):
     """Compares each machine's skills, hooks, CLAUDE.md and settings hooks with the Mac's. Returns
     (lines to print, attention); notes go out as @setup lines so the status line is unchanged."""
+    # Raised in report mode too: only a landed change may change the skip list or this code.
+    why = fetch_main()
+    changed = [] if why else installed_differs()
+    caught_up = []
+    if changed:
+        # routine-install.sh fetches main at most every few minutes, so a merge just before this run
+        # leaves the Pi one landing behind the main fetched above. Installing from main now tells that
+        # apart from a copy changed on the Pi: only what still differs afterwards is a finding.
+        install_now()
+        still = installed_differs()
+        caught_up = [name for name in changed if name not in still]
+        changed = still
     listing = read_skiplist(SKIP_PATH)
     if listing is None:
         # A missing list copies nothing, and says so, since every hourly run would otherwise end ok.
@@ -819,9 +841,12 @@ def setup_pass(machines, up, dry_run, state, held_by):
     mode, skip, remove, shared, skip_notes, unsure, own = listing
     shared = set(shared)
     refused = []
-    # Raised in report mode too: only a landed change may change the skip list or this code.
-    why = fetch_main()
-    changed = [] if why else installed_differs()
+    if caught_up:
+        # The running code may be the older copy, so the run that caught up only reports.
+        skip_notes.append("%s %s one landing behind main and %s installed from main now, so this run only "
+                          "reports" % (", ".join(caught_up), "was" if len(caught_up) == 1 else "were",
+                                       "was" if len(caught_up) == 1 else "were"))
+        mode = "report"
     if why:
         refused.append("claude-sync can't confirm its files are the copies on main (%s), so this run only reports" % why)
         mode = "report"
