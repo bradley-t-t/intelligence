@@ -64,15 +64,16 @@ SPENT_HOURS = 24
 SKIP_HOLD_CAP = 3
 # A remove line names exactly one thing, with no wildcard anywhere: one file under skills/
 # or hooks/, or one hook entry as hook:<event>:<matcher>:<script>. "pi:" or "pi,pc:" may come first.
-REMOVE_FILES = re.compile(r"^(?:(?:mac|pi|pc)(?:,(?:mac|pi|pc))*:)?(?:skills|hooks)/(?:[^*?\[\]/]+/)*[^*?\[\]/]+$")
-REMOVE_HOOK = re.compile(r"^(?:(?:mac|pi|pc)(?:,(?:mac|pi|pc))*:)?hook:[^*?\[\]:]+:[^*?\[\]:]*:[^*?\[\]:/]+$")
+REMOVE_FILES = re.compile(r"^(?:(?:mac|mini|pi|pc)(?:,(?:mac|mini|pi|pc))*:)?(?:skills|hooks)/(?:[^*?\[\]/]+/)*[^*?\[\]/]+$")
+REMOVE_HOOK = re.compile(r"^(?:(?:mac|mini|pi|pc)(?:,(?:mac|mini|pi|pc))*:)?hook:[^*?\[\]:]+:[^*?\[\]:]*:[^*?\[\]:/]+$")
 LIST_LINES = 40
-MACHINE_PREFIX = re.compile(r"^((?:mac|pi|pc)(?:,(?:mac|pi|pc))*):(.*)$")
+MACHINE_PREFIX = re.compile(r"^((?:mac|mini|pi|pc)(?:,(?:mac|mini|pi|pc))*):(.*)$")
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "-o", "ServerAliveInterval=15"]
 
 DEFAULTS = {
     "machines": {
         "mac": {"label": "Mac", "ssh": "trenton-mac"},
+        "mini": {"label": "Mac mini", "ssh": "trenton-mini"},
         "pc": {"label": "PC", "ssh": "trentons-desktop"},
         # The Pi runs this, so its own ~/.claude is read without ssh.
         "pi": {"label": "Pi", "ssh": None},
@@ -83,9 +84,10 @@ DEFAULTS = {
 }
 
 SIDES = ("mac", "pc")
-# The setup pass copies the Mac's ~/.claude to these. The Pi has no Claude app, so it is not in
-# SIDES, where every app category would read it as "no file".
-SETUP_SIDES = ("pi", "pc")
+# The setup pass copies the MacBook's ~/.claude to these. The Pi has no Claude app, so it is not in
+# SIDES, where every app category would read it as "no file"; SIDES merges two machines, so the Mac mini
+# is not in it either.
+SETUP_SIDES = ("pi", "pc", "mini")
 # The Finish Loop hook's settings lines. Raised when missing anywhere: a line lost on the Mac would
 # otherwise be copied out as the truth.
 REQUIRED_HOOKS = ("hook:Stop::finish-loop.py", "hook:SessionStart::finish-loop.py",
@@ -385,7 +387,7 @@ def read_skiplist(path):
             mode = line[len("mode: "):]
         elif line.startswith("sections:"):
             sections = [name.strip() for name in line[len("sections:"):].split(";") if name.strip()]
-        elif re.match(r"^own (mac|pi|pc):", line):
+        elif re.match(r"^own (mac|mini|pi|pc):", line):
             side, names = line[len("own "):].split(":", 1)
             own.setdefault(side, []).extend(name.strip() for name in names.split(";") if name.strip())
         elif re.match(r"^remove \S+$", line):
@@ -895,7 +897,7 @@ def setup_pass(machines, up, dry_run, state, held_by):
     extras = {}
     for side in SETUP_SIDES:
         label = machines[side]["label"]
-        if side != "pi" and side not in up:
+        if side in SIDES and side not in up:
             out.append("@setup note: the %s is off or asleep, so its setup wasn't compared" % label)
             continue
         # Each machine on its own: one that breaks doesn't stop the next one.
@@ -906,6 +908,8 @@ def setup_pass(machines, up, dry_run, state, held_by):
                                          headings, "mac" in up)
             out += lines
             attention += found
+        except Offline as error:  # a machine outside SIDES is not probed first, so it is found off here
+            out.append("@setup note: the %s is off or asleep (%s), so its setup wasn't compared" % (label, error))
         except Exception as error:
             out.append("@setup note: the %s's setup compare broke: %s" % (label, error))
             attention += ["the setup sync broke on the %s: %s" % (label, error)] if apply_on else []

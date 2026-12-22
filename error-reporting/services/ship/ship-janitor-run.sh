@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ShipJanitorService.py (as ~/ship/ship-janitor.py) pushes unpushed commits here and over ssh on the
-# Mac and PC, where it also deletes finished worktrees and branches. Report: ~/ship/janitor.json.
+# MacBook, Mac mini and PC, where it also deletes finished worktrees and branches. Report: ~/ship/janitor.json.
 set -uo pipefail
 
 SHIP=/home/sunday/ship
@@ -8,7 +8,7 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 OWNERS=$(python3 /home/sunday/bin/owner_config.py get github.owners | python3 -c 'import json,sys; print(" ".join(json.load(sys.stdin)))')
 
-for host in trenton-mac trentons-desktop; do
+for host in trenton-mac trenton-mini trentons-desktop; do
   timeout 1800 ssh -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15 "$host" \
     "python3 - $OWNERS" < "$SHIP/ship-janitor.py" > "$TMP/$host.json" 2> "$TMP/$host.err"
   echo $? > "$TMP/$host.code"
@@ -21,7 +21,7 @@ import datetime, json, os, sys
 tmp, out = sys.argv[1], sys.argv[2]
 merged = {"at": datetime.datetime.now().isoformat(timespec="seconds"), "machines": {}, "unreachable": [],
           "pushed": [], "swept": [], "left": [], "errors": [], "dropped": [], "kept": []}
-for host in ("trenton-mac", "trentons-desktop", "pi"):
+for host in ("trenton-mac", "trenton-mini", "trentons-desktop", "pi"):
     code = int(open(os.path.join(tmp, host + ".code")).read())
     err = open(os.path.join(tmp, host + ".err"), errors="ignore").read().strip()[-300:]
     try:

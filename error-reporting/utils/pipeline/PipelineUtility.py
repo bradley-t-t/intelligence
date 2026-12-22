@@ -5,7 +5,9 @@ HOME = os.path.expanduser("~")
 PIPE = os.path.join(HOME, "pipeline")
 LEADS = os.path.join(PIPE, "leads.json")
 STATE = os.path.join(PIPE, "state.json")
-MAC = os.environ.get("PIPELINE_MAC", "trenton-mac")
+MAC = os.environ.get("PIPELINE_MAC", "trenton-mini")
+# The owner reads the reports on the MacBook, so it takes a copy too whenever it is on.
+MACBOOK = "trenton-mac"
 STAGES = ["New", "Talking", "Proposal out", "Waiting on timing", "Won", "Lost"]
 OPEN = ["New", "Talking", "Proposal out", "Waiting on timing"]
 
@@ -37,7 +39,6 @@ def lead_keys(lead):
 def all_keys(doc):
     return {l["id"]: lead_keys(l) for l in doc.get("leads", [])}
 
-# The Mac only gets a copy of the report; the Mac being off is normal, never a failure.
 _MAC_UP = None
 
 def mac_up(timeout=6):
@@ -56,24 +57,28 @@ def mac_up(timeout=6):
 REPORTS = os.path.join(HOME, "Documents", "Business")
 
 def publish(src, name):
-    """Puts a report in ~/Documents/Business on the Pi and copies it to the Mac if it answers.
-    Never raises for the Mac. Returns (path on the Pi, "copied to the Mac" | "Mac off" | why)."""
+    """Puts a report in ~/Documents/Business on the Pi and copies it to each Mac that answers.
+    Never raises for a Mac. Returns (path on the Pi, what each Mac did)."""
     os.makedirs(REPORTS, exist_ok=True)
     dst = os.path.join(REPORTS, name)
     tmp = os.path.join(REPORTS, "." + name + ".tmp")
     shutil.copyfile(src, tmp)
     os.replace(tmp, dst)
-    if not mac_up():
-        return dst, "Mac off"
+    return dst, "; ".join("%s: %s" % (label, copy_to(host, dst, name))
+                          for label, host in (("Mac mini", MAC), ("MacBook", MACBOOK)))
+
+def copy_to(host, path, name):
+    """Copies a report into ~/Documents/Business on one Mac, replaced in place: "copied" | "off" | why not."""
+    o = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=8"]
     try:
-        o = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=8"]
-        ok = subprocess.run(["ssh"] + o + [MAC, "mkdir -p ~/Documents/Business"], capture_output=True, timeout=60).returncode == 0 \
-            and subprocess.run(["scp", "-q"] + o + [dst, "%s:Documents/Business/.%s.tmp" % (MAC, name)], capture_output=True, timeout=180).returncode == 0 \
-            and subprocess.run(["ssh"] + o + [MAC, 'mv -f ~/Documents/Business/".%s.tmp" ~/Documents/Business/"%s"' % (name, name)],
+        if subprocess.run(["ssh"] + o + [host, "mkdir -p ~/Documents/Business"], capture_output=True, timeout=60).returncode:
+            return "off"
+        ok = subprocess.run(["scp", "-q"] + o + [path, "%s:Documents/Business/.%s.tmp" % (host, name)], capture_output=True, timeout=180).returncode == 0 \
+            and subprocess.run(["ssh"] + o + [host, 'mv -f ~/Documents/Business/".%s.tmp" ~/Documents/Business/"%s"' % (name, name)],
                                capture_output=True, timeout=60).returncode == 0
-        return dst, "copied to the Mac" if ok else "the Mac did not take the copy"
+        return "copied" if ok else "did not take the copy"
     except Exception as e:
-        return dst, "the Mac did not take the copy (%s)" % type(e).__name__
+        return "did not take the copy (%s)" % type(e).__name__
 
 # No money amounts may appear on the page.
 import re as _re
