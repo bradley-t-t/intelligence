@@ -1,6 +1,6 @@
 #!/bin/sh
 # Installs or updates the Supabase CLI agent on this Mac; safe to run again.
-# Then `ssh trenton-mac ~/bin/mac-supabase <args>` runs the Supabase CLI in the GUI session.
+# It lives on the Mac mini, which is always on. `ssh trenton-mini ~/bin/mac-supabase <args>` runs the Supabase CLI in the GUI session.
 set -eu
 
 HERE=$(cd "$(dirname "$0")" && pwd)
