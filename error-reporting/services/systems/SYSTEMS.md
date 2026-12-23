@@ -70,18 +70,18 @@ One chart per system, built from its entry by `SystemDrawingService.py`. Boxes a
 
 ## Showing a chart
 
-Only a stored chart goes in the chat: the file in `drawings/` that `build` wrote from `systems.json`. Print it from the repo root with
+Only a stored chart goes in the chat: the file in `drawings/` that `build` wrote from `systems.json`. It goes in as a PNG, so the owner sees it in the conversation itself. Make the PNG from the repo root with
 
 ```bash
-python3 error-reporting/services/systems/SystemDrawingService.py chat <name>
+python3 error-reporting/services/systems/SystemDrawingService.py png <name>
 ```
 
-where the name is a slug, `overview`, or a file name in `drawings/prior`, and pass what it prints to the diagram tool unchanged. `chat` refuses a file that is not what `systems.json` gives, so run `build` first after an edit.
+where the name is a slug, `overview`, or a file name in `drawings/prior`, and send the path it prints with `SendUserFile` (`display` set to `render`), the chart's name as the caption. Do this every time a system is shown, whatever words asked for it, and never send the SVG or put it through the diagram tool. `png` refuses a file that is not what `systems.json` gives, so run `build` first after an edit.
 
 - Never draw a system's chart by hand, unasked: not a design, a proposal, a part of a system or a system with no entry. Say those in words. A chart is shown only once the entry it comes from exists. A visual the owner's own latest message asks for may be drawn, unless that message names a system with an entry or asks for the Systems Index, and then only the stored chart goes in.
 - Show nothing beside it that no system holds and the owner did not ask for: no extra diagram, graph or picture.
-- The diagram tool's own rules (sentence case, its own palette, short subtitles) never apply to a system's chart. The chart comes out of `SystemDrawingService.py` already worded and colored by this file, and it reads the same in the chat as on the page.
-- The hook `~/.claude/hooks/stored-charts-only.py`, on both Macs, the Pi and the PC, lets in a stored chart, or a visual the owner's latest message asks for. It refuses a drawn one when that message names a system with an entry or asks for the Systems Index, unless the message says it wants something other than the stored chart.
+- The chart comes out of `SystemDrawingService.py` already worded and colored by this file, and it reads the same in the chat as on the page.
+- The hook `~/.claude/hooks/stored-charts-only.py`, on both Macs, the Pi and the PC, guards the chat's drawing tools. It sends a stored chart back to go in as a PNG, and lets in a visual the owner's latest message asks for. It refuses a drawn one when that message names a system with an entry or asks for the Systems Index, unless the message says it wants something other than the stored chart.
 
 ## Understand
 
