@@ -23,7 +23,9 @@ import subprocess
 import sys
 
 HOME = os.path.expanduser("~")
-REPO = HOME + "/work/intelligence"
+# The review's own clone, which routine-review-run.sh keeps at origin/main. A checkout other sessions
+# share can be mid-reclone or on another branch at the moment the facts are collected.
+REPO = os.environ.get("ROUTINE_REVIEW_REPO", HOME + "/routine-review/intelligence")
 WINDOW = datetime.timedelta(hours=24)
 TIMEOUT = 180
 
