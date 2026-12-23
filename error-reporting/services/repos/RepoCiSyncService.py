@@ -17,7 +17,11 @@ left for a turn to answer.
 
 Prints one line per repo it acted on, and nothing when every copy matches. Exits 1 if gh failed.
 """
-import base64, json, subprocess, sys
+import base64, json, os, subprocess, sys
+from pathlib import Path
+
+sys.path.insert(0, os.environ.get("REPO_UPKEEP_HOME", str(Path.home() / "repo-upkeep")))
+from snapshot import NOT_HIS  # noqa: E402
 
 OWNERS = ["bradley-t-t", "TaylorURL"]
 BRANCH = "fix/ci-caller-sync"
@@ -84,7 +88,7 @@ def repos():
         cursor = None
         while True:
             page = graphql(QUERY, login=login, cursor=cursor)["repositoryOwner"]["repositories"]
-            found += page["nodes"]
+            found += [n for n in page["nodes"] if n["nameWithOwner"].lower() not in NOT_HIS]
             if not page["pageInfo"]["hasNextPage"]:
                 break
             cursor = page["pageInfo"]["endCursor"]

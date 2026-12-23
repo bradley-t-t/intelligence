@@ -3,10 +3,15 @@
 Actions bumps and small (patch or minor) dependency bumps the required check proved, testing every open
 dependabot PR each hour against the four small-bump conditions in constants/repos/standard.md.
 Prints one line per action; exits 1 if gh failed. --dry-run reads everything and changes nothing."""
-import base64, json, re, subprocess, sys
+import base64, json, os, re, subprocess, sys
+from pathlib import Path
 
-# The same two owners snapshot.py walks.
-SCOPE = "is:pr is:open org:TaylorURL user:bradley-t-t"
+sys.path.insert(0, os.environ.get("REPO_UPKEEP_HOME", str(Path.home() / "repo-upkeep")))
+from snapshot import NOT_HIS  # noqa: E402
+
+# The same two owners snapshot.py walks, less the repositories that are not his.
+SCOPE = "is:pr is:open org:TaylorURL user:bradley-t-t" + "".join(
+    " -repo:" + r for r in sorted(NOT_HIS))
 QUERY = """
 query($q:String!) {
   search(query:$q, type:ISSUE, first:50) {

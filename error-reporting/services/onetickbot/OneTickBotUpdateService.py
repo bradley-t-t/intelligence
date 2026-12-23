@@ -569,6 +569,9 @@ def observe(state):
 
 
 STEPS = {"look": RETRY, "land": 2 * 3600, "pi": 3600, "mac": RETRY, "windows": RETRY}
+# The heartbeat catches a Pi that is offline, not one that is up but cannot reach RuneLite, the OSRS
+# config or GitHub; past this long blind a game update could land unseen, so the run says so.
+BLIND_LIMIT = 6 * 3600
 
 
 def main():
@@ -577,16 +580,22 @@ def main():
     try:
         target = observe(state)
     except NetAway as e:
-        # Logged, never reported: a ticket needs the internet just lost, and the heartbeat workflow
-        # already tickets a Pi that is offline.
+        # Logged and quiet at first: a short outage mends itself, and the heartbeat workflow
+        # already tickets a Pi that is offline. Past BLIND_LIMIT the tick starts a pass, which
+        # reports attention through the runner until a tick sees the internet again.
         blind = state.setdefault("net_blind_since", time.time())
         save_state(state)
         waited = int(time.time() - blind)
         log(f"the internet did not answer ({e}); blind for {waited // 60}m, "
             "the next tick looks again")
         if tick_only:
-            sys.exit(3)
-        print("ROUTINE-STATUS: ok")
+            sys.exit(0 if waited >= BLIND_LIMIT else 3)
+        if waited >= BLIND_LIMIT:
+            print(f"ROUTINE-STATUS: attention OneTickBot update has not reached RuneLite, the OSRS "
+                  f"config or GitHub for over {BLIND_LIMIT // 3600} hours, so a game update would go "
+                  "unseen")
+        else:
+            print("ROUTINE-STATUS: ok")
         sys.exit(0)
     state.pop("net_blind_since", None)
     owed = needs(state, target)
