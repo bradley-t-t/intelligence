@@ -5994,6 +5994,33 @@
           ["silent", "history", "Not flagged", "miss"]
         ]
       }
+    },
+    {
+      "slug": "session-overdue",
+      "name": "Overdue Sessions",
+      "project": "Claude Setup",
+      "goal": "Show how far each long chat session has got and raise one that runs past its time budget without finishing a step, so the owner never has to ask a session whether it is done.",
+      "stock": "An overdue session is a chat session on the Pi, the Mac mini or the MacBook still working in a turn that started more than 4 hours ago, with no step on its task list finished in the last hour. The system wants none.",
+      "keep": "low",
+      "files": ["intelligence:error-reporting/services/claude/SessionOverdueService.py", "pi:~/bin/session-overdue.py", "the Overdue sessions step in the Claude sync job's run script", "pi:~/routine-logs/session-overdue-latest.log (made by a run)"],
+      "checked": "2026-12-23",
+      "now": {
+        "nodes": [
+          ["turns", "Long Turns\nA chat session keeps working\non one request for hours.", 0, 1, "part"],
+          ["late", "Overdue Sessions\nA turn past 4 hours with no step\nfinished in the last hour.", 1, 1, "stock"],
+          ["ends", "Step Finished or Turn Ends\nThe session finishes a step\nor closes its turn.", 2, 1, "part"],
+          ["count", "Hourly Session Count\nAt ten to each hour it lists every\nworking session over an hour old\nwith its steps done and its age.", 1, 0, "part", "claude-setup-sync"],
+          ["door", "Routine Failure Door\nAn overdue session puts the hourly\nrun in attention, which opens a ticket.", 2, 0, "part", "routine-failure-door"],
+          ["wrap", "Wrap-Up Message\nNo overdue session is told to wrap\nup, so it runs on until the owner asks.", 1, 2, "miss"]
+        ],
+        "edges": [
+          ["turns", "late", "Runs past its budget"],
+          ["late", "ends", "Finishes a step"],
+          ["late", "count", "Is counted", "info"],
+          ["count", "door", "Fails", "info"],
+          ["wrap", "late", "Never told", "miss"]
+        ]
+      }
     }
   ]
 }
