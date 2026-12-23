@@ -20,9 +20,11 @@ REBUILDABLE = {"node_modules", "dist", "build", "out", ".next", ".vercel", ".tur
 DAY = 86400
 # How far back the HEAD log is read for a commit another agent's reset or branch delete left behind.
 DROP_DAYS = 3
-# Dot folders of a whole home folder that only tools refill: the walk skips them on the Pi.
+# Folders of a whole home folder that hold no live work: the walk skips them on the Pi. The dot folders are
+# caches only tools refill; Archives holds frozen copies kept on purpose after a removal, often of a repository
+# GitHub no longer has, so there is nothing in them to push and nothing to raise.
 HOME_CACHES = {".cache", ".npm", ".gradle", ".deno", ".java", ".keras", ".m2", ".cargo", ".rustup", ".nvm",
-               ".pyenv", ".mozilla", ".pki", ".dbus", ".runelite", ".hawtjni", "Trash", "node_modules"}
+               ".pyenv", ".mozilla", ".pki", ".dbus", ".runelite", ".hawtjni", "Trash", "node_modules", "Archives"}
 # Written into a folder whose files have been rescued, so a later run names the branch, not pushes it twice.
 RESCUED = ".rescued-to-origin"
 # One row a try of the local model each routine turn runs first, with the second it ended and how long it ran.
@@ -438,6 +440,14 @@ def why_not(path, branch, main, busy, tracks):
 
 
 def tend(cwd, busy):
+    # A checkout whose origin push address is not a GitHub address has had pushing switched off on purpose,
+    # like the clones of bradley-t-t/sunday made before its history was rewritten (pushurl no-push-old-history):
+    # what they hold must never go up. Named and left, not tried and raised every night.
+    push_to = git(cwd, "remote", "get-url", "--push", "origin", check=False)
+    if "github.com" not in push_to.lower():
+        report["left"].append({"path": cwd, "reason": "origin's push address is %r, so pushing is switched off "
+                               "here on purpose: nothing is pushed or swept" % push_to})
+        return
     known = known_heads(cwd)
     try:
         git(cwd, "fetch", "origin") if DRY else git(cwd, "fetch", "--prune", "origin")
