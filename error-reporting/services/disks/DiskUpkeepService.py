@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cleans every machine once a day from 02:00 and counts caps.json on each run.
+"""Cleans every machine once a day from 02:00, files loose files on the Macs and the PC, and counts caps.json on each run.
 Args: --dry-run, --force, --device <name>, show, caps <machine>; only self-rebuilding junk is deleted."""
 
 import base64
@@ -32,6 +32,10 @@ UNREACHED_DAYS = 3      # missed this long in a row, a machine is raised every r
 UNCOUNTED_HOURS = 6     # a machine that answers but whose caps fail this long is raised every run
 REMOTE_PS1 = "disk-upkeep-clean.ps1"
 CAPS_PATH = os.path.join(BASE, "caps.json")
+FILING_PATH = os.path.join(BASE, "filing.py")
+LAYOUT_PATH = os.path.join(BASE, "layout.json")
+FILED = re.compile(r"^@filed (\d+) failed=(\d+) busy=(\d+)$", re.M)
+UNFILED_DAYS = 3        # a machine that answers but whose files fail to be filed this long is raised
 REMOTE_CAPS = "disk-upkeep-caps.py"
 CAP_UNITS = ("count", "bytes", "days", "lines")
 # An expire row deletes for good, so it reaches only the folders an archive row made itself,
@@ -990,6 +994,40 @@ def caps_for(device, rows, dry, saved, now):
     return result
 
 
+def file_loose(device, entry, now, dry, force):
+    """Runs filing.py on a Mac or the PC once a day: loose files go into layout.json's folders under
+    one naming style. Returns a line for the log, or None when there is nothing to say."""
+    if device["kind"] not in ("mac", "windows") or \
+            (not dry and not force and entry.get("filed_at", 0) >= cycle_start(now)):
+        return None
+    try:
+        with open(FILING_PATH, encoding="utf-8") as handle:
+            source = handle.read()
+        with open(LAYOUT_PATH, encoding="utf-8") as handle:
+            layout = json.dumps(json.load(handle))
+        source += "\nrun(json.loads(%r), %r)\n" % (layout, dry)
+        python = "python" if device["kind"] == "windows" else "python3"
+        result = subprocess.run(ssh(device) + [python + " -"], input=source.encode(),
+                                capture_output=True, timeout=600)
+        out = result.stdout.decode(errors="replace").replace("\r", "")
+        counts = FILED.search(out)
+        if result.returncode or not counts:
+            raise RuntimeError((result.stderr.decode(errors="replace") or "it printed nothing").strip()[-200:])
+        filed, failed, _ = map(int, counts.groups())
+        if failed:
+            raise RuntimeError("; ".join(l[8:] for l in out.splitlines() if l.startswith("@failed "))[:200])
+    except Exception as error:
+        if not dry:
+            entry["unfiled_since"] = entry.get("unfiled_since") or now
+        return "%s: loose files not filed (%s)" % (device["name"], str(error)[-200:])
+    if not dry:
+        entry["filed_at"] = now
+        entry.pop("unfiled_since", None)
+    moved = [l[6:] for l in out.splitlines() if l.startswith("@file ")]
+    return "%s: %s %d loose files%s" % (device["name"], "would file" if dry else "filed", filed,
+                                        "".join("\n    " + m for m in moved)) if filed else None
+
+
 def clean_and_count(device, entry, now, dry, force, rows, caps_dry, saved):
     """Cleans one machine when due, then counts its caps every run. caps_dry alone decides
     whether caps act (caps.json's dry flag, or True under --dry-run)."""
@@ -998,6 +1036,8 @@ def clean_and_count(device, entry, now, dry, force, rows, caps_dry, saved):
     missed = entry.get("misses_since") and datetime.fromtimestamp(now).hour != RUN_HOUR
     device = dict(device, connect_wait=CONNECT_WAIT_MISSED if missed else CONNECT_WAIT)
     line = clean(device, entry, now, dry, force)
+    if not entry.get("misses_since"):
+        line = "; ".join(filter(None, (line, file_loose(device, entry, now, dry, force)))) or None
     if rows is None:
         return line, None
     if line and (line.startswith(device["name"] + ": not reached") or
@@ -1106,6 +1146,11 @@ def run_all(dry, force, only):
             since = entries[device["name"]].get("misses_since")
             if since and now - since >= UNREACHED_DAYS * 86400:
                 attention.append("%s not reached since %s" % (
+                    device["name"], datetime.fromtimestamp(since).strftime("%Y-%m-%d")))
+        for device in machines:
+            since = entries[device["name"]].get("unfiled_since")
+            if since and now - since >= UNFILED_DAYS * 86400:
+                attention.append("loose files not filed on %s since %s" % (
                     device["name"], datetime.fromtimestamp(since).strftime("%Y-%m-%d")))
         # A disk short of room is raised every run until a clean finds room again.
         for device in machines:

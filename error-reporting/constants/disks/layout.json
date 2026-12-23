@@ -1,0 +1,36 @@
+{
+  "_comment": "Read by services/disks/FilingService.py: the one folder layout and naming style for both Macs and the PC. folders is made on each machine. inboxes are the places loose files are filed from. rules are tried in order on a file's name, without case, before types files a download by its ending. A file no rule or type places goes to unsorted. named lists the folders whose files take the naming style, two levels deep, and as_is the ones inside them that keep their names. keep is never moved or renamed. spellings are words written one way. Paths say Videos on every machine; a Mac keeps it in Movies.",
+  "wait_hours": 24,
+  "folders": [
+    "Documents/Brand", "Documents/Business", "Documents/Clients", "Documents/Finance", "Documents/Ideas",
+    "Documents/Personal", "Documents/Projects", "Documents/Proposals",
+    "Downloads/Archives", "Downloads/Documents", "Downloads/Images", "Downloads/Installers", "Downloads/Media", "Downloads/Other",
+    "Pictures/Screenshots", "Videos/Screen Recordings"
+  ],
+  "inboxes": ["Desktop", "Documents", "Downloads"],
+  "unsorted": "Documents/Unsorted",
+  "rules": [
+    {"match": ["screenshot*.png", "screenshot*.jpg", "screen shot*.png"], "to": "Pictures/Screenshots"},
+    {"match": ["screen recording*", "screen-recording*"], "to": "Videos/Screen Recordings"},
+    {"match": ["*proposal.pdf"], "to": "Documents/Proposals"},
+    {"match": ["*receipt*.pdf", "*invoice*.pdf"], "to": "Documents/Business/Receipts"},
+    {"match": ["*resume*.pdf", "*resume*.docx"], "to": "Documents/Personal/Resume"},
+    {"match": ["*bank statement*", "*bank report*", "*recurring subscriptions*"], "to": "Documents/Finance"},
+    {"match": ["taylorurl*.pdf", "taylorurl*.html", "taylorurl*.md"], "to": "Documents/Business"}
+  ],
+  "types": {
+    "Downloads/Installers": ["dmg", "pkg", "exe", "msi", "msix", "appinstaller", "deb"],
+    "Downloads/Archives": ["zip", "7z", "rar", "gz", "tgz", "tar", "xz"],
+    "Downloads/Images": ["png", "jpg", "jpeg", "gif", "webp", "svg", "heic", "avif", "ico", "psd"],
+    "Downloads/Media": ["mp4", "mov", "mkv", "webm", "mp3", "wav", "m4a", "flac"],
+    "Downloads/Documents": ["pdf", "doc", "docx", "xls", "xlsx", "csv", "ppt", "pptx", "txt", "md", "rtf", "pages", "numbers", "key", "html", "ics"],
+    "Downloads/Other": ["*"]
+  },
+  "named": [
+    "Documents/Business", "Documents/Finance", "Documents/Ideas", "Documents/Personal", "Documents/Proposals",
+    "Documents/Unsorted", "Downloads/Documents", "Downloads/Archives"
+  ],
+  "as_is": ["Documents/Personal/Resume"],
+  "keep": ["*.lnk", "*.url", "*.webloc", "*.crdownload", "*.download", "*.part", "*.tmp", "*.icloud", "desktop.ini", "thumbs.db", "~$*", "*key.txt"],
+  "spellings": ["TaylorURL", "GoDaddy", "GitHub", "TireTracker", "YouTube", "SSH", "PDF", "QR", "OG", "API", "HTML"]
+}
