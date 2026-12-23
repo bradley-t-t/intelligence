@@ -53,7 +53,7 @@
 /*ROLES*/
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
-html { scroll-padding-top: calc(var(--bar) + 72px); -webkit-text-size-adjust: 100%; }
+html { overflow-y: scroll; scroll-padding-top: calc(var(--bar) + 72px); -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 400 15px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
 ul { list-style: none; }
@@ -364,8 +364,7 @@ input::placeholder, textarea::placeholder { color: var(--quiet); opacity: 1; }
 .picked .nline.near { stroke-width: 2; opacity: 1; }
 
 /* Recap, approvals and alerts: reading pages, kept to a comfortable width. */
-#view-recap, #view-approvals { max-width: 860px; }
-#view-alerts { max-width: 1040px; }
+#view-alerts, #view-recap, #view-approvals { max-width: 1040px; }
 .stack { display: grid; gap: 16px; margin-top: 28px; }
 .stack > h2 { margin-top: 20px; }
 .stack > h2:first-child { margin-top: 0; }
