@@ -1290,13 +1290,10 @@ def plate(drawing):
 
 
 def view_html(system, category, systems, found):
-    """One system's view: its heading and siblings, then a tab each for its chart, loops, connections and last change."""
+    """One system's view: its heading, then a tab each for its chart, loops, connections and last change."""
     slug, name, project = system["slug"], html.escape(system["name"]), html.escape(system["project"])
     now, joined, prior = system["now"], len(found[slug]), newest_prior(system)
     loops = len(loops_of(now, "check")) + len(loops_of(now, "miss"))
-    current = ' aria-current="page"'
-    siblings = "".join(f'<a class="sib" href="#{s["slug"]}" data-open="{s["slug"]}"{current if s is system else ""}>{html.escape(s["name"])}</a>'
-                       for s in by_name(systems, system["project"]))
     chart = plate(dict(now, slug=slug, title=system["name"], keep=system.get("keep", "low")))
     panels = [("chart", "Chart", f'<div class="tools">{switches(now)}</div><div class="plate">{chart}</div>'),
               ("loops", f'Loops<span class="n">{loops}</span>', loops_html(now)),
@@ -1310,11 +1307,10 @@ def view_html(system, category, systems, found):
     bodies = "".join(f'<section class="panel" role="tabpanel" id="panel-{slug}-{key}" aria-labelledby="tab-{slug}-{key}" '
                      f'data-panel="{key}">{body}</section>' for key, _, body in panels)
     return (f'<section class="view sys" id="view-{slug}" data-view="{slug}" data-cat="{html.escape(category)}" data-proj="{project}" '
-            f'data-name="{name}"{last_change(system)}><header class="sys-h"><nav class="trail" aria-label="You Are Here">'
-            f'<a href="#systems">All Systems</a><span>{html.escape(category)}</span><span>{project}</span></nav>'
+            f'data-name="{name}"{last_change(system)}><header class="sys-h"><div class="sys-n"><nav class="trail" aria-label="You Are Here">'
+            f'<a href="#systems">All Systems</a><span>{html.escape(category)}</span><span>{project}</span></nav></div>'
             f'<div class="sys-t"><h1 tabindex="-1">{name}</h1><button type="button" class="work" data-slug="{slug}" data-name="{name}">'
-            f'<i data-lucide="square-terminal"></i>Work on This System</button></div><p class="lede">{html.escape(system["goal"])}</p>'
-            f'<nav class="sibs" aria-label="Systems in {project}">{siblings}</nav></header>'
+            f'<i data-lucide="square-terminal"></i>Work on This System</button></div><p class="lede">{html.escape(system["goal"])}</p></header>'
             f'<div class="tabset" role="tablist" aria-label="About {name}">{tabs}</div>'
             f'<div class="sys-b"><div class="panels">{bodies}</div>{facts_html(system, now, joined)}</div></section>')
 
