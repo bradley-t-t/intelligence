@@ -388,9 +388,9 @@ def orthogonal(edge, box, frame, taken=()):
         along_, across = 0, 0
         for (x1, y1), (x2, y2) in zip(points, points[1:]):
             for (u1, v1), (u2, v2) in taken:
-                if y1 == y2 and v1 == v2 and abs(y1 - v1) < 6:
+                if y1 == y2 and v1 == v2 and abs(y1 - v1) < line_layout.APART:
                     along_ += max(0, min(max(x1, x2), max(u1, u2)) - max(min(x1, x2), min(u1, u2)))
-                elif x1 == x2 and u1 == u2 and abs(x1 - u1) < 6:
+                elif x1 == x2 and u1 == u2 and abs(x1 - u1) < line_layout.APART:
                     along_ += max(0, min(max(y1, y2), max(v1, v2)) - max(min(y1, y2), min(v1, v2)))
                 elif y1 == y2 and u1 == u2:
                     across += min(x1, x2) < u1 < max(x1, x2) and min(v1, v2) < y1 < max(v1, v2)
@@ -422,7 +422,7 @@ def spread(paths, edges, box):
         (cx, cy), (w, h) = box[name]
         across = where in ("left", "right")
         members.sort(key=lambda m: m[2][1] if across else m[2][0])
-        step = min(14, ((h if across else w) - 24) / (len(members) - 1))
+        step = min(line_layout.PORT, ((h if across else w) - 24) / (len(members) - 1))
         for k, (i, at, _) in enumerate(members):
             pts = paths[i]["ends"]
             shift = (k - (len(members) - 1) / 2) * step

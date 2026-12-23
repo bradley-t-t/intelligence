@@ -1457,7 +1457,7 @@ $('zoom-out').addEventListener('click', () => scale(1 / 1.3, undefined, undefine
 
 /* The canvas: every chart on one surface, packed in columns. Systems that share a lane are placed near each other. A lane
    leaves its box sideways, runs up or down between two columns, and crosses a column in the space between two charts. */
-const HEADC = 56, TRACK = 10, EDGE = 26, REST = 34;
+const HEADC = 56, TRACK = 15, EDGE = 26, REST = 34;
 let chartsAll = null;
 // Trades places between charts, from the directory's order, and keeps what shortens the lanes and closes the surface up.
 function pack(cells, pairs, cols, wide) {
@@ -1531,7 +1531,8 @@ function placed(wide) {
   grid.forEach((l, c) => l.forEach(i => { cells[i].col = broad[c]; cells[i].fit = nameSize(cells[i]); }));
   let far = (stage.clientWidth - 48) / (sum(broad) + cols * 170);
   if (stage.clientWidth >= 820) for (let n = 0; n < 4; n++) far = Math.min(far, (stage.clientHeight - 48) / Math.max(...grid.map(l => sum(l.map(i => cells[i].h + lift(cells[i], far) + 160)))));
-  cells.forEach(o => { o.lift = lift(o, far); o.h += o.lift; o.boxes.forEach(b => { b.y += o.lift; }); o.inner.forEach(b => { b.y0 += o.lift; b.y1 += o.lift; }); });
+  const raise = (o, by) => { o.lift += by; o.h += by; o.boxes.forEach(b => { b.y += by; }); o.inner.forEach(b => { b.y0 += by; b.y1 += by; }); };
+  cells.forEach(o => raise(o, lift(o, far)));
   stack(); let across = line(Array(cols + 1).fill(180));
 
   // Where a lane leaves a chart: the edge of its box, or the system's name when no box there points back.
@@ -1559,41 +1560,33 @@ function placed(wide) {
     ['l', 'r'].forEach(sa => ['l', 'r'].forEach(sb => {
       const ea = exit(l.a, l.an, sa), eb = exit(l.b, l.bn, sb), va = l.a.c + (sa === 'r'), vb = l.b.c + (sb === 'r'), w = way(va, vb, l.a.y + ea.want, l.b.y + eb.want);
       const cost = w.len + (sa === 'l' ? ea.x : l.a.w - ea.x) + (sb === 'l' ? eb.x : l.b.w - eb.x) + (ea.cross + eb.cross) * 500;
-      if (cost < best) { best = cost; Object.assign(l, { ea, eb, va, vb, hops: w.hops }); }
+      if (cost < best) { best = cost; Object.assign(l, { ea, eb, sa, sb, va, vb, hops: w.hops }); }
     }));
-    l.hops.forEach(h => { h.t = h.g.runs++; });
+    l.hops.forEach(h => { h.g.runs++; });
   });
-  stack();
-  // Lanes that enter one corridor keep apart: neighbouring columns run theirs half a track off each other. Those that end at one name join on the way in.
+  // The heights taken in each corridor. Every lane enters one at a height of its own, a track or more from the next.
   const used = across.V.map(() => []);
-  lanes.forEach(l => { let v = l.va; l.hops.forEach(h => { h.y = Math.round((h.g.y + REST) / TRACK + h.t) * TRACK + h.c % 2 * TRACK / 2; used[v].push(h.y); v += l.vb > l.va ? 1 : -1; used[v].push(h.y); }); });
-  cells.forEach(c => {
-    // A name takes its lanes at the height that stands clearest of the others.
-    const clear = v => { let y = 18, most = -1; for (let t = 6; t <= 32; t += 2) { const d = Math.min(9, ...used[v].map(u => Math.abs(u - c.y - c.lift - t))) - Math.abs(t - 18) / 100; if (d > most) { most = d; y = t; } } used[v].push(c.y + c.lift + y); return c.lift + y; };
-    c.nl = clear(c.c); c.nr = clear(c.c + 1);
-  });
   const turns = new Map(), marks = new Map(), left = new Map();
   const pin = (c, v, e) => {
-    if (e.name) return c.y + (v === c.c ? c.nl : c.nr);
     let y = null; const near = marks.get(e.own) || [], open = t => !e.shut.some(s => t > s[0] && t < s[1]);
     // A crowded box lets its lanes stand closer together.
-    const seek = (lo, hi, ok) => { for (const apart of [7, 5, 4]) for (let i = 0; y === null && i < 4000; i++) { const t = e.want + (i % 2 ? 1 : -1) * Math.ceil(i / 2); if (t >= lo && t <= hi && ok(t) && used[v].every(u => Math.abs(u - c.y - t) >= apart)) y = c.y + t; } };
+    const seek = (lo, hi, apart, ok) => { for (let i = 0; y === null && i < 4000; i++) { const t = e.want + (i % 2 ? 1 : -1) * Math.ceil(i / 2); if (t >= lo && t <= hi && ok(t) && used[v].every(u => Math.abs(u - c.y - t) >= apart)) y = c.y + t; } };
     const out = e.side === 'l' ? -1 : 1;
     const flat = (t, x) => { const a = out < 0 ? 0 : x, b = out < 0 ? x : c.w; return !c.inner.some(o => o.x0 < b && o.x1 > a && (o.label ? t > o.y0 && t < o.y1 : Math.abs(o.y0 - t) < 5 && o.y1 - o.y0 < 12 || Math.abs(o.y1 - t) < 5 && o.y1 - o.y0 < 12)); };
     const down = (x, a, b) => !c.inner.some(o => o.y0 < Math.max(a, b) + 3 && o.y1 > Math.min(a, b) - 3 && (o.label ? x > o.x0 && x < o.x1 : o.x1 - o.x0 < 18 && x > o.x0 - 2 && x < o.x1 + 2));
     // A lane leaves straight when it can. With a box, an arrow or a label in the way, it turns beside its own box and leaves at the nearest height that is clear.
-    for (const strict of [true, false]) {
+    for (const [strict, apart] of [true, false].flatMap(strict => [TRACK, 10, 7, 5, 4].map(n => [strict, n]))) {
       if (y !== null) break;
-      seek(e.lo, e.hi, t => open(t) && near.every(u => Math.abs(u - t) >= 4) && (!strict || flat(t, e.x)));
+      seek(e.lo, e.hi, apart, t => open(t) && near.every(u => Math.abs(u - t) >= apart) && (left.get(c.slug) || []).every(u => Math.abs(u - t) >= apart) && (!strict || flat(t, e.x)));
       if (y !== null) break;
       const crowd = turns.get(c.slug) || [];
       const clear = t => !c.inner.some(o => !o.label && o.y1 - o.y0 < 12 && o.x0 < Math.max(e.x, e.x + out * 40) && o.x1 > Math.min(e.x, e.x + out * 40) && Math.min(Math.abs(o.y0 - t), Math.abs(o.y1 - t)) < 5);
       // It may start near its box's middle, top or bottom.
-      const start = at => { for (const [apart, free] of [[5, clear], [4, clear], [4, () => true]]) for (let i = 0; i < 400; i++) { const t = at + (i % 2 ? 1 : -1) * Math.ceil(i / 2); if (t >= e.lo && t <= e.hi && free(t) && near.every(u => Math.abs(u - t) >= apart)) return t; } return e.want; };
-      const starts = [...new Set([e.want, e.lo, e.hi].map(start))];
-      for (let x = e.x + out * 10; y === null && Math.abs(x - e.x) < (strict ? 160 : 80); x += out * 5) for (const y0 of starts) {
+      const start = at => { for (let i = 0; i < 400; i++) { const t = at + (i % 2 ? 1 : -1) * Math.ceil(i / 2); if (t >= e.lo && t <= e.hi && (!strict || clear(t)) && near.every(u => Math.abs(u - t) >= apart)) return t; } return null; };
+      const starts = [...new Set([e.want, e.lo, e.hi].map(start))].filter(t => t !== null);
+      for (let x = e.x + out * 10; y === null && Math.abs(x - e.x) < 160; x += out * 5) for (const y0 of starts) {
         if (y !== null) break;
-        seek(c.lift + 48, c.h - 6, t => open(t) && (left.get(c.slug) || []).every(u => Math.abs(u - t) >= 5) && !e.beside.some(o => x > o.x - 4 && x < o.x + o.w + 4 && Math.max(t, y0) > o.y - 4 && Math.min(t, y0) < o.y + o.h + 4) && crowd.every(k => Math.abs(k.x - x) >= 5 || Math.max(t, y0) < k.lo - 4 || Math.min(t, y0) > k.hi + 4) && (!strict || (flat(t, x) && down(x, t, y0))));
+        seek(c.lift + 48, c.h - 6, apart, t => open(t) && (left.get(c.slug) || []).every(u => Math.abs(u - t) >= apart) && !e.beside.some(o => x > o.x - 4 && x < o.x + o.w + 4 && Math.max(t, y0) > o.y - 4 && Math.min(t, y0) < o.y + o.h + 4) && crowd.every(k => Math.abs(k.x - x) >= apart || Math.max(t, y0) < k.lo - 4 || Math.min(t, y0) > k.hi + 4) && (!strict || (flat(t, x) && down(x, t, y0))));
         if (y !== null) { const t = y - c.y; turns.set(c.slug, [...crowd, { x, lo: Math.min(t, y0), hi: Math.max(t, y0) }]); marks.set(e.own, [...near, y0]); e.turn = { x, y: c.y + y0 }; }
       }
     }
@@ -1601,7 +1594,28 @@ function placed(wide) {
     if (!e.turn) marks.set(e.own, [...near, y - c.y]);
     left.set(c.slug, [...(left.get(c.slug) || []), y - c.y]); used[v].push(y); return y;
   };
-  lanes.forEach(l => { l.ya = pin(l.a, l.va, l.ea); l.yb = pin(l.b, l.vb, l.eb); });
+  // Down each column in turn: the lanes that cross a gap, then the chart below it with the lanes that end there. A gap opens
+  // as far as its lanes need, and so does the room beside a name, where the lanes that end at it come in one under another.
+  const ends = new Map(cells.map(c => [c, []])), through = new Map();
+  lanes.forEach(l => { ends.get(l.a).push([l, 'a']); ends.get(l.b).push([l, 'b']); l.hops.forEach(h => { through.set(h.g, [...(through.get(h.g) || []), h]); }); });
+  const free = (from, ...at) => { let t = Math.ceil(from); while (at.some(v => used[v].some(u => Math.abs(u - t) < TRACK))) t++; at.forEach(v => used[v].push(t)); return t; };
+  grid.forEach((list, c) => {
+    let y = 0;
+    gaps[c].forEach((g, i) => {
+      const cross = through.get(g) || []; let t = y + REST - TRACK;
+      cross.forEach(h => { h.y = t = free(t + TRACK, c, c + 1); });
+      g.y = y; if (i || cross.length) y = Math.max(t, y + REST) + REST; g.end = y;
+      if (i === list.length) return;
+      const o = cells[list[i]], mine = ends.get(o); let low = 0; o.y = y;
+      ['l', 'r'].forEach(side => {
+        const named = mine.filter(([l, w]) => l['e' + w].name && l['s' + w] === side); let at = y + Math.max(6, o.lift + 18 - (named.length - 1) * TRACK) - TRACK;
+        named.forEach(([l, w]) => { l['y' + w] = at = free(at + TRACK, c + (side === 'r')); low = Math.max(low, at - y); });
+      });
+      raise(o, Math.max(0, low - o.lift - 18));
+      mine.forEach(([l, w]) => { if (!l['e' + w].name) { l['e' + w] = exit(o, l[w + 'n'], l['s' + w]); l['y' + w] = pin(o, l['v' + w], l['e' + w]); } });
+      y += o.h;
+    });
+  });
   // Tracks: in a corridor, lanes that run beside each other take different ones.
   const rows = across.V.map(() => []), runs = [];
   lanes.forEach(l => { const ys = [l.ya, ...l.hops.map(h => h.y), l.yb]; let v = l.va; l.down = []; for (let i = 0; i < ys.length - 1; i++) { runs.push({ l, i, v, lo: Math.min(ys[i], ys[i + 1]), hi: Math.max(ys[i], ys[i + 1]) }); v += Math.sign(l.vb - l.va); } });
