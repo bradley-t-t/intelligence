@@ -64,9 +64,9 @@ SPENT_HOURS = 24
 # Runs in a row the skip-list hold may stop apply before it is a finding, not a note: a list that
 # changes every run means apply never runs and nothing is copied.
 SKIP_HOLD_CAP = 3
-# A remove line names exactly one thing, with no wildcard anywhere: one file under skills/
-# or hooks/, or one hook entry as hook:<event>:<matcher>:<script>. "pi:" or "pi,pc:" may come first.
-REMOVE_FILES = re.compile(r"^(?:(?:mac|mini|pi|pc)(?:,(?:mac|mini|pi|pc))*:)?(?:skills|hooks)/(?:[^*?\[\]/]+/)*[^*?\[\]/]+$")
+# A remove line names exactly one thing, with no wildcard anywhere: one file in one of
+# the folders the sync carries, or one hook entry as hook:<event>:<matcher>:<script>. "pi:" or "pi,pc:" may come first.
+REMOVE_FILES = re.compile(r"^(?:(?:mac|mini|pi|pc)(?:,(?:mac|mini|pi|pc))*:)?(?:skills|hooks|output-styles|commands|agents)/(?:[^*?\[\]/]+/)*[^*?\[\]/]+$")
 REMOVE_HOOK = re.compile(r"^(?:(?:mac|mini|pi|pc)(?:,(?:mac|mini|pi|pc))*:)?hook:[^*?\[\]:]+:[^*?\[\]:]*:[^*?\[\]:/]+$")
 LIST_LINES = 40
 MACHINE_PREFIX = re.compile(r"^((?:mac|mini|pi|pc)(?:,(?:mac|mini|pi|pc))*):(.*)$")
@@ -838,6 +838,13 @@ def lost_hooks(listing, label):
         label, "s" if len(lost) > 1 else "", ", ".join(name.split(":", 1)[1] for name in lost))]
 
 
+def settings_drift(source, target, label):
+    """One attention line naming each shared setting this machine holds differently from the Mac mini."""
+    mini, here = source.get("shared_settings") or {}, target.get("shared_settings") or {}
+    apart = sorted(key for key in mini if mini[key] != here.get(key))
+    return ["settings.json on the %s differs from the Mac mini's in %s" % (label, ", ".join(apart))] if apart else []
+
+
 def own_sections(text, shared):
     """A machine's own CLAUDE.md pieces in order: each line starting "# " opens one, and only the
     first piece with a shared heading is shared."""
@@ -869,7 +876,7 @@ def setup_report(label, diff, removable):
 
 
 def setup_pass(machines, up, dry_run, state, held_by):
-    """Compares each machine's skills, hooks, CLAUDE.md and settings hooks with the Mac mini's. Returns
+    """Compares each machine's skills, hooks, output styles, CLAUDE.md and settings with the Mac mini's. Returns
     (lines to print, attention); notes go out as @setup lines so the status line is unchanged."""
     # Raised in report mode too: only a landed change may change the skip list or this code.
     why = fetch_main()
@@ -1046,7 +1053,7 @@ def setup_machine(host, label, source, patterns, removable, shared, apply_on, sy
         attention.append("the setup sync changed the %s's own CLAUDE.md sections" % label)
     if fresh.get("settings_rest") != target.get("settings_rest"):
         attention.append("the setup sync changed the %s's settings.json outside its hooks block" % label)
-    attention += lost_hooks(fresh, label)
+    attention += lost_hooks(fresh, label) + settings_drift(source, fresh, label)
     after = setup_diff(source, fresh, patterns, shared)
     out += setup_report(label + " after apply", after, removable)
     record_synced(synced, source, fresh)

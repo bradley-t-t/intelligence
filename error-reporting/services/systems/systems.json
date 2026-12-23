@@ -1078,7 +1078,7 @@
       "name": "Disk and Machine Upkeep",
       "project": "The Machines",
       "goal": "Keep every machine Device Guard has not retired, today both Macs, the Pi, the PC and the Cube, from running low on space with every path that grows under its cap. Keep the files on both Macs and the PC in one layout with one naming style.",
-      "stock": "Clutter is what a machine Device Guard has not retired holds that should be gone or somewhere else: junk, a folder or log that keeps growing, and, on both Macs and the PC, a file a day old left loose or named off the standard. The system wants as little of it as it can get.",
+      "stock": "Clutter is what a machine Device Guard has not retired holds that should be gone or somewhere else: junk, a folder or log that keeps growing, anything in a .claude folder that is not on its list, and, on both Macs and the PC, a file a day old left loose or named off the standard. The system wants as little of it as it can get.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/disks/", "intelligence:error-reporting/constants/disks/caps.json", "intelligence:error-reporting/constants/disks/layout.json", "pi:~/device-guard/config.json", "pi:~/device-guard/state.json", "pi:/etc/systemd/system/machine-sweep.timer", "pi:/etc/systemd/system/disk-upkeep.service"],
       "checked": "2026-12-22",
@@ -1093,7 +1093,7 @@
           ["placed", "Filed Files\nEach move is logged and\ncan be undone.", 3, 1],
           ["low", "Low Space Alarm\nA disk short of room is\nraised on every run until\na clean finds room.", 0, 2, "check"],
           ["sweep", "Machine Sweep\nIt runs each hour from 2 AM\nto 11 PM, and starts the Privacy\nSweep after the cleaning.", 1, 2, "part"],
-          ["caps", "Caps List\nEach run measures the listed\npaths on every machine, and\nnames any large path on the\nPi with no row.", 2, 2, "check", ["rules-and-memory", "skill-lessons", "repo-upkeep", "file-conventions", "claude-setup-sync", "error-tickets", "ship", "sunday-live-push", "live-chat", "sunday-answers", "routine-usage"]],
+          ["caps", "Caps List\nEach run measures the listed\npaths, and names a large Pi folder\nor a .claude file with no row.", 2, 2, "check", ["rules-and-memory", "skill-lessons", "repo-upkeep", "file-conventions", "claude-setup-sync", "error-tickets", "ship", "sunday-live-push", "live-chat", "sunday-answers", "routine-usage"]],
           ["trim", "Cap Trims and Archives\nA trim cuts a log to 80% of\nits cap. An archive moves\nold files into ~/Archives.", 3, 2],
           ["far", "Unreached Machine\nIt is tried again every hour,\nand opens a ticket after 3 days.", 0, 3, "check", "device-guard"],
           ["report", "Report-Only Rows\nA row over its cap is raised\non every run until it is under.", 1, 3, "check"],
@@ -1128,6 +1128,53 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-23T10:20",
+          "why": "Every machine's Claude folder now has a list of what belongs in it, because old copies and leftovers sat there with nothing counting them, so a stray file is named and raised within the hour.",
+          "nodes": [
+            ["grow", "Growth\nIt is caches, logs and\nbuild output.", 0, 0],
+            ["disk", "Clutter\nIt is junk, paths that grow\nand files out of place.", 1, 0, "stock"],
+            ["clean", "Disk Cleaner\nOnce a day it clears junk on every\nmachine in Device Guard's list that\nit has not retired.", 2, 0, "part", "device-guard"],
+            ["out", "Freed Space\nA trim frees space. An archive\nmoves files on the same disk,\nso it frees none.", 3, 0],
+            ["loose", "Loose Files\nDownloads and saves pile up\non the Macs and the PC.", 0, 1],
+            ["file", "Daily Filing\nIt moves loose files a day old\ninto one layout and names\nthem one way.", 2, 1, "part"],
+            ["placed", "Filed Files\nEach move is logged and\ncan be undone.", 3, 1],
+            ["low", "Low Space Alarm\nA disk short of room is\nraised on every run until\na clean finds room.", 0, 2, "check"],
+            ["sweep", "Machine Sweep\nIt runs each hour from 2 AM\nto 11 PM, and starts the Privacy\nSweep after the cleaning.", 1, 2, "part"],
+            ["caps", "Caps List\nEach run measures the listed\npaths on every machine, and\nnames any large path on the\nPi with no row.", 2, 2, "check", ["rules-and-memory", "skill-lessons", "repo-upkeep", "file-conventions", "claude-setup-sync", "error-tickets", "ship", "sunday-live-push", "live-chat", "sunday-answers", "routine-usage"]],
+            ["trim", "Cap Trims and Archives\nA trim cuts a log to 80% of\nits cap. An archive moves\nold files into ~/Archives.", 3, 2],
+            ["far", "Unreached Machine\nIt is tried again every hour,\nand opens a ticket after 3 days.", 0, 3, "check", "device-guard"],
+            ["report", "Report-Only Rows\nA row over its cap is raised\non every run until it is under.", 1, 3, "check"],
+            ["defer", "Stuck Rows\nA row still over its cap opens\na ticket. A new file, or one\nin use, waits 24 hours first.", 3, 3, "check", "routine-failure-door"],
+            ["arch", "Archive Expiry\nExpire rows empty an\narchive after 30 days.", 2, 3, "check"],
+            ["uncounted", "Uncounted Machine\nA machine that answers\nbut cannot be counted\nfor 6 hours is raised.", 0, 4, "check"],
+            ["door", "Failure Door\nA failed run, a timer that\nstops or a broken caps list\nopens a ticket.", 2, 4, "check", "routine-failure-door"]
+          ],
+          "edges": [
+            ["grow", "disk", "Fills"],
+            ["loose", "disk", "Adds"],
+            ["disk", "clean", "Is cleaned"],
+            ["disk", "file", "Is filed"],
+            ["file", "placed", "Files"],
+            ["file", "report", "Leaves unsorted", "info"],
+            ["sweep", "file", "Starts", "info"],
+            ["clean", "out", "Frees"],
+            ["low", "disk", "Raises a full disk", "info"],
+            ["sweep", "clean", "Starts", "info"],
+            ["clean", "caps", "Counts", "info"],
+            ["caps", "trim", "Flags excess", "info"],
+            ["disk", "trim", "Is trimmed"],
+            ["trim", "out", "Frees"],
+            ["far", "sweep", "Retries", "info"],
+            ["far", "door", "Fails", "info"],
+            ["trim", "defer", "Leaves some over", "info"],
+            ["defer", "door", "Fails", "info"],
+            ["uncounted", "door", "Fails", "info"],
+            ["caps", "report", "Finds rows over", "info"],
+            ["report", "door", "Fails", "info"],
+            ["arch", "trim", "Empties old archives", "info"]
+          ]
+        },
         {
           "until": "2026-12-23",
           "why": "Loose files on both Macs and the PC are now filed and named one way each day, because nothing kept their folders in order, so all three look the same and a file is where you expect it.",
@@ -1205,44 +1252,6 @@
             ["report", "door", "Fails", "info"],
             ["arch", "trim", "Empties old archives", "info"]
           ]
-        },
-        {
-          "until": "2026-12-08",
-          "why": "Trimming now works on logs a running service keeps writing to. The Dec 8 morning run trimmed a live log this way, so fewer files sit stuck for a day.",
-          "nodes": [
-            ["grow", "Growth\nIt is caches, logs and\nbuild output.", 0, 0],
-            ["disk", "Used Space\nIt is disk space and the\npaths that grow.", 1, 0, "stock"],
-            ["clean", "Disk Cleaner\nOnce a day it clears junk on\nevery machine in Device\nGuard's list.", 2, 0, "part", "device-guard"],
-            ["out", "Freed Space\nA trim frees space. An archive\nmoves files on the same disk,\nso it frees none.", 3, 0],
-            ["low", "Low Space Alarm\nA disk short of room is\nraised on every run until\na clean finds room.", 0, 1, "check"],
-            ["sweep", "Machine Sweep\nIt runs each hour from 2 AM\nto 11 PM, and starts the Privacy\nSweep after the cleaning.", 1, 1, "part"],
-            ["caps", "Caps List\nEach run counts the rows on the\nPi, the Mac and the PC, and names\nany path over 100 MB under the\nPi's home that no row covers.\nA slow row is counted once a day.", 2, 1, "check", ["rules-and-memory", "skill-lessons", "repo-upkeep", "file-conventions", "claude-setup-sync", "error-tickets", "ship", "sunday-live-push", "live-chat"]],
-            ["trim", "Cap Trims and Archives\nA trim cuts a log to 80%\nof its cap. An archive moves\nfiles into ~/Archives.", 3, 1],
-            ["far", "Unreached Machine\nIt is tried again every hour.\nAfter 3 days it opens a ticket,\nwhatever Device Guard said.", 0, 2, "check", "device-guard"],
-            ["report", "Report-Only Rows\nA row over its cap is raised\non every run until it is under.", 1, 2, "check"],
-            ["defer", "Stuck Rows\nA row still over its cap opens\na ticket. A file in use or new\nwaits 24 hours first.", 3, 2, "check", "routine-failure-door"],
-            ["arch", "Archive Expiry\nExpire rows empty an\narchive after 30 days.", 2, 2, "check"],
-            ["uncounted", "Uncounted Machine\nA machine that answers\nbut cannot be counted\nfor 6 hours is raised.", 0, 3, "check"],
-            ["door", "Failure Door\nA failed run, a timer that\nstops or a broken caps list\nopens a ticket.", 2, 3, "check", "routine-failure-door"]
-          ],
-          "edges": [
-            ["grow", "disk", "Fills"],
-            ["disk", "clean", "Is cleaned"],
-            ["clean", "out", "Frees"],
-            ["low", "disk", "Raises a full disk", "info"],
-            ["sweep", "clean", "Starts", "info"],
-            ["clean", "caps", "Counts", "info"],
-            ["caps", "trim", "Flags excess", "info"],
-            ["trim", "out", "Frees"],
-            ["far", "sweep", "Retries", "info"],
-            ["far", "door", "Opens a ticket", "info"],
-            ["trim", "defer", "Leaves some over", "info"],
-            ["defer", "door", "Opens a ticket", "info"],
-            ["uncounted", "door", "Opens a ticket", "info"],
-            ["caps", "report", "Finds rows over", "info"],
-            ["report", "door", "Opens a ticket", "info"],
-            ["arch", "trim", "Empties old archives", "info"]
-          ]
         }
       ]
     },
@@ -1250,8 +1259,8 @@
       "slug": "claude-setup-sync",
       "name": "Claude Setup Sync",
       "project": "Claude Setup",
-      "goal": "Keep the Claude setup the same on the MacBook, the Mac mini, the Pi and the PC, so a rule, a skill or a hook changed on one works on all four.",
-      "stock": "A setup difference is a rule, a skill, a hook, a memory note, a plugin or a connector that is not the same on the machines that share it, an expired sign-in on the PC, or a Mac or PC that has left bypass mode. The system tries to have none.",
+      "goal": "Keep the Claude setup the same on the MacBook, the Mac mini, the Pi and the PC, so a rule, a skill, a hook or a reply style changed on one works on all four.",
+      "stock": "A setup difference is a rule, a skill, a hook, a reply style, a shared setting, a memory note, a plugin or a connector that is not the same on the machines that share it, an expired sign-in on the PC, or a Mac or PC that has left bypass mode. The system tries to have none.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/claude/private-sync.sh", "intelligence:error-reporting/services/claude/ClaudeSyncService.py", "intelligence:error-reporting/services/claude/ClaudeProbeService.py", "intelligence:error-reporting/services/claude/claude-sync-run.sh", "intelligence:error-reporting/constants/claude/skip.txt", "intelligence:error-reporting/services/claude/claude-upkeep-run.sh", "intelligence:error-reporting/services/claude/ClaudeBypassGuardTaskSetup.ps1", "~/.claude/tools/bypass-guard.py", "pi:crontab claude-sync", "sunday:ops/claude-update-tick.sh", "pi:~/bin/claude-update-tick.sh", "the PC's own hooks the Mac lacks: prune-worktrees.sh, github-no-attribution.py, mc-write-guard.sh and comment-pass.py, in the PC's .claude scripts and tools folders", "the PC's own skills the Mac lacks: avoid-ai-writing, clean, design, english, markdowner, open, prompt, rethink, ssh and writing-comments, in the PC's .claude skills folder", "~/Library/LaunchAgents/com.taylorurl.claude-bypass-guard.plist", "the PC's scheduled task Claude Bypass Guard"],
       "checked": "2026-12-21",
@@ -1259,14 +1268,14 @@
         "nodes": [
           ["edits", "Setup Changes\nThey are edits on any machine,\nan expired sign-in or a\nchanged mode.", 0, 0],
           ["drift", "Setup Differences\nThey are between the Mini, the Pi,\nthe PC and the MacBook, which\ncatches up when it wakes.", 1, 0, "stock"],
-          ["copy", "Copy to Match\nIt sends the Mini's\nskills, hooks, notes and\nshared rules, and merges\nconnectors and plugins.", 2, 0, "part", ["rules-and-memory", "finish-loop", "ship", "systems-directory", "file-conventions", "agent-coordination"]],
+          ["copy", "Copy to Match\nIt sends the Mini's skills, hooks,\nreply styles, notes and shared\nrules, and merges connectors\nand plugins.", 2, 0, "part", ["rules-and-memory", "finish-loop", "ship", "systems-directory", "file-conventions", "agent-coordination"]],
           ["same", "Matching Machines\nThe run reads each one again\nand counts what still differs.", 3, 0],
           ["token", "Bypass Guard\nIt puts bypass mode back\non the Mac and the PC.", 0, 1, "check", ["routine-failure-door", "device-guard"]],
           ["cmp", "Claude Sync\nIt runs at ten minutes to every\nhour. Four times a day it first\nupdates the Pi's Claude Code.", 1, 1, "check"],
           ["skip", "Skip List\nIt and the sync's files\nmust match main. A remove\nline with nothing to remove\nfor a day is raised.", 2, 1, "check", "pi-install"],
           ["probe", "PC Test Prompt\nIt reports a blocked prompt or\nthree hours with no answer,\nand renews a used-up sign-in.", 3, 1, "check"],
           ["lesson", "Lesson Guard\nA lesson written off the Mini goes\nto the Mini when its copy is\nunchanged, and is never overwritten.", 0, 2, "part", "skill-lessons"],
-          ["door", "Failure Door\nA machine that still differs, a\nstopped write, a lost skip list\nor a lost hook line is a ticket.", 1, 2, "check", "routine-failure-door"],
+          ["door", "Failure Door\nA file or shared setting that still\ndiffers, a stopped write or a lost\nhook line is a ticket.", 1, 2, "check", "routine-failure-door"],
           ["remove", "Remove List\nIts files are archived and its hooks\nare removed. Past ten lines, the\nsync copies nothing.", 2, 2],
           ["offmac", "Edits Off the Mini\nAn edit made off the Mini\nis kept and raised on every\nrun until the Mini has it.", 0, 3, "gate"],
           ["conn", "Connectors\nIt raises a machine whose\nsessions get none of the\naccount's connectors.", 1, 3, "check"],
@@ -1294,6 +1303,46 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-23T10:20",
+          "why": "Reply styles, commands and helper agents are now copied to every machine and four shared settings are compared, because they were copied by hand, so a change to one reaches all four within the hour.",
+          "nodes": [
+            ["edits", "Setup Changes\nThey are edits on any machine,\nan expired sign-in or a\nchanged mode.", 0, 0],
+            ["drift", "Setup Differences\nThey are between the Mini, the Pi,\nthe PC and the MacBook, which\ncatches up when it wakes.", 1, 0, "stock"],
+            ["copy", "Copy to Match\nIt sends the Mini's\nskills, hooks, notes and\nshared rules, and merges\nconnectors and plugins.", 2, 0, "part", ["rules-and-memory", "finish-loop", "ship", "systems-directory", "file-conventions", "agent-coordination"]],
+            ["same", "Matching Machines\nThe run reads each one again\nand counts what still differs.", 3, 0],
+            ["token", "Bypass Guard\nIt puts bypass mode back\non the Mac and the PC.", 0, 1, "check", ["routine-failure-door", "device-guard"]],
+            ["cmp", "Claude Sync\nIt runs at ten minutes to every\nhour. Four times a day it first\nupdates the Pi's Claude Code.", 1, 1, "check"],
+            ["skip", "Skip List\nIt and the sync's files\nmust match main. A remove\nline with nothing to remove\nfor a day is raised.", 2, 1, "check", "pi-install"],
+            ["probe", "PC Test Prompt\nIt reports a blocked prompt or\nthree hours with no answer,\nand renews a used-up sign-in.", 3, 1, "check"],
+            ["lesson", "Lesson Guard\nA lesson written off the Mini goes\nto the Mini when its copy is\nunchanged, and is never overwritten.", 0, 2, "part", "skill-lessons"],
+            ["door", "Failure Door\nA machine that still differs, a\nstopped write, a lost skip list\nor a lost hook line is a ticket.", 1, 2, "check", "routine-failure-door"],
+            ["remove", "Remove List\nIts files are archived and its hooks\nare removed. Past ten lines, the\nsync copies nothing.", 2, 2],
+            ["offmac", "Edits Off the Mini\nAn edit made off the Mini\nis kept and raised on every\nrun until the Mini has it.", 0, 3, "gate"],
+            ["conn", "Connectors\nIt raises a machine whose\nsessions get none of the\naccount's connectors.", 1, 3, "check"],
+            ["own", "Lone CLAUDE.md Sections\nA section only one machine\nkeeps, and not listed as its\nown, is raised on every run.", 3, 3, "check", "rules-and-memory"],
+            ["pcown", "PC-Only Hooks and Skills\nThe sync lists them on every\nrun and leaves them in place.", 2, 3],
+            ["private", "Private Folder Copy\nEach run takes a Mac's newer\nprivate files first, then sends\nthe folder to every machine.", 3, 2, "part"]
+          ],
+          "edges": [
+            ["edits", "drift", "Drifts"],
+            ["drift", "copy", "Is copied"],
+            ["copy", "same", "Copies"],
+            ["token", "edits", "Repairs", "info"],
+            ["cmp", "drift", "Counts", "info"],
+            ["skip", "copy", "Sets scope", "info"],
+            ["probe", "same", "Proves", "info"],
+            ["lesson", "cmp", "Keeps both", "info"],
+            ["remove", "cmp", "Clears", "info"],
+            ["cmp", "door", "Fails", "info"],
+            ["conn", "door", "Fails", "info"],
+            ["own", "door", "Fails", "info"],
+            ["skip", "remove", "Raises spent lines", "info"],
+            ["pcown", "remove", "Is kept", "info"],
+            ["offmac", "drift>copy", "Holds", "info"],
+            ["private", "door", "Fails", "info"]
+          ]
+        },
         {
           "until": "2026-12-22T21:10",
           "why": "A lesson a run writes on another machine now goes up to the Mac mini when its copy there is unchanged, because it used to wait for a person, so lessons reach every machine within the hour.",
@@ -1368,44 +1417,6 @@
             ["skip", "remove", "Raises spent lines", "info"],
             ["pcown", "remove", "Is kept", "info"],
             ["offmac", "drift>copy", "Holds", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-13",
-          "why": "A Mac copy that already holds an edit made on the Pi or the PC is now copied over, because nothing would be lost, so only edits that exist nowhere else are held and raised.",
-          "nodes": [
-            ["edits", "Setup Changes\nThey are edits on any machine,\nan expired sign-in or a\nchanged mode.", 0, 0],
-            ["drift", "Setup Differences\nThey are between the Mac,\nthe Pi and the PC.", 1, 0, "stock"],
-            ["copy", "Copy to Match\nIt sends the Mac's skills, hooks,\nmemory notes and shared CLAUDE.md\nsections. It merges the Mac's and\nthe PC's connectors and plugins,\nand gives the Pi the plugins too.", 2, 0, "part", ["rules-and-memory", "finish-loop", "ship", "systems-directory", "file-conventions", "agent-coordination"]],
-            ["same", "Matching Machines\nThe run reads each one again\nand counts what still differs.", 3, 0],
-            ["token", "Bypass Guard\nIt puts bypass mode back\non the Mac and the PC.", 0, 1, "check", ["routine-failure-door", "device-guard"]],
-            ["cmp", "Claude Sync\nIt runs at ten minutes to every\nhour. Four times a day it first\nupdates the Pi's Claude Code.", 1, 1, "check"],
-            ["skip", "Skip List\nIt and the sync's files\nmust match main. A remove\nline with nothing to remove\nfor a day is raised.", 2, 1, "check"],
-            ["probe", "PC Test Prompt\nIt reports a blocked prompt or\nthree hours with no answer,\nand renews a used-up sign-in.", 3, 1, "check"],
-            ["lesson", "Lesson Guard\nA lesson written on the Pi\nor the PC is never\noverwritten.", 0, 2, "part", "skill-lessons"],
-            ["door", "Failure Door\nA machine that still differs, a\nstopped write, a lost skip list\nor a lost hook line is a ticket.", 1, 2, "check", "routine-failure-door"],
-            ["remove", "Remove List\nIts files are archived and its hooks\nare removed. Past ten lines, the\nsync copies nothing.", 2, 2],
-            ["offmac", "Edits Off the Mac\nAn edit on the Pi or the PC is\nkept and raised on every run. It\nhas not been needed yet.", 0, 3, "check"],
-            ["conn", "Connectors\nIt raises a machine whose\nsessions get none of the\naccount's connectors.", 1, 3, "check"],
-            ["own", "Lone CLAUDE.md Sections\nA section only one machine\nkeeps, and not listed as its\nown, is raised on every run.", 3, 3, "check", "rules-and-memory"],
-            ["pcown", "PC-Only Hooks and Skills\nThe sync lists them on every\nrun and leaves them in place.", 2, 3]
-          ],
-          "edges": [
-            ["edits", "drift", "Drifts"],
-            ["drift", "copy", "Is copied"],
-            ["copy", "same", "Copies"],
-            ["token", "edits", "Repairs", "info"],
-            ["cmp", "drift", "Counts", "info"],
-            ["skip", "copy", "Sets scope", "info"],
-            ["probe", "same", "Proves", "info"],
-            ["lesson", "cmp", "Keeps both", "info"],
-            ["remove", "cmp", "Clears", "info"],
-            ["cmp", "door", "Fails", "info"],
-            ["offmac", "lesson", "Keeps edits", "info"],
-            ["conn", "door", "Fails", "info"],
-            ["own", "door", "Fails", "info"],
-            ["skip", "remove", "Raises spent lines", "info"],
-            ["pcown", "remove", "Is kept", "info"]
           ]
         }
       ]
