@@ -33,7 +33,9 @@ HOME = os.path.expanduser("~")
 # routine_ledger.py is installed beside the other shared scripts.
 sys.path.insert(0, HOME + "/bin")
 LOGS = HOME + "/routine-logs"
-REPO = HOME + "/work/intelligence"
+# The review's own clone, which routine-review-run.sh keeps at origin/main. A checkout other sessions
+# share can be mid-reclone or on another branch at the moment the facts are collected.
+REPO = os.environ.get("ROUTINE_REVIEW_REPO", HOME + "/routine-review/intelligence")
 ROUTINES = HOME + "/routine-review/routines.json"
 HISTORY = HOME + "/routine-review/routine-history.jsonl"
 CHANGES = HOME + "/routine-review/changes.jsonl"
@@ -105,7 +107,7 @@ SEEN_TWICE = re.compile(r"\bseen (twice|again|in (two|a second) runs?)\b|\bthe s
                         r"(tickets|issues|pull requests|PRs|times)\b[^()]*\)", re.I)
 # Where a kept lesson or stop line ends up, in each repository's main and on the Pi.
 LESSON_HOMES = re.compile(r"(lessons\.md|\.prompt\.md|StopList\.md)$")
-SUNDAY = HOME + "/work/sunday"
+SUNDAY = os.environ.get("ROUTINE_REVIEW_SUNDAY_REPO", HOME + "/routine-review/sunday")
 # A date in brackets, like a (since 2026-12-02) tag, is not part of what a line of open.md says.
 # The titles of this script's facts sections, which a quoted recap must not be able to pass for.
 FACTS_TITLES = re.compile(r"verdicts? on earlier changes|verdict:|repeats|lessons reported|open\.md|raise tonight|"

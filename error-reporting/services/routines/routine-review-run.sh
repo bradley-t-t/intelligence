@@ -27,6 +27,14 @@ set -a
 set +a
 CLAUDE=$(command -v claude || echo "$HOME/.local/bin/claude")
 
+# The services read main from clones of their own, never from a checkout other sessions reset.
+export ROUTINE_REVIEW_REPO=$HOME_DIR/intelligence ROUTINE_REVIEW_SUNDAY_REPO=$HOME_DIR/sunday
+for dir in "$ROUTINE_REVIEW_REPO" "$ROUTINE_REVIEW_SUNDAY_REPO"; do
+  git -C "$dir" rev-parse --git-dir >/dev/null 2>&1 \
+    || { rm -rf "$dir"; git clone -q "https://github.com/bradley-t-t/$(basename "$dir").git" "$dir"; }
+  git -C "$dir" fetch -q origin && git -C "$dir" checkout -q --detach origin/main
+done
+
 STATUS=1
 if [ ! -f "$PROMPT" ]; then
   echo "ROUTINE-STATUS: attention no prompt at $PROMPT" > "$LOG"
