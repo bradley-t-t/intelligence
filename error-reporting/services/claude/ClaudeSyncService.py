@@ -94,7 +94,7 @@ SETUP_SIDES = ("pi", "pc", "mac")
 # otherwise be copied out as the truth.
 REQUIRED_HOOKS = ("hook:Stop::finish-loop.py", "hook:SessionStart::finish-loop.py",
                   "hook:PreToolUse:mcp__ccd_turn__wrap_up:finish-loop.py",
-                  "hook:MessageDisplay::finish-loop.py")
+                  "hook:MessageDisplay::finish-loop.py", "hook:UserPromptSubmit::finish-loop.py")
 CATEGORIES = ("servers", "toggles", "plugins")
 # The app reads these when it starts and can write its own copy back while it runs.
 APP_MANAGED = ("servers", "toggles")

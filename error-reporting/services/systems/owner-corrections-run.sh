@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The Systems Judge's daily ear: one turn rules on each new message the owner typed in a Claude chat and
 # opens tickets for what a system should learn from it. This script, not the turn, counts the rulings.
+# First a script reads the same chats for a reply that was said twice and tickets the hook behind it.
 set -uo pipefail
 
 ID=owner-corrections
@@ -10,6 +11,7 @@ PROMPT=$HOME_DIR/$ID.prompt.md
 REPO=$HOME_DIR/corrections-checkout
 WORK=$HOME_DIR/corrections-work
 SERVICE=error-reporting/services/systems/CorrectionService.py
+REPEATS=error-reporting/services/systems/RepeatService.py
 LOGS=/home/sunday/routine-logs
 LOG="$LOGS/$ID-$(date -u +%Y%m%dT%H%M%SZ).log"
 MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
@@ -23,12 +25,21 @@ set -a
 [ -r /home/sunday/.claude/machine.env ] && . /home/sunday/.claude/machine.env
 set +a
 CLAUDE=$(command -v claude || echo "$HOME/.local/bin/claude")
-attention() { echo "ROUTINE-STATUS: attention $1"; exit 0; }
+REPEAT_FAULT=
+attention() { echo "ROUTINE-STATUS: attention $1${REPEAT_FAULT:+; $REPEAT_FAULT}"; exit 0; }
+finish() { [ -z "$REPEAT_FAULT" ] || { echo "ROUTINE-STATUS: attention $REPEAT_FAULT"; exit 0; }; echo "ROUTINE-STATUS: ok"; exit 0; }
 
 [ -f "$PROMPT" ] || attention "no prompt at $PROMPT"
 [ -d "$REPO/.git" ] || gh repo clone bradley-t-t/intelligence "$REPO" -- -q || attention "the repo could not be cloned"
 cd "$REPO" || attention "$REPO could not be opened"
 git fetch -q origin && git checkout -q -f --detach origin/main && git clean -fdq || attention "main could not be read"
+
+# A fault here waits for the end of the run, so it never costs the owner's messages their reading.
+SAID=$(python3 "$REPEATS" 2>&1) || {
+  REPEAT_FAULT=$(grep '^fault: ' <<<"$SAID" | sed 's/^fault: //' | paste -sd';' -)
+  REPEAT_FAULT=${REPEAT_FAULT:-"the count of repeated replies failed: $(tail -1 <<<"$SAID")"}
+}
+echo "$SAID"
 
 rm -f "$WORK/messages.json" "$WORK/rulings.json"
 GOT=$(python3 "$SERVICE" collect "$WORK") || attention "the owner's messages could not be read: $(tail -1 <<<"$GOT")"
@@ -37,7 +48,7 @@ echo "$GOT"
 grep -q '^not read:.*Mac mini' <<<"$GOT" && MINI="the Mac mini's chats could not be read"
 if grep -qx 'waiting: 0' <<<"$GOT"; then
   [ -z "${MINI:-}" ] || attention "$MINI"
-  echo "ROUTINE-STATUS: ok"; exit 0
+  finish
 fi
 
 timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions \
@@ -54,4 +65,4 @@ FAULTS=$(grep '^fault: ' <<<"$COUNT" | sed 's/^fault: //' | paste -sd';' -)
 [ -z "$FAULTS" ] || attention "$FAULTS"
 grep -qx 'unruled: 0' <<<"$COUNT" || attention "messages were left with no ruling, $(tail -1 <<<"$COUNT")"
 [ -z "${MINI:-}" ] || attention "$MINI"
-echo "ROUTINE-STATUS: ok"
+finish
