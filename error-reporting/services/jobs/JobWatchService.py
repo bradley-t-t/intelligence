@@ -1171,6 +1171,48 @@ def live_chat(conf, notes):
                      "Tables `live_chat_sessions` and `live_chat_messages` in Supabase project `%s`" % conf["project"]])]
 
 
+def live_sites(conf, notes):
+    """A tracked site whose minute count of live visitors stays at zero for days, so the console's Live view
+    reads a broken tracker as no visitors: people's page views logged while the count stayed zero, or nothing
+    at all. A bot never pings presence, so bots count only toward the tracker sending anything."""
+    seen, quiet = int(conf["events_days"]), int(conf["silent_days"])
+    rows = sql(management_token(), conf["project"],
+               "select s.name, s.id, (select max(at) from public.analytics_live_samples x where x.site_id = s.id "
+               "and x.live > 0) as last_live, (select max(created_at) from public.analytics_events e where "
+               "e.site_id = s.id and e.device_type is distinct from 'bot') as last_event, (select count(*) from "
+               "public.analytics_events e where e.site_id = s.id and e.device_type is distinct from 'bot' and "
+               "e.created_at > now() - interval '%d days') as events, (select max(created_at) from public.analytics_events e "
+               "where e.site_id = s.id) as last_any from public.analytics_sites s where "
+               "s.tracker_since is not null and s.tracker_since < now() - interval '%d days'" % (seen, quiet))
+    results = []
+    for row in rows:
+        live = when(row["last_live"]) if row["last_live"] else None
+        event = when(row["last_event"]) if row["last_event"] else None
+        stale = lambda moment, days: moment is None or moment < NOW - datetime.timedelta(days=days)  # noqa: E731
+        if int(row["events"]) >= int(conf["min_events"]) and stale(live, seen):
+            why = ("%s logged in the last %d days while the live count stayed at zero"
+                   % (tally(int(row["events"]), "page view by a person was", "page views by people were"), seen))
+        elif stale(live, quiet) and stale(when(row["last_any"]) if row["last_any"] else None, quiet):
+            why = "no page view at all, not even a bot's, and no live visitor in the last %d days" % quiet
+        else:
+            continue
+        name = row["name"]
+        key = "live-silent-%s" % re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+        results.append(finding(key, "The console's live count for %s has stayed at zero: %s" % (name, why),
+                               "a database job counts each tracked site's live visitors every minute for the "
+                               "console's Live view", [
+                                   "%s: %s." % (name, why[0].upper() + why[1:]),
+                                   "Last minute with a live visitor: %s." % (local(live) if live else "never"),
+                                   "Last page view by a person: %s." % (local(event) if event else "never"),
+                                   "Either the site's tracker stopped sending, or its presence pings stopped while "
+                                   "page views still arrive."],
+                               ["Tables `analytics_events`, `analytics_presence` and `analytics_live_samples` "
+                                "where `site_id = '%s'` in Supabase project `%s`" % (row["id"], conf["project"]),
+                                "Function `analytics_live_people` and `api/analytics.js` of TaylorURL/taylorurl-com"]))
+    notes.append("live sites: %d tracked, %d with the live count stuck at zero" % (len(rows), len(results)))
+    return results
+
+
 SITE_REPOS = """query($o: String!, $after: String) { repositoryOwner(login: $o) { repositories(first: 100,
   after: $after, isArchived: false, ownerAffiliations: OWNER) { pageInfo { hasNextPage endCursor }
   nodes { nameWithOwner homepageUrl deployments { totalCount } } } } }"""
@@ -1437,7 +1479,7 @@ def main():
     # Each source is read on its own, so one that cannot be read does not stop the rest.
     for name, source in (("jobs", jobs), ("site_runs", site_runs), ("vercel", vercel),
                          ("pg_cron", pg_cron), ("github", github), ("outages", outages), ("speed", speed),
-                         ("live_chat", live_chat), ("feeds", feeds),
+                         ("live_chat", live_chat), ("live_sites", live_sites), ("feeds", feeds),
                          ("sites", sites), ("installs", installs)):
         try:
             got = source(conf[name], notes)
