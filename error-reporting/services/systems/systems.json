@@ -5961,7 +5961,7 @@
       "goal": "Keep a count of the people on each client site for every minute of the last 30 days, so the TaylorURL console's Live view shows how traffic moved.",
       "stock": "A missing minute is a minute of the last 30 days with no count of a site's live visitors for the console's Live view. The system wants none.",
       "keep": "low",
-      "files": ["the TaylorURL Supabase project's pg_cron jobs analytics-sample-live and analytics-presence-prune", "the TaylorURL Supabase project's functions analytics_sample_live, analytics_live_series and prune_analytics_presence", "TaylorURL/taylorurl-com:api/analytics.js", "TaylorURL/taylorurl-com:src/views/companies/LiveView.jsx"],
+      "files": ["the TaylorURL Supabase project's pg_cron jobs analytics-sample-live and analytics-presence-prune", "the TaylorURL Supabase project's functions analytics_sample_live, analytics_live_series and prune_analytics_presence", "TaylorURL/taylorurl-com:api/analytics.js", "TaylorURL/taylorurl-com:src/views/companies/LiveView.jsx", "the live_sites source of Job Watch, with its line in Job Watch's jobs.json"],
       "checked": "2026-12-22",
       "now": {
         "nodes": [
