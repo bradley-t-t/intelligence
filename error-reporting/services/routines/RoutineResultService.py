@@ -78,7 +78,7 @@ def error_monitor(now):
     ticket with its blocker written down is met."""
     repo = errors_repo()
     since = (now - WINDOW).astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    fields = "number,labels,createdAt,updatedAt,stateReason,comments"
+    fields = "number,title,labels,createdAt,updatedAt,stateReason,comments"
     opened = gh_json("issue", "list", "--repo", repo, "--state", "open", "--search", ERROR_LABELS,
                      "--limit", "1000", "--json", fields)
     closed = gh_json("issue", "list", "--repo", repo, "--state", "closed",
@@ -111,6 +111,8 @@ def error_monitor(now):
         names = {label["name"] for label in ticket["labels"]}
         if "answered" in names:
             continue  # The owner chose on the Systems Index to have nothing done.
+        if "Onboarding check for " in (ticket.get("title") or ""):
+            continue  # A new site's error thrown on purpose to prove reporting works: there is nothing to fix.
         if "no-defect" in names:
             if len(ticket["comments"]) < 2:
                 misses.append("#%d closed no-defect with no conclusion written" % ticket["number"])
@@ -144,6 +146,11 @@ def systems_drawings_check(now):
         sha = run("git", "-C", REPO, "rev-list", "-1", "--before=" + moment_text, "origin/main").strip()
         if not sha:
             raise RuntimeError("main has no commit before %s" % moment_text)
+        # The register entered main's history only at the rewrite of Dec 22, 2026, so a moment before that
+        # reads the first register main holds, which carries the dates the passes before it wrote.
+        if subprocess.run(["git", "-C", REPO, "cat-file", "-e", "%s:%s" % (sha, SYSTEMS)],
+                          capture_output=True).returncode:
+            sha = (run("git", "-C", REPO, "rev-list", "--reverse", "origin/main", "--", SYSTEMS).split() or [sha])[0]
         return json.loads(run("git", "-C", REPO, "show", "%s:%s" % (sha, SYSTEMS)))
 
     start, end = at("%s 00:00" % began), at("%s 23:59:59" % day)
@@ -411,8 +418,13 @@ def daily_maintenance(now):
     CARD = re.compile(r'href="/portfolio/([a-z0-9-]+)"[^>]*>(?:(?!</a>).)*?PageSpeed <!-- -->(\d+)<!-- --> mobile'
                       r' · <!-- -->(\d+)<!-- --> desktop</span><span class="block">Median of <!-- -->\d+<!-- -->'
                       r' runs, <!-- -->([A-Za-z]+ \d+, \d{4})', re.S)
+    # The page lists the sites as table rows; the cards it showed before Dec 23, 2026 still parse.
+    TABLE_ROW = re.compile(r'href="/portfolio/([a-z0-9-]+)"[^>]*>[^<]*</a><span>([A-Za-z]+ \d+, \d{4})'
+                           r'(?:(?!</tr>).)*?</th><td>(\d+)</td><td>(\d+)</td>', re.S)
     shown = {m.group(1): (int(m.group(2)), int(m.group(3)),
                           dt.datetime.strptime(m.group(4), '%B %d, %Y').date()) for m in CARD.finditer(page)}
+    shown.update({m.group(1): (int(m.group(3)), int(m.group(4)),
+                               dt.datetime.strptime(m.group(2), '%B %d, %Y').date()) for m in TABLE_ROW.finditer(page)})
     if not shown:
         raise RuntimeError('no PageSpeed figures parsed from the live portfolio page')
     for key, row in sorted(rows.items()):
