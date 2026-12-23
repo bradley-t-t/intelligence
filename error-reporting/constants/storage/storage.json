@@ -1,5 +1,5 @@
 {
-  "_comment": "Read by services/storage/StorageUpkeepService.py. stores: every database, by how it is read. repo: the code that queries it. mode fix lets the count add foreign key indexes and retire dead tables and indexes; report only records what it finds. exempt: <store>/<rule>/<object>, where * matches anything, with the reason. The weekly systems judge reads the reasons.",
+  "_comment": "Read by services/storage/StorageUpkeepService.py. stores: every database, by how it is read. repo: the code that queries it. mode fix lets the count add foreign key indexes and retire dead tables and indexes; report only records what it finds. exempt: <store>/<rule>/<object>, where * matches anything, with the reason. The systems judge reads the reasons.",
   "label": "tooling",
   "owners": ["bradley-t-t", "TaylorURL"],
   "stores": {

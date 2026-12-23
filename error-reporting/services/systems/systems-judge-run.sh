@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Systems judge: one full pass a week, under flock. Cron tries hourly at :40 from Sunday 6 PM to Monday 9 PM,
-# the pass starts at the first try the Mac answers, and every try that starts none ends as a skip. This
-# script, not the Claude turn, decides from main whether the pass is ok.
+# Systems judge: a full pass at 6 AM and at 6 PM every day, under flock. This script, not the Claude
+# turn, decides from main whether the pass is ok.
 set -uo pipefail
 
 ID=systems-drawings-check
@@ -14,19 +13,15 @@ MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
 LIMIT=${ROUTINE_LIMIT:-5400}
 # Days the page on claude.ai may stay behind main before it is reported.
 BEHIND_DAYS=3
-# Days a Mac-only entry may stay behind before it is reported: one weekly pass the Mac slept through.
+# Days a Mac-only entry may stay behind before it is reported: the MacBook can sleep through a week of passes.
 MAC_DAYS=8
-# Turns one week's pass may start, so a turn that keeps failing is not started at every try.
-TRIES=3
-# The code routine-run.py records as a skip, which is neither a run nor a clean one.
-SKIP_EXIT=75
 # Hours another session's pushed branch may cover a count before it is reported anyway.
 COVER_HOURS=24
+# A full pass never fits in the local model's 15 minutes, so trying it first only delays every pass.
+export LOCAL_FIRST=off
 
 mkdir -p "$LOGS" "$HOME_DIR"
 TODAY=$(date +%F)
-# The Sunday the week's pass belongs to.
-WEEK=$(date -d "$TODAY -$(date +%w) days" +%F)
 set -a
 [ -r /home/sunday/.claude/machine.env ] && . /home/sunday/.claude/machine.env
 set +a
@@ -50,20 +45,13 @@ report() {
   exit 0
 }
 
-# A try that starts no turn still reports what landing the earlier pull requests found.
-idle() {
-  echo "$1"
-  [ "${#FAULTS[@]}" -eq 0 ] || report
-  exit "$SKIP_EXIT"
-}
-
 [ -f "$PROMPT" ] || attention "no prompt at $PROMPT"
 [ -d "$REPO/.git" ] || gh repo clone bradley-t-t/intelligence "$REPO" -- -q || attention "the repo could not be cloned"
 cd "$REPO" || attention "$REPO could not be opened"
 git fetch -q origin || attention "the repo could not be fetched"
 
-# Every try lands what an earlier pass already proved, by SHIP.md steps 6 and 7, before its own turn:
-# chart fixes that went green after the turn ended would sit off main for a week, their loop tickets open.
+# Every pass lands what an earlier one already proved, by SHIP.md steps 6 and 7, before its own turn:
+# chart fixes that went green after the turn ended would sit off main, their loop tickets open.
 for PR in $(gh pr list --state open --json number,headRefName \
     --jq ".[] | select(.headRefName | startswith(\"chore/$ID-\")) | .number" 2>/dev/null); do
   STANDING=unread
@@ -118,34 +106,18 @@ for PR in $(gh pr list --state open --json number,headRefName \
 done
 git fetch -q origin || attention "the repo could not be fetched after the earlier passes were landed"
 
-# Holds the week of the last pass whose turn finished, and the turns this week's pass has started.
-DONE=$HOME_DIR/weekly-pass
-STARTED=$HOME_DIR/weekly-tries
-# JUDGE_FORCE=1 starts a pass whatever the week holds.
-if [ "${JUDGE_FORCE:-}" != 1 ]; then
-  [ "$(cat "$DONE" 2>/dev/null)" != "$WEEK" ] || idle "this week's pass is done"
-  TRIED=$(awk -v week="$WEEK" '$1 == week {print $2}' "$STARTED" 2>/dev/null)
-  [ "${TRIED:-0}" -lt "$TRIES" ] || idle "this week's pass has already started $TRIES turns and none finished"
-  # Many entries can be compared only with files on the Mac mini, so the pass waits for it until the last try.
-  if [ "$(date +%w%H)" -lt 121 ] && ! timeout 40 ssh -o BatchMode=yes -o ConnectTimeout=15 trenton-mini true 2>/dev/null; then
-    idle "the Mac mini does not answer; the next try asks again"
-  fi
-  echo "$WEEK $((${TRIED:-0} + 1))" > "$STARTED"
-fi
-
 BRANCH=chore/systems-drawings-check-$(date +%Y%m%d-%H%M)
 git checkout -q -f -B "$BRANCH" origin/main || attention "no branch could be cut from main"
 git clean -fdq
 BASE=$(git rev-parse HEAD)
 
 TURN_PROMPT="$LOGS/$ID.prompt"
-echo "This is the full pass of the week: every step, for every entry." > "$TURN_PROMPT"
+echo "This is a full pass: every step, for every entry." > "$TURN_PROMPT"
 echo >> "$TURN_PROMPT"
 cat "$PROMPT" >> "$TURN_PROMPT"
 
 timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions < <(printf '[SCHEDULED TASK systems-drawings-check]\n\n'; cat "$TURN_PROMPT") > "$LOG" 2>&1
 TURN=$?
-[ "$TURN" -eq 0 ] && echo "$WEEK" > "$DONE"
 tail -c 1500 "$LOG"
 ls -t "$LOGS/$ID"-2*.log 2>/dev/null | tail -n +15 | xargs -r rm -f
 
@@ -275,7 +247,7 @@ fi
 [ -z "$APART" ] || fault "systems were kept apart on main during the judge's run: $APART"
 [ -z "$BAD" ] || [ -n "$COVER" ] || fault "main still counts $BAD"
 [ -z "$OLD" ] || fault "not compared in this pass: $OLD"
-[ -z "$MAC_OLD" ] || fault "more than $MAC_DAYS days since these were compared, and the Mac holds the files they are compared with, so it has to be awake between Sunday 6:40 PM and Monday 9:40 PM: $MAC_OLD"
+[ -z "$MAC_OLD" ] || fault "more than $MAC_DAYS days since these were compared, and the Mac holds the files they are compared with, so it has to be awake at 6 AM or 6 PM: $MAC_OLD"
 [ "$SYNC_RC" -eq 0 ] || fault "the loop tickets could not be kept in step with the charts: $(tail -1 <<<"$SYNC")"
 if [ "$GAP_RC" -ne 0 ]; then
   SAW=$(grep -E '^(standing|unticketed)' <<<"$GAP" | head -3 | paste -sd';' -)

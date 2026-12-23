@@ -5,7 +5,7 @@ turn can rule on each message, and checks the turn's rulings against GitHub.
   collect <dir>   writes messages.json, the messages no run has ruled on, and prints "waiting: N"
   check <dir>     reads rulings.json beside it, keeps the good rulings and prints "unruled: N"
   try <dir>       the same count, keeping nothing
-  recent          prints the rulings that opened a ticket, for the weekly judge
+  recent          prints the rulings that opened a ticket, for the systems judge
 
 A message is read until a ruling is kept for it, so a computer that was asleep is caught up on the next
 run. The turn's word is not taken for anything: a ruling that names a ticket counts only if the ticket

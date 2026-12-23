@@ -38,7 +38,7 @@ DATA = HERE / "systems.json"
 DRAWINGS = HERE / "drawings"
 # Charts that name a private system: they are kept out of the repository, at the path they would have in it.
 PRIVATE_DRAWINGS = register.PRIVATE / DRAWINGS.relative_to(register.REPO)
-# Days a chart may go undated: the judge compares each one weekly, and one it edits waits a pass more.
+# Days a chart may go undated: the judge compares each one twice a day, and one whose Mac files it cannot read waits.
 CHECK_DAYS = 15
 PUBLISHED = HERE / "published.txt"
 MAX_PRIOR, MAX_APART = 3, 2
