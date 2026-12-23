@@ -704,7 +704,7 @@
       "goal": "Turn every site error, slow page and broken routine script into a ticket, and work the queue until nothing is waiting.",
       "stock": "An open ticket is a browser error, a site scoring under 95 on PageSpeed, a site down too long, a timed job that keeps failing, or a fault another routine found and could not fix itself, reported and not fixed yet. The system tries to keep the list empty.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/tickets/TicketService.py", "intelligence:error-reporting/services/errors/", "intelligence:error-reporting/services/routines/RoutineSalvageService.py", "intelligence:error-reporting/constants/errors/", "intelligence:error-reporting/services/uptime/", "intelligence:error-reporting/services/jobs/", "intelligence:error-reporting/constants/jobs/", "pi:/etc/systemd/system/uptime-monitor.timer", "pi:crontab error-monitor", "pi:crontab job-watch", "TaylorURL/taylorurl-com:vercel.json", "TaylorURL/taylorurl-com:api/billing-reminders.js", "TaylorURL/taylorurl-com:.github/workflows/portfolio-captures.yml", "the timed jobs Job Watch reads: pg_cron in the TaylorURL, Speedway 146 and Smyrna Tools Supabase projects, and the Vercel crons of Tire Tracker and Root & Rise", "TaylorURL/tiretracker:.github/workflows/security-scan.yml"],
+      "files": ["intelligence:error-reporting/services/tickets/TicketService.py", "intelligence:error-reporting/services/errors/", "intelligence:error-reporting/services/routines/RoutineSalvageService.py", "intelligence:error-reporting/constants/errors/", "intelligence:error-reporting/services/uptime/", "intelligence:error-reporting/services/jobs/", "intelligence:error-reporting/constants/jobs/", "pi:/etc/systemd/system/uptime-monitor.timer", "pi:crontab error-monitor", "pi:crontab job-watch", "TaylorURL/taylorurl-com:vercel.json", "TaylorURL/taylorurl-com:api/billing-reminders.js", "TaylorURL/taylorurl-com:.github/workflows/portfolio-captures.yml", "the timed jobs Job Watch reads: pg_cron in the TaylorURL, Speedway 146 and Smyrna Tools Supabase projects, and the Vercel crons of Tire Tracker and Root & Rise", "TaylorURL/tiretracker:.github/workflows/security-scan.yml", "~/.claude/scheduled-tasks/routine-watch/SKILL.md"],
       "checked": "2026-12-12",
       "now": {
         "nodes": [
@@ -715,7 +715,7 @@
           ["turn", "Error Monitor Turn\nIt runs every 10 minutes when\na ticket waits, and lands each\nfix through /ship.", 3, 2, "part", "ship"],
           ["closed", "Closed Tickets\nA ticket is closed once its fix\nis proved live, or once no\ndefect is found.", 3, 0],
           ["stale", "Stale Claim Check\nA claim is stale after 90\nminutes. A ticket that times\nout 3 times is parked.", 0, 0, "check"],
-          ["recheck", "Parked Ticket Recheck\nA parked ticket is tried again\nonce it has sat 12 hours. The\n3 AM run closes a site back at 95.", 0, 0, "check"],
+          ["recheck", "Parked Ticket Recheck\nA parked ticket is tried again after\n12 hours, up to three times. The 3 AM\nrun closes a site back at 95.", 0, 0, "check"],
           ["door", "Failure Door\nA failed run opens a ticket. When\nthe reporter crashes, systemd\nrestarts it.", 3, 3, "check", "routine-failure-door"],
           ["lessons", "Lessons File\nA lesson waits on the nightly\nreview's list until it reaches\nthe file or is dropped.", 0, 0, "check", "nightly-review"],
           ["client", "Client Billing\nAt 8 AM the owner is emailed a\nStripe problem. On Mondays the\nsite writes to late payers.", 0, 1, "part", "client-billing-monitor"],
@@ -723,7 +723,8 @@
           ["sites", "Site Lists\nJob Watch tickets a live site\nmissing from a check's list, and\nthe Error Monitor adds it there.", 1, 2, "check"],
           ["records", "Reporter Records\nDisk Upkeep trims the outage\nlogs, and the reporter drops\na verdict on an error unseen\nfor 90 days.", 0, 0, "check", "disk-upkeep"],
           ["watch", "Job Watch\nEvery hour it tickets a\nfailing timed job, slow\nanswers and a site that\nhas been down too long.", 2, 0, "check", ["sunday-answers", "routine-failure-door"]],
-          ["approve", "Approval Hold\nA fix that would contact anyone\nwaits for the owner's yes on the\nApprovals page before it is built.", 3, 1, "gate", "systems-directory"]
+          ["approve", "Approval Hold\nA fix that would contact anyone\nwaits for the owner's yes on the\nApprovals page before it is built.", 3, 1, "gate", "systems-directory"],
+          ["stall", "Stall Check\nThree checks with no change send\na ticket through every way to fix it.\nOnly then is it an alert.", 0, 0, "check", ["systems-directory", "routine-usage"]]
         ],
         "edges": [
           ["rep", "q", "Opens a ticket"],
@@ -742,10 +743,52 @@
           ["sites", "maint", "Checks its list", "info", 300],
           ["watch", "client", "Reads its runs", "info"],
           ["verdicts", "rep>q", "Holds", "info"],
-          ["approve", "q>turn", "Holds", "info"]
+          ["approve", "q>turn", "Holds", "info"],
+          ["stall", "turn", "Asks for every route", "info"]
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-22",
+          "why": "Work that keeps being checked and never moves now gets every way of fixing it tried, because it used to be checked again forever, so only what truly needs you reaches you.",
+          "nodes": [
+            ["rep", "Error Reporter\nIt files each new browser\nerror once, and holds back\none a ticket ruled out.", 0, 3],
+            ["maint", "Daily Maintenance\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 2, 3],
+            ["tool", "Tooling Tickets\nOther systems file their\nfaults and failing jobs here.", 1, 0, "part", ["systems-directory", "ship", "file-conventions", "agent-coordination", "nightly-review"]],
+            ["q", "Open Tickets", 2, 1, "stock"],
+            ["turn", "Error Monitor Turn\nIt runs every 10 minutes when\na ticket waits, and lands each\nfix through /ship.", 3, 2, "part", "ship"],
+            ["closed", "Closed Tickets\nA ticket is closed once its fix\nis proved live, or once no\ndefect is found.", 3, 0],
+            ["stale", "Stale Claim Check\nA claim is stale after 90\nminutes. A ticket that times\nout 3 times is parked.", 0, 0, "check"],
+            ["recheck", "Parked Ticket Recheck\nA parked ticket is tried again\nonce it has sat 12 hours. The\n3 AM run closes a site back at 95.", 0, 0, "check"],
+            ["door", "Failure Door\nA failed run opens a ticket. When\nthe reporter crashes, systemd\nrestarts it.", 3, 3, "check", "routine-failure-door"],
+            ["lessons", "Lessons File\nA lesson waits on the nightly\nreview's list until it reaches\nthe file or is dropped.", 0, 0, "check", "nightly-review"],
+            ["client", "Client Billing\nAt 8 AM the owner is emailed a\nStripe problem. On Mondays the\nsite writes to late payers.", 0, 1, "part", "client-billing-monitor"],
+            ["verdicts", "Verdict Memory\nAn error ruled out is\nfiled again if it returns\n10 times in a day.", 0, 2, "gate"],
+            ["sites", "Site Lists\nJob Watch tickets a live site\nmissing from a check's list, and\nthe Error Monitor adds it there.", 1, 2, "check"],
+            ["records", "Reporter Records\nDisk Upkeep trims the outage\nlogs, and the reporter drops\na verdict on an error unseen\nfor 90 days.", 0, 0, "check", "disk-upkeep"],
+            ["watch", "Job Watch\nEvery hour it tickets a\nfailing timed job, slow\nanswers and a site that\nhas been down too long.", 2, 0, "check", ["sunday-answers", "routine-failure-door"]],
+            ["approve", "Approval Hold\nA fix that would contact anyone\nwaits for the owner's yes on the\nApprovals page before it is built.", 3, 1, "gate", "systems-directory"]
+          ],
+          "edges": [
+            ["rep", "q", "Opens a ticket"],
+            ["maint", "q", "Opens a ticket"],
+            ["tool", "q", "Opens a ticket"],
+            ["q", "turn", "Is claimed"],
+            ["turn", "closed", "Fixes"],
+            ["stale", "turn", "Restarts", "info"],
+            ["recheck", "closed", "Closes", "info"],
+            ["lessons", "turn", "Is read first", "info"],
+            ["turn", "door", "Fails", "info"],
+            ["sites", "rep", "Checks its list", "info"],
+            ["q", "verdicts", "Leaves a verdict", "info"],
+            ["records", "verdicts", "Caps the records", "info"],
+            ["watch", "q", "Opens a ticket"],
+            ["sites", "maint", "Checks its list", "info", 300],
+            ["watch", "client", "Reads its runs", "info"],
+            ["verdicts", "rep>q", "Holds", "info"],
+            ["approve", "q>turn", "Holds", "info"]
+          ]
+        },
         {
           "until": "2026-12-21",
           "why": "Landing lessons left open past two nights now join the queue, because the nightly review hands them over, so they get fixed instead of waiting on nobody.",
@@ -794,47 +837,6 @@
             ["rep", "Error Reporter\nIt files each new browser\nerror once, and holds back\none a ticket ruled out.", 0, 2],
             ["maint", "Daily Maintenance\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 0, 0],
             ["tool", "Tooling Tickets\nThe systems judge, Ship Watch,\nDaily Maintenance, File Conventions\nand the wait guard's count file\nfaults and failing jobs.", 0, 1, "part", ["systems-directory", "ship", "file-conventions", "agent-coordination"]],
-            ["q", "Open Tickets", 1, 1, "stock"],
-            ["turn", "Error Monitor Turn\nIt runs every 10 minutes when\na ticket waits, and lands each\nfix through /ship.", 2, 1, "part", "ship"],
-            ["closed", "Closed Tickets\nA ticket is closed once its fix\nis proved live, or once no\ndefect is found.", 3, 1],
-            ["stale", "Stale Claim Check\nA claim is stale after 90\nminutes. A ticket that times\nout 3 times is parked.", 3, 2, "check"],
-            ["recheck", "Parked Ticket Recheck\nA parked ticket is tried again\nafter 12 hours, then twice as long\nafter each still-blocked try, up to\na week. The 3 AM run closes a\nsite back at 95.", 3, 0, "check"],
-            ["door", "Failure Door\nA failed run opens a ticket. When\nthe reporter crashes, systemd\nrestarts it.", 2, 2, "check", "routine-failure-door"],
-            ["lessons", "Lessons File\nA lesson waits on the nightly\nreview's list until it reaches\nthe file or is dropped.", 2, 3, "check", "nightly-review"],
-            ["client", "Client Billing\nAt 8 AM the owner is emailed a\nStripe problem. On Mondays the\nsite writes to late payers.", 2, 0, "part", "client-billing-monitor"],
-            ["verdicts", "Verdict Memory\nAn error ruled out is\nfiled again if it returns\n10 times in a day.", 1, 2, "check"],
-            ["sites", "Site Lists\nJob Watch tickets a live site\nmissing from a check's list, and\nthe Error Monitor adds it there.", 0, 3, "check"],
-            ["records", "Reporter Records\nDisk Upkeep trims the outage\nlogs, and the reporter drops\na verdict on an error unseen\nfor 90 days.", 1, 3, "check", "disk-upkeep"],
-            ["watch", "Job Watch\nEvery hour it tickets a\nfailing timed job, slow\nanswers and a site that\nhas been down too long.", 1, 0, "check", ["sunday-answers", "routine-failure-door"]],
-            ["approve", "Approval Hold\nA fix that would contact anyone\nwaits for the owner's yes on the\nApprovals page before it is built.", 3, 3, "part", "systems-directory"]
-          ],
-          "edges": [
-            ["rep", "q", "Opens a ticket"],
-            ["maint", "q", "Opens a ticket"],
-            ["tool", "q", "Opens a ticket"],
-            ["q", "turn", "Is claimed"],
-            ["turn", "closed", "Fixes"],
-            ["stale", "turn", "Restarts", "info"],
-            ["recheck", "closed", "Closes", "info"],
-            ["lessons", "turn", "Is read first", "info"],
-            ["turn", "door", "Fails", "info"],
-            ["verdicts", "rep", "Holds back", "info"],
-            ["sites", "rep", "Checks its list", "info"],
-            ["q", "verdicts", "Leaves a verdict", "info"],
-            ["records", "verdicts", "Caps the records", "info"],
-            ["watch", "q", "Opens a ticket"],
-            ["sites", "maint", "Checks its list", "info", 300],
-            ["approve", "turn", "Holds", "info"],
-            ["watch", "client", "Reads its runs", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-12T10:30",
-          "why": "The tooling tickets box no longer names the nightly review, which opens no tickets of its own.",
-          "nodes": [
-            ["rep", "Error Reporter\nIt files each new browser\nerror once, and holds back\none a ticket ruled out.", 0, 2],
-            ["maint", "Daily Maintenance\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 0, 0],
-            ["tool", "Tooling Tickets\nThe systems judge, Ship Watch,\nDaily Maintenance, File Conventions,\nthe nightly review and the wait\nguard's count file faults and\nfailing jobs.", 0, 1, "part", ["systems-directory", "ship", "file-conventions", "agent-coordination", "nightly-review"]],
             ["q", "Open Tickets", 1, 1, "stock"],
             ["turn", "Error Monitor Turn\nIt runs every 10 minutes when\na ticket waits, and lands each\nfix through /ship.", 2, 1, "part", "ship"],
             ["closed", "Closed Tickets\nA ticket is closed once its fix\nis proved live, or once no\ndefect is found.", 3, 1],
@@ -2930,7 +2932,7 @@
           ["judge", "Systems Judge\nOnce a week it compares\nevery chart with the real\nfiles, rules on loops and\ncharts jobs with no entry.", 2, 1, "check", "ship"],
           ["scope", "Judge Scope Guard\nThe run script reports a change\nthe judge makes to its own rules,\nand any pair newly set apart.", 3, 1, "check"],
           ["gate", "Landing Check\nIt fails a pull request\nwhose chart is missing,\nbadly drawn, wordy, unlinked\nor dated by its own editor.", 0, 2, "gate"],
-          ["index", "Systems Index\nIt lists every system\nwith its goal, stock,\nchart and connections.", 1, 2],
+          ["index", "Systems Index\nIt shows every system with\nits chart, and the problems\nonly the owner can settle.", 1, 2, "part", "error-tickets"],
           ["count", "Check Count\nIts counts, such as unlinked,\nunpublished and stale, should\nall be 0.", 2, 2, "part"],
           ["verdict", "Verdict From Main\nThe run script reports a\npage 3 days behind, a week\nno loop ticket closes and\na loop nobody started.", 3, 2, "check", "routine-failure-door"],
           ["proof", "Proof of a Comparison\nNext week's pass reads\neach chart the judge\nedited before it is dated.", 3, 3, "check"],
@@ -2959,6 +2961,47 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-22T20:45",
+          "why": "The page now opens with the problems only you can settle, because messages about them went unread, so you can answer each one where you already look.",
+          "nodes": [
+            ["change", "A System Changes\nIt is built, changed\nor retired.", 0, 0],
+            ["drawings", "Charts and Links\nA box can point to the\nsystem it stands for.", 1, 0, "stock"],
+            ["gone", "Retired System\nIts entry, links, cap and\nwatch line are removed.", 2, 0, "part", "disk-upkeep"],
+            ["lessons", "Lessons\nThey are read before every\nrun. Past 20 lines, a new\none replaces the weakest.", 3, 0, "check"],
+            ["skill", "The /systems Skill\nA rule in CLAUDE.md makes it\nthe one door for every change.", 0, 1, "check", "rules-and-memory"],
+            ["builder", "Chart Builder\nIt builds every chart and\nthe network from systems.json.", 1, 1],
+            ["judge", "Systems Judge\nOnce a week it compares\nevery chart with the real\nfiles, rules on loops and\ncharts jobs with no entry.", 2, 1, "check", "ship"],
+            ["scope", "Judge Scope Guard\nThe run script reports a change\nthe judge makes to its own rules,\nand any pair newly set apart.", 3, 1, "check"],
+            ["gate", "Landing Check\nIt fails a pull request\nwhose chart is missing,\nbadly drawn, wordy, unlinked\nor dated by its own editor.", 0, 2, "gate"],
+            ["index", "Systems Index\nIt lists every system\nwith its goal, stock,\nchart and connections.", 1, 2],
+            ["count", "Check Count\nIts counts, such as unlinked,\nunpublished and stale, should\nall be 0.", 2, 2, "part"],
+            ["verdict", "Verdict From Main\nThe run script reports a\npage 3 days behind, a week\nno loop ticket closes and\na loop nobody started.", 3, 2, "check", "routine-failure-door"],
+            ["proof", "Proof of a Comparison\nNext week's pass reads\neach chart the judge\nedited before it is dated.", 3, 3, "check"],
+            ["loops", "Loop Tickets\nEvery missing loop on a chart\nhas one open ticket, closed once\nits box is no longer missing.", 2, 3, "part", "loop-builder"],
+            ["door", "Chat Chart Door\nA hook lets a drawn visual\ninto the chat only when\nthe owner asks, never in\nplace of a stored chart.", 1, 3, "check"],
+            ["corrections", "Owner Corrections\nA criticism in any chat becomes\na ticket each evening, so the\nsystem behind it is changed.", 0, 4, "check", "owner-corrections"],
+            ["approve", "Approvals Page\nA change that would\ncontact anyone waits here\nfor the owner's yes.", 0, 3, "gate", "routine-failure-door"]
+          ],
+          "edges": [
+            ["change", "drawings", "Redraws"],
+            ["drawings", "gone", "Is removed"],
+            ["skill", "change", "Runs it", "info"],
+            ["drawings", "builder", "Is read", "info"],
+            ["builder", "index", "Builds", "info"],
+            ["judge", "drawings", "Compares", "info"],
+            ["count", "judge", "Is read", "info"],
+            ["count", "verdict", "Is read", "info"],
+            ["scope", "judge", "Limits", "info"],
+            ["lessons", "judge", "Is read first", "info"],
+            ["proof", "verdict", "Holds back dates", "info"],
+            ["verdict", "loops", "Keeps in step", "info"],
+            ["door", "index", "Matches it", "info"],
+            ["approve", "change>drawings", "Holds", "info"],
+            ["corrections", "change", "Opens a ticket", "info"],
+            ["gate", "change>drawings", "Refuses", "info"]
+          ]
+        },
         {
           "until": "2026-12-22T20:10",
           "why": "The page tags a system Updated only when what it does has changed, because new wording was tagged as well, so a tag now always means there is something new to read.",
@@ -3037,45 +3080,6 @@
             ["door", "index", "Matches it", "info"],
             ["approve", "change>drawings", "Holds", "info"],
             ["gate", "change>drawings", "Refuses", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-22T15:50",
-          "why": "Every system now shows its gates on its main line, because a check that stops something looked the same as one that only watches, so you can see at a glance what can say no.",
-          "nodes": [
-            ["change", "A System Changes\nIt is built, changed\nor retired.", 0, 0],
-            ["drawings", "Charts and Links\nA box can point to the\nsystem it stands for.", 1, 0, "stock"],
-            ["gone", "Retired System\nIts entry, links, cap and\nwatch line are removed.", 2, 0, "part", "disk-upkeep"],
-            ["lessons", "Lessons\nThey are read before every\nrun. Past 20 lines, a new\none replaces the weakest.", 3, 0, "check"],
-            ["skill", "The /systems Skill\nA rule in CLAUDE.md makes it\nthe one door for every change.", 0, 1, "check", "rules-and-memory"],
-            ["builder", "Chart Builder\nIt builds every chart and\nthe network from systems.json.", 1, 1],
-            ["judge", "Systems Judge\nOnce a week it compares\nevery chart with the real\nfiles, rules on loops and\ncharts jobs with no entry.", 2, 1, "check", "ship"],
-            ["scope", "Judge Scope Guard\nThe run script reports a change\nthe judge makes to its own rules,\nand any pair newly set apart.", 3, 1, "check"],
-            ["gate", "Landing Check\nIt fails a pull request\nwhose chart is missing,\nbadly drawn, wordy, unlinked\nor dated by its own editor.", 0, 2, "check"],
-            ["index", "Systems Index\nIt lists every system\nwith its goal, stock,\nchart and connections.", 1, 2],
-            ["count", "Check Count\nIts counts, such as unlinked,\nunpublished and stale, should\nall be 0.", 2, 2, "part"],
-            ["verdict", "Verdict From Main\nThe run script reports a\npage 3 days behind, a week\nno loop ticket closes and\na loop nobody started.", 3, 2, "check", "routine-failure-door"],
-            ["proof", "Proof of a Comparison\nNext week's pass reads\neach chart the judge\nedited before it is dated.", 3, 3, "check"],
-            ["loops", "Loop Tickets\nEvery missing loop on a chart\nhas one open ticket, closed once\nits box is no longer missing.", 2, 3, "part", "loop-builder"],
-            ["door", "Chat Chart Door\nA hook lets a drawn visual\ninto the chat only when\nthe owner asks, never in\nplace of a stored chart.", 1, 3, "check"],
-            ["approve", "Approvals Page\nA change that would\ncontact anyone waits here\nfor the owner's yes.", 0, 3, "part", "routine-failure-door"]
-          ],
-          "edges": [
-            ["change", "drawings", "Redraws"],
-            ["drawings", "gone", "Is removed"],
-            ["skill", "change", "Runs it", "info"],
-            ["drawings", "builder", "Is read", "info"],
-            ["builder", "index", "Builds", "info"],
-            ["judge", "drawings", "Compares", "info"],
-            ["count", "judge", "Is read", "info"],
-            ["count", "verdict", "Is read", "info"],
-            ["scope", "judge", "Limits", "info"],
-            ["gate", "skill", "Turns red", "info"],
-            ["lessons", "judge", "Is read first", "info"],
-            ["proof", "verdict", "Holds back dates", "info"],
-            ["verdict", "loops", "Keeps in step", "info"],
-            ["door", "index", "Matches it", "info"],
-            ["approve", "change", "Holds", "info"]
           ]
         }
       ]
@@ -5128,7 +5132,7 @@
       "checked": "2026-12-12",
       "now": {
         "nodes": [
-          ["index", "Weekly Limit on the Systems Index\nEvery 3 hours a job on the\nPi reads the plan's weekly\nlimit and copies the\nroutines' part to the page.", 0, 0, "part", "systems-directory"],
+          ["index", "Weekly Limit on the Systems Index\nEvery 3 hours a job copies the\nroutines' part of the weekly limit,\nand any alerts, to the page.", 0, 0, "part", ["systems-directory", "error-tickets"]],
           ["count", "Daily Usage Count\nAt 12:10 PM the Pi prices every\nturn on every machine and splits\nroutines from manual use.", 1, 0, "check", "pi-install"],
           ["guard", "Usage Verdict\nA trim holds only when usage per\nrun fell, failures did not rise\nand the routine met its goal.", 2, 0, "check"],
           ["turns", "Routine Turns\nPi routines, Mac tasks and their\nrepair turns start Claude turns\nthat spend usage.", 0, 1],
@@ -5156,6 +5160,37 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-22",
+          "why": "The job that updates the weekly limit now also puts alerts on the page and brings your answers back, because one visit can do both, so it costs no extra run.",
+          "nodes": [
+            ["index", "Weekly Limit on the Systems Index\nEvery 3 hours a job on the\nPi reads the plan's weekly\nlimit and copies the\nroutines' part to the page.", 0, 0, "part", "systems-directory"],
+            ["count", "Daily Usage Count\nAt 12:10 PM the Pi prices every\nturn on every machine and splits\nroutines from manual use.", 1, 0, "check", "pi-install"],
+            ["guard", "Usage Verdict\nA trim holds only when usage per\nrun fell, failures did not rise\nand the routine met its goal.", 2, 0, "check"],
+            ["turns", "Routine Turns\nPi routines, Mac tasks and their\nrepair turns start Claude turns\nthat spend usage.", 0, 1],
+            ["waste", "Usage That Buys Nothing\nTurns a script could do, turns\nstarted when nothing changed, and\nturns on failed or repaired runs.", 1, 1, "stock"],
+            ["trims", "Usage Trims\nThe Nightly Routine Review cuts the\ncostliest routine's usage and\nkeeps every result it gives.", 2, 1, "part", "nightly-review"],
+            ["cloud", "Cloud Run Count\nRoutine Watch files each\nclaude.ai run with the\nPi, and the daily count\nadds it to routine usage.", 3, 1, "check"],
+            ["door", "Unmarked Prompt Check\nIt raises a folder that spent\n$5 with no routine named, and a\nroutine that no system names.", 0, 2, "check"],
+            ["price", "Price Check\nIt raises a price over a\nquarter off what Claude\nCode records, and a routine\non a replaced model.", 1, 2, "check"],
+            ["fail", "Failure Door\nA count that fails or cannot read\na machine opens a ticket.", 2, 2, "check", "routine-failure-door"],
+            ["results", "Results Count\nEach night a script counts\nhow much of each routine's\ngoal was met. A trim with\nno count is not kept.", 3, 2, "check", ["client-work", "sales-pipeline", "portfolio-speed-scores", "error-tickets", "onetickbot-update", "repo-upkeep", "systems-directory"]],
+            ["local", "Local Model First\nRoutine turns run first on\nthe PC's local model.\nClaude takes one when that\ntry fails or asks for help.", 3, 0, "check", "locust"]
+          ],
+          "edges": [
+            ["turns", "waste", "Adds"],
+            ["waste", "trims", "Is cut"],
+            ["count", "waste", "Counts", "info"],
+            ["count", "index", "Is copied", "info"],
+            ["count", "fail", "Fails", "info"],
+            ["door", "turns", "Flags", "info"],
+            ["price", "count", "Corrects", "info"],
+            ["guard", "trims", "Judges each trim", "info"],
+            ["cloud", "waste", "Adds cloud runs", "info"],
+            ["results", "guard", "Feeds the verdict", "info"],
+            ["local", "turns", "Tries locally first", "info"]
+          ]
+        },
         {
           "until": "2026-12-21T20:00",
           "why": "Sunday now updates the weekly limit instead of the Claude app, because every update left a chat in your list, so the figure stays current and your list stays clear.",
@@ -5193,37 +5228,6 @@
           "nodes": [
             ["index", "Weekly Limit on the Systems Index\nEvery 3 hours the Usage Refresh task\nreads the plan's weekly limit again\nand copies routines' part of it to\nthe foot of the page's list.", 0, 0, "part", "systems-directory"],
             ["count", "Daily Usage Count\nAt 12:10 PM the Pi prices every\nturn on the Pi, the Mac and the PC\nand splits routines from manual use,\nreading which routines exist from the\ncheckout the installer keeps on main.", 1, 0, "check", "pi-install"],
-            ["guard", "Usage Verdict\nA trim holds only when usage per\nrun fell, failures did not rise\nand the routine met its goal.", 2, 0, "check"],
-            ["turns", "Routine Turns\nPi routines, Mac tasks and their\nrepair turns start Claude turns\nthat spend usage.", 0, 1],
-            ["waste", "Usage That Buys Nothing\nTurns a script could do, turns\nstarted when nothing changed, and\nturns on failed or repaired runs.", 1, 1, "stock"],
-            ["trims", "Usage Trims\nThe Nightly Routine Review cuts the\ncostliest routine's usage and\nkeeps every result it gives.", 2, 1, "part", "nightly-review"],
-            ["cloud", "Cloud Run Count\nRoutine Watch files each\nclaude.ai run with the\nPi, and the daily count\nadds it to routine usage.", 3, 1, "check"],
-            ["door", "Unmarked Prompt Check\nIt raises a folder that spent\n$5 with no routine named, and a\nroutine that no system names.", 0, 2, "check"],
-            ["price", "Price Check\nIt raises a price over a\nquarter off what Claude\nCode records, and a routine\non a replaced model.", 1, 2, "check"],
-            ["fail", "Failure Door\nA count that fails or cannot read\na machine opens a ticket.", 2, 2, "check", "routine-failure-door"],
-            ["results", "Results Count\nEach night a script counts\nhow much of each routine's\ngoal was met. A trim with\nno count is not kept.", 3, 2, "check", ["client-work", "sales-pipeline", "portfolio-speed-scores", "error-tickets", "onetickbot-update", "repo-upkeep", "systems-directory"]],
-            ["local", "Local Model First\nEvery Pi routine turn runs first on\nthe PC's local model. Claude takes\nthe turn only when that try asks\nfor help, fails, runs out of time\nor finds the PC off, and it gets\nthe try's last words.", 3, 0, "miss", "locust"]
-          ],
-          "edges": [
-            ["turns", "waste", "Adds"],
-            ["waste", "trims", "Is cut"],
-            ["count", "waste", "Counts", "info"],
-            ["count", "index", "Is copied", "info"],
-            ["count", "fail", "Fails", "info"],
-            ["door", "turns", "Flags", "info"],
-            ["price", "count", "Corrects", "info"],
-            ["guard", "waste>trims", "Judges each trim", "info"],
-            ["cloud", "waste", "Adds cloud runs", "info"],
-            ["results", "guard", "Feeds the verdict", "info"],
-            ["local", "turns>waste", "Not yet run", "miss"]
-          ]
-        },
-        {
-          "until": "2026-12-15T21:45",
-          "why": "The weekly limit on the index is read again every three hours and has a Refresh button, because it only updated once a day, so the figure you see is at most three hours old.",
-          "nodes": [
-            ["index", "Weekly Limit on the Systems Index\nThe daily count reads the plan's\nweekly limit, and Routine Watch copies\nroutines' part of it to the top of\nthe page's list.", 0, 0, "part", "systems-directory"],
-            ["count", "Daily Usage Count\nAt 12:10 PM the Pi prices every\nturn on the Pi, the Mac and the PC\nand splits routines from manual use.", 1, 0, "check"],
             ["guard", "Usage Verdict\nA trim holds only when usage per\nrun fell, failures did not rise\nand the routine met its goal.", 2, 0, "check"],
             ["turns", "Routine Turns\nPi routines, Mac tasks and their\nrepair turns start Claude turns\nthat spend usage.", 0, 1],
             ["waste", "Usage That Buys Nothing\nTurns a script could do, turns\nstarted when nothing changed, and\nturns on failed or repaired runs.", 1, 1, "stock"],

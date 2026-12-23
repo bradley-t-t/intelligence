@@ -20,7 +20,14 @@ PRIVATE = profile.PRIVATE
 def registry(private=True):
     """The whole register as one object. `private=False` is what the repository alone holds."""
     text = DATA.read_text(encoding="utf-8")
-    return json.loads(profile.overlay_text(text, REGISTER) if private else text)
+    if not private:
+        return json.loads(text)
+    whole = json.loads(profile.overlay_text(text, REGISTER))
+    # The public list keeps three priors, so a private link can outlive the prior it was laid over: that one has no arrows.
+    for system in whole["systems"]:
+        if "prior" in system:
+            system["prior"] = [p for p in system["prior"] if "edges" in p]
+    return whole
 
 
 def tracked():
