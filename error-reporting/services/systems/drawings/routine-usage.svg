@@ -7,16 +7,15 @@
 <path d="M227.0 378.0L227.0 424.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#routine-usage-bad)"/>
 <path d="M227.0 640.0L227.0 686.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#routine-usage-good)"/>
 <path d="M479.0 532.0L367.5 532.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#routine-usage-loop)"/>
-<path d="M600.5 640.0L600.5 780.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#routine-usage-loop)"/>
+<path d="M600.5 640.0L600.5 788.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#routine-usage-loop)"/>
 <path d="M722.0 532.0L820.0 532.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#routine-usage-loop)"/>
-<rect x="492.5" y="783.5" width="216" height="114" rx="14" style="fill:var(--box);filter:url(#routine-usage-lift)"/>
-<circle cx="510.5" cy="798.5" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(505.1 793.1) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="524.5" y="802.1" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
-<text x="600.5" y="822.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Weekly Limit on the Systems Index</text>
-<text x="600.5" y="837.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Every 3 hours a job on the</text>
-<text x="600.5" y="852.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Pi reads the plan&#x27;s weekly</text>
-<text x="600.5" y="867.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">limit and copies the</text>
-<text x="600.5" y="882.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">routines&#x27; part to the page.</text>
+<rect x="492.5" y="791.0" width="216" height="99" rx="14" style="fill:var(--box);filter:url(#routine-usage-lift)"/>
+<circle cx="510.5" cy="806.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(505.1 800.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="524.5" y="809.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
+<text x="600.5" y="829.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Weekly Limit on the Systems Index</text>
+<text x="600.5" y="844.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Every 3 hours a job copies the</text>
+<text x="600.5" y="859.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">routines&#x27; part of the weekly limit,</text>
+<text x="600.5" y="874.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and any alerts, to the page.</text>
 <rect x="482.0" y="427.0" width="237" height="210" rx="14" style="fill:var(--box);filter:url(#routine-usage-lift)"/>
 <circle cx="500.0" cy="442.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(494.6 436.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
 <text x="514.0" y="445.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
@@ -104,8 +103,8 @@
 <text x="227.0" y="666.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is cut</text>
 <rect x="400.1" y="523.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="423.2" y="535.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Counts</text>
-<rect x="568.9" y="701.2" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="600.5" y="713.8" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is copied</text>
+<rect x="568.9" y="705.0" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="600.5" y="717.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is copied</text>
 <rect x="750.8" y="523.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="771.0" y="535.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
 </g></svg>
