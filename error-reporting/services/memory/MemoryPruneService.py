@@ -6,6 +6,7 @@
   memory_prune.py push    check the pruned copies, then write them back; a file the Mac mini changed since
                           the pull is left alone and named. Exit 1 when anything was not written.
   memory_prune.py over    print one line for each cap the copies are still over; nothing when none
+  memory_prune.py rules   count CLAUDE.md's lines on every machine; print one line for each over RULES_CAP
 
 Besides the main notes it carries the notes in every other project folder on the Mac mini (to
 work/others/<folder>/), so each has a cap and a prune.
@@ -36,6 +37,17 @@ FOLDERS = ("memory", "memory-archive")
 # The other project folders' notes, as the work copy names them (others/<folder>/<note>).
 OTHERS = "others"
 NOTES_CAP = 30
+# Lines CLAUDE.md may run on any machine. Nothing may trim the owner's rules, so a file over is raised
+# for someone to shorten by judgment. A machine that does not answer is skipped: the off-Pi watch
+# raises it.
+RULES_CAP = 250
+RULES_READS = (
+    ("the brain", None),
+    ("the Mac mini", ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "trenton-mini", "cat ~/.claude/CLAUDE.md"]),
+    ("the MacBook", ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "trenton-mac", "cat ~/.claude/CLAUDE.md"]),
+    ("the PC", ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "trentons-desktop",
+                "type %USERPROFILE%\\.claude\\CLAUDE.md"]),
+)
 # Run on the Mac mini from ~/.claude: the main notes and archive, and every other project folder's notes
 # when it holds any.
 PACK = ("cd ~/.claude && COPYFILE_DISABLE=1 tar -cf - %s/memory %s/memory-archive "
@@ -230,12 +242,42 @@ def over():
     return out
 
 
+def rules():
+    """One line for each machine whose CLAUDE.md runs past RULES_CAP lines. Every count goes to stderr."""
+    out, seen = [], []
+    for name, command in RULES_READS:
+        if command is None:
+            try:
+                with open(os.path.expanduser("~/.claude/CLAUDE.md"), "rb") as handle:
+                    data = handle.read()
+            except FileNotFoundError:
+                seen.append("%s none" % name)
+                continue
+        else:
+            try:
+                done = subprocess.run(command, capture_output=True, timeout=60)
+            except subprocess.TimeoutExpired:
+                done = None
+            if done is None or done.returncode != 0:
+                seen.append("%s no answer" % name)
+                continue
+            data = done.stdout
+        lines = len(data.decode("utf-8", "replace").splitlines())
+        seen.append("%s %d" % (name, lines))
+        if lines > RULES_CAP:
+            out.append("CLAUDE.md on %s runs %d lines, over the cap of %d" % (name, lines, RULES_CAP))
+    print("CLAUDE.md lines: " + ", ".join(seen), file=sys.stderr)
+    return out
+
+
 if __name__ == "__main__":
     verb = sys.argv[1] if len(sys.argv) == 2 else ""
     if verb == "due":
         print(due())
     elif verb == "over":
         print("\n".join(over()))
+    elif verb == "rules":
+        print("\n".join(rules()))
     elif verb in ("pull", "push"):
         sys.exit(pull() if verb == "pull" else push())
     else:
