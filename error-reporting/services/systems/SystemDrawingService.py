@@ -383,7 +383,7 @@ def laid_out(drawing, hide, first=None):
 # as given, columns dropping by turns so they stand under the ones beside them, and two columns into one.
 LEVEL = 0
 # The clutter past which a grid is cramped, and the heights it then tries adding between its rows.
-CRAMPED, AIR = 0.6, (36, 60)
+CRAMPED, AIR = 0.58, (36, 60)
 FOLDS = ((lambda c: c, lambda c: 0), (lambda c: c, lambda c: int(c) % 2), (lambda c: c, lambda c: (int(c) + 1) % 2), (lambda c: c, lambda c: int(c) // 2),
          (lambda c: c, lambda c: int(c)), (lambda c: int(c) // 2, lambda c: int(c) % 2), (lambda c: (int(c) + 1) // 2, lambda c: int(c) % 2),
          (lambda c: min(int(c), 3 - int(c)) if c < 4 else 2, lambda c: int(c) // 2))

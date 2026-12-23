@@ -355,7 +355,8 @@ def clutter(edges, paths, boxes):
         if edge["label"] and not edge.get("ring") and any(
                 ay == by and min(ax, bx) <= x <= max(ax, bx) and abs(y - ay) < 2 and abs(ax - bx) < 2 * half + 20 for (ax, ay), (bx, by) in path["segments"]):
             cost += 0.15
-    return cost
+    # Rounded, so every version of Python weighs two layouts the same.
+    return round(cost, 4)
 
 
 def across(one, two):
@@ -368,7 +369,7 @@ def across(one, two):
 
 def room_of(width, height):
     """What a chart costs its reader: its area, and more once it is so wide that it shrinks to fit the page."""
-    return width * height * max(1, width / READS) ** 3
+    return round(width * height * max(1, width / READS) ** 3)
 
 
 def lay(nodes, edges, box_size, top, pad, faults=lambda paths: [], groups=None, first=None):
