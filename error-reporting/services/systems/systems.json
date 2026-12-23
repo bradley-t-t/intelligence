@@ -2800,14 +2800,14 @@
       "goal": "Answer a spoken question aloud within 2 to 3 seconds.",
       "stock": "A waiting question is one that was asked aloud and has no spoken answer yet, measured by the time until the answer itself begins, a wait line said first not counted. Each one should wait no more than 3 seconds.",
       "keep": "low",
-      "files": ["sunday:server/VoiceServer.py", "sunday:server/services/audits/SpeechAuditService.py", "sunday:server/services/waits/WaitLineService.py", "sunday:server/constants/prompts/wait_line_prompt.md", "sunday:server/services/speech_gates/SpeechGateService.py", "sunday:server/services/repeats/RepeatGuardService.py", "sunday:server/services/facts/FactService.py", "sunday:server/services/jobs/", "sunday:ops/speech-audit-run.sh", "sunday:ops/work-pickup.py", "sunday:ops/sunday-device-check.py", "pi:crontab speech-audit", "pi:crontab sunday-device-check", "pi:crontab work-pickup", "sunday:car/CarGateway.py", "the PC's scheduled task Sunday"],
+      "files": ["sunday:server/VoiceServer.py", "sunday:server/services/audits/SpeechAuditService.py", "sunday:server/services/waits/WaitLineService.py", "sunday:server/constants/prompts/wait_line_prompt.md", "sunday:server/services/speech_gates/SpeechGateService.py", "sunday:server/services/repeats/RepeatGuardService.py", "sunday:server/services/facts/FactService.py", "sunday:server/services/watches/GarminService.py", "sunday:server/services/jobs/", "sunday:ops/speech-audit-run.sh", "sunday:ops/work-pickup.py", "sunday:ops/sunday-device-check.py", "pi:crontab speech-audit", "pi:crontab sunday-device-check", "pi:crontab work-pickup", "sunday:car/CarGateway.py", "the PC's scheduled task Sunday", "intelligence:error-reporting/services/routines/RoutineWatchdogService.py"],
       "checked": "2026-12-22",
       "now": {
         "nodes": [
           ["ask", "Wake and Question\nIt comes from the cube, the Mac\nor the iPhone. Only the iPhone\nuses the car gateway.", 1, 2],
           ["wait", "Waiting Questions\nEach one is timed to the\nstart of its answer.", 1, 1, "stock"],
           ["ans", "Spoken Answer\nIt can search what was\nsaid in the Claude chats.", 3, 2, "part", "transcripts-sync"],
-          ["pic", "Live Picture and Facts\nThey hold the Mac's push, sites\nthat are down and open tickets.", 3, 3, "part", ["error-tickets", "sunday-live-push"]],
+          ["pic", "Live Picture and Facts\nThey hold the Mac's push, the\nGarmin watch, sites that are\ndown and open tickets.", 3, 3, "part", ["error-tickets", "sunday-live-push"]],
           ["dev", "Device Check\nEvery 3 minutes it restarts what\nis down and keeps the Mac and\nPC apps on main.", 0, 0, "check"],
           ["audit", "Speech Audit\nEvery hour it finds repeats,\nanswers to an old question\nand missed questions.", 2, 1, "check"],
           ["drop", "Dropped Stale Answer\nA newer question\ntook its place.", 0, 0],
@@ -2819,7 +2819,8 @@
           ["jobs", "Voice Jobs\nLonger work runs on its own,\nand code lands through /ship.", 2, 3, "part", "ship"],
           ["twin", "Answered Once in the House\nThe same words heard on the\nphone and a house speaker within\n12 seconds are answered once.", 0, 1],
           ["ban", "Wait Line Ban List\nWhen the owner says to stop\nsaying a wait line, it is\nbanned. The list holds 40.", 0, 0, "check"],
-          ["stalewait", "Stale Wait Line Rule\nThe server holds a late\nanswer until its wait line\nis over, and the audit\ntickets one said over it.", 3, 0, "gate"]
+          ["stalewait", "Stale Wait Line Rule\nThe server holds a late\nanswer until its wait line\nis over, and the audit\ntickets one said over it.", 3, 0, "gate"],
+          ["garmin", "Garmin Check\nEvery hour it opens a ticket\nif Garmin has not answered\nfor six hours.", 2, 0, "check", "routine-failure-door"]
         ],
         "edges": [
           ["ask", "wait", "Adds"],
@@ -2837,10 +2838,52 @@
           ["ban", "wait", "Bans openings", "info"],
           ["gate", "wait>ans", "Refuses", "info"],
           ["stalewait", "wait>ans", "Holds", "info"],
-          ["stalewait", "door", "Fails", "info"]
+          ["stalewait", "door", "Fails", "info"],
+          ["garmin", "pic", "Checks", "info"],
+          ["garmin", "door", "Fails", "info"]
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-23",
+          "why": "Your Garmin watch now feeds Sunday's answers, because you connected it, so you can ask about steps, heart rate, stress and sleep.",
+          "nodes": [
+            ["ask", "Wake and Question\nIt comes from the cube, the Mac\nor the iPhone. Only the iPhone\nuses the car gateway.", 1, 2],
+            ["wait", "Waiting Questions\nEach one is timed to the\nstart of its answer.", 1, 1, "stock"],
+            ["ans", "Spoken Answer\nIt can search what was\nsaid in the Claude chats.", 3, 2, "part", "transcripts-sync"],
+            ["pic", "Live Picture and Facts\nThey hold the Mac's push, sites\nthat are down and open tickets.", 3, 3, "part", ["error-tickets", "sunday-live-push"]],
+            ["dev", "Device Check\nEvery 3 minutes it restarts what\nis down and keeps the Mac and\nPC apps on main.", 0, 0, "check"],
+            ["audit", "Speech Audit\nEvery hour it finds repeats,\nanswers to an old question\nand missed questions.", 2, 1, "check"],
+            ["drop", "Dropped Stale Answer\nA newer question\ntook its place.", 0, 0],
+            ["gate", "Speech Gate\nIt refuses bad or repeated lines.\nSome pass when its judge fails.", 1, 0, "gate"],
+            ["devmiss", "A Device Ticket\nA fault the check cannot\nrepair for 15 minutes opens\na ticket until it clears.", 0, 0, "check"],
+            ["door", "Failure Door\nA fault the audit finds, or a\nrun that crashes, opens a ticket.", 3, 1, "part", "routine-failure-door"],
+            ["pickup", "Work Pickup\nEvery 2 minutes it resumes\ncut-off jobs and resends\nanswers that never arrived.", 2, 2, "check"],
+            ["lat", "Answer Speed Check\nEach hour Job Watch opens\na ticket when the middle\nanswer took longer than 3\nseconds to begin.", 0, 0, "check", "error-tickets"],
+            ["jobs", "Voice Jobs\nLonger work runs on its own,\nand code lands through /ship.", 2, 3, "part", "ship"],
+            ["twin", "Answered Once in the House\nThe same words heard on the\nphone and a house speaker within\n12 seconds are answered once.", 0, 1],
+            ["ban", "Wait Line Ban List\nWhen the owner says to stop\nsaying a wait line, it is\nbanned. The list holds 40.", 0, 0, "check"],
+            ["stalewait", "Stale Wait Line Rule\nThe server holds a late\nanswer until its wait line\nis over, and the audit\ntickets one said over it.", 3, 0, "gate"]
+          ],
+          "edges": [
+            ["ask", "wait", "Adds"],
+            ["wait", "ans", "Is answered"],
+            ["wait", "drop", "Goes stale"],
+            ["dev", "ask", "Repairs the apps", "info", 260],
+            ["audit", "wait", "Finds repeats", "info"],
+            ["pic", "ans", "Feeds", "info"],
+            ["lat", "ans", "Times them", "info", 0],
+            ["devmiss", "dev", "Raises lasting faults", "info"],
+            ["pickup", "wait", "Resends", "info", 10],
+            ["pickup", "jobs", "Resumes", "info"],
+            ["audit", "door", "Fails", "info"],
+            ["wait", "twin", "Is answered once", "flow", 60],
+            ["ban", "wait", "Bans openings", "info"],
+            ["gate", "wait>ans", "Refuses", "info"],
+            ["stalewait", "wait>ans", "Holds", "info"],
+            ["stalewait", "door", "Fails", "info"]
+          ]
+        },
         {
           "until": "2026-12-21",
           "why": "Device faults that last 15 minutes really do open a ticket, because the speaker dropped off the network and one was opened and closed on its own, so lasting faults reach you without you spotting them.",
@@ -2919,45 +2962,6 @@
             ["ban", "wait", "Bans openings", "info"],
             ["stalewait", "door", "Fails", "info"],
             ["fewmiss", "lat", "Not judged", "miss"]
-          ]
-        },
-        {
-          "until": "2026-12-11T19:12",
-          "why": "Answers are timed to the answer itself, not a wait line, and a missing loop shows that days with too few house answers are never judged.",
-          "nodes": [
-            ["ask", "Wake and Question\nIt comes from the cube, the Mac\nor the iPhone. Only the iPhone\nuses the car gateway.", 0, 0],
-            ["wait", "Waiting Questions\nEach one is timed to\nits first sound.", 1, 0, "stock"],
-            ["ans", "Spoken Answer\nIt can search what was\nsaid in the Claude chats.", 2, 0, "part", "transcripts-sync"],
-            ["pic", "Live Picture and Facts\nThey hold the Mac's push, sites\nthat are down and open tickets.", 3, 0, "part", ["error-tickets", "sunday-live-push"]],
-            ["dev", "Device Check\nEvery 3 minutes it restarts what\nis down and keeps the Mac and\nPC apps on main.", 0, 2, "check"],
-            ["audit", "Speech Audit\nEvery hour it finds repeats,\nanswers to an old question\nand missed questions.", 1, 1, "check"],
-            ["drop", "Dropped Stale Answer\nA newer question\ntook its place.", 2, 1],
-            ["gate", "Speech Gate\nIt refuses bad or repeated lines.\nSome pass when its judge fails.", 4, 2, "check"],
-            ["devmiss", "A Device Ticket\nA fault the check cannot repair\nfor 15 minutes opens a ticket\nuntil it clears. It has not\nbeen needed yet.", 0, 3, "check"],
-            ["door", "Failure Door\nA fault the audit finds, or a\nrun that crashes, opens a ticket.", 1, 2, "part", "routine-failure-door"],
-            ["pickup", "Work Pickup\nEvery 2 minutes it resumes\ncut-off jobs and resends\nanswers that never arrived.", 2, 2, "check"],
-            ["lat", "Answer Speed Check\nEach hour Job Watch opens a ticket\nwhen the middle answer took longer\nthan 3 seconds to its first sound.\nIt reads the house and the Mac over\na day, and the iPhone and the truck\nover 3 days.", 3, 2, "check", "error-tickets"],
-            ["jobs", "Voice Jobs\nLonger work runs on its own,\nand code lands through /ship.", 2, 3, "part", "ship"],
-            ["twin", "Answered Once in the House\nThe same words heard on the\nphone and a house speaker within\n12 seconds are answered once.", 4, 1],
-            ["ban", "Wait Line Ban List\nWhen the owner says to stop\nsaying a wait line, it is\nbanned. The list holds 40.", 0, 1, "check"],
-            ["stalewait", "Stale Wait Line Rule\nThe server holds a late\nanswer until its wait line\nis over, and the audit\ntickets one said over it.", 1, 3, "check"]
-          ],
-          "edges": [
-            ["ask", "wait", "Adds"],
-            ["wait", "ans", "Is answered"],
-            ["wait", "drop", "Goes stale"],
-            ["dev", "ask", "Repairs the apps", "info", 260],
-            ["audit", "wait", "Finds repeats", "info"],
-            ["gate", "ans", "Refuses", "info"],
-            ["pic", "ans", "Feeds", "info"],
-            ["lat", "ans", "Times them", "info", 0],
-            ["devmiss", "dev", "Raises lasting faults", "info"],
-            ["pickup", "wait", "Resends", "info", 10],
-            ["pickup", "jobs", "Resumes", "info"],
-            ["audit", "door", "Fails", "info"],
-            ["wait", "twin", "Is answered once", "flow", 60],
-            ["ban", "wait", "Bans openings", "info"],
-            ["stalewait", "door", "Fails", "info"]
           ]
         }
       ]
