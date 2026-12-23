@@ -8,6 +8,9 @@ HOME = Path(os.environ.get("REPO_UPKEEP_HOME", Path.home() / "repo-upkeep"))
 STATE = HOME / "state.json"
 CHANGES = HOME / "changes.json"
 OWNERS = [("user", "bradley-t-t"), ("organization", "TaylorURL")]
+# Repositories under those owners that belong to someone else: left out of every list, sweep,
+# count and change this routine makes. Their own systems stay as they are. Lower case.
+NOT_HIS = {"taylorurl/tiretracker"}
 PROFILES = ["TaylorURL/.github"]
 DRIFT_HOURS = 6
 DEAD_AGE_HOURS = 24
@@ -128,6 +131,8 @@ def live():
                 args += ["-F", "cursor=" + cursor]
             data = gh(*args, parse=True)["data"][kind]["repositories"]
             for n in data["nodes"]:
+                if n["nameWithOwner"].lower() in NOT_HIS:
+                    continue
                 branches = {r["name"]: {"sha": r["target"]["oid"],
                                         "date": r["target"].get("committedDate")}
                             for r in n["refs"]["nodes"]}
@@ -270,7 +275,10 @@ def waiting_prs(cur, seen):
 
 def load():
     if STATE.exists():
-        return json.loads(STATE.read_text())
+        state = json.loads(STATE.read_text())
+        state["repos"] = {rid: r for rid, r in state.get("repos", {}).items()
+                          if r["name"].lower() not in NOT_HIS}
+        return state
     return None
 
 

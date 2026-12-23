@@ -6,7 +6,7 @@ from pathlib import Path
 
 HOME = Path(os.environ.get("REPO_UPKEEP_HOME", "/home/sunday/repo-upkeep"))
 sys.path.insert(0, str(HOME))
-from snapshot import DEAD_AGE_HOURS, SETTLED_LINE, gh, compare, missing  # noqa: E402
+from snapshot import DEAD_AGE_HOURS, NOT_HIS, SETTLED_LINE, gh, compare, missing  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("verify_reported", HOME / "verify-reported.py")
 _verify = importlib.util.module_from_spec(_spec)
@@ -46,7 +46,7 @@ def unlanded(repos, cache):
     """Every branch a day old, not main, with no open PR, holding a commit main lacks."""
     out = []
     for r in sorted(repos.values(), key=lambda r: r["name"]):
-        if r.get("archived") or not r.get("main"):
+        if r.get("archived") or not r.get("main") or r["name"].lower() in NOT_HIS:
             continue
         for name, b in sorted(r["branches"].items()):
             if name in ("main", r.get("default")) or name in r.get("open_pr_heads", []):
@@ -258,7 +258,8 @@ def record(settled):
 
 
 def main():
-    repos = json.loads(STATE.read_text())["repos"]
+    repos = {rid: r for rid, r in json.loads(STATE.read_text())["repos"].items()
+             if r["name"].lower() not in NOT_HIS}
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
     found = unlanded(repos, cache)
     _verify.write_beside(str(CACHE), json.dumps(dict(list(cache.items())[-CACHE_CAP:])))
