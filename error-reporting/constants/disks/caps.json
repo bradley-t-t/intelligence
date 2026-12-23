@@ -3,7 +3,7 @@
   "dry": false,
   "caps": [
     {"machine": "all", "path": "~/.claude", "count": 0, "action": "report", "skip": [
-      "CLAUDE.md", "settings.json", "*.bak*", "*.tmp.*", ".credentials.json", "machine.env",
+      "CLAUDE.md", "settings.json", "*.bak*", "*.tmp.*", ".credentials.json", "machine.env", "config", "docs", ".DS_Store",
       "history.jsonl", "launch.json", "skills", "hooks", "commands", "agents", "output-styles", "plugins",
       "tools", "scripts", "scheduled-tasks", "mac-notes", "minecraft-servers.md", "projects", "state",
       "backups", "cache", "sessions", "session-env", "file-history", "shell-snapshots", "debug", "downloads",
