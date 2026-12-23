@@ -5253,10 +5253,10 @@
       "slug": "sunday-devices",
       "name": "Sunday Device Manager",
       "project": "Sunday",
-      "goal": "Let the owner turn on, change and open things on every TV and computer in the house by asking Sunday or any of his chats, or by pressing a remote in Sunday's apps, naming the device the way a person would.",
-      "stock": "A device command is a request from a chat, a Claude or a remote in Sunday's apps to do something to a TV or a computer in the house that has not yet been carried out or answered with why it can't be. Each one should pass straight through.",
+      "goal": "Let the owner turn on, change and open things on every TV and computer in the house, and set its thermostats, by asking Sunday or any of his chats, or run a TV or computer from a remote in Sunday's apps, naming the device the way a person would.",
+      "stock": "A device command is a request from a chat, a Claude or a remote in Sunday's apps to do something to a TV, a computer or a thermostat in the house that has not yet been carried out or answered with why it can't be. Each one should pass straight through.",
       "keep": "moving",
-      "files": ["sunday:devices/DeviceMCPServer.py", "sunday:devices/services/devices/DeviceService.py", "pi:~/.config/owner/devices.json", "sunday:devices/services/discoveries/DiscoveryService.py", "sunday:devices/services/rokus/RokuService.py", "sunday:devices/services/televisions/WebOSService.py", "sunday:devices/services/computers/MacService.py", "sunday:devices/services/computers/WindowsService.py", "sunday:deploy/deploy-devices.sh", "sunday:deploy/sunday-devices.service", "pi:~/sunday-devices/state/addresses.json (made by a run)", "pi:~/sunday-devices/devices.log (made by a run)", "sunday:popup/services/chats/ChatDeviceService.js", "sunday:car/services/devices/DeviceLinkService.py", "sunday:car/CarGateway.py", "sunday:popup/services/devices/LocalDeviceService.js", "sunday:popup/views/devices/DeviceView.tsx", "sunday:clients/ios/app/views/devices/DevicesView.swift", "sunday:ops/sunday-device-check.py", "the PC's on-demand scheduled task SundayDevice, which WindowsService.py registers and starts"],
+      "files": ["sunday:devices/DeviceMCPServer.py", "sunday:devices/services/devices/DeviceService.py", "pi:~/.config/owner/devices.json", "sunday:devices/services/discoveries/DiscoveryService.py", "sunday:devices/services/rokus/RokuService.py", "sunday:devices/services/televisions/WebOSService.py", "sunday:devices/services/computers/MacService.py", "sunday:devices/services/computers/WindowsService.py", "sunday:devices/services/thermostats/SensiService.py", "pi:~/.config/owner/sensi.json", "sunday:deploy/deploy-devices.sh", "sunday:deploy/sunday-devices.service", "pi:~/sunday-devices/state/addresses.json (made by a run)", "pi:~/sunday-devices/devices.log (made by a run)", "sunday:popup/services/chats/ChatDeviceService.js", "sunday:car/services/devices/DeviceLinkService.py", "sunday:car/CarGateway.py", "sunday:popup/services/devices/LocalDeviceService.js", "sunday:popup/views/devices/DeviceView.tsx", "sunday:clients/ios/app/views/devices/DevicesView.swift", "sunday:ops/sunday-device-check.py", "the PC's on-demand scheduled task SundayDevice, which WindowsService.py registers and starts"],
       "checked": "2026-12-14",
       "now": {
         "nodes": [
@@ -5264,13 +5264,14 @@
           ["remotes", "Remote Presses\nThe Devices window on the Mac and the\nPC and the Devices sheet on the iPhone\nsend each press through the gateway.", 0, 1],
           ["tools", "Tools Entry Check\nThe device check puts back a computer's\ndevices tools when they go missing or\nchange.", 0, 0, "check"],
           ["cmds", "Device Commands\nEach is a request not yet carried out\nor answered.", 1, 1, "stock"],
-          ["done", "Carried Out\nThe TV or computer does it, and the\nanswer says so in one sentence.", 2, 0],
+          ["done", "Carried Out\nThe device does it, and the answer says\nso in one sentence. A thermostat has to\nshow the change before it counts.", 2, 0],
           ["why", "Answered With Why\nThe answer says why it can't be done\nand what would let it.", 1, 0],
           ["finder", "Address Finder\nA device that moved on the network is\nfound again by its hardware address.\nIt has not been needed yet.", 0, 0, "check"],
           ["pair", "Pairing Prompt\nThe LG TV's first use puts an Allow\nprompt on its screen and keeps the key\nit gives.", 0, 0, "check"],
           ["desk", "Signed-In Check\nA PC action that needs the desktop is\nrefused when nobody is signed in.", 2, 1, "gate"],
           ["watch", "Device Check\nEvery 3 minutes it restarts the device\nmanager when it stops and raises it\nwhen it stays down.", 0, 0, "check", "sunday-answers"],
           ["newdev", "New Device Check\nA TV or computer that joins the house\nwith no entry is raised after 15\nminutes, and a ticket asks for it. It\nhas not been needed yet.", 0, 0, "check"],
+          ["signin", "Sensi Sign-In Check\nThe device check renews the thermostats'\nsign-in when it is due and raises one\nthat Sensi refuses. None has been\nrefused yet.", 0, 0, "check"],
           ["deploy", "Sunday Deploy\nIt copies the device manager to the\nPi and restarts it when main moves.", 2, 2, "part", "sunday-deploy"]
         ],
         "edges": [
@@ -5282,12 +5283,44 @@
           ["pair", "done", "Pairs", "info"],
           ["watch", "cmds", "Restarts", "info"],
           ["newdev", "why", "Raises new devices", "info"],
+          ["signin", "done", "Renews the sign-in", "info"],
           ["tools", "asks", "Puts the tools back", "info"],
           ["deploy", "cmds", "Installs the manager", "info"],
           ["desk", "cmds>done", "Refuses", "info"]
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-22",
+          "why": "You can now check and set both thermostats by asking Sunday, because she is signed in to your Sensi account, so the heat and air no longer need the Sensi app or a walk to the wall.",
+          "nodes": [
+            ["asks", "Claude Requests\nThe voice session, every chat reply and\nClaude Code on the Pi, the Macs and the\nPC ask for a device by the name a person\nuses.", 1, 2],
+            ["remotes", "Remote Presses\nThe Devices window on the Mac and the\nPC and the Devices sheet on the iPhone\nsend each press through the gateway.", 0, 1],
+            ["tools", "Tools Entry Check\nThe device check puts back a computer's\ndevices tools when they go missing or\nchange.", 0, 0, "check"],
+            ["cmds", "Device Commands\nEach is a request not yet carried out\nor answered.", 1, 1, "stock"],
+            ["done", "Carried Out\nThe TV or computer does it, and the\nanswer says so in one sentence.", 2, 0],
+            ["why", "Answered With Why\nThe answer says why it can't be done\nand what would let it.", 1, 0],
+            ["finder", "Address Finder\nA device that moved on the network is\nfound again by its hardware address.\nIt has not been needed yet.", 0, 0, "check"],
+            ["pair", "Pairing Prompt\nThe LG TV's first use puts an Allow\nprompt on its screen and keeps the key\nit gives.", 0, 0, "check"],
+            ["desk", "Signed-In Check\nA PC action that needs the desktop is\nrefused when nobody is signed in.", 2, 1, "gate"],
+            ["watch", "Device Check\nEvery 3 minutes it restarts the device\nmanager when it stops and raises it\nwhen it stays down.", 0, 0, "check", "sunday-answers"],
+            ["newdev", "New Device Check\nA TV or computer that joins the house\nwith no entry is raised after 15\nminutes, and a ticket asks for it. It\nhas not been needed yet.", 0, 0, "check"],
+            ["deploy", "Sunday Deploy\nIt copies the device manager to the\nPi and restarts it when main moves.", 2, 2, "part", "sunday-deploy"]
+          ],
+          "edges": [
+            ["asks", "cmds", "Asks"],
+            ["remotes", "cmds", "Presses"],
+            ["cmds", "done", "Carries out"],
+            ["cmds", "why", "Explains"],
+            ["finder", "done", "Finds the device", "info"],
+            ["pair", "done", "Pairs", "info"],
+            ["watch", "cmds", "Restarts", "info"],
+            ["newdev", "why", "Raises new devices", "info"],
+            ["tools", "asks", "Puts the tools back", "info"],
+            ["deploy", "cmds", "Installs the manager", "info"],
+            ["desk", "cmds>done", "Refuses", "info"]
+          ]
+        },
         {
           "until": "2026-12-21",
           "why": "Missing tool entries and new TVs or computers are now caught by the device check, because it has put the Mac's tools back twice, so a device you add or lose access to gets raised.",
