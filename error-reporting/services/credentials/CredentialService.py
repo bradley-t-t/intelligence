@@ -61,7 +61,7 @@ class VaultUnreachable(RuntimeError):
 
 
 SERVER = str(Path(_profile_value("secrets.cryptofort_launcher")
-                  or Path.home() / ".claude" / "cryptofort-mcp.sh").expanduser())
+                  or Path.home() / ".claude" / "tools" / "cryptofort-mcp.sh").expanduser())
 
 
 class Vault:

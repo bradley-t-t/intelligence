@@ -360,7 +360,7 @@ def powershell(script, timeout=120):
 
 # Each machine's long-lived `claude setup-token` sign-in, and the file Claude Code reads its login
 # from. macOS keeps the login in the keychain, so that file is left alone there.
-MACHINE_ENV = os.path.join(HOME, ".claude", "machine.env")
+MACHINE_ENV = os.path.join(HOME, ".claude", "config", "machine.env")
 CREDENTIALS = os.path.join(HOME, ".claude", ".credentials.json")
 TOKEN_NAME = "CLAUDE_CODE_OAUTH_TOKEN"
 # A setup-token has no expiry, so one is filed a year out:

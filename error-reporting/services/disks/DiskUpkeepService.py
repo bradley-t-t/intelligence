@@ -424,8 +424,56 @@ def mtimes(items):
     return found
 
 
+EMPTY_FILES = {".DS_Store"}               # what the Finder leaves in a folder that holds nothing
+KEEP_WHOLE = {".git", "node_modules"}     # their empty folders are part of them
+
+
+def empty_folders(row):
+    """The topmost folders under a prune row's path with no file anywhere inside, down to its depth.
+    A link, a skipped name, or a folder that cannot be read counts as something inside."""
+    skip, found = row.get("skip", []), []
+
+    def empty(folder, level):
+        try:
+            entries = list(os.scandir(folder))
+        except OSError:
+            return False
+        inside, clear = [], True
+        for entry in entries:
+            if entry.is_dir(follow_symlinks=False) and entry.name not in KEEP_WHOLE and \
+                    not any(fnmatch.fnmatch(entry.name, s) for s in skip):
+                if empty(entry.path, level + 1):
+                    inside.append((entry.path, level))
+                else:
+                    clear = False
+            elif entry.name not in EMPTY_FILES:
+                clear = False
+        if not clear or level == 0:
+            found.extend(path for path, at in inside if at < row.get("depth", 99))
+        return clear
+
+    top = os.path.expanduser(row["path"])
+    if os.path.isdir(top):
+        empty(top, 0)
+    return sorted(found)
+
+
+def prune(path):
+    """Removes one folder that holds only empty folders. rmdir refuses a folder something was put in
+    since it was counted. Returns why it was skipped, or None."""
+    if outside(path):
+        return "outside"
+    for root, _, files in os.walk(path, topdown=False):
+        for name in set(files) & EMPTY_FILES:
+            os.remove(os.path.join(root, name))
+        os.rmdir(root)
+    return None
+
+
 def cap_items(row):
     """What a row counts: a folder's top-level entries, or what its glob or file matches."""
+    if row["action"] == "prune":
+        return empty_folders(row)
     full = os.path.expanduser(row["path"])
     if glob.has_magic(full):
         items = glob.glob(full, recursive=True)
@@ -450,11 +498,11 @@ def cap_items(row):
 def measure(row, now):
     """Each place a row is over its cap: (path shown, count, items past the cap)."""
     unit = [u for u in CAP_UNITS if u in row]
-    if len(unit) != 1 or row.get("action") not in ("trim", "archive", "report", "expire"):
+    if len(unit) != 1 or row.get("action") not in ("trim", "archive", "report", "expire", "prune"):
         raise ValueError("needs one of %s and an action" % "/".join(CAP_UNITS))
     unit = unit[0]
-    if row["action"] == "expire" and unit != "days":
-        raise ValueError("expire needs a days cap")
+    if row["action"] in ("expire", "prune") and unit != "days":
+        raise ValueError("%s needs a days cap" % row["action"])
     cap = row[unit]
     if not isinstance(cap, int) or isinstance(cap, bool) or cap < 0 or \
             (cap == 0 and row["action"] != "report"):
@@ -721,7 +769,8 @@ def enforce(row, overs, now):
         for path in past:
             try:
                 why = trim(path, keep_lines(row)) if action == "trim" else \
-                    expire(path) if action == "expire" else archive(path, now)
+                    expire(path) if action == "expire" else \
+                    prune(path) if action == "prune" else archive(path, now)
             except (Gone, FileNotFoundError):
                 why = "gone"
             except Exception as error:
@@ -732,7 +781,7 @@ def enforce(row, overs, now):
                 skipped[why] = skipped.get(why, 0) + 1
             else:
                 done += 1
-    word = {"trim": "trimmed", "expire": "expired"}.get(action, "archived")
+    word = {"trim": "trimmed", "expire": "expired", "prune": "removed"}.get(action, "archived")
     skips = ", ".join("%s %d" % kv for kv in sorted(skipped.items()))
     note = "@note caps %s %d of %s%s" % (word, done, row["path"], "; skipped " + skips if skips else "")
     return note, deferred, skipped
