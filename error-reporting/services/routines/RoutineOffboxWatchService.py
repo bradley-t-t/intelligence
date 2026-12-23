@@ -138,14 +138,43 @@ RUN_FAULT = re.compile(
 # sent a repair turn that could only hand the words back; on 2026-12-07 Morning Reports did the same.
 DEVICE_ABSENT = re.compile(r"\bdevice_absent\b", re.I)
 
+# The same reasoning covers every claude.ai task, bound or not, once a note stops naming why: its
+# runs fire, fail and are switched on or off at claude.ai, which answers this host 401, so a pass
+# that `failed or never ran` or a task left `suspended` is the owner's to clear there. Only the
+# faults whose cause sits on this host still send a repair turn for one. On 2026-12-23 SRM Email
+# Manager's note dropped the `device_absent` it carried the day before and kept `never ran`, and
+# that alone sent a repair turn.
+PI_FAULT = re.compile(
+    r"\bwatchdog\b"
+    r"|\b(?:could ?n[o']?t|can ?not) be read\b|\bnot be read\b"
+    r"|\bdid not reach the Pi\b"
+    r"|\bnot (?:synced|copied|filed)\b"
+    r"|\b(?:usage|spend) limit\b",
+    re.I)
+CLAUDE_AI = re.compile(r"\bclaude\.ai\b", re.I)
 
-def owners_call(row):
-    """True when a note is the routine's own word about the work it did, or a task its bound
-    computer was not there to run, neither of which a repair turn here can act on. A `fail` note is
+# A deadline the run missed but then ran to: `no Morning Reports run started by 7:45 AM on Wed Dec
+# 23, it started 7:49 AM and finished 8:25 AM`. That is lateness, which the list above leaves out on
+# purpose, worded so `no ... run` matches it. The clause is taken out before the list is read, so
+# any other fault in the same note still keeps its repair turn.
+RAN_LATE = re.compile(
+    r"\bno (?:\w+ ){0,3}run (?:started|ran|fired) by\b[^;]*?\b(?:it|the run) (?:started|ran|fired)\b"
+    r"[^;,]*",
+    re.I)
+
+
+def owners_call(row, entry=None):
+    """True when a note is the routine's own word about the work it did, a run that went late, or a
+    claude.ai task that did not run, none of which a repair turn here can act on. A `fail` note is
     the watcher calling the routine broken, so it is never one."""
-    reason = row.get("reason") or ""
-    return (row["outcome"] == "attention"
-            and (DEVICE_ABSENT.search(reason) or not RUN_FAULT.search(reason)))
+    reason = RAN_LATE.sub("", row.get("reason") or "")
+    if row["outcome"] != "attention":
+        return False
+    if DEVICE_ABSENT.search(reason):
+        return True
+    if entry and CLAUDE_AI.search(entry.get("what") or ""):
+        return not PI_FAULT.search(reason)
+    return not RUN_FAULT.search(reason)
 
 
 # The two clauses a watcher writes for an unwatched task; any other reason is never answered by
@@ -519,7 +548,7 @@ def main():
                                " waiting for its next word"
                                % (entry["id"], ", ".join(named), age,
                                   "them" if len(named) > 1 else "it"))
-            elif owners_call(row):
+            elif owners_call(row, entry):
                 calls.append("%s: %s" % (entry["id"], reason))
             else:
                 problems.append("%s: %s" % (entry["id"], reason))
