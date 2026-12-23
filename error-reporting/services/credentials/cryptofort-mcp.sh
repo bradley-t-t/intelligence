@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Launch the CryptoFort MCP server. routine-install.sh installs this at
-# /home/sunday/.claude/cryptofort-mcp.sh, which is where Claude's MCP settings
+# /home/sunday/.claude/tools/cryptofort-mcp.sh, which is where Claude's MCP settings
 # call it, so it is changed here and not on the Pi.
 # Reads the vault environment (master key, adapter, Supabase credentials) one
 # assignment at a time rather than sourcing the file, so a line that is not a

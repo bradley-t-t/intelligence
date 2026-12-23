@@ -145,12 +145,9 @@ def plan(layout):
 
 
 def run(layout, dry):
-    """Makes the folders, files what is due and prints the @ lines the Pi reads."""
+    """Files what is due and prints the @ lines the Pi reads."""
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
-    if not dry:
-        for folder in layout["folders"]:
-            os.makedirs(real(folder), exist_ok=True)
     done = failed = busy = 0
     for source, target in plan(layout):
         if is_open(source):

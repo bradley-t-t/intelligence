@@ -24,7 +24,7 @@ export LOCAL_FIRST=off
 
 mkdir -p "$LOGS" "$WORK"
 set -a
-[ -r /home/sunday/.claude/machine.env ] && . /home/sunday/.claude/machine.env
+[ -r /home/sunday/.claude/config/machine.env ] && . /home/sunday/.claude/config/machine.env
 set +a
 CLAUDE=$(command -v claude || echo "$HOME/.local/bin/claude")
 REPEAT_FAULT=

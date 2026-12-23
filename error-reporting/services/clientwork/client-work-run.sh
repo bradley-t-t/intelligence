@@ -19,7 +19,7 @@ RETRY=0
 
 mkdir -p "$LOGS" "$CWD/instructions/pending" "$CWD/instructions/done" "$CWD/backups"
 set -a
-[ -r /home/sunday/.claude/machine.env ] && . /home/sunday/.claude/machine.env
+[ -r /home/sunday/.claude/config/machine.env ] && . /home/sunday/.claude/config/machine.env
 set +a
 
 say() { printf '%s  %s\n' "$(date +%H:%M:%S)" "$*" >> "$LOG"; }

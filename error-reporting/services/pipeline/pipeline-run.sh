@@ -15,7 +15,7 @@ CLAUDE=$(command -v claude || echo "$HOME/.local/bin/claude")
 
 mkdir -p "$LOGS" "$RUN" "$PIPE/instructions/pending" "$PIPE/instructions/done" "$PIPE/backups"
 set -a
-[ -r /home/sunday/.claude/machine.env ] && . /home/sunday/.claude/machine.env
+[ -r /home/sunday/.claude/config/machine.env ] && . /home/sunday/.claude/config/machine.env
 set +a
 
 say() { printf '%s  %s\n' "$(date +%H:%M:%S)" "$*" >> "$LOG"; }

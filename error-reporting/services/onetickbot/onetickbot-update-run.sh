@@ -9,7 +9,7 @@ STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 LOG="$LOGS/$ID-$STAMP.log"
 mkdir -p "$LOGS"
 set -a
-[ -r /home/sunday/.claude/machine.env ] && . /home/sunday/.claude/machine.env
+[ -r /home/sunday/.claude/config/machine.env ] && . /home/sunday/.claude/config/machine.env
 set +a
 
 # Landing waits on CI and a Claude turn may run inside it, so the cap is wide.

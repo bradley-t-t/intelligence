@@ -26,7 +26,7 @@ export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0
 mkdir -p "$LOGS" "$HOME_DIR"
 TODAY=$(date +%F)
 set -a
-[ -r /home/sunday/.claude/machine.env ] && . /home/sunday/.claude/machine.env
+[ -r /home/sunday/.claude/config/machine.env ] && . /home/sunday/.claude/config/machine.env
 set +a
 CLAUDE=$(command -v claude || echo "$HOME/.local/bin/claude")
 

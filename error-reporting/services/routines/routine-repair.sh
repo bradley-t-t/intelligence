@@ -47,7 +47,7 @@ PY
 [ -n "${ROUTINE:-}" ] || { echo "routine-repair: record names no routine" >&2; exit 1; }
 
 set -a
-[ -r $HOME/.claude/machine.env ] && . $HOME/.claude/machine.env
+[ -r $HOME/.claude/config/machine.env ] && . $HOME/.claude/config/machine.env
 set +a
 CLAUDE=$(command -v claude || echo "$HOME/.local/bin/claude")
 

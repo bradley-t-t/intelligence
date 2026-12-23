@@ -11,7 +11,7 @@ LOG="$LOGS/$ID-$STAMP.log"
 
 mkdir -p "$LOGS"
 set -a
-[ -r $HOME/.claude/machine.env ] && . $HOME/.claude/machine.env
+[ -r $HOME/.claude/config/machine.env ] && . $HOME/.claude/config/machine.env
 set +a
 CLAUDE=$(command -v claude || echo "$HOME/.local/bin/claude")
 

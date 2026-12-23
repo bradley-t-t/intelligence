@@ -356,7 +356,7 @@ def hook_problems(pictures, labels):
 
 def login_action(picture):
     """What to do about one machine's stored Claude login: "ok", "file" or "sign-in". A blanked
-    login is replaced with the long-lived token from ~/.claude/machine.env; the Mac mini uses the keychain."""
+    login is replaced with the long-lived token from ~/.claude/config/machine.env; the Mac mini uses the keychain."""
     login = picture.get("login")
     if not login or login.get("keychain") or login.get("stored_ok"):
         return "ok"

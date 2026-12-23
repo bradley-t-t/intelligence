@@ -15,7 +15,7 @@ MAIL_CRED=$(python3 /home/sunday/bin/owner_config.py get notify.mail_credential 
 
 mkdir -p "$LOGS"
 set -a
-[ -r /home/sunday/.claude/machine.env ] && . /home/sunday/.claude/machine.env
+[ -r /home/sunday/.claude/config/machine.env ] && . /home/sunday/.claude/config/machine.env
 set +a
 CLAUDE=$(command -v claude || echo "$HOME/.local/bin/claude")
 

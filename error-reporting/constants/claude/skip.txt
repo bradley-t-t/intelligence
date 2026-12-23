@@ -7,7 +7,7 @@ mode: apply
 sections: Think in systems; Finish the job; Landing and releasing; Branches; Tests; Other agents; Do the work; Don't ask me; Exhaust every way in; My machines; Calendar, not Reminders; GitHub; Operating Principles; CryptoFort; Project Hygiene; Session names
 # A section kept on one machine alone goes on an "own <machine>:" line, headings split by ";";
 # any other unshared section is raised on every run. At most 12 own headings in all.
-own pc: Minecraft servers    # a pointer; the PC's server reference is ~/.claude/minecraft-servers.md there
+own pc: Minecraft servers    # a pointer; the PC's server reference is ~/.claude/docs/minecraft-servers.md there
 
 skills/synced/**                 # the desktop app's own skill sync; never written here
 **/outcomes.jsonl                # skill outcomes stay on the Mac mini (lessons.md files are synced)
