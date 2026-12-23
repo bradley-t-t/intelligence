@@ -461,10 +461,20 @@ def save_state(state):
     os.replace(temporary, STATE)
 
 
-def said(notes, flags, due):
+def past_emails(flags, known):
+    """Problems still open after their last email, which the email no longer mentions."""
+    return ["%s: %s (open since %s)" % (flags[key]["client"], flags[key]["problem"], known[key]["first_seen"])
+            for key in sorted(flags) if known[key]["send_count"] >= EMAILS_PER_FLAG]
+
+
+def said(notes, flags, due, known):
     """Say what the run did, so a ticket filed for an earlier run can close on it. Every clean ending
     prints one of these, or it reads as unreadable output and no clean run can close that ticket."""
-    if not any("unreachable" in note for note in notes):
+    quiet = past_emails(flags, known)
+    if quiet:
+        # Its emails have run out, so the run stays in attention every morning until the problem clears.
+        notes = notes + ["%d still open after %d emails: %s" % (len(quiet), EMAILS_PER_FLAG, "; ".join(quiet))]
+    if not quiet and not any("unreachable" in note for note in notes):
         print("ROUTINE-STATUS: ok %s; %d open, %d due" % ("; ".join(notes), len(flags), len(due)))
     else:
         # An unread Stripe or client list is a day the billing went unchecked: somebody looks at it.
@@ -504,7 +514,7 @@ def main():
         subject, text = compose(flags, due, known)
         if dry:
             print("\n--- would send to %s\nSubject: %s\n\n%s\n---" % (RECIPIENT, subject, text))
-            said(notes, flags, due)
+            said(notes, flags, due, known)
             return 0
         try:
             print("  sent", send(subject, text))
@@ -519,7 +529,7 @@ def main():
         state["last_email"] = today
     if not dry:
         save_state(state)
-    said(notes, flags, due)
+    said(notes, flags, due, known)
     return 0
 
 
