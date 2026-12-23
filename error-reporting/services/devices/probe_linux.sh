@@ -44,9 +44,11 @@ else
 fi
 
 # What answers from outside the machine itself. The program, not the port,
-# because the Pi's preview servers move between ports on their own.
+# because the Pi's preview servers move between ports on their own. One bound to this machine's own
+# tailnet address alone is left out: only the owner's devices are on the tailnet, never the house network.
 if has ss; then
-  $S ss -Htlnp 2>/dev/null | awk '{a = $4; sub(/:[0-9]+$/, "", a); if (a ~ /^(127\.|\[::1\]|::1)/) next; p = $6; sub(/^users:\(\("/, "", p); sub(/".*/, "", p); print (p == "" ? "unknown" : p)}' \
+  tail4=$(ip -4 -o addr show dev tailscale0 2>/dev/null | awk '{sub(/\/.*/, "", $4); print $4; exit}')
+  $S ss -Htlnp 2>/dev/null | awk -v tail4="$tail4" '{a = $4; sub(/:[0-9]+$/, "", a); if (a ~ /^(127\.|\[::1\]|::1)/ || (tail4 != "" && a == tail4)) next; p = $6; sub(/^users:\(\("/, "", p); sub(/".*/, "", p); print (p == "" ? "unknown" : p)}' \
     | sort -u | while read -r p; do item listening "$p"; done
 else
   netstat -tln 2>/dev/null | awk '$6 == "LISTEN" {a = $4; port = a; sub(/.*:/, "", port); sub(/:[0-9]+$/, "", a); if (a ~ /^(127\.|::1)/) next; print port}' \

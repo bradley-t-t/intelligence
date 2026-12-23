@@ -9,6 +9,12 @@ function Fact($name, $value) { "@fact $name $value" }
 function Info($name, $value) { "@info $name $value" }
 function Alert($text) { "@alert $text" }
 function OnOff($value) { if ($value) { 'on' } else { 'off' } }
+# The package families registered for a COM class, or the bare class id when any other registration could answer for it.
+function ClassOwner($id) {
+    $other = @("HKLM:\Software\Classes\CLSID\$id", "HKCU:\Software\Classes\CLSID\$id") | Where-Object { Test-Path $_ }
+    $names = @(Get-ChildItem "HKLM:\Software\Classes\PackagedCom\ClassIndex\$id" | ForEach-Object { $_.PSChildName -replace '_.*_', '_' } | Sort-Object -Unique)
+    if ($other -or -not $names) { "class $id" } else { "package $($names -join ' ')" }
+}
 
 if ($Mode -eq 'patch') {
     Update-MpSignature
@@ -34,7 +40,12 @@ foreach ($dir in "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup",
     Get-ChildItem $dir -File | ForEach-Object { Item 'startup-folder' $_.Name }
 }
 Get-ScheduledTask | Where-Object { $_.TaskPath -notlike '\Microsoft\*' -and $_.State -ne 'Disabled' } |
-    ForEach-Object { Item 'scheduled-tasks' "$($_.TaskPath)$($_.TaskName) -> $((@($_.Actions | ForEach-Object { $_.Execute })) -join ' ')" }
+    ForEach-Object {
+        # A SoftLanding task runs a COM class and names no program, so the package that owns the class is named.
+        $soft = $_.TaskPath -like '\SoftLanding\*'
+        $runs = @($_.Actions | ForEach-Object { if ($soft -and $_.ClassId) { ClassOwner $_.ClassId } else { $_.Execute } }) -join ' '
+        Item 'scheduled-tasks' "$($_.TaskPath)$($_.TaskName) -> $runs"
+    }
 Get-CimInstance Win32_Service | Where-Object { $_.StartMode -eq 'Auto' -and $_.PathName -notmatch '\\Windows\\(System32|SysWOW64)\\' } |
     ForEach-Object { Item 'auto-services' "$($_.Name) -> $($_.PathName)" }
 

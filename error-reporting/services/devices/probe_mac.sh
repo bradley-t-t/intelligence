@@ -18,11 +18,32 @@ hidden_path() {
   return 1
 }
 
+# " (<team id>)" for a program inside this account's Library whose signature is whole, else nothing.
+# Anything running as this account can write there, so its path says nothing about whose program it is.
+library_team() {
+  local target team
+  case "$1" in "$H"/Library/*) ;; *) return ;; esac
+  target="$1"
+  case "$target" in *.app/*) target="${target%%.app/*}.app" ;; esac
+  codesign --verify --strict -R='anchor apple generic' "$target" 2>/dev/null || return
+  team=$(codesign -dv "$target" 2>&1 | sed -n 's/^TeamIdentifier=//p')
+  case "$team" in ''|'not set') ;; *) printf ' (%s)' "$team" ;; esac
+}
+
+# True when an app's updater is whole and signed by the same team as the app it sits in.
+same_team() {
+  local app_team tool_team
+  codesign --verify --strict -R='anchor apple generic' "$2" 2>/dev/null || return 1
+  app_team=$(codesign -dv "$1" 2>&1 | sed -n 's/^TeamIdentifier=//p')
+  tool_team=$(codesign -dv "$2" 2>&1 | sed -n 's/^TeamIdentifier=//p')
+  [ -n "$app_team" ] && [ "$app_team" != 'not set' ] && [ "$app_team" = "$tool_team" ]
+}
+
 # Every launch job on disk, with what it runs.
 for f in /Library/LaunchDaemons/*.plist /Library/LaunchAgents/*.plist "$H"/Library/LaunchAgents/*.plist; do
   p0=$(plutil -extract Program raw -o - "$f" 2>/dev/null || plutil -extract ProgramArguments.0 raw -o - "$f" 2>/dev/null)
   p1=$(plutil -extract ProgramArguments.1 raw -o - "$f" 2>/dev/null)
-  item launch-jobs "$f -> $p0${p1:+ $p1}"
+  item launch-jobs "$f -> $p0${p1:+ $p1}$(library_team "$p0")"
   for p in "$p0" "$p1"; do
     [ -n "$p" ] && hidden_path "$p" && alert "A launch job runs from a hidden or temporary path: $f -> $p"
   done
@@ -32,8 +53,9 @@ done
 osascript -e 'tell application "System Events" to get name of every login item' 2>/dev/null \
   | tr ',' '\n' | sed 's/^ *//' | while read -r n; do [ -n "$n" ] && item login-items "$n"; done
 # Two kinds of job a running program hands launchd, with no plist behind them, are left out: an app
-# that is open, and an app's Squirrel updater (ShipIt) that the app started from its own bundle. Both
-# end with the session, and the apps list below reports the app. Anything else launchd holds is listed.
+# that is open, and an app's Squirrel updater (ShipIt) that the app started from its own bundle, or that
+# is signed by the app's own team once the app that started it has closed. Both end with the session, and
+# the apps list below reports the app. Anything else launchd holds is listed.
 apps=(/Applications/*.app /Applications/*/*.app "$H"/Applications/*.app)
 shipit=Contents/Frameworks/Squirrel.framework/Resources/ShipIt
 uid=$(id -u)
@@ -52,12 +74,16 @@ launchctl print "gui/$uid" 2>/dev/null \
           who=$(ps -o comm= -p "${by:-0}" 2>/dev/null)
           p=$(printf '%s\n' "$d" | sed -n "s/^${tab}program = //p")
           for a in "${apps[@]}"; do
-            if [ "$p" = "$a/$shipit" ]; then case "$who" in "$a"/*) continue 2 ;; esac; fi
+            if [ "$p" = "$a/$shipit" ]; then
+              case "$who" in "$a"/*) continue 2 ;; esac
+              same_team "$a" "$p" && continue 2
+            fi
           done ;;
       esac
-      printf '%s\n' "$s"
+      runs=$(printf '%s\n' "$d" | sed -n "s/^${tab}program = //p")
+      printf '%s%s\n' "$(printf '%s' "$s" | sed -E 's/(\.[0-9]+)+$//')" "$(library_team "$runs")"
     done \
-  | sed -E 's/(\.[0-9]+)+$//' | sort -u | while read -r s; do item user-services "$s"; done
+  | sort -u | while read -r s; do item user-services "$s"; done
 
 # Who can log in, who is an admin, and every key that opens this account.
 dscl . list /Users UniqueID 2>/dev/null | awk '$2 >= 500 {print $1}' | while read -r u; do item users "$u"; done
