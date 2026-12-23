@@ -19,6 +19,9 @@ MAC_DAYS=8
 COVER_HOURS=24
 # A full pass never fits in the local model's 15 minutes, so trying it first only delays every pass.
 export LOCAL_FIRST=off
+# Print mode kills background workers ten minutes after the main turn ends, which cut a pass off with
+# most charts unread. Zero turns that off, so LIMIT below is the only limit.
+export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0
 
 mkdir -p "$LOGS" "$HOME_DIR"
 TODAY=$(date +%F)
