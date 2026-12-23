@@ -1,0 +1,48 @@
+# Removed things, one line per entry of the owner's Removed things note (Mac
+# ~/.claude/mac-notes/removed-things.md). This file is what runs; the note stays the human copy.
+#
+# A line lands by pull request alone, so the system that sweeps for a removed thing is never the one
+# that decides what counts as removed. Five tab-separated fields:
+#
+#   <id>  <removed on>  <terms>  <places>  <kept on purpose, never removed>
+#
+# terms: comma-separated, matched case-insensitively. A term is chosen to be unmistakable rather than
+#   short: a sweep for `buffer` hits every byte buffer in the owner's code and teaches whoever reads
+#   its output to ignore it, which is the failure this list exists to avoid.
+# places: comma-separated, from this fixed vocabulary, and no other word.
+#   devices      - what the Device Guard probes already read on the Mac, the Pi and the PC: crontabs,
+#                  systemd units and timers, LaunchAgents and LaunchDaemons, login items, Mac and
+#                  Windows scheduled tasks, run keys, the Startup folder, auto-start services,
+#                  installed apps, listening programs, hidden executables.
+#   pi-routines  - on this Pi: ~/routine-logs/run-ledger.tsv, jobs.json, installed.tsv, offbox.json,
+#                  crontab.pi, units.pi.
+#   systems      - systems.json and the Systems Index it publishes.
+#   repos        - git grep on a fresh origin/main of bradley-t-t/intelligence, bradley-t-t/sunday and
+#                  the TaylorURL repositories.
+#   supabase     - edge functions, cron.job, and the tables the line names.
+#   vercel       - environment variable names and projects.
+#   docs         - the Work Website Rules & Standards tabs.
+#   claude-ai    - REPORTED, NEVER SWEPT. No run on this Pi is admitted to a claude.ai account or its
+#                  scheduled tasks: the Pi's token and the PC's answer 401, the vault's routines key
+#                  answers 401 revoked, and Cloudflare answers 403. A hit here is the owner's to clear.
+# kept on purpose: what the sweep must leave exactly as it is. `remove means out of the projects` is
+#   the owner's rule: his code, data, machines and routines, never a vendor account or a sign-in. A
+#   line with nothing to protect carries a single `-`.
+#
+# The 2026-11-29 device cleanup is deliberately not a line: it removed caches, temp files, merged
+# worktrees and build output, which name nothing a sweep could look for and nothing that could come
+# back as itself. The Slack rule is its own note and not an entry of this one; whether it belongs here
+# is for whoever adds it to decide, not for this file to assume.
+
+buffer	2026-11-02	bufferapp,buffer.com,BUFFER_ACCESS_TOKEN,BUFFER_PROFILE,social posting pipeline,Monday scorecard	devices,pi-routines,systems,repos,supabase,vercel	The onboarding question about showing a client's launch on social, kept for posting by hand.
+taylorurl-handoff-connector	2026-11-02	taylorurl-handoff,handoff-relay,.taylorurl-handoff-code,handoff connector	devices,repos,vercel,claude-ai	~/.config/claude-handoff on every machine; the paused Vercel project taylorurl-handoff-relay, which is paused and not deleted and answers 503.
+holdback	2026-11-03	holdback,claude_holdback,bradley-t-t/holdback	devices,repos,systems	Nothing. A PC settings backup carrying its hooks is never restored.
+tire-order-request	2026-12-02	tire-order-request,tire order request,plugin_017TRH6YEUqg17dQnjZGFf8c	devices,repos,claude-ai	Nothing on a machine. It is an upload on his claude.ai account and the desktop app writes it back into ~/.claude/skills/synced at every sync, so only he can remove it, under Customize then Plugins.
+searchfit-seo	2026-12-02	searchfit-seo,searchfit	devices,repos,claude-ai	Nothing on a machine. It comes from the Anthropic directory and only he can remove it, under Customize then Plugins.
+resourced-careers	2026-12-22	resourced.careers,TaylorURL/resourced-careers,rh_reviews,rh-grow,growth gate,growth-gate,Job Alerts,job-alerts,hiring mail,hiring-mail,hiring digest	devices,pi-routines,systems,repos,supabase,vercel	The resourced.careers domain registration, which stays with the vendor until it lapses. Everything else of the site is retired: never bring back the site, its repo, its tables or its routines.
+pipeline-outlook	2026-12-04	ms365,pi_outlook,outlook token cache,device-code sign-in	devices,pi-routines,systems,repos	The owner's own Microsoft Outlook app on the Mac, which was never removed - what went was the pipeline's read of trenton@taylorurl.com, so the bare word outlook is deliberately not a term. Never ask him to sign the Pi in to Outlook and never add a mail read back to the pipeline.
+morning-reports-catchup	2026-12-07	mac-morning-catchup,Morning Reports Catch-Up,morning-reports-catchup	devices,pi-routines,systems,claude-ai	The On-Time Check that reports a missed Morning Reports run, which is the fix he chose instead.
+ntfy-push-sunday	2026-12-08	ntfy,pushover	devices,repos	Nothing. Never propose ntfy, Pushover or any other relay app for a Sunday notification.
+taylorurl-coldemail	2026-12-09	cold email,cold-email,auto-previews,preview letter,Call List,call-list,Owner Finder,owner-finder,chainwork,lead sourcing,Weekly Letter Count,Google Places,plumbing.taylorurl.com	devices,pi-routines,systems,repos,supabase,vercel	The page that sells cold email as a service; the Cold Outreach proposal add-on; the newsletter's prospect audience; the suppression list; the bucket speed-check-shots; the taylorurl.com mail domain; the proposal, pay and client email paths; the two unsubscribe redirects and the eight sender-domain redirects, which stay until 2027-01-08; the archived repositories TaylorURL/previews and TaylorURL/chainwork; the Mac's ~/Archives/tu-capture.
+twilio	2026-12-09	twilio,TWILIO_,TWILIO_ACCOUNT_SID,TWILIO_AUTH_TOKEN,twilio.rest,messaging service sid	devices,pi-routines,repos,supabase,vercel	The Twilio account itself and its sign-in, on his word: he asked for Twilio out of the projects, not for anything to be done with the account.
+mtoa-and-tether-repos	2026-12-08	bradley-t-t/mtoa,bradley-t-t/tether,mtoa,tether	devices,repos	Nothing.

@@ -1,0 +1,11 @@
+{
+  "devices": [
+    {"name": "Mac", "kind": "mac", "ssh": "laptop", "offline_ok_hours": 72},
+    {"name": "Pi", "kind": "linux", "local": true},
+    {"name": "Speaker", "kind": "linux", "ssh": "root@192.168.1.50"},
+    {"name": "Desktop", "kind": "windows", "ssh": "desktop", "patch": true, "offline_ok_hours": 168},
+    {"name": "VPS", "kind": "linux", "ssh": "vps"}
+  ],
+  "home_prefixes": ["2001:db8:1234::/48", "192.168.1.0/24"],
+  "sunday_checkout": "~/voice-src/Sunday"
+}

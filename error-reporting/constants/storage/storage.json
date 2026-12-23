@@ -1,0 +1,31 @@
+{
+  "_comment": "Read by services/storage/StorageUpkeepService.py. stores: every database, by how it is read. repo: the code that queries it. mode fix lets the count add foreign key indexes and retire dead tables and indexes; report only records what it finds. exempt: <store>/<rule>/<object>, where * matches anything, with the reason. The weekly systems judge reads the reasons.",
+  "label": "tooling",
+  "owners": ["bradley-t-t", "TaylorURL"],
+  "stores": {
+    "gujgtjqqurildqurpffh": {"name": "TaylorURL", "repo": "TaylorURL/taylorurl-com", "how": "supabase", "mode": "fix"},
+    "hzudmeptzciqukwlroos": {"name": "Smyrna Tools", "repo": "TaylorURL/smyrnatools-com", "how": "supabase", "mode": "fix"},
+    "ggkqadmnvrjsewnazdxj": {"name": "Speedway 146", "repo": "TaylorURL/baytowngocarts-com", "how": "supabase", "mode": "fix"},
+    "pwvlzopjbuwsaaqtnrkc": {"name": "Root & Rise", "repo": "TaylorURL/rootriseholdings-com", "how": "supabase", "mode": "fix"},
+    "wmqwcnpiewfujmxaivvy": {"name": "DeluxFit", "repo": "TaylorURL/deluxfitbyangie-com", "how": "supabase", "mode": "fix"},
+    "bhzxnorbhylfsrdjzodv": {"name": "DomeBreak", "repo": "TaylorURL/domebreak-com", "how": "supabase", "mode": "fix"},
+    "auzwqbakalnsxqwwklrh": {"name": "Impressiva Printing", "repo": "TaylorURL/impressivaprinting-com", "how": "supabase", "mode": "fix"},
+    "mdxydyeqtoffsepvxqmg": {"name": "SETX Football", "repo": "TaylorURL/setxfootball-com", "how": "supabase", "mode": "fix"},
+    "vjitfkmiwhmalncefrtl": {"name": "Dylan Jordan Realtor", "repo": "TaylorURL/djrxexcellence-com", "how": "supabase", "mode": "fix"},
+    "tiretracker": {"name": "Tire Tracker", "how": "neon", "env": "TIRETRACKER_ENV", "key": "DATABASE_URL_UNPOOLED", "mode": "report"},
+    "pi:~/voice-assistant/data/transcripts.sqlite3": {"name": "Sunday transcripts", "how": "sqlite", "mode": "report"},
+    "pi:~/voice-assistant/data/jobs.sqlite3": {"name": "Sunday jobs", "how": "sqlite", "mode": "report"},
+    "pi:~/voice-assistant/data/memory.sqlite3": {"name": "Sunday memory", "how": "sqlite", "mode": "report"}
+  },
+  "elsewhere": {
+    "Tire Tracker photos and signatures": "Two Cloudflare R2 buckets. Their retention is Tire Tracker Deleted Records.",
+    "Tire Tracker rate limits": "One Upstash Redis store whose keys expire on their own.",
+    "Files and logs on every machine": "Disk Upkeep and its caps.json."
+  },
+  "retention": {
+    "TaylorURL/analytics_live_samples": "30 days, pruned by analytics_sample_live"
+  },
+  "exempt": {
+    "Tire Tracker/name/*": "Prisma names its tables and columns after its models, and the app belongs to someone else."
+  }
+}

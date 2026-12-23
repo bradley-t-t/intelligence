@@ -1,0 +1,41 @@
+# Reviewed copy of the Pi's crontab (~/device-guard/crontab.reviewed): Device Guard reports a line
+# on only one side, so change both in one pull request. Comments, blanks and VAR= are skipped.
+
+# Run each job through routine-run.py or the watchdog reports it. The exempt list lives only in
+# EXEMPT in services/routines/RoutineWatchdogService.py; a copy here would go stale.
+*/10 * * * *  /home/sunday/bin/routine-run.py error-monitor -- /home/sunday/bin/error-monitor-tick.sh
+0 3 * * *    /home/sunday/bin/routine-run.py daily-maintenance -- flock -n -E 75 /home/sunday/routine-logs/daily-maintenance.lock /home/sunday/bin/daily-maintenance-run.sh
+*/5 * * * *   /home/sunday/bin/routine-run.py repair-sweep -- /home/sunday/bin/routine-repair-sweep.sh >> /home/sunday/routine-logs/repair-sweep.log 2>&1
+20 * * * *    /home/sunday/bin/routine-run.py speech-audit -- flock -n -E 75 /home/sunday/routine-logs/speech-audit.lock /home/sunday/bin/speech-audit-run.sh
+* * * * *     /home/sunday/bin/routine-run.py voice-autodeploy -- flock -n -E 75 /home/sunday/routine-logs/voice-autodeploy.lock /home/sunday/bin/voice-autodeploy.sh >> /home/sunday/routine-logs/voice-autodeploy.log 2>&1
+30 * * * *    /home/sunday/bin/routine-run.py repo-upkeep -- flock -n -E 75 /home/sunday/routine-logs/repo-upkeep.lock /home/sunday/bin/repo-upkeep-run.sh
+0 8 * * *     /home/sunday/bin/routine-run.py client-monitor -- flock -n -E 75 /home/sunday/routine-logs/client-monitor.lock /home/sunday/bin/with-credential.py stripe-restricted-readonly-taylorurl=STRIPE_API_KEY supabase-service-role-sunday=SUPABASE_SERVICE_ROLE_KEY taylorurl-resend-api-key=RESEND_API_KEY -- python3 /home/sunday/client-monitor/client_monitor.py >> /home/sunday/routine-logs/client-monitor.log 2>&1
+50 * * * *  /home/sunday/bin/routine-run.py claude-sync -- flock -n -E 75 /home/sunday/routine-logs/claude-sync.lock /home/sunday/bin/claude-upkeep-run.sh >> /home/sunday/routine-logs/claude-upkeep.log 2>&1
+10-50/10 * * * *  /home/sunday/bin/routine-run.py pipeline-intake -- flock -n -E 75 /home/sunday/routine-logs/pipeline.lock /home/sunday/bin/with-credential.py supabase-service-role-sunday=SUPABASE_SERVICE_ROLE_KEY -- python3 /home/sunday/pipeline/intake.py >> /home/sunday/routine-logs/pipeline-intake.log 2>&1
+0 6 * * *  /home/sunday/bin/routine-run.py business-reports -- /home/sunday/bin/business-reports-run.sh >> /home/sunday/routine-logs/business-reports.log 2>&1
+*/15 7-21 * * *  /home/sunday/bin/routine-run.py client-work-catchup -- flock -n -E 75 /home/sunday/routine-logs/client-work-catchup.lock /home/sunday/bin/client-work-catchup.sh >> /home/sunday/routine-logs/client-work-catchup.log 2>&1
+*/3 * * * *   /home/sunday/bin/routine-run.py sunday-device-check -- flock -n -E 75 /home/sunday/routine-logs/sunday-device-check.lock python3 /home/sunday/bin/sunday-device-check.py >> /home/sunday/routine-logs/sunday-device-check.log 2>&1
+*/3 * * * *  /home/sunday/bin/routine-run.py onetickbot-update -- /home/sunday/bin/onetickbot-update-tick.sh
+30 4 * * *  /home/sunday/bin/routine-run.py design-upkeep -- flock -n -E 75 /home/sunday/routine-logs/design-upkeep.lock /home/sunday/bin/design-upkeep-run.sh
+*/2 * * * *   /home/sunday/bin/routine-run.py work-pickup -- flock -n -E 75 /home/sunday/routine-logs/work-pickup.lock /usr/bin/python3 /home/sunday/bin/work-pickup.py >> /home/sunday/routine-logs/work-pickup.log 2>&1
+5 20 * * *  /home/sunday/bin/routine-run.py routine-review -- flock -n -E 75 /home/sunday/routine-logs/routine-review.lock /home/sunday/bin/routine-review-run.sh
+*/5 * * * *  /home/sunday/bin/routine-run.py ship-watch -- flock -n -E 75 /home/sunday/routine-logs/ship-watch.lock /usr/bin/python3 /home/sunday/bin/ship-watch.py >> /home/sunday/routine-logs/ship-watch.log 2>&1
+30 19 * * *  /home/sunday/bin/routine-run.py ship-janitor -- flock -n -E 75 /home/sunday/routine-logs/ship-janitor.lock /home/sunday/bin/ship-janitor-run.sh >> /home/sunday/routine-logs/ship-janitor.log 2>&1
+7,22,37,52 * * * * /usr/bin/python3 /home/sunday/bin/routine-watchdog.py >> /home/sunday/routine-logs/routine-watchdog.log 2>&1
+35 * * * *  /home/sunday/bin/routine-run.py offbox-watch -- python3 /home/sunday/offbox-watch/offbox_watch.py >> /home/sunday/routine-logs/offbox-watch.log 2>&1
+20 21 * * *  /home/sunday/bin/routine-run.py owner-corrections -- flock -n -E 75 /home/sunday/routine-logs/owner-corrections.lock /home/sunday/bin/owner-corrections-run.sh >> /home/sunday/routine-logs/owner-corrections.log 2>&1
+40 18-23 * * 0  /home/sunday/bin/routine-run.py systems-drawings-check -- flock -n -E 75 /home/sunday/routine-logs/systems-drawings-check.lock /home/sunday/bin/systems-judge-run.sh >> /home/sunday/routine-logs/systems-drawings-check.log 2>&1
+40 7-21 * * 1  /home/sunday/bin/routine-run.py systems-drawings-check -- flock -n -E 75 /home/sunday/routine-logs/systems-drawings-check.lock /home/sunday/bin/systems-judge-run.sh >> /home/sunday/routine-logs/systems-drawings-check.log 2>&1
+10 18-23 * * 0  /home/sunday/bin/routine-run.py memory-prune -- flock -n -E 75 /home/sunday/routine-logs/memory-prune.lock /home/sunday/bin/memory-prune-run.sh >> /home/sunday/routine-logs/memory-prune.log 2>&1
+10 7-21 * * 1  /home/sunday/bin/routine-run.py memory-prune -- flock -n -E 75 /home/sunday/routine-logs/memory-prune.lock /home/sunday/bin/memory-prune-run.sh >> /home/sunday/routine-logs/memory-prune.log 2>&1
+25 * * * *  /home/sunday/bin/routine-run.py job-watch -- flock -n -E 75 /home/sunday/routine-logs/job-watch.lock /home/sunday/bin/with-credential.py supabase-service-role-sunday=SUPABASE_SERVICE_ROLE_KEY tiretracker-env=TIRETRACKER_ENV supabase-access-token=SUPABASE_ACCESS_TOKEN -- python3 /home/sunday/job-watch/job_watch.py >> /home/sunday/routine-logs/job-watch.log 2>&1
+*/10 * * * *  /home/sunday/bin/routine-run.py loop-builder -- flock -n -E 75 /home/sunday/routine-logs/loop-builder.lock /home/sunday/bin/loop-builder-run.sh >> /home/sunday/routine-logs/loop-builder.log 2>&1
+* * * * *     /home/sunday/bin/routine-run.py mac-live-pull -- flock -n -E 75 /home/sunday/routine-logs/mac-live-pull.lock /usr/bin/python3 /home/sunday/bin/mac-live-pull.py >> /home/sunday/routine-logs/mac-live-pull.log 2>&1
+37 4 * * 6  /home/sunday/bin/routine-run.py conventions-recount -- flock -n -E 75 /home/sunday/routine-logs/conventions-recount.lock /usr/bin/python3 /home/sunday/conventions-recount/conventions-recount.py >> /home/sunday/routine-logs/conventions-recount.log 2>&1
+23 7 * * *  /home/sunday/bin/routine-run.py stalled-runs -- flock -n -E 75 /home/sunday/routine-logs/stalled-runs.lock /usr/bin/python3 /home/sunday/conventions-recount/stalled-runs.py >> /home/sunday/routine-logs/stalled-runs.log 2>&1
+33 7 * * *  /home/sunday/bin/routine-run.py wait-guard-count -- flock -n -E 75 /home/sunday/routine-logs/wait-guard-count.lock /usr/bin/python3 /home/sunday/bin/wait-guard-count.py >> /home/sunday/routine-logs/wait-guard-count.log 2>&1
+10 12 * * *  /home/sunday/bin/routine-run.py usage-count -- flock -n -E 75 /home/sunday/routine-logs/usage-count.lock /usr/bin/python3 /home/sunday/bin/usage-count.py >> /home/sunday/routine-logs/usage-count.log 2>&1
+5 */3 * * *  /home/sunday/bin/routine-run.py usage-refresh -- flock -n -E 75 /home/sunday/routine-logs/usage-refresh.lock /usr/bin/python3 /home/sunday/bin/index-save.py usage >> /home/sunday/routine-logs/usage-refresh.log 2>&1
+15 0-3 * * *  /home/sunday/bin/routine-run.py routine-recap -- flock -n -E 75 /home/sunday/routine-logs/routine-recap.lock /usr/bin/python3 /home/sunday/bin/index-save.py recap >> /home/sunday/routine-logs/routine-recap.log 2>&1
+3,18,33,48 * * * *  /home/sunday/bin/routine-run.py icloud-mail-sweep -- flock -n -E 75 /home/sunday/routine-logs/icloud-mail-sweep.lock /home/sunday/bin/with-credential.py icloud-mail-app-password=ICLOUD_MAIL_PASSWORD -- /usr/bin/python3 /home/sunday/icloud-mail/mail-sweep.py >> /home/sunday/routine-logs/icloud-mail-sweep.log 2>&1
+40 1 * * *  /home/sunday/bin/routine-run.py storage-upkeep -- flock -n -E 75 /home/sunday/routine-logs/storage-upkeep.lock /home/sunday/bin/with-credential.py supabase-access-token=SUPABASE_ACCESS_TOKEN tiretracker-env=TIRETRACKER_ENV -- /usr/bin/python3 /home/sunday/storage-upkeep/storage_upkeep.py >> /home/sunday/routine-logs/storage-upkeep.log 2>&1

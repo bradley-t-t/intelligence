@@ -1,0 +1,39 @@
+# Files in a folder installed.tsv installs from that stay off the Pi: path<TAB>why.
+# routine-install.sh manifest fails on a file on neither list, or one here an installed file names.
+error-reporting/constants/errors/reporter.html	pasted into each site by hand; no routine on the Pi reads it
+error-reporting/constants/routines/installed.tsv	read from the checkout by routine-install.sh
+error-reporting/constants/routines/not-installed.tsv	read from the checkout by routine-install.sh
+error-reporting/services/claude/ClaudeBypassGuardTaskSetup.ps1	runs on the PC
+error-reporting/services/conventions/PythonShadowService.py	a pull request door, run by the Python workflow and not on the Pi
+error-reporting/services/devices/config.example.json	a template; the Pi keeps its own config
+error-reporting/services/devices/device-guard.service	a systemd unit, rendered and installed by routine-install.sh
+error-reporting/services/devices/device-guard.timer	a systemd unit, rendered and installed by routine-install.sh
+error-reporting/services/disks/config.example.json	a template; the Pi keeps its own config
+error-reporting/services/disks/disk-upkeep.service	a systemd unit, rendered and installed by routine-install.sh
+error-reporting/services/disks/machine-sweep.service	a systemd unit, rendered and installed by routine-install.sh
+error-reporting/services/disks/machine-sweep.timer	a systemd unit, rendered and installed by routine-install.sh
+error-reporting/services/errors/config.example.json	a template; the Pi keeps its own config
+error-reporting/services/errors/error-reporter.service	a systemd unit, rendered and installed by routine-install.sh
+error-reporting/services/routines/RoutineModelCheck.py	a pull request door, run by the Routines workflow and not on the Pi
+error-reporting/services/routines/RoutineStatusLineCheck.py	a pull request door, run by the Routines workflow and not on the Pi
+error-reporting/services/routines/tailscale-ensure.service	a systemd unit, rendered and installed by routine-install.sh
+error-reporting/services/systems/CorrectionService.py	run by owner-corrections-run.sh from its own checkout of main
+error-reporting/services/systems/LoopTicketService.py	the systems judge runs it from its own checkout
+error-reporting/services/systems/PromptRewriteService.py	the Claude app on the Mac runs it as a local MCP server from the Mac checkout
+error-reporting/services/systems/SYSTEMS.md	read from a checkout
+error-reporting/services/systems/SystemColorService.py	the systems judge runs it from its own checkout
+error-reporting/services/systems/SystemDrawingService.py	the systems judge runs it from its own checkout
+error-reporting/services/systems/SystemLineService.py	the systems judge runs it from its own checkout
+error-reporting/services/systems/SystemRegistryService.py	the systems judge runs it from its own checkout
+error-reporting/services/systems/SystemNetworkService.py	the systems judge runs it from its own checkout
+error-reporting/services/systems/SystemsPage.html	read from a checkout to build the page
+error-reporting/services/systems/lessons.md	read from a checkout
+error-reporting/services/systems/published.txt	read from a checkout
+error-reporting/services/systems/systems.json	read from a checkout
+error-reporting/services/uptime/HeartbeatService.py	runs on GitHub, off the Pi
+error-reporting/services/uptime/config.example.json	a template; the Pi keeps its own config
+error-reporting/services/uptime/uptime-monitor.service	a systemd unit, rendered and installed by routine-install.sh
+error-reporting/services/uptime/uptime-monitor.timer	a systemd unit, rendered and installed by routine-install.sh
+error-reporting/vendor/ai-writing/VENDOR.md	notes on where the vendored files came from
+error-reporting/vendor/avoid-ai-writing/VENDOR.md	notes on where the vendored files came from
+error-reporting/constants/storage/standard.md	the standard a person or a ticket turn reads in the repo; no job on the Pi opens it

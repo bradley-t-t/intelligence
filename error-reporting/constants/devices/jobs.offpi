@@ -1,0 +1,27 @@
+# The owner's own jobs on the Mac, the Mini and the PC (~/device-guard/jobs.reviewed): Device Guard does not
+# raise one listed here, and raises one listed that the device no longer has. One a line, tab-separated:
+# the device's name in config.json, the probe's list (or "alert"), and the item exactly as the probe
+# prints it, so a listed job that starts running something else is new again.
+# Add a job here in the pull request that installs it. A LaunchAgent or scheduled task that offbox.json
+# watches must be here too: routine-install.sh manifest checks it.
+
+# Mac
+Mac	launch-jobs	/Users/trentontaylor/Library/LaunchAgents/com.sunday.live.plist -> /usr/bin/python3 /Users/trentontaylor/.sunday/live/clients/MacLive.py
+Mac	launch-jobs	/Users/trentontaylor/Library/LaunchAgents/com.taylorurl.claude-bypass-guard.plist -> /usr/bin/python3 /Users/trentontaylor/.claude/tools/bypass-guard.py
+Mac	launch-jobs	/Users/trentontaylor/Library/LaunchAgents/com.taylorurl.fight-review.plist -> /usr/bin/python3 /Users/trentontaylor/.runelite/combat-hotkeys/fight-review/server.py
+Mac	user-services	com.sunday.live
+Mac	user-services	com.taylorurl.claude-bypass-guard
+Mac	user-services	com.taylorurl.fight-review
+Mac	login-items	Sunday
+Mac	alert	A launch job runs from a hidden or temporary path: /Users/trentontaylor/Library/LaunchAgents/com.sunday.live.plist -> /Users/trentontaylor/.sunday/live/clients/MacLive.py
+Mac	alert	A launch job runs from a hidden or temporary path: /Users/trentontaylor/Library/LaunchAgents/com.taylorurl.claude-bypass-guard.plist -> /Users/trentontaylor/.claude/tools/bypass-guard.py
+Mac	alert	A launch job runs from a hidden or temporary path: /Users/trentontaylor/Library/LaunchAgents/com.taylorurl.fight-review.plist -> /Users/trentontaylor/.runelite/combat-hotkeys/fight-review/server.py
+# Mini
+Mini	launch-jobs	/Users/trentbtaylor-mini/Library/LaunchAgents/com.taylorurl.supabase-cli-agent.plist -> /opt/homebrew/bin/python3 /Users/trentbtaylor-mini/.local/share/supabase-cli-agent/supabase_cli_agent.py
+Mini	user-services	com.taylorurl.supabase-cli-agent
+Mini	alert	A launch job runs from a hidden or temporary path: /Users/trentbtaylor-mini/Library/LaunchAgents/com.taylorurl.supabase-cli-agent.plist -> /Users/trentbtaylor-mini/.local/share/supabase-cli-agent/supabase_cli_agent.py
+# Desktop
+Desktop	run-keys	electron.app.Sunday -> "C:\Users\trent\AppData\Local\Programs\Sunday\Sunday.exe"
+Desktop	scheduled-tasks	\Claude Bypass Guard -> C:\Users\trent\AppData\Local\Programs\Python\Python312\pythonw.exe
+Desktop	scheduled-tasks	\Sunday -> C:\Users\trent\AppData\Local\Programs\Sunday\Sunday.exe
+Desktop	scheduled-tasks	\SundayDevice -> conhost.exe

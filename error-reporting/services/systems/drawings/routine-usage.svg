@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-routine-usage" viewBox="0 0 1121 1230" role="img" aria-label="Routine Usage" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1121px;width:100%;height:auto">
+<style>.chart-routine-usage { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --box: #ffffff; --shade: rgba(0,0,0,.13); --good: #059669; --bad: #e11d48; --loop: #4f46e5; --miss: #d97706; --help: #71717a; --system: #c026d3; } @media (prefers-color-scheme: dark) { .chart-routine-usage { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --box: #232326; --shade: rgba(0,0,0,.6); --good: #34d399; --bad: #f43f5e; --loop: #818cf8; --miss: #fbbf24; --help: #a1a1aa; --system: #e879f9; } } [data-mode=light] .chart-routine-usage, [data-theme=light] .chart-routine-usage { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --box: #ffffff; --shade: rgba(0,0,0,.13); --good: #059669; --bad: #e11d48; --loop: #4f46e5; --miss: #d97706; --help: #71717a; --system: #c026d3; } [data-mode=dark] .chart-routine-usage, [data-theme=dark] .chart-routine-usage { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --box: #232326; --shade: rgba(0,0,0,.6); --good: #34d399; --bad: #f43f5e; --loop: #818cf8; --miss: #fbbf24; --help: #a1a1aa; --system: #e879f9; }</style>
+<defs><marker id="routine-usage-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="routine-usage-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--bad)"/></marker><marker id="routine-usage-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--loop)"/></marker><marker id="routine-usage-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--miss)"/></marker><marker id="routine-usage-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--help)"/></marker><filter id="routine-usage-lift" x="-20%" y="-25%" width="140%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="5" style="flood-color:var(--shade)"/></filter></defs>
+<rect width="1121" height="1230" style="fill:var(--label)"/>
+<text x="24" y="27" style="fill:var(--text);font-size:15px;font-weight:700;letter-spacing:-.01em">Routine Usage</text>
+<g transform="translate(0 52)"><circle cx="32.0" cy="-4.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(27.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g><circle cx="32" cy="-4" r="7.5" style="fill:none;stroke:var(--bad);stroke-width:1.6"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Usage That Buys Nothing (Keep It Low)</text><circle cx="351.0" cy="-4.0" r="7.5" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(346.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g><path d="M362 -4L374 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M373 -8L380 -4L373 0z" style="fill:var(--good)"/><text x="385" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><circle cx="490.0" cy="-4.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(485.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g><path d="M501 -4L513 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M512 -8L519 -4L512 0z" style="fill:var(--bad)"/><text x="524" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><circle cx="676.0" cy="-4.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(671.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><path d="M687 -4L699 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M698 -8L705 -4L698 0z" style="fill:var(--loop)"/><text x="710" y="0" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><circle cx="820.0" cy="-4.0" r="6.9" style="fill:none;stroke:var(--miss);stroke-width:1.2;stroke-dasharray:2.4 2"/><g transform="translate(815.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--miss);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></g><path d="M831 -4L843 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M842 -8L849 -4L842 0z" style="fill:var(--miss)"/><text x="854" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><circle cx="959.0" cy="-4.0" r="7.5" style="fill:var(--help);fill-opacity:.15"/><g transform="translate(954.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--help);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g><text x="973" y="0" style="fill:var(--soft);font-size:10.5px">A Tool</text><circle cx="32.0" cy="16.0" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(27.5 11.5) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g><text x="46" y="20" style="fill:var(--soft);font-size:10.5px">Another System</text><circle cx="151.0" cy="16.0" r="7.5" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(146.5 11.5) scale(0.375)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g><circle cx="151" cy="16" r="7.5" style="fill:none;stroke:var(--system);stroke-width:1.8"/><text x="165" y="20" style="fill:var(--soft);font-size:10.5px">Another System That Takes From the Stock</text></g><g transform="translate(0 46)">
+<path d="M227.0 473.0L227.0 520.5" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#routine-usage-bad)"/>
+<path d="M227.0 763.5L227.0 811.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#routine-usage-good)"/>
+<path d="M479.0 642.0L367.5 642.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#routine-usage-loop)"/>
+<path d="M603.5 765.0L603.5 919.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#routine-usage-loop)"/>
+<path d="M728.0 642.0L826.0 642.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#routine-usage-loop)"/>
+<rect x="495.5" y="922.0" width="216" height="114" rx="14" style="fill:var(--box);filter:url(#routine-usage-lift)"/>
+<circle cx="513.5" cy="937.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(508.1 931.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="527.5" y="940.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
+<text x="603.5" y="960.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Weekly Limit on the Systems Index</text>
+<text x="603.5" y="975.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Every 3 hours the Usage Refresh job</text>
+<text x="603.5" y="990.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">on the Pi reads the plan&#x27;s weekly</text>
+<text x="603.5" y="1005.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">limit again and copies routines&#x27;</text>
+<text x="603.5" y="1020.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">part of it to the page&#x27;s list.</text>
+<rect x="482.0" y="522.0" width="243" height="240" rx="14" style="fill:var(--box);filter:url(#routine-usage-lift)"/>
+<circle cx="500.0" cy="537.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(494.6 531.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="514.0" y="540.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="603.5" y="560.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Daily Usage Count</text>
+<text x="603.5" y="575.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">At 12:10 PM the Pi prices every</text>
+<text x="603.5" y="590.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">turn on the Pi, both Macs and the PC</text>
+<text x="603.5" y="605.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and splits routines from manual use,</text>
+<text x="603.5" y="620.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">reading which routines exist from the</text>
+<text x="603.5" y="635.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">checkout the installer keeps on main.</text>
+<rect x="491.8" y="651.0" width="223.5" height="101.0" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
+<circle cx="504.8" cy="663.5" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(500.2 659.0) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="516.8" y="667.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Corrects</text>
+<text x="603.5" y="685.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Price Check</text>
+<text x="603.5" y="698.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Priced cost is compared with what</text>
+<text x="603.5" y="712.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Claude Code records, and a gap past</text>
+<text x="603.5" y="725.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">a quarter raises attention. So does</text>
+<text x="603.5" y="739.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">a routine on a replaced model.</text>
+<rect x="78.5" y="72.0" width="297" height="398" rx="14" style="fill:var(--box);filter:url(#routine-usage-lift)"/>
+<circle cx="96.5" cy="87.0" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(91.1 81.6) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
+<text x="110.5" y="90.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 1 · Adds to the Stock</text>
+<text x="227.0" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Routine Turns</text>
+<text x="227.0" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Pi routines, Mac tasks and their</text>
+<text x="227.0" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">repair turns start Claude turns</text>
+<text x="227.0" y="155.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">that spend usage.</text>
+<rect x="88.2" y="171.0" width="277.5" height="114.5" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
+<circle cx="101.2" cy="183.5" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(96.8 179.0) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="113.2" y="187.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Flags</text>
+<text x="227.0" y="205.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Unmarked Prompt Check</text>
+<text x="227.0" y="218.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">A folder whose newest session names</text>
+<text x="227.0" y="232.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">no routine and that spent $5 across</text>
+<text x="227.0" y="245.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">more than one day raises attention</text>
+<text x="227.0" y="259.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">until its prompt is marked. So does a</text>
+<text x="227.0" y="272.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">routine that no system names.</text>
+<rect x="88.2" y="291.5" width="277.5" height="168.5" rx="11" style="fill:var(--system);fill-opacity:.09"/>
+<circle cx="101.2" cy="304.0" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(96.8 299.5) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="113.2" y="307.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Feedback Loop · Tries locally first</text>
+<text x="227.0" y="325.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Local Model First</text>
+<text x="227.0" y="339.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Every Pi routine turn but a repair or</text>
+<text x="227.0" y="352.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">a save to the Systems Index runs first</text>
+<text x="227.0" y="366.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">on the PC&#x27;s local model.</text>
+<text x="227.0" y="379.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Claude takes the turn when that try</text>
+<text x="227.0" y="393.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">asks for help, fails, runs out of</text>
+<text x="227.0" y="406.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">time, ends on anything but ok or</text>
+<text x="227.0" y="420.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">nothing, or finds the PC off. The</text>
+<text x="227.0" y="433.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">daily count raises a local model</text>
+<text x="227.0" y="447.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">that has stopped answering.</text>
+<rect x="89.5" y="523.5" width="275" height="237" rx="14" style="fill:var(--box);filter:url(#routine-usage-lift);stroke:var(--bad);stroke-width:2.6"/>
+<circle cx="107.5" cy="538.5" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(102.1 533.1) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g>
+<text x="121.5" y="542.1" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 2 · The Stock: Keep It Low</text>
+<text x="227.0" y="562.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Usage That Buys Nothing</text>
+<text x="227.0" y="577.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Turns a script could do, turns</text>
+<text x="227.0" y="592.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">started when nothing changed, and</text>
+<text x="227.0" y="607.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">turns on failed or repaired runs.</text>
+<rect x="99.2" y="622.5" width="255.5" height="128.0" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
+<circle cx="112.2" cy="635.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(107.8 630.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="124.2" y="638.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Adds cloud runs</text>
+<text x="227.0" y="656.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Cloud Run Count</text>
+<text x="227.0" y="670.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Routine Watch files each claude.ai</text>
+<text x="227.0" y="683.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">task run with the Pi, and the daily</text>
+<text x="227.0" y="697.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">count prices it from its turns and</text>
+<text x="227.0" y="710.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">adds it to routine usage. Two Routine</text>
+<text x="227.0" y="724.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Watch passes that file none raise</text>
+<text x="227.0" y="737.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">attention.</text>
+<rect x="76.0" y="814.0" width="302" height="330" rx="14" style="fill:var(--box);filter:url(#routine-usage-lift);stroke:var(--system);stroke-width:2.4"/>
+<circle cx="94.0" cy="829.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(88.6 823.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="108.0" y="832.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 3 · Takes From the Stock</text>
+<path d="M362.0 828.0L369.0 821.0M363.6 821.0L369.0 821.0L369.0 826.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="227.0" y="852.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Usage Trims</text>
+<text x="227.0" y="867.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The Nightly Routine Review cuts the</text>
+<text x="227.0" y="882.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">costliest routine&#x27;s usage and</text>
+<text x="227.0" y="897.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">keeps every result it gives.</text>
+<rect x="85.8" y="913.0" width="282.5" height="221.5" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
+<circle cx="98.8" cy="925.5" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(94.2 921.0) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="110.8" y="929.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Judges each trim</text>
+<text x="227.0" y="947.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Usage Verdict</text>
+<text x="227.0" y="960.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">A trim holds only when usage per run</text>
+<text x="227.0" y="974.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">fell, failures per run did not rise</text>
+<text x="227.0" y="987.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">and every night since met the</text>
+<text x="227.0" y="1001.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">routine&#x27;s whole goal. It has undone</text>
+<text x="227.0" y="1014.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">a trim whose usage per run rose.</text>
+<rect x="93.8" y="1025.5" width="266.5" height="101.0" rx="11" style="fill:var(--system);fill-opacity:.09"/>
+<circle cx="106.8" cy="1038.0" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(102.2 1033.5) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="118.8" y="1041.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Feeds the verdict</text>
+<text x="227.0" y="1059.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Results Count</text>
+<text x="227.0" y="1073.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Each night a script counts how much</text>
+<text x="227.0" y="1086.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">of each covered routine&#x27;s goal was</text>
+<text x="227.0" y="1100.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">due and met, and a trimmed routine</text>
+<text x="227.0" y="1113.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">with no count cannot keep its trim.</text>
+<rect x="829.0" y="600.0" width="216" height="84" rx="14" style="fill:var(--box);filter:url(#routine-usage-lift)"/>
+<circle cx="847.0" cy="615.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(841.6 609.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="861.0" y="618.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="937.0" y="638.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Failure Door</text>
+<text x="937.0" y="653.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A count that fails or cannot read</text>
+<text x="937.0" y="668.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">a machine opens a ticket.</text>
+<rect x="209.6" y="487.8" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="227.0" y="500.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
+<rect x="203.9" y="778.2" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="227.0" y="790.8" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is cut</text>
+<rect x="400.1" y="633.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="423.2" y="645.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Counts</text>
+<rect x="571.9" y="833.0" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="603.5" y="845.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is copied</text>
+<rect x="756.8" y="633.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="777.0" y="645.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
+</g></svg>

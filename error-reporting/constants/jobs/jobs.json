@@ -1,0 +1,207 @@
+{
+  "ticket_cap": 5,
+  "label": "tooling",
+  "jobs": {
+    "project": "gujgtjqqurildqurpffh",
+    "repo": "TaylorURL/taylorurl-com",
+    "routes": {
+      "api": "job_runs"
+    },
+    "failed_in_a_row": 3,
+    "unfinished_after_minutes": 60,
+    "missed_starts": 3,
+    "slack_minutes": 30
+  },
+  "site_runs": [
+    {
+      "repo": "TaylorURL/rootriseholdings-com",
+      "route": "api/sweep",
+      "file": "api/sweep.js",
+      "project": "pwvlzopjbuwsaaqtnrkc",
+      "table": "sweep_runs",
+      "job": "sweep",
+      "site": "Root & Rise",
+      "purpose": "every two minutes the sweep reads the market, publishes the setups it finds and calls them out, and its own row is the only place a pass that read nothing or could not notify shows",
+      "ran_at": "ran_at",
+      "ok": "ok",
+      "window_hours": 24,
+      "failed_in_a_row": 3,
+      "missed_starts": 3,
+      "slack_minutes": 10
+    },
+    {
+      "repo": "TaylorURL/tiretracker",
+      "route": "api/cron/support-notifications",
+      "file": "src/app/api/cron/support-notifications/route.js",
+      "url": "https://www.tiretracker.app/api/cron/runs",
+      "secret": {
+        "credential": "tiretracker-env",
+        "env": "TIRETRACKER_ENV",
+        "key": "CRON_SECRET"
+      },
+      "job": "support-notifications",
+      "site": "TireTracker",
+      "purpose": "every five minutes it sends again the support notifications that failed to go, and its own row is the only place a shop's unanswered request shows",
+      "ran_at": "started_at",
+      "finished_at": "finished_at",
+      "error": "error",
+      "recording_since": "2026-12-07T01:40:00Z",
+      "window_hours": 24,
+      "failed_in_a_row": 3,
+      "missed_starts": 3,
+      "slack_minutes": 15,
+      "unfinished_after_minutes": 10
+    },
+    {
+      "repo": "TaylorURL/tiretracker",
+      "route": "api/cron/owner-alerts",
+      "file": "src/app/api/cron/owner-alerts/route.js",
+      "url": "https://www.tiretracker.app/api/cron/runs",
+      "secret": {
+        "credential": "tiretracker-env",
+        "env": "TIRETRACKER_ENV",
+        "key": "CRON_SECRET"
+      },
+      "job": "owner-alerts",
+      "site": "TireTracker",
+      "purpose": "every five minutes it records the verified signups and trials the owner is to be told about and sends the push notices waiting to go, and its own row is the only place an alert that never reached the owner's phone shows",
+      "ran_at": "started_at",
+      "finished_at": "finished_at",
+      "error": "error",
+      "recording_since": "2026-12-13T05:50:00Z",
+      "window_hours": 24,
+      "failed_in_a_row": 3,
+      "missed_starts": 3,
+      "slack_minutes": 15,
+      "unfinished_after_minutes": 10
+    },
+    {
+      "repo": "TaylorURL/tiretracker",
+      "route": "api/cron/trial-emails",
+      "file": "src/app/api/cron/trial-emails/route.js",
+      "url": "https://www.tiretracker.app/api/cron/runs",
+      "secret": {
+        "credential": "tiretracker-env",
+        "env": "TIRETRACKER_ENV",
+        "key": "CRON_SECRET"
+      },
+      "job": "trial-emails",
+      "site": "TireTracker",
+      "purpose": "once a day it warns the shops whose trial runs out in three days or less, and a shop that is never warned simply stops paying",
+      "ran_at": "started_at",
+      "finished_at": "finished_at",
+      "error": "error",
+      "recording_since": "2026-12-07T01:40:00Z",
+      "window_hours": 168,
+      "failed_in_a_row": 2,
+      "missed_starts": 2,
+      "slack_minutes": 60,
+      "unfinished_after_minutes": 15
+    },
+    {
+      "repo": "TaylorURL/tiretracker",
+      "route": "api/cron/cleanup-soft-deleted",
+      "file": "src/app/api/cron/cleanup-soft-deleted/route.js",
+      "url": "https://www.tiretracker.app/api/cron/runs",
+      "secret": {
+        "credential": "tiretracker-env",
+        "env": "TIRETRACKER_ENV",
+        "key": "CRON_SECRET"
+      },
+      "job": "cleanup-soft-deleted",
+      "site": "TireTracker",
+      "purpose": "once a night it makes a soft delete permanent, evicting the stored photo before the row so nothing is orphaned, and a night it skips leaves a customer's photo in storage past its retention",
+      "ran_at": "started_at",
+      "finished_at": "finished_at",
+      "error": "error",
+      "recording_since": "2026-12-07T01:40:00Z",
+      "window_hours": 168,
+      "failed_in_a_row": 2,
+      "missed_starts": 2,
+      "slack_minutes": 60,
+      "unfinished_after_minutes": 15
+    },
+    {
+      "repo": "TaylorURL/tiretracker",
+      "route": "api/cron/keep-warm",
+      "file": "src/app/api/cron/keep-warm/route.js",
+      "url": "https://www.tiretracker.app/api/cron/runs",
+      "secret": {
+        "credential": "tiretracker-env",
+        "env": "TIRETRACKER_ENV",
+        "key": "CRON_SECRET"
+      },
+      "job": "keep-warm",
+      "site": "TireTracker",
+      "purpose": "every four minutes through shop hours it keeps the database awake, and a ping that stops lets the next cold start show a shop an empty dashboard",
+      "ran_at": "started_at",
+      "finished_at": "finished_at",
+      "error": "error",
+      "recording_since": "2026-12-10T01:43:00Z",
+      "window_hours": 24,
+      "failed_in_a_row": 3,
+      "missed_starts": 3,
+      "slack_minutes": 15,
+      "unfinished_after_minutes": 5
+    }
+  ],
+  "vercel": {
+    "ignore": {}
+  },
+  "pg_cron": {
+    "failed_in_a_row": 3,
+    "runs_read": 3000,
+    "runs_per_job": 10,
+    "calls_read": 2000,
+    "calls_kept_hours": 6,
+    "must_read": {
+      "hzudmeptzciqukwlroos": "Smyrna Tools"
+    }
+  },
+  "github": {
+    "slack_minutes": 60,
+    "window_hours": 24,
+    "min_expected": 4,
+    "missed_starts": 3
+  },
+  "outages": {
+    "dir": "~/uptime-monitor",
+    "down_minutes": 15,
+    "stale_minutes": 10
+  },
+  "speed": {
+    "log": "~/voice-assistant/voice.log",
+    "goal_seconds": 3,
+    "window_hours": 24,
+    "min_answers": 5,
+    "lookback_hours": 168,
+    "phone_log": "~/sunday-car/car-gateway.log",
+    "phone_window_hours": 72,
+    "phone_min_answers": 3
+  },
+  "feeds": [],
+  "live_chat": {
+    "project": "gujgtjqqurildqurpffh",
+    "window_hours": 168,
+    "slack_seconds": 120
+  },
+  "sites": {
+    "uptime": "~/uptime-monitor/config.json",
+    "reporter": "~/error-reporter/config.json",
+    "roster": "~/.config/owner/taylorurl.json",
+    "portfolio": {
+      "repo": "TaylorURL/taylorurl-com",
+      "path": "src/constants/portfolio/PortfolioConstants.js"
+    },
+    "ignore_hosts": {
+      "steamcommunity.com": "Steam Workshop pages for game mods, not a site the owner runs.",
+      "npmjs.com": "The npm page of a package, not a site the owner runs."
+    }
+  },
+  "installs": {
+    "script": "~/bin/routine-install.sh",
+    "base": "~/routine-install",
+    "log": "~/routine-logs/routine-install.log",
+    "stale_hours": 6
+  }
+}

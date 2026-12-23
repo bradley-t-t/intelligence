@@ -1,0 +1,14 @@
+{
+  "src": ["error-reporting", "supabase-cli-agent"],
+  "entry": [],
+  "acronyms": ["PSI", "CLI", "MCP", "OSRS"],
+  "names": ["Trenton", "Taylor", "Bradley"],
+  "keep": ["error-reporting/vendor", "error-reporting/services/ship/SHIP.md", "error-reporting/services/ship/lessons.md", "error-reporting/services/systems/SYSTEMS.md", "error-reporting/services/systems/lessons.md"],
+  "keepWhy": {
+    "error-reporting/vendor": "vendored upstream avoid-ai-writing (MIT): replaced wholesale per error-reporting/vendor/ai-writing/VENDOR.md; installed as ~/bin/ai-writing/ and ~/bin/avoid-ai-writing/",
+    "error-reporting/services/ship/SHIP.md": "The /ship skill on the Mac, the Pi and the PC fetches this file by repo path, and the user's global instructions name that path; this repo cannot change them in the same commit.",
+    "error-reporting/services/ship/lessons.md": "The /ship skill on the Mac, the Pi and the PC fetches this file by repo path, and the user's global instructions name that path; this repo cannot change them in the same commit.",
+    "error-reporting/services/systems/SYSTEMS.md": "The /systems skill on the Mac, the Pi and the PC fetches this file by repo path; this repo cannot change the skill in the same commit.",
+    "error-reporting/services/systems/lessons.md": "The /systems skill on the Mac, the Pi and the PC fetches this file by repo path; this repo cannot change the skill in the same commit."
+  }
+}
