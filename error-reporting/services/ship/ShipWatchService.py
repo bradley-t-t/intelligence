@@ -42,11 +42,11 @@ TRANSIENT = re.compile(
     r"name or service not known|network is unreachable|connection refused|connection reset|"
     r"no route to host|handshake failure|tls handshake timeout|operation timed out",
     re.I)
-# GitHub's own faults. A 502 may follow work GitHub did, so these retry only reads (calls passing
-# `tries`). Never add a 4xx: hiding a 404 or 403 hides a real break.
+# GitHub's own faults and replies cut off mid-stream; either may follow work GitHub did, so these retry
+# only reads (calls passing `tries`). Never add a 4xx: hiding a 404 or 403 hides a real break.
 SERVER_FAULT = re.compile(
     r"http 5\d\d\b|returned error: 5\d\d\b|bad gateway|service unavailable|"
-    r"gateway time-?out|internal server error",
+    r"gateway time-?out|internal server error|unexpected eof|i/o timeout",
     re.I)
 
 
