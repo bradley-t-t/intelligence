@@ -205,9 +205,10 @@ def center(node):
     return PAD + node["c"] * CELL_W + CELL_W / 2, TITLE_H + node["r"] * CELL_H + CELL_H / 2
 
 
-# What a reader can switch off on the page, by what a box is: another system, a feedback loop, a missing loop or a tool.
+# What a reader can switch off on the page, by what a box is: another system, a feedback loop, a missing loop, a tool or a parameter.
 KINDS = (("system", "Other Systems", "var(--system)"), ("check", "Feedback Loops", "var(--loop)"),
-         ("miss", "Missing Loops", "var(--miss)"), ("help", "Tools", "var(--help)"))
+         ("miss", "Missing Loops", "var(--miss)"), ("help", "Tools", "var(--help)"),
+         ("param", "Parameters", "var(--param)"))
 
 
 def box_kinds(nodes, boxes):
@@ -220,8 +221,8 @@ def box_kinds(nodes, boxes):
             # A gate stands on the main line, so no switch hides it.
             found[name] = []
             continue
-        found[name] = (["system"] * (bool(node["links"]) and boxes[name] not in ("stock", "in", "out", "miss"))
-                       + [kind] * (kind in ("check", "miss") and not moves) + ["help"] * (boxes[name] == "help"))
+        found[name] = (["system"] * (bool(node["links"]) and boxes[name] not in ("stock", "in", "out", "miss", "param"))
+                       + [kind] * (kind in ("check", "miss") and not moves) + [boxes[name]] * (boxes[name] in ("help", "param")))
     return found
 
 
@@ -672,7 +673,7 @@ def pieces(drawing):
 
 
 def keyed(nodes, boxes):
-    """What a chart's key names: the stock, the five meanings, the valve when the chart has one, another system, and
+    """What a chart's key names: the stock, the six meanings, the valve when the chart has one, another system, and
     another system that adds to the stock or takes from it when the chart has one."""
     moving = [f"link-{role}" for role in ("in", "out") if any(node["links"] and boxes[name] == role for name, node in nodes.items())]
     return ["stock", *colors.ROLES, *[kind for kind in (*colors.GATE, "valve") if any(node["kind"] == kind for node in nodes.values())], "link", *moving]
@@ -735,8 +736,8 @@ def ring_mark(node, x, y):
 
 
 def pill_words(node, cx, cy, w, hue, other, first, second):
-    """A tool's mark at its round end and its words beside it. A docked one wears its mark where it meets its box."""
-    out, icon, lines = [], "link" if other else "help", node["label"].split("\n")
+    """A tool's or a parameter's mark at its end and its words beside it. A docked one wears its mark where it meets its box."""
+    out, icon, lines = [], "param" if node["kind"] == "param" else "link" if other else "help", node["label"].split("\n")
     left, text = cx - w / 2, cx - w / 2 + rings.MARK_ROOM
     if node.get("docked"):
         right = node["side"] == "right"
@@ -866,7 +867,7 @@ def draw(drawing, inline=False):
         hue, first, second = hues[meaning], text, soft
         # A box that is another system wears that color; its mark keeps the meaning of what it does here. One that adds to
         # the stock or takes from it keeps the green or red of that, with the other system's color on a heavier edge.
-        other = bool(node["links"]) and kind not in ("stock", "miss")
+        other = bool(node["links"]) and kind not in ("stock", "miss", "param")
         moves = other and boxes[node["id"]] in ("in", "out")
         # Every box is a plain card on a soft shadow; its color is in its mark. The stock is ringed in the color of what
         # fills it, a missing loop is edged with a dashed line, and another system that moves the stock is ringed in that
@@ -881,7 +882,7 @@ def draw(drawing, inline=False):
         elif moves:
             look += ";stroke:var(--system);stroke-width:2.4"
         elif node.get("pill"):
-            look += ";stroke:var(--help);stroke-width:1.4"
+            look += f";stroke:var(--{boxes[node['id']]});stroke-width:1.4"
         if other and not moves:
             hue = "var(--system)"
         if node["links"] and inline:
@@ -891,11 +892,18 @@ def draw(drawing, inline=False):
         elif inline:
             out.append(f'<g{marked([node["id"]], "box")}{which}>')
         out.append(colors.gate(cx, cy, w, h, look) if kind in colors.GATE else
-                   f'<rect x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w}" height="{h}" rx="{min(h / 2, head_size(node)[1] / 2 + 6, ROUND):.1f}" style="{look}"/>' if node.get("pill") else
+                   f'<rect x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w}" height="{h}" rx="{5 if kind == "param" else min(h / 2, head_size(node)[1] / 2 + 6, ROUND):.1f}" style="{look}"/>' if node.get("pill") else
                    f'<rect x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w}" height="{h}" rx="14" style="{look}"/>')
         if kind in colors.GATE:
             # The words keep to the width of its long sides.
             w -= 2 * colors.SLANT
+        if kind == "param":
+            # A parameter is a note: square corners, with the outer top one folded down. The end behind its box stays whole.
+            right = not node.get("docked") or node["side"] == "right"
+            edge = cx + w / 2 if right else cx - w / 2
+            out.append(colors.ear(edge, cy - h / 2, right, hue))
+            if node["links"]:
+                out.append(corner(edge - 17 if right else edge + 9, cy - h / 2 + colors.EAR + 8, "var(--system)"))
         if node.get("pill"):
             words = pill_words(node, cx, cy - h / 2 + words_at(node), w, hue, other, first, second)
             out += ['<g class="mid">', *words, "</g>"] if inline else words
@@ -942,7 +950,9 @@ def draw(drawing, inline=False):
             x, y, icon, hue = node["joint"]
             if inline:
                 out.append(f'<g{marked([node["id"]])} data-n="{html.escape(node["id"])}">')
-            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="12" style="fill:var(--label);stroke:var(--help);stroke-width:1.4"/>' + colors.mark(icon, x, y, hue, r=11))
+            ring = f'style="fill:var(--label);stroke:var(--{boxes[node["id"]]});stroke-width:1.4"/>'
+            out.append((f'<rect x="{x - 12:.1f}" y="{y - 12:.1f}" width="24" height="24" rx="4" {ring}' if icon == "param" else
+                        f'<circle cx="{x:.1f}" cy="{y:.1f}" r="12" {ring}') + colors.mark(icon, x, y, hue, r=11))
             if inline:
                 out.append("</g>")
 
@@ -1297,6 +1307,8 @@ def undefined(system):
     for end, words in (("to", "adds to"), ("from", "takes from")):
         if not any(e["kind"] == "flow" and e[end] in stocks for e in edges):
             found.append(f'{system["slug"]} has nothing that {words} its stock')
+    found += [f'{system["slug"]} parameter {name} is on a flow; a box that moves the stock is not a parameter' for name, node in nodes.items()
+              if node["kind"] == "param" and any(e["kind"] == "flow" and name in (e["from"], e["to"]) for e in edges)]
     return found
 
 

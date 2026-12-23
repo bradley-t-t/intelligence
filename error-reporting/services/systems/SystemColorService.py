@@ -1,17 +1,18 @@
 """Each color's one meaning on every chart, and the mark each box wears. Green helps the goal, red works against it, by the
 entry's `keep`: kept low, inflows are red and outflows green; kept high, the reverse. Blue is a feedback loop, amber a missing
-loop, gray a tool. Every box is a raised card with its mark, a Lucide icon in a circle of its color, at its top left."""
+loop, gray a tool, teal a parameter. Every box is a raised card with its mark, a Lucide icon in a circle of its color, at its top left."""
 import collections
 import html
 
 # meaning: (legend name, color on white, color on black). Each is 3:1 against its page and its card, red and green
-# stay at least 20 apart for red-green color-blind readers, and the gray stays clear of all four colors.
+# stay at least 20 apart for red-green color-blind readers, and the gray stays clear of the other colors.
 ROLES = {
     "good": ("Helps the Goal", "#059669", "#34d399"),
     "bad": ("Works Against the Goal", "#e11d48", "#f43f5e"),
     "loop": ("A Feedback Loop", "#4f46e5", "#818cf8"),
     "miss": ("A Missing Loop", "#d97706", "#fbbf24"),
     "help": ("A Tool", "#71717a", "#a1a1aa"),
+    "param": ("A Parameter", "#0e7490", "#22d3ee"),
 }
 # Another system's box also carries the corner arrow, so it is never told by color alone. One that adds
 # to or takes from the stock keeps green or red, with this color on its edge.
@@ -27,7 +28,7 @@ BASE = {"ink": ("#0a0a0a", "#ededed"), "onink": ("#ffffff", "#0a0a0a"), "text": 
         "soft": ("#5c5c61", "#98989d"), "film": ("#f4f4f5", "#19191b"), "label": ("#ffffff", "#0a0a0a"),
         "box": ("#ffffff", "#232326"), "shade": ("rgba(0,0,0,.13)", "rgba(0,0,0,.6)")}
 # Each box's mark, a Lucide icon (24 by 24, drawn in strokes) inlined so a chart needs no font or script: a check when it
-# helps the goal, an x when it works against it, the stock, a feedback loop, a missing loop, a tool and another system.
+# helps the goal, an x when it works against it, the stock, a feedback loop, a missing loop, a tool, a parameter and another system.
 ICONS = {
     "good": '<path d="M20 6 9 17l-5-5"/>',
     "bad": '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
@@ -37,23 +38,26 @@ ICONS = {
     "gate": '<path d="M7 5h10l5 7-5 7H7l-5-7z"/>',
     "help": ('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3'
              'l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),
+    "param": '<path d="M21 5H11"/><path d="M7 5H3"/><path d="M21 12h-5"/><path d="M12 12H3"/><path d="M21 19H9"/><path d="M5 19H3"/><path d="M7 3v4"/><path d="M16 10v4"/><path d="M9 17v4"/>',
     "link": '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
 }
 # What each box says it is, at its top beside its mark, so a color is never read from the legend alone.
 BOX = {"stock": "The Stock", "in": "Adds to the Stock", "out": "Takes From the Stock", "loop": "A Feedback Loop",
-       "miss": "A Missing Loop", "help": "A Tool"}
+       "miss": "A Missing Loop", "help": "A Tool", "param": "A Parameter"}
 LINK = "Another System"
 VALVE = "A Valve That Opens or Holds a Flow"
 GATE = {"gate": "A Gate: Only a Yes Goes On", "nogate": "A Missing Gate"}
 # How far a gate's two side points stand out past its long top and bottom, where its words sit.
 SLANT = 26
+# How much of a parameter's outer top corner is folded down, which makes it a note.
+EAR = 16
 LEGEND_ROW = 20
 
 
 # A role comes from the arrows and the box kinds, never from an entry, so no chart can color the same thing another way.
 def roles(nodes, edges):
     """(role of each box by id, role of each arrow in order). A part is `in` when flow arrows lead from it to the stock,
-    `out` when it has any other flow arrow, and `help` when only feedback joins it."""
+    `out` when it has any other flow arrow, and `help` when only feedback joins it. A `param` is one the entry names."""
     back = collections.defaultdict(list)
     for edge in edges:
         if edge["kind"] == "flow":
@@ -76,7 +80,7 @@ def roles(nodes, edges):
     flows = [(edge["from"], past(edge["to"])) for edge in edges if edge["kind"] == "flow" and edge["from"] not in onward]
     beside = {start: "in" for start, end in flows if end in stocks}
     beside.update({end: "out" for start, end in flows if start in stocks})
-    fixed = {"stock": "stock", "check": "loop", "gate": "loop", "miss": "miss", "nogate": "miss"}
+    fixed = {"stock": "stock", "check": "loop", "gate": "loop", "miss": "miss", "nogate": "miss", "param": "param"}
     # A feedback loop the stock flows straight into or out of moves the stock itself, so it is `in` or `out`, not `loop`.
     boxes = {name: (beside.get(name) if node["kind"] == "check" else None) or fixed.get(node["kind"])
              or ("in" if name in toward else "out" if name in flowing else "help") for name, node in nodes.items()}
@@ -98,7 +102,10 @@ def icon(name, x, y, size, hue, weight=2.2):
 
 
 def mark(name, x, y, hue, r=9.0, hollow=False):
-    """A box's mark centered on (x, y): its icon in a circle tinted with its color, or, for a missing loop, a dashed ring."""
+    """A box's mark centered on (x, y): its icon in a circle tinted with its color, or, for a missing loop, a dashed ring.
+    A parameter's is a square tile, since a parameter is a note and not a thing that runs."""
+    if name == "param":
+        return f'<rect x="{x - r:.1f}" y="{y - r:.1f}" width="{2 * r:.1f}" height="{2 * r:.1f}" rx="{r * 0.3:.1f}" style="fill:{hue};fill-opacity:.15"/>' + icon(name, x, y, r * 1.2, hue)
     ring = (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r - 0.6:.1f}" style="fill:none;stroke:{hue};stroke-width:1.2;stroke-dasharray:2.4 2"/>'
             if hollow else f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" style="fill:{hue};fill-opacity:.15"/>')
     return ring + icon(name, x, y, r * 1.2, hue)
@@ -130,6 +137,15 @@ def gate(cx, cy, w, h, look, r=7):
     return f'<path class="hex" d="{"".join(out)}Z" style="{look}"/>'
 
 
+def ear(x, y, right, hue):
+    """The folded top corner of a parameter's note, at (x, y): the paper past the fold is cleared, and the flap is tinted."""
+    way = -1 if right else 1
+    a, b = f"{x + way * EAR:.1f} {y:.1f}", f"{x:.1f} {y + EAR:.1f}"
+    return (f'<path d="M{x + way * (EAR + 1.6):.1f} {y - 1.6:.1f}L{x - way * 1.6:.1f} {y - 1.6:.1f}L{x - way * 1.6:.1f} {y + EAR + 1.6:.1f}Z" style="fill:var(--label)"/>'
+            f'<path d="M{a}L{x + way * EAR:.1f} {y + EAR:.1f}L{b}Z" style="fill:var(--box);stroke:{hue};stroke-width:1.4;stroke-linejoin:round"/>'
+            f'<path d="M{a}L{x + way * EAR:.1f} {y + EAR:.1f}L{b}Z" style="fill:{hue};fill-opacity:.3"/>')
+
+
 def css(dark=False):
     return " ".join([f"--{name}: {values[1 if dark else 0]};" for name, values in BASE.items()]
                     + [f"--{role}: {values[2 if dark else 1]};" for role, values in ROLES.items()]
@@ -157,7 +173,7 @@ def legend(width, pad, paint_of, soft, shown, stock="", keep="low", items=False)
             words = f"The Stock: {stock} ({KEPT[keep]})" if stock else "The Stock"
         else:
             words = ROLES[role][0]
-        bare = role in ("link", "stock", "help", "valve", *GATE, *LINK_FLOW)
+        bare = role in ("link", "stock", "help", "param", "valve", *GATE, *LINK_FLOW)
         wide = (22 if bare else 42) + len(words) * 5.9 + 14
         if x > pad and x + wide > width - pad:
             x, y = pad, y + LEGEND_ROW
@@ -182,7 +198,7 @@ def legend(width, pad, paint_of, soft, shown, stock="", keep="low", items=False)
             if role == "stock":
                 # The stock is the one box ringed in its color.
                 out.append(f'<circle cx="{x + 8}" cy="{y - 4}" r="7.5" style="fill:none;stroke:{hue};stroke-width:1.6"/>')
-            if role not in ("stock", "help"):
+            if role not in ("stock", "help", "param"):
                 thick = 2.4 if role in ("good", "bad") else 1.3
                 out.append(f'<path d="M{x + 19} {y - 4}L{x + 31} {y - 4}" style="fill:none;stroke:{hue};stroke-width:{thick}{dash}"/>'
                            f'<path d="M{x + 30} {y - 8}L{x + 37} {y - 4}L{x + 30} {y}z" style="fill:{hue}"/>')

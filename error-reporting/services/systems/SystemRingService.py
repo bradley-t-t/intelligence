@@ -1,5 +1,5 @@
 """Makes every feedback loop go round and says what stands beside what: a loop that joins one box stands beside it with an
-arrow each way, and a tool that only serves one box is docked to it. The rest of a chart is laid out around those groups."""
+arrow each way, and a tool or a parameter that only serves one box is docked to it. A parameter takes a tool's room and place. The rest of a chart is laid out around those groups."""
 import textwrap
 
 # Space between a box and the loops beside it past their longest arrow label, between two loops, and between two docked tools.
@@ -76,7 +76,7 @@ def attach(nodes, edges, roles):
     """Sets each docked tool's and each lone loop's `host`, and gives back the arrows still drawn: a docked tool's arrow is
     its place, and its label joins the tool's heading. The arrows between a box and a loop beside it are marked `ring`."""
     for name, node in nodes.items():
-        node["pill"] = roles[name] == "help" and node["kind"] == "part"
+        node["pill"] = roles[name] == "help" and node["kind"] == "part" or node["kind"] == "param"
         if node["pill"]:
             node["label"] = folded(node["label"], 0)
     for name, node in nodes.items():

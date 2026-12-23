@@ -1154,8 +1154,8 @@ const ROUTES = { 'another-machine': 'Another Computer', 'another-sign-in': 'Anot
 
 /* Charts. Each carries how it lays out under every mix of switched-off kinds: boxes and labels slide to their new places,
    arrows redraw and the chart's size follows. One set of choices holds for every chart and is kept for the next visit. */
-const kinds = ['system', 'check', 'miss', 'help'], TIME = 450, ease = t => 1 - (1 - t) ** 3;
-const TIPS = { system: 'Boxes that stand for another system.', check: 'Feedback loops the system has. Gates always show.', miss: 'Feedback loops the system lacks.', help: 'Tools that do a job but decide nothing.' };
+const kinds = ['system', 'check', 'miss', 'help', 'param'], TIME = 450, ease = t => 1 - (1 - t) ** 3;
+const TIPS = { system: 'Boxes that stand for another system.', check: 'Feedback loops the system has. Gates always show.', miss: 'Feedback loops the system lacks.', help: 'Tools that do a job but decide nothing.', param: 'Rules, limits, lists and instructions that guide the work and do none of it.' };
 let off = new Set(), ready = false, copies = 0;
 try { off = new Set(JSON.parse(localStorage.getItem('systems-index-off') || '[]').filter(k => kinds.includes(k))); } catch (e) { /* Nothing kept. */ }
 // The drawing gets a frame of its own, so a phone can scroll it while its key stays put.

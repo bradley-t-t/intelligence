@@ -27,7 +27,7 @@ SPOTS = (0.5, 0.4, 0.6, 0.3, 0.7, 0.22, 0.78, 0.15, 0.85)
 
 
 def steps_of(nodes, edges):
-    """The steps in order: a tool read before the first step, then the boxes on the one line of flow arrows. None when the flows branch."""
+    """The steps in order: a tool or parameter read before the first step, then the boxes on the one line of flow arrows. None when the flows branch."""
     flows = [e for e in edges if e["kind"] == "flow"]
     ins, outs = collections.defaultdict(list), collections.defaultdict(list)
     for e in flows:
@@ -44,7 +44,7 @@ def steps_of(nodes, edges):
     if any(e["from"] not in line or e["to"] not in line for e in flows):
         return None
     first = [e["from"] for e in edges if e["to"] == line[0] and e["kind"] == "info"
-             and nodes[e["from"]]["kind"] == "part" and e["from"] not in line]
+             and nodes[e["from"]]["kind"] in ("part", "param") and e["from"] not in line]
     return first[:1] + line
 
 
