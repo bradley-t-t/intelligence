@@ -268,9 +268,9 @@ input::placeholder, textarea::placeholder { color: var(--quiet); opacity: 1; }
 .key { display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 10px 18px; border-bottom: 1px solid var(--line); }
 .key svg { display: block; }
 .canvas { padding: 8px; overflow-x: auto; }
-.canvas > svg { display: block; margin: 0 auto; }
+.canvas > svg { display: block; min-width: var(--wide, 0px); margin: 0 auto; }  /* A chart wider than its frame scrolls there, so its words stay large enough to read. */
 .plate svg, .stage svg, #net { font-family: "Geist", system-ui, sans-serif; }
-.canvas svg [data-n], .canvas svg [data-l] { transition: transform 0.45s cubic-bezier(0.33, 1, 0.68, 1), opacity 0.25s; }
+.canvas svg [data-n], .canvas svg [data-l], .canvas svg .mid { transition: transform 0.45s cubic-bezier(0.33, 1, 0.68, 1), opacity 0.25s; }
 .canvas svg [data-e] { transition: opacity 0.2s; }
 .canvas svg [data-n] > rect { transition: height 0.45s cubic-bezier(0.33, 1, 0.68, 1); }
 .canvas svg .gone { opacity: 0; pointer-events: none; }
@@ -569,7 +569,6 @@ dialog::backdrop { background: var(--veil); }
   .key { flex-wrap: nowrap; padding: 8px 14px; overflow-x: auto; scrollbar-width: none; }
   .key::-webkit-scrollbar { display: none; }
   .key svg { flex: none; }
-  .canvas > svg { min-width: min(var(--wide, 680px), 680px); }
   .conns { padding: 4px 16px; }
   .conns li { grid-template-columns: minmax(0, 1fr); }
   .conns button { grid-row: auto; min-height: 44px; }
@@ -1165,7 +1164,7 @@ function lay(c, moving, hidden = off) {
   const tall = v.f + 14, box = c.svg.viewBox.baseVal, from = [box.width, box.height + head];
   const size = (w, h) => {
     c.svg.setAttribute('viewBox', `0 ${head} ${w.toFixed(1)} ${(h - head).toFixed(1)}`);
-    c.svg.style.maxWidth = w + 'px';
+    c.svg.style.maxWidth = w + 'px'; c.svg.style.setProperty('--wide', w + 'px');
   };
   c.p.classList.toggle('still', !moving);
   if (c.svg === playing()) cue();
@@ -1177,7 +1176,8 @@ function lay(c, moving, hidden = off) {
     if (st && at) st.textContent = v.s[g.dataset.n] ? `Step ${v.s[g.dataset.n]} · ` : '';
     // A box or row whose rows a switch hides shrinks to the rows left; its top stays put, so its words do too.
     const r = g.querySelector(':scope > rect');
-    if (r && at) { r.dataset.h = r.dataset.h || r.getAttribute('height'); const h = (v.h && v.h[g.dataset.n]) || +r.dataset.h; r.setAttribute('height', h); r.style.height = h + 'px'; }
+    if (r && at) { r.dataset.h = r.dataset.h || r.getAttribute('height'); const h = (v.h && v.h[g.dataset.n]) || +r.dataset.h; r.setAttribute('height', h); r.style.height = h + 'px';
+      const mid = g.querySelector(':scope > .mid'); if (mid) mid.style.transform = `translateY(${(v.m && v.m[g.dataset.n]) || 0}px)`; }
   });
   c.labels.forEach(g => {
     const at = v.e[g.dataset.l], was = b.e[g.dataset.l];
@@ -1227,7 +1227,7 @@ function playing() {
 }
 const drawn = (tag, attrs) => { const e = document.createElementNS(SVG, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
 function plan(svg) {
-  const seen = s => all(s, svg).filter(e => !e.classList.contains('gone')), arrows = seen('[data-e]'), boxes = new Map(seen('[data-n]').map(g => [g.dataset.n, g]));
+  const seen = s => all(s, svg).filter(e => !e.classList.contains('gone')), arrows = seen('[data-e]'), boxes = new Map(seen('[data-n]').reverse().map(g => [g.dataset.n, g]));  // A docked tool's mark is a second group with its name; the first is the box.
   const rows = seen('[data-in]'), dots = [], lights = new Map(), layer = drawn('g', { class: 'flow' });
   const light = (id, at, hue) => {
     const g = boxes.get(id), first = !lights.has(id); if (!g) return;
@@ -1501,6 +1501,9 @@ function placed(wide) {
     const inner = [], worded = new Map(chart.labels.map(g => [g.dataset.l, g.textContent.trim().length * 6.2 + 10]));
     Object.entries(chart.base.e).forEach(([k, [d, x, y]]) => {
       const n = d.match(/-?\d*\.?\d+/g).map(Number); for (let i = 0; i + 3 < n.length; i += 2) inner.push({ x0: Math.min(n[i], n[i + 2]) - 3, x1: Math.max(n[i], n[i + 2]) + 3, y0: Math.min(n[i + 1], n[i + 3]) - chart.head + HEADC, y1: Math.max(n[i + 1], n[i + 3]) - chart.head + HEADC });
+      // The head at the arrow's end, which no lane may cover or cross.
+      const [px, py, tx, ty] = n.slice(-4), back = [tx - 18 * Math.sign(tx - px), ty - 18 * Math.sign(ty - py)];
+      inner.push({ label: true, x0: Math.min(tx, back[0]) - 8, x1: Math.max(tx, back[0]) + 8, y0: Math.min(ty, back[1]) - 8 - chart.head + HEADC, y1: Math.max(ty, back[1]) + 8 - chart.head + HEADC });
       if (worded.get(k)) inner.push({ label: true, x0: x - worded.get(k) / 2, x1: x + worded.get(k) / 2, y0: y - chart.head + HEADC - 11, y1: y - chart.head + HEADC + 9 });
     });
     // The name stands over the chart's first box, as far as the chart's own width lets it.
@@ -1539,13 +1542,15 @@ function placed(wide) {
 
   // Where a lane leaves a chart: the edge of its box, or the system's name when no box there points back.
   const exit = (c, n, side) => {
-    if (n === undefined) return { x: c.mid + (side === 'l' ? -1 : 1) * (c.title / 2 + 8), want: c.lift + 18, cross: 0, name: true };
+    if (n === undefined) return { x: c.mid + (side === 'l' ? -1 : 1) * (c.title / 2 + 18), want: c.lift + 18, cross: 0, name: true };
     const b = c.boxes.get(n); let top = b, own = n; while (top.in && c.boxes.has(top.in)) { own = top.in; top = c.boxes.get(own); }
     const y = b.y + b.h / 2, x = side === 'l' ? top.x : top.x + top.w;
     // The heights at which another box stands between this one and the corridor.
     const shut = [...c.boxes.values()].filter(o => o !== top && !o.in && (side === 'l' ? o.x < x : o.x + o.w > x)).map(o => [o.y - 6, o.y + o.h + 6]);
     const beside = [...c.boxes.values()].filter(o => o !== top && !o.in);
-    return { x, side, own: c.slug + ' ' + own + ' ' + side, beside, shut, lo: b.y + Math.min(8, b.h / 3), hi: b.y + b.h - Math.min(8, b.h / 3), want: y, cross: shut.some(s => y > s[0] && y < s[1]) };
+    // A docked tool goes behind the box it serves, so no lane leaves it on that side.
+    const under = beside.some(o => x > o.x && x < o.x + o.w && y > o.y && y < o.y + o.h);
+    return { x, side, under, own: c.slug + ' ' + own + ' ' + side, beside, shut, lo: b.y + Math.min(8, b.h / 3), hi: b.y + b.h - Math.min(8, b.h / 3), want: y, cross: shut.some(s => y > s[0] && y < s[1]) };
   };
   // The gaps a lane crosses on its way from one corridor to another, each the least detour, with a full gap costing more.
   const way = (va, vb, ya, yb) => {
@@ -1561,7 +1566,7 @@ function placed(wide) {
     let best = Infinity;
     ['l', 'r'].forEach(sa => ['l', 'r'].forEach(sb => {
       const ea = exit(l.a, l.an, sa), eb = exit(l.b, l.bn, sb), va = l.a.c + (sa === 'r'), vb = l.b.c + (sb === 'r'), w = way(va, vb, l.a.y + ea.want, l.b.y + eb.want);
-      const cost = w.len + (sa === 'l' ? ea.x : l.a.w - ea.x) + (sb === 'l' ? eb.x : l.b.w - eb.x) + (ea.cross + eb.cross) * 500;
+      const cost = w.len + (sa === 'l' ? ea.x : l.a.w - ea.x) + (sb === 'l' ? eb.x : l.b.w - eb.x) + (ea.cross + eb.cross) * 500 + ((ea.under || 0) + (eb.under || 0)) * 100000;
       if (cost < best) { best = cost; Object.assign(l, { ea, eb, sa, sb, va, vb, hops: w.hops }); }
     }));
     l.hops.forEach(h => { h.g.runs++; });
@@ -1570,25 +1575,27 @@ function placed(wide) {
   const used = across.V.map(() => []);
   const turns = new Map(), marks = new Map(), left = new Map();
   const pin = (c, v, e) => {
-    let y = null; const near = marks.get(e.own) || [], open = t => !e.shut.some(s => t > s[0] && t < s[1]);
+    let y = null; const near = marks.get(e.own) || [], open = (t, more) => !e.shut.some(s => t > s[0] - more && t < s[1] + more);
     // A crowded box lets its lanes stand closer together.
     const seek = (lo, hi, apart, ok) => { for (let i = 0; y === null && i < 4000; i++) { const t = e.want + (i % 2 ? 1 : -1) * Math.ceil(i / 2); if (t >= lo && t <= hi && ok(t) && used[v].every(u => Math.abs(u - c.y - t) >= apart)) y = c.y + t; } };
     const out = e.side === 'l' ? -1 : 1;
-    const flat = (t, x) => { const a = out < 0 ? 0 : x, b = out < 0 ? x : c.w; return !c.inner.some(o => o.x0 < b && o.x1 > a && (o.label ? t > o.y0 && t < o.y1 : Math.abs(o.y0 - t) < 5 && o.y1 - o.y0 < 12 || Math.abs(o.y1 - t) < 5 && o.y1 - o.y0 < 12)); };
-    const down = (x, a, b) => !c.inner.some(o => o.y0 < Math.max(a, b) + 3 && o.y1 > Math.min(a, b) - 3 && (o.label ? x > o.x0 && x < o.x1 : o.x1 - o.x0 < 18 && x > o.x0 - 2 && x < o.x1 + 2));
+    const flat = (t, x, gap) => { const a = out < 0 ? 0 : x, b = out < 0 ? x : c.w; return !c.inner.some(o => o.x0 < b && o.x1 > a && (o.label ? t > o.y0 && t < o.y1 : Math.min(Math.abs(o.y0 - t), Math.abs(o.y1 - t)) < gap && o.y1 - o.y0 < 12)); };
+    const down = (x, a, b, gap) => !c.inner.some(o => o.y0 < Math.max(a, b) + 3 && o.y1 > Math.min(a, b) - 3 && (o.label ? x > o.x0 && x < o.x1 : o.x1 - o.x0 < 18 && x > o.x0 + 3 - gap && x < o.x1 - 3 + gap));
     // A lane leaves straight when it can. With a box, an arrow or a label in the way, it turns beside its own box and leaves at the nearest height that is clear.
-    for (const [strict, apart] of [true, false].flatMap(strict => [TRACK, 10, 7, 5, 4].map(n => [strict, n]))) {
+    // `gap` is how far it keeps from an arrow beside it: a clear space first, then a narrow one, then none.
+    for (const [gap, apart] of [12, 5, 0].flatMap(gap => [TRACK, 10, 7, 5, 4].map(n => [gap, n]))) {
+      const more = gap > 5 ? 6 : 0;
       if (y !== null) break;
-      seek(e.lo, e.hi, apart, t => open(t) && near.every(u => Math.abs(u - t) >= apart) && (left.get(c.slug) || []).every(u => Math.abs(u - t) >= apart) && (!strict || flat(t, e.x)));
+      seek(e.lo, e.hi, apart, t => open(t, more) && near.every(u => Math.abs(u - t) >= apart) && (left.get(c.slug) || []).every(u => Math.abs(u - t) >= apart) && (!gap || flat(t, e.x, gap)));
       if (y !== null) break;
       const crowd = turns.get(c.slug) || [];
-      const clear = t => !c.inner.some(o => !o.label && o.y1 - o.y0 < 12 && o.x0 < Math.max(e.x, e.x + out * 40) && o.x1 > Math.min(e.x, e.x + out * 40) && Math.min(Math.abs(o.y0 - t), Math.abs(o.y1 - t)) < 5);
+      const clear = t => !c.inner.some(o => !o.label && o.y1 - o.y0 < 12 && o.x0 < Math.max(e.x, e.x + out * 40) && o.x1 > Math.min(e.x, e.x + out * 40) && Math.min(Math.abs(o.y0 - t), Math.abs(o.y1 - t)) < gap);
       // It may start near its box's middle, top or bottom.
-      const start = at => { for (let i = 0; i < 400; i++) { const t = at + (i % 2 ? 1 : -1) * Math.ceil(i / 2); if (t >= e.lo && t <= e.hi && (!strict || clear(t)) && near.every(u => Math.abs(u - t) >= apart)) return t; } return null; };
+      const start = at => { for (let i = 0; i < 400; i++) { const t = at + (i % 2 ? 1 : -1) * Math.ceil(i / 2); if (t >= e.lo && t <= e.hi && (!gap || clear(t)) && near.every(u => Math.abs(u - t) >= apart)) return t; } return null; };
       const starts = [...new Set([e.want, e.lo, e.hi].map(start))].filter(t => t !== null);
       for (let x = e.x + out * 10; y === null && Math.abs(x - e.x) < 160; x += out * 5) for (const y0 of starts) {
         if (y !== null) break;
-        seek(c.lift + 48, c.h - 6, apart, t => open(t) && (left.get(c.slug) || []).every(u => Math.abs(u - t) >= apart) && !e.beside.some(o => x > o.x - 4 && x < o.x + o.w + 4 && Math.max(t, y0) > o.y - 4 && Math.min(t, y0) < o.y + o.h + 4) && crowd.every(k => Math.abs(k.x - x) >= apart || Math.max(t, y0) < k.lo - 4 || Math.min(t, y0) > k.hi + 4) && (!strict || (flat(t, x) && down(x, t, y0))));
+        seek(c.lift + 48, c.h - 6, apart, t => open(t, more) && (left.get(c.slug) || []).every(u => Math.abs(u - t) >= apart) && !e.beside.some(o => x > o.x - 4 - more && x < o.x + o.w + 4 + more && Math.max(t, y0) > o.y - 4 && Math.min(t, y0) < o.y + o.h + 4) && crowd.every(k => Math.abs(k.x - x) >= apart || Math.max(t, y0) < k.lo - 4 || Math.min(t, y0) > k.hi + 4) && (!gap || (flat(t, x, gap) && down(x, t, y0, gap))));
         if (y !== null) { const t = y - c.y; turns.set(c.slug, [...crowd, { x, lo: Math.min(t, y0), hi: Math.max(t, y0) }]); marks.set(e.own, [...near, y0]); e.turn = { x, y: c.y + y0 }; }
       }
     }

@@ -1,113 +1,153 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="chart-sunday-devices" viewBox="0 0 1157 1022" role="img" aria-label="Sunday Device Manager" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1157px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-sunday-devices" viewBox="0 0 1333 1078" role="img" aria-label="Sunday Device Manager" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1333px;width:100%;height:auto">
 <style>.chart-sunday-devices { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --box: #ffffff; --shade: rgba(0,0,0,.13); --good: #059669; --bad: #e11d48; --loop: #4f46e5; --miss: #d97706; --help: #71717a; --system: #c026d3; } @media (prefers-color-scheme: dark) { .chart-sunday-devices { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --box: #232326; --shade: rgba(0,0,0,.6); --good: #34d399; --bad: #f43f5e; --loop: #818cf8; --miss: #fbbf24; --help: #a1a1aa; --system: #e879f9; } } [data-mode=light] .chart-sunday-devices, [data-theme=light] .chart-sunday-devices { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --box: #ffffff; --shade: rgba(0,0,0,.13); --good: #059669; --bad: #e11d48; --loop: #4f46e5; --miss: #d97706; --help: #71717a; --system: #c026d3; } [data-mode=dark] .chart-sunday-devices, [data-theme=dark] .chart-sunday-devices { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --box: #232326; --shade: rgba(0,0,0,.6); --good: #34d399; --bad: #f43f5e; --loop: #818cf8; --miss: #fbbf24; --help: #a1a1aa; --system: #e879f9; }</style>
 <defs><marker id="sunday-devices-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="sunday-devices-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--bad)"/></marker><marker id="sunday-devices-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--loop)"/></marker><marker id="sunday-devices-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--miss)"/></marker><marker id="sunday-devices-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--help)"/></marker><filter id="sunday-devices-lift" x="-20%" y="-25%" width="140%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="5" style="flood-color:var(--shade)"/></filter></defs>
-<rect width="1157" height="1022" style="fill:var(--label)"/>
+<rect width="1333" height="1078" style="fill:var(--label)"/>
 <text x="24" y="27" style="fill:var(--text);font-size:15px;font-weight:700;letter-spacing:-.01em">Sunday Device Manager</text>
-<g transform="translate(0 52)"><circle cx="32.0" cy="-4.0" r="7.5" style="fill:var(--help);fill-opacity:.15"/><g transform="translate(27.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--help);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g><circle cx="32" cy="-4" r="7.5" style="fill:none;stroke:var(--help);stroke-width:1.6"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Device Commands (Keep It Moving)</text><circle cx="322.0" cy="-4.0" r="7.5" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(317.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g><path d="M333 -4L345 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M344 -8L351 -4L344 0z" style="fill:var(--good)"/><text x="356" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><circle cx="461.0" cy="-4.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(456.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g><path d="M472 -4L484 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M483 -8L490 -4L483 0z" style="fill:var(--bad)"/><text x="495" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><circle cx="647.0" cy="-4.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(642.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><path d="M658 -4L670 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M669 -8L676 -4L669 0z" style="fill:var(--loop)"/><text x="681" y="0" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><circle cx="792.0" cy="-4.0" r="6.9" style="fill:none;stroke:var(--miss);stroke-width:1.2;stroke-dasharray:2.4 2"/><g transform="translate(787.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--miss);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></g><path d="M803 -4L815 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M814 -8L821 -4L814 0z" style="fill:var(--miss)"/><text x="826" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><circle cx="931.0" cy="-4.0" r="7.5" style="fill:var(--help);fill-opacity:.15"/><g transform="translate(926.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--help);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g><text x="945" y="0" style="fill:var(--soft);font-size:10.5px">A Tool</text><circle cx="32.0" cy="16.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(27.5 11.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 5h10l5 7-5 7H7l-5-7z"/></g><text x="46" y="20" style="fill:var(--soft);font-size:10.5px">A Gate: Only a Yes Goes On</text><circle cx="221.0" cy="16.0" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(216.5 11.5) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g><text x="235" y="20" style="fill:var(--soft);font-size:10.5px">Another System</text></g><g transform="translate(0 46)">
-<path d="M533.5 737.0L533.5 691.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#sunday-devices-good)"/>
-<path d="M285.0 597.5L400.5 597.5" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#sunday-devices-good)"/>
-<path d="M666.5 590.0L801.0 590.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#sunday-devices-good)"/>
-<path d="M938.0 552.5L938.0 458.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#sunday-devices-good)"/>
-<path d="M801.0 605.0L666.5 605.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-devices-loop)"/>
-<path d="M533.5 504.0L533.5 357.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#sunday-devices-good)"/>
-<path d="M827.0 838.0L756.8 838.0Q746.8 838.0 746.8 828.0L746.8 630.5Q746.8 620.5 736.8 620.5L666.5 620.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-devices-loop)"/>
-<rect x="385.0" y="740.0" width="297" height="196" rx="14" style="fill:var(--box);filter:url(#sunday-devices-lift)"/>
-<circle cx="403.0" cy="755.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(397.6 749.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
-<text x="417.0" y="758.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
-<text x="533.5" y="778.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Claude Requests</text>
-<text x="533.5" y="793.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Voice, chat and Claude</text>
-<text x="533.5" y="808.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Code ask for a device by</text>
-<text x="533.5" y="823.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the name a person uses.</text>
-<rect x="394.8" y="839.0" width="277.5" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
-<circle cx="407.8" cy="851.5" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(403.2 847.0) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="419.8" y="855.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Puts the tools back</text>
-<text x="533.5" y="873.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Tools Entry Check</text>
-<text x="533.5" y="886.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">The device check puts back a computer&#x27;s</text>
-<text x="533.5" y="900.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">devices tools when they go missing or</text>
-<text x="533.5" y="913.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">change.</text>
-<rect x="66.0" y="548.0" width="216" height="99" rx="14" style="fill:var(--box);filter:url(#sunday-devices-lift)"/>
-<circle cx="84.0" cy="563.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(78.6 557.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
-<text x="98.0" y="566.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
-<text x="174.0" y="586.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Remote Presses</text>
-<text x="174.0" y="601.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The Devices screens on the Mac,</text>
-<text x="174.0" y="616.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the PC and the iPhone send each</text>
-<text x="174.0" y="631.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">press through the gateway.</text>
-<rect x="403.5" y="507.0" width="260" height="181" rx="14" style="fill:var(--box);filter:url(#sunday-devices-lift);stroke:var(--help);stroke-width:2.6"/>
-<circle cx="421.5" cy="522.0" r="9.0" style="fill:var(--help);fill-opacity:.15"/><g transform="translate(416.1 516.6) scale(0.450)" style="fill:none;stroke:var(--help);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g>
-<text x="435.5" y="525.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">The Stock: Keep It Moving</text>
-<text x="533.5" y="545.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Device Commands</text>
-<text x="533.5" y="560.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each is a request not</text>
-<text x="533.5" y="575.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">carried out or answered.</text>
-<rect x="413.2" y="591.0" width="240.6" height="87.5" rx="11" style="fill:var(--system);fill-opacity:.09"/>
-<circle cx="426.2" cy="603.5" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(421.7 599.0) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="438.2" y="607.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Restarts</text>
-<text x="533.5" y="625.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Device Check</text>
-<text x="533.5" y="638.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Every 3 minutes it restarts the device</text>
-<text x="533.5" y="652.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">manager when it stops and raises it</text>
-<text x="533.5" y="665.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">when it stays down.</text>
-<rect x="792.0" y="72.0" width="292" height="383" rx="14" style="fill:var(--box);filter:url(#sunday-devices-lift)"/>
-<circle cx="810.0" cy="87.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(804.6 81.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
-<text x="824.0" y="90.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
-<text x="938.0" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Carried Out</text>
-<text x="938.0" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The device does it, and the</text>
-<text x="938.0" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">answer says so. A thermostat</text>
-<text x="938.0" y="155.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">must show the change first.</text>
-<rect x="802.0" y="171.0" width="272.0" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
-<circle cx="815.0" cy="183.5" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(810.5 179.0) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="827.0" y="187.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Finds the device</text>
-<text x="938.0" y="205.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Address Finder</text>
-<text x="938.0" y="218.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">A device that moved on the</text>
-<text x="938.0" y="232.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">network is found again by</text>
-<text x="938.0" y="245.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">its hardware address.</text>
-<rect x="802.0" y="264.5" width="272.0" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
-<circle cx="815.0" cy="277.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(810.5 272.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="827.0" y="280.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Feedback Loop · Pairs</text>
-<text x="938.0" y="298.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Pairing Prompt</text>
-<text x="938.0" y="312.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">The LG TV&#x27;s first use puts an Allow</text>
-<text x="938.0" y="325.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">prompt on its screen and keeps the key</text>
-<text x="938.0" y="339.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">it gives.</text>
-<rect x="802.0" y="358.0" width="272.0" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
-<circle cx="815.0" cy="370.5" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(810.5 366.0) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="827.0" y="374.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">3 · A Feedback Loop · Renews the sign-in</text>
-<text x="938.0" y="392.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Sensi Sign-In Check</text>
-<text x="938.0" y="405.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">It renews the thermostats&#x27;</text>
-<text x="938.0" y="419.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">sign-in when it is due, and</text>
-<text x="938.0" y="432.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">raises one that Sensi refuses.</text>
-<rect x="387.5" y="173.0" width="292" height="181" rx="14" style="fill:var(--box);filter:url(#sunday-devices-lift)"/>
-<circle cx="405.5" cy="188.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(400.1 182.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
-<text x="419.5" y="191.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
-<text x="533.5" y="211.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Answered With Why</text>
-<text x="533.5" y="226.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The answer says why it can&#x27;t be done</text>
-<text x="533.5" y="241.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and what would let it.</text>
-<rect x="397.5" y="257.0" width="272.0" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
-<circle cx="410.5" cy="269.5" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(406.0 265.0) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="422.5" y="273.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Raises new devices</text>
-<text x="533.5" y="291.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">New Device Check</text>
-<text x="533.5" y="304.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">A TV or computer that joins</text>
-<text x="533.5" y="318.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">the house with no entry gets</text>
-<text x="533.5" y="331.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">a ticket after 15 minutes.</text>
-<path class="hex" d="M826.3 561.5Q830.0 555.5 837.0 555.5L1039.0 555.5Q1046.0 555.5 1049.7 561.5L1068.3 591.5Q1072.0 597.5 1068.3 603.5L1049.7 633.5Q1046.0 639.5 1039.0 639.5L837.0 639.5Q830.0 639.5 826.3 633.5L807.7 603.5Q804.0 597.5 807.7 591.5Z" style="fill:var(--box);filter:url(#sunday-devices-lift);stroke:var(--loop);stroke-width:2"/>
-<circle cx="848.0" cy="570.5" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(842.6 565.1) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 5h10l5 7-5 7H7l-5-7z"/></g>
-<text x="862.0" y="574.1" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Gate</text>
-<text x="938.0" y="594.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Signed-In Check</text>
-<text x="938.0" y="609.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">A PC action that needs the desktop is</text>
-<text x="938.0" y="624.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">refused when nobody is signed in.</text>
-<rect x="830.0" y="796.0" width="216" height="84" rx="14" style="fill:var(--box);filter:url(#sunday-devices-lift)"/>
-<circle cx="848.0" cy="811.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(842.6 805.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="862.0" y="814.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
-<text x="938.0" y="834.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Sunday Deploy</text>
-<text x="938.0" y="849.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It copies the device manager to the</text>
-<text x="938.0" y="864.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Pi and restarts it when main moves.</text>
-<rect x="516.1" y="705.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="533.5" y="717.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Asks</text>
-<rect x="316.8" y="588.5" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="342.8" y="601.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Presses</text>
-<rect x="923.5" y="496.2" width="29.1" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="938.0" y="508.8" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Yes</text>
-<rect x="696.4" y="596.0" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="733.8" y="608.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">No, refuses</text>
-<rect x="504.7" y="421.5" width="57.6" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="533.5" y="434.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Explains</text>
-<rect x="683.8" y="720.2" width="126.0" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="746.8" y="732.8" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Installs the manager</text>
+<g transform="translate(0 52)"><circle cx="32.0" cy="-4.0" r="7.5" style="fill:var(--help);fill-opacity:.15"/><g transform="translate(27.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--help);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g><circle cx="32" cy="-4" r="7.5" style="fill:none;stroke:var(--help);stroke-width:1.6"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Device Commands (Keep It Moving)</text><circle cx="322.0" cy="-4.0" r="7.5" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(317.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g><path d="M333 -4L345 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M344 -8L351 -4L344 0z" style="fill:var(--good)"/><text x="356" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><circle cx="461.0" cy="-4.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(456.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g><path d="M472 -4L484 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M483 -8L490 -4L483 0z" style="fill:var(--bad)"/><text x="495" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><circle cx="647.0" cy="-4.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(642.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><path d="M658 -4L670 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M669 -8L676 -4L669 0z" style="fill:var(--loop)"/><text x="681" y="0" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><circle cx="792.0" cy="-4.0" r="6.9" style="fill:none;stroke:var(--miss);stroke-width:1.2;stroke-dasharray:2.4 2"/><g transform="translate(787.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--miss);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></g><path d="M803 -4L815 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M814 -8L821 -4L814 0z" style="fill:var(--miss)"/><text x="826" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><circle cx="931.0" cy="-4.0" r="7.5" style="fill:var(--help);fill-opacity:.15"/><g transform="translate(926.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--help);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g><text x="945" y="0" style="fill:var(--soft);font-size:10.5px">A Tool</text><circle cx="1002.0" cy="-4.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(997.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 5h10l5 7-5 7H7l-5-7z"/></g><text x="1016" y="0" style="fill:var(--soft);font-size:10.5px">A Gate: Only a Yes Goes On</text><circle cx="1191.0" cy="-4.0" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(1186.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g><text x="1205" y="0" style="fill:var(--soft);font-size:10.5px">Another System</text></g><g transform="translate(0 26)">
+<path d="M474.0 910.0L474.0 864.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#sunday-devices-good)"/>
+<path d="M287.5 657.5L434.0 657.5Q444.0 657.5 444.0 667.5L444.0 756.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#sunday-devices-good)"/>
+<path d="M464.0 756.0L464.0 657.5Q464.0 647.5 474.0 647.5L623.0 647.5" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#sunday-devices-good)"/>
+<path d="M925.0 657.5L979.6 657.5Q989.6 657.5 989.6 647.5L989.6 448.0Q989.6 438.0 979.6 438.0L784.0 438.0Q774.0 438.0 774.0 428.0L774.0 408.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#sunday-devices-good)"/>
+<path d="M623.0 667.5L494.0 667.5Q484.0 667.5 484.0 677.5L484.0 756.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-devices-loop)"/>
+<path d="M504.0 756.0L504.0 559.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#sunday-devices-good)"/>
+<path d="M1030.6 146.5L878.0 146.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-devices-loop)"/>
+<path d="M1030.6 263.5L878.0 263.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-devices-loop)"/>
+<path d="M670.6 835.0L575.0 835.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-devices-loop)"/>
+<path d="M751.6 531.5L599.0 531.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-devices-loop)"/>
+<path d="M1030.6 380.5L878.0 380.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-devices-loop)"/>
+<path d="M724.3 987.5L566.0 987.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-devices-loop)"/>
+<path d="M566.0 937.5L724.3 937.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-devices-loop)"/>
+<path d="M878.0 96.5L1030.6 96.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-devices-loop)"/>
+<path d="M878.0 213.5L1030.6 213.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-devices-loop)"/>
+<path d="M575.0 785.0L670.6 785.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-devices-loop)"/>
+<path d="M599.0 481.5L751.6 481.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-devices-loop)"/>
+<path d="M878.0 330.5L1030.6 330.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-devices-loop)"/>
+<rect x="144.0" y="765.0" width="256" height="90" rx="45.0" style="fill:var(--box);filter:url(#sunday-devices-lift);stroke:var(--help);stroke-width:1.4"/>
+<text x="170.0" y="784.5" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool · Installs the manager</text>
+<text x="170.0" y="799.0" style="fill:var(--text);font-size:12px;font-weight:600">Sunday Deploy</text>
+<text x="170.0" y="813.0" style="fill:var(--soft);font-size:11px">It copies the device manager to</text>
+<text x="170.0" y="827.0" style="fill:var(--soft);font-size:11px">the Pi and restarts it when main</text>
+<text x="170.0" y="841.0" style="fill:var(--soft);font-size:11px">moves.</text>
+<rect x="385.0" y="913.0" width="178" height="99" rx="14" style="fill:var(--box);filter:url(#sunday-devices-lift)"/>
+<circle cx="403.0" cy="928.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(397.6 922.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="417.0" y="931.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
+<text x="474.0" y="951.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Claude Requests</text>
+<text x="474.0" y="966.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Voice, chat and Claude</text>
+<text x="474.0" y="981.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Code ask for a device by</text>
+<text x="474.0" y="996.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the name a person uses.</text>
+<rect x="63.5" y="608.0" width="221" height="99" rx="14" style="fill:var(--box);filter:url(#sunday-devices-lift)"/>
+<circle cx="81.5" cy="623.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(76.1 617.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="95.5" y="626.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
+<text x="174.0" y="646.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Remote Presses</text>
+<text x="174.0" y="661.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The Devices screens on the Mac,</text>
+<text x="174.0" y="676.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the PC and the iPhone send each</text>
+<text x="174.0" y="691.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">press through the gateway.</text>
+<rect x="727.3" y="913.0" width="239" height="99" rx="14" style="fill:var(--box);filter:url(#sunday-devices-lift)"/>
+<circle cx="745.3" cy="928.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(739.9 922.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="759.3" y="931.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="846.8" y="951.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Tools Entry Check</text>
+<text x="846.8" y="966.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The device check puts back a</text>
+<text x="846.8" y="981.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">computer&#x27;s devices tools when they</text>
+<text x="846.8" y="996.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">go missing or change.</text>
+<g><rect x="611.4" y="952.5" width="67.4" height="20" rx="10" style="fill:var(--label);stroke:var(--loop);stroke-width:1.2"/><circle cx="623.4" cy="962.5" r="7.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(619.2 958.3) scale(0.350)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><text x="634.4" y="966.1" style="fill:var(--text);font-size:10px;font-weight:600">Loop 1</text></g>
+<rect x="376.0" y="759.0" width="196" height="102" rx="14" style="fill:var(--box);filter:url(#sunday-devices-lift);stroke:var(--help);stroke-width:2.6"/>
+<circle cx="394.0" cy="774.0" r="9.0" style="fill:var(--help);fill-opacity:.15"/><g transform="translate(388.6 768.6) scale(0.450)" style="fill:none;stroke:var(--help);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g>
+<text x="408.0" y="777.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">The Stock: Keep It Moving</text>
+<text x="474.0" y="806.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Device Commands</text>
+<text x="474.0" y="821.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each is a request not</text>
+<text x="474.0" y="836.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">carried out or answered.</text>
+<rect x="673.0" y="72.0" width="202" height="333" rx="14" style="fill:var(--box);filter:url(#sunday-devices-lift)"/>
+<circle cx="691.0" cy="87.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(685.6 81.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="705.0" y="90.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
+<text x="774.0" y="227.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Carried Out</text>
+<text x="774.0" y="242.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The device does it, and the</text>
+<text x="774.0" y="257.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">answer says so. A thermostat</text>
+<text x="774.0" y="272.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">must show the change first.</text>
+<rect x="352.0" y="457.0" width="244" height="99" rx="14" style="fill:var(--box);filter:url(#sunday-devices-lift)"/>
+<circle cx="370.0" cy="472.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(364.6 466.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="384.0" y="475.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
+<text x="474.0" y="503.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Answered With Why</text>
+<text x="474.0" y="518.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">The answer says why it can&#x27;t be done</text>
+<text x="474.0" y="533.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">and what would let it.</text>
+<rect x="1033.6" y="72.0" width="190" height="99" rx="14" style="fill:var(--box);filter:url(#sunday-devices-lift)"/>
+<circle cx="1051.6" cy="87.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(1046.2 81.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="1065.6" y="90.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="1128.6" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Address Finder</text>
+<text x="1128.6" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A device that moved on the</text>
+<text x="1128.6" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">network is found again by</text>
+<text x="1128.6" y="155.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">its hardware address.</text>
+<g><rect x="920.6" y="111.5" width="67.4" height="20" rx="10" style="fill:var(--label);stroke:var(--loop);stroke-width:1.2"/><circle cx="932.6" cy="121.5" r="7.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(928.4 117.3) scale(0.350)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><text x="943.6" y="125.1" style="fill:var(--text);font-size:10px;font-weight:600">Loop 2</text></g>
+<rect x="1033.6" y="189.0" width="244" height="99" rx="14" style="fill:var(--box);filter:url(#sunday-devices-lift)"/>
+<circle cx="1051.6" cy="204.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(1046.2 198.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="1065.6" y="207.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="1155.6" y="227.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Pairing Prompt</text>
+<text x="1155.6" y="242.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The LG TV&#x27;s first use puts an Allow</text>
+<text x="1155.6" y="257.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">prompt on its screen and keeps the key</text>
+<text x="1155.6" y="272.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">it gives.</text>
+<g><rect x="920.6" y="228.5" width="67.4" height="20" rx="10" style="fill:var(--label);stroke:var(--loop);stroke-width:1.2"/><circle cx="932.6" cy="238.5" r="7.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(928.4 234.3) scale(0.350)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><text x="943.6" y="242.1" style="fill:var(--text);font-size:10px;font-weight:600">Loop 3</text></g>
+<path class="hex" d="M648.3 621.5Q652.0 615.5 659.0 615.5L889.0 615.5Q896.0 615.5 899.7 621.5L918.3 651.5Q922.0 657.5 918.3 663.5L899.7 693.5Q896.0 699.5 889.0 699.5L659.0 699.5Q652.0 699.5 648.3 693.5L629.7 663.5Q626.0 657.5 629.7 651.5Z" style="fill:var(--box);filter:url(#sunday-devices-lift);stroke:var(--loop);stroke-width:2"/>
+<circle cx="670.0" cy="630.5" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(664.6 625.1) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 5h10l5 7-5 7H7l-5-7z"/></g>
+<text x="684.0" y="634.1" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Gate</text>
+<text x="774.0" y="654.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Signed-In Check</text>
+<text x="774.0" y="669.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">A PC action that needs the desktop is</text>
+<text x="774.0" y="684.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">refused when nobody is signed in.</text>
+<rect x="673.6" y="760.5" width="244" height="99" rx="14" style="fill:var(--box);filter:url(#sunday-devices-lift)"/>
+<circle cx="691.6" cy="775.5" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(686.2 770.1) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="705.6" y="779.1" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="795.6" y="799.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Device Check</text>
+<text x="795.6" y="814.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Every 3 minutes it restarts the device</text>
+<text x="795.6" y="829.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">manager when it stops and raises it</text>
+<text x="795.6" y="844.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">when it stays down.</text>
+<g><rect x="589.1" y="800.0" width="67.4" height="20" rx="10" style="fill:var(--label);stroke:var(--loop);stroke-width:1.2"/><circle cx="601.1" cy="810.0" r="7.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(596.9 805.8) scale(0.350)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><text x="612.1" y="813.6" style="fill:var(--text);font-size:10px;font-weight:600">Loop 4</text></g>
+<rect x="754.6" y="457.0" width="202" height="99" rx="14" style="fill:var(--box);filter:url(#sunday-devices-lift)"/>
+<circle cx="772.6" cy="472.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(767.2 466.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="786.6" y="475.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="855.6" y="495.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">New Device Check</text>
+<text x="855.6" y="510.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A TV or computer that joins</text>
+<text x="855.6" y="525.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the house with no entry gets</text>
+<text x="855.6" y="540.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">a ticket after 15 minutes.</text>
+<g><rect x="641.6" y="496.5" width="67.4" height="20" rx="10" style="fill:var(--label);stroke:var(--loop);stroke-width:1.2"/><circle cx="653.6" cy="506.5" r="7.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(649.4 502.3) scale(0.350)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><text x="664.6" y="510.1" style="fill:var(--text);font-size:10px;font-weight:600">Loop 5</text></g>
+<rect x="1033.6" y="306.0" width="215" height="99" rx="14" style="fill:var(--box);filter:url(#sunday-devices-lift)"/>
+<circle cx="1051.6" cy="321.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(1046.2 315.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="1065.6" y="324.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="1141.1" y="344.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Sensi Sign-In Check</text>
+<text x="1141.1" y="359.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It renews the thermostats&#x27;</text>
+<text x="1141.1" y="374.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">sign-in when it is due, and</text>
+<text x="1141.1" y="389.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">raises one that Sensi refuses.</text>
+<g><rect x="920.6" y="345.5" width="67.4" height="20" rx="10" style="fill:var(--label);stroke:var(--loop);stroke-width:1.2"/><circle cx="932.6" cy="355.5" r="7.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(928.4 351.3) scale(0.350)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><text x="943.6" y="359.1" style="fill:var(--text);font-size:10px;font-weight:600">Loop 6</text></g>
+<circle cx="376.0" cy="810.0" r="12" style="fill:var(--label);stroke:var(--help);stroke-width:1.4"/><circle cx="376.0" cy="810.0" r="11.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(369.4 803.4) scale(0.550)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<rect x="436.2" y="893.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="453.6" y="905.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Asks</text>
+<rect x="339.8" y="648.5" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="365.8" y="661.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Presses</text>
+<rect x="867.2" y="429.0" width="29.1" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="881.8" y="441.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Yes</text>
+<rect x="516.1" y="658.5" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="553.5" y="671.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">No, refuses</text>
+<rect x="475.2" y="609.1" width="57.6" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="504.0" y="621.6" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Explains</text>
+<rect x="902.7" y="137.5" width="103.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="954.3" y="150.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Finds the device</text>
+<rect x="934.0" y="254.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="954.3" y="267.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Pairs</text>
+<rect x="594.0" y="826.0" width="57.6" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="622.8" y="838.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Restarts</text>
+<rect x="618.0" y="522.5" width="114.6" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="675.3" y="535.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Raises new devices</text>
+<rect x="897.0" y="371.5" width="114.6" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="954.3" y="384.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Renews the sign-in</text>
+<rect x="585.0" y="978.5" width="120.3" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="645.1" y="991.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Puts the tools back</text>
+<rect x="610.6" y="928.5" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="645.1" y="941.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is checked</text>
+<rect x="919.8" y="87.5" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="954.3" y="100.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is checked</text>
+<rect x="919.8" y="204.5" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="954.3" y="217.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is checked</text>
+<rect x="602.5" y="776.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="622.8" y="788.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
+<rect x="640.8" y="472.5" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="675.3" y="485.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is checked</text>
+<rect x="919.8" y="321.5" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="954.3" y="334.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is checked</text>
 </g></svg>
