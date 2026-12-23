@@ -103,6 +103,17 @@ QUICK = ("-tmp",)
 REMOTE = {"mac": ["ssh", "-o", "ConnectTimeout=20", "trenton-mac", "python3", "-", "scan"],
           "mini": ["ssh", "-o", "ConnectTimeout=20", "trenton-mini", "python3", "-", "scan"],
           "pc": ["ssh", "-o", "ConnectTimeout=20", "trentons-desktop", "python", "-", "scan"]}
+# Each machine's Local Model Swarm ledgers (asks.jsonl for reads, history.jsonl for task runs), one JSON line per
+# hand-over with how many pieces went to the local model (`tasks`) and how many it finished (`through`), stamped
+# in the machine's own time, which is Chicago on all four.
+SWARM = {"pi": None,
+         "mac": ["ssh", "-o", "ConnectTimeout=20", "trenton-mac", "cat ~/Locust/asks.jsonl ~/Locust/history.jsonl 2>/dev/null; true"],
+         "mini": ["ssh", "-o", "ConnectTimeout=20", "trenton-mini", "cat ~/Locust/asks.jsonl ~/Locust/history.jsonl 2>/dev/null; true"],
+         "pc": ["ssh", "-o", "ConnectTimeout=20", "trentons-desktop",
+                r"type %USERPROFILE%\Locust\asks.jsonl %USERPROFILE%\Locust\history.jsonl 2>nul & exit /b 0"]}
+# The newest day's share of handed-over work the local model finished is called falling when it sits this far
+# under the mean of the seven days before it, on at least SHARE_MIN_HANDED pieces handed over that day.
+SHARE_DROP, SHARE_MIN_HANDED = 0.15, 5
 
 
 def local_day(stamp):
@@ -456,6 +467,7 @@ def count():
                 r["failed_usd"] += cost
     cloud_problems = add_cloud(lines, sessions, owner)
     add_local_first(lines)
+    swarm_missing = add_local_share(lines)
     old = {}
     try:
         for raw in open(DAILY):
@@ -486,6 +498,10 @@ def count():
         for key in ("total", "routines_total", "manual", "unmatched"):
             line[key] = round(line[key], 2)
         kept = old.get(day)
+        # The swarm count is kept apart: a recount that read more machines' ledgers than the kept line wins.
+        if kept and kept.get("local_share") and len(line["local_share"]["missing"]) > len(
+                kept["local_share"].get("missing", [])):
+            line["local_share"] = kept["local_share"]
         # A recount that read fewer machines than the line already kept leaves that line alone.
         if not kept or len(line["machines_missing"]) <= len(kept.get("machines_missing", [])):
             old[day] = line
@@ -514,6 +530,14 @@ def count():
     if unpriced:
         problems.append("no price for " + ", ".join(sorted(unpriced)))
     problems += cloud_problems
+    falling = share_falling(rows)
+    if falling:
+        problems.append(falling)
+    # A machine's swarm ledger unread is raised only when it was unread for the oldest counted day too.
+    swarm_gaps = set(old.get(days[0], {}).get("local_share", {}).get("missing", [])) - {"mac"}
+    unread_swarm = [m for m in swarm_missing if m.split(" ")[0] in swarm_gaps]
+    if unread_swarm:
+        problems.append("could not read the local model's ledger on " + ", ".join(unread_swarm))
     if not latest["limit_week"]:
         problems.append("could not read the plan's weekly limit from Claude Code")
     # Routine turns run on Claude whenever the PC's local model does not answer, which is usage it was there
@@ -554,6 +578,9 @@ def count():
         problems.append("routines on a replaced model, move them to its successor in superseded: " + ", ".join(behind))
     share = "%.0f%%" % (100 * latest["share"]) if latest["share"] is not None else "unknown"
     said = "%s: routines spent $%.2f of $%.2f (%s)" % (days[-1], latest["routines_total"], latest["total"], share)
+    ls = latest.get("local_share") or {}
+    if ls.get("handed"):
+        said += ", the local model finished %d of %d pieces handed to it" % (ls["local"], ls["handed"])
     if latest["limit_week"]:
         said += ", %.0f%% of the weekly limit" % latest["limit_week"]["routines"]
     print("ROUTINE-STATUS: %s" % ("attention %s; %s" % (said, "; ".join(problems)) if problems else "ok " + said))
@@ -576,6 +603,67 @@ def add_local_first(lines):
         if row["outcome"] == "handed_over":
             why = re.sub(r":.*", "", row.get("why") or "")
             line["local_first"]["why"][why] = line["local_first"]["why"].get(why, 0) + 1
+
+
+def add_local_share(lines):
+    """Each day's hand-overs to the Local Model Swarm on all four machines: pieces handed over, pieces the local
+    model finished, its share, per machine, and the machines that could not be read."""
+    seen, missing = {}, []
+    for machine, command in SWARM.items():
+        try:
+            if command is None:
+                text = "".join(open(os.path.join(HOME, "Locust", name)).read()
+                               for name in ("asks.jsonl", "history.jsonl")
+                               if os.path.exists(os.path.join(HOME, "Locust", name)))
+            else:
+                done = subprocess.run(command, capture_output=True, text=True, timeout=60)
+                if done.returncode != 0:
+                    raise RuntimeError((done.stderr.strip().splitlines() or ["exit %d" % done.returncode])[-1])
+                text = done.stdout
+        except Exception as error:  # noqa: BLE001  the other machines still count
+            missing.append("%s (%s)" % (machine, str(error)[:120]))
+            continue
+        for raw in text.splitlines():
+            try:
+                row = json.loads(raw)
+            except ValueError:
+                continue
+            if not isinstance(row, dict) or not row.get("run") or not isinstance(row.get("tasks"), int):
+                continue
+            # A run is written once on finishing, so the same run id read twice is one hand-over.
+            seen[(machine, row["run"])] = (str(row.get("at") or "")[:10], row["tasks"], int(row.get("through") or 0))
+    for line in lines.values():
+        line["local_share"] = {"handed": 0, "local": 0, "share": None, "machines": {},
+                               "missing": [m.split(" ")[0] for m in missing]}
+    for (machine, _), (day, tasks, through) in seen.items():
+        line = lines.get(day)
+        if not line:
+            continue
+        ls = line["local_share"]
+        ls["handed"] += tasks
+        ls["local"] += through
+        m = ls["machines"].setdefault(machine, {"handed": 0, "local": 0})
+        m["handed"] += tasks
+        m["local"] += through
+    for line in lines.values():
+        ls = line["local_share"]
+        ls["share"] = round(ls["local"] / ls["handed"], 4) if ls["handed"] else None
+    return missing
+
+
+def share_falling(rows):
+    """A sentence when the newest day's local share sits SHARE_DROP under the mean of the seven days before it."""
+    days = [r for r in rows if (r.get("local_share") or {}).get("share") is not None]
+    if len(days) < 2:
+        return None
+    newest, before = days[-1], days[-8:-1]
+    mean = sum(r["local_share"]["share"] for r in before) / len(before)
+    ls = newest["local_share"]
+    if ls["handed"] >= SHARE_MIN_HANDED and ls["share"] < mean - SHARE_DROP:
+        return "the local model finished %.0f%% of the %d pieces handed to it on %s, down from %.0f%% the week " \
+               "before, so Claude took back work the PC was meant to do" % (
+                   100 * ls["share"], ls["handed"], newest["day"], 100 * mean)
+    return None
 
 
 def local_model_down():
@@ -815,7 +903,8 @@ def limit_week(rows):
 
 
 # What the Systems Index keeps in usage/latest, as `meter` prints it.
-PAGE_FIELDS = ("day", "total", "routines_total", "share", "counted_at", "metered_at", "limit_week")
+PAGE_FIELDS = ("day", "total", "routines_total", "share", "counted_at", "metered_at", "limit_week",
+               "local_share")
 
 
 def meter():

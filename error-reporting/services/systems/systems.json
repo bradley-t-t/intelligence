@@ -2198,7 +2198,7 @@
       "goal": "Get small tasks and long reading done on the owner's own computer instead of on Claude usage, for every routine that can use it and every session the owner asks to, with whoever started the work reading each result before it counts.",
       "stock": "An open task is one small piece of work given to the swarm whose result the session has not taken yet. Each one should pass through, either taken, replaced by a smaller task or reported as not done.",
       "keep": "moving",
-      "files": ["~/.claude/skills/locust/", "~/Locust/ (made by a run)", "intelligence:error-reporting/constants/disks/caps.json", "llama.cpp on the PC, which serves Muse Glimmer at 127.0.0.1:10100", "~/.claude/hooks/routine-locust.py"],
+      "files": ["~/.claude/skills/locust/", "~/Locust/ (made by a run)", "intelligence:error-reporting/constants/disks/caps.json", "llama.cpp on the PC, which serves Muse Glimmer at 127.0.0.1:10100", "~/.claude/hooks/routine-locust.py", "intelligence:error-reporting/services/usage/UsageCountService.py"],
       "checked": "2026-12-12",
       "now": {
         "nodes": [
@@ -2215,7 +2215,8 @@
           ["past", "Past Runs\nEach run first reads the\nlessons, the last five\nruns and later commits\nthat touched their work.", 0, 2, "check", "skill-lessons"],
           ["caps", "Run Folders Capped\nDisk Upkeep keeps the newest run\nfolders on each machine and archives\nthe rest.", 1, 0, "check", "disk-upkeep"],
           ["nightly", "Handover Fix\nThe review counts what each\nroutine hands over but changes\nnone, so Claude reads what the PC could.", 1, 3, "miss", "nightly-review"],
-          ["reads", "Failed Reads Unraised\nA worker read cut short is only logged,\nso Claude pays for the reading until someone asks.", 3, 3, "miss"]
+          ["reads", "Failed Reads Unraised\nA worker read cut short is only logged,\nso Claude pays for the reading until someone asks.", 3, 3, "miss"],
+          ["share", "Local Share Count\nRoutine Usage counts how much handed\nwork the PC finishes each day, and\nraises a falling share.", 4, 1, "check", "routine-usage"]
         ],
         "edges": [
           ["split", "open", "Adds"],
@@ -2230,10 +2231,46 @@
           ["reads", "work", "Not raised", "miss"],
           ["door", "split>open", "Refuses", "info"],
           ["tries", "work>take", "Sends back", "info"],
-          ["review", "work>take", "Sends back", "info"]
+          ["review", "work>take", "Sends back", "info"],
+          ["share", "take", "Counts", "info"]
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-23",
+          "why": "The swarm's share of handed work is now counted each day on all four computers, because nobody could say how much it did, so a falling share is raised.",
+            "nodes": [
+              ["split", "The Session or Routine\nIt plans the work and splits it into\nsmall tasks, each with a check that\na script can run.", 0, 1],
+              ["open", "Open Tasks\nThe session has not taken\ntheir results.", 1, 1, "stock"],
+              ["work", "Worker Agents\nOne at a time runs on the PC's\nlocal model, in its own copy\nof the files.", 2, 1],
+              ["take", "Taken Work\nThe change is in the worktree\nand lands through ship.", 3, 1, "part", "ship"],
+              ["door", "Task Door\nIt refuses a task with no check,\na shared file, or a check that\npasses before any work is done.", 0, 0, "gate"],
+              ["limits", "Worker Limits\nA worker runs only its\nlisted commands in its own\ncopy, with no web. Changes\nto other files are undone.", 2, 0, "check"],
+              ["stuck", "Stuck Worker Stop\nA worker that repeats\nitself or runs past\nfifteen minutes is ended.", 2, 2, "check"],
+              ["tries", "Check and Retry\nThe runner runs the check, and\nshows what failed to the next\ntry. There are three tries.", 3, 0, "gate"],
+              ["review", "Manager's Review\nThe session or routine reads\nevery result that passed and\nsends a thin one back.", 3, 2, "gate"],
+              ["guide", "Who Does What\nEvery routine turn is told when to use the\nworkers. A session uses them only when asked.", 0, 3, "check"],
+              ["past", "Past Runs\nEach run first reads the\nlessons, the last five\nruns and later commits\nthat touched their work.", 0, 2, "check", "skill-lessons"],
+              ["caps", "Run Folders Capped\nDisk Upkeep keeps the newest run\nfolders on each machine and archives\nthe rest.", 1, 0, "check", "disk-upkeep"],
+              ["nightly", "Handover Fix\nThe review counts what each\nroutine hands over but changes\nnone, so Claude reads what the PC could.", 1, 3, "miss", "nightly-review"],
+              ["reads", "Failed Reads Unraised\nA worker read cut short is only logged,\nso Claude pays for the reading until someone asks.", 3, 3, "miss"]
+            ],
+            "edges": [
+              ["split", "open", "Adds"],
+              ["open", "work", "Is worked"],
+              ["work", "take", "Is taken"],
+              ["limits", "work", "Limits", "info"],
+              ["stuck", "work", "Ends", "info"],
+              ["guide", "split", "Refuses", "info"],
+              ["past", "split", "Is read first", "info"],
+              ["caps", "work", "Archives old runs", "info"],
+              ["nightly", "split", "Not fixed", "miss"],
+              ["reads", "work", "Not raised", "miss"],
+              ["door", "split>open", "Refuses", "info"],
+              ["tries", "work>take", "Sends back", "info"],
+              ["review", "work>take", "Sends back", "info"]
+            ]
+        },
         {
           "until": "2026-12-22T22:10",
           "why": "Your chats no longer send work to the local model on their own, because you want that only through the swarm, so only routines are told to use it.",
@@ -2272,39 +2309,6 @@
         {
           "until": "2026-12-22T21:10",
           "why": "Found a gap: worker reads that are cut short are only logged, because nothing counts or raises them, so Claude pays for reading the PC was meant to do until you ask.",
-          "nodes": [
-            ["split", "The Session or Routine\nIt plans the work and splits it into\nsmall tasks, each with a check that\na script can run.", 0, 1],
-            ["open", "Open Tasks\nThe session has not taken\ntheir results.", 1, 1, "stock"],
-            ["work", "Worker Agents\nOne at a time runs on the PC's\nlocal model, in its own copy\nof the files.", 2, 1],
-            ["take", "Taken Work\nThe change is in the worktree\nand lands through ship.", 3, 1, "part", "ship"],
-            ["door", "Task Door\nIt refuses a task with no check,\na shared file, or a check that\npasses before any work is done.", 0, 0, "gate"],
-            ["limits", "Worker Limits\nA worker runs only its\nlisted commands in its own\ncopy, with no web. Changes\nto other files are undone.", 2, 0, "check"],
-            ["stuck", "Stuck Worker Stop\nA worker that repeats\nitself or runs past\nfifteen minutes is ended.", 2, 2, "check"],
-            ["tries", "Check and Retry\nThe runner runs the check, and\nshows what failed to the next\ntry. There are three tries.", 3, 0, "gate"],
-            ["review", "Manager's Review\nThe session or routine reads\nevery result that passed and\nsends a thin one back.", 3, 2, "gate"],
-            ["guide", "Who Does What\nEvery turn is told when to use\nthe workers, and long output\ngoes to them for notes.", 0, 3, "check"],
-            ["past", "Past Runs\nEach run first reads the\nlessons, the last five\nruns and later commits\nthat touched their work.", 0, 2, "check", "skill-lessons"],
-            ["caps", "Run Folders Capped\nDisk Upkeep keeps the newest run\nfolders on each machine and archives\nthe rest.", 1, 0, "check", "disk-upkeep"],
-            ["nightly", "Nightly Fix Not Made Yet\nThe review counts what each\nroutine hands over but\nchanges none, so Claude\nreads what the PC could.", 1, 3, "miss", "nightly-review"]
-          ],
-          "edges": [
-            ["split", "open", "Adds"],
-            ["open", "work", "Is worked"],
-            ["work", "take", "Is taken"],
-            ["limits", "work", "Limits", "info"],
-            ["stuck", "work", "Ends", "info"],
-            ["guide", "split", "Refuses", "info"],
-            ["past", "split", "Is read first", "info"],
-            ["caps", "work", "Archives old runs", "info"],
-            ["nightly", "split", "Not fixed yet", "miss"],
-            ["door", "split>open", "Refuses", "info"],
-            ["tries", "work>take", "Sends back", "info"],
-            ["review", "work>take", "Sends back", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-22T19:31",
-          "why": "Orchestrated runs no longer send work to the local model, because you asked for that, so Opus agents do all the work and reading in them.",
           "nodes": [
             ["split", "The Session or Routine\nIt plans the work and splits it into\nsmall tasks, each with a check that\na script can run.", 0, 1],
             ["open", "Open Tasks\nThe session has not taken\ntheir results.", 1, 1, "stock"],
