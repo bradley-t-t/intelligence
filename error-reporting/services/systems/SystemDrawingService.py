@@ -1452,6 +1452,9 @@ def counts(at_door=False):
     found["misplaced"] = [f"{line} is not on the Pi; name the computer the file is really kept on"
                           for path in gone for line in on_pi[path]]
     found["untested"] += [line for path in unread for line in on_pi[path]]
+    found["unclaimed"], asked = network.unclaimed(systems)
+    if not asked:
+        found["untested"].append("the Pi's home folders")
     jobs, timers = network.schedule()
     found["unowned"] = []
     if jobs is None:
@@ -1469,7 +1472,7 @@ def counts(at_door=False):
 
 def check(at_door=False):
     found = counts(at_door)
-    shown = [name for name in ("undrawn", "undated", "unchecked", "overcap", "unordered", "unworded", "undefined", "crossed", "split", "unlinked", "unowned", "misplaced",
+    shown = [name for name in ("undrawn", "undated", "unchecked", "overcap", "unordered", "unworded", "undefined", "crossed", "split", "unlinked", "unowned", "unclaimed", "misplaced",
                                "unpublished", "stale", "selfchecked", "unrecorded", "untested") if name in found]
     print(" ".join([f"systems: {len(load())}"] + [f"{name}: {len(found[name])}" for name in shown]))
     bad = [(name, line) for name in shown if name not in ("unpublished", "untested") for line in found[name]]

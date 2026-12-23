@@ -44,19 +44,19 @@ AGREED_DIR = os.path.join(SOURCE_DIR, "agreed")
 SKIP_CAP = 15
 # At most this many CLAUDE.md headings may be kept as one machine's own with an "own" line.
 OWN_CAP = 12
-# The memory notes, relative to the Mac mini's home; copied to ~/.claude/mac-notes/ on the other machines,
+# The memory notes, relative to the Mac mini's home; copied to ~/.claude/memory-notes/ on the other machines,
 # whose CLAUDE.md imports their index. A note gone from the Mac mini is archived there. On the Mac mini
-# ~/.claude/mac-notes is a link to this folder, so its CLAUDE.md holds the same section.
+# ~/.claude/memory-notes is a link to this folder, so its CLAUDE.md holds the same section.
 MAC_NOTES = ".claude/projects/-Users-trentbtaylor-mini/memory"
-NOTES_REL = "mac-notes/"
-NOTES_HEADING = "Notes from the Mac"
+NOTES_REL = "memory-notes/"
+NOTES_HEADING = "Memory Notes"
 NOTES_SECTION = ("# " + NOTES_HEADING + "\n\n"
                  "- The owner's memory notes. The Mac mini keeps them, and the Claude sync copies them every hour to "
-                 "~/.claude/mac-notes/ on every other machine. Their rules hold on all of them: read a note before "
+                 "~/.claude/memory-notes/ on every other machine. Their rules hold on all of them: read a note before "
                  "work it touches. The index below names each note by its file in that folder.\n"
                  "- Edit them only on the Mac mini (`ssh trenton-mini`, the same folder), never in another machine's "
                  "copy: the next sync brings the change everywhere.\n\n"
-                 "@~/.claude/mac-notes/MEMORY.md")
+                 "@~/.claude/memory-notes/MEMORY.md")
 REMOVE_CAP = 10
 # Hours a remove line may have nothing left to remove on every machine it names before each run
 # asks for it to be cut, so a thing that comes back within a day keeps its line.

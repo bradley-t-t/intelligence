@@ -2,6 +2,7 @@
 SystemDrawingService.py prints the counts and builds the page."""
 import collections
 import html
+import json
 import os
 import pathlib
 import re
@@ -20,6 +21,9 @@ PI = ("ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "sunday")
 OWN_UNITS = "/etc/systemd/system/"
 # Files whose text talks about every system, or about the past, so a name in them is not a connection.
 QUIET = ("systems.json", "published.txt", "lessons.md")
+# The folders in a home that the operating system makes, which belong to no system.
+SYSTEM_FOLDERS = {"Desktop", "Documents", "Downloads", "Music", "Pictures", "Public", "Templates", "Videos"}
+CAPS = "error-reporting/constants/disks/caps.json"
 WIDTH, LEFT, RIGHT, ROW, GROUP, TOP, BOX = 760, 262, 498, 34, 30, 8, 26
 
 
@@ -129,7 +133,7 @@ def _ran(command, machine):
         return None
     words = list(machine) + [" ".join(command)] if machine else command
     try:
-        return subprocess.run(words, capture_output=True, text=True, timeout=40).stdout
+        return subprocess.run(words, capture_output=True, text=True, errors="replace", timeout=40).stdout
     except (OSError, subprocess.TimeoutExpired):
         return None
 
@@ -177,6 +181,31 @@ def timer_units(machine):
     return own
 
 
+def pi_machine():
+    """How the Pi is reached from here: () on the Pi itself, its ssh words elsewhere, None when it does not answer."""
+    for machine in ((), PI):
+        text = _ran(["crontab", "-l"], machine)
+        if text and "routine-run.py" in text:
+            return machine
+    return None
+
+
+def unclaimed(systems):
+    """(folders no system holds, whether the Pi could be asked). A folder belongs to a system when an entry's
+    `files` names it or something in it, or an installed file lands there. Read are the folders in ~/.claude that
+    caps.json calls ours, where Disk Upkeep raises any other name on every machine, and the Pi's home folders."""
+    held = {f.removeprefix("pi:") for s in systems for f in s["files"]}
+    for line in register.read("error-reporting/constants/routines/installed.tsv").splitlines():
+        if line.strip() and not line.startswith("#"):
+            held.add(line.split("\t")[1].replace("/home/sunday/", "~/", 1))
+    folders = [f'{row["path"]}/{name}' for row in json.loads((HERE.parents[2] / CAPS).read_text())["caps"] for name in row.get("ours", [])]
+    machine = pi_machine()
+    listed = None if machine is None else _ran(["ls", "-p", "--"] + ["~" if machine else str(pathlib.Path.home())], machine)
+    folders += [f"~/{name[:-1]}" for name in (listed or "").splitlines()
+                if name.endswith("/") and name[:-1] not in SYSTEM_FOLDERS]
+    return sorted({f for f in folders if not any(re.match(re.escape(f) + r"(?![\w.-])", h) for h in held)}), bool(listed)
+
+
 def pi_missing(paths):
     """(gone, unread): of the paths an entry names on the Pi, the ones that are not there and the ones the Pi
     could not be asked about. The Pi answers for its own files, so a path named as the Pi's while it is kept on
@@ -184,11 +213,8 @@ def pi_missing(paths):
     paths = list(dict.fromkeys(paths))
     if not paths:
         return [], []
-    for machine in ((), PI):
-        text = _ran(["crontab", "-l"], machine)
-        if text and "routine-run.py" in text:
-            break
-    else:
+    machine = pi_machine()
+    if machine is None:
         return [], paths
     # The home directory rides along as the first operand: a reply that lists nothing at all is a door that shut
     # between the two commands, not a machine whose every file has gone.

@@ -35,6 +35,15 @@ These are the tests every mode uses.
 
 A failed test is a missing loop only when the gap lets through a harm you can name: what goes wrong in the real world, and who or what it reaches. A test broken with no harm behind it is left alone, and nothing is built for it. A feedback loop that stops no harm is weight the system carries for nothing: it is filed for removal, not kept because a test asked for it.
 
+## Folders and names
+
+Every folder and file a system keeps, on any computer, belongs to that system and is named for what it holds or does.
+
+- The name uses the words the system's entry uses, so the two are easy to match: the Rules and Memory system keeps its notes in `memory-notes`. A name never says only where a thing came from, which computer it is on, a ticket number, a date with nothing beside it, or a word that fits anything, such as `misc`, `new` or `tmp2`.
+- Things of one kind sit in one folder with one name on every computer: hooks in `hooks`, helper programs in `tools`.
+- A new folder in `~/.claude`, or at the top of the Pi's home, is named in an entry's `files` in the pull request that first makes it, and one in `~/.claude` goes under `ours` in `caps.json` too. Work for one run goes in `~/work`, `~/scratch` or `~/runs`, never in a folder of its own beside them.
+- A rename changes everything that reads the old name in the same pull request, on every computer, and leaves no second copy.
+
 ## Choosing the fix
 
 Every gap, failure or request is closed the way that reaches the goal most surely with the least left running afterward, and the choice is said in one line with its reason. The ways, cheapest first:
@@ -172,7 +181,7 @@ python3 $S/SystemDrawingService.py stamp
 python3 $S/SystemDrawingService.py check
 ```
 
-`check` must print `undrawn: 0 undated: 0 unchecked: 0 overcap: 0 unordered: 0 unworded: 0 undefined: 0 crossed: 0 split: 0 unlinked: 0 unowned: 0 misplaced: 0 unpublished: 0 stale: 0`. The pull request runs the counts a change can break (`SystemDrawingService.py door`, in `.github/workflows/systems.yml`) and goes red above 0. Land the branch with `/ship`. Show the stored chart of how the system is now (Showing a chart), printed after `build`. On a machine with no artifact tool (the Pi, the PC, a routine), skip the publish and the stamp and land anyway. `check` then prints `unpublished: 1` on `main` until the next `/systems` run on the Mac publishes and stamps the page; the judge reports a page more than 3 days behind. Say that the index is one step behind.
+`check` must print `undrawn: 0 undated: 0 unchecked: 0 overcap: 0 unordered: 0 unworded: 0 undefined: 0 crossed: 0 split: 0 unlinked: 0 unowned: 0 unclaimed: 0 misplaced: 0 unpublished: 0 stale: 0`. The pull request runs the counts a change can break (`SystemDrawingService.py door`, in `.github/workflows/systems.yml`) and goes red above 0. Land the branch with `/ship`. Show the stored chart of how the system is now (Showing a chart), printed after `build`. On a machine with no artifact tool (the Pi, the PC, a routine), skip the publish and the stamp and land anyway. `check` then prints `unpublished: 1` on `main` until the next `/systems` run on the Mac publishes and stamps the page; the judge reports a page more than 3 days behind. Say that the index is one step behind.
 
 ## The counts
 
@@ -187,6 +196,7 @@ python3 $S/SystemDrawingService.py check
 - `split`: a chart whose boxes fall into groups that no arrow joins, so it reads as two systems. Add the arrow that joins them, or take out the group that does not belong.
 - `unlinked`: a link that is missing or leads nowhere. It is a box pointing to no system, a system whose project is in no category, a system with a job on the Pi and no link to the Routine Failure Door, a file of one system that names a file of another with no link between the two, or a file two entries list with no link between them. It is a stand-in: it sees connections written in this repo and in `files`. The judge checks the real ones.
 - `unowned`: a job on the Pi's schedule that no entry names, whether it runs from a crontab line or from a systemd timer the owner installed. A timer the distribution ships is left out, which is read from the unit file being kept under `/lib` rather than in `/etc/systemd/system`.
+- `unclaimed`: a folder no entry's `files` names, by its own path or by something in it. It reads the Pi's home folder as it is now, and the folders in `~/.claude` and `~/.claude/state` that `caps.json` lists under `ours`, where Disk Upkeep raises any other name within the hour on every computer. Name the folder in the entry of the system that uses it, or have it archived when nothing does.
 - `misplaced`: a `pi:` path that is not on the Pi. The Pi is asked for its own files, so this is what prints when an entry names a file for one computer that is really kept on another - a Mac checkout written in for code the Pi runs. Name the checkout the job really runs from. The Pi being unreachable leaves those paths in `untested` instead.
 - `unpublished`: the page as it builds now is not the page last published.
 - `stale`: a path in an entry's `files` that no longer exists in its repo, or a `pi:crontab` job that is no longer on the schedule. Fix the path in the entry and in any box label that names it. `checked` stays the same, because a new label does not change the chart. `untested` counts every path this machine cannot test: `pi:` paths, which `misplaced` asks the Pi for instead, `~` paths outside a git checkout (such as `~/.claude`), another owner's repo (such as `TaylorURL/.github:`), a repo with no checkout here, things named in words, the Pi's schedule or its timers when they cannot be reached, and paths marked ` (made by a run)` because a run writes them. It does not fail the check.
