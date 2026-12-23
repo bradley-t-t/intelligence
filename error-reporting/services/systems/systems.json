@@ -5420,13 +5420,13 @@
       "name": "Sunday House Climate",
       "project": "Sunday",
       "goal": "Keep the house at the temperatures its owner chose for when someone is home, when someone is on the way and when nobody is there, without anyone touching a thermostat.",
-      "stock": "A wrong setting is a thermostat that is not on the temperatures chosen for who is home, counted from the last time that changed. A temperature someone set by hand since then is not one. The system wants none.",
+      "stock": "A wrong setting is a thermostat that is not on the temperatures chosen for who is home, counted from the last time that changed or, downstairs, from 6 PM. A temperature someone set by hand since then is not one. The system wants none.",
       "keep": "low",
       "files": ["sunday:devices/services/presences/PresenceService.py", "sunday:devices/services/presences/FindMyReaderService.swift", "sunday:devices/services/thermostats/SensiService.py", "sunday:ops/sunday-device-check.py", "pi:~/.config/owner/presence.json", "pi:~/sunday-devices/state/presence.json (made by a run)", "pi:~/sunday-devices/state/towns.json (made by a run)"],
       "checked": "2026-12-22",
       "now": {
         "nodes": [
-          ["moves", "Comings and Goings\nSomeone gets home, heads home\nor leaves the house empty.", 0, 0],
+          ["moves", "Comings and Goings\nSomeone comes or goes, or it is 6 PM\nwith someone home or on the way.", 0, 0],
           ["wrong", "Wrong Settings\nEach is a thermostat not set\nfor who is home now.", 0, 1, "stock"],
           ["set", "Thermostats Set\nThe device manager sets each one\nand turns its own schedule off.", 0, 2, "part", "sunday-devices"],
           ["read", "Phone Reading\nEvery 3 to 9 minutes it reads how far each phone is from home and decides who is home.", 1, 1, "check"],
@@ -5442,7 +5442,30 @@
           ["watch", "wrong", "Runs the reading", "info"],
           ["retry", "set", "Tries again", "info"]
         ]
-      }
+      },
+      "prior": [
+        {
+          "until": "2026-12-23",
+          "why": "Downstairs goes back to its evening setting at 6 PM, because a change made by hand could last all night, so it holds 64 to 68 until you have both left.",
+          "nodes": [
+            ["moves", "Comings and Goings\nSomeone gets home, heads home\nor leaves the house empty.", 0, 0],
+            ["wrong", "Wrong Settings\nEach is a thermostat not set\nfor who is home now.", 0, 1, "stock"],
+            ["set", "Thermostats Set\nThe device manager sets each one\nand turns its own schedule off.", 0, 2, "part", "sunday-devices"],
+            ["read", "Phone Reading\nEvery 3 to 9 minutes it reads how far each phone is from home and decides who is home.", 1, 1, "check"],
+            ["retry", "Set Again\nA thermostat that has not shown its new setting is set again every 3 minutes.", 1, 2, "check"],
+            ["lost", "Unplaced Phone\nAfter an hour with no phone placed, the house is set as if someone is home and the fault is raised.", 1, 1, "check"],
+            ["watch", "Device Check\nIt runs the reading every 3 minutes, and a fault that lasts 15 minutes opens a ticket.", 1, 1, "check", "sunday-answers"]
+          ],
+          "edges": [
+            ["moves", "wrong", "Adds"],
+            ["wrong", "set", "Is set right"],
+            ["read", "wrong", "Finds them", "info"],
+            ["lost", "wrong", "Sets it as home", "info"],
+            ["watch", "wrong", "Runs the reading", "info"],
+            ["retry", "set", "Tries again", "info"]
+          ]
+        }
+      ]
     },
     {
       "slug": "sunday-devices",
