@@ -1,171 +1,205 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="chart-disk-upkeep-2026-12-23-2" viewBox="0 0 1569 1395" role="img" aria-label="Disk and Machine Upkeep, As It Was Until 2026-12-23" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1569px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-disk-upkeep-2026-12-23-2" viewBox="0 0 1291 1450" role="img" aria-label="Disk and Machine Upkeep, As It Was Until 2026-12-23" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1291px;width:100%;height:auto">
 <style>.chart-disk-upkeep-2026-12-23-2 { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --box: #ffffff; --shade: rgba(0,0,0,.13); --good: #059669; --bad: #e11d48; --loop: #4f46e5; --miss: #d97706; --help: #71717a; --system: #c026d3; } @media (prefers-color-scheme: dark) { .chart-disk-upkeep-2026-12-23-2 { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --box: #232326; --shade: rgba(0,0,0,.6); --good: #34d399; --bad: #f43f5e; --loop: #818cf8; --miss: #fbbf24; --help: #a1a1aa; --system: #e879f9; } } [data-mode=light] .chart-disk-upkeep-2026-12-23-2, [data-theme=light] .chart-disk-upkeep-2026-12-23-2 { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --box: #ffffff; --shade: rgba(0,0,0,.13); --good: #059669; --bad: #e11d48; --loop: #4f46e5; --miss: #d97706; --help: #71717a; --system: #c026d3; } [data-mode=dark] .chart-disk-upkeep-2026-12-23-2, [data-theme=dark] .chart-disk-upkeep-2026-12-23-2 { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --box: #232326; --shade: rgba(0,0,0,.6); --good: #34d399; --bad: #f43f5e; --loop: #818cf8; --miss: #fbbf24; --help: #a1a1aa; --system: #e879f9; }</style>
 <defs><marker id="disk-upkeep-2026-12-23-2-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="disk-upkeep-2026-12-23-2-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--bad)"/></marker><marker id="disk-upkeep-2026-12-23-2-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--loop)"/></marker><marker id="disk-upkeep-2026-12-23-2-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--miss)"/></marker><marker id="disk-upkeep-2026-12-23-2-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--help)"/></marker><filter id="disk-upkeep-2026-12-23-2-lift" x="-20%" y="-25%" width="140%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="5" style="flood-color:var(--shade)"/></filter></defs>
-<rect width="1569" height="1395" style="fill:var(--label)"/>
+<rect width="1291" height="1450" style="fill:var(--label)"/>
 <text x="24" y="27" style="fill:var(--text);font-size:15px;font-weight:700;letter-spacing:-.01em">Disk and Machine Upkeep, As It Was Until 2026-12-23</text>
-<g transform="translate(0 52)"><circle cx="32.0" cy="-4.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(27.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g><circle cx="32" cy="-4" r="7.5" style="fill:none;stroke:var(--bad);stroke-width:1.6"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Used Space (Keep It Low)</text><circle cx="274.0" cy="-4.0" r="7.5" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(269.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g><path d="M285 -4L297 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M296 -8L303 -4L296 0z" style="fill:var(--good)"/><text x="308" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><circle cx="413.0" cy="-4.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(408.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g><path d="M424 -4L436 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M435 -8L442 -4L435 0z" style="fill:var(--bad)"/><text x="447" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><circle cx="599.0" cy="-4.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(594.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><path d="M610 -4L622 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M621 -8L628 -4L621 0z" style="fill:var(--loop)"/><text x="633" y="0" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><circle cx="744.0" cy="-4.0" r="6.9" style="fill:none;stroke:var(--miss);stroke-width:1.2;stroke-dasharray:2.4 2"/><g transform="translate(739.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--miss);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></g><path d="M755 -4L767 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M766 -8L773 -4L766 0z" style="fill:var(--miss)"/><text x="778" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><circle cx="883.0" cy="-4.0" r="7.5" style="fill:var(--help);fill-opacity:.15"/><g transform="translate(878.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--help);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g><text x="897" y="0" style="fill:var(--soft);font-size:10.5px">A Tool</text><circle cx="954.0" cy="-4.0" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(949.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g><text x="968" y="0" style="fill:var(--soft);font-size:10.5px">Another System</text><circle cx="1073.0" cy="-4.0" r="7.5" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(1068.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g><circle cx="1073" cy="-4" r="7.5" style="fill:none;stroke:var(--system);stroke-width:1.8"/><text x="1087" y="0" style="fill:var(--soft);font-size:10.5px">Another System That Takes From the Stock</text></g><g transform="translate(0 26)">
-<path d="M260.0 121.5L454.0 121.5Q464.0 121.5 464.0 131.5L464.0 256.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#disk-upkeep-2026-12-23-2-bad)"/>
-<path d="M484.0 256.0L484.0 121.5Q484.0 111.5 494.0 111.5L649.0 111.5" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#disk-upkeep-2026-12-23-2-good)"/>
-<path d="M899.0 111.5L1067.1 111.5Q1077.1 111.5 1077.1 121.5L1077.1 256.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#disk-upkeep-2026-12-23-2-good)"/>
-<path d="M340.0 697.5L326.0 697.5Q316.0 697.5 316.0 687.5L316.0 106.5Q316.0 96.5 326.0 96.5L649.0 96.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
-<path d="M899.0 131.5L913.0 131.5Q923.0 131.5 923.0 141.5L923.0 493.0Q923.0 503.0 913.0 503.0L878.0 503.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
-<path d="M774.0 563.0L774.0 672.5Q774.0 682.5 784.0 682.5L973.6 682.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
-<path d="M474.0 361.0L474.0 393.6Q474.0 403.6 484.0 403.6L1057.1 403.6Q1067.1 403.6 1067.1 413.6L1067.1 645.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#disk-upkeep-2026-12-23-2-good)"/>
-<path d="M1087.1 645.0L1087.1 361.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#disk-upkeep-2026-12-23-2-good)"/>
-<path d="M290.5 877.0L464.0 877.0Q474.0 877.0 474.0 867.0L474.0 745.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
-<path d="M174.0 922.0L174.0 1233.5Q174.0 1243.5 184.0 1243.5L673.0 1243.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
-<path d="M1077.1 750.0L1077.1 1004.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
-<path d="M966.6 1056.5L774.0 1056.5Q764.0 1056.5 764.0 1066.5L764.0 1191.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
-<path d="M670.0 503.0L638.8 503.0Q628.8 503.0 628.8 513.0L628.8 1046.5Q628.8 1056.5 618.8 1056.5L587.5 1056.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
-<path d="M474.0 1101.5L474.0 1334.0Q474.0 1344.0 484.0 1344.0L764.0 1344.0Q774.0 1344.0 774.0 1334.0L774.0 1296.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
-<path d="M784.0 1191.0L784.0 707.5Q784.0 697.5 774.0 697.5L608.0 697.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
-<path d="M474.0 649.5L474.0 635.5Q474.0 625.5 464.0 625.5L184.0 625.5Q174.0 625.5 174.0 635.5L174.0 832.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
-<path d="M718.6 333.5L566.0 333.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
-<path d="M982.0 1268.5L875.0 1268.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
-<path d="M1344.6 722.5L1180.6 722.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
-<path d="M566.0 283.5L718.6 283.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
-<path d="M1180.6 672.5L1344.6 672.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
-<path d="M875.0 1218.5L982.0 1218.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
-<rect x="91.0" y="79.5" width="166" height="84" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
-<circle cx="109.0" cy="94.5" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(103.6 89.1) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
-<text x="123.0" y="98.1" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
-<text x="174.0" y="118.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Growth</text>
-<text x="174.0" y="133.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">It is caches, logs and</text>
-<text x="174.0" y="148.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">build output.</text>
-<rect x="385.0" y="259.0" width="178" height="99" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift);stroke:var(--bad);stroke-width:2.6"/>
-<circle cx="403.0" cy="274.0" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(397.6 268.6) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g>
-<text x="417.0" y="277.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">The Stock: Keep It Low</text>
-<text x="474.0" y="305.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Used Space</text>
-<text x="474.0" y="320.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">It is disk space and the</text>
-<text x="474.0" y="335.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">paths that grow.</text>
-<rect x="652.0" y="72.0" width="244" height="99" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift);stroke:var(--system);stroke-width:2.4"/>
-<circle cx="670.0" cy="87.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(664.6 81.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
-<text x="684.0" y="90.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
-<path d="M880.0 86.0L887.0 79.0M881.6 79.0L887.0 79.0L887.0 84.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="774.0" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Disk Cleaner</text>
-<text x="774.0" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Once a day it clears junk on every</text>
-<text x="774.0" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">machine in Device Guard&#x27;s list that</text>
-<text x="774.0" y="155.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">it has not retired.</text>
-<rect x="969.6" y="259.0" width="215" height="99" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
-<circle cx="987.6" cy="274.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(982.2 268.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
-<text x="1001.6" y="277.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
-<text x="1077.1" y="297.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Freed Space</text>
-<text x="1077.1" y="312.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A trim frees space. An archive</text>
-<text x="1077.1" y="327.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">moves files on the same disk,</text>
-<text x="1077.1" y="342.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">so it frees none.</text>
-<rect x="721.6" y="259.0" width="184" height="99" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
-<circle cx="739.6" cy="274.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(734.2 268.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="753.6" y="277.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="813.6" y="297.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Low Space Alarm</text>
-<text x="813.6" y="312.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A disk short of room is</text>
-<text x="813.6" y="327.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">raised on every run until</text>
-<text x="813.6" y="342.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">a clean finds room.</text>
-<g><rect x="608.6" y="298.5" width="67.4" height="20" rx="10" style="fill:var(--label);stroke:var(--loop);stroke-width:1.2"/><circle cx="620.6" cy="308.5" r="7.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(616.4 304.3) scale(0.350)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><text x="631.6" y="312.1" style="fill:var(--text);font-size:10px;font-weight:600">Loop 1</text></g>
-<rect x="343.0" y="652.5" width="262" height="90" rx="45.0" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift);stroke:var(--help);stroke-width:1.4"/>
-<circle cx="369.0" cy="697.5" r="13.0" style="fill:var(--help);fill-opacity:.15"/><g transform="translate(361.2 689.7) scale(0.650)" style="fill:none;stroke:var(--help);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
-<text x="391.0" y="672.0" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
-<text x="391.0" y="686.5" style="fill:var(--text);font-size:12px;font-weight:600">Machine Sweep</text>
-<text x="391.0" y="700.5" style="fill:var(--soft);font-size:11px">It runs each hour from 2 AM to 11</text>
-<text x="391.0" y="714.5" style="fill:var(--soft);font-size:11px">PM, and starts the Privacy Sweep</text>
-<text x="391.0" y="728.5" style="fill:var(--soft);font-size:11px">after the cleaning.</text>
-<rect x="673.0" y="446.0" width="202" height="114" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
-<circle cx="691.0" cy="461.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(685.6 455.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="705.0" y="464.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Loop 2 · A Feedback Loop</text>
-<text x="774.0" y="484.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Caps List</text>
-<text x="774.0" y="499.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each run measures the listed</text>
-<text x="774.0" y="514.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">paths on every machine, and</text>
-<text x="774.0" y="529.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">names any large path on the</text>
-<text x="774.0" y="544.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Pi with no row.</text>
-<rect x="976.6" y="648.0" width="201" height="99" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
-<circle cx="994.6" cy="663.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(989.2 657.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
-<text x="1008.6" y="666.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
-<text x="1077.1" y="686.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Cap Trims and Archives</text>
-<text x="1077.1" y="701.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A trim cuts a log to 80% of</text>
-<text x="1077.1" y="716.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">its cap. An archive moves</text>
-<text x="1077.1" y="731.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">old files into ~/Archives.</text>
-<rect x="60.5" y="835.0" width="227" height="84" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
-<circle cx="78.5" cy="850.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(73.1 844.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="92.5" y="853.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Loop 3 · A Feedback Loop</text>
-<text x="174.0" y="873.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Unreached Machine</text>
-<text x="174.0" y="888.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It is tried again every hour,</text>
-<text x="174.0" y="903.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and opens a ticket after 3 days.</text>
-<rect x="363.5" y="1014.5" width="221" height="84" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
-<circle cx="381.5" cy="1029.5" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(376.1 1024.1) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="395.5" y="1033.1" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Loop 4 · A Feedback Loop</text>
-<text x="474.0" y="1053.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Report-Only Rows</text>
-<text x="474.0" y="1068.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">A row over its cap is raised</text>
-<text x="474.0" y="1083.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">on every run until it is under.</text>
-<rect x="969.6" y="1007.0" width="215" height="99" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
-<circle cx="987.6" cy="1022.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(982.2 1016.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="1001.6" y="1025.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Loop 5 · A Feedback Loop</text>
-<text x="1077.1" y="1045.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Stuck Rows</text>
-<text x="1077.1" y="1060.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A row still over its cap opens</text>
-<text x="1077.1" y="1075.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">a ticket. A new file, or one</text>
-<text x="1077.1" y="1090.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">in use, waits 24 hours first.</text>
-<rect x="1347.6" y="655.5" width="166" height="84" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
-<circle cx="1365.6" cy="670.5" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(1360.2 665.1) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="1379.6" y="674.1" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="1430.6" y="694.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Archive Expiry</text>
-<text x="1430.6" y="709.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Expire rows empty an</text>
-<text x="1430.6" y="724.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">archive after 30 days.</text>
-<g><rect x="1228.9" y="687.5" width="67.4" height="20" rx="10" style="fill:var(--label);stroke:var(--loop);stroke-width:1.2"/><circle cx="1240.9" cy="697.5" r="7.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(1236.7 693.3) scale(0.350)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><text x="1251.9" y="701.1" style="fill:var(--text);font-size:10px;font-weight:600">Loop 6</text></g>
-<rect x="985.0" y="1194.0" width="166" height="99" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
-<circle cx="1003.0" cy="1209.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(997.6 1203.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="1017.0" y="1212.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
-<text x="1068.0" y="1232.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Uncounted Machine</text>
-<text x="1068.0" y="1247.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A machine that answers</text>
-<text x="1068.0" y="1262.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">but cannot be counted</text>
-<text x="1068.0" y="1277.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">for 6 hours is raised.</text>
-<g><rect x="894.8" y="1233.5" width="67.4" height="20" rx="10" style="fill:var(--label);stroke:var(--loop);stroke-width:1.2"/><circle cx="906.8" cy="1243.5" r="7.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(902.6 1239.3) scale(0.350)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><text x="917.8" y="1247.1" style="fill:var(--text);font-size:10px;font-weight:600">Loop 7</text></g>
-<rect x="676.0" y="1194.0" width="196" height="99" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
-<circle cx="694.0" cy="1209.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(688.6 1203.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="708.0" y="1212.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Loop 8 · A Feedback Loop</text>
-<text x="774.0" y="1232.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Failure Door</text>
-<text x="774.0" y="1247.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A failed run, a timer that</text>
-<text x="774.0" y="1262.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">stops or a broken caps list</text>
-<text x="774.0" y="1277.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">opens a ticket.</text>
-<rect x="341.8" y="112.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="362.0" y="125.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fills</text>
-<rect x="532.0" y="102.5" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="566.5" y="115.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is cleaned</text>
-<rect x="967.8" y="102.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="988.0" y="115.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Frees</text>
-<rect x="459.4" y="87.5" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="482.5" y="100.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Starts</text>
-<rect x="899.9" y="233.9" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="923.0" y="246.4" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Counts</text>
-<rect x="833.6" y="673.5" width="80.4" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="873.8" y="686.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Flags excess</text>
-<rect x="736.0" y="394.6" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="770.5" y="407.1" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is trimmed</text>
-<rect x="1090.1" y="496.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="1110.3" y="508.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Frees</text>
-<rect x="356.3" y="868.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="382.2" y="880.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Retries</text>
-<rect x="403.2" y="1234.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="423.5" y="1247.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
-<rect x="1025.5" y="868.0" width="103.2" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="1077.1" y="880.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Leaves some over</text>
-<rect x="845.0" y="1047.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="865.3" y="1060.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
-<rect x="580.0" y="770.8" width="97.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="628.8" y="783.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Finds rows over</text>
-<rect x="603.8" y="1335.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="624.0" y="1347.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
-<rect x="670.0" y="688.5" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="696.0" y="701.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Repairs</text>
-<rect x="153.8" y="719.8" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="174.0" y="732.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
-<rect x="585.0" y="324.5" width="114.6" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="642.3" y="337.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Raises a full disk</text>
-<rect x="908.2" y="1259.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="928.5" y="1272.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
-<rect x="1199.6" y="713.5" width="126.0" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="1262.6" y="726.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Empties old archives</text>
-<rect x="607.8" y="274.5" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="642.3" y="287.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is checked</text>
-<rect x="1228.1" y="663.5" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="1262.6" y="676.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is checked</text>
-<rect x="894.0" y="1209.5" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="928.5" y="1222.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is checked</text>
+<g transform="translate(0 52)"><circle cx="32.0" cy="-4.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(27.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g><circle cx="32" cy="-4" r="7.5" style="fill:none;stroke:var(--bad);stroke-width:1.6"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Clutter (Keep It Low)</text><circle cx="257.0" cy="-4.0" r="7.5" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(252.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g><path d="M268 -4L280 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M279 -8L286 -4L279 0z" style="fill:var(--good)"/><text x="291" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><circle cx="396.0" cy="-4.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(391.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g><path d="M407 -4L419 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M418 -8L425 -4L418 0z" style="fill:var(--bad)"/><text x="430" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><circle cx="582.0" cy="-4.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(577.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><path d="M593 -4L605 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M604 -8L611 -4L604 0z" style="fill:var(--loop)"/><text x="616" y="0" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><circle cx="726.0" cy="-4.0" r="6.9" style="fill:none;stroke:var(--miss);stroke-width:1.2;stroke-dasharray:2.4 2"/><g transform="translate(721.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--miss);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></g><path d="M737 -4L749 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M748 -8L755 -4L748 0z" style="fill:var(--miss)"/><text x="760" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><circle cx="865.0" cy="-4.0" r="7.5" style="fill:var(--help);fill-opacity:.15"/><g transform="translate(860.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--help);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g><text x="879" y="0" style="fill:var(--soft);font-size:10.5px">A Tool</text><circle cx="936.0" cy="-4.0" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(931.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g><text x="950" y="0" style="fill:var(--soft);font-size:10.5px">Another System</text><circle cx="32.0" cy="16.0" r="7.5" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(27.5 11.5) scale(0.375)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g><circle cx="32" cy="16" r="7.5" style="fill:none;stroke:var(--system);stroke-width:1.8"/><text x="46" y="20" style="fill:var(--soft);font-size:10.5px">Another System That Takes From the Stock</text></g><g transform="translate(0 46)">
+<path d="M177.0 166.5L177.0 220.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#disk-upkeep-2026-12-23-2-bad)"/>
+<path d="M167.0 378.5L167.0 325.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#disk-upkeep-2026-12-23-2-bad)"/>
+<path d="M197.0 220.0L197.0 215.2Q197.0 210.5 201.8 210.5L546.9 210.5Q556.9 210.5 556.9 200.5L556.9 121.5Q556.9 111.5 566.9 111.5L674.1 111.5" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#disk-upkeep-2026-12-23-2-good)"/>
+<path d="M187.0 325.0L187.0 340.5Q187.0 350.5 197.0 350.5L554.1 350.5Q564.1 350.5 564.1 360.5L564.1 393.5Q564.1 403.5 574.1 403.5L688.6 403.5" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#disk-upkeep-2026-12-23-2-good)"/>
+<path d="M799.1 476.0L799.1 522.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#disk-upkeep-2026-12-23-2-good)"/>
+<path d="M688.6 423.5L504.6 423.5Q494.6 423.5 494.6 433.5L494.6 1153.5Q494.6 1163.5 484.6 1163.5L300.5 1163.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
+<path d="M321.0 856.5L421.3 856.5Q431.3 856.5 431.3 846.5L431.3 453.5Q431.3 443.5 441.3 443.5L688.6 443.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
+<path d="M799.1 174.0L799.1 220.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#disk-upkeep-2026-12-23-2-good)"/>
+<path d="M321.0 876.5L372.3 876.5Q382.3 876.5 382.3 866.5L382.3 345.0Q382.3 335.0 392.3 335.0L638.9 335.0Q648.9 335.0 648.9 325.0L648.9 141.5Q648.9 131.5 658.9 131.5L674.1 131.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
+<path d="M924.1 121.5L938.1 121.5Q948.1 121.5 948.1 131.5L948.1 708.0Q948.1 718.0 938.1 718.0L903.1 718.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
+<path d="M799.1 778.0L799.1 824.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
+<path d="M207.0 325.0L207.0 358.5Q207.0 368.5 217.0 368.5L469.3 368.5Q479.3 368.5 479.3 378.5L479.3 856.5Q479.3 866.5 489.3 866.5L695.6 866.5" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#disk-upkeep-2026-12-23-2-good)"/>
+<path d="M695.6 886.5L674.6 886.5Q664.6 886.5 664.6 876.5L664.6 282.5Q664.6 272.5 674.6 272.5L688.6 272.5" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#disk-upkeep-2026-12-23-2-good)"/>
+<path d="M177.0 975.0L177.0 924.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
+<path d="M303.5 1020.0L411.9 1020.0Q421.9 1020.0 421.9 1030.0L421.9 1284.5Q421.9 1294.5 431.9 1294.5L698.1 1294.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
+<path d="M799.1 929.0L799.1 1111.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
+<path d="M799.1 1216.0L799.1 1262.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
+<path d="M695.1 718.0L53.5 718.0Q43.5 718.0 43.5 728.0L43.5 1153.5Q43.5 1163.5 53.5 1163.5L73.5 1163.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
+<path d="M187.0 1208.5L187.0 1304.5Q187.0 1314.5 197.0 1314.5L698.1 1314.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
+<path d="M698.1 1334.5L519.5 1334.5Q509.6 1334.5 509.6 1324.5L509.6 906.5Q509.6 896.5 499.6 896.5L321.0 896.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
+<path d="M197.0 924.5L197.0 975.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
+<path d="M440.6 297.5L288.0 297.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
+<path d="M1007.1 1339.5L900.1 1339.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
+<path d="M1066.6 901.5L902.6 901.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
+<path d="M288.0 247.5L440.6 247.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
+<path d="M902.6 851.5L1066.6 851.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
+<path d="M900.1 1289.5L1007.1 1289.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#disk-upkeep-2026-12-23-2-loop)"/>
+<rect x="104.0" y="79.5" width="166" height="84" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
+<circle cx="122.0" cy="94.5" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(116.6 89.1) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
+<text x="136.0" y="98.1" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
+<text x="187.0" y="118.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Growth</text>
+<text x="187.0" y="133.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">It is caches, logs and</text>
+<text x="187.0" y="148.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">build output.</text>
+<rect x="89.0" y="223.0" width="196" height="99" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift);stroke:var(--bad);stroke-width:2.6"/>
+<circle cx="107.0" cy="238.0" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(101.6 232.6) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g>
+<text x="121.0" y="241.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">The Stock: Keep It Low</text>
+<text x="187.0" y="269.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Clutter</text>
+<text x="187.0" y="284.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">It is junk, paths that grow</text>
+<text x="187.0" y="299.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">and files out of place.</text>
+<rect x="677.1" y="72.0" width="244" height="99" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift);stroke:var(--system);stroke-width:2.4"/>
+<circle cx="695.1" cy="87.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(689.7 81.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="709.1" y="90.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
+<path d="M905.1 86.0L912.1 79.0M906.7 79.0L912.1 79.0L912.1 84.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="799.1" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Disk Cleaner</text>
+<text x="799.1" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Once a day it clears junk on every</text>
+<text x="799.1" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">machine in Device Guard&#x27;s list that</text>
+<text x="799.1" y="155.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">it has not retired.</text>
+<rect x="691.6" y="223.0" width="215" height="99" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
+<circle cx="709.6" cy="238.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(704.2 232.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="723.6" y="241.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
+<text x="799.1" y="261.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Freed Space</text>
+<text x="799.1" y="276.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A trim frees space. An archive</text>
+<text x="799.1" y="291.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">moves files on the same disk,</text>
+<text x="799.1" y="306.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">so it frees none.</text>
+<rect x="89.0" y="381.5" width="196" height="84" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
+<circle cx="107.0" cy="396.5" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(101.6 391.1) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
+<text x="121.0" y="400.1" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Adds to the Stock</text>
+<text x="187.0" y="420.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Loose Files</text>
+<text x="187.0" y="435.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Downloads and saves pile up</text>
+<text x="187.0" y="450.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">on the Macs and the PC.</text>
+<rect x="691.6" y="374.0" width="215" height="99" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
+<circle cx="709.6" cy="389.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(704.2 383.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="723.6" y="392.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
+<text x="799.1" y="412.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Daily Filing</text>
+<text x="799.1" y="427.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It moves loose files a day old</text>
+<text x="799.1" y="442.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">into one layout and names</text>
+<text x="799.1" y="457.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">them one way.</text>
+<rect x="713.1" y="525.0" width="172" height="84" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
+<circle cx="731.1" cy="540.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(725.7 534.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="745.1" y="543.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
+<text x="799.1" y="563.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Filed Files</text>
+<text x="799.1" y="578.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each move is logged and</text>
+<text x="799.1" y="593.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">can be undone.</text>
+<rect x="443.6" y="223.0" width="184" height="99" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
+<circle cx="461.6" cy="238.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(456.2 232.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="475.6" y="241.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="535.6" y="261.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Low Space Alarm</text>
+<text x="535.6" y="276.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A disk short of room is</text>
+<text x="535.6" y="291.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">raised on every run until</text>
+<text x="535.6" y="306.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">a clean finds room.</text>
+<g><rect x="330.6" y="262.5" width="67.4" height="20" rx="10" style="fill:var(--label);stroke:var(--loop);stroke-width:1.2"/><circle cx="342.6" cy="272.5" r="7.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(338.4 268.3) scale(0.350)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><text x="353.6" y="276.1" style="fill:var(--text);font-size:10px;font-weight:600">Loop 1</text></g>
+<rect x="56.0" y="831.5" width="262" height="90" rx="45.0" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift);stroke:var(--help);stroke-width:1.4"/>
+<circle cx="82.0" cy="876.5" r="13.0" style="fill:var(--help);fill-opacity:.15"/><g transform="translate(74.2 868.7) scale(0.650)" style="fill:none;stroke:var(--help);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
+<text x="104.0" y="851.0" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
+<text x="104.0" y="865.5" style="fill:var(--text);font-size:12px;font-weight:600">Machine Sweep</text>
+<text x="104.0" y="879.5" style="fill:var(--soft);font-size:11px">It runs each hour from 2 AM to 11</text>
+<text x="104.0" y="893.5" style="fill:var(--soft);font-size:11px">PM, and starts the Privacy Sweep</text>
+<text x="104.0" y="907.5" style="fill:var(--soft);font-size:11px">after the cleaning.</text>
+<rect x="698.1" y="661.0" width="202" height="114" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
+<circle cx="716.1" cy="676.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(710.7 670.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="730.1" y="679.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Loop 2 · A Feedback Loop</text>
+<text x="799.1" y="699.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Caps List</text>
+<text x="799.1" y="714.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each run measures the listed</text>
+<text x="799.1" y="729.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">paths on every machine, and</text>
+<text x="799.1" y="744.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">names any large path on the</text>
+<text x="799.1" y="759.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Pi with no row.</text>
+<rect x="698.6" y="827.0" width="201" height="99" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
+<circle cx="716.6" cy="842.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(711.2 836.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="730.6" y="845.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
+<text x="799.1" y="865.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Cap Trims and Archives</text>
+<text x="799.1" y="880.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A trim cuts a log to 80% of</text>
+<text x="799.1" y="895.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">its cap. An archive moves</text>
+<text x="799.1" y="910.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">old files into ~/Archives.</text>
+<rect x="73.5" y="978.0" width="227" height="84" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
+<circle cx="91.5" cy="993.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(86.1 987.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="105.5" y="996.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Loop 3 · A Feedback Loop</text>
+<text x="187.0" y="1016.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Unreached Machine</text>
+<text x="187.0" y="1031.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It is tried again every hour,</text>
+<text x="187.0" y="1046.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and opens a ticket after 3 days.</text>
+<rect x="76.5" y="1121.5" width="221" height="84" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
+<circle cx="94.5" cy="1136.5" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(89.1 1131.1) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="108.5" y="1140.1" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Loop 4 · A Feedback Loop</text>
+<text x="187.0" y="1160.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Report-Only Rows</text>
+<text x="187.0" y="1175.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">A row over its cap is raised</text>
+<text x="187.0" y="1190.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">on every run until it is under.</text>
+<rect x="691.6" y="1114.0" width="215" height="99" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
+<circle cx="709.6" cy="1129.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(704.2 1123.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="723.6" y="1132.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Loop 5 · A Feedback Loop</text>
+<text x="799.1" y="1152.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Stuck Rows</text>
+<text x="799.1" y="1167.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A row still over its cap opens</text>
+<text x="799.1" y="1182.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">a ticket. A new file, or one</text>
+<text x="799.1" y="1197.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">in use, waits 24 hours first.</text>
+<rect x="1069.6" y="834.5" width="166" height="84" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
+<circle cx="1087.6" cy="849.5" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(1082.2 844.1) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="1101.6" y="853.1" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="1152.6" y="873.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Archive Expiry</text>
+<text x="1152.6" y="888.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Expire rows empty an</text>
+<text x="1152.6" y="903.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">archive after 30 days.</text>
+<g><rect x="950.9" y="866.5" width="67.4" height="20" rx="10" style="fill:var(--label);stroke:var(--loop);stroke-width:1.2"/><circle cx="962.9" cy="876.5" r="7.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(958.7 872.3) scale(0.350)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><text x="973.9" y="880.1" style="fill:var(--text);font-size:10px;font-weight:600">Loop 6</text></g>
+<rect x="1010.1" y="1265.0" width="166" height="99" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
+<circle cx="1028.1" cy="1280.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(1022.7 1274.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="1042.1" y="1283.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="1093.1" y="1303.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Uncounted Machine</text>
+<text x="1093.1" y="1318.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A machine that answers</text>
+<text x="1093.1" y="1333.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">but cannot be counted</text>
+<text x="1093.1" y="1348.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">for 6 hours is raised.</text>
+<g><rect x="919.9" y="1304.5" width="67.4" height="20" rx="10" style="fill:var(--label);stroke:var(--loop);stroke-width:1.2"/><circle cx="931.9" cy="1314.5" r="7.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(927.7 1310.3) scale(0.350)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><text x="942.9" y="1318.1" style="fill:var(--text);font-size:10px;font-weight:600">Loop 7</text></g>
+<rect x="701.1" y="1265.0" width="196" height="99" rx="14" style="fill:var(--box);filter:url(#disk-upkeep-2026-12-23-2-lift)"/>
+<circle cx="719.1" cy="1280.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(713.7 1274.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="733.1" y="1283.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Loop 8 · A Feedback Loop</text>
+<text x="799.1" y="1303.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Failure Door</text>
+<text x="799.1" y="1318.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A failed run, a timer that</text>
+<text x="799.1" y="1333.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">stops or a broken caps list</text>
+<text x="799.1" y="1348.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">opens a ticket.</text>
+<rect x="156.8" y="174.9" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="177.0" y="187.4" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fills</text>
+<rect x="149.6" y="352.1" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="167.0" y="364.6" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
+<rect x="342.4" y="201.5" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="376.9" y="214.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is cleaned</text>
+<rect x="597.6" y="394.5" width="57.6" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="626.4" y="407.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is filed</text>
+<rect x="755.6" y="475.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="775.9" y="487.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Files</text>
+<rect x="542.8" y="414.5" width="97.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="591.6" y="427.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Leaves unsorted</text>
+<rect x="536.8" y="434.5" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="559.9" y="447.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Starts</text>
+<rect x="755.6" y="173.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="775.9" y="185.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Frees</text>
+<rect x="492.5" y="326.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="515.6" y="338.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Starts</text>
+<rect x="925.0" y="410.8" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="948.1" y="423.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Counts</text>
+<rect x="758.9" y="787.0" width="80.4" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="799.1" y="799.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Flags excess</text>
+<rect x="308.6" y="359.5" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="343.1" y="372.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is trimmed</text>
+<rect x="644.4" y="570.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="664.6" y="583.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Frees</text>
+<rect x="122.1" y="946.0" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="148.1" y="958.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Retries</text>
+<rect x="539.7" y="1285.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="560.0" y="1298.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
+<rect x="747.5" y="1011.0" width="103.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="799.1" y="1023.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Leaves some over</text>
+<rect x="778.9" y="1225.0" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="799.1" y="1237.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
+<rect x="6.0" y="931.8" width="97.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="54.8" y="944.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Finds rows over</text>
+<rect x="422.3" y="1305.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="442.6" y="1318.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
+<rect x="577.9" y="1325.5" width="51.9" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="603.8" y="1338.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Repairs</text>
+<rect x="200.0" y="935.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="220.2" y="948.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
+<rect x="307.0" y="288.5" width="114.6" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="364.3" y="301.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Raises a full disk</text>
+<rect x="933.3" y="1330.5" width="40.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="953.6" y="1343.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Fails</text>
+<rect x="921.6" y="892.5" width="126.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="984.6" y="905.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Empties old archives</text>
+<rect x="329.8" y="238.5" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="364.3" y="251.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is checked</text>
+<rect x="950.1" y="842.5" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="984.6" y="855.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is checked</text>
+<rect x="919.1" y="1280.5" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="953.6" y="1293.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is checked</text>
 </g></svg>

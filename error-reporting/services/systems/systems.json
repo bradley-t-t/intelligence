@@ -1086,10 +1086,10 @@
         "nodes": [
           ["grow", "Growth\nIt is caches, logs and\nbuild output.", 0, 0],
           ["disk", "Clutter\nIt is junk, paths that grow\nand files out of place.", 1, 0, "stock"],
-          ["clean", "Disk Cleaner\nOnce a day it clears junk on every\nmachine in Device Guard's list that\nit has not retired.", 2, 0, "part", "device-guard"],
+          ["clean", "Disk Cleaner\nAt 2 AM and 2 PM it clears junk on\nevery machine in Device Guard's list\nthat it has not retired.", 2, 0, "part", "device-guard"],
           ["out", "Freed Space\nA trim frees space. An archive\nmoves files on the same disk,\nso it frees none.", 3, 0],
           ["loose", "Loose Files\nDownloads and saves pile up\non the Macs and the PC.", 0, 1],
-          ["file", "Daily Filing\nIt moves loose files a day old\ninto one layout and names\nthem one way.", 2, 1, "part"],
+          ["file", "Daily Filing\nAt 2 AM and 2 PM it moves loose\nfiles a day old into one layout\nand names them one way.", 2, 1, "part"],
           ["placed", "Filed Files\nEach move is logged and\ncan be undone.", 3, 1],
           ["low", "Low Space Alarm\nA disk short of room is\nraised on every run until\na clean finds room.", 0, 2, "check"],
           ["sweep", "Machine Sweep\nIt runs each hour from 2 AM\nto 11 PM, and starts the Privacy\nSweep after the cleaning.", 1, 2, "part"],
@@ -1129,7 +1129,54 @@
       },
       "prior": [
         {
-          "until": "2026-12-23T10:20",
+          "until": "2026-12-23T10:17",
+          "why": "Every machine is now cleaned and its loose files filed at 2 AM and again at 2 PM, because once a day left an afternoon of clutter overnight, so nothing sits out of place for long.",
+          "nodes": [
+            ["grow", "Growth\nIt is caches, logs and\nbuild output.", 0, 0],
+            ["disk", "Clutter\nIt is junk, paths that grow\nand files out of place.", 1, 0, "stock"],
+            ["clean", "Disk Cleaner\nOnce a day it clears junk on every\nmachine in Device Guard's list that\nit has not retired.", 2, 0, "part", "device-guard"],
+            ["out", "Freed Space\nA trim frees space. An archive\nmoves files on the same disk,\nso it frees none.", 3, 0],
+            ["loose", "Loose Files\nDownloads and saves pile up\non the Macs and the PC.", 0, 1],
+            ["file", "Daily Filing\nIt moves loose files a day old\ninto one layout and names\nthem one way.", 2, 1, "part"],
+            ["placed", "Filed Files\nEach move is logged and\ncan be undone.", 3, 1],
+            ["low", "Low Space Alarm\nA disk short of room is\nraised on every run until\na clean finds room.", 0, 2, "check"],
+            ["sweep", "Machine Sweep\nIt runs each hour from 2 AM\nto 11 PM, and starts the Privacy\nSweep after the cleaning.", 1, 2, "part"],
+            ["caps", "Caps List\nEach run measures the listed\npaths, and names a large Pi folder\nor a .claude file with no row.", 2, 2, "check", ["rules-and-memory", "skill-lessons", "repo-upkeep", "file-conventions", "claude-setup-sync", "error-tickets", "ship", "sunday-live-push", "live-chat", "sunday-answers", "routine-usage"]],
+            ["trim", "Cap Trims and Archives\nA trim cuts a log to 80% of\nits cap. An archive moves\nold files into ~/Archives.", 3, 2],
+            ["far", "Unreached Machine\nIt is tried again every hour,\nand opens a ticket after 3 days.", 0, 3, "check", "device-guard"],
+            ["report", "Report-Only Rows\nA row over its cap is raised\non every run until it is under.", 1, 3, "check"],
+            ["defer", "Stuck Rows\nA row still over its cap opens\na ticket. A new file, or one\nin use, waits 24 hours first.", 3, 3, "check", "routine-failure-door"],
+            ["arch", "Archive Expiry\nExpire rows empty an\narchive after 30 days.", 2, 3, "check"],
+            ["uncounted", "Uncounted Machine\nA machine that answers\nbut cannot be counted\nfor 6 hours is raised.", 0, 4, "check"],
+            ["door", "Failure Door\nA failed run, a timer that\nstops or a broken caps list\nopens a ticket.", 2, 4, "check", "routine-failure-door"]
+          ],
+          "edges": [
+            ["grow", "disk", "Fills"],
+            ["loose", "disk", "Adds"],
+            ["disk", "clean", "Is cleaned"],
+            ["disk", "file", "Is filed"],
+            ["file", "placed", "Files"],
+            ["file", "report", "Leaves unsorted", "info"],
+            ["sweep", "file", "Starts", "info"],
+            ["clean", "out", "Frees"],
+            ["low", "disk", "Raises a full disk", "info"],
+            ["sweep", "clean", "Starts", "info"],
+            ["clean", "caps", "Counts", "info"],
+            ["caps", "trim", "Flags excess", "info"],
+            ["disk", "trim", "Is trimmed"],
+            ["trim", "out", "Frees"],
+            ["far", "sweep", "Retries", "info"],
+            ["far", "door", "Fails", "info"],
+            ["trim", "defer", "Leaves some over", "info"],
+            ["defer", "door", "Fails", "info"],
+            ["uncounted", "door", "Fails", "info"],
+            ["caps", "report", "Finds rows over", "info"],
+            ["report", "door", "Fails", "info"],
+            ["arch", "trim", "Empties old archives", "info"]
+          ]
+        },
+        {
+          "until": "2026-12-23T09:50",
           "why": "Every machine's Claude folder now has a list of what belongs in it, because old copies and leftovers sat there with nothing counting them, so a stray file is named and raised within the hour.",
           "nodes": [
             ["grow", "Growth\nIt is caches, logs and\nbuild output.", 0, 0],
@@ -1213,45 +1260,6 @@
             ["report", "door", "Fails", "info"],
             ["arch", "trim", "Empties old archives", "info"]
           ]
-        },
-        {
-          "until": "2026-12-10",
-          "why": "Retired machines are no longer cleaned or counted, because Device Guard has taken them out of use, so space alerts only come from computers you still have.",
-          "nodes": [
-            ["grow", "Growth\nIt is caches, logs and\nbuild output.", 0, 0],
-            ["disk", "Used Space\nIt is disk space and the\npaths that grow.", 1, 0, "stock"],
-            ["clean", "Disk Cleaner\nOnce a day it clears junk on\nevery machine in Device\nGuard's list.", 2, 0, "part", "device-guard"],
-            ["out", "Freed Space\nA trim frees space. An archive\nmoves files on the same disk,\nso it frees none.", 3, 0],
-            ["low", "Low Space Alarm\nA disk short of room is\nraised on every run until\na clean finds room.", 0, 1, "check"],
-            ["sweep", "Machine Sweep\nIt runs each hour from 2 AM\nto 11 PM, and starts the Privacy\nSweep after the cleaning.", 1, 1, "part"],
-            ["caps", "Caps List\nEach run measures the listed\npaths on every machine, and\nnames any large path on the\nPi with no row.", 2, 1, "check", ["rules-and-memory", "skill-lessons", "repo-upkeep", "file-conventions", "claude-setup-sync", "error-tickets", "ship", "sunday-live-push", "live-chat", "sunday-answers"]],
-            ["trim", "Cap Trims and Archives\nA trim cuts a log to 80% of\nits cap. An archive moves\nold files into ~/Archives.", 3, 1],
-            ["far", "Unreached Machine\nIt is tried again every hour.\nAfter 3 days it opens a ticket,\nwhatever Device Guard said.", 0, 2, "check", "device-guard"],
-            ["report", "Report-Only Rows\nA row over its cap is raised\non every run until it is under.", 1, 2, "check"],
-            ["defer", "Stuck Rows\nA row still over its cap opens\na ticket. A new file, or one\nin use, waits 24 hours first.", 3, 2, "check", "routine-failure-door"],
-            ["arch", "Archive Expiry\nExpire rows empty an\narchive after 30 days.", 2, 2, "check"],
-            ["uncounted", "Uncounted Machine\nA machine that answers\nbut cannot be counted\nfor 6 hours is raised.", 0, 3, "check"],
-            ["door", "Failure Door\nA failed run, a timer that\nstops or a broken caps list\nopens a ticket.", 2, 3, "check", "routine-failure-door"]
-          ],
-          "edges": [
-            ["grow", "disk", "Fills"],
-            ["disk", "clean", "Is cleaned"],
-            ["clean", "out", "Frees"],
-            ["low", "disk", "Raises a full disk", "info"],
-            ["sweep", "clean", "Starts", "info"],
-            ["clean", "caps", "Counts", "info"],
-            ["caps", "trim", "Flags excess", "info"],
-            ["disk", "trim", "Is trimmed"],
-            ["trim", "out", "Frees"],
-            ["far", "sweep", "Retries", "info"],
-            ["far", "door", "Fails", "info"],
-            ["trim", "defer", "Leaves some over", "info"],
-            ["defer", "door", "Fails", "info"],
-            ["uncounted", "door", "Fails", "info"],
-            ["caps", "report", "Finds rows over", "info"],
-            ["report", "door", "Fails", "info"],
-            ["arch", "trim", "Empties old archives", "info"]
-          ]
         }
       ]
     },
@@ -1304,7 +1312,7 @@
       },
       "prior": [
         {
-          "until": "2026-12-23T10:20",
+          "until": "2026-12-23T09:50",
           "why": "Reply styles, commands and helper agents are now copied to every machine and four shared settings are compared, because they were copied by hand, so a change to one reaches all four within the hour.",
           "nodes": [
             ["edits", "Setup Changes\nThey are edits on any machine,\nan expired sign-in or a\nchanged mode.", 0, 0],
