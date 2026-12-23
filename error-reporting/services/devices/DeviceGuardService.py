@@ -516,6 +516,23 @@ def run_all():
             findings.pop("review-ask", None)
     state["checked_at"] = now
     save_state(state)
+    # The removed sweep reads the state just saved, so it runs after the save; a failure is a finding.
+    sweep_path = os.path.join(BASE, "removed_sweep.py")
+    if local in devices and os.path.exists(sweep_path):
+        findings = devices[local].setdefault("findings", {})
+        try:
+            done = subprocess.run([sys.executable, "-I", sweep_path, "hand-over"], capture_output=True,
+                                  text=True, timeout=600)
+            print(done.stdout.strip().splitlines()[0] if done.stdout.strip() else "removed sweep: no output")
+            failed = done.returncode != 0 and (done.stderr.strip()[-200:] or "exited %d" % done.returncode)
+        except (OSError, subprocess.SubprocessError) as error:
+            failed = str(error)
+        if failed:
+            findings["removed-sweep"] = {"text": "The removed sweep failed: %s" % failed,
+                                         "since": findings.get("removed-sweep", {}).get("since", now)}
+        else:
+            findings.pop("removed-sweep", None)
+        save_state(state)
     total = sum(len(e.get("findings", {})) for e in devices.values())
     passes = sum(len(e.get("passed", [])) for e in devices.values())
     print("device guard: %d device(s), %d open finding(s), %d passed by rule" % (
@@ -606,7 +623,8 @@ def kind_of(key):
             "back": "retired device answering again",
             "cron-gone": "reviewed crontab line gone", "unit-gone": "reviewed startup unit gone",
             "job-gone": "reviewed job gone", "safe-list": "known-safe list fault",
-            "sunday-repo": "Sunday repository unread", "review-ask": "reviewer ticket failed"}.get(
+            "sunday-repo": "Sunday repository unread", "review-ask": "reviewer ticket failed",
+            "removed-sweep": "removed sweep failed"}.get(
         key.split(":")[0], "other")
 
 

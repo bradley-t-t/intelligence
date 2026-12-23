@@ -3,8 +3,10 @@
 
 Driven by removed.tsv beside it, one line per entry of his Removed things note: a line lands by pull
 request, so the system that sweeps is never the one that decides what counts as removed. This reading
-removes nothing and writes nothing - it says, per line, how many hits are left and where, so a line
-that goes from one hit to zero is a loop closing and a line that goes from zero to one is a return.
+removes nothing - it says, per line, how many hits are left and where. With `hand-over`, which Device
+Guard runs after each pass, it also keeps the count per line in removed-state.json and hands each new
+hit to one `tooling` ticket, so a thing that comes back is worked by a reviewer instead of being found
+by the owner.
 
 `devices` is read out of Device Guard's own state file rather than by probing again: its probes already
 collect the crontabs, units, LaunchAgents, login items, scheduled tasks, run keys, Startup folders,
@@ -15,11 +17,17 @@ services, apps, listening programs and hidden executables of the Mac, this Pi an
 import datetime
 import json
 import os
+import re
+import subprocess
 import sys
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 REMOVED_PATH = os.path.join(BASE, "removed.tsv")
 STATE_PATH = os.path.join(BASE, "state.json")
+# This reading's own memory between runs: the hit count per line, so a line going from zero to one is
+# seen as a return, and the hits already handed to a ticket, so each one is handed over once.
+SWEEP_STATE_PATH = os.path.join(BASE, "removed-state.json")
+TICKETS = "bradley-t-t/intelligence"
 
 # The places this reading can read today, and the file each one is read from. The rest of the
 # vocabulary in removed.tsv - repos, supabase, vercel, docs - needs a call this reading does not make
@@ -125,7 +133,8 @@ def routine_hits(terms):
     return hits
 
 
-def main(argv):
+def sweep():
+    """Every line of removed.tsv with its hits and the places it could not read."""
     rows, total = [], 0
     for entry_id, removed_on, terms, places, kept in lines():
         hits, unread = [], []
@@ -145,6 +154,83 @@ def main(argv):
         total += len(hits)
         rows.append({"id": entry_id, "removed_on": removed_on, "hits": hits,
                      "places_not_read": unread, "kept_on_purpose": kept})
+    return rows, total
+
+
+def ticket_body(due, rows):
+    """What the reviewer needs for each returned line: the hits, what is kept on purpose, and the rule."""
+    by_id = {row["id"]: row for row in rows}
+    parts = ["Things the owner had removed for good are back in places this Pi reads. Each line below is "
+             "one entry of `error-reporting/constants/devices/removed.tsv`:\n"]
+    for entry_id in sorted({ref.split("|", 1)[0] for ref in due}):
+        row = by_id[entry_id]
+        parts.append("**%s** (removed %s)" % (entry_id, row["removed_on"]))
+        parts += ["- `%s`" % ref.split("|", 1)[1] for ref in due if ref.split("|", 1)[0] == entry_id]
+        if row["kept_on_purpose"].strip() and not row["kept_on_purpose"].strip().startswith("Nothing"):
+            parts.append("- Kept on purpose, leave exactly as it is: %s" % row["kept_on_purpose"])
+        parts.append("")
+    parts.append("For each hit, take out what remains of the removed thing from his code, data, machine files, "
+                 "routines and system entries, and never touch the vendor's account or ask for a sign-in. "
+                 "Read the place again afterwards and quote it with the hit gone, then find what built it "
+                 "back and stop that. A hit that is not the removed thing at all is fixed by a narrower term "
+                 "or a kept-on-purpose note in `removed.tsv`, landed by pull request. The sweep names each hit "
+                 "once and names it again if it clears and comes back.\n")
+    return "\n".join(parts)
+
+
+def hand_over(rows, now=None, tickets=TICKETS):
+    """Keeps the count per line between runs and opens one `tooling` ticket naming each hit no ticket
+    has named yet, or comments the new ones on the ticket still open. Returns the text of a problem when
+    the ticket could not be written."""
+    try:
+        with open(SWEEP_STATE_PATH) as handle:
+            memory = json.load(handle)
+    except (OSError, ValueError):
+        memory = {}
+    current = {"%s|%s" % (row["id"], hit) for row in rows for hit in row["hits"]}
+    # A hit that cleared is forgotten, so the same thing coming back is handed over again.
+    asked = [ref for ref in memory.get("asked", []) if ref in current]
+    due = sorted(current - set(asked))
+    memory["counts"] = {row["id"]: len(row["hits"]) for row in rows}
+    memory["checked_at"] = (now or datetime.datetime.now(datetime.timezone.utc)).isoformat()
+    problem = None
+    if due:
+        body = ticket_body(due, rows)
+        open_ticket = 0
+        if memory.get("ticket"):
+            seen = subprocess.run(["tickets", "issue", "view", str(memory["ticket"]), "--repo", tickets,
+                                   "--json", "state", "--jq", ".state"], capture_output=True, text=True,
+                                  timeout=60)
+            if seen.returncode == 0 and seen.stdout.strip() == "OPEN":
+                open_ticket = memory["ticket"]
+        if open_ticket:
+            done = subprocess.run(["tickets", "issue", "comment", str(open_ticket), "--repo", tickets,
+                                   "--body-file", "-"], input=body, capture_output=True, text=True, timeout=60)
+        else:
+            lines = sorted({ref.split("|", 1)[0] for ref in due})
+            title = "Removed sweep: %s came back" % ", ".join(lines)
+            done = subprocess.run(["tickets", "issue", "create", "--repo", tickets, "--label", "tooling",
+                                   "--title", title[:200], "--body-file", "-"], input=body,
+                                  capture_output=True, text=True, timeout=60)
+            found = re.search(r"/issues/(\d+)", done.stdout)
+            if done.returncode == 0 and found:
+                memory["ticket"] = int(found.group(1))
+        if done.returncode == 0:
+            asked += due
+            print("removed sweep: handed %d hit(s) to ticket #%d" % (len(due), open_ticket or memory["ticket"]))
+        else:
+            problem = "The removed sweep could not write its ticket: %s" % (
+                done.stderr.strip()[-200:] or "tickets exited %d" % done.returncode)
+    memory["asked"] = asked
+    tmp = SWEEP_STATE_PATH + ".tmp"
+    with open(tmp, "w") as handle:
+        json.dump(memory, handle, indent=2)
+    os.replace(tmp, SWEEP_STATE_PATH)
+    return problem
+
+
+def main(argv):
+    rows, total = sweep()
     if argv[:1] == ["--json"]:
         print(json.dumps({"total_hits": total, "lines": rows}, indent=2))
         return 0
@@ -155,6 +241,11 @@ def main(argv):
               "" if not row["places_not_read"] else "  not read: " + ", ".join(row["places_not_read"])))
         for hit in row["hits"]:
             print("      hit: %s" % hit)
+    if argv[:1] == ["hand-over"]:
+        problem = hand_over(rows)
+        if problem:
+            print(problem, file=sys.stderr)
+            return 1
     return 0
 
 
