@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Saves a routine's page of the Systems Index from the Pi: `usage` copies the plan's weekly limit to
-usage/latest, and `recap` writes the ended day's Daily Recap to recap/<day>.
+usage/latest and keeps the Alerts view in step with the tickets both ways, and `recap` writes the ended day's
+Daily Recap to recap/<day>.
+
+Alerts (StallService.py) are problems only the owner can settle. A pass puts each new one at alerts/<ticket>, the
+stalls still being worked at stalls/latest, takes away an alert whose ticket is settled, and carries each answer
+the owner gave on the page back to its ticket.
 
 The index keeps its data in a claude.ai artifact, and Claude Code leaves the artifact tools out of every
 `claude -p` run, so the write is made by a background session (`claude --bg`), which has them. This script
@@ -30,6 +35,11 @@ SAVED = BASE + "/recap-saved"
 CLAUDE = "/usr/bin/claude"
 MODEL = os.environ.get("ROUTINE_MODEL", "claude-opus-5-5")
 SKIP_EXIT = 75
+STALLS = HOME + "/bin/stalls.py"
+# The alert documents the page held after the last pass, which says what to take away on the next.
+HELD = BASE + "/alerts-held.json"
+# An answered alert stays on the page, folded, for this long.
+ANSWERED_DAYS = 30
 # Each session gets at most this long to write its document and read it back.
 SECONDS = {"usage-refresh": 600, "routine-recap": 1500}
 
@@ -57,7 +67,7 @@ def claude(*args):
 
 
 def session(routine, given):
-    """Runs the routine's prompt in a background session and returns the document it read back."""
+    """Runs the routine's prompt in a background session and returns what it read back."""
     with open("%s/%s.prompt.md" % (BASE, routine)) as handle:
         prompt = handle.read()
     work = tempfile.mkdtemp(prefix=routine + "-", dir=BASE)
@@ -97,23 +107,74 @@ def session(routine, given):
         raise Failed("not saved: %s" % str(result["error"])[:120])
     if not isinstance(result, dict) or not isinstance(result.get("document"), dict):
         raise Failed("the session finished without a document it had read back")
-    return result["document"]
+    return result
+
+
+def alerts_wanted():
+    """What the page should hold, and which documents on it are over."""
+    want = facts([STALLS, "facts"], 120)
+    try:
+        with open(HELD) as handle:
+            held = json.load(handle)
+    except (OSError, ValueError):
+        held = {}
+    old = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=ANSWERED_DAYS)).date().isoformat()
+    over = [ident for ident, document in held.items() if ident not in want["alerts"]
+            and (not document.get("answer") or str(document.get("answered") or "") < old)]
+    aged = [ident for ident in over if held[ident].get("answer")]
+    return {"put": want["alerts"], "remove": sorted(set(over) - set(aged)), "remove_answered": sorted(aged),
+            "stalls": want["stalls"]}
+
+
+def alerts_settled(want, result):
+    """Carries the owner's answers to their tickets, and says how many alerts the page holds."""
+    held = result.get("alerts")
+    if not isinstance(held, dict):
+        raise Failed("the alerts did not read back: %s" % str(result.get("alerts_error") or "no reason given")[:120])
+    with open(HELD + ".tmp", "w") as handle:
+        json.dump(held, handle)
+    os.replace(HELD + ".tmp", HELD)
+    given = {ident: document for ident, document in held.items() if document.get("answer")}
+    done = subprocess.run([sys.executable, STALLS, "answers"], input=json.dumps(given), capture_output=True,
+                          text=True, timeout=180)
+    if done.returncode:
+        raise Failed("an answer on the Alerts view was not carried: %s" % done.stderr.strip()[:120])
+    lost = [ident for ident, alert in want["put"].items()
+            if any((held.get(ident) or {}).get(key) != alert[key] for key in ("asked", "needs", "problem"))]
+    if lost:
+        raise Failed("%d alerts did not reach the page: %s" % (len(lost), ", ".join(lost)))
+    if result.get("stalls") != want["stalls"]["items"]:
+        raise Failed("the list of stalls on the page is not the one it was given")
+    return "%d alerts and %d stalls on the page, %s" % (len(want["put"]), len(want["stalls"]["items"]), done.stdout.strip())
 
 
 def usage():
     printed = facts([HOME + "/bin/usage-count.py", "meter"], 300, any_exit=True)
     error = printed.pop("error", None)
     data = {k: v for k, v in printed.items() if v is not None}
+    # The two halves never hold each other up: each is written when it can be, and what failed is raised at the end.
+    try:
+        want, alerts = alerts_wanted(), ""
+    except Failed as wrong:
+        want, alerts = None, wrong
+    result = session("usage-refresh", {"usage": data, "alerts": want or {}})
+    if want:
+        try:
+            alerts = alerts_settled(want, result)
+        except (Failed, subprocess.TimeoutExpired) as wrong:
+            alerts = wrong
     if not data:
         raise Failed(error or "the weekly limit could not be read")
-    saved = session("usage-refresh", data)
+    saved = result["document"]
     wrong = sorted(k for k in data if saved.get(k) != data[k])
     if wrong:
         raise Failed("usage/latest does not hold the figures it was given: %s" % ", ".join(wrong))
     if error:
         raise Failed(error)
+    if isinstance(alerts, Exception):
+        raise Failed("the Alerts view: %s" % alerts)
     week = data.get("limit_week") or {}
-    return "routines used %s%% of the weekly limit, %s%% used in all" % (week.get("routines"), week.get("used"))
+    return "routines used %s%% of the weekly limit, %s%% used in all; %s" % (week.get("routines"), week.get("used"), alerts)
 
 
 def recap(day):
@@ -125,7 +186,7 @@ def recap(day):
     except OSError:
         pass
     given = facts([HOME + "/bin/routine-recap.py", day], 300)
-    saved = session("routine-recap", given)
+    saved = session("routine-recap", given)["document"]
     named, counts = saved.get("attention"), saved.get("counts") or {}
     if saved.get("day") != day or not saved.get("summary") or not isinstance(named, list):
         raise Failed("recap/%s did not read back whole" % day)

@@ -31,6 +31,7 @@ These are the tests every mode uses.
 7. **A separate judge.** The system does not grade itself. Whoever sets an exemption is not the one who checks it.
 8. **A watcher.** If it stops running, something other than the owner notices: a ledger row, an off-Pi watch line, a ticket. The same goes for what a run finds wrong, such as a disk short of room, a row over its cap or a machine it could not count, and for a step inside a run that fails while the run goes on, such as a helper script, a check that runs in the background or a problem the run could not repair: it goes in the run's `ROUTINE-STATUS: attention` line or a ticket on every run until it is fixed, because a finding only logged or saved is told to nobody. A line a run raises for the owner goes the same way, never only into a recap or a file that only the next run reads. A job that only sends a call and counts itself done once it is sent, such as a pg_cron job calling an edge function through pg_net, is watched on the answer to that call, not on the job's own status, the way Job Watch reads `net._http_response`. A job that gives something up while the rest of its run goes well (an email dropped after its last try, a site it cannot measure, a call nobody received) says so in that answer or run row, as a top-level `error` or `ok` false, on every run until it is put right, because a loss inside a good answer is told to nobody. (2026-12-10: Baytown Go Carts' email sweep, the console's speed refresh and Root & Rise's sweep all did this.) A watcher that notes another job's run reads what that run said last (its log, its last message, its status line), not only a summary or its exit, because a run can end well and say only in its last words that it left part of the work undone. (2026-12-08 and 2026-12-10: Routine Watch read only the summaries of two tasks.) A watcher that looks less often than the job it watches is due reads every run since its own last look, not only the newest, and names each due run that failed or never started, because a newest run that went well hides the ones before it. (2026-12-10: Routine Watch noted an hourly task once a day from its last run alone.)
 9. **Data that stays true.** A record is worth keeping only while it is accurate and current. A system that keeps records (rows, statuses, issues, lists, files that describe something in the world) does not only add to them: each run, or a loop beside it, finds the records the world has moved past (a problem that was fixed but still shows open, a status the latest news contradicts, a duplicate, a row nothing matches) and puts them right or raises them, and every record a run changes is read back and confirmed against its source once the run is done with it. A system that reads records another system keeps looks for the same chances to clean them up while it is there. A record left wrong with nothing to correct it is a missing loop, and its harm is someone acting on wrong data. (2026-12-09: a records sync opened six truck issues in a week and closed none, so trucks back on the road still showed as broken until the owner noticed.)
+10. **Repeats that end.** Work that is tried again (a retry, a re-check, a daily finding) counts how many times in a row it came back unchanged, and past a limit it stops repeating and goes to Stalls and alerts. A retry with no limit looks like a working loop: it runs on time, writes its row, and moves nothing. (2026-12-22: nine tickets had been checked 3 to 23 times each with the same answer, and four were a wording change another computer could make in a minute.)
 
 A failed test is a missing loop only when the gap lets through a harm you can name: what goes wrong in the real world, and who or what it reaches. A test broken with no harm behind it is left alone, and nothing is built for it. A feedback loop that stops no harm is weight the system carries for nothing: it is filed for removal, not kept because a test asked for it.
 
@@ -46,6 +47,23 @@ Every gap, failure or request is closed the way that reaches the goal most surel
 - **Build something new** only when none of these closes the gap. A new routine, task, hook or agent is weighed with all it adds for good: a watch line, a chart, a review and one more thing that can fail.
 
 A loop closed with more parts than the problem needs is a cost, not a fix. (2026-12-07: a missed 3:47 AM Morning Reports start was answered with a second full run on the Mac, when keeping the Work Desktop awake fixes it at the cause and the On-Time Check already reports a miss.)
+
+## Stalls and alerts
+
+A *stall* is work a system keeps paying for that never moves. All three hold, or it is not one:
+
+1. The same thing stopped it three times in a row: three checks of a parked ticket, or three days of a routine asking for attention with no clean run between them.
+2. It does a harm you can name, and to whom. With no harm there is nothing to fix, so the ticket is closed.
+3. Another try of the same step will not move it. Work waiting for a known time or for its proof run is waiting, not stalled.
+
+`StallService.py`, run by the Error Monitor's ten-minute tick, counts them for every system: it reads the parked tickets, and the run ledger, where every routine on the Pi, the Macs and claude.ai leaves a row. It labels a ticket `stalled`, opens one for a stalled routine, and closes that one after a clean run. A stalled ticket leaves the twelve-hour re-check and gets one turn that tries every route: another machine, another tool or sign-in, the signed-in Claude app on the Mac mini, a different fix, and a smaller goal. It ends in one of four ways:
+
+- **Fixed**, with proof.
+- **Closed**, because nobody can name the harm.
+- **Handed off** (`handed-off`): exact new wording for a cloud task, which Routine Watch puts in at 12:30 PM and reads back.
+- **An alert** (`exhausted`): every route was tried that night and a second worker could not prove one of them wrong. `StallService.py exhaust` is the only way in, and refuses a problem with a route left out.
+
+An alert is on the Alerts view of the Systems Index (`alerts/<ticket number>` in the page's store) with what goes wrong, the one thing it needs from the owner, and one to four answers to pick from. The Usage Refresh job writes alerts and the list of stalls (`stalls/latest`) every 3 hours and carries each answer back to its ticket, which goes back in the queue as `answered`, or is closed on Do Nothing. No email or message is sent for a stall or an alert. An alert left unanswered is checked again once a week, and goes when its ticket closes.
 
 ## The chart
 
@@ -95,7 +113,7 @@ With no name, list the systems and their goals and give the Systems Index link.
 
 "Evaluate X", "is X a good system", "does X have feedback loops", `/systems evaluate X`, or `all`.
 
-Read the files, then run the nine tests above. For each one say pass or fail in one plain sentence with the file that shows it. Name the loops it has and the loops it lacks, and where each missing one would go. Show its stored chart, after the last section when the evaluation changed it.
+Read the files, then run the ten tests above. For each one say pass or fail in one plain sentence with the file that shows it. Name the loops it has and the loops it lacks, and where each missing one would go. Show its stored chart, after the last section when the evaluation changed it.
 
 The chart is brought in line with what you found, through the last section: a loop it lacks that the chart does not show becomes a `miss` box when the gap lets through a harm you can name, and a `miss` box for a loop that now exists becomes a `check` box. The system itself is not changed by an evaluation. What it would take to fix each failed test, chosen by Choosing the fix, is said once, in order of worth, and built only when the owner says to.
 
@@ -108,8 +126,8 @@ A new system, or a change to one, that would contact anyone in any way it did no
 "Build a system for X", "make this a routine", `/systems create X`.
 
 1. Check it is not already there: read `systems.json` and look for a system with the same stock. If one has it, this is a Change to that system, not a new one.
-2. Read Choosing the fix: a gap that an existing system can carry is a Change to that system. Design what is left against the nine tests before writing any code. Decide the stock, the goal, the count, each loop, the door, the cap, the judge and the watcher.
-3. Describe the design in words, against the nine tests: there is no chart until its entry exists. If the design the owner asked for fails a test, say what is wrong with it, the better one and what it costs. Build the better one when the result asked for stays the same. Ask once when it does not.
+2. Read Choosing the fix: a gap that an existing system can carry is a Change to that system. Design what is left against the ten tests before writing any code. Decide the stock, the goal, the count, each loop, the door, the cap, the judge and the watcher.
+3. Describe the design in words, against the ten tests: there is no chart until its entry exists. If the design the owner asked for fails a test, say what is wrong with it, the better one and what it costs. Build the better one when the result asked for stays the same. Ask once when it does not.
 4. Build it. A routine on the Pi runs through the routine wrapper so it writes the run ledger. Something off the Pi gets a line in `offbox.json`. A rule, a skill or a hook goes on the MacBook, the Mac mini, the Pi and the PC. A job that needs a Mac runs on the Mac mini, which is always on, never on the MacBook.
 5. Prove the count reads what you expect on a real run.
 6. Add its entry, with its project (one listed in `categories`, or a new one put under the category it belongs to), its stock defined and its links, and go to the last section.
