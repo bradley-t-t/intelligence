@@ -3,8 +3,9 @@
 
   SystemDrawingService.py build            write drawings/<slug>.svg, drawings/overview.svg and drawings/prior/<slug>-<date>.svg
   SystemDrawingService.py chat <name>      print one stored chart (a slug, overview, or a prior's file name) exactly as its file
-                                           holds it, for the chat's diagram tool; exit 1 when the file is not what systems.json
-                                           gives, and print what `main` holds when this checkout has fallen behind it
+                                           holds it; exit 1 when the file is not what systems.json gives, and print what `main`
+                                           holds when this checkout has fallen behind it
+  SystemDrawingService.py png <name>       make the chart `chat` prints a PNG and print its path, for showing in the chat
   SystemDrawingService.py check            print `systems: N undrawn: N undated: N unchecked: N overcap: N unordered: N unworded: N undefined: N crossed: N unlinked: N
                                            unowned: N unpublished: N stale: N untested: N` on one line; exit 1 unless every count but untested is 0
   SystemDrawingService.py door             the counts a pull request must leave at 0, the ones its own change can break, and
@@ -28,6 +29,7 @@ import sys
 import SystemColorService as colors
 import SystemLineService as line_layout
 import SystemNetworkService as network
+import SystemPictureService as pictures
 import SystemRegistryService as register
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -866,7 +868,7 @@ def from_main(path):
 
 
 def chart(name):
-    """One stored chart exactly as its file holds it, once the file is what systems.json gives. Only this goes in the chat."""
+    """One stored chart exactly as its file holds it, once the file is what systems.json gives. Only this goes in the chat, as a PNG."""
     found = dict(stored())
     path = next((p for p in (f"{name}.svg", f"prior/{name}.svg") if p in found), None)
     if path is None:
@@ -1347,6 +1349,8 @@ if __name__ == "__main__":
         sys.exit(check(at_door=True))
     elif command == "chat" and len(sys.argv) == 3:
         print(chart(sys.argv[2]))
+    elif command == "png" and len(sys.argv) == 3:
+        print(pictures.picture(chart(sys.argv[2]), sys.argv[2]))
     elif command == "page" and len(sys.argv) == 3:
         pathlib.Path(sys.argv[2]).write_text(page_html())
         print(f"page: {sys.argv[2]}")
