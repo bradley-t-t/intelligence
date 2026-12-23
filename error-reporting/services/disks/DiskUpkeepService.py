@@ -37,7 +37,7 @@ LAYOUT_PATH = os.path.join(BASE, "layout.json")
 FILED = re.compile(r"^@filed (\d+) failed=(\d+) busy=(\d+)$", re.M)
 UNFILED_DAYS = 3        # a machine that answers but whose files fail to be filed this long is raised
 REMOTE_CAPS = "disk-upkeep-caps.py"
-CAP_UNITS = ("count", "bytes", "days", "lines")
+CAP_UNITS = ("count", "bytes", "days", "lines", "hours")
 # An expire row deletes for good, so it reaches only the folders an archive row made itself,
 # ~/Archives/caps-<date>/, and ages each by the date in its name: a move keeps the files' own times.
 ARCHIVED = re.compile(r"^caps-(\d{4}-\d{2}-\d{2})$")
@@ -501,8 +501,10 @@ def measure(row, now):
     if len(unit) != 1 or row.get("action") not in ("trim", "archive", "report", "expire", "prune"):
         raise ValueError("needs one of %s and an action" % "/".join(CAP_UNITS))
     unit = unit[0]
-    if row["action"] in ("expire", "prune") and unit != "days":
-        raise ValueError("%s needs a days cap" % row["action"])
+    if row["action"] == "expire" and unit != "days":
+        raise ValueError("expire needs a days cap")
+    if (row["action"] == "prune") != (unit == "hours"):
+        raise ValueError("a prune row, and no other, needs an hours cap")
     cap = row[unit]
     if not isinstance(cap, int) or isinstance(cap, bool) or cap < 0 or \
             (cap == 0 and row["action"] != "report"):
@@ -560,7 +562,7 @@ def measure(row, now):
             continue
         try:
             when = first_line_time(path) if one_file and os.path.isfile(path) else None
-            ages[path] = (now - (when or newest_mtime(path))) / 86400
+            ages[path] = (now - (when or newest_mtime(path))) / (3600 if unit == "hours" else 86400)
         except Gone:
             continue
     past = [p for p, age in ages.items() if age > cap]
