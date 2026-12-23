@@ -9,8 +9,9 @@
   SystemDrawingService.py check            print `systems: N undrawn: N undated: N unchecked: N overcap: N unordered: N unworded: N undefined: N crossed: N unlinked: N
                                            unowned: N unpublished: N stale: N untested: N` on one line; exit 1 unless every count but untested is 0
   SystemDrawingService.py door             the counts a pull request must leave at 0, the ones its own change can break, and
-                                           `selfchecked`: a chart the change both edits and dates, compared with SYSTEMS_BASE
-                                           (default: where the branch left origin/main)
+                                           `selfchecked` (a chart the change both edits and dates) and `unrecorded` (a system that works
+                                           differently with no new prior, or a box reworded in `now` alone), both compared with
+                                           SYSTEMS_BASE (default: where the branch left origin/main)
   SystemDrawingService.py page <out.html>  write the Systems Index page: the directory of systems, and a view each for the overview, the network and every system
   SystemDrawingService.py stamp            record that the page as it builds now is the one published
 """
@@ -993,6 +994,22 @@ def update_note_fault(why):
     return None
 
 
+# A box says what its part does in few words, and never how it has fared so far: a run's history goes stale and tells the
+# owner nothing about how the system works. SYSTEMS.md, Wording, gives both rules.
+BOX_LIMIT = 110
+BOX_SENTENCES = 2
+BOX_HISTORY = re.compile(r"(^|[.!?] )(It|That|This|They|None|Nothing|Its \w+|The drain|No \w+) (has|have) (not|never|been|\w+ed|caught|held|undone|taken|put|begun)\b|\byet\b|\bso far\b|\b20\d\d-\d\d", re.I)
+
+
+def box_faults(text):
+    """Why the words under a box's heading are more than a reader needs, one line each."""
+    words = " ".join(text.split())
+    found = [f"has {len(words)} characters under its heading, over {BOX_LIMIT}"] * (len(words) > BOX_LIMIT)
+    found += [f"has more than {BOX_SENTENCES} sentences"] * (len(re.findall(r"[.!?](\s|$)", words)) > BOX_SENTENCES)
+    found += ["says how it has fared so far instead of what it does"] * bool(BOX_HISTORY.search(words))
+    return found
+
+
 def wording_faults(system):
     """Every name, goal, box and arrow that breaks the wording rules in SYSTEMS.md, one line each."""
     slug, found = system["slug"], []
@@ -1013,6 +1030,9 @@ def wording_faults(system):
                 found.append(f'{slug} {which} box "{heading}" is not in Title Case')
             if rest and not rest.endswith("."):
                 found.append(f'{slug} {which} box "{heading}" does not end its sentence with a period')
+            # The page shows the chart now and the newest prior beside it, so both are held to the same length.
+            if drawing is system["now"] or drawing is newest:
+                found += [f'{slug} {which} box "{heading}" {fault}' for fault in box_faults(rest)]
         # A prior is the record of how a chart was; it meets the arrow grammar once it is copied from a `now` that does.
         # The arrows a gate makes on its flow are worded by the drawing, so its own arrow is read from the entry.
         if which == "now":
@@ -1078,18 +1098,55 @@ def charts_and_dates(data):
     return found
 
 
-def self_checked():
-    """Charts this change both edits and dates as checked. Only a turn that did not make an edit may date it, so the
-    edit waits for a second reader (the judge's next pass) instead of reaching the index as checked on one reading."""
+def base_register():
+    """(the public register this change starts from, None), or (None, why it could not be read)."""
     git = ["git", "-C", str(REPO)]
     base = os.environ.get("SYSTEMS_BASE") or subprocess.run(git + ["merge-base", "HEAD", "origin/main"],
                                                             capture_output=True, text=True).stdout.strip()
     shown = subprocess.run(git + ["show", f"{base}:{DATA.relative_to(REPO)}"], capture_output=True, text=True) if base else None
     if not shown or shown.returncode:
-        return [f"systems.json could not be read at {base or 'the base'} to compare with"]
-    before, after = charts_and_dates(json.loads(shown.stdout)), charts_and_dates(json.loads(DATA.read_text()))
+        return None, f"systems.json could not be read at {base or 'the base'} to compare with"
+    return json.loads(shown.stdout), None
+
+
+def self_checked():
+    """Charts this change both edits and dates as checked. Only a turn that did not make an edit may date it, so the
+    edit waits for a second reader (the judge's next pass) instead of reaching the index as checked on one reading."""
+    base, fault = base_register()
+    if fault:
+        return [fault]
+    before, after = charts_and_dates(base), charts_and_dates(json.loads(DATA.read_text()))
     return [f"{slug} is edited and dated {date} in one change; leave the date for a turn that did not make the edit"
             for slug, (chart, date) in after.items() if slug in before and chart != before[slug][0] and date != before[slug][1]]
+
+
+def workings(system):
+    """What a chart says the system does, apart from its words: its boxes, which loops are missing, its flows and its aim."""
+    now = system["now"]
+    return ({(n[0], len(n) > 4 and n[4] == "miss") for n in now["nodes"]},
+            {tuple(e[:2]) for e in now["edges"] if len(e) < 4 or e[3] == "flow"}, system.get("keep"))
+
+
+def unrecorded():
+    """Edits the page would tell the owner wrongly about: a system that works differently with no new prior, which is never
+    tagged Updated, and a box only reworded whose twin in the newest prior keeps the old words, which is marked Changed."""
+    base, fault = base_register()
+    if fault:
+        return [fault]
+    was, found = {s["slug"]: s for s in base["systems"]}, []
+    for system in json.loads(DATA.read_text())["systems"]:
+        old = was.get(system["slug"])
+        if not old or mark(old) != mark(system):
+            continue
+        if workings(old) != workings(system):
+            found.append(f'{system["slug"]} works differently and has no new prior that says why')
+        labels = lambda drawing: {n[0]: n[1] for n in (drawing or {}).get("nodes", [])}
+        before, now = labels(old["now"]), labels(system["now"])
+        twin, kept = labels(newest_prior(old)), labels(newest_prior(system))
+        found += [f'{system["slug"]} box {name} is reworded in now and not in the newest prior, which had the same words'
+                  for name in now if name in before and now[name] != before[name] and twin.get(name) == before[name] != now[name]
+                  and kept.get(name) != now[name]]
+    return found
 
 
 def read_date(system):
@@ -1126,6 +1183,7 @@ def counts(at_door=False):
                         for s in dated if read_date(s) is None]
     if at_door:
         found["selfchecked"] = self_checked()
+        found["unrecorded"] = unrecorded()
         return found
     today = datetime.date.today()
     found["unchecked"] = [s["slug"] for s in dated
@@ -1161,7 +1219,7 @@ def counts(at_door=False):
 def check(at_door=False):
     found = counts(at_door)
     shown = [name for name in ("undrawn", "undated", "unchecked", "overcap", "unordered", "unworded", "undefined", "crossed", "split", "unlinked", "unowned", "misplaced",
-                               "unpublished", "stale", "selfchecked", "untested") if name in found]
+                               "unpublished", "stale", "selfchecked", "unrecorded", "untested") if name in found]
     print(" ".join([f"systems: {len(load())}"] + [f"{name}: {len(found[name])}" for name in shown]))
     bad = [(name, line) for name in shown if name not in ("unpublished", "untested") for line in found[name]]
     for name, line in bad:
@@ -1217,10 +1275,10 @@ def card_html(system, category, joined):
 
 
 def mark(system):
-    """A short fingerprint of what a reader sees of a system: its name, goal, stock and chart. The page tags a system Updated
-    when this differs from the one it kept the last time that reader opened the chart."""
-    seen = {key: system.get(key) for key in ("name", "goal", "stock", "now")}
-    return hashlib.sha256(json.dumps(seen, sort_keys=True).encode()).hexdigest()[:12]
+    """When what the system does last changed: its newest prior's `until`. The page tags a system Updated when this differs from
+    the one it kept the last time that reader opened the chart, so new wording or a new look tags nothing."""
+    prior = newest_prior(system)
+    return prior["until"] if prior else "first"
 
 
 def last_change(system):
