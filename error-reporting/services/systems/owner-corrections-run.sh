@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The Systems Judge's daily ear: one turn rules on each new message the owner typed in a Claude chat and
 # opens tickets for what a system should learn from it. This script, not the turn, counts the rulings.
-# First a script reads the same chats for a reply that was said twice and tickets the hook behind it.
+# First a script reads the same chats for a reply that was said twice and tickets the hook behind it, and
+# another for a tool call that opened a work site the Work Chrome Door should have stopped.
 set -uo pipefail
 
 ID=owner-corrections
@@ -12,6 +13,7 @@ REPO=$HOME_DIR/corrections-checkout
 WORK=$HOME_DIR/corrections-work
 SERVICE=error-reporting/services/systems/CorrectionService.py
 REPEATS=error-reporting/services/systems/RepeatService.py
+WORK_DOOR=error-reporting/services/systems/WorkChromeLookbackService.py
 LOGS=/home/sunday/routine-logs
 LOG="$LOGS/$ID-$(date -u +%Y%m%dT%H%M%SZ).log"
 MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
@@ -40,6 +42,12 @@ SAID=$(python3 "$REPEATS" 2>&1) || {
   REPEAT_FAULT=${REPEAT_FAULT:-"the count of repeated replies failed: $(tail -1 <<<"$SAID")"}
 }
 echo "$SAID"
+SLIPS=$(python3 "$WORK_DOOR" 2>&1) || {
+  FAULT=$(grep '^fault: ' <<<"$SLIPS" | sed 's/^fault: //' | paste -sd';' -)
+  FAULT=${FAULT:-"the work Chrome look-back failed: $(tail -1 <<<"$SLIPS")"}
+  REPEAT_FAULT=${REPEAT_FAULT:+$REPEAT_FAULT; }$FAULT
+}
+echo "$SLIPS"
 
 rm -f "$WORK/messages.json" "$WORK/rulings.json"
 GOT=$(python3 "$SERVICE" collect "$WORK") || attention "the owner's messages could not be read: $(tail -1 <<<"$GOT")"
