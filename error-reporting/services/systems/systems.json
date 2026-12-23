@@ -6109,6 +6109,48 @@
           ["wrap", "late", "Never told", "miss"]
         ]
       }
+    },
+    {
+      "slug": "desktop-upkeep",
+      "name": "Desktop Upkeep",
+      "project": "The Machines",
+      "goal": "Keep the Mac mini's screen clear, so whoever opens it after days of remote work finds no leftover apps, windows or prompts.",
+      "stock": "A screen leftover is an app, a window or a prompt that remote work opened on the Mac mini and nobody is using. The system wants none.",
+      "keep": "low",
+      "files": [
+        "intelligence:desktop-upkeep/",
+        "~/Library/LaunchAgents/com.taylorurl.desktop-upkeep.plist",
+        "~/.local/share/desktop-upkeep/desktop_upkeep.py",
+        "~/.local/share/desktop-upkeep/state.json",
+        "~/Library/Logs/desktop-upkeep.log",
+        "the mac-desktop-upkeep line in offbox.json"
+      ],
+      "checked": "2026-12-23",
+      "now": {
+        "nodes": [
+          ["work", "Remote Work\nSessions and jobs open apps,\nwindows and prompts on the Mac mini.", 0, 1],
+          ["left", "Screen Leftovers\nAn app, window or prompt left\nopen with nobody using it.", 1, 1, "stock"],
+          ["sweep", "Desktop Sweep\nEvery 5 minutes it looks for leftovers,\nand acts once nobody has touched\nthe Mac mini for 10 minutes.", 1, 2, "part"],
+          ["apps", "Closed Apps\nAn app unused for an hour is quit.\nMail, Messages and others that\njobs read from are hidden.", 2, 0, "part"],
+          ["asks", "Cancelled Prompts\nA prompt that waited 10 minutes\nis cancelled, never approved.", 2, 1, "part"],
+          ["crash", "Crash Notices Off\nEach pass keeps crash notices off, so\na crashed test build leaves none.", 0, 0, "check"],
+          ["stuck", "Stuck Apps\nAn app that refuses to quit\n3 times is hidden and raised.", 3, 0, "check"],
+          ["again", "Repeat Prompts\nA prompt cancelled on 3 days in a week\nis raised with what started before it.", 3, 1, "check"],
+          ["watch", "Off-Pi Watch\nEvery hour the Pi reads the last pass,\nand opens a ticket when passes stop\nor something is raised.", 2, 2, "check", "routine-failure-door"]
+        ],
+        "edges": [
+          ["work", "left", "Leaves open"],
+          ["left", "apps", "Is closed"],
+          ["left", "asks", "Is cancelled"],
+          ["sweep", "left", "Looks for leftovers", "info"],
+          ["crash", "work", "Silences crashes", "info"],
+          ["apps", "stuck", "Refuses to quit", "info"],
+          ["stuck", "watch", "Raises the app", "info"],
+          ["asks", "again", "Comes back", "info"],
+          ["again", "watch", "Raises the prompt", "info"],
+          ["watch", "sweep", "Opens a ticket", "info"]
+        ]
+      }
     }
   ]
 }
