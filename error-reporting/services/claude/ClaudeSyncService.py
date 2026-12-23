@@ -741,6 +741,33 @@ def superseded(host, source, target, diff, synced):
     return out
 
 
+def lift_lessons(host, mini_host, source, kept, synced):
+    """Copies to the Mac mini each kept lessons file whose Mac mini copy is still the one both last agreed on:
+    the machine's copy is then the only change, and a run there wrote it. Returns the names written, which
+    the Pi's copy of the Mac mini's list now carries, so the next machine waits on them like any fresh edit."""
+    files = source.get("files") or {}
+    todo = [rel for rel in kept if not rel.startswith(SECTION) and rel.split("/")[-1] == LESSONS
+            and rel in files and synced.get(rel) == files[rel]["sha"]]
+    if not todo:
+        return []
+    packed = remote(host, "setup-pack", payload={"paths": todo})
+    sending = {rel: base64.b64decode(packed[rel]) for rel in todo if rel in packed}
+    if not sending:
+        return []
+    done = remote(mini_host, "setup-apply", timeout=600, payload={
+        "files": {rel: {"b64": base64.b64encode(data).decode(), "mode": files[rel]["mode"]}
+                  for rel, data in sending.items()},
+        "archive": time.strftime("%Y%m%d")})
+    lifted = []
+    for rel in done.get("copied") or []:
+        if rel not in sending:
+            continue
+        files[rel] = dict(files[rel], sha=hashlib.sha256(sending[rel]).hexdigest(), mtime=source["at"])
+        write_by_rename(source_file(rel), sending[rel])
+        lifted.append(rel)
+    return lifted
+
+
 def setup_payload(source, target, diff, removable, synced, replace=frozenset()):
     """What one machine needs written to match the Mac mini. Returns (payload, names waiting on a Mac mini
     mid-edit, [name, why] for names that can't be copied, names edited on the machine and kept).
@@ -929,7 +956,7 @@ def setup_pass(machines, up, dry_run, state, held_by):
             synced = state.setdefault("setup", {}).setdefault("synced", {}).setdefault(side, {})
             lines, found = setup_machine(machines[side]["ssh"], label, source, for_machine(skip, side),
                                          for_machine(remove, side), shared, apply_on, synced, extras, side,
-                                         headings, "mini" in up)
+                                         headings, "mini" in up, machines["mini"]["ssh"])
             out += lines
             attention += found
         except Offline as error:  # a machine outside SIDES is not probed first, so it is found off here
@@ -974,7 +1001,7 @@ def spent_removes(remove, extras, state, now):
 
 
 def setup_machine(host, label, source, patterns, removable, shared, apply_on, synced, extras, side, headings,
-                  live=True):
+                  live=True, mini_host=None):
     """Compares one machine with the Mac mini and, with apply_on, copies to it and rereads it. Returns (lines
     to print, attention); fills extras[side] (extras left) and headings[side] (its CLAUDE.md headings).
     live is whether source was listed off the Mac mini this run rather than read from the Pi's last copy."""
@@ -989,6 +1016,10 @@ def setup_machine(host, label, source, patterns, removable, shared, apply_on, sy
         return out, attention + lost_hooks(target, label)
     payload, waiting, refused, kept = setup_payload(source, target, diff, removable, synced,
                                                     superseded(host, source, target, diff, synced))
+    # A lesson a run wrote on this machine while the Mac mini's copy stood still goes to the Mac mini, and from
+    # there to every machine; only a lessons file changed on both sides is kept and raised below.
+    lifted = lift_lessons(host, mini_host, source, kept, synced) if live and mini_host else []
+    kept = [rel for rel in kept if rel not in lifted]
     # An edit made on the machine is never lost or overwritten unseen: both copies stay, and each
     # run raises it until a person copies it to the Mac mini or puts the Mac mini's copy back. Against the
     # Pi's last copy of an asleep Mac mini's list, a change made on the Mac mini after that copy and written
@@ -1006,6 +1037,7 @@ def setup_machine(host, label, source, patterns, removable, shared, apply_on, sy
                    label, len(done["copied"]), len(done["sections"]), len(done["hooks_added"]),
                    len(done["removed"]), len(done["hooks_removed"])))
     out += ["  waits (the Mac mini changed it in the last %d min) %s" % (QUIET_SECONDS // 60, n) for n in waiting]
+    out += ["  lesson written on the %s copied to the Mac mini: %s" % (label, n) for n in lifted]
     out += ["  not copied %s: %s" % (n, why) for n, why in refused + done["refused"]]
     attention += ["the setup sync stopped a write on the %s: %s" % (label, why) for why in done["guard"]]
     fresh = remote(host, "setup-list", payload={"skip": patterns})
