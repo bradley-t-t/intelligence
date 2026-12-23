@@ -1,5 +1,5 @@
 [Unit]
-Description=Sweep every machine at 02:00, and catch up each hour on any that was asleep or in use
+Description=Sweep every machine at 02:00 and 14:00, and catch up each hour on any that was asleep or in use
 
 [Timer]
 OnCalendar=*-*-* 02:00:00

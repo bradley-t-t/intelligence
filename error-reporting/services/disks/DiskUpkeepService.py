@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cleans every machine once a day from 02:00, files loose files on the Macs and the PC, and counts caps.json on each run.
+"""Cleans every machine at 02:00 and 14:00, files loose files on the Macs and the PC, and counts caps.json on each run.
 Args: --dry-run, --force, --device <name>, show, caps <machine>; only self-rebuilding junk is deleted."""
 
 import base64
@@ -113,13 +113,13 @@ def unlisted(rows):
             if size >= UNLISTED_FLOOR:
                 found.append("@unlisted %s %d bytes with no caps.json row" % (shown(path), size))
     return sorted(found), len(found)
-SLOW_ROW = 5            # seconds: a row slower than this is counted once a day, and carried in between
+SLOW_ROW = 5            # seconds: a row slower than this is counted twice a day, and carried in between
 DEFER_HOURS = 24        # an item a row cannot act on yet (open, too young) is unfixed only after this long
 DEFER_KEEP = 20         # first-deferred times kept per row; the oldest are kept, so their clocks run on
 DEFERRED = ("open", "recent")  # skip reasons that pass by themselves
 GIB = 1024 ** 3
 
-RUN_HOUR = 2            # the day's clean starts at 02:00; later runs only catch up
+RUN_HOURS = (2, 14)     # a clean starts at 02:00 and at 14:00; the runs between only catch up
 DEEP_WEEKDAY = 6        # Sunday: Windows also clears superseded updates, which is slow
 GONE_AFTER = 20 * 3600  # an app missing this long, over two runs, counts as uninstalled
 HISTORY_DAYS = 30
@@ -145,12 +145,11 @@ def gb(n):
 
 
 def cycle_start(now):
-    """Today's 02:00, or yesterday's before then: a machine cleaned since is done for the day."""
+    """The newest 02:00 or 14:00 gone by: a machine cleaned since is done until the next one."""
     moment = datetime.fromtimestamp(now)
-    start = moment.replace(hour=RUN_HOUR, minute=0, second=0, microsecond=0)
-    if moment < start:
-        start -= timedelta(days=1)
-    return start.timestamp()
+    starts = [moment.replace(hour=hour, minute=0, second=0, microsecond=0) - timedelta(days=back)
+              for back in (0, 1) for hour in RUN_HOURS]
+    return max(start for start in starts if start <= moment).timestamp()
 
 
 def is_low(free, total):
@@ -268,7 +267,10 @@ def clean(device, entry, now, dry, force):
     if not dry and not force and entry.get("last_ok", 0) >= cycle_start(now):
         return None
     kind = device["kind"]
-    deep = kind == "windows" and datetime.fromtimestamp(now).weekday() == DEEP_WEEKDAY
+    today = datetime.fromtimestamp(now)
+    # The slow one runs once that day, on the first clean that reaches the PC.
+    deep = kind == "windows" and today.weekday() == DEEP_WEEKDAY and \
+        entry.get("deep_on") != today.strftime("%Y-%m-%d")
     timeout = device.get("timeout_seconds", 3600 if deep else 1800)
     findings = entry.setdefault("findings", {})
     try:
@@ -319,6 +321,8 @@ def clean(device, entry, now, dry, force):
     entry["findings"] = {key: {"text": text, "since": findings.get(key, {}).get("since", now)}
                          for key, text in current.items()}
     entry["last_ok"] = now
+    if deep:
+        entry["deep_on"] = today.strftime("%Y-%m-%d")
     entry.pop("misses_since", None)
     entry.pop("last_error", None)
     entry["last"] = {"at": now, "freed": freed, "moved": moved, "free": free, "total": total,
@@ -934,7 +938,7 @@ def report_row(key):
 
 def caps_for(device, rows, dry, saved, now):
     """One machine's count: its lines and @caps numbers, or why it failed (never affects the clean).
-    A row slower than SLOW_ROW is counted once a day after 02:00 and carried in between."""
+    A row slower than SLOW_ROW is counted after 02:00 and after 14:00, and carried in between."""
     rows = rows_for(rows, caps_machine(device))
     if not rows:
         return None
@@ -1003,7 +1007,7 @@ def caps_for(device, rows, dry, saved, now):
 
 
 def file_loose(device, entry, now, dry, force):
-    """Runs filing.py on a Mac or the PC once a day: loose files go into layout.json's folders under
+    """Runs filing.py on a Mac or the PC after 02:00 and after 14:00: loose files go into layout.json's folders under
     one naming style. Returns a line for the log, or None when there is nothing to say."""
     if device["kind"] not in ("mac", "windows") or \
             (not dry and not force and entry.get("filed_at", 0) >= cycle_start(now)):
@@ -1040,8 +1044,8 @@ def clean_and_count(device, entry, now, dry, force, rows, caps_dry, saved):
     """Cleans one machine when due, then counts its caps every run. caps_dry alone decides
     whether caps act (caps.json's dry flag, or True under --dry-run)."""
     # misses_since means the machine did not answer last run, so it gets the short connect wait;
-    # the 02:00 clean always gives the full wait, so a slow machine is locked out a day at most.
-    missed = entry.get("misses_since") and datetime.fromtimestamp(now).hour != RUN_HOUR
+    # the 02:00 and 14:00 cleans always give the full wait, so a slow machine is locked out half a day at most.
+    missed = entry.get("misses_since") and datetime.fromtimestamp(now).hour not in RUN_HOURS
     device = dict(device, connect_wait=CONNECT_WAIT_MISSED if missed else CONNECT_WAIT)
     line = clean(device, entry, now, dry, force)
     if not entry.get("misses_since"):
@@ -1194,7 +1198,7 @@ def run_all(dry, force, only):
             with open(LOG_PATH, "a") as log:
                 for line in lines:
                     log.write("%s %s\n" % (stamp, line))
-    print("disk upkeep%s: %s" % (" (dry run)" if dry else "", "; ".join(lines) or "every machine is done for today"))
+    print("disk upkeep%s: %s" % (" (dry run)" if dry else "", "; ".join(lines) or "every machine is done for now"))
     for name, entry in sorted(entries.items()):
         for finding in entry.get("findings", {}).values():
             print("  %s: %s" % (name, finding["text"]))
@@ -1267,7 +1271,7 @@ def run_all(dry, force, only):
             sum(c.get("over", 0) for c in counts), sum(c.get("of", 0) for c in counts))
         # Each machine line up to its first bracket, so no ssh error or address goes in.
         said = "%s; %s" % (caps, "; ".join(line.split(" (")[0] for line in lines)
-                           or "every machine is done for today")
+                           or "every machine is done for now")
         print("ROUTINE-STATUS: ok %s" % (said if len(said) < 140 else said[:136] + "..."))
     return 0
 
