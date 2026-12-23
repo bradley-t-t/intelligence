@@ -125,22 +125,19 @@ def error_monitor(now):
 
 
 SYSTEMS = "error-reporting/services/systems/systems.json"
-# Days before the week's pass a chart whose files are on the Mac may last have been compared: one weekly
-# pass the Mac slept through.
+# Days before the day's passes a chart whose files are on the Mac may last have been compared: the MacBook can
+# sleep through a week of passes.
 MAC_DAYS = 8
 
 
 def systems_drawings_check(now):
-    """Due is every chart on main at the end of yesterday, the overview included. Met is each one compared in the
-    last weekly pass that has had all its tries, Sunday evening to the end of Monday: dated since that Sunday, or
-    edited since then and so waiting for the next pass to read it as a second reader, or, for a chart whose files
-    are on the Mac, dated within 8 days before it."""
+    """Due is every chart on main at the end of yesterday, the overview included. Met is each one compared by
+    yesterday's passes, 6 AM and 6 PM: dated that day, or edited that day and so waiting for the next pass to read
+    it as a second reader, or, for a chart whose files are on the Mac, dated within 8 days before it."""
     sys.path.insert(0, os.path.join(REPO, "error-reporting/services/systems"))
     from SystemDrawingService import charts_and_dates
     run("git", "-C", REPO, "fetch", "-q", "origin")
     day = (now.astimezone() - datetime.timedelta(days=1)).date()
-    # The newest Monday that has ended, and the Sunday its pass began.
-    began = day - datetime.timedelta(days=day.weekday() + 1)
 
     def at(moment_text):
         sha = run("git", "-C", REPO, "rev-list", "-1", "--before=" + moment_text, "origin/main").strip()
@@ -153,18 +150,18 @@ def systems_drawings_check(now):
             sha = (run("git", "-C", REPO, "rev-list", "--reverse", "origin/main", "--", SYSTEMS).split() or [sha])[0]
         return json.loads(run("git", "-C", REPO, "show", "%s:%s" % (sha, SYSTEMS)))
 
-    start, end = at("%s 00:00" % began), at("%s 23:59:59" % day)
+    start, end = at("%s 00:00" % day), at("%s 23:59:59" % day)
     before = charts_and_dates(start)
     mac = {s["slug"] for s in end["systems"]
            if any(isinstance(f, str) and f.startswith("~") for f in s.get("files", []))}
     misses = []
     found = charts_and_dates(end)
     for slug, (chart, date) in found.items():
-        if (date or "") >= began.isoformat() or slug not in before or chart != before[slug][0]:
+        if (date or "") >= day.isoformat() or slug not in before or chart != before[slug][0]:
             continue
         if slug in mac:
             try:
-                if (began - datetime.date.fromisoformat(date or "")).days <= MAC_DAYS:
+                if (day - datetime.date.fromisoformat(date or "")).days <= MAC_DAYS:
                     continue
             except ValueError:
                 pass

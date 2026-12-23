@@ -3,7 +3,7 @@
 
   sync [--dry-run] [--receipt <path>]
                      open a ticket for each `miss` box that has none, and close each ticket whose box
-                     is no longer a `miss` (the weekly judge drew it as a feedback loop, or it left the chart)
+                     is no longer a `miss` (the systems judge drew it as a feedback loop, or it left the chart)
   gap <history> [--receipt <path>]
                      add today's count to the history file and say whether any missing loop has been
                      built since the count before; exits 1 when none has, when one nobody has started is
@@ -21,7 +21,7 @@ list, naming every key the two disagree on. An older receipt, or none, masks not
 to the list, so a ticket closed by hand still reads as unticketed the next day.
 
 One ticket per box needs two things of `sync`, because two routines call it from their own checkouts
-under their own locks - the systems judge, which syncs once its weekly turn has ended, and the Loop Builder every ten minutes, which syncs as it starts. Nothing in either lock keeps
+under their own locks - the systems judge, which syncs once its turn has ended, and the Loop Builder every ten minutes, which syncs as it starts. Nothing in either lock keeps
 them off each other, and on 2026-12-09 at 01:00 they both read the list before either had written and
 each opened a ticket for all four missing boxes. So `sync` and `gap` hold one machine-wide lock, SYNC_DIR
 / "lock", for as long as they run; and `sync` records every ticket it opens in SYNC_DIR / "created.json",
@@ -46,8 +46,9 @@ import SystemRegistryService as register  # noqa: E402
 LABEL = "loop"
 KEY = re.compile(r"\(loop:([\w.-]+/[\w.-]+)\)\s*$")
 CHART_URL = "https://github.com/bradley-t-t/intelligence/blob/main/error-reporting/services/systems/drawings/%s.svg"
-# Days back the count is read against: the drain has to have moved since then.
-STILL_DAYS = 1
+# Days back the count is read against: the drain has to have moved since then. A built loop can wait days
+# for the event that proves it, so a day with nothing closed is not a stop.
+STILL_DAYS = 7
 # Days a missing loop may wait with nobody on it before the run reports it. A ticket labelled `built`
 # waits on the judge's proof instead, which is the system working, so its age is not counted here.
 UNBUILT_DAYS = 3
@@ -183,7 +184,7 @@ def body(system, label):
                        else "`SystemDrawingService.py chat %s`" % system["slug"]),
         "",
         "The Loop Builder builds missing loops each night, worst first. This ticket closes on its own once the "
-        "daily systems judge draws this box as a feedback loop, which it does only after a real run has carried the loop's own code. "
+        "systems judge draws this box as a feedback loop, which it does only after a real run has carried the loop's own code. "
         "A builder saying it is done does not close it.",
     ])
 

@@ -7,7 +7,7 @@ set -uo pipefail
 ID=owner-corrections
 HOME_DIR=/home/sunday/systems-judge
 PROMPT=$HOME_DIR/$ID.prompt.md
-# Its own checkout, so it never moves the weekly pass's branch.
+# Its own checkout, so it never moves the judge's branch.
 REPO=$HOME_DIR/corrections-checkout
 WORK=$HOME_DIR/corrections-work
 SERVICE=error-reporting/services/systems/CorrectionService.py
