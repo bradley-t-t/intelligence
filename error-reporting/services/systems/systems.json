@@ -1460,10 +1460,11 @@
       "slug": "finish-loop",
       "name": "Finish Loop",
       "project": "Claude Setup",
-      "goal": "Make every turn where the owner asked for work end with nothing left open, so the owner never has to ask twice, and never push a turn into work the owner did not ask for.",
+      "goal": "Make every turn where the owner asked for work end with nothing left open, so the owner never has to ask twice, never push a turn into work the owner did not ask for, and never give the owner the same reply twice.",
       "stock": "Open work is every unfinished step of work the owner asked for in a turn, and any words in that turn's closing message that leave the work for later. A turn where the owner only asked a question has none. The system tries to have none when a turn ends.",
       "keep": "low",
-      "files": ["~/.claude/hooks/finish-loop.py", "~/.claude/settings.json", "~/.claude/state/finish-loop/", "intelligence:error-reporting/services/claude/ClaudeSyncService.py", "intelligence:error-reporting/constants/claude/skip.txt"],
+      "files": ["~/.claude/hooks/finish-loop.py", "~/.claude/settings.json", "~/.claude/state/finish-loop/", "intelligence:error-reporting/services/claude/ClaudeSyncService.py", "intelligence:error-reporting/constants/claude/skip.txt", "intelligence:error-reporting/services/systems/RepeatService.py"],
+      "apart": [["systems-directory", "The repeat count sits in the same folder as the index and never reads or changes it."]],
       "checked": "2026-12-21",
       "now": {
         "nodes": [
@@ -1473,13 +1474,14 @@
           ["end", "The Turn Ends\nThe chat keeps one\nclosing message.", 3, 0],
           ["start", "Session Start Check\nIt reports give-ups, false alarms,\nhook errors and the owner's catches\nfrom the past week.", 0, 1, "check"],
           ["door", "Door Check\nIt refuses the wrap-up call\nwhile steps are open, up to\nthree times a turn.", 1, 1, "gate"],
-          ["screen", "Screen Check\nIt hides a message that\nwould be sent back.", 2, 1, "gate"],
-          ["hook", "Stop Hook\nIt sends a turn back up to five\ntimes for open steps and twice\nfor wording.", 3, 1, "gate"],
+          ["screen", "Repeat Check\nIt keeps a reply that is\nalready on screen from\nbeing drawn again.", 2, 1, "gate"],
+          ["hook", "Stop Hook\nIt sends a turn back up to five times\nfor open steps and once for wording,\nand never asks for a reply again.", 3, 1, "gate"],
           ["unlisted", "Unlisted Work\nA turn that changes files with no\ntask list is sent back once to\nlist its work, so the step\nchecks can see it.", 0, 2, "gate"],
           ["false", "Turn Log\nIt keeps 300 lines of what the hooks\ndid, and marks a refusal over steps\nalready done as a false alarm.", 1, 2, "check"],
           ["sync", "Setup Sync\nEvery hour it copies the script and\nraises one that is missing, will not\nrun or has lost a hook line.", 3, 2, "part", "claude-setup-sync"],
           ["slip", "A Record of Slips\nThe hook logs a prompt where the\nowner catches leftover work or\nwork nobody asked for.", 1, 3, "check"],
-          ["ask", "Work Request Check\nIt reads the owner's prompt and holds\nonly a turn that asked for work, and\nlogs a question turn that changed files.", 2, 3, "check"]
+          ["ask", "Work Request Check\nIt reads the owner's prompt and holds\nonly a turn that asked for work. It tells\na question how short its answer must\nbe before the answer is written.", 2, 3, "check"],
+          ["repeats", "Repeat Count\nEach evening a script reads the chats\non every computer for a reply said\ntwice, and opens a ticket to fix the\nhook that asked for it.", 3, 3, "check", ["owner-corrections", "error-tickets"]]
         ],
         "edges": [
           ["steps", "open", "Adds"],
@@ -1495,10 +1497,46 @@
           ["screen", "done>end", "Holds", "info"],
           ["unlisted", "done>end", "Sends back", "info"],
           ["hook", "done>end", "Sends back", "info"],
-          ["hook", "false", "Logs", "info"]
+          ["hook", "false", "Logs", "info"],
+          ["repeats", "hook", "Opens a ticket", "info"]
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-22",
+          "why": "A reply is now written once, because the word limit used to send back answers you had already read, so you no longer read the same thing twice.",
+          "nodes": [
+            ["steps", "New Steps\nA rule in CLAUDE.md has every\nworking turn list as steps what\nthe request needs, and nothing\nit only noticed nearby.", 0, 0, "part", "rules-and-memory"],
+            ["open", "Open Work\nThey are open steps and leftover\nwording in a turn the owner\nasked for work.", 1, 0, "stock"],
+            ["done", "Completed Steps", 2, 0],
+            ["end", "The Turn Ends\nThe chat keeps one\nclosing message.", 3, 0],
+            ["start", "Session Start Check\nIt reports give-ups, false alarms,\nhook errors and the owner's catches\nfrom the past week.", 0, 1, "check"],
+            ["door", "Door Check\nIt refuses the wrap-up call\nwhile steps are open, up to\nthree times a turn.", 1, 1, "gate"],
+            ["screen", "Screen Check\nIt hides a message that\nwould be sent back.", 2, 1, "gate"],
+            ["hook", "Stop Hook\nIt sends a turn back up to five\ntimes for open steps and twice\nfor wording.", 3, 1, "gate"],
+            ["unlisted", "Unlisted Work\nA turn that changes files with no\ntask list is sent back once to\nlist its work, so the step\nchecks can see it.", 0, 2, "gate"],
+            ["false", "Turn Log\nIt keeps 300 lines of what the hooks\ndid, and marks a refusal over steps\nalready done as a false alarm.", 1, 2, "check"],
+            ["sync", "Setup Sync\nEvery hour it copies the script and\nraises one that is missing, will not\nrun or has lost a hook line.", 3, 2, "part", "claude-setup-sync"],
+            ["slip", "A Record of Slips\nThe hook logs a prompt where the\nowner catches leftover work or\nwork nobody asked for.", 1, 3, "check"],
+            ["ask", "Work Request Check\nIt reads the owner's prompt and holds\nonly a turn that asked for work, and\nlogs a question turn that changed files.", 2, 3, "check"]
+          ],
+          "edges": [
+            ["steps", "open", "Adds"],
+            ["open", "done", "Is finished"],
+            ["done", "end", "Ends the turn"],
+            ["false", "start", "Is counted", "info"],
+            ["start", "steps", "Warns", "info"],
+            ["sync", "hook", "Checks", "info"],
+            ["ask", "hook", "Picks the turns", "info"],
+            ["slip", "false", "Logs slips", "info"],
+            ["door", "done>end", "Refuses", "info"],
+            ["door", "false", "Logs", "info"],
+            ["screen", "done>end", "Holds", "info"],
+            ["unlisted", "done>end", "Sends back", "info"],
+            ["hook", "done>end", "Sends back", "info"],
+            ["hook", "false", "Logs", "info"]
+          ]
+        },
         {
           "until": "2026-12-10",
           "why": "A turn now lists only the steps your request needs, because work it noticed nearby used to become steps too, so turns stop growing past what you asked for.",
@@ -1558,44 +1596,6 @@
           "edges": [
             ["steps", "open", "Adds"],
             ["open", "done", "Is finished"],
-            ["done", "end", "Ends the turn"],
-            ["open", "door", "Is checked", "info"],
-            ["door", "done", "Refuses", "info"],
-            ["door", "screen", "Allows", "info"],
-            ["screen", "hook", "Hands it on", "info"],
-            ["hook", "done", "Sends back", "info"],
-            ["hook", "end", "Allows", "info"],
-            ["door", "false", "Logs", "info"],
-            ["hook", "false", "Logs", "info"],
-            ["false", "start", "Is counted", "info"],
-            ["start", "steps", "Warns", "info"],
-            ["sync", "hook", "Checks", "info"],
-            ["slip", "false", "Logs slips", "info"],
-            ["unlisted", "open", "Not listed", "miss"],
-            ["ask", "steps>open", "Reads the prompt", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-07",
-          "why": "The arrow out of the stock now says Is finished. It said Works, but the turn does the work and the open steps just get finished.",
-          "nodes": [
-            ["steps", "New Steps\nA rule in CLAUDE.md has every\nworking turn list related work\nas steps.", 0, 0, "part", "rules-and-memory"],
-            ["open", "Open Work\nThey are open steps and leftover\nwording in a turn the owner\nasked for work.", 1, 0, "stock"],
-            ["done", "Completed Steps", 2, 0],
-            ["end", "The Turn Ends\nThe chat keeps one\nclosing message.", 3, 0],
-            ["start", "Session Start Check\nIt reports give-ups, false alarms,\nhook errors and the owner's catches\nfrom the past week.", 0, 1, "check"],
-            ["door", "Door Check\nIt refuses the wrap-up call\nwhile steps are open, up to\nthree times a turn.", 1, 1, "check"],
-            ["screen", "Screen Check\nIt hides a message that\nwould be sent back.", 2, 1, "check"],
-            ["hook", "Stop Hook\nIt sends a turn back up to five\ntimes for open steps and twice\nfor wording.", 3, 1, "check"],
-            ["unlisted", "Work Never Listed\nA turn that changes files with no\ntask list is sent back once, but a\nturn sent back has gone on with no\nlist, so skipped work can end unseen\nand the owner has to ask again.", 0, 2, "miss"],
-            ["false", "Turn Log\nIt keeps 300 lines of what the hooks\ndid, and marks a refusal over steps\nalready done as a false alarm.", 1, 2, "check"],
-            ["sync", "Setup Sync\nEvery hour it copies the script and\nraises one that is missing, will not\nrun or has lost a hook line.", 3, 2, "check", "claude-setup-sync"],
-            ["slip", "A Record of Slips\nThe hook logs a prompt where the\nowner catches leftover work or\nwork nobody asked for.", 1, 3, "check"],
-            ["ask", "Work Request Check\nIt reads the owner's prompt and holds\nonly a turn that asked for work, and\nlogs a question turn that changed files.", 2, 3, "check"]
-          ],
-          "edges": [
-            ["steps", "open", "Adds"],
-            ["open", "done", "Works"],
             ["done", "end", "Ends the turn"],
             ["open", "door", "Is checked", "info"],
             ["door", "done", "Refuses", "info"],
