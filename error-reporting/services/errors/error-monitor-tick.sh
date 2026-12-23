@@ -94,4 +94,8 @@ fi
 [ "${OPEN:-0}" -gt 0 ] || [ "${STALE:-0}" -gt 0 ] || [ "${PARKED:-0}" -gt 0 ] \
   || [ "${STALLED:-0}" -gt 0 ] || [ "${STALLED_DEAD:-0}" -gt 0 ] || [ "${ALERTS:-0}" -gt 0 ] || exit 0
 
+# A stall is settled by judging that no route is left, which the local model is not trusted with.
+if [ "${STALLED:-0}" -gt 0 ] || [ "${STALLED_DEAD:-0}" -gt 0 ] || [ "${ALERTS:-0}" -gt 0 ]; then
+  export LOCAL_FIRST=off
+fi
 exec flock -n -E 75 "$LOCK" $HOME/bin/error-monitor-run.sh
