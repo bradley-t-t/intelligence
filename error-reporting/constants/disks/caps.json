@@ -50,6 +50,7 @@
     {"machine": "mac", "path": "~/Library/Logs/*.log", "lines": 5000, "each": true, "action": "trim"},
     {"machine": "mac", "path": "~/.claude/skills/*/lessons.md", "lines": 24, "action": "report"},
     {"machine": "mac", "path": "~/Locust/*/", "count": 10, "action": "archive"},
+    {"machine": "mac", "path": "~/.runelite/combat-hotkeys/combat-log/*.jsonl", "days": 90, "action": "archive"},
     {"machine": "mac", "path": "~/Archives/caps-*", "days": 30, "action": "expire"},
     {"machine": "mac", "path": "~/Archives", "bytes": 2147483648, "action": "report"},
     {"machine": "pc",  "path": "~/.claude/projects/**/*.jsonl", "days": 30, "action": "archive"},
