@@ -491,7 +491,7 @@ def cap_items(row):
         items = [full]
     else:
         items = []
-    skip = row.get("skip", [])
+    skip = row.get("skip", []) + row.get("ours", [])
     skipped = [p for p in items if any(fnmatch.fnmatch(os.path.basename(p), s) for s in skip)]
     # A skipped link (a routine's -latest.log) also keeps the file it points to in the same folder.
     targets = {os.path.realpath(p) for p in skipped if os.path.islink(p) and

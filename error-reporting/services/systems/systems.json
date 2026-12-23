@@ -334,7 +334,7 @@
       "goal": "Make sure no routine on the Pi can fail, die or never start without a ticket being opened and worked until the next run is clean.",
       "stock": "An open problem is a routine run that failed, stopped partway or never started, and has not had a clean run since. A run skipped while one shared cause holds is not a problem of its own; that cause is the one problem. The system tries to keep this at zero.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/routines/RoutineRunService.py", "intelligence:error-reporting/services/routines/RoutineSharedHoldService.py", "intelligence:error-reporting/services/routines/RoutineLedgerService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogService.py", "intelligence:error-reporting/services/routines/RoutineDeliverService.py", "intelligence:error-reporting/services/routines/routine-repair.sh", "intelligence:error-reporting/services/routines/routine-repair-sweep.sh", "intelligence:error-reporting/constants/routines/routine-repair.prompt.md", "intelligence:error-reporting/services/routines/RoutineNoteService.py", "intelligence:error-reporting/services/routines/RoutinePromptService.py", "pi:~/offbox-watch/prompts/", "intelligence:error-reporting/services/routines/RoutineOffboxWatchService.py", "intelligence:error-reporting/constants/routines/offbox.json", "~/.claude/scheduled-tasks/routine-watch/", "intelligence:.github/workflows/pi-heartbeat.yml", "intelligence:error-reporting/services/uptime/HeartbeatService.py", "intelligence:error-reporting/services/errors/StatusFeedService.py", "pi:crontab repair-sweep", "pi:crontab offbox-watch", "pi:crontab routine-watchdog.py", "the claude.ai task Morning Reports", "intelligence:error-reporting/services/routines/RoutineStatusLineCheck.py"],
+      "files": ["intelligence:error-reporting/services/routines/RoutineRunService.py", "intelligence:error-reporting/services/routines/RoutineSharedHoldService.py", "intelligence:error-reporting/services/routines/RoutineLedgerService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogService.py", "intelligence:error-reporting/services/routines/RoutineDeliverService.py", "intelligence:error-reporting/services/routines/routine-repair.sh", "intelligence:error-reporting/services/routines/routine-repair-sweep.sh", "intelligence:error-reporting/constants/routines/routine-repair.prompt.md", "intelligence:error-reporting/services/routines/RoutineNoteService.py", "intelligence:error-reporting/services/routines/RoutinePromptService.py", "pi:~/offbox-watch/prompts/", "intelligence:error-reporting/services/routines/RoutineOffboxWatchService.py", "intelligence:error-reporting/constants/routines/offbox.json", "~/.claude/scheduled-tasks/routine-watch/", "intelligence:.github/workflows/pi-heartbeat.yml", "intelligence:error-reporting/services/uptime/HeartbeatService.py", "intelligence:error-reporting/services/errors/StatusFeedService.py", "pi:crontab repair-sweep", "pi:crontab offbox-watch", "pi:crontab routine-watchdog.py", "the claude.ai task Morning Reports", "intelligence:error-reporting/services/routines/RoutineStatusLineCheck.py", "pi:~/repair-work/ (made by a run)"],
       "checked": "2026-12-22",
       "now": {
         "nodes": [
@@ -488,7 +488,7 @@
       "goal": "Keep every file this repository puts on the Pi the same as main, so no routine runs yesterday's instructions.",
       "stock": "An out-of-date file is one this repository installs on the Pi whose content is not what main says. The system wants none.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/routines/routine-install.sh", "intelligence:.github/workflows/routines.yml", "intelligence:error-reporting/services/routines/RoutineRunService.py", "installed.tsv beside the routine prompts, the list of every file this repository puts on the Pi", "not-installed.tsv beside installed.tsv, the files kept off the Pi on purpose, each with its reason", "intelligence:error-reporting/services/jobs/", "intelligence:error-reporting/constants/jobs/"],
+      "files": ["intelligence:error-reporting/services/routines/routine-install.sh", "intelligence:.github/workflows/routines.yml", "intelligence:error-reporting/services/routines/RoutineRunService.py", "installed.tsv beside the routine prompts, the list of every file this repository puts on the Pi", "not-installed.tsv beside installed.tsv, the files kept off the Pi on purpose, each with its reason", "intelligence:error-reporting/services/jobs/", "intelligence:error-reporting/constants/jobs/", "pi:~/routine-install/ (made by a run)"],
       "checked": "2026-12-22",
       "now": {
         "nodes": [
@@ -746,7 +746,7 @@
       "goal": "Turn every site error, slow page and broken routine script into a ticket, and work the queue until nothing is waiting.",
       "stock": "An open ticket is a browser error, a site scoring under 95 on PageSpeed, a site down too long, a timed job that keeps failing, or a fault another routine found and could not fix itself, reported and not fixed yet. The system tries to keep the list empty.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/tickets/TicketService.py", "intelligence:error-reporting/services/tickets/StallService.py", "intelligence:error-reporting/services/errors/", "intelligence:error-reporting/services/routines/RoutineSalvageService.py", "intelligence:error-reporting/constants/errors/", "intelligence:error-reporting/services/uptime/", "intelligence:error-reporting/services/jobs/", "intelligence:error-reporting/constants/jobs/", "pi:/etc/systemd/system/uptime-monitor.timer", "pi:crontab error-monitor", "pi:crontab job-watch", "TaylorURL/taylorurl-com:vercel.json", "TaylorURL/taylorurl-com:api/billing-reminders.js", "TaylorURL/taylorurl-com:.github/workflows/portfolio-captures.yml", "the timed jobs Job Watch reads: pg_cron in the TaylorURL, Speedway 146 and Smyrna Tools Supabase projects, and the Vercel crons of Tire Tracker and Root & Rise", "TaylorURL/tiretracker:.github/workflows/security-scan.yml", "~/.claude/scheduled-tasks/routine-watch/SKILL.md"],
+      "files": ["intelligence:error-reporting/services/tickets/TicketService.py", "intelligence:error-reporting/services/tickets/StallService.py", "intelligence:error-reporting/services/errors/", "intelligence:error-reporting/services/routines/RoutineSalvageService.py", "intelligence:error-reporting/constants/errors/", "intelligence:error-reporting/services/uptime/", "intelligence:error-reporting/services/jobs/", "intelligence:error-reporting/constants/jobs/", "pi:/etc/systemd/system/uptime-monitor.timer", "pi:crontab error-monitor", "pi:crontab job-watch", "TaylorURL/taylorurl-com:vercel.json", "TaylorURL/taylorurl-com:api/billing-reminders.js", "TaylorURL/taylorurl-com:.github/workflows/portfolio-captures.yml", "the timed jobs Job Watch reads: pg_cron in the TaylorURL, Speedway 146 and Smyrna Tools Supabase projects, and the Vercel crons of Tire Tracker and Root & Rise", "TaylorURL/tiretracker:.github/workflows/security-scan.yml", "~/.claude/scheduled-tasks/routine-watch/SKILL.md", "pi:~/work/ (made by a run)"],
       "checked": "2026-12-12",
       "now": {
         "nodes": [
@@ -1080,7 +1080,7 @@
       "goal": "Keep every machine Device Guard has not retired, today both Macs, the Pi, the PC and the Cube, from running low on space with every path that grows under its cap. Keep the files on both Macs and the PC in one layout with one naming style.",
       "stock": "Clutter is what a machine Device Guard has not retired holds that should be gone or somewhere else: junk, a folder or log that keeps growing, anything in a .claude folder that is not on its list, and, on both Macs and the PC, a file a day old left loose or named off the standard. The system wants as little of it as it can get.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/disks/", "intelligence:error-reporting/constants/disks/caps.json", "intelligence:error-reporting/constants/disks/layout.json", "pi:~/device-guard/config.json", "pi:~/device-guard/state.json", "pi:/etc/systemd/system/machine-sweep.timer", "pi:/etc/systemd/system/disk-upkeep.service"],
+      "files": ["intelligence:error-reporting/services/disks/", "intelligence:error-reporting/constants/disks/caps.json", "intelligence:error-reporting/constants/disks/layout.json", "pi:~/device-guard/config.json", "pi:~/device-guard/state.json", "pi:/etc/systemd/system/machine-sweep.timer", "pi:/etc/systemd/system/disk-upkeep.service", "pi:~/Archives/ (made by a run)", "pi:~/backups/"],
       "checked": "2026-12-22",
       "now": {
         "nodes": [
@@ -1278,7 +1278,7 @@
       "goal": "Keep the Claude setup the same on the MacBook, the Mac mini, the Pi and the PC, so a rule, a skill, a hook or a reply style changed on one works on all four.",
       "stock": "A setup difference is a rule, a skill, a hook, a reply style, a shared setting, a memory note, a plugin or a connector that is not the same on the machines that share it, an expired sign-in on the PC, or a Mac or PC that has left bypass mode. The system tries to have none.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/claude/private-sync.sh", "intelligence:error-reporting/services/claude/ClaudeSyncService.py", "intelligence:error-reporting/services/claude/ClaudeProbeService.py", "intelligence:error-reporting/services/claude/claude-sync-run.sh", "intelligence:error-reporting/constants/claude/skip.txt", "intelligence:error-reporting/services/claude/claude-upkeep-run.sh", "intelligence:error-reporting/services/claude/ClaudeBypassGuardTaskSetup.ps1", "~/.claude/tools/bypass-guard.py", "pi:crontab claude-sync", "sunday:ops/claude-update-tick.sh", "pi:~/bin/claude-update-tick.sh", "the PC's own hooks the Mac lacks: prune-worktrees.sh, github-no-attribution.py, mc-write-guard.sh and comment-pass.py, in the PC's .claude scripts and tools folders", "the PC's own skills the Mac lacks: avoid-ai-writing, clean, design, english, markdowner, open, prompt, rethink, ssh and writing-comments, in the PC's .claude skills folder", "~/Library/LaunchAgents/com.taylorurl.claude-bypass-guard.plist", "the PC's scheduled task Claude Bypass Guard"],
+      "files": ["intelligence:error-reporting/services/claude/private-sync.sh", "intelligence:error-reporting/services/claude/ClaudeSyncService.py", "intelligence:error-reporting/services/claude/ClaudeProbeService.py", "intelligence:error-reporting/services/claude/claude-sync-run.sh", "intelligence:error-reporting/constants/claude/skip.txt", "intelligence:error-reporting/services/claude/claude-upkeep-run.sh", "intelligence:error-reporting/services/claude/ClaudeBypassGuardTaskSetup.ps1", "~/.claude/tools/bypass-guard.py", "pi:crontab claude-sync", "sunday:ops/claude-update-tick.sh", "pi:~/bin/claude-update-tick.sh", "the PC's own hooks the Mac lacks: prune-worktrees.sh, github-no-attribution.py, mc-write-guard.sh and comment-pass.py, in the PC's .claude hooks and tools folders", "the PC's own skills the Mac lacks: avoid-ai-writing, clean, design, english, markdowner, open, prompt, rethink, ssh and writing-comments, in the PC's .claude skills folder", "~/Library/LaunchAgents/com.taylorurl.claude-bypass-guard.plist", "the PC's scheduled task Claude Bypass Guard", "pi:~/.claude/config/machine.env", "~/.claude/output-styles/", "pi:~/.claude/state/claude-sync-archive/ (made by a run)", "~/.claude/docs/ (kept on the PC)", "~/.claude/state/comment-pass/ (kept on the PC)"],
       "checked": "2026-12-21",
       "now": {
         "nodes": [
@@ -1745,7 +1745,7 @@
       "goal": "Keep the standing rules Claude works by true and short, so every session does what the owner asked without being told again.",
       "stock": "The rules are the lines in CLAUDE.md and the memory notes that tell Claude how to work. The system keeps them true and few: at most 30 notes in a folder.",
       "keep": "low",
-      "files": ["~/.claude/CLAUDE.md", "~/.claude/projects/-Users-trentbtaylor-mini/memory/", "intelligence:error-reporting/services/memory/", "intelligence:error-reporting/constants/memory/memory-prune.prompt.md", "pi:crontab memory-prune", "intelligence:error-reporting/constants/claude/skip.txt", "pi:~/.claude/mac-notes/ (made by a run)", "~/.claude/projects/*/memory/"],
+      "files": ["~/.claude/CLAUDE.md", "~/.claude/projects/-Users-trentbtaylor-mini/memory/", "intelligence:error-reporting/services/memory/", "intelligence:error-reporting/constants/memory/memory-prune.prompt.md", "pi:crontab memory-prune", "intelligence:error-reporting/constants/claude/skip.txt", "pi:~/.claude/memory-notes/ (made by a run)", "~/.claude/projects/*/memory/"],
       "checked": "2026-12-21",
       "now": {
         "nodes": [
@@ -2542,7 +2542,7 @@
       "goal": "Keep the Sunday server on the Pi running the newest main, and never install a build that fails the replay, a past conversation run again as a test.",
       "stock": "The server is behind by every change on main that the Sunday server on the Pi is not running yet. The system tries to keep this at zero.",
       "keep": "low",
-      "files": ["sunday:deploy/deploy-server.sh", "sunday:deploy/deploy-car.sh", "sunday:ops/voice-autodeploy.sh", "sunday:server/__tests__/VoiceServer.test.py", "pi:crontab voice-autodeploy"],
+      "files": ["sunday:deploy/deploy-server.sh", "sunday:deploy/deploy-car.sh", "sunday:ops/voice-autodeploy.sh", "sunday:server/__tests__/VoiceServer.test.py", "pi:crontab voice-autodeploy", "pi:~/voice-src/ (made by a run)"],
       "checked": "2026-12-13",
       "now": {
         "nodes": [
@@ -2836,7 +2836,7 @@
       "goal": "Answer a spoken question aloud within 2 to 3 seconds.",
       "stock": "A waiting question is one that was asked aloud and has no spoken answer yet, measured by the time until the answer itself begins, a wait line said first not counted. Each one should wait no more than 3 seconds.",
       "keep": "low",
-      "files": ["sunday:server/VoiceServer.py", "sunday:server/services/audits/SpeechAuditService.py", "sunday:server/services/waits/WaitLineService.py", "sunday:server/constants/prompts/wait_line_prompt.md", "sunday:server/services/speech_gates/SpeechGateService.py", "sunday:server/services/repeats/RepeatGuardService.py", "sunday:server/services/facts/FactService.py", "sunday:server/services/watches/GarminService.py", "sunday:server/services/jobs/", "sunday:ops/speech-audit-run.sh", "sunday:ops/work-pickup.py", "sunday:ops/sunday-device-check.py", "pi:crontab speech-audit", "pi:crontab sunday-device-check", "pi:crontab work-pickup", "sunday:car/CarGateway.py", "the PC's scheduled task Sunday", "intelligence:error-reporting/services/routines/RoutineWatchdogService.py"],
+      "files": ["sunday:server/VoiceServer.py", "sunday:server/services/audits/SpeechAuditService.py", "sunday:server/services/waits/WaitLineService.py", "sunday:server/constants/prompts/wait_line_prompt.md", "sunday:server/services/speech_gates/SpeechGateService.py", "sunday:server/services/repeats/RepeatGuardService.py", "sunday:server/services/facts/FactService.py", "sunday:server/services/watches/GarminService.py", "sunday:server/services/jobs/", "sunday:ops/speech-audit-run.sh", "sunday:ops/work-pickup.py", "sunday:ops/sunday-device-check.py", "pi:crontab speech-audit", "pi:crontab sunday-device-check", "pi:crontab work-pickup", "sunday:car/CarGateway.py", "the PC's scheduled task Sunday", "intelligence:error-reporting/services/routines/RoutineWatchdogService.py", "pi:~/sunday-device-check/ (made by a run)"],
       "checked": "2026-12-22",
       "now": {
         "nodes": [
@@ -3053,11 +3053,11 @@
           ["lessons", "Lessons\nThey are read before every\nrun. Past 20 lines, a new\none replaces the weakest.", 3, 0, "check"],
           ["skill", "The /systems Skill\nA rule in CLAUDE.md makes it\nthe one door for every change.", 0, 1, "check", "rules-and-memory"],
           ["builder", "Chart Builder\nIt builds the network and every\nchart from systems.json, and\ncloses each feedback loop.", 1, 1],
-          ["judge", "Systems Judge\nAt 6 AM and 6 PM it compares\nevery chart with the real\nfiles, rules on loops and\ncharts jobs with no entry.", 2, 1, "check", "ship"],
+          ["judge", "Systems Judge\nAt 6 AM and 6 PM it checks each\nchart, job and folder against the\nreal files, and tickets a\nmisleading name.", 2, 1, "check", "ship"],
           ["scope", "Judge Scope Guard\nThe run script reports a change\nthe judge makes to its own rules,\nand any pair newly set apart.", 3, 1, "check"],
           ["gate", "Landing Check\nIt fails a pull request\nwhose chart is missing,\nbadly drawn, wordy, unlinked\nor dated by its own editor.", 0, 2, "gate"],
           ["index", "Systems Index\nIt shows every chart and each\nproblem only the owner can settle,\nand starts a session to fix one.", 1, 2, "part", "error-tickets"],
-          ["count", "Check Count\nIts counts, such as unlinked,\nunpublished and stale, should\nall be 0.", 2, 2, "part"],
+          ["count", "Check Count\nIts counts, such as unlinked\nsystems and folders no system\nholds, should all be 0.", 2, 2, "part"],
           ["verdict", "Verdict From Main\nThe run script reports a\npage 3 days behind, a week\nno loop ticket closes and\na loop nobody started.", 3, 2, "check", "routine-failure-door"],
           ["proof", "Proof of a Comparison\nThe next pass reads each\nchart the judge edited\nbefore it is dated.", 3, 3, "check"],
           ["loops", "Loop Tickets\nEvery missing loop on a chart\nhas one open ticket, closed once\nits box is no longer missing.", 2, 3, "part", "loop-builder"],
@@ -3085,6 +3085,47 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-23T12:50",
+          "why": "Every folder your systems keep must now belong to one of them and say what it holds, because names like mac-notes hid what was inside, so a stray or misleading one gets fixed.",
+          "nodes": [
+            ["change", "A System Changes\nIt is built, changed\nor retired.", 0, 0],
+            ["drawings", "Charts and Links\nA box can point to the\nsystem it stands for.", 1, 0, "stock"],
+            ["gone", "Retired System\nIts entry, links, cap and\nwatch line are removed.", 2, 0, "part", "disk-upkeep"],
+            ["lessons", "Lessons\nThey are read before every\nrun. Past 20 lines, a new\none replaces the weakest.", 3, 0, "check"],
+            ["skill", "The /systems Skill\nA rule in CLAUDE.md makes it\nthe one door for every change.", 0, 1, "check", "rules-and-memory"],
+            ["builder", "Chart Builder\nIt builds the network and every\nchart from systems.json, and\ncloses each feedback loop.", 1, 1],
+            ["judge", "Systems Judge\nAt 6 AM and 6 PM it compares\nevery chart with the real\nfiles, rules on loops and\ncharts jobs with no entry.", 2, 1, "check", "ship"],
+            ["scope", "Judge Scope Guard\nThe run script reports a change\nthe judge makes to its own rules,\nand any pair newly set apart.", 3, 1, "check"],
+            ["gate", "Landing Check\nIt fails a pull request\nwhose chart is missing,\nbadly drawn, wordy, unlinked\nor dated by its own editor.", 0, 2, "gate"],
+            ["index", "Systems Index\nIt shows every chart and each\nproblem only the owner can settle,\nand starts a session to fix one.", 1, 2, "part", "error-tickets"],
+            ["count", "Check Count\nIts counts, such as unlinked,\nunpublished and stale, should\nall be 0.", 2, 2, "part"],
+            ["verdict", "Verdict From Main\nThe run script reports a\npage 3 days behind, a week\nno loop ticket closes and\na loop nobody started.", 3, 2, "check", "routine-failure-door"],
+            ["proof", "Proof of a Comparison\nThe next pass reads each\nchart the judge edited\nbefore it is dated.", 3, 3, "check"],
+            ["loops", "Loop Tickets\nEvery missing loop on a chart\nhas one open ticket, closed once\nits box is no longer missing.", 2, 3, "part", "loop-builder"],
+            ["door", "Chat Chart Door\nA hook lets a drawn visual\ninto the chat only when\nthe owner asks, never in\nplace of a stored chart.", 1, 3, "check"],
+            ["corrections", "Owner Corrections\nA criticism in any chat becomes\na ticket each evening, so the\nsystem behind it is changed.", 0, 4, "check", "owner-corrections"],
+            ["approve", "Approvals Page\nA change that would\ncontact anyone waits here\nfor the owner's yes.", 0, 3, "gate", "routine-failure-door"]
+          ],
+          "edges": [
+            ["change", "drawings", "Redraws"],
+            ["drawings", "gone", "Is removed"],
+            ["skill", "change", "Runs it", "info"],
+            ["drawings", "builder", "Is read", "info"],
+            ["builder", "index", "Builds", "info"],
+            ["judge", "drawings", "Compares", "info"],
+            ["count", "judge", "Is read", "info"],
+            ["count", "verdict", "Is read", "info"],
+            ["scope", "judge", "Limits", "info"],
+            ["lessons", "judge", "Is read first", "info"],
+            ["proof", "verdict", "Holds back dates", "info"],
+            ["verdict", "loops", "Keeps in step", "info"],
+            ["door", "index", "Matches it", "info"],
+            ["approve", "change>drawings", "Holds", "info"],
+            ["corrections", "change", "Opens a ticket", "info"],
+            ["gate", "change>drawings", "Refuses", "info"]
+          ]
+        },
         {
           "until": "2026-12-23T10:30",
           "why": "You can now ask about an alert, or have it fixed, right where you read it, because an answer waited up to three hours, so work starts at once in a session on the Mac mini.",
@@ -3143,47 +3184,6 @@
             ["count", "Check Count\nIts counts, such as unlinked,\nunpublished and stale, should\nall be 0.", 2, 2, "part"],
             ["verdict", "Verdict From Main\nThe run script reports a\npage 3 days behind, a week\nno loop ticket closes and\na loop nobody started.", 3, 2, "check", "routine-failure-door"],
             ["proof", "Proof of a Comparison\nThe next pass reads each\nchart the judge edited\nbefore it is dated.", 3, 3, "check"],
-            ["loops", "Loop Tickets\nEvery missing loop on a chart\nhas one open ticket, closed once\nits box is no longer missing.", 2, 3, "part", "loop-builder"],
-            ["door", "Chat Chart Door\nA hook lets a drawn visual\ninto the chat only when\nthe owner asks, never in\nplace of a stored chart.", 1, 3, "check"],
-            ["corrections", "Owner Corrections\nA criticism in any chat becomes\na ticket each evening, so the\nsystem behind it is changed.", 0, 4, "check", "owner-corrections"],
-            ["approve", "Approvals Page\nA change that would\ncontact anyone waits here\nfor the owner's yes.", 0, 3, "gate", "routine-failure-door"]
-          ],
-          "edges": [
-            ["change", "drawings", "Redraws"],
-            ["drawings", "gone", "Is removed"],
-            ["skill", "change", "Runs it", "info"],
-            ["drawings", "builder", "Is read", "info"],
-            ["builder", "index", "Builds", "info"],
-            ["judge", "drawings", "Compares", "info"],
-            ["count", "judge", "Is read", "info"],
-            ["count", "verdict", "Is read", "info"],
-            ["scope", "judge", "Limits", "info"],
-            ["lessons", "judge", "Is read first", "info"],
-            ["proof", "verdict", "Holds back dates", "info"],
-            ["verdict", "loops", "Keeps in step", "info"],
-            ["door", "index", "Matches it", "info"],
-            ["approve", "change>drawings", "Holds", "info"],
-            ["corrections", "change", "Opens a ticket", "info"],
-            ["gate", "change>drawings", "Refuses", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-22T21:35",
-          "why": "The judge now compares every chart twice a day instead of once a week, because a wrong chart could stand for days, so a fix you land is read and dated by the next morning or evening.",
-          "nodes": [
-            ["change", "A System Changes\nIt is built, changed\nor retired.", 0, 0],
-            ["drawings", "Charts and Links\nA box can point to the\nsystem it stands for.", 1, 0, "stock"],
-            ["gone", "Retired System\nIts entry, links, cap and\nwatch line are removed.", 2, 0, "part", "disk-upkeep"],
-            ["lessons", "Lessons\nThey are read before every\nrun. Past 20 lines, a new\none replaces the weakest.", 3, 0, "check"],
-            ["skill", "The /systems Skill\nA rule in CLAUDE.md makes it\nthe one door for every change.", 0, 1, "check", "rules-and-memory"],
-            ["builder", "Chart Builder\nIt builds every chart and\nthe network from systems.json.", 1, 1],
-            ["judge", "Systems Judge\nOnce a week it compares\nevery chart with the real\nfiles, rules on loops and\ncharts jobs with no entry.", 2, 1, "check", "ship"],
-            ["scope", "Judge Scope Guard\nThe run script reports a change\nthe judge makes to its own rules,\nand any pair newly set apart.", 3, 1, "check"],
-            ["gate", "Landing Check\nIt fails a pull request\nwhose chart is missing,\nbadly drawn, wordy, unlinked\nor dated by its own editor.", 0, 2, "gate"],
-            ["index", "Systems Index\nIt shows every system with\nits chart, and the problems\nonly the owner can settle.", 1, 2, "part", "error-tickets"],
-            ["count", "Check Count\nIts counts, such as unlinked,\nunpublished and stale, should\nall be 0.", 2, 2, "part"],
-            ["verdict", "Verdict From Main\nThe run script reports a\npage 3 days behind, a week\nno loop ticket closes and\na loop nobody started.", 3, 2, "check", "routine-failure-door"],
-            ["proof", "Proof of a Comparison\nNext week's pass reads\neach chart the judge\nedited before it is dated.", 3, 3, "check"],
             ["loops", "Loop Tickets\nEvery missing loop on a chart\nhas one open ticket, closed once\nits box is no longer missing.", 2, 3, "part", "loop-builder"],
             ["door", "Chat Chart Door\nA hook lets a drawn visual\ninto the chat only when\nthe owner asks, never in\nplace of a stored chart.", 1, 3, "check"],
             ["corrections", "Owner Corrections\nA criticism in any chat becomes\na ticket each evening, so the\nsystem behind it is changed.", 0, 4, "check", "owner-corrections"],
@@ -5239,7 +5239,7 @@
       "goal": "Keep the PageSpeed score shown on every taylorurl.com portfolio row equal to what that site really scores, and raise any site that falls under 95.",
       "stock": "A stale score is a portfolio row's mobile or desktop PageSpeed figure that differs from what its site scores now. The system wants none.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/maintenance/", "intelligence:error-reporting/constants/maintenance/daily-maintenance.prompt.md", "pi:crontab daily-maintenance", "TaylorURL/taylorurl-com:src/constants/portfolio/PortfolioConstants.js", "TaylorURL/taylorurl-com:src/constants/portfolio/portfolio-provenance.json", "pi:~/daily-maintenance/lessons.md"],
+      "files": ["intelligence:error-reporting/services/maintenance/", "intelligence:error-reporting/constants/maintenance/daily-maintenance.prompt.md", "pi:crontab daily-maintenance", "TaylorURL/taylorurl-com:src/constants/portfolio/PortfolioConstants.js", "TaylorURL/taylorurl-com:src/constants/portfolio/portfolio-provenance.json", "pi:~/daily-maintenance/lessons.md", "pi:~/scratch/ (made by a run)"],
       "checked": "2026-12-22",
       "now": {
         "nodes": [

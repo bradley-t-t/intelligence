@@ -551,7 +551,7 @@ SHARED_SETTINGS = ("attribution", "includeCoAuthoredBy", "outputStyle", "skillOv
 APP_SKILLS = "skills/synced/"
 # The Mac mini's memory notes, copied to the other machines under this folder so a rule kept in a note
 # reaches sessions and routines there. On the Mac mini they are read from the folder the payload names.
-NOTES_TOP = "mac-notes"
+NOTES_TOP = "memory-notes"
 
 
 def payload_in():
@@ -582,7 +582,7 @@ def sha256_file(path):
 
 
 def note_files(notes):
-    """The Mac mini's memory notes (the .md files directly in ~/<notes>) as mac-notes/<name> -> info."""
+    """The Mac mini's memory notes (the .md files directly in ~/<notes>) as memory-notes/<name> -> info."""
     files, folder = {}, os.path.join(HOME, *notes.split("/"))
     for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
         path = os.path.join(folder, name)
@@ -595,7 +595,7 @@ def note_files(notes):
 
 def setup_files(skip, notes=None):
     """Each file in SETUP_DIRS not skipped, as path under ~/.claude -> sha256, mtime and mode, and
-    the notes: from ~/<notes> on the Mac mini, from ~/.claude/mac-notes on a machine they are copied to."""
+    the notes: from ~/<notes> on the Mac mini, from ~/.claude/memory-notes on a machine they are copied to."""
     files = note_files(notes) if notes else {}
     for top in SETUP_DIRS + (() if notes else (NOTES_TOP,)):
         for folder, dirs, names in os.walk(os.path.join(CLAUDE_DIR, top)):
