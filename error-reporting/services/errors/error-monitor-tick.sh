@@ -11,7 +11,7 @@ REPO=$(python3 -c "import json,os;print(json.load(open(os.path.expanduser('~/err
 
 # Wakes a turn for claimable tickets and, separately, for claims left by a run that died. Labels:
 # auto-report, maintenance and tooling (a comma means OR); an unlabeled ticket is never seen here.
-OPEN=$(gh issue list --repo "$REPO" --state open \
+OPEN=$(tickets issue list --repo "$REPO" --state open \
   --search 'label:auto-report,maintenance,tooling -label:unresolved -label:in-progress' \
   --limit 1 --json number --jq length 2>/dev/null)
 
@@ -19,7 +19,7 @@ OPEN=$(gh issue list --repo "$REPO" --state open \
 # live run. Anything younger is left alone: a run mid-flight is not a dead one.
 STALE_BEFORE=$(date -u -d '90 minutes ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null)
 if [ -n "$STALE_BEFORE" ]; then
-  STALE=$(gh issue list --repo "$REPO" --state open \
+  STALE=$(tickets issue list --repo "$REPO" --state open \
     --search "label:auto-report,maintenance,tooling label:in-progress -label:unresolved updated:<$STALE_BEFORE" \
     --limit 1 --json number --jq length 2>/dev/null)
 else
@@ -30,7 +30,7 @@ fi
 # blocker may have cleared. in-progress is not excluded, so a re-check that died is picked up too.
 RECHECK_BEFORE=$(date -u -d '12 hours ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null)
 if [ -n "$RECHECK_BEFORE" ]; then
-  PARKED_JSON=$(gh issue list --repo "$REPO" --state open \
+  PARKED_JSON=$(tickets issue list --repo "$REPO" --state open \
     --search "label:auto-report,tooling label:unresolved updated:<$RECHECK_BEFORE" \
     --limit 50 --json number,title,body 2>/dev/null)
   # A parked ticket whose cause is a machine the device guard has retired has nothing to re-check: the

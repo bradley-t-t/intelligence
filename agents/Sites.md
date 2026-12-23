@@ -94,7 +94,7 @@ setTimeout(() => { throw new Error("Onboarding check for Example Site") }, 100)
 
 The console must stay empty. `__reporter.replay()` on that page must return the error; an empty console and an empty replay mean the snippet never ran. Then check, in order:
 
-1. A ticket with the site's name exists in this repo's issues.
+1. A ticket with the site's name is in the queue: `tickets issue list --search '"<site>" in:title'` on the Pi.
 2. The status page shows the site amber within a minute.
 
 Close the test ticket.

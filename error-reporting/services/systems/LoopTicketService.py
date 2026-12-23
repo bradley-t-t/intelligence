@@ -13,10 +13,9 @@ The chart stays the record of what a system lacks. The ticket is what puts that 
 Loop Builder, and its age is what the gap count reads. Only the chart closes a ticket: a builder that
 says it is done changes nothing here until the judge draws the box as a feedback loop.
 
-The receipt is how `gap` learns what `sync` did seconds earlier. GitHub answers `issue list` from a
-replica that can be a few seconds behind a write, so a ticket created at the end of a sync is missing
-from the list the gap count reads right after it, and the run reported a missing loop as unticketed
-when its ticket already existed. `sync` writes the ticket it found or opened for every missing loop to
+The receipt is how `gap` learns what `sync` did seconds earlier. A list read right after a write
+can be behind it, and a gap count that read one reported a missing loop as unticketed when its ticket
+already existed. `sync` writes the ticket it found or opened for every missing loop to
 the receipt, and `gap` reads a receipt less than RECEIPT_FRESH old as the open tickets instead of the
 list, naming every key the two disagree on. An older receipt, or none, masks nothing: `gap` falls back
 to the list, so a ticket closed by hand still reads as unticketed the next day.
@@ -26,8 +25,7 @@ under their own locks - the systems judge, which syncs once its weekly turn has 
 them off each other, and on 2026-12-09 at 01:00 they both read the list before either had written and
 each opened a ticket for all four missing boxes. So `sync` and `gap` hold one machine-wide lock, SYNC_DIR
 / "lock", for as long as they run; and `sync` records every ticket it opens in SYNC_DIR / "created.json",
-which the next `sync` reads as open alongside the list, because the replica would not show it for
-seconds yet. An entry older than RECEIPT_FRESH is dropped, so a ticket closed by hand is opened again
+which the next `sync` reads as open alongside the list. An entry older than RECEIPT_FRESH is dropped, so a ticket closed by hand is opened again
 within the hour exactly as before."""
 import contextlib
 import datetime
@@ -43,7 +41,8 @@ import tempfile
 import time
 
 HERE = pathlib.Path(__file__).resolve().parent
-DATA = HERE / "systems.json"
+sys.path.insert(0, str(HERE))
+import SystemRegistryService as register  # noqa: E402
 LABEL = "loop"
 KEY = re.compile(r"\(loop:([\w.-]+/[\w.-]+)\)\s*$")
 CHART_URL = "https://github.com/bradley-t-t/intelligence/blob/main/error-reporting/services/systems/drawings/%s.svg"
@@ -128,10 +127,10 @@ def tickets_repo():
     return "bradley-t-t/intelligence"
 
 
-def gh(*args):
-    done = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=120)
+def tickets(*args):
+    done = subprocess.run(["tickets", *args], capture_output=True, text=True, timeout=120)
     if done.returncode != 0:
-        raise RuntimeError("gh %s: %s" % (" ".join(args[:3]), done.stderr.strip()[:300]))
+        raise RuntimeError("tickets %s: %s" % (" ".join(args[:3]), done.stderr.strip()[:300]))
     return done.stdout
 
 
@@ -142,7 +141,7 @@ def heading(label):
 def boxes():
     """Every box on every chart as key -> (system, box id, box label, kind)."""
     found = {}
-    for system in json.loads(DATA.read_text())["systems"]:
+    for system in register.registry()["systems"]:
         for node in system["now"]["nodes"]:
             kind = node[4] if len(node) > 4 and node[4] else "part"
             found["%s/%s" % (system["slug"], node[0])] = (system, node[0], node[1], kind)
@@ -153,14 +152,14 @@ def closed_since(repo, day):
     """The loop tickets closed after `day`: the drain, which is what the gap count grades. GitHub reads
     the date in UTC and the history's days are this machine's, so a ticket closed within the offset of
     midnight can fall either side of it; a few lenient hours once a day beat a false alarm."""
-    rows = json.loads(gh("issue", "list", "--repo", repo, "--label", LABEL, "--state", "closed",
+    rows = json.loads(tickets("issue", "list", "--repo", repo, "--label", LABEL, "--state", "closed",
                          "--search", "closed:>%s" % day, "--limit", "200", "--json", "number,title"))
     return sorted(row["number"] for row in rows if KEY.search(row["title"] or ""))
 
 
 def open_tickets(repo):
     """Open loop tickets as key -> (number, created date, labels)."""
-    rows = json.loads(gh("issue", "list", "--repo", repo, "--label", LABEL, "--state", "open", "--limit", "1000",
+    rows = json.loads(tickets("issue", "list", "--repo", repo, "--label", LABEL, "--state", "open", "--limit", "1000",
                          "--json", "number,title,createdAt,labels"))
     found = {}
     for row in rows:
@@ -180,7 +179,8 @@ def body(system, label):
         "",
         "The system's goal: %s" % system["goal"],
         "",
-        "Chart: %s" % (CHART_URL % system["slug"]),
+        "Chart: %s" % (CHART_URL % system["slug"] if (HERE / "drawings" / (system["slug"] + ".svg")).exists()
+                       else "`SystemDrawingService.py chat %s`" % system["slug"]),
         "",
         "The Loop Builder builds missing loops each night, worst first. This ticket closes on its own once the "
         "daily systems judge draws this box as a feedback loop, which it does only after a real run has carried the loop's own code. "
@@ -189,15 +189,15 @@ def body(system, label):
 
 
 def number_of(url):
-    """The issue number in the URL `gh issue create` prints, or 0 when it cannot be read."""
+    """The ticket number in what `tickets issue create` prints, or 0 when it cannot be read."""
     match = re.search(r"/(\d+)\s*$", url.strip())
     return int(match.group(1)) if match else 0
 
 
-def write_receipt(path, repo, tickets):
+def write_receipt(path, repo, found):
     """What sync knows about every missing loop's ticket, for the gap count that follows it."""
     pathlib.Path(path).write_text(json.dumps(
-        {"written": int(time.time()), "repo": repo, "tickets": tickets}, indent=1, sort_keys=True) + "\n")
+        {"written": int(time.time()), "repo": repo, "tickets": found}, indent=1, sort_keys=True) + "\n")
 
 
 def sync(dry, receipt):
@@ -216,7 +216,7 @@ def synced(dry, receipt):
     for key, (number, day) in sorted(created(repo).items()):
         if key not in known:
             known[key] = (number, day, [LABEL])
-            print("have  #%d %s, opened by the last sync and not in GitHub's list yet" % (number, key))
+            print("have  #%d %s, opened by the last sync and not in the list yet" % (number, key))
     today = datetime.date.today().isoformat()
     kept = {}
     opened = closed = 0
@@ -227,7 +227,7 @@ def synced(dry, receipt):
         title = "%s: %s (loop:%s)" % (system["name"], heading(label), key)
         print("open  %s" % title)
         if not dry:
-            number = number_of(gh("issue", "create", "--repo", repo, "--label", LABEL, "--title", title,
+            number = number_of(tickets("issue", "create", "--repo", repo, "--label", LABEL, "--title", title,
                                   "--body", body(system, label)))
             kept[key] = [number, today]
             if number:
@@ -244,7 +244,7 @@ def synced(dry, receipt):
             why = "This box is no longer on the chart, so there is no missing loop left to build here."
         print("close #%d %s" % (number, key))
         if not dry:
-            gh("issue", "close", str(number), "--repo", repo, "--comment", why)
+            tickets("issue", "close", str(number), "--repo", repo, "--comment", why)
         closed += 1
     print("loop tickets: %d missing loops, %d opened, %d closed" % (len(missing), opened, closed))
     if receipt and not dry:
@@ -283,7 +283,7 @@ def counted(history, receipt):
     # the list has not shown, and one closed seconds ago that it still shows.
     have = kept or listed
     for key in sorted(set(kept) - set(listed)):
-        print("from the receipt #%d %s, which GitHub's issue list has not shown yet" % (kept[key][0], key))
+        print("from the receipt #%d %s, which the ticket list has not shown yet" % (kept[key][0], key))
     for key in sorted(set(listed) - set(kept)) if kept else []:
         print("left out #%d %s, which the sync just closed and the list still shows open" % (listed[key][0], key))
     today = datetime.date.today()

@@ -88,7 +88,8 @@ def run(*args, cwd=None, check=True, tries=1):
 
 
 def gh_json(*args, tries=READ_TRIES):
-    return json.loads(run("gh", *args, tries=tries).stdout or "null")
+    """GitHub, except that an `issue` call goes to the ticket queue."""
+    return json.loads(run("tickets" if args[0] == "issue" else "gh", *args, tries=tries).stdout or "null")
 
 
 def stamp(iso):
@@ -150,7 +151,7 @@ def ticket(repo, r, kind, why):
     if DRY:
         print("would open in %s: %s (%s)" % (tickets, title, why))
         return
-    run("gh", "issue", "create", "--repo", tickets, "--label", "tooling", "--title", title, "--body", body)
+    run("tickets", "issue", "create", "--repo", tickets, "--label", "tooling", "--title", title, "--body", body)
 
 
 def revert(repo, r, message):
@@ -270,7 +271,7 @@ def unloaded_ticket(repo, r, host, why):
     if open_already:
         print("%s already has an open issue, not opening another" % host)
         return
-    run("gh", "issue", "create", "--repo", tickets, "--label", "tooling", "--title", title, "--body", body)
+    run("tickets", "issue", "create", "--repo", tickets, "--label", "tooling", "--title", title, "--body", body)
 
 
 def unrecorded_release(state, repo, r, host):

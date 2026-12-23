@@ -40,7 +40,7 @@ NAMED = re.compile(r"^routine:\s*([\w.-]+)\s*$", re.M)
 def door_tickets(known):
     """Open Failure Door tickets by routine id, or None when GitHub cannot be read."""
     try:
-        done = subprocess.run(["gh", "issue", "list", "--repo", TICKETS, "--label", DOOR_LABEL,
+        done = subprocess.run(["tickets", "issue", "list", "--repo", TICKETS, "--label", DOOR_LABEL,
                                "--state", "open", "--limit", "500", "--json", "number,title,body"],
                               capture_output=True, text=True, timeout=60)
         issues = json.loads(done.stdout) if done.returncode == 0 else None

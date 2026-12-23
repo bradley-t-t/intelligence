@@ -63,17 +63,17 @@ BASE=$(git rev-parse HEAD)
 # This run holds the lock, so a loop ticket still marked in-progress was claimed by a turn that died
 # before it finished. Its claim is released so this run's turn can take it again. A `tooling` ticket is
 # the Error Monitor's to hold.
-for N in $(gh issue list --repo "$TICKETS" --label loop --label in-progress --state open --limit 1000 --json number,labels \
+for N in $(tickets issue list --repo "$TICKETS" --label loop --label in-progress --state open --limit 1000 --json number,labels \
     --jq '.[] | select([.labels[].name] | index("tooling") | not) | .number') ; do
-  gh issue comment "$N" --repo "$TICKETS" --body "The Loop Builder turn that claimed this ended before it finished, so its claim is released and the next turn takes it again." >/dev/null \
-    && gh issue edit "$N" --repo "$TICKETS" --remove-label in-progress >/dev/null \
+  tickets issue comment "$N" --repo "$TICKETS" --body "The Loop Builder turn that claimed this ended before it finished, so its claim is released and the next turn takes it again." >/dev/null \
+    && tickets issue edit "$N" --repo "$TICKETS" --remove-label in-progress >/dev/null \
     && echo "released the claim a dead turn left on #$N" \
     || attention "the claim a dead turn left on #$N could not be released"
 done
 # The tickets come from the charts on main, so each run starts from what is really missing.
 python3 $SYSTEMS/LoopTicketService.py sync | tail -1 || attention "the loop tickets could not be kept in step with the charts"
 # Waiting: a loop to build, or a built loop whose proof run nobody has started (no PROOF-RUN: line).
-WAITING=$(gh issue list --repo "$TICKETS" --label loop --state open --limit 1000 --json number,labels,comments \
+WAITING=$(tickets issue list --repo "$TICKETS" --label loop --state open --limit 1000 --json number,labels,comments \
   --jq '[.[] | ([.labels[].name]) as $l | select(($l | index("declined") or index("in-progress") or index("needs-approval")) | not)
          | select(($l | index("built") | not) or ([.comments[].body | test("(?m)^PROOF-RUN: ")] | any | not)) | .number] | sort | join(" ")') \
   || attention "the loop tickets could not be read"
@@ -134,10 +134,10 @@ UNSENT=
 while IFS= read -r LINE; do
   Q=${LINE#NEEDS-YOU: }
   N=$(printf '%s\n' "$Q" | sed -n 's/^#\([0-9][0-9]*\).*/\1/p')
-  if [ -n "$N" ] && gh issue comment "$N" --repo "$TICKETS" --body "The builder wrote a question for the owner. Nothing may wait on the owner: build the loop with a route that already works without him, or decline it with \`DECLINED: needs the owner\` and the reason, for the judge to rule on.
+  if [ -n "$N" ] && tickets issue comment "$N" --repo "$TICKETS" --body "The builder wrote a question for the owner. Nothing may wait on the owner: build the loop with a route that already works without him, or decline it with \`DECLINED: needs the owner\` and the reason, for the judge to rule on.
 
 SENT-BACK: no loop may wait on the owner." >/dev/null; then
-    gh issue edit "$N" --repo "$TICKETS" --remove-label in-progress >/dev/null 2>&1
+    tickets issue edit "$N" --repo "$TICKETS" --remove-label in-progress >/dev/null 2>&1
     echo "sent back to the queue, never to the owner: $Q"
   else
     UNSENT="${UNSENT:+$UNSENT; }$Q"

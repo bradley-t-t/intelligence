@@ -5,7 +5,7 @@ This repo holds the services a Raspberry Pi runs to watch the TaylorURL sites, p
 ## What runs where
 
 - The Pi is `sunday-pi` on the LAN and `sunday` over Tailscale. It keeps America/Chicago time.
-- Each live site carries a snippet that sends browser errors to the Pi. Each distinct error becomes a GitHub issue in this repo.
+- Each live site carries a snippet that sends browser errors to the Pi. Each distinct error becomes a ticket.
 - The Pi also checks each site every minute and serves the public status feed. It reads client billing in Stripe each morning, checks the owner's machines over SSH, clears junk off them each night, and keeps Claude set up the same on both Macs and the PC.
 - Scheduled Claude Code routines on the Pi work the error tickets, do site maintenance, keep the repos in order, update the sales pipeline, update OneTickBot and review the routines each night.
 - The reporter, the uptime monitor, the device guard and disk upkeep are systemd units and timers. The rest are cron entries.
@@ -21,6 +21,8 @@ This repo holds the services a Raspberry Pi runs to watch the TaylorURL sites, p
 ## Secrets and config
 
 - Never commit a secret. The GitHub token is in each service's `config.json`. Other keys come from the credential store through `services/credentials/CredentialService.py` when a script runs. Call it as `~/bin/with-credential.py` on every machine: on the Pi, installed.tsv copies it there; on the Mac, `~/bin/with-credential.py` is a symlink to this file in the primary checkout, so re-point the link whenever this file moves.
+- This repository is public. What names a person, a client's private business or the owner's employer lives in `~/.config/owner/intelligence/` instead, at the path it would have here. `ProfileConfig.py overlay` lays a private file over its public twin: `routine-install.sh` does it as it installs, and `SystemRegistryService.py` does it for the systems register and its charts. A private system is changed in that folder, never in a commit. `private-sync.sh` keeps the folder the same on every computer each hour.
+- Tickets are rows in the owner's own Supabase project, not GitHub issues, and GitHub issues are switched off. `services/tickets/TicketService.py`, installed as `tickets` on the Pi, takes the arguments `gh issue` takes.
 - The owner's names and settings come from `error-reporting/constants/profiles/ProfileConfig.py`, installed as `owner_config.py` and read by that name across the services. It takes `$OWNER_CONFIG`, or `~/.config/owner/owner.json`, and an unset key falls back to its `DEFAULTS`, which name nobody. `get <key> [default]` prints one value by dotted key, `path` the file in use, `show` the merged settings, and `render <file> [name]` a prompt file with those values filled in.
 - The real `config.json` files live only on the Pi. A `config.example.json` beside a service shows the shape.
 - A deploy never touches `config.json`, `state.json` or other data files on the Pi.

@@ -28,10 +28,13 @@ import sys
 import SystemColorService as colors
 import SystemLineService as line_layout
 import SystemNetworkService as network
+import SystemRegistryService as register
 
 HERE = pathlib.Path(__file__).resolve().parent
 DATA = HERE / "systems.json"
 DRAWINGS = HERE / "drawings"
+# Charts that name a private system: they are kept out of the repository, at the path they would have in it.
+PRIVATE_DRAWINGS = register.PRIVATE / DRAWINGS.relative_to(register.REPO)
 # Days a chart may go undated: the judge compares each one weekly, and one it edits waits a pass more.
 CHECK_DAYS = 15
 PUBLISHED = HERE / "published.txt"
@@ -710,13 +713,22 @@ def draw(drawing, inline=False):
     return "\n".join(out)
 
 
+# A pull request is judged on what the repository alone holds, whichever computer the door runs on.
+SCOPE = {"private": True}
+
+
+def held():
+    """The register this run reads: the private part too, except at the door."""
+    return register.registry(SCOPE["private"])
+
+
 def load():
-    return json.loads(DATA.read_text())["systems"]
+    return held()["systems"]
 
 
 def categories():
     """The list's top level: [name, [projects]] pairs in the order the list shows them."""
-    return json.loads(DATA.read_text())["categories"]
+    return held()["categories"]
 
 
 def projects():
@@ -786,7 +798,8 @@ def drawings_of(system):
 
 
 def overview_drawing():
-    return dict(json.loads(DATA.read_text())["overview"], slug="overview", title=json.loads(DATA.read_text())["overview"]["name"])
+    overview = held()["overview"]
+    return dict(overview, slug="overview", title=overview["name"])
 
 
 def stored():
@@ -796,8 +809,21 @@ def stored():
     yield "overview.svg", overview_drawing()
 
 
-def out_of_date(name, drawing):
-    target = DRAWINGS / name
+def public_charts():
+    """The charts the repository's own register gives, by file path."""
+    was, SCOPE["private"] = SCOPE["private"], False
+    try:
+        return dict(stored())
+    finally:
+        SCOPE["private"] = was
+
+
+def place(name, drawing, public):
+    """Where a chart is kept: in the repository when its own register gives exactly this chart, else in the private folder."""
+    return (DRAWINGS if public.get(name) == drawing else PRIVATE_DRAWINGS) / name
+
+
+def out_of_date(target, drawing):
     return not target.exists() or target.read_text() != draw(drawing) + "\n"
 
 
@@ -845,23 +871,24 @@ def chart(name):
     path = next((p for p in (f"{name}.svg", f"prior/{name}.svg") if p in found), None)
     if path is None:
         sys.exit(f"No stored chart is named {name}. A name is a slug in systems.json, overview, or a file name in drawings/prior.")
+    target = place(path, found[path], public_charts())
     # A checkout behind main holds an old chart and no local check can see it, so print what main holds instead.
-    current = from_main(path)
+    current = from_main(path) if target.is_relative_to(DRAWINGS) else None
     if current is not None:
         return current
-    if out_of_date(path, found[path]):
+    if out_of_date(target, found[path]):
         sys.exit(f"drawings/{path} is not the chart systems.json gives. Run build first.")
-    return (DRAWINGS / path).read_text().strip()
+    return target.read_text().strip()
 
 
 def build():
-    wanted = set()
-    for name, drawing in stored():
-        target = DRAWINGS / name
+    public = public_charts()
+    wanted = {DRAWINGS / name: drawing for name, drawing in public.items()}
+    wanted.update((place(name, drawing, public), drawing) for name, drawing in stored())
+    for target, drawing in wanted.items():
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(draw(drawing) + "\n")
-        wanted.add(target)
-    for stale in set(DRAWINGS.rglob("*.svg")) - wanted:
+    for stale in {*DRAWINGS.rglob("*.svg"), *PRIVATE_DRAWINGS.rglob("*.svg")} - set(wanted):
         stale.unlink()
     print(f"drawings: {len(wanted)}")
 
@@ -1016,6 +1043,8 @@ def stale_paths(systems):
             out = subprocess.run(["git", "-C", str(root)] + (["ls-files"] if root == REPO else
                                  ["ls-tree", "-r", "--name-only", ref]), capture_output=True, text=True)
             listed[root] = set(out.stdout.split()) if out.returncode == 0 else None
+            if root == REPO and listed[root] is not None:
+                listed[root] |= set(register.tracked())
         return listed[root]
     listed, stale, untested = {}, [], []
     for system in systems:
@@ -1071,11 +1100,12 @@ def read_date(system):
 
 def counts(at_door=False):
     """Every count as name -> its lines. At the door (a pull request) only the ones a change itself can break."""
-    systems = load()
-    overview = dict(json.loads(DATA.read_text())["overview"], slug="overview", goal=".")
+    SCOPE["private"] = not at_door
+    systems, public = load(), public_charts()
+    overview = dict(held()["overview"], slug="overview", goal=".")
     overview["now"] = overview
     found = {"undrawn": [f"drawings/{name} is missing or is not the chart systems.json gives" for name, drawing in stored()
-                         if out_of_date(name, drawing)],
+                         if out_of_date(place(name, drawing, public), drawing)],
              "overcap": [s["slug"] for s in systems if len(s.get("prior", [])) > MAX_PRIOR or len(s.get("apart", [])) > MAX_APART
                          or any(sum(1 for node in s["now"]["nodes"] if len(node) > 4 and node[4] == kind) > most
                                 for kind, most in (("check", MAX_CHECKS), ("gate", MAX_GATES)))],
@@ -1291,7 +1321,7 @@ def page_html():
     """The Systems Index page: the directory of systems, and one view each for the overview, the network and every system."""
     systems = load()
     found = network.connections(systems)
-    overview = json.loads(DATA.read_text())["overview"]
+    overview = held()["overview"]
     category = {project: name for name, members in categories() for project in members}
     views = [view_html(system, category.get(system["project"], ""), systems, found) for system in systems]
     template = (HERE / "SystemsPage.html").read_text()

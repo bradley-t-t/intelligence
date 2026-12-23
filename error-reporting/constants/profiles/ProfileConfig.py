@@ -5,6 +5,8 @@
   owner_config.py path                  print the file in use, or nothing
   owner_config.py show                  print the merged settings as JSON
   owner_config.py render <file> [name]  print a prompt file with the profile's values filled in
+  owner_config.py overlay <file> <repository path>
+                                        print a repository file with its private twin laid over it
 """
 import copy
 import json
@@ -65,6 +67,11 @@ DEFAULTS = {
 }
 
 _CACHE = {}
+
+# Files that belong to a repository and stay out of it: each sits here at the path it would have there.
+PRIVATE = Path.home() / ".config" / "owner" / "intelligence"
+# What tells one object in a list from the next. A list item with none of these is only ever added.
+IDENTITY = ("slug", "id", "key", "until")
 
 
 def candidates():
@@ -130,6 +137,54 @@ def get(key, default=None):
     return node
 
 
+def private_file(repo_path):
+    """The private twin of a repository path, or None where this machine holds none."""
+    twin = PRIVATE / repo_path
+    return twin if twin.is_file() else None
+
+
+def _identity(item):
+    if isinstance(item, dict):
+        return next((item[k] for k in IDENTITY if k in item), None)
+    return item[0] if isinstance(item, list) and item and isinstance(item[0], str) else None
+
+
+def overlaid(base, over):
+    """`over` laid on `base`: objects merge by key, a list of objects or rows by what identifies each item, a
+    list of plain values gains the new ones, and null leaves the base's value. Neither argument is changed."""
+    if over is None:
+        return copy.deepcopy(base)
+    if isinstance(base, dict) and isinstance(over, dict):
+        return {**copy.deepcopy(base), **{k: overlaid(base.get(k), v) for k, v in over.items()}}
+    if not (isinstance(base, list) and isinstance(over, list)):
+        return copy.deepcopy(over)
+    out = copy.deepcopy(base)
+    for item in over:
+        name = _identity(item)
+        at = next((i for i, held in enumerate(out) if name is not None and _identity(held) == name), None)
+        if at is None:
+            if isinstance(item, (dict, list)) or item not in out:
+                out.append(copy.deepcopy(item))
+        elif isinstance(item, dict):
+            out[at] = overlaid(out[at], item)
+        else:
+            # A row is read by position, so each place in it is laid over the same place.
+            row = out[at] + [None] * (len(item) - len(out[at]))
+            out[at] = [overlaid(held, new) for held, new in zip(row, item)] + row[len(item):]
+    return out
+
+
+def overlay_text(text, repo_path):
+    """A repository file's text with its private twin laid over it: JSON is merged, anything else is followed by it."""
+    twin = private_file(repo_path)
+    if twin is None:
+        return text
+    more = twin.read_text(encoding="utf-8")
+    if str(repo_path).endswith(".json"):
+        return json.dumps(overlaid(json.loads(text), json.loads(more)), indent=2, ensure_ascii=False) + "\n"
+    return text.rstrip("\n") + "\n" + more
+
+
 def owners():
     """The GitHub owners as slug prefixes, ready for str.startswith."""
     return tuple(o.strip().rstrip("/") + "/" for o in (get("github.owners") or [])
@@ -186,6 +241,9 @@ def main(argv):
         return 0 if found else 1
     if verb == "show":
         print(json.dumps(load(), indent=2))
+        return 0
+    if verb == "overlay" and len(argv) == 4:
+        sys.stdout.write(overlay_text(Path(argv[2]).read_text(encoding="utf-8"), argv[3]))
         return 0
     if verb == "render" and len(argv) >= 3:
         # The prompt with every placeholder filled, plus this routine's own passages from the

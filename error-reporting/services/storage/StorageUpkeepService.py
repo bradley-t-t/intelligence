@@ -538,7 +538,7 @@ def tickets(conf, wanted, counted):
     repo = owner_config.get("github.tickets")
     if not repo:
         raise Unreadable("github.tickets is not set in the profile")
-    listed = json.loads(run(["gh", "issue", "list", "-R", repo, "--state", "open", "-L", "1000", "--json", "number,title,body"]))
+    listed = json.loads(run(["tickets", "issue", "list", "-R", repo, "--state", "open", "-L", "1000", "--json", "number,title,body"]))
     standing = {m.group(1): i for i in listed for m in [re.search(r"\(storage:([^)]+)\)", i["title"])] if m}
     said = []
     for key in sorted(set(wanted) | (counted & set(standing))):
@@ -546,18 +546,18 @@ def tickets(conf, wanted, counted):
         if key not in wanted:
             said.append("closed #%d" % issue["number"])
             if not DRY:
-                run(["gh", "issue", "close", str(issue["number"]), "-R", repo, "--comment", "The count on %s found 0 faults." % TODAY])
+                run(["tickets", "issue", "close", str(issue["number"]), "-R", repo, "--comment", "The count on %s found 0 faults." % TODAY])
             continue
         title, body = wanted[key]
         title = "%s (storage:%s)" % (title, key)
         if not issue:
             said.append("filed %s" % title)
             if not DRY:
-                run(["gh", "issue", "create", "-R", repo, "--label", conf["label"], "--title", title, "--body", body])
+                run(["tickets", "issue", "create", "-R", repo, "--label", conf["label"], "--title", title, "--body", body])
         elif issue["title"] != title or (issue["body"] or "").strip() != body.strip():
             said.append("rewrote #%d" % issue["number"])
             if not DRY:
-                run(["gh", "issue", "edit", str(issue["number"]), "-R", repo, "--title", title, "--body", body])
+                run(["tickets", "issue", "edit", str(issue["number"]), "-R", repo, "--title", title, "--body", body])
     return said
 
 

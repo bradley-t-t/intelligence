@@ -31,6 +31,7 @@ case "$(date +%-H)" in
 esac
 
 step "Claude sync" claude-sync "$BIN/claude-sync-run.sh"
+"$BIN/private-sync.sh" || PROBLEMS+=("the private folder did not reach the Mac mini")
 
 if [ ${#PROBLEMS[@]} -eq 0 ]; then
   echo "ROUTINE-STATUS: ok"

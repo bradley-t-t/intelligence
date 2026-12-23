@@ -19,6 +19,8 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import SystemRegistryService as register  # noqa: E402
 STATE = os.environ.get("CORRECTIONS_STATE", os.path.expanduser("~/systems-judge/corrections.jsonl"))
 REPO = "bradley-t-t/intelligence"
 LOOKBACK = 7    # days of chats read each run
@@ -128,7 +130,7 @@ def collect(folder):
 
 
 def ticket_fault(number, systems):
-    run = subprocess.run(["gh", "issue", "view", str(number), "--repo", REPO, "--json", "title,labels,state"],
+    run = subprocess.run(["tickets", "issue", "view", str(number), "--repo", REPO, "--json", "title,labels,state"],
                          capture_output=True, text=True, timeout=60)
     if run.returncode:
         return "ticket %s could not be read" % number
@@ -144,7 +146,7 @@ def ticket_fault(number, systems):
 def check(folder, keeping=True):
     batch = load(os.path.join(folder, "messages.json"), [])
     rulings = load(os.path.join(folder, "rulings.json"), {})
-    systems = [s["name"] for s in load(os.path.join(HERE, "systems.json"), {"systems": []})["systems"]]
+    systems = [s["name"] for s in register.registry()["systems"]]
     keep, faults, unruled, later, checked = [], [], 0, 0, {}
     for row in batch:
         ruling = rulings.get(row["id"]) if isinstance(rulings, dict) else None

@@ -17,6 +17,9 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import SystemRegistryService as register  # noqa: E402
+
 REPO = HERE.parents[2]
 LOCUST = Path.home() / ".claude/skills/locust/locust.py"
 MAX_IN = 4000
@@ -73,7 +76,7 @@ Reply with only the rewritten request."""
 
 
 def system(slug):
-    for s in json.loads((HERE / "systems.json").read_text(encoding="utf-8")).get("systems", []):
+    for s in register.registry()["systems"]:
         if s.get("slug") == slug:
             return s
     return {}

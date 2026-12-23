@@ -18,6 +18,7 @@ import sys
 
 import server_feed
 import status_feed
+import tickets
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE, "config.json")
@@ -354,7 +355,7 @@ def sweep_verdicts(since):
     for page in range(1, 6):
         # Oldest first, so where one fingerprint carries several tickets the
         # newest verdict is the one that ends up on the ledger.
-        batch = github_request("GET", "/repos/%s/issues?state=all&since=%s&sort=updated"
+        batch = tickets.request("GET", "/repos/%s/issues?state=all&since=%s&sort=updated"
                                "&direction=asc&per_page=100&page=%d" % (repo, stamp, page))
         for issue in batch:
             if "pull_request" in issue:
@@ -425,35 +426,6 @@ def held_back(fingerprint):
     return True
 
 
-AI_FOOTER = re.compile(r"\n*-{3}\n*_?Generated (?:by|with) \[?Claude[^\n]*\n*")
-
-
-def strip_footer(comment_url, body):
-    """Rewrites a just-posted issue comment without the footer a harness appends server-side.
-    An edit through the API does not trigger the append again."""
-    prefix = "https://api.github.com/"
-    if not (comment_url or "").startswith(prefix):
-        print("footer strip skipped: %s is not a GitHub API URL" % comment_url)
-        return
-    try:
-        cleaned = AI_FOOTER.sub("", body).rstrip()
-        github_request("PATCH", comment_url[len(prefix) - 1:], {"body": cleaned})
-        print("stripped attribution footer from %s" % comment_url.rsplit("/", 1)[-1])
-    except Exception as error:
-        print("footer strip failed: %s" % error)
-
-
-def github_request(method, path, payload=None):
-    body = json.dumps(payload).encode() if payload is not None else None
-    request = Request("https://api.github.com" + path, data=body, method=method, headers={
-        "Authorization": "Bearer %s" % CONFIG["github_token"],
-        "Accept": "application/vnd.github+json",
-        "User-Agent": "sunday-error-reporter/1.0",
-    })
-    with urlopen(request, timeout=20) as response:
-        return json.loads(response.read() or "{}")
-
-
 def dispatch_issue(fingerprint, site, kind, message, stack, page, agent, legacy=None):
     """Files one work ticket per error fingerprint; an open ticket blocks re-dispatch.
     `legacy` is the old hash, checked only against the dismissed ledger, which still uses it."""
@@ -465,7 +437,7 @@ def dispatch_issue(fingerprint, site, kind, message, stack, page, agent, legacy=
     if legacy and legacy != fingerprint and held_back(legacy):
         return
     try:
-        open_issues = github_request("GET", "/repos/%s/issues?state=open&labels=auto-report&per_page=100" % repo)
+        open_issues = tickets.request("GET", "/repos/%s/issues?state=open&labels=auto-report&per_page=100" % repo)
         if any("fp:%s" % fingerprint in issue.get("title", "") for issue in open_issues):
             print("fp:%s already has an open issue, not dispatching" % fingerprint)
             return
@@ -481,7 +453,7 @@ def dispatch_issue(fingerprint, site, kind, message, stack, page, agent, legacy=
         previously = history_note(fingerprint)
         if previously:
             body += "\n" + previously
-        issue = github_request("POST", "/repos/%s/issues" % repo, {
+        issue = tickets.request("POST", "/repos/%s/issues" % repo, {
             "title": "%s: %s (fp:%s)" % (site, cut_words(readable(message), 110), fingerprint),
             "body": body,
             "labels": ["auto-report"],
@@ -622,28 +594,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.respond(404, "not found")
                 return
             self.respond(200, server_feed.feed(), "application/json")
-        elif CONFIG.get("board_refresh_token") and self.path == "/hook/%s" % CONFIG["board_refresh_token"]:
-            # Nothing is refreshed on a GET any more; it still answers so an old
-            # caller of the hook is not met with a 404.
-            self.respond(204, "")
         else:
             self.respond(404, "not found")
 
     def do_POST(self):
-        if CONFIG.get("board_refresh_token") and self.path == "/hook/%s" % CONFIG["board_refresh_token"]:
-            raw = self.rfile.read(int(self.headers.get("Content-Length") or 0))
-            try:
-                event = json.loads(raw)
-            except ValueError:
-                event = {}
-            comment = event.get("comment") or {}
-            if AI_FOOTER.search(comment.get("body") or ""):
-                threading.Thread(target=strip_footer, args=(comment["url"], comment["body"]), daemon=True).start()
-            issue = event.get("issue")
-            if issue:
-                threading.Thread(target=record_verdict, args=(issue,), daemon=True).start()
-            self.respond(204, "")
-            return
         if self.path != "/report":
             self.respond(404, "not found")
             return
@@ -714,7 +668,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             GLOBAL_SENDS.append(now)
 
-        if CONFIG.get("github_token"):
+        if CONFIG.get("errors_repo"):
             # Hashed without the rebuilt parts, so a defect keeps one ticket across deploys.
             fingerprint = hashlib.sha1(
                 ("%s|%s" % (site, stable(message)[:300])).encode()).hexdigest()[:12]
@@ -727,7 +681,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    if CONFIG.get("github_token"):
+    if CONFIG.get("errors_repo"):
         threading.Thread(target=keep_verdicts_current, daemon=True).start()
     # Builds otherwise only follow /status.json requests; a rebuild every two minutes keeps the
     # feed inside the heartbeat's fifteen with no visitor.

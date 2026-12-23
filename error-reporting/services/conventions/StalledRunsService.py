@@ -247,7 +247,7 @@ def main():
         if not tickets:
             raise ValueError("github.tickets is not set in the profile")
         listed = json.loads(subprocess.run(
-            ["gh", "issue", "list", "-R", tickets, "--state", "open", "--label", LABEL, "-L", "1000",
+            ["tickets", "issue", "list", "-R", tickets, "--state", "open", "--label", LABEL, "-L", "1000",
              "--json", "number,title"], capture_output=True, text=True, timeout=120, check=True).stdout)
     except (ValueError, subprocess.SubprocessError, OSError) as error:
         print("stalled runs: %s" % error)
@@ -268,13 +268,13 @@ def main():
         if DRY:
             print("  would file: %s" % title)
             continue
-        done = subprocess.run(["gh", "issue", "create", "-R", tickets, "--label", LABEL, "--title", title,
+        done = subprocess.run(["tickets", "issue", "create", "-R", tickets, "--label", LABEL, "--title", title,
                                "--body", body_for(tag, lines)], capture_output=True, text=True, timeout=120)
         (filed if done.returncode == 0 else failed).append(done.stdout.strip() or "%s: %s" % (tag, done.stderr.strip()[-200:]))
     for tag, number in sorted(standing.items()):
         if tag in found or DRY:
             continue
-        done = subprocess.run(["gh", "issue", "close", str(number), "-R", tickets, "--comment",
+        done = subprocess.run(["tickets", "issue", "close", str(number), "-R", tickets, "--comment",
                                "On %s `%s` has written its report, is gone, is marked kept or is moving again, so this is closed." % (today, tag)],
                               capture_output=True, text=True, timeout=120)
         (closed if done.returncode == 0 else failed).append("#%d" % number)

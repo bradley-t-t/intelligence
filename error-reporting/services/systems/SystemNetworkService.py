@@ -8,9 +8,9 @@ import re
 import subprocess
 
 import SystemColorService as colors
+import SystemRegistryService as register
 
 HERE = pathlib.Path(__file__).resolve().parent
-REPO = HERE.parents[2]
 # Every job on the Pi's schedule runs through this system's wrapper, or is one it lists as left unwrapped.
 DOOR = "routine-failure-door"
 JOB = "pi:crontab "
@@ -92,12 +92,11 @@ def pairs(systems):
 
 
 def tracked():
-    out = subprocess.run(["git", "-C", str(REPO), "ls-files"], capture_output=True, text=True).stdout.split()
-    return [f for f in out if "/drawings/" not in f]
+    return [f for f in register.tracked() if "/drawings/" not in f]
 
 
 def owned_files(systems):
-    """Each system's files in this repo."""
+    """Each system's files in this repo and in its private folder."""
     every = tracked()
     return {s["slug"]: [f for name in s["files"] if name.startswith("intelligence:")
                         for path in [name.partition(":")[2]]
@@ -108,7 +107,7 @@ def names_of(files):
     """The names another file would call each file by -> the systems that own it: its own name when no other file
     has it, and its installed path on the Pi."""
     installed = {}
-    for line in (REPO / "error-reporting/constants/routines/installed.tsv").read_text().splitlines():
+    for line in register.read("error-reporting/constants/routines/installed.tsv").splitlines():
         if line.strip() and not line.startswith("#"):
             source, target = line.split("\t")
             installed[source] = target
@@ -225,7 +224,7 @@ def unlinked(systems, projects):
     for f, mine in owners.items():
         if os.path.basename(f) in QUIET:
             continue
-        text = (REPO / f).read_text(errors="ignore")
+        text = register.read(f)
         for name, theirs in names.items():
             if not mine & theirs and not any(joins(one, theirs) for one in mine) \
                     and re.search(r"(?<![\w.-])" + re.escape(name) + r"(?![\w-])", text):

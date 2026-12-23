@@ -13,6 +13,7 @@ from urllib.request import Request, urlopen
 # The owner's profile reader, deployed beside the services in ../lib.
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "lib"))
 import owner_config  # noqa: E402
+import tickets  # noqa: E402
 
 MONITOR_DIR = os.path.join(os.path.expanduser("~"), "uptime-monitor")
 # The routine run ledger, written by routine-run.py and routine-watchdog.py.
@@ -67,16 +68,6 @@ def scrub(text):
     return re.sub(r"\s{2,}", " ", HOSTLIKE.sub("a service", text or "")).strip()
 
 
-def github(config, path):
-    request = Request("https://api.github.com" + path, headers={
-        "User-Agent": USER_AGENT,
-        "Authorization": "Bearer %s" % config["github_token"],
-        "Accept": "application/vnd.github+json",
-    })
-    with urlopen(request, timeout=20) as response:
-        return json.loads(response.read())
-
-
 def public_line(config, issue):
     """The newest `Public:` sentence an agent left on the ticket, cached per ticket revision."""
     key = (issue["number"], issue.get("updated_at"))
@@ -84,7 +75,7 @@ def public_line(config, issue):
         return _public_lines[key]
     text = ""
     try:
-        comments = github(config, "/repos/%s/issues/%d/comments?per_page=100" % (config["errors_repo"], issue["number"]))
+        comments = tickets.request("GET", "/repos/%s/issues/%d/comments?per_page=100" % (config["errors_repo"], issue["number"]))
         for comment in comments:
             for line in (comment.get("body") or "").splitlines():
                 if line.strip().lower().startswith("public:"):
@@ -217,9 +208,9 @@ def build(config):
 
     # `auto-report` only: `maintenance` tickets carry a client's PageSpeed score, which must not be
     # published here. Widening this query would publish it.
-    open_issues = github(config, "/repos/%s/issues?state=open&labels=auto-report&per_page=100" % config["errors_repo"])
+    open_issues = tickets.request("GET", "/repos/%s/issues?state=open&labels=auto-report&per_page=100" % config["errors_repo"])
     since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - WINDOW_DAYS * 86400))
-    closed_issues = github(config, "/repos/%s/issues?state=closed&labels=auto-report&since=%s&per_page=100" % (config["errors_repo"], since))
+    closed_issues = tickets.request("GET", "/repos/%s/issues?state=closed&labels=auto-report&since=%s&per_page=100" % (config["errors_repo"], since))
 
     # A title prefix before a colon counts as a site only when the monitor or the repo map knows it;
     # anything else reads as the infrastructure it came from.

@@ -6,6 +6,9 @@
 # A failed fetch is not fatal: routines run on the checkout here. Overwritten files are kept under
 # ~/Archives/routine-install/<date>/ first; a hand edit on the Pi is replaced at the next start.
 
+# A file under ~/.config/owner/intelligence at a repository path is that file's private twin. It is laid
+# over the repository's copy before the compare, and a source only the private folder has installs from there.
+
 # Modes: install (default, copy what differs), check (list, exit 1), show (every pair), manifest
 # (check the list). Only install writes. --no-fetch skips the network; --now fetches regardless.
 set -uo pipefail
@@ -17,6 +20,7 @@ STAMP=$BASE/last-fetch
 LOG=${ROUTINE_INSTALL_LOG:-$HOME/routine-logs/routine-install.log}
 ARCHIVE=$HOME/Archives/routine-install
 MANIFEST=error-reporting/constants/routines/installed.tsv
+PRIVATE=${ROUTINE_INSTALL_PRIVATE:-$HOME/.config/owner/intelligence}
 FETCH_EVERY=${ROUTINE_INSTALL_FETCH_EVERY:-300}
 FETCH_TIMEOUT=${ROUTINE_INSTALL_FETCH_TIMEOUT:-45}
 
@@ -231,14 +235,30 @@ if [ ! -f "$CHECKOUT/$MANIFEST" ]; then
   exit 1
 fi
 
+MERGED=$(mktemp -d) || exit 1
+trap 'rm -rf "$MERGED"' EXIT
+
+# Prints the file to install for a repository path: the checkout's, the private one where the
+# repository has none, or the two together. Prints nothing and fails when neither or no merge exists.
+origin() {
+  local public=$CHECKOUT/$1 own=$PRIVATE/$1 both
+  [ -f "$own" ] || { [ -f "$public" ] && printf '%s' "$public"; return; }
+  [ -f "$public" ] || { printf '%s' "$own"; return; }
+  both=$MERGED/$1
+  mkdir -p "$(dirname "$both")"
+  python3 "$CHECKOUT/error-reporting/constants/profiles/ProfileConfig.py" overlay "$public" "$1" > "$both" 2>>"$LOG" \
+    && chmod --reference="$public" "$both" && printf '%s' "$both"
+}
+
+LIST=$(origin "$MANIFEST") || { note "the private list could not be laid over the installed files"; LIST=$CHECKOUT/$MANIFEST; }
+
 differ=0
 changed=0
 while IFS=$'\t' read -r source target; do
   case $source in ''|'#'*) continue ;; esac
   [ -n "${target:-}" ] || continue
-  from=$CHECKOUT/$source
-  if [ ! -f "$from" ]; then
-    note "$source is in the list but not in the repository"
+  if ! from=$(origin "$source") || [ -z "$from" ]; then
+    note "$source is in the list but not in the repository, or its private part does not fit it"
     differ=$((differ + 1))
     continue
   fi
@@ -290,7 +310,7 @@ while IFS=$'\t' read -r source target; do
       fi
       ;;
   esac
-done < "$CHECKOUT/$MANIFEST"
+done < "$LIST"
 
 # Systemd units: every services/*/*.service and *.timer on main, with @USER@ and @HOME@ filled in
 # for this account the way deploy.sh renders them, against /etc/systemd/system. A unit that

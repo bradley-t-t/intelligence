@@ -94,7 +94,7 @@ def count(where):
 
 
 def open_tickets(tickets):
-    listed = json.loads(run(["gh", "issue", "list", "-R", tickets, "--state", "open", "--label", LABEL,
+    listed = json.loads(run(["tickets", "issue", "list", "-R", tickets, "--state", "open", "--label", LABEL,
                              "-L", "1000", "--json", "number,title,body"]))
     tagged = (re.search(r"\(conventions:([^)]+)\)", i["title"]) for i in listed)
     return {m.group(1): i for m, i in zip(tagged, listed) if m}
@@ -147,19 +147,19 @@ def main():
                 print("  would file: %s" % title)
                 continue
             try:
-                filed.append(run(["gh", "issue", "create", "-R", tickets, "--label", LABEL, "--title", title,
+                filed.append(run(["tickets", "issue", "create", "-R", tickets, "--label", LABEL, "--title", title,
                                   "--body", body_for(repo, lines, out)]).strip())
             except (Unreadable, subprocess.TimeoutExpired) as error:
                 unread.append("ticket for %s: %s" % (repo, error))
         elif lines and ticket:
             held.append("#%d" % ticket["number"])
             if not DRY:
-                subprocess.run(["gh", "issue", "comment", str(ticket["number"]), "-R", tickets, "--body",
+                subprocess.run(["tickets", "issue", "comment", str(ticket["number"]), "-R", tickets, "--body",
                                 "The recount on %s still counts %d breaks in `%s`." % (today, len(lines), repo)],
                                capture_output=True, text=True, timeout=120)
         elif ticket and not DRY:
             try:
-                run(["gh", "issue", "close", str(ticket["number"]), "-R", tickets, "--comment",
+                run(["tickets", "issue", "close", str(ticket["number"]), "-R", tickets, "--comment",
                      "The recount on %s counts 0 breaks in `%s`, so this is closed." % (today, repo)])
                 closed.append("#%d" % ticket["number"])
             except (Unreadable, subprocess.TimeoutExpired) as error:

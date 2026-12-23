@@ -38,7 +38,7 @@ def ticket(run, gh_json, dry, source, build, src, lacking, extra):
     if lacking is None:
         for issue in found:
             if issue["title"] == title and not dry:
-                run("gh", "issue", "close", str(issue["number"]), "--repo", tickets, "--comment",
+                run("tickets", "issue", "close", str(issue["number"]), "--repo", tickets, "--comment",
                     "%s now holds main of %s (%s), so the merge is live." % (build, source, src["sha"][:7]))
         return
     if found:
@@ -52,7 +52,7 @@ def ticket(run, gh_json, dry, source, build, src, lacking, extra):
     if dry:
         print("would open in %s: %s" % (tickets, title))
         return
-    run("gh", "issue", "create", "--repo", tickets, "--label", "tooling", "--title", title, "--body", body)
+    run("tickets", "issue", "create", "--repo", tickets, "--label", "tooling", "--title", title, "--body", body)
 
 
 def pair(run, gh_json, dry, source, build):

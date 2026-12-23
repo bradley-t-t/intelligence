@@ -42,7 +42,7 @@ def refusals():
 
 
 def tickets(repo, state):
-    done = subprocess.run(["gh", "issue", "list", "-R", repo, "--state", state, "--label", LABEL, "-L", "1000",
+    done = subprocess.run(["tickets", "issue", "list", "-R", repo, "--state", state, "--label", LABEL, "-L", "1000",
                            "--json", "number,title,closedAt"], capture_output=True, text=True, timeout=120, check=True)
     return json.loads(done.stdout)
 
@@ -112,7 +112,7 @@ def main():
         if DRY:
             print("  would file: %s" % title)
             continue
-        done = subprocess.run(["gh", "issue", "create", "-R", repo, "--label", LABEL, "--title", title, "--body",
+        done = subprocess.run(["tickets", "issue", "create", "-R", repo, "--label", LABEL, "--title", title, "--body",
                                body_for(routine, count, since[routine], whys[routine])],
                               capture_output=True, text=True, timeout=120)
         (filed if done.returncode == 0 else failed).append(done.stdout.strip() or "%s: %s" % (routine, done.stderr.strip()[-200:]))
@@ -120,7 +120,7 @@ def main():
     for routine, number in sorted(standing.items()):
         if counts.get(routine) or DRY:
             continue
-        done = subprocess.run(["gh", "issue", "close", str(number), "-R", repo, "--comment",
+        done = subprocess.run(["tickets", "issue", "close", str(number), "-R", repo, "--comment",
                                "The `%s` routine has had no refused wait for a week, so this is closed." % routine],
                               capture_output=True, text=True, timeout=120)
         (closing if done.returncode == 0 else failed).append("#%d" % number)

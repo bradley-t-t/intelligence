@@ -564,7 +564,7 @@ def ask_review(state, config, now):
     tickets = config.get("tickets", TICKETS)
     open_ticket = 0
     if review.get("ticket"):
-        seen = subprocess.run(["gh", "issue", "view", str(review["ticket"]), "--repo", tickets, "--json",
+        seen = subprocess.run(["tickets", "issue", "view", str(review["ticket"]), "--repo", tickets, "--json",
                                "state", "--jq", ".state"], capture_output=True, text=True, timeout=60)
         if seen.returncode == 0 and seen.stdout.strip() == "OPEN":
             open_ticket = review["ticket"]
@@ -577,11 +577,11 @@ def ask_review(state, config, now):
             "owner. The guard asks about each finding once; the next run after the pull request installs "
             "prints each one as passed by the known-safe list.\n" % "\n".join(lines))
     if open_ticket:
-        done = subprocess.run(["gh", "issue", "comment", str(open_ticket), "--repo", tickets,
+        done = subprocess.run(["tickets", "issue", "comment", str(open_ticket), "--repo", tickets,
                                "--body-file", "-"], input=body, capture_output=True, text=True, timeout=60)
     else:
         title = "Device Guard: %d finding(s) standing over a week need a reviewer" % len(due)
-        done = subprocess.run(["gh", "issue", "create", "--repo", tickets, "--label", "tooling", "--title",
+        done = subprocess.run(["tickets", "issue", "create", "--repo", tickets, "--label", "tooling", "--title",
                                title, "--body-file", "-"], input=body, capture_output=True, text=True,
                               timeout=60)
         found = re.search(r"/issues/(\d+)", done.stdout)
@@ -589,7 +589,7 @@ def ask_review(state, config, now):
             review["ticket"] = int(found.group(1))
     if done.returncode != 0:
         return "The ticket handing standing findings to a reviewer could not be written: %s" % (
-            done.stderr.strip()[-200:] or "gh exited %d" % done.returncode)
+            done.stderr.strip()[-200:] or "tickets exited %d" % done.returncode)
     review["asked"] += due
     print("device guard: asked a reviewer about %d standing finding(s) on ticket #%d" % (
         len(due), open_ticket or review["ticket"]))
