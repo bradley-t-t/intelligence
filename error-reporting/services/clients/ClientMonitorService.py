@@ -474,8 +474,12 @@ def said(notes, flags, due, known):
     if quiet:
         # Its emails have run out, so the run stays in attention every morning until the problem clears.
         notes = notes + ["%d still open after %d emails: %s" % (len(quiet), EMAILS_PER_FLAG, "; ".join(quiet))]
-    if not quiet and not any("unreachable" in note for note in notes):
+    unread = any("unreachable" in note for note in notes)
+    if not quiet and not unread:
         print("ROUTINE-STATUS: ok %s; %d open, %d due" % ("; ".join(notes), len(flags), len(due)))
+    elif not unread:
+        # A bill only the owner can chase: a repair turn would have nothing in it to edit.
+        print("ROUTINE-STATUS: decision %s; %d open, %d due" % ("; ".join(notes), len(flags), len(due)))
     else:
         # An unread Stripe or client list is a day the billing went unchecked: somebody looks at it.
         print("ROUTINE-STATUS: attention %s; %d open, %d due" % ("; ".join(notes), len(flags), len(due)))
