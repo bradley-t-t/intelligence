@@ -1469,7 +1469,7 @@ def locust_use(put):
             if row.get("for") and row.get("at", "") >= since:
                 found = used.setdefault(row["for"], {"runs": 0, "off": 0, "tasks": 0, "through": 0, "back": 0, "chars": 0})
                 found["runs"] += 1
-                found["off"] += not row.get("tries")
+                found["off"] += not row.get("tries") and not row.get("failed")
                 found["tasks"] += row["tasks"] if row.get("tries") else 0
                 found["through"] += row["through"]
                 found["back"] += row["sent_back"]
@@ -1486,6 +1486,59 @@ def locust_use(put):
             "%d runs, %d of %d tasks passed, %d sent back, %dk characters read for it, %d runs found the PC off" % (
                 found["runs"], found["through"], found["tasks"], found["back"], found["chars"] // 1000, found["off"]),
             spent.get(name, 0)))
+
+
+CUT_TITLE = "Local Model Swarm: worker reads cut short"
+CUT_MAX, CUT_CLEAN_RUNS = 1, 5      # one cut read a day is a blip; a clean day needs this many reads to count
+
+
+def cut_reads(put):
+    """Reads the workers began and did not finish in the last day. The PC being off leaves its parts open, not
+    failed, so a failed part means the model was up and the read was cut, and the routine paid Claude to read
+    it instead. More than CUT_MAX opens or adds to one tooling ticket; a clean day of reads closes it."""
+    since = (datetime.datetime.now() - datetime.timedelta(days=1)).strftime("%Y-%m-%d %H:%M")
+    rows = [r for r in records(LOCUST_RUNS[0]) if r.get("at", "") >= since]
+    cut = [r for r in rows if r.get("failed")]
+    why = collections.Counter()
+    for r in cut:
+        try:
+            state = json.load(open(os.path.join(HOME, "Locust", r["run"], "state.json")))
+        except (OSError, ValueError, KeyError):
+            why["its run folder is gone"] += 1
+            continue
+        for part in state.values():
+            if isinstance(part, dict) and part.get("status") == "failed":
+                why[" ".join((part.get("why") or "no reason kept").split())[:120]] += 1
+    put("\n## Worker reads cut short, last 24 hours\n")
+    put("- %d of %d reads cut short%s" % (len(cut), len(rows), "".join(
+        "\n  - %d parts: %s" % (n, w) for w, n in why.most_common(4))))
+    repo = sh("python3 %s/bin/owner_config.py get github.tickets" % HOME)
+    found = json.loads(subprocess.run(["tickets", "issue", "list", "-R", repo, "-l", "tooling", "--state", "open",
+                                       "--limit", "1000", "--json", "number,title"], capture_output=True, text=True,
+                                      timeout=60, check=True).stdout or "[]")
+    have = next((i["number"] for i in found if i["title"] == CUT_TITLE), None)
+    if not WRITING:
+        return
+    if len(cut) > CUT_MAX:
+        body = ("%d of the %d reads handed to the local model's workers in the last day were cut short while the "
+                "model was up, so each routine read that text on Claude instead. By routine: %s. Reasons, by parts: %s. "
+                "Find why the model stops answering mid-read (the server, the part size or the tunnel) and fix it "
+                "there, so a read handed over is a read done.") % (
+            len(cut), len(rows), ", ".join("%s %d" % kv for kv in collections.Counter(
+                r.get("for") or "a session" for r in cut).most_common()),
+            "; ".join("%d: %s" % (n, w) for w, n in why.most_common(4)))
+        if have:
+            subprocess.run(["tickets", "issue", "comment", str(have), "-R", repo, "--body", "Still happening. " + body],
+                           capture_output=True, text=True, timeout=60, check=True)
+        else:
+            subprocess.run(["tickets", "issue", "create", "-R", repo, "--label", "tooling", "--title", CUT_TITLE,
+                            "--body", body], capture_output=True, text=True, timeout=60, check=True)
+        put("- raised in the tooling queue")
+    elif have and not cut and len(rows) >= CUT_CLEAN_RUNS:
+        subprocess.run(["tickets", "issue", "close", str(have), "-R", repo, "--comment",
+                        "No read was cut short in the last day, out of %d, so this is closed." % len(rows)],
+                       capture_output=True, text=True, timeout=60, check=True)
+        put("- the open ticket was closed after a clean day")
 
 
 def section(put, title, read, *args):
@@ -1534,6 +1587,7 @@ def collect(out):
     section(put, "open.md", left_open)
     section(put, "Claude usage by routine", usage_spent)
     section(put, "Work handed to the local model", locust_use)
+    section(put, "Worker reads cut short", cut_reads)
     put("\n## Delivery log, last 24 hours\n\n```\n%s\n```\n" % "\n".join(
         line for line in sh("tail -n 400 %s/deliver.log" % LOGS).splitlines()
         if line[:10] >= (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=1)).strftime("%Y-%m-%d")
