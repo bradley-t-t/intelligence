@@ -441,12 +441,12 @@ def arranged(nodes, edges, line, slot, box_size, top, pad, groups=None, snug=Fal
     spare = (LANE_W - 216) / 2
     halves = [[max([LANE_W / 2] + [size[n][0] / 2 + span[n][side] + spare for n, (lane_at, _) in slot.items() if lane_at == lane])
                for side in (0, 2)] for lane in range(lanes)]
-    wide = [sum(half) for half in halves]
+    wide = [round(sum(half), 3) for half in halves]
     # Every No has a lane of its own beside the steps.
     noes = sum(bool(e.get("no")) for e in edges)
     beside = NO_ROOM + (noes - 1) * BUS if noes else 0
     room = beside if lanes > 1 else 0
-    xs = [x0 + sum(wide[:lane]) + halves[lane][0] + room * (lane > 0) for lane in range(lanes)]
+    xs = [round(x0 + sum(wide[:lane]) + halves[lane][0] + room * (lane > 0), 3) for lane in range(lanes)]
     if snug:
         for lane in range(1, lanes):
             own = [(row, size[n][0] / 2 + span[n][0]) for n, (at, row) in slot.items() if at == lane]
@@ -697,8 +697,8 @@ def labels(paths, edges, box, nodes, spots_for=spots_of):
                 abs(x - px) > half_w + pw or abs(y - py) > half_h + ph for px, py, pw, ph in placed)
         def overlap(x, y):
             # Covering another label hides words, so it costs far more than covering the edge of a box.
-            return (sum(cut(x, y, half_w, half_h, *other) for other in placed) * 10
-                    + sum(cut(x, y, half_w, half_h, cx, cy, w / 2, h / 2) for (cx, cy), (w, h) in box.values()))
+            return round(sum(cut(x, y, half_w, half_h, *other) for other in placed) * 10
+                         + sum(cut(x, y, half_w, half_h, cx, cy, w / 2, h / 2) for (cx, cy), (w, h) in box.values()), 3)
         def near(x, y):
             """Whether the label stands off its own arrow and close to another."""
             return (not any(meets(run, x, y, 1, 1) for run in path["segments"])

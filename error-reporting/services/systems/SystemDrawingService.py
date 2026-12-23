@@ -555,7 +555,8 @@ def orthogonal(edge, box, frame, taken=()):
         return sum(line_layout.meets(points, cx, cy, w / 2 + 12, h / 2 + 12) for name, ((cx, cy), (w, h)) in box.items() if name not in (edge["from"], edge["to"]))
 
     def length(points):
-        return sum(abs(x2 - x1) + abs(y2 - y1) for (x1, y1), (x2, y2) in zip(points, points[1:]))
+        # Rounded, so two ways of one length tie on every version of Python and the first of them is taken.
+        return round(sum(abs(x2 - x1) + abs(y2 - y1) for (x1, y1), (x2, y2) in zip(points, points[1:])), 3)
     # A way that leaves the chart's frame is no way at all.
     ways = [w for w in ways if all(frame[0] <= x <= frame[2] and frame[1] <= y <= frame[3] for x, y in w)] or ways
     def shared(points):
