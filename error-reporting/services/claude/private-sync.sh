@@ -43,7 +43,8 @@ for host in trenton-mini trenton-mac; do
     FAILED=1
   fi
 done
+# The brackets end the `if`: without them cmd runs tar only when the folder is missing, and the PC keeps its first copy.
 pack | timeout 60 "${SSH[@]}" trentons-desktop \
-  'if not exist .config\owner\intelligence mkdir .config\owner\intelligence & tar -xf - -C .config/owner/intelligence' \
+  '(if not exist .config\owner\intelligence mkdir .config\owner\intelligence) & tar -xf - -C .config/owner/intelligence' \
   || echo "the PC did not answer"
 exit $FAILED
