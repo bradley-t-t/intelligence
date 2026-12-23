@@ -2133,7 +2133,7 @@
           ["stuck", "Stuck Worker Stop\nA worker that repeats one step, keeps\ntrying what it is refused or runs past\nfifteen minutes is ended.", 2, 2, "check"],
           ["tries", "Check and Retry\nThe runner runs the check, never the\nworker, and shows what failed to the\nnext try. There are three tries.", 3, 0, "gate"],
           ["review", "Manager's Review\nThe session or routine reads every\nresult that passed and sends a thin\none back with the missing piece.", 3, 2, "gate"],
-          ["guide", "Who Does What\nEvery turn is told when to run the\nskill, and its long output goes to\nthe workers for notes it judges. A\nsession running the skill is refused\nwhen it edits a file itself.", 0, 3, "check"],
+          ["guide", "Who Does What\nEvery turn outside an orchestrated run\nis told when to run the skill, and its\nlong output goes to the workers for\nnotes it judges. A session running the\nskill is refused when it edits a file.", 0, 3, "check"],
           ["past", "Past Runs\nEach run first reads the lessons, how\nthe last five runs went, any run left\nunfinished and every later commit on\nmain that touched what they changed.", 0, 2, "check", "skill-lessons"],
           ["caps", "Run Folders Capped\nDisk Upkeep keeps the newest run\nfolders on each machine and archives\nthe rest.", 1, 0, "check", "disk-upkeep"],
           ["nightly", "Nightly Fix Not Made Yet\nThe nightly review counts how much\neach routine hands over, but it has\nnot yet changed one that hands over\nnothing, so a routine keeps paying\nClaude for reading the PC could do.", 1, 3, "miss", "nightly-review"]
@@ -2154,6 +2154,39 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-22",
+          "why": "Orchestrated runs no longer send work to the local model, because you asked for that, so Opus agents do all the work and reading in them.",
+          "nodes": [
+            ["split", "The Session or Routine\nIt plans the work and splits it into\nsmall tasks, each with a check that\na script can run.", 0, 1],
+            ["open", "Open Tasks\nThe session has not taken\ntheir results yet.", 1, 1, "stock"],
+            ["work", "Worker Agents\nOne at a time runs on the PC's\nlocal model, in its own copy\nof the files.", 2, 1],
+            ["take", "Taken Work\nThe change is in the worktree\nand lands through ship.", 3, 1, "part", "ship"],
+            ["door", "Task Door\nThe runner refuses a task with no\ncheck, two tasks that own one file,\na command that changes something,\nand a check that passes before\nany work is done.", 0, 0, "gate"],
+            ["limits", "Worker Limits\nA worker runs only the commands its\ntask lists, has no web and cannot\nleave its copy. A change to a file\nit does not own is undone.", 2, 0, "check"],
+            ["stuck", "Stuck Worker Stop\nA worker that repeats one step, keeps\ntrying what it is refused or runs past\nfifteen minutes is ended.", 2, 2, "check"],
+            ["tries", "Check and Retry\nThe runner runs the check, never the\nworker, and shows what failed to the\nnext try. There are three tries.", 3, 0, "gate"],
+            ["review", "Manager's Review\nThe session or routine reads every\nresult that passed and sends a thin\none back with the missing piece.", 3, 2, "gate"],
+            ["guide", "Who Does What\nEvery turn is told when to run the\nskill, and its long output goes to\nthe workers for notes it judges. A\nsession running the skill is refused\nwhen it edits a file itself.", 0, 3, "check"],
+            ["past", "Past Runs\nEach run first reads the lessons, how\nthe last five runs went, any run left\nunfinished and every later commit on\nmain that touched what they changed.", 0, 2, "check", "skill-lessons"],
+            ["caps", "Run Folders Capped\nDisk Upkeep keeps the newest run\nfolders on each machine and archives\nthe rest.", 1, 0, "check", "disk-upkeep"],
+            ["nightly", "Nightly Fix Not Made Yet\nThe nightly review counts how much\neach routine hands over, but it has\nnot yet changed one that hands over\nnothing, so a routine keeps paying\nClaude for reading the PC could do.", 1, 3, "miss", "nightly-review"]
+          ],
+          "edges": [
+            ["split", "open", "Adds"],
+            ["open", "work", "Is worked"],
+            ["work", "take", "Is taken"],
+            ["limits", "work", "Limits", "info"],
+            ["stuck", "work", "Ends", "info"],
+            ["guide", "split", "Refuses", "info"],
+            ["past", "split", "Is read first", "info"],
+            ["caps", "work", "Archives old runs", "info"],
+            ["nightly", "split", "Not fixed yet", "miss"],
+            ["door", "split>open", "Refuses", "info"],
+            ["tries", "work>take", "Sends back", "info"],
+            ["review", "work>take", "Sends back", "info"]
+          ]
+        },
         {
           "until": "2026-12-21T17:30",
           "why": "The swarm now runs on Muse Glimmer one worker at a time, because you chose it over Qwen and it fills the PC's memory, so each task takes longer but still costs no Claude usage.",
@@ -2201,39 +2234,6 @@
             ["tries", "Check and Retry\nThe runner runs the check, never the\nworker, and shows what failed to the\nnext try. There are three tries.", 3, 0, "check"],
             ["review", "Manager's Review\nThe session or routine reads every\nresult that passed and sends a thin\none back with the missing piece.", 3, 2, "check"],
             ["guide", "Who Does What\nEvery turn is told when to run the\nskill, and its long output goes to\nthe workers for notes it judges. A\nsession running the skill is refused\nwhen it edits a file itself.", 0, 3, "check"],
-            ["past", "Past Runs\nEach run first reads the lessons, how\nthe last five runs went, any run left\nunfinished and every later commit on\nmain that touched what they changed.", 0, 2, "check", "skill-lessons"],
-            ["caps", "Run Folders Capped\nDisk Upkeep keeps the newest run\nfolders on each machine and archives\nthe rest.", 1, 0, "check", "disk-upkeep"],
-            ["nightly", "Nightly Count Not Run Yet\nThe nightly review is to count how\nmuch each routine hands over and fix\none that hands over nothing. No review\nhas run it yet, so a routine that keeps\npaying Claude for long reading goes\nunseen.", 1, 3, "miss", "nightly-review"]
-          ],
-          "edges": [
-            ["split", "open", "Adds"],
-            ["open", "work", "Is worked"],
-            ["work", "take", "Is taken"],
-            ["door", "split>open", "Refuses", "info"],
-            ["limits", "work", "Limits", "info"],
-            ["stuck", "work", "Ends", "info"],
-            ["tries", "work", "Sends back", "info"],
-            ["review", "work>take", "Sends back", "info"],
-            ["guide", "split", "Refuses", "info"],
-            ["past", "split", "Is read first", "info"],
-            ["caps", "work", "Archives old runs", "info"],
-            ["nightly", "split", "Not counted yet", "miss"]
-          ]
-        },
-        {
-          "until": "2026-12-15",
-          "why": "Ordinary sessions now hand long reading and piles of small edits to the local model too, because only routines did before, so less Claude usage goes to work the PC can do.",
-          "nodes": [
-            ["split", "The Session or Routine\nIt plans the work and splits it into\nsmall tasks, each with a check that\na script can run.", 0, 1],
-            ["open", "Open Tasks\nThe session has not taken\ntheir results yet.", 1, 1, "stock"],
-            ["work", "Worker Agents\nFour at a time run on the PC's\nlocal model, each in its own copy\nof the files.", 2, 1],
-            ["take", "Taken Work\nThe change is in the worktree\nand lands through ship.", 3, 1, "part", "ship"],
-            ["door", "Task Door\nThe runner refuses a task with no\ncheck, two tasks that own one file,\na command that changes something,\nand a check that passes before\nany work is done.", 0, 0, "check"],
-            ["limits", "Worker Limits\nA worker runs only the commands its\ntask lists, has no web and cannot\nleave its copy. A change to a file\nit does not own is undone.", 2, 0, "check"],
-            ["stuck", "Stuck Worker Stop\nA worker that repeats one step, keeps\ntrying what it is refused or runs past\nfour minutes is ended.", 2, 2, "check"],
-            ["tries", "Check and Retry\nThe runner runs the check, never the\nworker, and shows what failed to the\nnext try. There are three tries.", 3, 0, "check"],
-            ["review", "Manager's Review\nThe session or routine reads every\nresult that passed and sends a thin\none back with the missing piece.", 3, 2, "check"],
-            ["guide", "Who Does What\nA session that runs the skill is\nrefused when it edits a file itself.\nA routine's long output goes to the\nworkers, and it judges their notes.", 0, 3, "check"],
             ["past", "Past Runs\nEach run first reads the lessons, how\nthe last five runs went, any run left\nunfinished and every later commit on\nmain that touched what they changed.", 0, 2, "check", "skill-lessons"],
             ["caps", "Run Folders Capped\nDisk Upkeep keeps the newest run\nfolders on each machine and archives\nthe rest.", 1, 0, "check", "disk-upkeep"],
             ["nightly", "Nightly Count Not Run Yet\nThe nightly review is to count how\nmuch each routine hands over and fix\none that hands over nothing. No review\nhas run it yet, so a routine that keeps\npaying Claude for long reading goes\nunseen.", 1, 3, "miss", "nightly-review"]
