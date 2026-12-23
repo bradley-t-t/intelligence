@@ -503,7 +503,8 @@ def count():
     # a recount keeps the fuller line, so a Mac asleep at this run but read earlier lost nothing, and
     # a newer day is recounted on the next runs. The oldest day is this run's last chance, so a
     # machine none of these runs could read for it is usage lost for good.
-    gaps = set(old.get(days[0], {}).get("machines_missing", []))
+    # A MacBook that stayed closed through every one of those runs had no sessions to count.
+    gaps = set(old.get(days[0], {}).get("machines_missing", [])) - {"mac"}
     unread = [m for m in missing if m.split(" ")[0] in gaps]
     unread += sorted(m for m in gaps if m not in {u.split(" ")[0] for u in missing})
     if unread:

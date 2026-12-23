@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The notes live on the Mac: the turn prunes copies, and only files unchanged on the Mac meanwhile
+# The notes live on the Mac mini: the turn prunes copies, and only files unchanged there meanwhile
 # are sent back.
 set -uo pipefail
 
@@ -24,16 +24,16 @@ attention() { echo "ROUTINE-STATUS: attention $1"; exit 0; }
 DUE=$(python3 "$SERVICE" due) || attention "whether a prune is due could not be read"
 if [ "$DUE" = done ]; then echo "done this week"; echo "ROUTINE-STATUS: ok"; exit 0; fi
 if ! python3 "$SERVICE" pull; then
-  # A MacBook that stays closed gains no notes, so there is nothing to raise.
-  echo "the MacBook does not answer; the next hour tries again"; echo "ROUTINE-STATUS: ok"; exit 0
+  # The off-Pi watch already raises a Mac mini that stops answering, so it is not raised twice.
+  echo "the Mac mini does not answer; the next hour tries again"; echo "ROUTINE-STATUS: ok"; exit 0
 fi
 cd "$HOME_DIR/work" || attention "the copies could not be opened"
 timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions < <(printf '[SCHEDULED TASK memory-prune]\n\n'; cat "$PROMPT") > "$LOG" 2>&1
 TURN=$?
 tail -c 1200 "$LOG"
 ls -t "$LOGS/$ID"-2*.log 2>/dev/null | tail -n +9 | xargs -r rm -f
-[ "$TURN" -eq 0 ] || attention "the prune's turn ended with exit $TURN, so nothing was sent to the Mac"
-python3 "$SERVICE" push || attention "the pruned notes were not all sent to the Mac; the lines above say which"
+[ "$TURN" -eq 0 ] || attention "the prune's turn ended with exit $TURN, so nothing was sent to the Mac mini"
+python3 "$SERVICE" push || attention "the pruned notes were not all sent to the Mac mini; the lines above say which"
 # A folder the prune could not bring under its cap is raised, not only written in its log.
 OVER=$(python3 "$SERVICE" over) || attention "whether the notes are under their caps could not be read"
 [ -z "$OVER" ] || attention "notes still over their cap after the prune: $(echo "$OVER" | paste -sd ';' - | sed 's/;/; /g')"

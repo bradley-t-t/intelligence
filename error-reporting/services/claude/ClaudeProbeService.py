@@ -545,8 +545,8 @@ SETUP_DIRS = ("skills", "hooks")
 # The desktop app syncs this folder itself. Nothing here lists it or writes under it,
 # whatever a skip list says.
 APP_SKILLS = "skills/synced/"
-# The Mac's memory notes, copied to the Pi and the PC under this folder so a rule kept in a note
-# reaches sessions and routines there. On the Mac they are read from the folder the payload names.
+# The Mac mini's memory notes, copied to the other machines under this folder so a rule kept in a note
+# reaches sessions and routines there. On the Mac mini they are read from the folder the payload names.
 NOTES_TOP = "mac-notes"
 
 
@@ -578,7 +578,7 @@ def sha256_file(path):
 
 
 def note_files(notes):
-    """The Mac's memory notes (the .md files directly in ~/<notes>) as mac-notes/<name> -> info."""
+    """The Mac mini's memory notes (the .md files directly in ~/<notes>) as mac-notes/<name> -> info."""
     files, folder = {}, os.path.join(HOME, *notes.split("/"))
     for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
         path = os.path.join(folder, name)
@@ -591,7 +591,7 @@ def note_files(notes):
 
 def setup_files(skip, notes=None):
     """Each skill and hook file not skipped, as path under ~/.claude -> sha256, mtime and mode, and
-    the notes: from ~/<notes> on the Mac, from ~/.claude/mac-notes on a machine they are copied to."""
+    the notes: from ~/<notes> on the Mac mini, from ~/.claude/mac-notes on a machine they are copied to."""
     files = note_files(notes) if notes else {}
     for top in SETUP_DIRS + (() if notes else (NOTES_TOP,)):
         for folder, dirs, names in os.walk(os.path.join(CLAUDE_DIR, top)):
@@ -802,7 +802,7 @@ def write_bytes(path, data, mode=None):
 
 def splice_sections(text, wanted, shared):
     """CLAUDE.md with each wanted section replaced in place, or added after the last shared one in
-    the Mac's order. Machine-only pieces stay byte for byte."""
+    the Mac mini's order. Machine-only pieces stay byte for byte."""
     eol = "\r\n" if "\r\n" in text else "\n"
     pieces = [[heading, piece] for heading, piece in claude_sections(text)]
     for heading, core in wanted.items():

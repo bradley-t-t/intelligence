@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Carries the Mac's memory notes to the Pi for the weekly prune and back.
+"""Carries the Mac mini's memory notes to the Pi for the weekly prune and back.
 
   memory_prune.py due     print `done` or `due` from when the last prune finished
-  memory_prune.py pull    copy the notes and their archive from the Mac, and note what each file was
-  memory_prune.py push    check the pruned copies, then write them back; a file the Mac changed since
+  memory_prune.py pull    copy the notes and their archive from the Mac mini, and note what each file was
+  memory_prune.py push    check the pruned copies, then write them back; a file the Mac mini changed since
                           the pull is left alone and named. Exit 1 when anything was not written.
   memory_prune.py over    print one line for each cap the copies are still over; nothing when none
 
-Besides the main notes it carries the notes in every other project folder on the Mac (to
+Besides the main notes it carries the notes in every other project folder on the Mac mini (to
 work/others/<folder>/), so each has a cap and a prune.
 """
 import base64
@@ -26,20 +26,21 @@ HOME_DIR = os.path.expanduser("~/memory-prune")
 WORK = os.path.join(HOME_DIR, "work")
 PULLED = os.path.join(HOME_DIR, "pulled.json")
 LAST = os.path.join(HOME_DIR, "last-done")
-# The MacBook is where notes are written; the Claude sync copies them to the other machines.
-MAC = "trenton-mac"
+# The Mac mini keeps the notes; the Claude sync copies them to the other machines.
+MAC = "trenton-mini"
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", MAC]
-# Relative to the Mac's home directory, where the ssh command starts.
-BASE = ".claude/projects/-Users-trentontaylor"
+# The notes' project folder on the Mac mini, and its path from the home directory, where ssh starts.
+MAIN = "projects/-Users-trentbtaylor-mini"
+BASE = ".claude/" + MAIN
 FOLDERS = ("memory", "memory-archive")
 # The other project folders' notes, as the work copy names them (others/<folder>/<note>).
 OTHERS = "others"
 NOTES_CAP = 30
-# Run on the Mac from ~/.claude: the main notes and archive, and every other project folder's notes
+# Run on the Mac mini from ~/.claude: the main notes and archive, and every other project folder's notes
 # when it holds any.
-PACK = ("cd ~/.claude && COPYFILE_DISABLE=1 tar -cf - projects/-Users-trentontaylor/memory "
-        "projects/-Users-trentontaylor/memory-archive $(for d in projects/*/memory; do "
-        "[ \"$d\" != projects/-Users-trentontaylor/memory ] && [ -n \"$(ls -A \"$d\")\" ] && echo \"$d\"; done)")
+PACK = ("cd ~/.claude && COPYFILE_DISABLE=1 tar -cf - %s/memory %s/memory-archive "
+        "$(for d in projects/*/memory; do [ \"$d\" != %s/memory ] && [ -n \"$(ls -A \"$d\")\" ] && echo \"$d\"; done)"
+        % (MAIN, MAIN, MAIN))
 # Cron window: Sunday 18:10-23:10 and Monday 7:10-21:10, local time. A prune counts as this week's
 # only after the window opens, so a run on an off day never cancels the next scheduled one.
 WINDOW_WEEKDAY, WINDOW_HOUR = 6, 18
@@ -50,7 +51,7 @@ def work_rel(member):
     parts = member.split("/")
     if ".." in parts or not member:
         return None
-    if len(parts) >= 4 and parts[0] == "projects" and parts[1] == "-Users-trentontaylor" and parts[2] in FOLDERS:
+    if len(parts) >= 4 and "/".join(parts[:2]) == MAIN and parts[2] in FOLDERS:
         return "/".join(parts[2:])
     if len(parts) == 4 and parts[0] == "projects" and parts[2] == "memory":
         return "/".join((OTHERS, parts[1], parts[3]))
@@ -58,7 +59,7 @@ def work_rel(member):
 
 
 def mac_rel(rel):
-    """A work-copy path as the Mac's path relative to BASE."""
+    """A work-copy path as the Mac mini's path relative to BASE."""
     if rel.startswith(OTHERS + "/"):
         _, folder, name = rel.split("/", 2)
         return "../%s/memory/%s" % (folder, name)
@@ -68,8 +69,8 @@ def mac_rel(rel):
 def is_note(rel):
     return rel.startswith("memory/") or rel.startswith(OTHERS + "/")
 
-# Runs on the Mac. Writes a file only when it is still what was pulled, and removes a note only
-# when the archive on the Mac holds the same bytes.
+# Runs on the Mac mini. Writes a file only when it is still what was pulled, and removes a note only
+# when the archive there holds the same bytes.
 APPLY = r'''
 import base64, hashlib, json, os, sys
 base = os.path.expanduser("~/" + sys.argv[1])
@@ -84,7 +85,7 @@ def sha(path):
 for rel, (old, data) in job["write"].items():
     path = os.path.join(base, rel)
     if sha(path) != old:
-        left.append("changed on the Mac: " + rel)
+        left.append("changed on the Mac mini: " + rel)
         continue
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path + ".prune-tmp", "wb") as handle:
@@ -97,7 +98,7 @@ for folder, _, names in os.walk(os.path.join(base, "memory-archive")):
 for rel, old in job["remove"].items():
     path = os.path.join(base, rel)
     if sha(path) != old:
-        left.append("changed on the Mac: " + rel)
+        left.append("changed on the Mac mini: " + rel)
     elif old not in held:
         left.append("not in the archive, so kept: " + rel)
     else:
@@ -146,7 +147,7 @@ def due():
 def pull():
     done = subprocess.run(SSH + [PACK], capture_output=True, timeout=300)
     if done.returncode != 0 or not done.stdout:
-        print("the Mac did not send its notes: %s" % done.stderr.decode("utf-8", "replace").strip()[:200])
+        print("the Mac mini did not send its notes: %s" % done.stderr.decode("utf-8", "replace").strip()[:200])
         return 1
     shutil.rmtree(WORK, ignore_errors=True)
     os.makedirs(WORK)
@@ -209,7 +210,7 @@ def push():
     command = "python3 -c %s %s" % ("'" + APPLY.replace("'", "'\\''") + "'", BASE)
     done = subprocess.run(SSH + [command], input=json.dumps(job), capture_output=True, text=True, timeout=300)
     if done.returncode != 0:
-        print("the Mac did not take the notes: %s" % done.stderr.strip()[-300:])
+        print("the Mac mini did not take the notes: %s" % done.stderr.strip()[-300:])
         return 1
     left = json.loads(done.stdout)
     print("sent %d files, removed %d, left %d" % (len(job["write"]), len(job["remove"]), len(left)))

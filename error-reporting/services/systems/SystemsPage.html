@@ -1323,7 +1323,7 @@ document.addEventListener('keydown', e => {
 /* Work on This System: the prompt names the system and goes through /systems. In the Claude app on the Mac the prompt-rewrite
    server rewrites it with the local model and opens the new Code session itself, in the repository that holds every system's
    entry, since this frame cannot follow a claude:// link. Elsewhere the button is that link. */
-const REPO = '/Users/trentontaylor/Development/GitHub/AI/intelligence', RWS = 'host:prompt-rewrite';
+const RWS = 'host:prompt-rewrite';
 const work = $('work'), wtext = $('work-text'), wgo = $('work-go'), wcopy = $('work-copy'), wrw = $('work-rw'), wrwt = $('work-rw-t'), wst = $('work-st');
 let wfor = null, wbusy = false, rwmcp = null, rwgot = '', rwfor = '', rwseq = 0, rwtimer = 0, rwabort = null, rwjob = null, wrun = 0;
 const wprompt = (body = wtext.value.trim()) => wfor ? `/systems ${wfor.slug} (${wfor.name}): ${body}` : '';
@@ -1332,7 +1332,7 @@ function wsync() {
   const mine = wtext.value.trim();
   wrw.classList.toggle('stale', !!rwgot && rwfor !== mine);
   wgo.setAttribute('aria-disabled', String(!mine || wbusy));
-  wgo.href = mine && !rwmcp ? 'claude://code/new?' + new URLSearchParams({ q: wprompt(mine), folder: REPO }).toString() : '#';
+  wgo.href = mine && !rwmcp ? 'claude://code/new?' + new URLSearchParams({ q: wprompt(mine) }).toString() : '#';
 }
 mcpReady.then(m => { rwmcp = m; if (m) { work.classList.add('can-rw'); wsync(); } });
 // The rewrite is asked for a moment after typing stops, and again on Start Session when none is up to date. A newer
