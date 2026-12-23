@@ -179,7 +179,7 @@ Do not open a duplicate ticket: before filing, `tickets issue list --repo bradle
 
 THOSE TWO CASES ARE THE WHOLE LIST. A site whose confirmed medians both clear 95 files nothing, however wide the runs behind them ran and however exactly the median landed on the bar. A spread worth writing down is worth writing down in the summary, and that is where it goes.
 
-`maintenance` is not a notebook. It is the error routine's queue, its tick reads that queue every ten minutes, and a ticket wearing the label wakes a full turn on the strongest model. A turn that arrives to find nothing failing has nowhere to put the finding but `cannot-fix`, and `cannot-fix` emails a person.
+`maintenance` is not a notebook. It is the error routine's queue, its tick reads that queue every ten minutes, and a ticket wearing the label wakes a full turn on the strongest model. A turn that arrives to find nothing failing has nowhere to put the finding but `cannot-fix`, and a `cannot-fix` nobody can fix ends as an alert on the owner's Systems Index.
 
 STEP 5 - Land the change on main. If any figure changed, or any `measured` date advanced, or the provenance record moved, land it as /home/sunday/ship/SHIP.md says, with the arming rule below. Stage src/constants/portfolio/PortfolioConstants.js and src/constants/portfolio/portfolio-provenance.json together - the gate reads them against each other, so a commit carrying one without the other fails its own check. Commit with a plain message ("Re-measure every portfolio site and record today's scores").
 

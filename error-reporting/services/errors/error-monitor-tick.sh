@@ -26,12 +26,24 @@ else
   STALE=0
 fi
 
+# Counts the stalls and labels them (StallService.py). A stalled ticket leaves the 12-hour re-check and
+# wakes one turn that tries every route; an alert the owner has not answered is looked at once a week.
+STALLS=$($HOME/bin/stalls.py sync 2>>"$HOME/routine-logs/stalls.log")
+[ -n "$STALLS" ] || STALLS=null
+WEEK_AGO=$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null)
+STALLED=$(tickets issue list --repo "$REPO" --state open --search 'label:stalled -label:in-progress' \
+  --limit 1 --json number --jq length 2>/dev/null)
+STALLED_DEAD=$(tickets issue list --repo "$REPO" --state open \
+  --search "label:stalled label:in-progress updated:<${STALE_BEFORE:-1970-01-01T00:00:00Z}" --limit 1 --json number --jq length 2>/dev/null)
+ALERTS=$(tickets issue list --repo "$REPO" --state open \
+  --search "label:exhausted updated:<${WEEK_AGO:-1970-01-01T00:00:00Z}" --limit 1 --json number --jq length 2>/dev/null)
+
 # Also wakes a turn for a parked auto-report or tooling ticket untouched for 12 hours, since its
 # blocker may have cleared. in-progress is not excluded, so a re-check that died is picked up too.
 RECHECK_BEFORE=$(date -u -d '12 hours ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null)
 if [ -n "$RECHECK_BEFORE" ]; then
   PARKED_JSON=$(tickets issue list --repo "$REPO" --state open \
-    --search "label:auto-report,tooling label:unresolved updated:<$RECHECK_BEFORE" \
+    --search "label:auto-report,tooling label:unresolved -label:stalled -label:handed-off -label:exhausted updated:<$RECHECK_BEFORE" \
     --limit 50 --json number,title,body 2>/dev/null)
   # A parked ticket whose cause is a machine the device guard has retired has nothing to re-check: the
   # machine stays gone until the owner brings it back, so every twelve hours a worker is spent saying so
@@ -73,11 +85,13 @@ fi
 # Writes what this tick saw for the server feed, which proves the routine is alive on a quiet queue.
 # Unanswered queries write nothing: a failed read is not an empty queue.
 TICK=$HOME/routine-logs/error-monitor.tick.json
-if [ -n "${OPEN:-}" ] && [ -n "${STALE:-}" ] && [ -n "${PARKED:-}" ]; then
-  printf '{"at": %s, "open": %s, "stale": %s, "parked": %s}\n' "$(date -u +%s)" "$OPEN" "$STALE" "$PARKED" > "$TICK.tmp" \
+if [ -n "${OPEN:-}" ] && [ -n "${STALE:-}" ] && [ -n "${PARKED:-}" ] && [ -n "${STALLED:-}" ]; then
+  printf '{"at": %s, "open": %s, "stale": %s, "parked": %s, "stalled": %s, "stalls": %s}\n' \
+    "$(date -u +%s)" "$OPEN" "$STALE" "$PARKED" "$STALLED" "$STALLS" > "$TICK.tmp" \
     && mv "$TICK.tmp" "$TICK"
 fi
 
-[ "${OPEN:-0}" -gt 0 ] || [ "${STALE:-0}" -gt 0 ] || [ "${PARKED:-0}" -gt 0 ] || exit 0
+[ "${OPEN:-0}" -gt 0 ] || [ "${STALE:-0}" -gt 0 ] || [ "${PARKED:-0}" -gt 0 ] \
+  || [ "${STALLED:-0}" -gt 0 ] || [ "${STALLED_DEAD:-0}" -gt 0 ] || [ "${ALERTS:-0}" -gt 0 ] || exit 0
 
 exec flock -n -E 75 "$LOCK" $HOME/bin/error-monitor-run.sh

@@ -50,6 +50,9 @@ DEAD_CLAIM_MINUTES = 90
 RECHECK_HOURS = 12
 # A parked ticket's re-check is late once it is this long past the hours above.
 RECHECK_SLACK_HOURS = 2
+# How long a stalled ticket may wait for the turn that tries every route, a hand-off for Routine Watch, and an
+# alert on the Systems Index for its weekly look (StallService.py).
+STALL_HOURS = {"stalled": 24, "handed-off": 52, "exhausted": 7 * 24 + 6}
 
 
 def errors_repo():
@@ -67,8 +70,8 @@ def moment(text):
 def error_monitor(now):
     """Due is every error, maintenance and tooling ticket that is open now or was closed in the last 24 hours.
     A ticket is not met when it waits: claimable and unclaimed more than 2 hours after it was opened, claimed by
-    a run that died (no update for 90 minutes), or parked with its re-check more than 2 hours past the twelve
-    hours the tick waits before it wakes one. A ticket closed as not planned without naming the ticket it
+    a run that died (no update for 90 minutes), parked with its re-check more than 2 hours past the twelve
+    hours the tick waits before it wakes one, or stalled, handed off or exhausted for longer than STALL_HOURS. A ticket closed as not planned without naming the ticket it
     duplicates is not met
     either, since closing work unworked is not working it; a `no-defect` close is the error prompt's own ending
     for a report with no defect to fix, so it is met once the conclusion it asks for is on the ticket. A parked
@@ -85,7 +88,11 @@ def error_monitor(now):
         labels = {label["name"] for label in ticket["labels"]}
         hours = (now - moment(ticket["createdAt"])).total_seconds() / 3600
         quiet = (now - moment(ticket["updatedAt"])).total_seconds() / 60
-        if "unresolved" in labels:
+        held = next((name for name in STALL_HOURS if name in labels), None)
+        if held:
+            if quiet / 60 >= STALL_HOURS[held]:
+                misses.append("#%d %s for %.0f hours" % (ticket["number"], held, quiet / 60))
+        elif "unresolved" in labels:
             due_after = RECHECK_HOURS + RECHECK_SLACK_HOURS
             if quiet / 60 >= due_after:
                 misses.append("#%d re-check %.0f hours late" % (ticket["number"], quiet / 60 - due_after + RECHECK_SLACK_HOURS))
@@ -101,7 +108,10 @@ def error_monitor(now):
         # verifies healthy, so there is no ticket to name as its duplicate and the close is worked, not unworked.
         # What it owes is the conclusion the prompt asks for, which is a comment past the one the claim writes;
         # a second close on one fingerprint is held at the reporter's door, which raises the bar itself.
-        if "no-defect" in {label["name"] for label in ticket["labels"]}:
+        names = {label["name"] for label in ticket["labels"]}
+        if "answered" in names:
+            continue  # The owner chose on the Systems Index to have nothing done.
+        if "no-defect" in names:
             if len(ticket["comments"]) < 2:
                 misses.append("#%d closed no-defect with no conclusion written" % ticket["number"])
         elif not any(re.search(r"duplicate|#\d+", comment.get("body") or "", re.I)
