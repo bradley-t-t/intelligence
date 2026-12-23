@@ -1062,6 +1062,14 @@ def stale_paths(systems):
     A path is never passed untested: what can't be looked up here, or is RUN_MADE, counts as untested."""
     def tracked(root, ref):
         if root not in listed:
+            # Another repo's checkout keeps origin/main only as fresh as its last fetch, so a file merged there since
+            # reads as gone. A fetch that fails leaves the last one, which still names what was there then.
+            if root != REPO:
+                try:
+                    subprocess.run(["git", "-C", str(root), "fetch", "--quiet", "origin", "main"],
+                                   capture_output=True, timeout=FETCH_SECONDS)
+                except Exception:
+                    pass
             out = subprocess.run(["git", "-C", str(root)] + (["ls-files"] if root == REPO else
                                  ["ls-tree", "-r", "--name-only", ref]), capture_output=True, text=True)
             listed[root] = set(out.stdout.split()) if out.returncode == 0 else None
