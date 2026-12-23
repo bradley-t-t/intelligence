@@ -424,12 +424,19 @@ def mtimes(items):
     return found
 
 
-EMPTY_FILES = {".DS_Store"}               # what the Finder leaves in a folder that holds nothing
 KEEP_WHOLE = {".git", "node_modules"}     # their empty folders are part of them
 
 
+def leftover(folder, name):
+    """Whether a file is only what a tool leaves behind: the Finder's own, or the cache the Supabase
+    CLI writes in any folder it is run from. One holding a project link is never a leftover."""
+    return name == ".DS_Store" or (name in ("cli-latest", "linked-project.json") and
+                                   folder.replace("\\", "/").endswith("/supabase/.temp") and
+                                   not os.path.exists(os.path.join(folder, "project-ref")))
+
+
 def empty_folders(row):
-    """The topmost folders under a prune row's path with no file anywhere inside, down to its depth.
+    """The topmost folders under a prune row's path with no file but leftovers anywhere inside, down to its depth.
     A link, a skipped name, or a folder that cannot be read counts as something inside."""
     skip, found = row.get("skip", []), []
 
@@ -446,7 +453,7 @@ def empty_folders(row):
                     inside.append((entry.path, level))
                 else:
                     clear = False
-            elif entry.name not in EMPTY_FILES:
+            elif not leftover(folder, entry.name):
                 clear = False
         if not clear or level == 0:
             found.extend(path for path, at in inside if at < row.get("depth", 99))
@@ -464,8 +471,9 @@ def prune(path):
     if outside(path):
         return "outside"
     for root, _, files in os.walk(path, topdown=False):
-        for name in set(files) & EMPTY_FILES:
-            os.remove(os.path.join(root, name))
+        for name in files:
+            if leftover(root, name):
+                os.remove(os.path.join(root, name))
         os.rmdir(root)
     return None
 
