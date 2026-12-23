@@ -1193,7 +1193,7 @@ def business_reports(now):
     if not mac_read:
         p = run(["tailscale", "status", "--json"], 30)
         peers = json.loads(p.stdout).get("Peer") or {}
-        mac = [v for v in peers.values() if (v.get("HostName") or "").lower() == "trenton-mini"]
+        mac = [v for v in peers.values() if (v.get("DNSName") or "").split(".")[0].lower() == "trenton-mini"]
         if not mac:
             raise RuntimeError("tailscale lists no trenton-mini peer")
         v = mac[0]
