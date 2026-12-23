@@ -1,104 +1,155 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="chart-rules-and-memory" viewBox="0 0 880 1151" role="img" aria-label="Rules and Memory" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:880px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-rules-and-memory" viewBox="0 0 1125 1340" role="img" aria-label="Rules and Memory" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1125px;width:100%;height:auto">
 <style>.chart-rules-and-memory { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --box: #ffffff; --shade: rgba(0,0,0,.13); --good: #059669; --bad: #e11d48; --loop: #4f46e5; --miss: #d97706; --help: #71717a; --system: #c026d3; } @media (prefers-color-scheme: dark) { .chart-rules-and-memory { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --box: #232326; --shade: rgba(0,0,0,.6); --good: #34d399; --bad: #f43f5e; --loop: #818cf8; --miss: #fbbf24; --help: #a1a1aa; --system: #e879f9; } } [data-mode=light] .chart-rules-and-memory, [data-theme=light] .chart-rules-and-memory { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --box: #ffffff; --shade: rgba(0,0,0,.13); --good: #059669; --bad: #e11d48; --loop: #4f46e5; --miss: #d97706; --help: #71717a; --system: #c026d3; } [data-mode=dark] .chart-rules-and-memory, [data-theme=dark] .chart-rules-and-memory { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --box: #232326; --shade: rgba(0,0,0,.6); --good: #34d399; --bad: #f43f5e; --loop: #818cf8; --miss: #fbbf24; --help: #a1a1aa; --system: #e879f9; }</style>
 <defs><marker id="rules-and-memory-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="rules-and-memory-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--bad)"/></marker><marker id="rules-and-memory-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--loop)"/></marker><marker id="rules-and-memory-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--miss)"/></marker><marker id="rules-and-memory-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--help)"/></marker><filter id="rules-and-memory-lift" x="-20%" y="-25%" width="140%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="5" style="flood-color:var(--shade)"/></filter></defs>
-<rect width="880" height="1151" style="fill:var(--label)"/>
+<rect width="1125" height="1340" style="fill:var(--label)"/>
 <text x="24" y="27" style="fill:var(--text);font-size:15px;font-weight:700;letter-spacing:-.01em">Rules and Memory</text>
-<g transform="translate(0 52)"><circle cx="32.0" cy="-4.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(27.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g><circle cx="32" cy="-4" r="7.5" style="fill:none;stroke:var(--bad);stroke-width:1.6"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Rules (Keep It Low)</text><circle cx="245.0" cy="-4.0" r="7.5" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(240.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g><path d="M256 -4L268 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M267 -8L274 -4L267 0z" style="fill:var(--good)"/><text x="279" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><circle cx="384.0" cy="-4.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(379.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g><path d="M395 -4L407 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M406 -8L413 -4L406 0z" style="fill:var(--bad)"/><text x="418" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><circle cx="570.0" cy="-4.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(565.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><path d="M581 -4L593 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M592 -8L599 -4L592 0z" style="fill:var(--loop)"/><text x="604" y="0" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><circle cx="714.0" cy="-4.0" r="6.9" style="fill:none;stroke:var(--miss);stroke-width:1.2;stroke-dasharray:2.4 2"/><g transform="translate(709.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--miss);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></g><path d="M725 -4L737 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M736 -8L743 -4L736 0z" style="fill:var(--miss)"/><text x="748" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><circle cx="32.0" cy="16.0" r="7.5" style="fill:var(--help);fill-opacity:.15"/><g transform="translate(27.5 11.5) scale(0.375)" style="fill:none;stroke:var(--help);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g><text x="46" y="20" style="fill:var(--soft);font-size:10.5px">A Tool</text><circle cx="103.0" cy="16.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(98.5 11.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 5h10l5 7-5 7H7l-5-7z"/></g><text x="117" y="20" style="fill:var(--soft);font-size:10.5px">A Gate: Only a Yes Goes On</text><circle cx="292.0" cy="16.0" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(287.5 11.5) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g><text x="306" y="20" style="fill:var(--soft);font-size:10.5px">Another System</text><circle cx="411.0" cy="16.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(406.5 11.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g><circle cx="411" cy="16" r="7.5" style="fill:none;stroke:var(--system);stroke-width:1.8"/><text x="425" y="20" style="fill:var(--soft);font-size:10.5px">Another System That Adds to the Stock</text></g><g transform="translate(0 46)">
-<path d="M216.5 144.0L216.5 190.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#rules-and-memory-bad)"/>
-<path d="M216.5 685.0L216.5 731.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#rules-and-memory-good)"/>
-<path d="M216.5 836.0L216.5 882.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#rules-and-memory-good)"/>
-<path d="M353.0 783.5L452.0 783.5Q462.0 783.5 462.0 773.5L462.0 463.0Q462.0 453.0 452.0 453.0L360.0 453.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#rules-and-memory-loop)"/>
-<path d="M360.0 437.5L542.0 437.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#rules-and-memory-loop)"/>
-<rect x="108.5" y="72.0" width="216" height="69" rx="14" style="fill:var(--box);filter:url(#rules-and-memory-lift);stroke:var(--system);stroke-width:2.4"/>
-<circle cx="126.5" cy="87.0" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(121.1 81.6) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
-<text x="140.5" y="90.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 1 · Adds to the Stock</text>
-<path d="M308.5 86.0L315.5 79.0M310.1 79.0L315.5 79.0L315.5 84.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
-<text x="216.5" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">New Rules</text>
-<text x="216.5" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A session saves what it learned, or Owner Corrections turns a criticism into a rule.</text>
-<rect x="76.0" y="193.0" width="281" height="489" rx="14" style="fill:var(--box);filter:url(#rules-and-memory-lift);stroke:var(--bad);stroke-width:2.6"/>
-<circle cx="94.0" cy="208.0" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(88.6 202.6) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g>
-<text x="108.0" y="211.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 2 · The Stock: Keep It Low</text>
-<text x="216.5" y="231.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Rules</text>
-<text x="216.5" y="246.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">They are CLAUDE.md and</text>
-<text x="216.5" y="261.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the memory notes.</text>
-<rect x="86.0" y="277.0" width="261.0" height="101.0" rx="11" style="fill:var(--system);fill-opacity:.09"/>
-<circle cx="99.0" cy="289.5" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(94.5 285.0) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="111.0" y="293.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Counts</text>
-<text x="216.5" y="311.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Caps List</text>
-<text x="216.5" y="324.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Disk Upkeep counts the</text>
-<text x="216.5" y="338.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">notes against 40, and the</text>
-<text x="216.5" y="351.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">PC&#x27;s own against 30, and</text>
-<text x="216.5" y="365.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">raises a folder over.</text>
-<rect x="86.0" y="384.0" width="261.0" height="288.0" rx="11" style="fill:var(--system);fill-opacity:.09"/>
-<circle cx="99.0" cy="396.5" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(94.5 392.0) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="111.0" y="400.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Feedback Loop · Merges and fixes</text>
-<text x="216.5" y="418.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Memory Prune</text>
-<text x="216.5" y="431.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Each week the Pi merges,</text>
-<text x="216.5" y="445.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">fixes and archives the Mini&#x27;s</text>
-<text x="216.5" y="458.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">notes, then sends them back.</text>
-<rect x="94.0" y="469.5" width="245.0" height="101.0" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
-<circle cx="107.0" cy="482.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(102.5 477.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="119.0" y="485.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Adds folders</text>
-<text x="216.5" y="503.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Other Folders</text>
-<text x="216.5" y="517.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">The prune also reads every</text>
-<text x="216.5" y="530.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">project&#x27;s notes on the Mini, prunes</text>
-<text x="216.5" y="544.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">them and raises a folder that is</text>
-<text x="216.5" y="557.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">over its cap.</text>
-<rect x="94.0" y="576.5" width="245.0" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
-<circle cx="107.0" cy="589.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(102.5 584.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="119.0" y="592.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Feedback Loop · Checks facts</text>
-<text x="216.5" y="610.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">A Stale-Fact Check</text>
-<text x="216.5" y="624.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">The prune checks each note&#x27;s facts</text>
-<text x="216.5" y="637.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">against their live source and fixes</text>
-<text x="216.5" y="651.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">a fact that is out of date.</text>
-<rect x="76.0" y="885.0" width="281" height="180" rx="14" style="fill:var(--box);filter:url(#rules-and-memory-lift)"/>
-<circle cx="94.0" cy="900.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(88.6 894.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
-<text x="108.0" y="903.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 3 · Takes From the Stock</text>
-<text x="216.5" y="923.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Merged or Archived</text>
-<text x="216.5" y="938.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Nothing is ever deleted.</text>
-<rect x="86.0" y="954.0" width="261.0" height="101.0" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
-<circle cx="99.0" cy="966.5" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(94.5 962.0) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="111.0" y="970.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Cuts the weakest</text>
-<text x="216.5" y="988.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">A Way Under the Cap</text>
-<text x="216.5" y="1001.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">The weekly prune merges</text>
-<text x="216.5" y="1015.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">or archives the weakest</text>
-<text x="216.5" y="1028.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">notes and raises a folder</text>
-<text x="216.5" y="1042.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">still over its cap.</text>
-<rect x="545.0" y="286.0" width="259" height="303" rx="14" style="fill:var(--box);filter:url(#rules-and-memory-lift)"/>
-<circle cx="563.0" cy="301.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(557.6 295.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="577.0" y="304.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
-<text x="674.5" y="324.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Claude Sync</text>
-<text x="674.5" y="339.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It carries the shared rules</text>
-<text x="674.5" y="354.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">and the Mini&#x27;s notes to the</text>
-<text x="674.5" y="369.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Pi, the PC and the MacBook.</text>
-<rect x="555.0" y="385.0" width="239.0" height="101.0" rx="11" style="fill:var(--system);fill-opacity:.09"/>
-<circle cx="568.0" cy="397.5" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(563.5 393.0) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="580.0" y="401.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Raises drift</text>
-<text x="674.5" y="419.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Drift Correction</text>
-<text x="674.5" y="432.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Each sync raises a CLAUDE.md</text>
-<text x="674.5" y="446.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">section one machine keeps</text>
-<text x="674.5" y="459.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">alone, until it is shared or</text>
-<text x="674.5" y="473.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">listed as its own.</text>
-<rect x="555.0" y="492.0" width="239.0" height="87.5" rx="11" style="fill:var(--system);fill-opacity:.09"/>
-<circle cx="568.0" cy="504.5" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(563.5 500.0) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="580.0" y="508.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Feedback Loop · Sends notes</text>
-<text x="674.5" y="526.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Notes Off the Mini</text>
-<text x="674.5" y="539.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">The sync copies them to</text>
-<text x="674.5" y="553.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">the other machines and</text>
-<text x="674.5" y="566.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">reads each copy back.</text>
-<path class="hex" d="M105.7 740.2Q109.0 734.0 116.0 734.0L317.0 734.0Q324.0 734.0 327.3 740.2L346.7 777.3Q350.0 783.5 346.7 789.7L327.3 826.8Q324.0 833.0 317.0 833.0L116.0 833.0Q109.0 833.0 105.7 826.8L86.3 789.7Q83.0 783.5 86.3 777.3Z" style="fill:var(--box);filter:url(#rules-and-memory-lift);stroke:var(--loop);stroke-width:2"/>
-<circle cx="127.0" cy="749.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(121.6 743.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 5h10l5 7-5 7H7l-5-7z"/></g>
-<text x="141.0" y="752.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Gate</text>
-<text x="216.5" y="772.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Write-Back Guard</text>
-<text x="216.5" y="787.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It sends nothing with a broken</text>
-<text x="216.5" y="802.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">index, and leaves alone a note</text>
-<text x="216.5" y="817.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the Mini changed.</text>
-<rect x="199.1" y="158.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="216.5" y="170.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
-<rect x="167.8" y="850.0" width="97.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="216.5" y="862.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Yes, are pruned</text>
-<rect x="375.9" y="774.5" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="407.5" y="787.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">No, holds</text>
-<rect x="416.5" y="428.5" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="451.0" y="441.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Are copied</text>
+<g transform="translate(0 52)"><circle cx="32.0" cy="-4.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(27.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g><circle cx="32" cy="-4" r="7.5" style="fill:none;stroke:var(--bad);stroke-width:1.6"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Rules (Keep It Low)</text><circle cx="245.0" cy="-4.0" r="7.5" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(240.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g><path d="M256 -4L268 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M267 -8L274 -4L267 0z" style="fill:var(--good)"/><text x="279" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><circle cx="384.0" cy="-4.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(379.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g><path d="M395 -4L407 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M406 -8L413 -4L406 0z" style="fill:var(--bad)"/><text x="418" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><circle cx="570.0" cy="-4.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(565.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><path d="M581 -4L593 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M592 -8L599 -4L592 0z" style="fill:var(--loop)"/><text x="604" y="0" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><circle cx="714.0" cy="-4.0" r="6.9" style="fill:none;stroke:var(--miss);stroke-width:1.2;stroke-dasharray:2.4 2"/><g transform="translate(709.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--miss);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></g><path d="M725 -4L737 -4" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M736 -8L743 -4L736 0z" style="fill:var(--miss)"/><text x="748" y="0" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><circle cx="853.0" cy="-4.0" r="7.5" style="fill:var(--help);fill-opacity:.15"/><g transform="translate(848.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--help);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g><text x="867" y="0" style="fill:var(--soft);font-size:10.5px">A Tool</text><circle cx="32.0" cy="16.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(27.5 11.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 5h10l5 7-5 7H7l-5-7z"/></g><text x="46" y="20" style="fill:var(--soft);font-size:10.5px">A Gate: Only a Yes Goes On</text><circle cx="221.0" cy="16.0" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(216.5 11.5) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g><text x="235" y="20" style="fill:var(--soft);font-size:10.5px">Another System</text><circle cx="340.0" cy="16.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(335.5 11.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g><circle cx="340" cy="16" r="7.5" style="fill:none;stroke:var(--system);stroke-width:1.8"/><text x="354" y="20" style="fill:var(--soft);font-size:10.5px">Another System That Adds to the Stock</text></g><g transform="translate(0 46)">
+<path d="M209.5 174.0L209.5 220.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#rules-and-memory-bad)"/>
+<path d="M209.5 657.0L209.5 986.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#rules-and-memory-good)"/>
+<path d="M209.5 1091.0L209.5 1137.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#rules-and-memory-good)"/>
+<path d="M346.0 1038.5L1069.1 1038.5Q1079.1 1038.5 1079.1 1028.5L1079.1 652.0Q1079.1 642.0 1069.1 642.0L328.5 642.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#rules-and-memory-loop)"/>
+<path d="M328.5 622.0L355.0 622.0Q365.0 622.0 365.0 632.0L365.0 811.5Q365.0 821.5 375.0 821.5L393.0 821.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#rules-and-memory-loop)"/>
+<path d="M469.7 305.0L328.5 305.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#rules-and-memory-loop)"/>
+<path d="M469.7 429.5L328.5 429.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#rules-and-memory-loop)"/>
+<path d="M784.4 788.0L666.0 788.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#rules-and-memory-loop)"/>
+<path d="M802.1 561.5L683.7 561.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#rules-and-memory-loop)"/>
+<path d="M463.7 1222.0L322.5 1222.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#rules-and-memory-loop)"/>
+<path d="M802.1 437.0L683.7 437.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#rules-and-memory-loop)"/>
+<path d="M784.4 912.5L666.0 912.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#rules-and-memory-loop)"/>
+<path d="M322.5 1172.0L463.7 1172.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#rules-and-memory-loop)"/>
+<path d="M328.5 255.0L469.7 255.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#rules-and-memory-loop)"/>
+<path d="M328.5 379.5L469.7 379.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#rules-and-memory-loop)"/>
+<path d="M666.0 738.0L784.4 738.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#rules-and-memory-loop)"/>
+<path d="M683.7 387.0L802.1 387.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#rules-and-memory-loop)"/>
+<path d="M683.7 511.5L802.1 511.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#rules-and-memory-loop)"/>
+<path d="M666.0 862.5L784.4 862.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#rules-and-memory-loop)"/>
+<rect x="96.0" y="72.0" width="227" height="99" rx="14" style="fill:var(--box);filter:url(#rules-and-memory-lift);stroke:var(--system);stroke-width:2.4"/>
+<circle cx="114.0" cy="87.0" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(108.6 81.6) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
+<text x="128.0" y="90.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 1 · Adds to the Stock</text>
+<path d="M307.0 86.0L314.0 79.0M308.6 79.0L314.0 79.0L314.0 84.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<text x="209.5" y="110.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">New Rules</text>
+<text x="209.5" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">A session saves what it learned,</text>
+<text x="209.5" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">or Owner Corrections turns a</text>
+<text x="209.5" y="155.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">criticism into a rule.</text>
+<rect x="93.5" y="223.0" width="232" height="431" rx="14" style="fill:var(--box);filter:url(#rules-and-memory-lift);stroke:var(--bad);stroke-width:2.6"/>
+<circle cx="111.5" cy="238.0" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(106.1 232.6) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g>
+<text x="125.5" y="241.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 2 · The Stock: Keep It Low</text>
+<text x="209.5" y="435.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Rules</text>
+<text x="209.5" y="450.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">They are CLAUDE.md and</text>
+<text x="209.5" y="465.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">the memory notes.</text>
+<rect x="99.5" y="1140.0" width="220" height="114" rx="14" style="fill:var(--box);filter:url(#rules-and-memory-lift)"/>
+<circle cx="117.5" cy="1155.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(112.1 1149.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="131.5" y="1158.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 3 · Takes From the Stock</text>
+<text x="209.5" y="1201.0" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Merged or Archived</text>
+<text x="209.5" y="1216.0" text-anchor="middle" style="fill:var(--soft);font-size:11px">Nothing is ever deleted.</text>
+<rect x="466.7" y="1140.0" width="184" height="114" rx="14" style="fill:var(--box);filter:url(#rules-and-memory-lift)"/>
+<circle cx="484.7" cy="1155.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(479.3 1149.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="498.7" y="1158.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="558.7" y="1178.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Way Under the Cap</text>
+<text x="558.7" y="1193.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The weekly prune merges</text>
+<text x="558.7" y="1208.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">or archives the weakest</text>
+<text x="558.7" y="1223.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">notes and raises a folder</text>
+<text x="558.7" y="1238.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">still over its cap.</text>
+<g><rect x="359.4" y="1187.0" width="67.4" height="20" rx="10" style="fill:var(--label);stroke:var(--loop);stroke-width:1.2"/><circle cx="371.4" cy="1197.0" r="7.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(367.2 1192.8) scale(0.350)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><text x="382.4" y="1200.6" style="fill:var(--text);font-size:10px;font-weight:600">Loop 1</text></g>
+<rect x="472.7" y="223.0" width="184" height="114" rx="14" style="fill:var(--box);filter:url(#rules-and-memory-lift)"/>
+<circle cx="490.7" cy="238.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(485.3 232.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="504.7" y="241.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="564.7" y="261.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Caps List</text>
+<text x="564.7" y="276.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Disk Upkeep counts the</text>
+<text x="564.7" y="291.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">notes against 40, and the</text>
+<text x="564.7" y="306.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">PC&#x27;s own against 30, and</text>
+<text x="564.7" y="321.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">raises a folder over.</text>
+<g><rect x="365.4" y="270.0" width="67.4" height="20" rx="10" style="fill:var(--label);stroke:var(--loop);stroke-width:1.2"/><circle cx="377.4" cy="280.0" r="7.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(373.2 275.8) scale(0.350)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><text x="388.4" y="283.6" style="fill:var(--text);font-size:10px;font-weight:600">Loop 2</text></g>
+<rect x="472.7" y="355.0" width="208" height="231" rx="14" style="fill:var(--box);filter:url(#rules-and-memory-lift)"/>
+<circle cx="490.7" cy="370.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(485.3 364.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="504.7" y="373.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="576.7" y="459.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Memory Prune</text>
+<text x="576.7" y="474.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each week the Pi merges,</text>
+<text x="576.7" y="489.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">fixes and archives the Mini&#x27;s</text>
+<text x="576.7" y="504.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">notes, then sends them back.</text>
+<g><rect x="365.4" y="394.5" width="67.4" height="20" rx="10" style="fill:var(--label);stroke:var(--loop);stroke-width:1.2"/><circle cx="377.4" cy="404.5" r="7.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(373.2 400.3) scale(0.350)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><text x="388.4" y="408.1" style="fill:var(--text);font-size:10px;font-weight:600">Loop 3</text></g>
+<rect x="396.0" y="706.0" width="267" height="231" rx="51.0" style="fill:var(--box);filter:url(#rules-and-memory-lift);stroke:var(--help);stroke-width:1.4"/>
+<circle cx="422.0" cy="821.5" r="13.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(414.2 813.7) scale(0.650)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="444.0" y="796.0" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
+<text x="444.0" y="810.5" style="fill:var(--text);font-size:12px;font-weight:600">Claude Sync</text>
+<text x="444.0" y="824.5" style="fill:var(--soft);font-size:11px">It carries the shared rules and</text>
+<text x="444.0" y="838.5" style="fill:var(--soft);font-size:11px">the Mini&#x27;s notes to the Pi, the PC</text>
+<text x="444.0" y="852.5" style="fill:var(--soft);font-size:11px">and the MacBook.</text>
+<rect x="787.4" y="706.0" width="202" height="114" rx="14" style="fill:var(--box);filter:url(#rules-and-memory-lift)"/>
+<circle cx="805.4" cy="721.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(800.0 715.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="819.4" y="724.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="888.4" y="744.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Drift Correction</text>
+<text x="888.4" y="759.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Each sync raises a CLAUDE.md</text>
+<text x="888.4" y="774.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">section one machine keeps</text>
+<text x="888.4" y="789.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">alone, until it is shared or</text>
+<text x="888.4" y="804.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">listed as its own.</text>
+<g><rect x="691.5" y="753.0" width="67.4" height="20" rx="10" style="fill:var(--label);stroke:var(--loop);stroke-width:1.2"/><circle cx="703.5" cy="763.0" r="7.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(699.3 758.8) scale(0.350)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><text x="714.5" y="766.6" style="fill:var(--text);font-size:10px;font-weight:600">Loop 4</text></g>
+<rect x="805.1" y="355.0" width="244" height="114" rx="14" style="fill:var(--box);filter:url(#rules-and-memory-lift)"/>
+<circle cx="823.1" cy="370.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(817.7 364.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="837.1" y="373.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="927.1" y="393.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Other Folders</text>
+<text x="927.1" y="408.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The prune also reads every</text>
+<text x="927.1" y="423.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">project&#x27;s notes on the Mini, prunes</text>
+<text x="927.1" y="438.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">them and raises a folder that is</text>
+<text x="927.1" y="453.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">over its cap.</text>
+<g><rect x="709.2" y="402.0" width="67.4" height="20" rx="10" style="fill:var(--label);stroke:var(--loop);stroke-width:1.2"/><circle cx="721.2" cy="412.0" r="7.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(717.0 407.8) scale(0.350)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><text x="732.2" y="415.6" style="fill:var(--text);font-size:10px;font-weight:600">Loop 5</text></g>
+<rect x="805.1" y="487.0" width="244" height="99" rx="14" style="fill:var(--box);filter:url(#rules-and-memory-lift)"/>
+<circle cx="823.1" cy="502.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(817.7 496.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="837.1" y="505.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="927.1" y="525.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">A Stale-Fact Check</text>
+<text x="927.1" y="540.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The prune checks each note&#x27;s facts</text>
+<text x="927.1" y="555.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">against their live source and fixes</text>
+<text x="927.1" y="570.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">a fact that is out of date.</text>
+<g><rect x="709.2" y="526.5" width="67.4" height="20" rx="10" style="fill:var(--label);stroke:var(--loop);stroke-width:1.2"/><circle cx="721.2" cy="536.5" r="7.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(717.0 532.3) scale(0.350)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><text x="732.2" y="540.1" style="fill:var(--text);font-size:10px;font-weight:600">Loop 6</text></g>
+<path class="hex" d="M98.7 995.2Q102.0 989.0 109.0 989.0L310.0 989.0Q317.0 989.0 320.3 995.2L339.7 1032.3Q343.0 1038.5 339.7 1044.7L320.3 1081.8Q317.0 1088.0 310.0 1088.0L109.0 1088.0Q102.0 1088.0 98.7 1081.8L79.3 1044.7Q76.0 1038.5 79.3 1032.3Z" style="fill:var(--box);filter:url(#rules-and-memory-lift);stroke:var(--loop);stroke-width:2"/>
+<circle cx="120.0" cy="1004.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(114.6 998.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 5h10l5 7-5 7H7l-5-7z"/></g>
+<text x="134.0" y="1007.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Gate</text>
+<text x="209.5" y="1027.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Write-Back Guard</text>
+<text x="209.5" y="1042.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It sends nothing with a broken</text>
+<text x="209.5" y="1057.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">index, and leaves alone a note</text>
+<text x="209.5" y="1072.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the Mini changed.</text>
+<rect x="787.4" y="838.0" width="172" height="99" rx="14" style="fill:var(--box);filter:url(#rules-and-memory-lift)"/>
+<circle cx="805.4" cy="853.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(800.0 847.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="819.4" y="856.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
+<text x="873.4" y="876.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Notes Off the Mini</text>
+<text x="873.4" y="891.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The sync copies them to</text>
+<text x="873.4" y="906.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the other machines and</text>
+<text x="873.4" y="921.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">reads each copy back.</text>
+<g><rect x="691.5" y="877.5" width="67.4" height="20" rx="10" style="fill:var(--label);stroke:var(--loop);stroke-width:1.2"/><circle cx="703.5" cy="887.5" r="7.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(699.3 883.3) scale(0.350)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><text x="714.5" y="891.1" style="fill:var(--text);font-size:10px;font-weight:600">Loop 7</text></g>
+<rect x="171.7" y="173.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="189.1" y="185.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
+<rect x="109.0" y="1090.0" width="97.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="157.8" y="1102.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Yes, are pruned</text>
+<rect x="680.9" y="1029.5" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="712.5" y="1042.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">No, holds</text>
+<rect x="330.5" y="672.9" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="365.0" y="685.4" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Are copied</text>
+<rect x="376.0" y="296.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="399.1" y="308.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Counts</text>
+<rect x="347.5" y="420.5" width="103.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="399.1" y="433.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Merges and fixes</text>
+<rect x="685.0" y="779.0" width="80.4" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="725.2" y="791.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Raises drift</text>
+<rect x="702.7" y="552.5" width="80.4" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="742.9" y="565.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Checks facts</text>
+<rect x="341.5" y="1213.0" width="103.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="393.1" y="1225.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Cuts the weakest</text>
+<rect x="702.7" y="428.0" width="80.4" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="742.9" y="440.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds folders</text>
+<rect x="687.9" y="903.5" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="725.2" y="916.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Sends notes</text>
+<rect x="358.6" y="1163.0" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="393.1" y="1175.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is checked</text>
+<rect x="364.6" y="246.0" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="399.1" y="258.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is checked</text>
+<rect x="364.6" y="370.5" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="399.1" y="383.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is checked</text>
+<rect x="690.7" y="729.0" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="725.2" y="741.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is checked</text>
+<rect x="708.4" y="378.0" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="742.9" y="390.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is checked</text>
+<rect x="708.4" y="502.5" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="742.9" y="515.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is checked</text>
+<rect x="690.7" y="853.5" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="725.2" y="866.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is checked</text>
 </g></svg>
