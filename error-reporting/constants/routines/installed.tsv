@@ -47,6 +47,7 @@ error-reporting/services/disks/clean_linux.sh	/home/sunday/disk-upkeep/clean_lin
 error-reporting/services/disks/clean_mac.sh	/home/sunday/disk-upkeep/clean_mac.sh
 error-reporting/services/disks/clean_windows.ps1	/home/sunday/disk-upkeep/clean_windows.ps1
 error-reporting/services/disks/DiskUpkeepService.py	/home/sunday/disk-upkeep/disk_upkeep.py
+error-reporting/services/disks/FilingService.py	/home/sunday/disk-upkeep/filing.py
 error-reporting/services/errors/error-monitor-run.sh	/home/sunday/bin/error-monitor-run.sh
 error-reporting/services/errors/error-monitor-tick.sh	/home/sunday/bin/error-monitor-tick.sh
 error-reporting/services/errors/ErrorReporterService.py	/home/sunday/error-reporter/error_reporter.py
@@ -109,6 +110,7 @@ error-reporting/services/writing/WritingPassService.py	/home/sunday/bin/writing-
 error-reporting/utils/pipeline/PipelineUtility.py	/home/sunday/pipeline/pipelib.py
 error-reporting/utils/writing/WritingPassUtility.py	/home/sunday/bin/_lib.py
 error-reporting/constants/disks/caps.json	/home/sunday/disk-upkeep/caps.json
+error-reporting/constants/disks/layout.json	/home/sunday/disk-upkeep/layout.json
 error-reporting/constants/claude/skip.txt	/home/sunday/claude-sync/skip.txt
 error-reporting/constants/errors/lessons.md	/home/sunday/error-monitor/lessons.md
 error-reporting/constants/maintenance/lessons.md	/home/sunday/daily-maintenance/lessons.md
