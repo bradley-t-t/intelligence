@@ -167,12 +167,14 @@ main { padding: 28px var(--gap) 72px; }
 .fsep { flex: none; align-self: center; width: 1px; height: 20px; background: var(--line); }
 .ftext { flex: 0 1 220px; min-width: 150px; margin-left: auto; height: 40px; padding: 0 14px; border: 1px solid var(--edge); border-radius: var(--control); background: var(--surface); }
 input::placeholder, textarea::placeholder { color: var(--quiet); opacity: 1; }
+/* At least a screen tall, so a short list cannot shrink the page and pull the filters down from the top. */
+.found { display: flow-root; min-height: calc(100vh - var(--bar) - 108px); min-height: calc(100dvh - var(--bar) - 108px); }
 .cat { margin-top: 28px; }
-.cat + .cat { margin-top: 48px; }
+.cat:not([hidden]) ~ .cat { margin-top: 48px; }
 .cat-n { display: flex; align-items: baseline; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .cat-n .n { color: var(--quiet); font-size: 15px; font-weight: 400; }
 .proj { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 20px; padding: 20px 0; }
-.proj + .proj { border-top: 1px solid var(--line); }
+.proj:not([hidden]) ~ .proj { border-top: 1px solid var(--line); }
 .proj-n { padding-top: 14px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .card { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--card); background: var(--surface); text-decoration: none; }
@@ -612,7 +614,7 @@ dialog::backdrop { background: var(--veil); }
   .sys-t .work { align-self: stretch; }
   .cards { gap: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--card); background: var(--surface); }
   .card { gap: 2px; padding: 12px 16px; border: 0; border-radius: 0; }
-  .card + .card { border-top: 1px solid var(--line); }
+  .card:not([hidden]) ~ .card { border-top: 1px solid var(--line); }
   .card:focus-visible { outline-offset: -3px; }
   .card-g { -webkit-line-clamp: 1; }
   .card-f { padding-top: 2px; }
@@ -663,8 +665,8 @@ if (location.hash.length > 1 && location.hash !== '#systems') document.documentE
 <div class="limit-f"><span id="m-at"></span><button type="button" class="btn" id="m-refresh" title="Read the weekly limit again." hidden><i data-lucide="refresh-cw"></i>Refresh</button></div></section></div>
 <div class="dir-h" id="directory"><h2 tabindex="-1">All Systems</h2><p id="showing" aria-live="polite"></p><button type="button" class="btn read" id="dir-read" hidden>Mark All as Read</button><button type="button" class="btn canvas-all"><i data-lucide="map"></i>See All on One Canvas</button></div>
 <div class="filters" role="group" aria-label="Filter the Systems"><div class="fpills" id="fpills"></div><input class="ftext" id="ftext" type="text" placeholder="Filter by Word" aria-label="Filter by Word" autocomplete="off"></div>
-<div id="list"><!--LIST--></div>
-<div class="nothing" id="empty" hidden><p>No system matches.</p><button type="button" class="btn" id="clear">Show All Systems</button></div>
+<div class="found"><div id="list"><!--LIST--></div>
+<div class="nothing" id="empty" hidden><p>No system matches.</p><button type="button" class="btn" id="clear">Show All Systems</button></div></div>
 </section>
 <section class="view" id="view-overview" data-view="overview"><h1 tabindex="-1">How Every System Is Watched and Corrected</h1>
 <div class="sys-b"><div class="panels"><div class="tools"><!--SWITCHES--></div><div class="plate"><!--OVERVIEW--></div></div><!--STATS--></div></section>
