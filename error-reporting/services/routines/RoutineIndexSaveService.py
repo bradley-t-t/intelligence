@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Saves a routine's page of the Systems Index from the Pi: `usage` copies the plan's weekly limit to
-usage/latest and keeps the Alerts view in step with the tickets both ways, and `recap` writes the ended day's
-Daily Recap to recap/<day>.
+usage/latest, keeps the Alerts view in step with the tickets both ways, and writes each routine's newest run to
+runs/latest, so the page shows a routine the newest recap named as recovered once it has had a clean run since;
+`recap` writes the ended day's Daily Recap to recap/<day>, each routine it names carrying its ledger id.
 
 Alerts (StallService.py) are problems only the owner can settle. A pass puts each new one at alerts/<ticket>, the
 stalls still being worked at stalls/latest, takes away an alert whose ticket is settled, and carries each answer
@@ -35,6 +36,9 @@ SAVED = BASE + "/recap-saved"
 CLAUDE = "/usr/bin/claude"
 MODEL = os.environ.get("ROUTINE_MODEL", "claude-opus-5-5")
 SKIP_EXIT = 75
+LEDGER = HOME + "/routine-logs/run-ledger.tsv"
+# How far back runs/latest looks for a routine's newest run: past the oldest recap the page shows first.
+RUNS_DAYS = 3
 STALLS = HOME + "/bin/stalls.py"
 # The alert documents the page held after the last pass, which says what to take away on the next.
 HELD = BASE + "/alerts-held.json"
@@ -148,6 +152,23 @@ def alerts_settled(want, result):
     return "%d alerts and %d stalls on the page, %s" % (len(want["put"]), len(want["stalls"]["items"]), done.stdout.strip())
 
 
+def newest_runs():
+    """Each routine's newest run in the ledger over the last RUNS_DAYS: {id: {"outcome": ..., "at": start}}."""
+    since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=RUNS_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    runs = {}
+    try:
+        with open(LEDGER, encoding="utf-8", errors="replace") as handle:
+            for line in handle:
+                field = line.rstrip("\n").split("\t")
+                if len(field) < 3 or field[0] < since:
+                    continue
+                if field[1] not in runs or runs[field[1]]["at"] <= field[0]:
+                    runs[field[1]] = {"outcome": field[2], "at": field[0]}
+    except OSError as error:
+        raise Failed("the run ledger could not be read: %s" % error)
+    return runs
+
+
 def usage():
     printed = facts([HOME + "/bin/usage-count.py", "meter"], 300, any_exit=True)
     error = printed.pop("error", None)
@@ -157,7 +178,13 @@ def usage():
         want, alerts = alerts_wanted(), ""
     except Failed as wrong:
         want, alerts = None, wrong
-    result = session("usage-refresh", {"usage": data, "alerts": want or {}})
+    try:
+        runs, ran = newest_runs(), ""
+    except Failed as wrong:
+        runs, ran = {}, wrong
+    result = session("usage-refresh", {"usage": data, "alerts": want or {}, "runs": runs})
+    if runs and result.get("runs") != runs:
+        ran = Failed("runs/latest does not hold the newest runs it was given")
     if want:
         try:
             alerts = alerts_settled(want, result)
@@ -173,6 +200,8 @@ def usage():
         raise Failed(error)
     if isinstance(alerts, Exception):
         raise Failed("the Alerts view: %s" % alerts)
+    if isinstance(ran, Exception):
+        raise Failed(str(ran))
     week = data.get("limit_week") or {}
     return "routines used %s%% of the weekly limit, %s%% used in all; %s" % (week.get("routines"), week.get("used"), alerts)
 
@@ -192,6 +221,9 @@ def recap(day):
         raise Failed("recap/%s did not read back whole" % day)
     if any(not entry.get("name") or not entry.get("issue") for entry in named):
         raise Failed("recap/%s names a routine without saying what is wrong" % day)
+    ids = {routine.get("id") for routine in given.get("routines") or []}
+    if any(entry.get("id") not in ids for entry in named):
+        raise Failed("recap/%s names a routine without its ledger id, so a clean run since cannot clear it" % day)
     if counts.get("attention") != len(named) or counts.get("good") != counts.get("total", 0) - len(named):
         raise Failed("the counts in recap/%s do not add up" % day)
     with open(SAVED, "w") as handle:

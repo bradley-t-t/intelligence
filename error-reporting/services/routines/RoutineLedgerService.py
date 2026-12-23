@@ -14,6 +14,8 @@ RUN_DIR = os.path.expanduser("~/routine-logs/run")
 BAD = {"fail", "attention", "missing", "died"}
 REASON_MAX = 160
 LINE_MAX = 4000
+# A run that says its main call was blocked or refused, or that it did nothing, did not succeed, whatever it exited.
+DID_NOTHING = re.compile(r"\b(blocked|refused)\b|\b(synced|sent|made|wrote|did) nothing\b", re.I)
 WRAPPED = re.compile(r"routine-run\.py\s+([\w.-]+)\s+--(?:\s|$)")
 NICKNAMES = {"@yearly": "0 0 1 1 *", "@annually": "0 0 1 1 *", "@monthly": "0 0 1 * *",
              "@weekly": "0 0 * * 0", "@daily": "0 0 * * *", "@midnight": "0 0 * * *",
@@ -87,6 +89,8 @@ def append(id: str, outcome: str, exit_code: int, seconds: float, reason: str = 
     if start is None:
         start = time.time() - seconds
     reason = re.sub(r"[\t\r\n]+", " ", reason or "").strip()[:REASON_MAX]
+    if outcome == "ok" and DID_NOTHING.search(reason):
+        outcome = "attention"
     line = "%s\t%s\t%s\t%d\t%.1f\t%s\n" % (_iso(start), id, outcome, exit_code, seconds, reason)
     data = line.encode("utf-8", "replace")[:LINE_MAX]
     if not data.endswith(b"\n"):

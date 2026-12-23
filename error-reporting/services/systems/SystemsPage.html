@@ -1033,13 +1033,20 @@ const ROUTES = { 'another-machine': 'Another Computer', 'another-sign-in': 'Anot
 })();
 
 /* Daily Recap: recap/<YYYY-MM-DD> in the page's store, one document a day, which the Routine Recap job on the Pi writes
-   between midnight and 4 AM: a summary and the routines that need attention. */
+   between midnight and 4 AM: a summary and the routines that need attention. runs/latest, which the Pi rewrites every three
+   hours, holds each routine's newest run; a routine the newest recap named that has had a clean run since it was written
+   has recovered and no longer counts as needing attention. */
 (async () => {
   const list = $('recaplist'), badge = $('recapn');
   const fail = (text, short) => { list.replaceChildren(blank('cloud-off', text)); need('recap', 'off', '–', short || text); icons(); };
   const db = await dbReady;
   if (!db) { fail('This view cannot reach the store, so the recap cannot be shown here.', 'The store cannot be reached.'); return; }
-  const wants = v => Array.isArray(v.attention) ? v.attention.filter(Boolean) : [];
+  let runs = {}, docs = [];
+  const key = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const runOf = n => runs[n.id] || Object.entries(runs).find(([id]) => key(id) === key(n.name) || key(id) === 'mac' + key(n.name))?.[1];
+  const recovered = (v, n) => { const r = runOf(n); return v === recaps[0] && r && r.outcome === 'ok' && typeof v.made === 'string' && r.at > v.made ? r : null; };
+  const wants = v => (Array.isArray(v.attention) ? v.attention.filter(Boolean) : []).filter(n => !recovered(v, n));
+  const healed = v => (Array.isArray(v.attention) ? v.attention.filter(Boolean) : []).filter(n => recovered(v, n));
   const status = n => say('b', n ? 'tag bad' : 'tag ok', n ? n + plural(n, ' needs attention', ' need attention') : 'All good');
   function body(v, summary) {
     const out = [], hurt = wants(v);
@@ -1049,9 +1056,15 @@ const ROUTES = { 'another-machine': 'Another Computer', 'another-sign-in': 'Anot
       hurt.forEach(n => { const li = say('li'); li.append(say('b', '', String(n.name || '')), document.createTextNode(n.issue || '')); ul.append(li); });
       out.push(say('h3', '', 'Needs Attention'), ul);
     }
+    const back = healed(v);
+    if (back.length) {
+      const ul = say('ul', 'needs-l');
+      back.forEach(n => { const li = say('li'), at = new Date(recovered(v, n).at); li.append(say('b', '', String(n.name || '')), document.createTextNode('Clean run ' + at.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + '.')); ul.append(li); });
+      out.push(say('h3', '', 'Recovered Since'), ul);
+    }
     return out;
   }
-  function draw(docs) {
+  function draw() {
     const days = docs.map(d => d.data() || {}).filter(v => typeof v.day === 'string').sort((a, b) => b.day.localeCompare(a.day));
     recaps = days;
     if (!days.length) { list.replaceChildren(blank('calendar-x', 'No recap has been written yet.')); badge.hidden = true; need('recap', 'calm', '0', 'No recap has been written yet.'); icons(); return; }
@@ -1070,7 +1083,10 @@ const ROUTES = { 'another-machine': 'Another Computer', 'another-sign-in': 'Anot
   }
   const timer = setTimeout(() => fail('The recap did not load. Open this page again later.'), 10000);
   const wrong = () => { clearTimeout(timer); fail('The recap could not be read.'); };
-  try { db.collection('recap').onSnapshot(snap => { clearTimeout(timer); draw(snap.docs || []); }, wrong); } catch (e) { wrong(); }
+  try {
+    db.collection('recap').onSnapshot(snap => { clearTimeout(timer); docs = snap.docs || []; draw(); }, wrong);
+    db.doc('runs/latest').onSnapshot(snap => { const v = snap.exists ? snap.data() : null; runs = v && v.runs && typeof v.runs === 'object' ? v.runs : {}; if (docs.length) draw(); }, () => { /* The recap stands without the newest runs. */ });
+  } catch (e) { wrong(); }
 })();
 
 /* Weekly Limit: usage/latest in the page's store holds how much of the plan's weekly limit is used and routines' part of it,
