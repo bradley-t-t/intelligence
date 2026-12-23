@@ -49,6 +49,13 @@ STATUS_MAX = 160
 # Entries Windows writes and removes by itself on every restart.
 TRANSIENT_PREFIXES = {"run-keys": ("Application Restart #",)}
 
+# Lists where Windows names one entry with a fresh {GUID} each time it recreates it: the SoftLanding and
+# ActionCenter tasks under a user's SID, and Edge's msedge_cleanup_{...} startup entry. The finding is
+# keyed with the GUID left out, so the same entry under a new id keeps its key and its age, and is not
+# raised as new every run; the item itself is still a finding until it is accepted or passed.
+ROTATING_ID_LISTS = {"scheduled-tasks", "run-keys"}
+ROTATING_ID = re.compile(r"\{[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\}")
+
 # Lists the probe reads over a window, not as they stand: a login source quiet
 # for the 7 days the probe looks back is not gone, so it never leaves the baseline.
 WINDOWED = {"ssh-logins"}
@@ -125,10 +132,24 @@ def alert_key(text):
     return "alert:%s" % digest(re.sub(r"\d+", "#", text))
 
 
+def item_key(list_name, item):
+    """A new item's key: its digest, with a rotating GUID left out where ROTATING_ID_LISTS names the list."""
+    if list_name in ROTATING_ID_LISTS:
+        item = ROTATING_ID.sub("{id}", item)
+    return "new:%s:%s" % (list_name, digest(item))
+
+
 def rekeyed(findings):
-    """A device's open findings with alerts under alert_key, which reads older keys the same way."""
-    return {alert_key(v.get("text", "")) if k.startswith("alert:") else k: v
-            for k, v in findings.items()}
+    """A device's open findings with alerts under alert_key and new items under item_key, which reads
+    older keys the same way."""
+    def key_of(k, v):
+        if k.startswith("alert:"):
+            return alert_key(v.get("text", ""))
+        parts = k.split(":")
+        if parts[0] == "new" and len(parts) >= 3 and parts[1] in ROTATING_ID_LISTS:
+            return item_key(parts[1], v.get("text", "").partition(": ")[2])
+        return k
+    return {key_of(k, v): v for k, v in findings.items()}
 
 
 def parse(output):
@@ -359,8 +380,11 @@ def assess(entry, lists, facts, alerts, reviewed=None, units=None, jobs=None, sa
                     passed.append("%s passed this %s: %s" % (
                         rule, LABELS.get(list_name, list_name), item))
                 continue
-            findings["new:%s:%s" % (list_name, digest(item))] = "New %s: %s" % (
-                LABELS.get(list_name, list_name), item)
+            key = item_key(list_name, item)
+            # Two live entries differing only by GUID are both raised, never folded into one.
+            if key in findings:
+                key = "new:%s:%s" % (list_name, digest(item))
+            findings[key] = "New %s: %s" % (LABELS.get(list_name, list_name), item)
         # A dropped item is news again when it returns. Only lists the probe returned, so a failed
         # read can't empty the baseline; reviewed copies never enter it.
         if items and base - items and list_name not in WINDOWED:
