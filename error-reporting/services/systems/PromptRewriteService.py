@@ -3,7 +3,8 @@
 Work on This System box, and it returns the same request rewritten by the local model on the PC, reached through
 locust's tunnel. It also starts the new Claude Code session for that request on the Mac: the page's sandboxed frame
 cannot follow a claude:// link itself, and the link only opens a draft, so the server opens it and then sends the
-draft once the focused composer holds exactly that prompt. For the page's Weekly Limit it reads the plan's weekly
+draft once the focused composer holds exactly that prompt. A session about an alert starts on the Mac mini instead
+(AlertSessionService.py). For the page's Weekly Limit it reads the plan's weekly
 usage limit again on the Pi. It speaks MCP over stdio, one JSON message a line."""
 
 import importlib.util
@@ -18,6 +19,7 @@ from urllib.parse import urlencode
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import AlertSessionService as alerts  # noqa: E402
 import SystemRegistryService as register  # noqa: E402
 
 REPO = HERE.parents[2]
@@ -42,10 +44,15 @@ REWRITE = {
 START = {
     "name": "start_session",
     "description": "Open a new Claude Code session in the Claude app on this Mac, in the intelligence repository, "
-                   "whose first prompt runs /systems on one system with the given request, and send it. Returns {opened, started}.",
+                   "whose first prompt runs /systems on one system with the given request, and send it. With alert, start it on the Mac mini about that alert instead. "
+                   "Returns {opened, started}, and for an alert also {url, name}.",
     "inputSchema": {"type": "object", "required": ["system", "prompt"], "properties": {
         "system": {"type": "string", "description": "The system's slug in systems.json."},
-        "prompt": {"type": "string", "description": "The request for the session."}}},
+        "prompt": {"type": "string", "description": "The request for the session."},
+        "alert": {"type": "object", "required": ["number", "kind"], "properties": {
+            "number": {"type": "string", "description": "The alert's ticket number."},
+            "kind": {"type": "string", "enum": ["ask", "fix"]},
+            "problem": {"type": "string", "description": "The alert's title."}}}}},
 }
 
 USAGE = {
@@ -104,6 +111,9 @@ def start(args):
     slug = str(args.get("system") or "")
     body = str(args.get("prompt") or "").strip()[:MAX_IN]
     s = system(slug)
+    if args.get("alert"):
+        about = {**args["alert"], "text": body, "name": s.get("name", "")}
+        return {"opened": True, "started": True, **alerts.send(about)}
     if not s or not body:
         raise ValueError("A known system and a prompt are needed.")
     url = "claude://code/new?" + urlencode({"q": f"/systems {slug} ({s.get('name', slug)}): {body}", "folder": str(REPO)})

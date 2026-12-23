@@ -364,7 +364,8 @@ input::placeholder, textarea::placeholder { color: var(--quiet); opacity: 1; }
 .picked .nline.near { stroke-width: 2; opacity: 1; }
 
 /* Recap, approvals and alerts: reading pages, kept to a comfortable width. */
-#view-recap, #view-approvals, #view-alerts { max-width: 860px; }
+#view-recap, #view-approvals { max-width: 860px; }
+#view-alerts { max-width: 1040px; }
 .stack { display: grid; gap: 16px; margin-top: 28px; }
 .stack > h2 { margin-top: 20px; }
 .stack > h2:first-child { margin-top: 0; }
@@ -399,21 +400,58 @@ input::placeholder, textarea::placeholder { color: var(--quiet); opacity: 1; }
 .ask a, .fold-b a { display: inline-flex; align-items: center; gap: 6px; }
 .fold-b a { margin-top: 14px; }
 .ask dd a { font-size: inherit; }
-.picks { display: grid; gap: 12px; margin-top: 8px; }
-.picks li { display: grid; grid-template-columns: 232px minmax(0, 1fr); align-items: center; gap: 4px 24px; }
-.picks .btn { justify-content: center; min-width: 0; }
-.picks span { text-wrap: pretty; }
-.picks .tag { margin-left: 8px; }
-.picks li:last-child .btn { border-color: transparent; color: var(--quiet); }
 .sheet-h + .said, .ask > h2 + .said { margin-top: 4px; }
 .needs-l .said { text-wrap: pretty; }
-.own { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.own textarea { flex: 1 1 100%; min-height: 72px; padding: 10px 12px; border: 1px solid var(--edge); border-radius: var(--control); background: var(--surface); font-size: 16px; resize: vertical; }
-.own .none { align-self: center; }
-.sheet > .tried { margin: 20px 0 -14px; border-top: 1px solid var(--line); }
-.tried > summary { padding: 10px 0; }
-.tried .fold-b { padding: 0 0 18px 19px; }
-.tried p { text-wrap: pretty; overflow-wrap: anywhere; }
+
+/* Alerts: one line for each, and one open at a time. */
+#alertlist { display: grid; gap: 8px; margin-top: 20px; }
+#alertlist > h2 { display: flex; align-items: baseline; gap: 8px; margin-top: 16px; font-size: 15px; }
+#alertlist > h2:first-child { margin-top: 0; }
+#alertlist > h2 span { color: var(--quiet); font-weight: 400; font-variant-numeric: tabular-nums; }
+.al + .al { border-top: 1px solid var(--line); }
+.al-h { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 16px; border: 0; background: none; text-align: left; }
+button.al-h:hover { background: var(--hover); }
+button.al-h:focus-visible { outline-offset: -3px; }
+.al-h > svg.lucide { flex: none; width: 16px; height: 16px; color: var(--quiet); }
+.al-h[aria-expanded="true"] > svg.lucide { transform: rotate(90deg); }
+.al-t { flex: 1; font-weight: 500; line-height: 1.35; }
+.al-m { flex: none; color: var(--quiet); font-size: 13px; }
+.al-h[aria-expanded="true"] .al-t { font-weight: 600; }
+.al-b { padding: 4px 16px 16px 44px; }
+.al-g { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 16px 32px; }
+.al-g > .ans { grid-area: 1 / 2 / span 2; }
+.al-g > .say { align-self: start; }
+.al-b h3 { margin: 0 0 4px; color: var(--quiet); font-size: 13px; font-weight: 500; }
+.al-b p { text-wrap: pretty; overflow-wrap: anywhere; }
+.al-g:has(.ans) p + h3 { margin-top: 12px; }
+.al-g:not(:has(.ans)) > .facts-a { display: contents; }
+.picks { overflow: hidden; border: 1px solid var(--line); border-radius: var(--control); }
+.picks li + li { border-top: 1px solid var(--line); }
+.pick { position: relative; display: block; width: 100%; padding: 8px 40px 8px 12px; border: 0; background: none; text-align: left; }
+.pick:hover:not(:disabled) { background: var(--hover); }
+.pick:focus-visible { outline-offset: -3px; }
+.pick:disabled { color: var(--quiet); cursor: default; }
+.pick > svg.lucide { position: absolute; top: calc(50% - 8px); right: 12px; width: 16px; height: 16px; color: var(--quiet); }
+.pick b { margin-right: 8px; font-weight: 600; }
+.pick span:not(.tag) { display: block; color: var(--quiet); font-size: 13px; line-height: 1.4; }
+.say { border: 1px solid var(--edge); border-radius: var(--control); background: var(--surface); }
+.say:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
+.say textarea { display: block; width: 100%; min-height: 64px; padding: 10px 12px; border: 0; outline: 0; background: none; font-size: 16px; resize: vertical; }
+.say-f { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; padding: 0 8px 8px 12px; }
+.say-f p { flex: 1 1 220px; color: var(--quiet); font-size: 13px; }
+.say-f p.wrong { color: var(--bad); }
+.al-s { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+.al-s p { flex: 1 1 260px; }
+.al-s p.asked { flex: 1 0 100%; color: var(--quiet); font-size: 13px; }
+.al-e { position: relative; margin: 8px 0 -8px; }
+.al-e > .said { position: absolute; top: 0; right: 0; line-height: 36px; }
+.tried > summary { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; list-style: none; color: var(--quiet); font-size: 13px; font-weight: 500; }
+.tried > summary::-webkit-details-marker { display: none; }
+.tried > summary svg.lucide { width: 14px; height: 14px; }
+.tried[open] > summary svg.lucide { transform: rotate(90deg); }
+.tried li { padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.tried li b { display: block; font-weight: 600; }
+.tried li p { margin-top: 2px; }
 
 /* What floats: the search palette, the dialog that starts a session, and the chart at full screen. */
 dialog { padding: 0; border: 1px solid var(--line); border-radius: var(--card); background: var(--float); color: var(--ink); box-shadow: var(--lift); }
@@ -579,6 +617,18 @@ dialog::backdrop { background: var(--veil); }
   #net { min-width: 620px; }
   .sheet { padding: 20px; }
   .acts .btn { flex: 1; }
+  .al-h { flex-wrap: wrap; gap: 0 10px; min-height: 56px; padding: 8px 12px; }
+  .al-t { flex-basis: calc(100% - 26px); }
+  .al-m { flex: 0 0 100%; padding-left: 26px; }
+  .al-b { padding: 4px 12px 14px; }
+  .al-g { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .al-g > .ans { grid-area: auto; }
+  .al-e > .said { line-height: 44px; }
+  .al-e > .said a { display: inline-block; }
+  .pick { padding-block: 10px; }
+  .say-f .btn { flex: 1; min-height: 44px; }
+  .say-f p { flex-basis: 100%; }
+  .tried > summary { min-height: 44px; }
   .fold.ask > summary { flex-wrap: wrap; gap: 2px 12px; }
   .fold.ask > summary > span:first-child { flex: 1; }
   .fold.ask > summary > .said { flex: 0 0 100%; margin: 0; padding-left: 19px; }
@@ -618,8 +668,6 @@ dialog::backdrop { background: var(--veil); }
   .card-g { -webkit-line-clamp: 1; }
   .card-f { padding-top: 2px; }
   .ask dl > div { grid-template-columns: minmax(0, 1fr); }
-  .picks { gap: 18px; }
-  .picks li { grid-template-columns: minmax(0, 1fr); }
   .facts > * + * { border-left: 0; border-top: 1px solid var(--line); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
@@ -672,8 +720,8 @@ if (location.hash.length > 1 && location.hash !== '#systems') document.documentE
 <section class="view" id="view-network" data-view="network"><div class="home-h"><h1 tabindex="-1">How the Systems Connect</h1><button type="button" class="btn canvas-all"><i data-lucide="map"></i>See All on One Canvas</button></div>
 <div class="net"><div class="scroll"><!--NETWORK--></div><div class="side" id="side" aria-live="polite"><!--NETSIDE--></div></div></section>
 <section class="view" id="view-alerts" data-view="alerts"><h1 tabindex="-1">Alerts</h1>
-<p class="lede">A problem is here once every way to fix it has been tried and none worked. Pick an answer and the work starts again within three hours.</p>
-<div class="stack" id="alertlist" aria-live="polite"><p class="blank">Loading alerts.</p></div></section>
+<p class="lede">Problems nobody else can settle, because every way to fix them has been tried.</p>
+<div id="alertlist" aria-live="polite"><p class="blank">Loading alerts.</p></div></section>
 <section class="view" id="view-recap" data-view="recap"><h1 tabindex="-1">Daily Recap</h1>
 <p class="lede">Where every routine stands each night, written between midnight and 4 AM. A routine needs attention only when something in it is seriously broken.</p>
 <div class="stack" id="recaplist" aria-live="polite"><p class="blank">Loading the recap.</p></div></section>
@@ -926,103 +974,164 @@ const isDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d), dayName = d => new Date(d + 'T
 })();
 
 /* Alerts: alerts/<ticket number> is a problem no route could fix, and stalls/latest lists the ones whose routes are still being
-   tried. The Usage Refresh job on the Pi writes both every three hours and carries each answer given here to its ticket. */
+   tried. The Usage Refresh job on the Pi writes both every three hours and carries each answer given here to its ticket. A
+   question or a fix in the reader's own words starts a session on the Mac mini through the prompt-rewrite server, and is kept
+   on the alert as `session`. An alert with a fix session leaves the waiting list for a day, then comes back if its ticket is
+   still open. Where that server is out of reach, as on a phone, the words go to the ticket as an answer. */
 let alerts = [], stalls = [];
 const ROUTES = { 'another-machine': 'Another Computer', 'another-sign-in': 'Another Tool or Sign-In', 'hand-off': 'The Claude App on the Mac Mini', 'different-fix': 'A Different Fix', 'smaller-goal': 'A Different Goal' };
+const HELD_FOR = 24 * 60 * 60 * 1000, inSession = v => !!v.session && v.session.kind === 'fix' && Date.now() - new Date(v.session.at) < HELD_FOR;
+const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v); };
 (async () => {
   const list = $('alertlist'), badge = $('alertn');
   const fail = (text, short) => { list.replaceChildren(blank('cloud-off', text)); need('alerts', 'off', '–', short || text); icons(); };
   const db = await dbReady;
   if (!db) { fail('This view cannot reach the store, so alerts cannot be shown here.', 'The store cannot be reached.'); return; }
+  let mcp = null;
   const system = slug => cards.find(c => c.dataset.open === slug), today = () => new Date().toLocaleDateString('en-CA');
-  const short = d => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const day = at => at.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), short = d => day(new Date(d + 'T12:00:00'));
+  const clock = at => at.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  // What the reader has open, typed and just answered, kept when the list is drawn again under them.
+  const written = new Map(), reading = new Set(), settled = new Set(), busy = new Set(), wrongs = new Map();
+  let shown = null;
+  const save = (d, what) => db.doc('alerts/' + d.id).update(what);
   function about(v) {
-    const p = say('p', 'said'), c = system(v.system), at = new Date(v.asked);
-    if (c) { const a = say('a', '', c.dataset.name); a.href = '#' + v.system; a.dataset.open = v.system; p.append(a); }
-    if (!isNaN(at)) p.append((c ? ' · ' : '') + 'Since ' + at.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }));
-    return p;
+    const c = system(v.system), at = new Date(v.asked), bits = [];
+    if (c) bits.push(c.dataset.name);
+    if (!isNaN(at)) bits.push('Since ' + day(at));
+    return bits.join(' · ');
   }
-  function facts(v) {
-    const dl = say('dl'), add = (label, what) => { const d = say('div'); d.append(say('dt', '', label), say('dd', '', String(what || 'Not given.'))); dl.append(d); };
-    add('What Goes Wrong', v.harm);
-    add('What It Needs From You', v.needs);
-    return dl;
+  // Runs one change to an alert with its controls off, and says so under the box when it fails.
+  async function change(d, what, failed) {
+    if (busy.has(d.id)) return;
+    busy.add(d.id); wrongs.delete(d.id); draw();
+    try { await what(); } catch (e) { wrongs.set(d.id, failed); }
+    busy.delete(d.id); draw();
   }
-  function tried(d, v) {
-    const box = say('details', 'fold tried'), head = say('summary'), body = say('div', 'fold-b'), all = Array.isArray(v.tried) ? v.tried : [];
-    head.append(say('span', '', 'What Was Tried'), say('span', 'said', all.length + plural(all.length, ' Route', ' Routes')));
-    all.forEach(t => body.append(say('h3', '', ROUTES[t.route] || String(t.route)), say('p', '', String(t.tried)), say('p', 'said', String(t.got))));
-    box.open = reading.has(d.id); box.addEventListener('toggle', () => { if (box.open) reading.add(d.id); else reading.delete(d.id); });
-    box.append(head, body); return box;
-  }
-  // What the reader has typed, opened and just answered, kept when the list is drawn again under them.
-  const written = new Map(), reading = new Set(), settled = new Set();
-  function undo(d) {
-    const v = d.data() || {}, box = say('article', 'sheet ask'), acts = say('div', 'acts'), wrong = say('span', 'none'), back = button('btn', 'Undo', 'undo-2');
-    wrong.setAttribute('role', 'status');
-    back.addEventListener('click', async () => {
-      back.disabled = true; settled.delete(d.id); written.set(d.id, String(v.words || ''));
-      try { await db.doc('alerts/' + d.id).update({ answer: '', words: '', answered: '' }); }
-      catch (e) { settled.add(d.id); back.disabled = false; wrong.textContent = 'The answer was not taken back. Try again.'; }
+  const answer = (d, word) => change(d, async () => {
+    settled.add(d.id);
+    try { await save(d, { answer: word, words: (written.get(d.id) || '').trim().slice(0, 1000), answered: today() }); written.delete(d.id); }
+    catch (e) { settled.delete(d.id); throw e; }
+  }, 'The answer was not saved. Try again.');
+  const undo = d => change(d, async () => {
+    const words = String((d.data() || {}).words || '');
+    await save(d, { answer: '', words: '', answered: '' }); settled.delete(d.id); written.set(d.id, words);
+  }, 'The answer was not taken back. Try again.');
+  function begin(d, kind) {
+    const v = d.data() || {}, text = (written.get(d.id) || '').trim();
+    if (!text) return;
+    let started = null;
+    change(d, async () => {
+      const res = await mcp.callTool(RWS, 'start_session', { system: String(v.system || ''), prompt: text, alert: { number: d.id, kind, problem: String(v.problem || '') } });
+      started = res && res.payload;
+      if (!started || !started.name) throw new Error('not started');
+      written.delete(d.id);
+      await save(d, { session: { kind, words: text, at: new Date().toISOString(), name: String(started.name), url: String(started.url || '') } });
+    }, 'The session did not start. The Mac mini may be out of reach. Try again.').then(() => {
+      if (started && started.name && wrongs.has(d.id)) { wrongs.set(d.id, 'The session started, but this page could not note it. It is in the Claude app as ' + started.name + '.'); draw(); }
     });
-    acts.append(back, wrong); box.append(say('h2', '', String(v.problem)), say('p', 'said', 'Your answer: ' + String(v.answer)), acts); return box;
   }
-  function waiting(d) {
-    const v = d.data() || {}, box = say('article', 'sheet ask'), picks = say('ul', 'picks'), own = say('div', 'own'), wrong = say('span', 'none');
-    const words = say('textarea'), send = button('btn', 'Send', 'send'), all = [];
-    wrong.setAttribute('role', 'status');
-    const answer = async word => {
-      all.forEach(b => { b.disabled = true; }); wrong.textContent = ''; settled.add(d.id);
-      try { await db.doc('alerts/' + d.id).update({ answer: word, words: words.value.trim().slice(0, 1000), answered: today() }); written.delete(d.id); }
-      catch (e) { settled.delete(d.id); all.forEach(b => { b.disabled = false; }); send.disabled = !words.value.trim(); wrong.textContent = 'The answer was not saved. Try again.'; }
-    };
-    const choices = [...(Array.isArray(v.choices) ? v.choices : []), { label: 'Do Nothing', does: 'The ticket is closed and nothing more is tried.' }];
-    choices.forEach((c, i) => { const li = say('li'), b = button(i ? 'btn' : 'btn main', String(c.label)); b.addEventListener('click', () => answer(String(c.label))); all.push(b); const does = say('span', '', String(c.does || '')); if (!i && choices.length > 2) does.append(say('b', 'tag', 'Recommended')); li.append(b, does); picks.append(li); });
-    words.id = 'own-' + d.id; words.rows = 2; words.maxLength = 1000; words.value = written.get(d.id) || '';
-    const label = say('label', 'sr', 'Your Own Answer'); label.htmlFor = words.id; words.placeholder = 'Add a note to your pick, or write your own answer';
-    words.addEventListener('input', () => { written.set(d.id, words.value); send.disabled = !words.value.trim(); });
-    send.disabled = !words.value.trim(); send.addEventListener('click', () => answer('In My Own Words')); all.push(send);
-    own.append(label, words, send, wrong);
-    box.append(say('h2', '', String(v.problem || 'Ticket ' + d.id)), about(v), facts(v), say('h3', '', 'Your Answer'), picks, own, tried(d, v));
+  function session(d, v) {
+    const at = new Date(v.session.at), box = say('div', 'al-s'), fix = v.session.kind === 'fix';
+    box.append(say('p', '', (fix ? 'Fix started ' : 'Question asked ') + day(at) + ', ' + clock(at) + ', in ' + v.session.name + ' on the Mac mini.'));
+    if (/^https:\/\/claude\.ai\/code\/[\w-]+$/.test(v.session.url || '')) { const a = say('a', 'btn', 'Open Session'); a.href = v.session.url; a.target = '_blank'; a.rel = 'noopener'; a.prepend(icon('external-link')); box.append(a); }
+    if (inSession(v)) { const b = button('btn', 'Back to Waiting', 'undo-2'); b.disabled = busy.has(d.id); b.addEventListener('click', () => change(d, () => save(d, { session: null }), 'The change was not saved. Try again.')); box.append(b); }
+    if (v.session.words) box.append(say('p', 'asked', 'Your words: ' + v.session.words));
     return box;
   }
-  function done(d) {
-    const v = d.data() || {}, box = say('details', 'fold ask'), head = say('summary'), body = say('div', 'fold-b');
-    head.append(say('span', '', String(v.problem || 'Ticket ' + d.id)), say('span', 'said', String(v.answer) + (isDay(v.answered) ? ' on ' + short(v.answered) : '')));
-    if (v.words) body.append(say('p', '', String(v.words)));
-    body.append(about(v), facts(v)); box.append(head, body); return box;
+  function facts(v, apart) {
+    const box = say('div', 'facts-a');
+    [['What Goes Wrong', v.harm], ['What It Needs From You', v.needs]].forEach(([label, text]) => { const at = apart ? say('div') : box; at.append(say('h3', '', label), say('p', '', String(text || 'Not given.'))); if (apart) box.append(at); });
+    return box;
+  }
+  function answers(d, v) {
+    const box = say('div', 'ans'), ul = say('ul', 'picks'), given = Array.isArray(v.choices) ? v.choices : [];
+    [...given, { label: 'Do Nothing', does: 'The ticket is closed and nothing more is tried.' }].forEach((c, i) => {
+      const li = say('li'), b = button('pick', ''); b.disabled = busy.has(d.id);
+      b.append(say('b', '', String(c.label))); if (!i && given.length > 1) b.append(say('span', 'tag', 'Recommended'));
+      b.append(say('span', '', String(c.does || ''))); b.addEventListener('click', () => answer(d, String(c.label))); b.append(icon('chevron-right')); li.append(b); ul.append(li);
+    });
+    box.append(say('h3', '', 'Pick an Answer, and Work Starts Within Three Hours'), ul); return box;
+  }
+  function own(d) {
+    const box = say('div', 'say'), foot = say('div', 'say-f'), words = say('textarea'), label = say('label', 'sr', 'Your Question or What to Do');
+    const ask = mcp && button('btn', 'Ask', 'message-circle-question'), fix = button('btn main', mcp ? 'Fix It' : 'Send Answer', mcp ? 'wrench' : 'send'), on = busy.has(d.id);
+    const note = say('p', wrongs.has(d.id) ? 'wrong' : '', on ? 'Working on it.' : wrongs.get(d.id) || (mcp ? 'Ask and Fix It each start a session on the Mac mini.' : 'Goes to the ticket. Sessions start from the Claude app on a Mac.'));
+    note.setAttribute('role', 'status');
+    words.id = label.htmlFor = 'own-' + d.id; words.rows = 2; words.maxLength = mcp ? 4000 : 1000; words.value = written.get(d.id) || '';
+    words.placeholder = mcp ? 'Ask a question, or say how to fix it' : 'Say how to fix it';
+    const all = [ask, fix].filter(Boolean), sync = () => all.forEach(b => { b.disabled = on || !words.value.trim(); });
+    words.addEventListener('input', () => { written.set(d.id, words.value); sync(); });
+    if (ask) ask.addEventListener('click', () => begin(d, 'ask'));
+    fix.addEventListener('click', () => mcp ? begin(d, 'fix') : answer(d, 'In My Own Words'));
+    sync(); foot.append(note, ...all); box.append(label, words, foot); return box;
+  }
+  function tried(d, v) {
+    const all = Array.isArray(v.tried) ? v.tried : [], box = say('details', 'tried'), head = say('summary'), ul = say('ul');
+    head.append(icon('chevron-right'), 'What Was Tried (' + all.length + ')');
+    all.forEach(t => { const li = say('li'); li.append(say('b', '', ROUTES[t.route] || String(t.route)), say('p', '', String(t.tried)), say('p', 'said', String(t.got))); ul.append(li); });
+    box.open = reading.has(d.id); box.addEventListener('toggle', () => { if (box.open) reading.add(d.id); else reading.delete(d.id); });
+    box.append(head, ul); return box;
+  }
+  function body(d, v) {
+    const box = say('div', 'al-b'), grid = say('div', 'al-g'), end = say('div', 'al-e'), c = system(v.system); box.id = 'al-' + d.id;
+    if (v.answer) {
+      const p = say('p', '', 'Your answer: ' + v.answer + (v.words ? '. ' + v.words : '')), line = say('div', 'al-s'); line.append(p);
+      if (settled.has(d.id)) { const b = button('btn', 'Undo', 'undo-2'); b.disabled = busy.has(d.id); b.addEventListener('click', () => undo(d)); line.append(b); }
+      if (wrongs.has(d.id)) { const w = say('p', 'none', wrongs.get(d.id)); w.setAttribute('role', 'status'); line.append(w); }
+      grid.append(facts(v, true)); box.append(line, grid);
+    } else {
+      if (v.session) box.append(session(d, v));
+      grid.append(facts(v, inSession(v))); if (!inSession(v)) grid.append(answers(d, v), own(d)); box.append(grid);
+      if (inSession(v) && wrongs.has(d.id)) box.append(say('p', 'none', wrongs.get(d.id)));
+    }
+    if (Array.isArray(v.tried) && v.tried.length) end.append(tried(d, v));
+    if (c) { const p = say('p', 'said'), a = say('a', '', 'See ' + c.dataset.name); a.href = '#' + v.system; a.dataset.open = v.system; p.append(a); end.append(p); }
+    box.append(end);
+    return box;
+  }
+  function row(d) {
+    const v = d.data() || {}, box = say('article', 'al'), head = button('al-h', ''), open = shown === d.id;
+    head.id = 'alh-' + d.id; head.setAttribute('aria-expanded', String(open)); if (open) head.setAttribute('aria-controls', 'al-' + d.id);
+    const meta = v.answer ? String(v.answer) + (isDay(v.answered) ? ' · ' + short(v.answered) : '') : v.session && !inSession(v) && v.session.kind === 'ask' ? 'Asked ' + day(new Date(v.session.at)) + ' · ' + about(v) : about(v);
+    head.append(icon('chevron-right'), say('span', 'al-t', String(v.problem || 'Ticket ' + d.id)), say('span', 'al-m', meta));
+    head.addEventListener('click', () => { shown = open ? '' : d.id; draw(); });
+    box.append(head); if (open) box.append(body(d, v)); return box;
   }
   function stall(v) {
-    const li = say('li'), c = system(v.system || v.routine), bits = [];
+    const li = say('article', 'al'), head = say('div', 'al-h'), c = system(v.system || v.routine), bits = [];
     if (c) bits.push(c.dataset.name);
-    if (isDay(v.since)) bits.push('Stuck since ' + short(v.since));
-    if (v.checks) bits.push('Checked ' + v.checks + plural(v.checks, ' time', ' times') + ' with no change');
-    if (v.state === 'handed-off') bits.push('Routine Watch makes the change at 12:30\u00a0PM');
-    li.append(say('b', '', String(v.title)), say('span', 'said', bits.join(' · '))); return li;
+    if (isDay(v.since)) bits.push('Since ' + short(v.since));
+    if (v.checks) bits.push('Checked ' + v.checks + plural(v.checks, ' time', ' times'));
+    if (v.state === 'handed-off') bits.push('Changes at 12:30\u00a0PM');
+    head.append(icon('rotate-cw'), say('span', 'al-t', String(v.title)), say('span', 'al-m', bits.join(' · '))); li.append(head); return li;
   }
   function onCards() {
-    const held = {}, live = new Set(alerts.filter(d => !(d.data() || {}).answer).map(d => d.data().system));
-    [...stalls.map(v => v.system || v.routine), ...alerts.filter(d => !(d.data() || {}).answer).map(d => (d.data() || {}).system)].forEach(slug => { if (slug) held[slug] = (held[slug] || 0) + 1; });
+    const count = {}, live = new Set(alerts.filter(waits).map(d => d.data().system));
+    [...stalls.map(v => v.system || v.routine), ...alerts.filter(d => !(d.data() || {}).answer).map(d => (d.data() || {}).system)].forEach(slug => { if (slug) count[slug] = (count[slug] || 0) + 1; });
     cards.forEach(c => {
-      const row = c.querySelector('.card-f'), old = row.querySelector('.f-stall'), n = held[c.dataset.open];
+      const row = c.querySelector('.card-f'), old = row.querySelector('.f-stall'), n = count[c.dataset.open];
       if (old) old.remove();
       if (n) { const f = say('span', 'fact f-stall' + (live.has(c.dataset.open) ? ' live' : ''), n + plural(n, ' Stall', ' Stalls')); f.prepend(icon('octagon-pause')); row.append(f); }
     });
   }
   function draw() {
-    const open = alerts.filter(d => !(d.data() || {}).answer).sort((a, b) => String(a.data().asked || '').localeCompare(String(b.data().asked || ''))), n = open.length;
-    const past = alerts.filter(d => (d.data() || {}).answer && !settled.has(d.id)).sort((a, b) => String(b.data().answered || '').localeCompare(String(a.data().answered || ''))).slice(0, 20);
+    const by = key => (a, b) => String((a.data() || {})[key] || '').localeCompare(String((b.data() || {})[key] || ''));
+    const open = alerts.filter(waits).sort(by('asked')), n = open.length;
+    const doing = alerts.filter(d => !(d.data() || {}).answer && inSession(d.data() || {})).sort(by('asked'));
+    const past = alerts.filter(d => (d.data() || {}).answer).sort(by('answered')).reverse().slice(0, 20);
     badge.textContent = n; badge.hidden = !n;
     need('alerts', n ? 'live' : 'calm', n, n === 1 ? String(open[0].data().problem) : n ? String(open[0].data().problem) + ', and ' + (n - 1) + ' more.' : 'Nothing is stuck on you.');
-    const here = alerts.filter(d => open.includes(d) || (settled.has(d.id) && d.data().answer)).sort((a, b) => String(a.data().asked || '').localeCompare(String(b.data().asked || '')));
-    const parts = here.length ? here.map(d => open.includes(d) ? waiting(d) : undo(d)) : [blank('circle-check', 'Nothing is stuck on you.')];
-    if (stalls.length) { const box = say('div', 'sheet'), ul = say('ul', 'needs-l'); box.style.paddingBlock = '8px'; ul.append(...stalls.map(stall)); box.append(ul); parts.push(say('h2', '', 'Still Being Tried'), box); }
-    if (past.length) { const rows = say('div', 'rows'); rows.append(...past.map(done)); parts.push(say('h2', '', 'Answered'), rows); }
-    const at = document.activeElement, typing = at && at.id.startsWith('own-') ? [at.id, at.selectionStart, at.selectionEnd] : null;
+    if (shown === null && n) shown = open[0].id;
+    const parts = [], group = (title, rows) => { if (!rows.length) return; const h = say('h2', '', title), box = say('div', 'rows'); h.append(say('span', '', String(rows.length))); box.append(...rows); parts.push(h, box); };
+    if (!n) parts.push(blank('circle-check', 'Nothing is stuck on you.'));
+    group('Waiting for You', open.map(row)); group('Being Fixed in a Session', doing.map(row)); group('Still Being Tried', stalls.map(stall)); group('Answered', past.map(row));
+    const at = document.activeElement, id = at && list.contains(at) ? at.id : '', caret = id.startsWith('own-') ? [at.selectionStart, at.selectionEnd] : null;
     list.replaceChildren(...parts); onCards(); icons();
-    if (typing && $(typing[0])) { $(typing[0]).focus({ preventScroll: true }); $(typing[0]).setSelectionRange(typing[1], typing[2]); }
+    if (id && $(id)) { $(id).focus({ preventScroll: true }); if (caret) $(id).setSelectionRange(...caret); }
   }
   let loaded = false;
+  mcpReady.then(m => { mcp = m; if (loaded) draw(); });
   const timer = setTimeout(() => fail('The alerts did not load. Open this page again later.'), 10000);
   const wrong = () => { clearTimeout(timer); fail('The alerts could not be read.'); };
   try {
