@@ -18,8 +18,9 @@ import time
 
 HOME = os.path.expanduser("~")
 WINDOWS = sys.platform == "win32"
-BACKUP_TAG = ".bak-claude-sync-"
-KEEP_BACKUPS = 10
+# Copies of a file this service is about to rewrite, kept together and never beside the file.
+BACKUP_DIR = os.path.join(HOME, ".claude", "backups", "setup")
+KEEP_BACKUPS = 3
 # How far back from the newest session other sessions' connector lists still count: long enough
 # that one odd session can't speak for the machine, short enough to catch a lost connector in a day.
 CONNECTOR_WINDOW = 6 * 3600
@@ -451,10 +452,11 @@ def probe():
 
 
 def backup(path, stamp):
-    copy = path + BACKUP_TAG + stamp
-    if os.path.exists(path) and not os.path.exists(copy):
-        shutil.copy2(path, copy)
-    old = sorted(glob.glob(glob.escape(path) + BACKUP_TAG + "*"))
+    base = os.path.join(BACKUP_DIR, os.path.basename(path) + ".")
+    if os.path.exists(path) and not os.path.exists(base + stamp):
+        os.makedirs(BACKUP_DIR, exist_ok=True)
+        shutil.copy2(path, base + stamp)
+    old = sorted(glob.glob(glob.escape(base) + "[0-9]*"))
     for extra in old[:-KEEP_BACKUPS]:
         try:
             os.remove(extra)
