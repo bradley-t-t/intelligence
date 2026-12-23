@@ -15,6 +15,8 @@ import owner_config  # noqa: E402
 
 HOME = Path(os.environ.get("CONVENTIONS_RECOUNT_HOME", Path.home() / "conventions-recount"))
 CLONES = HOME / "repos"
+# Repos with no copy on GitHub live here as <name>.git and are named under the first owner.
+BARE = Path.home() / "repos"
 RECORD = Path.home() / "routine-logs" / "conventions-recount.json"
 CHECKER = Path.home() / ".claude" / "skills" / "conventions" / "check.mjs"
 OWNERS = ["bradley-t-t", "TaylorURL"]
@@ -45,8 +47,38 @@ def repos():
     return sorted(found)
 
 
-def under_standard(repo):
+def bare_path(repo):
+    return BARE / (repo.split("/")[-1] + ".git")
+
+
+def bare_repos(listed):
+    """The repos in BARE that GitHub does not list, with every one the last run knew, so a repo that
+    goes missing is still tried and comes back unread. Taking its name out of `bare` in RECORD retires it."""
+    try:
+        known = list(json.loads(RECORD.read_text()).get("bare", []))
+    except FileNotFoundError:
+        known = []
+    except (OSError, ValueError, TypeError, AttributeError):
+        os.replace(RECORD, RECORD.with_name("%s.unreadable-%s" % (RECORD.name, datetime.date.today())))
+        known = []
+    found = {"%s/%s" % (OWNERS[0], p.name.removesuffix(".git")) for p in BARE.glob("*.git") if p.is_dir()}
+    if not found and not known:
+        raise Unreadable("no bare repo was found in %s" % BARE)
+    return sorted((found | set(known)) - set(listed))
+
+
+def set_aside():
+    """Records no run could read. Each may name a bare repo that is missing, so it is raised until it is gone."""
+    return sorted(RECORD.parent.glob(RECORD.name + ".unreadable-*"))
+
+
+def under_standard(repo, bare):
     """A repo is under the standard once a conventions run has written its .conventions.json."""
+    if bare:
+        if not bare_path(repo).is_dir():
+            raise Unreadable("%s is missing; if the owner had it deleted, take it out of bare in %s" % (bare_path(repo), RECORD))
+        return bool(run(["git", "--git-dir", str(bare_path(repo)), "ls-tree", "--name-only", "HEAD",
+                         ".conventions.json"]).strip())
     done = subprocess.run(["gh", "api", "repos/%s/contents/.conventions.json" % repo, "--jq", ".size"],
                           capture_output=True, text=True, timeout=120)
     if done.returncode == 0:
@@ -56,16 +88,19 @@ def under_standard(repo):
     raise Unreadable("gh api %s: %s" % (repo, done.stderr.strip()[-200:]))
 
 
-def fetch(repo):
+def fetch(repo, bare):
     """A shallow copy of the repo's default branch at its newest commit. LFS files stay pointers:
     the checker reads names and text, and a smudge over quota fails the whole checkout."""
     where = CLONES / repo.replace("/", "__")
+    source = "file://%s" % bare_path(repo) if bare else "https://github.com/%s" % repo
     env = dict(os.environ, GIT_LFS_SKIP_SMUDGE="1", GIT_TERMINAL_PROMPT="0")
     if not (where / ".git").is_dir():
         shutil.rmtree(where, ignore_errors=True)
         where.parent.mkdir(parents=True, exist_ok=True)
-        run(["git", "clone", "-q", "--depth", "1", "https://github.com/%s" % repo, str(where)], env=env, timeout=1800)
+        run(["git", "clone", "-q", "--depth", "1", source, str(where)], env=env, timeout=1800)
         return where
+    if bare:  # the copy may date from when the repo was on GitHub
+        run(["git", "remote", "set-url", "origin", source], cwd=where)
     run(["git", "fetch", "-q", "--depth", "1", "origin", "HEAD"], cwd=where, env=env, timeout=1800)
     run(["git", "reset", "-q", "--hard", "FETCH_HEAD"], cwd=where, env=env)
     run(["git", "clean", "-qfdx"], cwd=where, env=env)
@@ -100,15 +135,27 @@ def open_tickets(tickets):
     return {m.group(1): i for m, i in zip(tagged, listed) if m}
 
 
-def body_for(repo, lines, out):
+def landing_for(repo, bare):
+    if not bare:
+        return ("Bring it back to 0 with a conventions run on that repo (`/conventions %s`), or fix the few "
+                "lines below by hand on a branch landed with `/ship`." % repo.split("/")[-1])
+    return ("This repo is not on GitHub: its origin is `%s` on the Pi. There is no pull request, `check` or "
+            "`push` run to wait for, so SHIP.md does not apply. Run `git clone %s` into a folder of your own, "
+            "fix the lines below there, commit on `main`, and once the recount command below prints "
+            "`violations: 0` run `git push origin HEAD:main`, never forced. If the push is refused, rebase on "
+            "`origin/main` and recount first. Run no git command that writes inside the bare repo itself. The "
+            "proof is that count on a fresh clone; put the commit's id where a pull request link would go."
+            % (bare_path(repo), bare_path(repo)))
+
+
+def body_for(repo, lines, out, bare):
     quoted = "\n".join(out.strip().splitlines()[-QUOTED:])
     return ("The weekly conventions recount on the Pi counted %d breaks of the file standard in `%s`, "
             "counted over the whole repo on its default branch, not only what one landing added.\n\n"
-            "Bring it back to 0 with a conventions run on that repo (`/conventions %s`), or fix the few "
-            "lines below by hand on a branch landed with `/ship`. The recount reads it again next week "
+            "%s The recount reads it again next week "
             "and closes this ticket once it counts 0.\n\n"
             "Recount it now with `node ~/.claude/skills/conventions/check.mjs <checkout>`.\n\n"
-            "```\n%s\n```\n" % (len(lines), repo, repo.split("/")[-1], quoted or "\n".join(lines[:QUOTED])))
+            "```\n%s\n```\n" % (len(lines), repo, landing_for(repo, bare), quoted or "\n".join(lines[:QUOTED])))
 
 
 def main():
@@ -122,19 +169,27 @@ def main():
         tickets = owner_config.get("github.tickets")
         if not tickets:
             raise Unreadable("github.tickets is not set in the profile")
-        names = repos()
+        listed = repos()
         standing = open_tickets(tickets)
     except (Unreadable, subprocess.TimeoutExpired, ValueError) as error:
         print("conventions recount: %s" % error)
         print("ROUTINE-STATUS: attention the conventions recount could not list the repos or tickets: %s" % error)
         return 0
+    try:
+        bare = bare_repos(listed)
+    except (Unreadable, OSError, ValueError) as error:
+        bare = []
+        unread.append("bare repos: %s" % error)
+    aside = set_aside()
+    unread += ["bare repos: the last list could not be read and is kept at %s; add each repo it names that has "
+               "no folder in %s to bare in %s, then delete it" % (path, BARE, RECORD) for path in aside]
     outside = []
-    for repo in names:
+    for repo in sorted(listed + bare):
         try:
-            if not under_standard(repo):
+            if not under_standard(repo, repo in bare):
                 outside.append(repo)
                 continue
-            lines, out = count(fetch(repo))
+            lines, out = count(fetch(repo, repo in bare))
         except (Unreadable, subprocess.TimeoutExpired, OSError, ValueError) as error:
             unread.append("%s: %s" % (repo, error))
             continue
@@ -148,7 +203,7 @@ def main():
                 continue
             try:
                 filed.append(run(["tickets", "issue", "create", "-R", tickets, "--label", LABEL, "--title", title,
-                                  "--body", body_for(repo, lines, out)]).strip())
+                                  "--body", body_for(repo, lines, out, repo in bare)]).strip())
             except (Unreadable, subprocess.TimeoutExpired) as error:
                 unread.append("ticket for %s: %s" % (repo, error))
         elif lines and ticket:
@@ -164,18 +219,22 @@ def main():
                 closed.append("#%d" % ticket["number"])
             except (Unreadable, subprocess.TimeoutExpired) as error:
                 unread.append("closing #%d: %s" % (ticket["number"], error))
-    # A copy of a repo that is gone or left the standard is space nothing reads.
+    # A copy of a repo that is gone or left the standard is space nothing reads. While a list is set aside,
+    # a copy may be all that is left of a missing bare repo, so none is removed.
     keepers = {r.replace("/", "__") for r in record} | {u.split(":")[0].replace("/", "__") for u in unread}
-    for stale in CLONES.glob("*") if CLONES.is_dir() else []:
+    for stale in CLONES.glob("*") if CLONES.is_dir() and not aside else []:
         if stale.name not in keepers:
             shutil.rmtree(stale, ignore_errors=True)
             print("removed the copy of %s" % stale.name)
     RECORD.parent.mkdir(parents=True, exist_ok=True)
-    RECORD.write_text(json.dumps({"date": today, "counts": record, "outside": outside,
-                                  "unread": unread}, indent=1) + "\n")
+    fresh = RECORD.with_name(RECORD.name + ".tmp")
+    fresh.write_text(json.dumps({"date": today, "counts": record, "bare": bare, "outside": outside,
+                                 "unread": unread}, indent=1) + "\n")
+    os.replace(fresh, RECORD)
     breaking = sorted(r for r, n in record.items() if n)
-    print("conventions recount: %d repos counted, %d with breaks, %d outside the standard (%s)" % (
-        len(record), len(breaking), len(outside), ", ".join(outside) or "none"))
+    private = sum(repo in bare for repo in record)
+    print("conventions recount: %d repos counted (%d on GitHub, %d bare), %d with breaks, %d outside the standard (%s)" % (
+        len(record), len(record) - private, private, len(breaking), len(outside), ", ".join(outside) or "none"))
     print("  tickets filed: %s; still open: %s; closed: %s" % (
         ", ".join(filed) or "none", ", ".join(held) or "none", ", ".join(closed) or "none"))
     if unread:
