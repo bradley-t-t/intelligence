@@ -5572,6 +5572,35 @@
       "checked": "2026-12-15",
       "prior": [
         {
+          "until": "2026-12-23",
+          "why": "A routine named broken that has had a clean run since the recap is shown as recovered, because the page held it broken for a day, so the morning list matches what still fails.",
+          "nodes": [
+            ["day", "Each Day Ends\nEvery midnight leaves one more day\nthat needs its recap.", 0, 0],
+            ["nights", "Unreported Nights\nA day that has ended with no\nrecap on the Systems Index.", 1, 0, "stock"],
+            ["task", "Routine Recap Job\nFrom 12:15 to 3:15 AM a\nsession on the Pi reads\neach routine's results and\nwrites the day's recap.", 2, 0],
+            ["page", "Daily Recap on the Systems Index\nEach day shows a summary and the\nroutines that need attention.", 3, 0, "part", "systems-directory"],
+            ["retry", "Hourly Retry\nA run that fails leaves\nthe day unwritten, and the\nnext hourly run writes it.", 1, 1, "check"],
+            ["ledger", "Ledger Read\nEvery routine comes from\nthe run ledger, so a new\none is included on its own.", 2, 1, "check"],
+            ["rule", "Broken Rule\nA script, not the writer, calls\na routine broken when its runs\nkeep failing or it goes silent.", 2, 1, "check"],
+            ["verdict", "Verdict Check\nA routine the ledger calls\ngood while it has an open\nfailure ticket is flagged.", 2, 1, "check", "error-tickets"],
+            ["readback", "Read Back\nEach saved day is read\nback from the page before\nthe run counts as done.", 3, 1, "check"],
+            ["cap", "Thirty Day Cap\nDays older than 30 are\ndeleted on every run.", 3, 1, "check"],
+            ["door", "Failure Door\nA run that fails, never starts or\nsaves nothing opens a ticket.", 2, 2, "check", "routine-failure-door"]
+          ],
+          "edges": [
+            ["day", "nights", "Adds"],
+            ["nights", "task", "Is written"],
+            ["task", "page", "Saves"],
+            ["retry", "task", "Tries again", "info"],
+            ["ledger", "task", "Feeds", "info"],
+            ["rule", "task", "Sets broken", "info"],
+            ["verdict", "task", "Compares", "info"],
+            ["readback", "page", "Confirms", "info"],
+            ["cap", "page", "Trims", "info"],
+            ["task", "door", "Fails", "info"]
+          ]
+        },
+        {
           "until": "2026-12-21T20:00",
           "why": "Sunday now writes the recap instead of the Claude app on the Mac, because a sleeping Mac missed nights and every try left a chat, so each morning has its recap and no chat.",
           "nodes": [
@@ -5671,7 +5700,8 @@
           ["verdict", "Verdict Check\nA routine the ledger calls\ngood while it has an open\nfailure ticket is flagged.", 2, 1, "check", "error-tickets"],
           ["readback", "Read Back\nEach saved day is read\nback from the page before\nthe run counts as done.", 3, 1, "check"],
           ["cap", "Thirty Day Cap\nDays older than 30 are\ndeleted on every run.", 3, 1, "check"],
-          ["door", "Failure Door\nA run that fails, never starts or\nsaves nothing opens a ticket.", 2, 2, "check", "routine-failure-door"]
+          ["door", "Failure Door\nA run that fails, never starts or\nsaves nothing opens a ticket.", 2, 2, "check", "routine-failure-door"],
+          ["since", "Recovered Check\nEvery three hours each routine's\nnewest run is saved, and one with\na clean run since the recap is\nshown as recovered.", 3, 2, "check"]
         ],
         "edges": [
           ["day", "nights", "Adds"],
@@ -5683,7 +5713,8 @@
           ["verdict", "task", "Compares", "info"],
           ["readback", "page", "Confirms", "info"],
           ["cap", "page", "Trims", "info"],
-          ["task", "door", "Fails", "info"]
+          ["task", "door", "Fails", "info"],
+          ["since", "page", "Clears recovered", "info"]
         ]
       }
     },
