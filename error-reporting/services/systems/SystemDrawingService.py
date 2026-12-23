@@ -1373,6 +1373,12 @@ def view_html(system, category, systems, found):
             f'<div class="sys-b"><div class="panels">{bodies}</div>{facts_html(system, now, joined)}</div></section>')
 
 
+def box_links(systems):
+    """The systems each linked box stands for, by system and box, which the page's canvas draws its lanes from."""
+    held = {s["slug"]: {n[0]: network.linked(n) for n in s["now"]["nodes"] if network.linked(n)} for s in systems}
+    return json.dumps(held, separators=(",", ":")).replace("</", "<\\/")
+
+
 def page_html():
     """The Systems Index page: the directory of systems, and one view each for the overview, the network and every system."""
     systems = load()
@@ -1384,7 +1390,7 @@ def page_html():
     return (template.replace("<!--LIST-->", list_html(systems, found)).replace("<!--VIEWS-->", "\n".join(views)).replace("<!--COUNT-->", str(len(systems)))
             .replace("<!--NETWORK-->", network.network(systems, projects())).replace("<!--NETSIDE-->", network.summary_html(systems, projects()))
             .replace("/*LIGHT*/", colors.css()).replace("/*DARK*/", colors.css(dark=True)).replace("/*ROLES*/", colors.css_classes())
-            .replace("<!--LINKS-->", str(len(network.pairs(systems))))
+            .replace("<!--LINKS-->", str(len(network.pairs(systems)))).replace("<!--BOXLINKS-->", box_links(systems))
             .replace("<!--STATS-->", facts_html(overview, overview)).replace("<!--SWITCHES-->", switches(overview))
             .replace("<!--OVERVIEW-->", plate(dict(overview, slug="overview", title=overview["name"]))))
 

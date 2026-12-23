@@ -72,8 +72,8 @@ h1:focus-visible { outline: none; }
 svg.lucide { flex: none; width: 16px; height: 16px; }
 i[data-lucide]:empty { display: none; }
 /* The buttons that are an icon alone keep a mark when the icons do not load. */
-:is(.find, #pal-x, .turn) i[data-lucide] { display: block; width: 18px; font-size: 24px; font-style: normal; line-height: 16px; text-align: center; }
-i[data-lucide="search"]::before { content: "\2315"; } i[data-lucide="x"]::before { content: "\00d7"; } i[data-lucide="chevron-left"]::before { content: "\2039"; } i[data-lucide="chevron-right"]::before { content: "\203a"; }
+:is(.find, #pal-x, .turn, .by) i[data-lucide] { display: block; width: 18px; font-size: 24px; font-style: normal; line-height: 16px; text-align: center; }
+i[data-lucide="search"]::before { content: "\2315"; } i[data-lucide="x"]::before { content: "\00d7"; } i[data-lucide="plus"]::before { content: "+"; } i[data-lucide="minus"]::before { content: "\2212"; } i[data-lucide="chevron-left"]::before { content: "\2039"; } i[data-lucide="chevron-right"]::before { content: "\203a"; }
 :is(.find, #pal-x, .pal-h, .pal-o) svg.lucide { width: 18px; height: 18px; }
 .quiet { color: var(--quiet); }
 
@@ -453,9 +453,39 @@ dialog::backdrop { background: var(--veil); }
 .zoom { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: var(--plate); }
 .zoom-h { flex: none; display: flex; align-items: center; gap: 8px; min-height: 64px; padding: env(safe-area-inset-top, 0px) 16px 0 24px; border-bottom: 1px solid var(--line); background: var(--ground); }
 .zoom-h h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.zoom-h p { margin-right: auto; padding-left: 12px; color: var(--quiet); font-size: 13px; }
-.stage { flex: 1; min-height: 0; overflow: hidden; touch-action: none; cursor: grab; }
-.stage > svg { display: block; width: auto; height: auto; max-width: none !important; margin: 24px; }
+.zoom-h h2 { margin-right: auto; }
+#zoom-go { flex: 0 1 300px; min-width: 0; text-overflow: ellipsis; height: 36px; margin-right: auto; padding: 0 10px; border: 1px solid var(--edge); border-radius: var(--control); background: var(--surface); color: var(--page-ink); font: inherit; font-weight: 600; }
+#zoom-page { margin-right: auto; }
+#zoom-go:has(~ #zoom-page:not([hidden])) { margin-right: 0; }
+.zoom-h .play { margin-left: 0; }
+.zoom-h .by { width: 36px; padding: 0; }
+.stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--plate); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; outline-offset: -3px; }
+.stage.drag { cursor: grabbing; }
+.world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.world > * { position: absolute; }
+.lanes { left: 0; top: 0; overflow: visible; pointer-events: none; }
+.lane { fill: none; stroke: var(--system); stroke-width: max(2px, calc(0.8px / var(--k))); opacity: 0.45; }
+.lane-hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; cursor: pointer; }
+.lane-end { fill: var(--system); opacity: 0.8; }
+.chosen .lane:not(.near) { opacity: 0.1; }
+.chosen .lane-end:not(.near) { opacity: 0.2; }
+.lane.near { stroke-width: max(2.6px, calc(2.2px / var(--k))); opacity: 1; }
+.cell { pointer-events: none; }
+.cell b { --size: max(30px, min(calc(14px / var(--k)), var(--fit))); position: absolute; z-index: 1; left: var(--mid); top: calc(var(--foot) + var(--size) * 0.6); width: max-content; max-width: max(100%, var(--col)); translate: -50% -100%; color: var(--page-ink); font-size: var(--size); font-weight: 650; line-height: 1.2; text-align: center; pointer-events: auto; cursor: pointer; }
+/* A lane stops at the words of a name, line by line. */
+.cell b span { padding: 0 0.2em; background: var(--plate); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.cell.aim b { color: var(--system); }
+.cell > svg { position: absolute; left: 0; max-width: none !important; }
+.cell > svg g[data-n] { pointer-events: auto; cursor: pointer; }
+/* Far out, a chart is a shape under its name. */
+.far .cell { pointer-events: auto; cursor: pointer; }
+.far .cell > svg { opacity: 0.6; }
+.far .cell > svg * { filter: none !important; }
+.far .cell.on > svg { opacity: 1; }
+.far .lane { opacity: 0.22; }
+.far.chosen .lane:not(.near) { opacity: 0.1; }
+.far .lane.near { opacity: 1; }
+.far .lane-end { visibility: hidden; }
 
 @media (max-width: 1500px) {
   .sys .sys-b { grid-template-columns: minmax(0, 1fr); }
@@ -561,8 +591,10 @@ dialog::backdrop { background: var(--veil); }
   .zoom-h { padding-left: 16px; }
   .play { min-width: 44px; padding: 0; }
   .play .lucide ~ span { display: none; }
-  .zoom-h p { display: none; }
-  .zoom-h h2 { margin-right: auto; }
+  .zoom-h .by, .zoom-h .play { display: none; }
+  .zoom-h { flex-wrap: wrap; padding-block: calc(env(safe-area-inset-top, 0px) + 8px) 8px; }
+  .zoom-h .btn { flex: 1 1 auto; }
+  #zoom-go { flex: 1 0 100%; height: 44px; font-size: 16px; }
 }
 @media (max-width: 560px) {
   .needs { grid-template-columns: minmax(0, 1fr); gap: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--card); background: var(--surface); }
@@ -629,14 +661,14 @@ if (location.hash.length > 1 && location.hash !== '#systems') document.documentE
 <div class="meter" role="img" id="m-bar" aria-label="Loading"><span class="m-r" style="width:0"></span><span class="m-o" style="width:0"></span></div>
 <p id="usage" aria-live="polite">Loading the weekly limit.</p>
 <div class="limit-f"><span id="m-at"></span><button type="button" class="btn" id="m-refresh" title="Read the weekly limit again." hidden><i data-lucide="refresh-cw"></i>Refresh</button></div></section></div>
-<div class="dir-h" id="directory"><h2 tabindex="-1">All Systems</h2><p id="showing" aria-live="polite"></p><button type="button" class="btn read" id="dir-read" hidden>Mark All as Read</button></div>
+<div class="dir-h" id="directory"><h2 tabindex="-1">All Systems</h2><p id="showing" aria-live="polite"></p><button type="button" class="btn read" id="dir-read" hidden>Mark All as Read</button><button type="button" class="btn canvas-all"><i data-lucide="map"></i>See All on One Canvas</button></div>
 <div class="filters" role="group" aria-label="Filter the Systems"><div class="fpills" id="fpills"></div><input class="ftext" id="ftext" type="text" placeholder="Filter by Word" aria-label="Filter by Word" autocomplete="off"></div>
 <div id="list"><!--LIST--></div>
 <div class="nothing" id="empty" hidden><p>No system matches.</p><button type="button" class="btn" id="clear">Show All Systems</button></div>
 </section>
 <section class="view" id="view-overview" data-view="overview"><h1 tabindex="-1">How Every System Is Watched and Corrected</h1>
 <div class="sys-b"><div class="panels"><div class="tools"><!--SWITCHES--></div><div class="plate"><!--OVERVIEW--></div></div><!--STATS--></div></section>
-<section class="view" id="view-network" data-view="network"><h1 tabindex="-1">How the Systems Connect</h1>
+<section class="view" id="view-network" data-view="network"><div class="home-h"><h1 tabindex="-1">How the Systems Connect</h1><button type="button" class="btn canvas-all"><i data-lucide="map"></i>See All on One Canvas</button></div>
 <div class="net"><div class="scroll"><!--NETWORK--></div><div class="side" id="side" aria-live="polite"><!--NETSIDE--></div></div></section>
 <section class="view" id="view-alerts" data-view="alerts"><h1 tabindex="-1">Alerts</h1>
 <p class="lede">A problem is here once every way to fix it has been tried and none worked. Pick an answer and the work starts again within three hours.</p>
@@ -657,10 +689,10 @@ if (location.hash.length > 1 && location.hash !== '#systems') document.documentE
 <div class="rw" id="work-rw" aria-live="polite"><div class="rw-h">Rewritten by the Local Model<span class="st" id="work-st"></span><button type="button" id="work-rw-copy" aria-label="Copy the Rewrite">Copy</button></div><p class="rw-t" id="work-rw-t" data-empty="The rewrite appears here as you type."></p></div>
 <div class="df"><p>The session runs it through /systems. Ctrl or Command and Enter starts it.</p><button type="button" class="btn solo" id="work-copy"><i data-lucide="copy"></i><span>Copy Prompt</span></button><a class="btn main" id="work-go" href="#" aria-disabled="true"><i data-lucide="square-terminal"></i><span>Start Session</span></a></div>
 </form></dialog>
-<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-labelledby="zoom-name" hidden><div class="zoom-h"><h2 id="zoom-name"></h2><p>Pinch or scroll to zoom, drag to move.</p>
-<button type="button" class="btn" id="zoom-fit">Fit</button><button type="button" class="btn" id="zoom-close">Close</button></div><div class="stage" id="stage"></div></div>
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-labelledby="zoom-name" hidden><div class="zoom-h"><h2 id="zoom-name"></h2><select id="zoom-go" aria-label="Go to a System"></select>
+<button type="button" class="btn" id="zoom-page" hidden>Open Its Page</button><button type="button" class="btn by" id="zoom-out" aria-label="Zoom Out"><i data-lucide="minus"></i></button><button type="button" class="btn by" id="zoom-in" aria-label="Zoom In"><i data-lucide="plus"></i></button><button type="button" class="btn" id="zoom-fit">Fit</button><button type="button" class="btn" id="zoom-close">Close</button></div><div class="stage" id="stage" tabindex="0" aria-label="Canvas"></div></div>
 <script id="lib-lucide" async src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
-<script async src="https://unpkg.com/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
+<script type="application/json" id="links"><!--BOXLINKS--></script>
 <script>
 {
 const $ = id => document.getElementById(id), all = (s, root = document) => [...root.querySelectorAll(s)];
@@ -1184,10 +1216,10 @@ function lay(c, moving, hidden = off) {
    the feedback, and a stream follows it until the round ends. A box lights as a dot reaches it, with the loops inside it in
    turn. A missing loop's dot fades out on the way, over and over. */
 const FLOW = 'systems-index-flow', SVG = 'http://www.w3.org/2000/svg', GAP = 64, DASH = 14, HOLD = 3.5, FADE = 0.8;
-let paused = calm.matches, run = null, cued = 0;
+let paused = calm.matches, run = null, cued = 0, live = null;  // live: the chart that plays at full screen.
 try { const kept = localStorage.getItem(FLOW); if (kept) paused = kept === 'off'; } catch (e) { /* It plays unless motion is reduced. */ }
 function playing() {
-  if (!$('zoom').hidden) return $('stage').querySelector('svg');
+  if (!$('zoom').hidden) return live;
   const svg = document.querySelector('.view.on .plate:not(.was) > .canvas > svg'), panel = svg && svg.closest('.panel');
   return panel && !panel.classList.contains('on') ? null : svg;
 }
@@ -1339,46 +1371,393 @@ function turn(view, which) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-flip]'); if (b) turn(b.closest('.view'), b.dataset.flip); });
 
-/* Full screen: a copy of the chart as it is now, which Panzoom moves and scales. */
-const zoom = $('zoom'), stage = $('stage');
-let pz = null, back = null, stepped = false;
+/* Full screen: a stage the reader drags and zooms. It holds one chart, or the canvas: every system's chart at once, with a
+   lane from each box that stands for another system to that system's chart. */
+const zoom = $('zoom'), stage = $('stage'), jump = $('zoom-go');
+let world = null, back = null, stepped = false;
+const cam = { x: 0, y: 0, k: 1 }, FAR = 0.2, DEEP = 4;
+let least = 0.05, flight = 0, drawing = 0;
 function grower(plate) { const b = button('grow', 'Full Screen', 'maximize-2'); b.addEventListener('click', () => enlarge(plate, b)); return b; }
 all('.tools').forEach(t => { const p = t.parentElement.querySelector('.plate'); if (p && p.querySelector('.canvas')) t.append(player(), grower(p)); });
-{ const b = player(); b.classList.add('btn'); $('zoom-fit').before(b); }
+{ const b = player(); b.classList.add('btn'); $('zoom-out').before(b); }
 pause(paused);
-function fit() {
-  const svg = stage.querySelector('svg'); if (!svg) return;
-  // Fit the width, so the chart's words are as large as the screen allows, and leave the length to a drag.
-  const k = Math.min(1.2, (stage.clientWidth - 48) / svg.viewBox.baseVal.width);
-  if (!pz) { svg.style.width = svg.viewBox.baseVal.width * k + 'px'; stage.scrollTo(0, 0); return; }
-  pz.reset({ animate: false }); pz.zoom(k, { animate: false }); setTimeout(() => { if (pz) pz.pan(0, 0, { animate: false }); });
+
+/* The camera. */
+function see() {
+  if (!world) return;
+  world.el.style.transform = `translate(${cam.x}px,${cam.y}px) scale(${cam.k})`;
+  // Only the lanes and the names take their size from the zoom, so the charts are never styled again.
+  if (world.all) world.sized.forEach(e => e.style.setProperty('--k', cam.k));
+  if (!drawing) drawing = requestAnimationFrame(() => { drawing = 0; cull(); });
+}
+function move(x, y, k, now) {
+  cancelAnimationFrame(flight);
+  if (now || calm.matches) { Object.assign(cam, { x, y, k }); see(); return; }
+  const from = { ...cam }, t0 = performance.now(), cx = stage.clientWidth / 2, cy = stage.clientHeight / 2;
+  // The middle of the screen travels in a straight line while the scale changes evenly.
+  const mid = c => [(cx - c.x) / c.k, (cy - c.y) / c.k], a = mid(from), z = mid({ x, y, k });
+  const frame = now => {
+    const t = Math.min(1, Math.max(0, (now - t0) / 500)), e = ease(t), s = from.k * (k / from.k) ** e;
+    const w = Math.abs(k - from.k) < 1e-6 ? e : (1 / s - 1 / from.k) / (1 / k - 1 / from.k);
+    Object.assign(cam, { k: s, x: cx - (a[0] + (z[0] - a[0]) * w) * s, y: cy - (a[1] + (z[1] - a[1]) * w) * s }); see();
+    if (t < 1) flight = requestAnimationFrame(frame);
+  };
+  flight = requestAnimationFrame(frame);
+}
+function scale(by, px = stage.clientWidth / 2, py = stage.clientHeight / 2, now = true) {
+  const k = Math.min(DEEP, Math.max(least, cam.k * by)), f = k / cam.k;
+  move(px - (px - cam.x) * f, py - (py - cam.y) * f, k, now);
+}
+function frameIn(b, now, most = 1.2) {
+  const pad = 24, k = Math.min(most, (stage.clientWidth - pad * 2) / b.w, (stage.clientHeight - pad * 2) / b.h);
+  move((stage.clientWidth - b.w * k) / 2 - b.x * k, (stage.clientHeight - b.h * k) / 2 - b.y * k, k, now);
+}
+// The zoom follows how far the reader scrolls. One wheel step, or one jump of a trackpad, moves it by an eighth at most.
+stage.addEventListener('wheel', e => {
+  e.preventDefault();
+  const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1, dx = e.deltaX * unit, dy = e.deltaY * unit, held = (n, m) => Math.max(-m, Math.min(m, n));
+  if (!e.ctrlKey && Math.abs(dx) > Math.abs(dy)) { move(cam.x - dx, cam.y, cam.k, true); return; }
+  const at = stage.getBoundingClientRect();
+  scale(Math.exp(-(e.ctrlKey ? held(dy, 12) * 0.01 : held(dy, 100) * 0.0012)), e.clientX - at.left, e.clientY - at.top);
+}, { passive: false });
+const held = new Map(); let grip = null;
+const span = () => { const [a, b] = [...held.values()], at = stage.getBoundingClientRect(); return b ? { x: (a.x + b.x) / 2 - at.left, y: (a.y + b.y) / 2 - at.top, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 } : { x: a.x - at.left, y: a.y - at.top, d: 0 }; };
+stage.addEventListener('pointerdown', e => {
+  if (e.button || e.target.closest('button')) return;
+  cancelAnimationFrame(flight); held.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  grip = { ...span(), far: held.size > 1 ? 99 : 0, on: e.target };
+  try { stage.setPointerCapture(e.pointerId); } catch (x) { /* The drag ends at the edge. */ }
+});
+stage.addEventListener('pointermove', e => {
+  if (!grip || !held.has(e.pointerId)) return;
+  held.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const s = span(), f = s.d && grip.d ? Math.min(DEEP, Math.max(least, cam.k * s.d / grip.d)) / cam.k : 1;
+  grip.far += Math.hypot(s.x - grip.x, s.y - grip.y);
+  if (grip.far < 5) return;
+  stage.classList.add('drag');
+  move(s.x - (grip.x - cam.x) * f, s.y - (grip.y - cam.y) * f, cam.k * f, true);
+  Object.assign(grip, s);
+});
+function drop(e) {
+  if (!held.delete(e.pointerId)) return;
+  if (held.size) { Object.assign(grip, span()); return; }
+  const g = grip; grip = null; stage.classList.remove('drag');
+  if (e.type === 'pointerup' && g && g.far < 5) press(g.on);
+}
+stage.addEventListener('pointerup', drop); stage.addEventListener('pointercancel', drop);
+stage.addEventListener('keydown', e => {
+  if (e.target !== stage || e.metaKey || e.ctrlKey || e.altKey) return;
+  const pan = { ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] }[e.key];
+  if (pan) move(cam.x + pan[0], cam.y + pan[1], cam.k, true);
+  else if (e.key === '+' || e.key === '=') scale(1.25); else if (e.key === '-') scale(0.8); else if (e.key === '0') fit(); else return;
+  e.preventDefault(); e.stopPropagation();
+});
+$('zoom-in').addEventListener('click', () => scale(1.3, undefined, undefined, false));
+$('zoom-out').addEventListener('click', () => scale(1 / 1.3, undefined, undefined, false));
+
+/* The canvas: every chart on one surface, packed in columns. Systems that share a lane are placed near each other. A lane
+   leaves its box sideways, runs up or down between two columns, and crosses a column in the space between two charts. */
+const HEADC = 56, TRACK = 10, EDGE = 26, REST = 34;
+let chartsAll = null;
+// Trades places between charts, from the directory's order, and keeps what shortens the lanes and closes the surface up.
+function pack(cells, pairs, cols, wide) {
+  const n = cells.length, at = Array.from({ length: cols }, () => []), col = new Int32Array(n), cy = new Float64Array(n), cx = new Float64Array(cols), tall = new Float64Array(cols), broad = new Float64Array(cols);
+  let seed = 7; const chance = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const stack = c => { let y = 0, w = 0; at[c].forEach(i => { col[i] = c; cy[i] = y + cells[i].h / 2; y += cells[i].h + 130; w = Math.max(w, cells[i].least); }); tall[c] = y; broad[c] = w; };
+  const cost = () => {
+    let x = 0, h = 0, s = 0; for (let c = 0; c < cols; c++) { cx[c] = x + broad[c] / 2; x += broad[c] + 220; h = Math.max(h, tall[c]); }
+    for (const [a, b] of pairs) s += Math.abs(cx[col[a]] - cx[col[b]]) + Math.abs(cy[a] - cy[b]);
+    return s + x * h / 60 + Math.abs(Math.log(x / h / wide)) * 250000;
+  };
+  cells.forEach((c, i) => { const least = at.map(l => l.reduce((s, j) => s + cells[j].h + 130, 0)); at[least.indexOf(Math.min(...least))].push(i); });
+  at.forEach((_, c) => stack(c));
+  let now = cost(); const rounds = 24000;
+  for (let i = 0; i < rounds; i++) {
+    const heat = 40000 * (1 - i / rounds) ** 2, a = Math.floor(chance() * n), b = Math.floor(chance() * n); if (a === b) continue;
+    const ca = col[a], cb = col[b], ia = at[ca].indexOf(a), ib = at[cb].indexOf(b), swap = chance() < 0.6;
+    if (!swap && at[ca].length < 2) continue;
+    const keepA = at[ca].slice(), keepB = at[cb].slice();
+    if (swap) { at[ca][ia] = b; at[cb][ib] = a; } else { at[ca].splice(ia, 1); at[cb].splice(at[cb].indexOf(b) + (chance() < 0.5 ? 1 : 0), 0, a); }
+    stack(ca); if (cb !== ca) stack(cb);
+    const next = cost();
+    if (next < now || chance() < Math.exp((now - next) / (heat + 1))) now = next;
+    else { at[ca] = keepA; at[cb] = keepB; stack(ca); if (cb !== ca) stack(cb); }
+  }
+  return at;
+}
+function placed(wide) {
+  const said = JSON.parse($('links').textContent), pen = document.createElement('canvas').getContext('2d'); pen.font = '650 30px ' + getComputedStyle(document.body).fontFamily;
+  const cells = cards.map(c => {
+    const slug = c.dataset.open, view = views.get(slug), chart = charts.get(view.querySelector('.panel[data-panel="chart"] .plate')), boxes = new Map();
+    chart.boxes.forEach(g => {
+      const hex = g.querySelector(':scope > .hex'), rect = g.querySelector(':scope > rect'); let b;
+      if (hex) { const n = hex.getAttribute('d').match(/-?\d*\.?\d+/g).map(Number), xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2); b = { x: Math.min(...xs), y: Math.min(...ys) }; b.w = Math.max(...xs) - b.x; b.h = Math.max(...ys) - b.y; }
+      else if (rect) b = { x: +rect.getAttribute('x'), y: +rect.getAttribute('y'), w: +rect.getAttribute('width'), h: +(rect.dataset.h || rect.getAttribute('height')) };
+      if (b) boxes.set(g.dataset.n, { ...b, y: b.y - chart.head + HEADC, in: g.dataset.in || '' });
+    });
+    // The chart's own arrows and labels, which a lane keeps clear of.
+    const inner = [], worded = new Map(chart.labels.map(g => [g.dataset.l, g.textContent.trim().length * 6.2 + 10]));
+    Object.entries(chart.base.e).forEach(([k, [d, x, y]]) => {
+      const n = d.match(/-?\d*\.?\d+/g).map(Number); for (let i = 0; i + 3 < n.length; i += 2) inner.push({ x0: Math.min(n[i], n[i + 2]) - 3, x1: Math.max(n[i], n[i + 2]) + 3, y0: Math.min(n[i + 1], n[i + 3]) - chart.head + HEADC, y1: Math.max(n[i + 1], n[i + 3]) - chart.head + HEADC });
+      if (worded.get(k)) inner.push({ label: true, x0: x - worded.get(k) / 2, x1: x + worded.get(k) / 2, y0: y - chart.head + HEADC - 11, y1: y - chart.head + HEADC + 9 });
+    });
+    // The name stands over the chart's first box, as far as the chart's own width lets it.
+    const first = [...boxes.values()].sort((a, b) => a.y - b.y)[0], title = Math.min(chart.base.w, pen.measureText(c.dataset.name).width);
+    const mid = Math.max(title / 2, Math.min(chart.base.w - title / 2, first.x + first.w / 2));
+    return { slug, name: c.dataset.name, words: c.dataset.name.split(' ').map(w => pen.measureText(w).width), mid, chart, boxes, inner, lift: 0, to: said[slug] || {}, w: chart.base.w, h: chart.base.f + 14 - chart.head + HEADC, title };
+  });
+  const by = new Map(cells.map(c => [c.slug, c])), sum = list => list.reduce((a, b) => a + b, 0);
+
+  // One lane for each linked box. Where two systems point at each other, one lane joins their boxes.
+  const lanes = [], pairs = [], done = new Set();
+  cells.forEach(a => Object.values(a.to).flat().forEach(slug => {
+    const b = by.get(slug), key = [a.slug, slug].sort().join(' '); if (!b || a === b || done.has(key)) return;
+    done.add(key); pairs.push([cells.indexOf(a), cells.indexOf(b)]);
+    const from = Object.keys(a.to).filter(n => a.to[n].includes(b.slug) && a.boxes.has(n)), to = Object.keys(b.to).filter(n => b.to[n].includes(a.slug) && b.boxes.has(n));
+    for (let i = 0; i < Math.max(from.length, to.length, 1); i++) lanes.push({ a, b, an: from[Math.min(i, from.length - 1)], bn: to[Math.min(i, to.length - 1)] });
+  }));
+
+  const area = sum(cells.map(c => (c.w + 220) * (c.h + 130))) * 1.25, mean = sum(cells.map(c => c.w)) / cells.length + 220;
+  const cols = Math.max(2, Math.min(Math.round(Math.sqrt(area * wide) / mean), Math.max(3, Math.floor(stage.clientWidth / 110))));
+  // A column is at least as wide as the longest word of its names when the whole canvas is in view.
+  cells.forEach(c => { c.least = Math.max(c.w, Math.max(...c.words) * 13 / 30 * cols * mean / stage.clientWidth); });
+  const grid = pack(cells, pairs, cols, wide), broad = grid.map(l => Math.max(...l.map(i => cells[i].least)));
+  // A column's gaps: above its first chart, between two charts, and below its last.
+  const gaps = grid.map(l => Array.from({ length: l.length + 1 }, () => ({ y: 0, runs: 0 })));
+  const stack = () => grid.forEach((l, c) => { let y = 0; gaps[c].forEach((g, i) => { g.y = y; y += i || g.runs ? REST * 2 + Math.max(0, g.runs - 1) * TRACK : 0; if (i < l.length) { const o = cells[l[i]]; o.c = c; o.y = y; o.col = broad[c]; y += o.h; } g.end = y; }); });
+  const line = room => { let x = 0; const V = []; broad.forEach((w, c) => { V.push(x); x += room[c]; grid[c].forEach(i => { cells[i].x = x + (w - cells[i].w) / 2; }); x += w; }); V.push(x); return { V, w: x + room[cols] }; };
+  // Above each chart stands the room its name needs when the whole canvas is in view.
+  const lift = (o, k) => { const s = Math.max(30, Math.min(14 / k, o.fit)); return Math.max(0, Math.round(nameAt(o, s).lines * 1.2 * s - 36)); };
+  grid.forEach((l, c) => l.forEach(i => { cells[i].col = broad[c]; cells[i].fit = nameSize(cells[i]); }));
+  let far = (stage.clientWidth - 48) / (sum(broad) + cols * 170);
+  if (stage.clientWidth >= 820) for (let n = 0; n < 4; n++) far = Math.min(far, (stage.clientHeight - 48) / Math.max(...grid.map(l => sum(l.map(i => cells[i].h + lift(cells[i], far) + 160)))));
+  cells.forEach(o => { o.lift = lift(o, far); o.h += o.lift; o.boxes.forEach(b => { b.y += o.lift; }); o.inner.forEach(b => { b.y0 += o.lift; b.y1 += o.lift; }); });
+  stack(); let across = line(Array(cols + 1).fill(180));
+
+  // Where a lane leaves a chart: the edge of its box, or the system's name when no box there points back.
+  const exit = (c, n, side) => {
+    if (n === undefined) return { x: c.mid + (side === 'l' ? -1 : 1) * (c.title / 2 + 8), want: c.lift + 18, cross: 0, name: true };
+    const b = c.boxes.get(n); let top = b, own = n; while (top.in && c.boxes.has(top.in)) { own = top.in; top = c.boxes.get(own); }
+    const y = b.y + b.h / 2, x = side === 'l' ? top.x : top.x + top.w;
+    // The heights at which another box stands between this one and the corridor.
+    const shut = [...c.boxes.values()].filter(o => o !== top && !o.in && (side === 'l' ? o.x < x : o.x + o.w > x)).map(o => [o.y - 6, o.y + o.h + 6]);
+    const beside = [...c.boxes.values()].filter(o => o !== top && !o.in);
+    return { x, side, own: c.slug + ' ' + own + ' ' + side, beside, shut, lo: b.y + Math.min(8, b.h / 3), hi: b.y + b.h - Math.min(8, b.h / 3), want: y, cross: shut.some(s => y > s[0] && y < s[1]) };
+  };
+  // The gaps a lane crosses on its way from one corridor to another, each the least detour, with a full gap costing more.
+  const way = (va, vb, ya, yb) => {
+    const hops = []; let y = ya, len = 0;
+    for (let v = va; v !== vb; v += Math.sign(vb - va)) {
+      const c = vb > va ? v : v - 1; let best = null, low = Infinity;
+      gaps[c].forEach((g, i) => { const m = i ? g.y + REST : -REST, d = Math.abs(m - y) + Math.abs(m - yb) + g.runs * 45; if (d < low) { low = d; best = { c, g, m }; } });
+      len += Math.abs(best.m - y) + broad[c] + best.g.runs * 45; y = best.m; hops.push(best);
+    }
+    return { hops, len: len + Math.abs(yb - y) };
+  };
+  lanes.forEach(l => {
+    let best = Infinity;
+    ['l', 'r'].forEach(sa => ['l', 'r'].forEach(sb => {
+      const ea = exit(l.a, l.an, sa), eb = exit(l.b, l.bn, sb), va = l.a.c + (sa === 'r'), vb = l.b.c + (sb === 'r'), w = way(va, vb, l.a.y + ea.want, l.b.y + eb.want);
+      const cost = w.len + (sa === 'l' ? ea.x : l.a.w - ea.x) + (sb === 'l' ? eb.x : l.b.w - eb.x) + (ea.cross + eb.cross) * 500;
+      if (cost < best) { best = cost; Object.assign(l, { ea, eb, va, vb, hops: w.hops }); }
+    }));
+    l.hops.forEach(h => { h.t = h.g.runs++; });
+  });
+  stack();
+  // Lanes that enter one corridor keep apart: neighbouring columns run theirs half a track off each other. Those that end at one name join on the way in.
+  const used = across.V.map(() => []);
+  lanes.forEach(l => { let v = l.va; l.hops.forEach(h => { h.y = Math.round((h.g.y + REST) / TRACK + h.t) * TRACK + h.c % 2 * TRACK / 2; used[v].push(h.y); v += l.vb > l.va ? 1 : -1; used[v].push(h.y); }); });
+  cells.forEach(c => {
+    // A name takes its lanes at the height that stands clearest of the others.
+    const clear = v => { let y = 18, most = -1; for (let t = 6; t <= 32; t += 2) { const d = Math.min(9, ...used[v].map(u => Math.abs(u - c.y - c.lift - t))) - Math.abs(t - 18) / 100; if (d > most) { most = d; y = t; } } used[v].push(c.y + c.lift + y); return c.lift + y; };
+    c.nl = clear(c.c); c.nr = clear(c.c + 1);
+  });
+  const turns = new Map(), marks = new Map(), left = new Map();
+  const pin = (c, v, e) => {
+    if (e.name) return c.y + (v === c.c ? c.nl : c.nr);
+    let y = null; const near = marks.get(e.own) || [], open = t => !e.shut.some(s => t > s[0] && t < s[1]);
+    // A crowded box lets its lanes stand closer together.
+    const seek = (lo, hi, ok) => { for (const apart of [7, 5, 4]) for (let i = 0; y === null && i < 4000; i++) { const t = e.want + (i % 2 ? 1 : -1) * Math.ceil(i / 2); if (t >= lo && t <= hi && ok(t) && used[v].every(u => Math.abs(u - c.y - t) >= apart)) y = c.y + t; } };
+    const out = e.side === 'l' ? -1 : 1;
+    const flat = (t, x) => { const a = out < 0 ? 0 : x, b = out < 0 ? x : c.w; return !c.inner.some(o => o.x0 < b && o.x1 > a && (o.label ? t > o.y0 && t < o.y1 : Math.abs(o.y0 - t) < 5 && o.y1 - o.y0 < 12 || Math.abs(o.y1 - t) < 5 && o.y1 - o.y0 < 12)); };
+    const down = (x, a, b) => !c.inner.some(o => o.y0 < Math.max(a, b) + 3 && o.y1 > Math.min(a, b) - 3 && (o.label ? x > o.x0 && x < o.x1 : o.x1 - o.x0 < 18 && x > o.x0 - 2 && x < o.x1 + 2));
+    // A lane leaves straight when it can. With a box, an arrow or a label in the way, it turns beside its own box and leaves at the nearest height that is clear.
+    for (const strict of [true, false]) {
+      if (y !== null) break;
+      seek(e.lo, e.hi, t => open(t) && near.every(u => Math.abs(u - t) >= 4) && (!strict || flat(t, e.x)));
+      if (y !== null) break;
+      const crowd = turns.get(c.slug) || [];
+      const clear = t => !c.inner.some(o => !o.label && o.y1 - o.y0 < 12 && o.x0 < Math.max(e.x, e.x + out * 40) && o.x1 > Math.min(e.x, e.x + out * 40) && Math.min(Math.abs(o.y0 - t), Math.abs(o.y1 - t)) < 5);
+      // It may start near its box's middle, top or bottom.
+      const start = at => { for (const [apart, free] of [[5, clear], [4, clear], [4, () => true]]) for (let i = 0; i < 400; i++) { const t = at + (i % 2 ? 1 : -1) * Math.ceil(i / 2); if (t >= e.lo && t <= e.hi && free(t) && near.every(u => Math.abs(u - t) >= apart)) return t; } return e.want; };
+      const starts = [...new Set([e.want, e.lo, e.hi].map(start))];
+      for (let x = e.x + out * 10; y === null && Math.abs(x - e.x) < (strict ? 160 : 80); x += out * 5) for (const y0 of starts) {
+        if (y !== null) break;
+        seek(c.lift + 48, c.h - 6, t => open(t) && (left.get(c.slug) || []).every(u => Math.abs(u - t) >= 5) && !e.beside.some(o => x > o.x - 4 && x < o.x + o.w + 4 && Math.max(t, y0) > o.y - 4 && Math.min(t, y0) < o.y + o.h + 4) && crowd.every(k => Math.abs(k.x - x) >= 5 || Math.max(t, y0) < k.lo - 4 || Math.min(t, y0) > k.hi + 4) && (!strict || (flat(t, x) && down(x, t, y0))));
+        if (y !== null) { const t = y - c.y; turns.set(c.slug, [...crowd, { x, lo: Math.min(t, y0), hi: Math.max(t, y0) }]); marks.set(e.own, [...near, y0]); e.turn = { x, y: c.y + y0 }; }
+      }
+    }
+    if (y === null) y = c.y + e.want;
+    if (!e.turn) marks.set(e.own, [...near, y - c.y]);
+    left.set(c.slug, [...(left.get(c.slug) || []), y - c.y]); used[v].push(y); return y;
+  };
+  lanes.forEach(l => { l.ya = pin(l.a, l.va, l.ea); l.yb = pin(l.b, l.vb, l.eb); });
+  // Tracks: in a corridor, lanes that run beside each other take different ones.
+  const rows = across.V.map(() => []), runs = [];
+  lanes.forEach(l => { const ys = [l.ya, ...l.hops.map(h => h.y), l.yb]; let v = l.va; l.down = []; for (let i = 0; i < ys.length - 1; i++) { runs.push({ l, i, v, lo: Math.min(ys[i], ys[i + 1]), hi: Math.max(ys[i], ys[i + 1]) }); v += Math.sign(l.vb - l.va); } });
+  runs.sort((a, b) => a.lo - b.lo).forEach(r => { const on = rows[r.v]; let i = on.findIndex(end => end < r.lo - 12); if (i < 0) i = on.push(0) - 1; on[i] = r.hi; r.l.down[r.i] = i; });
+  across = line(rows.map(c => EDGE * 2 + Math.max(0, c.length - 1) * TRACK));
+  lanes.forEach(l => {
+    let v = l.va, y = l.ya; l.points = l.ea.turn ? [[l.a.x + l.ea.x, l.ea.turn.y], [l.a.x + l.ea.turn.x, l.ea.turn.y], [l.a.x + l.ea.turn.x, y]] : [[l.a.x + l.ea.x, y]];
+    l.down.forEach((t, i) => { const x = across.V[v] + EDGE + t * TRACK; l.points.push([x, y]); y = i < l.hops.length ? l.hops[i].y : l.yb; l.points.push([x, y]); v += Math.sign(l.vb - l.va); });
+    if (l.eb.turn) l.points.push([l.b.x + l.eb.turn.x, y], [l.b.x + l.eb.turn.x, l.eb.turn.y], [l.b.x + l.eb.x, l.eb.turn.y]); else l.points.push([l.b.x + l.eb.x, y]);
+  });
+  return { cells, by, lanes, w: across.w, h: Math.max(...gaps.map(g => g[g.length - 1].end)) };
+}
+// Straight runs with square turns, each rounded off at most 10 points back.
+function course(points) {
+  let d = `M${points[0]}`;
+  for (let i = 1; i < points.length; i++) {
+    const [p, q, n] = [points[i - 1], points[i], points[i + 1]];
+    if (!n) { d += `L${q}`; break; }
+    const back = (a, b) => { const len = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, r = Math.min(10, len / 2); return [b[0] + (a[0] - b[0]) / len * r, b[1] + (a[1] - b[1]) / len * r]; };
+    d += `L${back(p, q)}Q${q} ${back(n, q)}`;
+  }
+  return d;
+}
+// A name set at one size: how many lines it takes in its column, and how wide they are.
+function nameAt(c, s) {
+  const most = c.col - 10, space = 0.26 * s; let lines = 1, used = 0, wide = 0;
+  c.words.forEach(w => { const n = w * s / 30; if (used && used + space + n > most) { lines++; used = 0; } used += n + (used ? space : 0); wide = Math.max(wide, used); });
+  return { lines, wide };
+}
+function nameSize(c) {
+  for (let s = (c.col - 10) * 0.98 * 30 / Math.max(...c.words); ; s *= 0.94) if (nameAt(c, s).lines <= 4) return s;
+}
+function canvas() {
+  if (chartsAll) return chartsAll;
+  const plan = placed(Math.max(0.6, Math.min(2.2, stage.clientWidth / stage.clientHeight))), el = say('div', 'world'), svg = drawn('svg', { class: 'lanes', width: plan.w, height: plan.h, 'aria-hidden': 'true' });
+  el.style.width = plan.w + 'px'; el.style.height = plan.h + 'px';
+  const spot = (e, c) => { e.style.cssText = `left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px`; return e; };
+  el.append(svg);
+  plan.lanes.forEach(l => {
+    const d = course(l.points); l.line = drawn('path', { class: 'lane', d }); l.hit = drawn('path', { class: 'lane-hit', d }); l.hit.lane = l;
+    l.dots = [l.points[0], l.points[l.points.length - 1]].map(([cx, cy]) => drawn('circle', { class: 'lane-end', cx, cy, r: 6 }));
+    svg.append(l.line, l.hit, ...l.dots);
+  });
+  plan.cells.forEach(c => {
+    c.el = spot(say('div', 'cell'), c); c.el.dataset.cell = c.slug;
+    c.el.style.setProperty('--col', c.col - 10 + 'px');  c.el.style.setProperty('--foot', c.lift + 18 + 'px'); c.el.style.setProperty('--fit', c.fit + 'px');
+    c.label = say('b'); c.label.append(say('span', '', c.name)); c.el.append(c.label); el.append(c.el);
+  });
+  chartsAll = { ...plan, el, all: true, on: null, sized: [svg, ...plan.cells.map(c => c.label)] };
+  return chartsAll;
+}
+// A chart joins the canvas when it first comes into sight, and only those in sight are drawn.
+function cull() {
+  if (!world || !world.all) return;
+  const far = cam.k < FAR, x0 = -cam.x / cam.k, y0 = -cam.y / cam.k, x1 = x0 + stage.clientWidth / cam.k, y1 = y0 + stage.clientHeight / cam.k;
+  world.el.classList.toggle('far', far);
+  world.cells.forEach(c => {
+    const show = c === world.on || (c.x < x1 && c.x + c.w > x0 && c.y < y1 && c.y + c.h > y0);
+    // A name that outgrows its chart moves only as far as it must to stay in its column.
+    const half = nameAt(c, Math.max(30, Math.min(14 / cam.k, c.fit))).wide / 2, left = (c.w - c.col) / 2 + 5 + half, right = (c.w + c.col) / 2 - 5 - half;
+    const mid = Math.round(left > right ? c.w / 2 : Math.max(left, Math.min(right, c.mid)));
+    if (mid !== c.now) { c.now = mid; c.label.style.setProperty('--mid', mid + 'px'); }
+    if (show) chartIn(c);
+    if (c.svg) c.svg.style.display = show ? '' : 'none';
+  });
+}
+function chartIn(c) {
+  if (c.svg) return c.svg;
+  c.svg = copyOf(c.chart.svg); all('[tabindex]', c.svg).forEach(e => e.removeAttribute('tabindex'));
+  lay(part(c.el, c.svg, c.chart.mixes), false, new Set()); c.svg.style.width = c.chart.base.w + 'px'; c.svg.style.top = c.lift + HEADC + 'px'; c.el.append(c.svg);
+  return c.svg;
+}
+function choose1(c, box) {
+  world.on = c;
+  world.el.classList.toggle('chosen', !!c);
+  world.cells.forEach(o => { o.el.classList.toggle('on', o === c); o.el.classList.toggle('aim', !!box && o !== c && c.to[box].includes(o.slug)); });
+  world.lanes.forEach(l => { const near = !!c && ((l.a === c && (!box || l.an === box)) || (l.b === c && (!box || l.bn === box))); [l.line, ...l.dots].forEach(e => e.classList.toggle('near', near)); });
+  jump.value = c ? c.slug : ''; $('zoom-name').textContent = c ? c.name : 'All Systems';
+  live = c ? chartIn(c) : null; zoom.querySelector('.play').hidden = !c; $('zoom-page').hidden = !c; if (c) c.svg.style.display = '';
+  cue();
+}
+// A chosen chart fills most of the width, which leaves its lanes in view on both sides.
+function visit(slug, now) {
+  const c = world.by.get(slug); if (!c) return;
+  choose1(c);
+  const small = stage.clientWidth < 820, k = small ? 0.95 : Math.max(0.85, Math.min(1, stage.clientWidth * 0.72 / c.w)), wide = c.w * k, tall = (c.h - c.lift) * k;
+  // A phone starts at the chart's first box, at a size that reads.
+  const mid = wide > stage.clientWidth ? c.mid : c.w / 2;
+  move(stage.clientWidth / 2 - (c.x + mid) * k, Math.max(24, (stage.clientHeight - tall) / 2) - (c.y + c.lift) * k, k, now);
+}
+function press(on) {
+  if (!world.all) return;
+  if (on.lane) { visit((world.on === on.lane.a ? on.lane.b : on.lane.a).slug); return; }
+  const cell = on.closest('[data-cell]'); if (!cell) { choose1(null); return; }
+  const c = world.by.get(cell.dataset.cell), box = on.closest('.go, .row[role="link"]'), to = box && cam.k >= FAR ? (c.to[box.dataset.n] || []).filter(s => world.by.has(s) && s !== c.slug) : [];
+  if (to.length === 1) { visit(to[0]); return; }
+  if (to.length) {
+    // A box that stands for several systems brings all of them into view.
+    const set = [c, ...to.map(s => world.by.get(s))], x = Math.min(...set.map(o => o.x)), y = Math.min(...set.map(o => o.y));
+    choose1(c, box.dataset.n); frameIn({ x, y, w: Math.max(...set.map(o => o.x + o.w)) - x, h: Math.max(...set.map(o => o.y + o.h)) - y });
+    return;
+  }
+  if (world.on !== c || cam.k < FAR) visit(c.slug);
+}
+{
+  jump.append(new Option('All Systems', ''));
+  all('#list .proj').forEach(p => { const g = document.createElement('optgroup'); g.label = p.dataset.proj; all('.card', p).forEach(c => g.append(new Option(c.dataset.name, c.dataset.open))); jump.append(g); });
+}
+jump.addEventListener('change', () => { if (jump.value) visit(jump.value); else fit(); });
+function fit(now) {
+  if (!world) return;
+  if (world.all) { choose1(null); 
+    // On a phone the canvas fills the width, and a drag shows the rest.
+    if (stage.clientWidth < 820) { const k = (stage.clientWidth - 16) / world.w; move(8, Math.max(8, (stage.clientHeight - world.h * k) / 2), k, now); } else frameIn({ x: 0, y: 0, w: world.w, h: world.h }, now);
+    return;
+  }
+  // One chart fits the width, so its words are as large as the screen allows, and a drag shows the rest.
+  const k = Math.min(1.2, (stage.clientWidth - 48) / world.w); move((stage.clientWidth - world.w * k) / 2, 24, k, now);
 }
 function enlarge(p, from) {
-  const svg = copyOf(p.querySelector('.canvas > svg:not(.off)'));
-  all('[tabindex]', svg).forEach(e => e.removeAttribute('tabindex'));
-  svg.style.width = svg.viewBox.baseVal.width + 'px';
-  stage.replaceChildren(svg);
-  $('zoom-name').textContent = p.closest('.view').querySelector('h1').textContent;
+  const view = p && p.closest('.view'), every = !p || (isSystem(view) && !p.classList.contains('was'));
   back = from; zoom.hidden = false; document.documentElement.style.overflow = 'hidden';
   all('.top, main').forEach(e => { e.inert = true; });
-  if (window.Panzoom) { pz = Panzoom(svg, { maxScale: 6, minScale: 0.1, canvas: true, origin: '0 0' }); stage.addEventListener('wheel', pz.zoomWithWheel); requestAnimationFrame(fit); }
-  else { stage.style.overflow = 'auto'; stage.style.touchAction = 'auto'; }
+  jump.hidden = !every; $('zoom-name').classList.toggle('sr', every); $('zoom-fit').textContent = every ? 'See All' : 'Fit';
+  if (every) world = canvas();
+  else {
+    const svg = copyOf(p.querySelector('.canvas > svg:not(.off)')), box = svg.viewBox.baseVal, el = say('div', 'world');
+    all('[tabindex]', svg).forEach(e => e.removeAttribute('tabindex')); svg.style.width = box.width + 'px'; svg.style.maxWidth = 'none'; el.append(svg);
+    world = { el, w: box.width, h: box.height }; live = svg; zoom.querySelector('.play').hidden = false; $('zoom-name').textContent = view.querySelector('h1').textContent;
+  }
+  stage.replaceChildren(world.el); icons();
+  least = Math.min(0.2, Math.min(stage.clientWidth / world.w, stage.clientHeight / world.h) * 0.7);
+  if (every && p) visit(view.dataset.view, true); else fit(true);
   // Full screen is a step of its own in the history, so the browser's Back closes it.
   try { history.pushState({ chart: true }, ''); stepped = true; } catch (e) { /* Close and Escape still work. */ }
-  $('zoom-close').focus(); cue();
+  stage.focus({ preventScroll: true }); cue();
 }
 function shut() {
   if (zoom.hidden) return;
-  if (pz) { stage.removeEventListener('wheel', pz.zoomWithWheel); pz.destroy(); pz = null; }
-  zoom.hidden = true; stage.replaceChildren(); stage.style.overflow = stage.style.touchAction = ''; document.documentElement.style.overflow = '';
+  cancelAnimationFrame(flight); held.clear(); grip = null; stage.classList.remove('drag'); halt();
+  zoom.hidden = true; $('zoom-page').hidden = true; world = live = null; stage.replaceChildren(); document.documentElement.style.overflow = '';
   all('.top, main').forEach(e => { e.inert = false; });
   if (back) back.focus({ preventScroll: true });
   cue();
   if (stepped) { stepped = false; history.back(); }
 }
+// Leaving for a system's page waits for the step back, so the address it sets is the one that stays.
+function leave(slug) {
+  if (stepped) addEventListener('popstate', () => setTimeout(() => go(slug)), { once: true }); else setTimeout(() => go(slug));
+  shut();
+}
 addEventListener('popstate', () => { stepped = false; shut(); });
 $('zoom-close').addEventListener('click', shut);
-$('zoom-fit').addEventListener('click', fit);
+$('zoom-page').addEventListener('click', () => leave(world.on.slug));
+$('zoom-fit').addEventListener('click', () => fit());
+all('.canvas-all').forEach(b => b.addEventListener('click', () => enlarge(null, b)));
 
 /* A system's tabs, and a loop that shows its box on the chart. */
 function tabTo(view, name, focus) {
