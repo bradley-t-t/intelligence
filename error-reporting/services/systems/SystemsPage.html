@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Systems Index</title>
-<meta name="claude:search" content="The Systems Index: every system that runs more than once, as a directory of cards by category and project. The home page shows what needs you (approvals, routines, changed systems, missing loops) and the weekly limit. Each system has its chart, loops, connections and what changed. Also a network of how systems connect, a daily recap and approvals. Top tabs and a search palette. Also called a systems map or systems directory.">
+<meta name="claude:search" content="The Systems Index: every system that runs more than once, as a directory of cards by category and project. The home page shows what needs you (approvals, routines, changed systems, missing loops) and the weekly limit. Each system has its chart, loops, connections and what changed, with a list of every system beside it. Also a network of how systems connect, a daily recap and approvals. Top tabs and a search palette. Also called a systems map or systems directory.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
 <style>
 /*THEME*/
@@ -65,14 +65,15 @@ button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+h1:focus-visible { outline: none; }
 :is(.trail a, .see, .to-box, .conns button, .ask a, .fold-b a) { color: var(--accent); font-size: 13px; font-weight: 500; text-decoration: none; text-underline-offset: 3px; }
 :is(.trail a, .see, .to-box, .conns button, .ask a, .fold-b a):is(:hover, :focus-visible) { text-decoration: underline; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 svg.lucide { flex: none; width: 16px; height: 16px; }
 i[data-lucide]:empty { display: none; }
-/* The two buttons that are an icon alone keep a mark when the icons do not load. */
-:is(.find, #pal-x) i[data-lucide] { display: block; width: 18px; font-size: 24px; font-style: normal; line-height: 16px; text-align: center; }
-i[data-lucide="search"]::before { content: "\2315"; } i[data-lucide="x"]::before { content: "\00d7"; }
+/* The buttons that are an icon alone keep a mark when the icons do not load. */
+:is(.find, #pal-x, .turn) i[data-lucide] { display: block; width: 18px; font-size: 24px; font-style: normal; line-height: 16px; text-align: center; }
+i[data-lucide="search"]::before { content: "\2315"; } i[data-lucide="x"]::before { content: "\00d7"; } i[data-lucide="chevron-left"]::before { content: "\2039"; } i[data-lucide="chevron-right"]::before { content: "\203a"; }
 :is(.find, #pal-x, .pal-h, .pal-o) svg.lucide { width: 18px; height: 18px; }
 .quiet { color: var(--quiet); }
 
@@ -117,12 +118,18 @@ main { padding: 28px var(--gap) 72px; }
 .home-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; margin-bottom: 20px; }
 .now-row { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 16px; }
 .needs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.need { display: flex; flex-direction: column; padding: 16px 18px 18px; border: 1px solid var(--line); border-radius: var(--card); background: var(--surface); text-decoration: none; }
+.need { position: relative; display: flex; flex-direction: column; padding: 16px 18px 18px; border: 1px solid var(--line); border-radius: var(--card); background: var(--surface); text-decoration: none; }
 .need .need-n { color: var(--quiet); font-size: 28px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .need b { margin-top: 12px; font-weight: 600; line-height: 1.3; }
 .need .need-s { margin-top: 4px; color: var(--quiet); font-size: 13px; line-height: 1.4; }
 .need[data-state="live"] .need-n { color: var(--ink); }
 .need:hover { background: var(--hover); }
+.need b a { text-decoration: none; }
+.need b a::after { content: ""; position: absolute; inset: 0; border-radius: var(--card); }
+.need b a:focus-visible { outline: none; }
+.need b a:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
+.read { font-size: 13px; white-space: nowrap; }
+.need .read { position: relative; z-index: 1; align-self: flex-start; margin-top: 12px; }
 .limit { display: flex; flex-direction: column; padding: 16px 18px 18px; border: 1px solid var(--line); border-radius: var(--card); background: var(--surface); }
 .limit-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .limit-h h2 { font-size: 15px; }
@@ -139,8 +146,8 @@ main { padding: 28px var(--gap) 72px; }
 .limit-f button.busy svg { animation: turn 1s linear infinite; }
 @keyframes turn { to { transform: rotate(360deg); } }
 
-.dir-h { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 56px; }
-.dir-h p { color: var(--quiet); font-variant-numeric: tabular-nums; }
+.dir-h { display: flex; align-items: center; min-height: 36px; gap: 16px; margin-top: 56px; }
+.dir-h p { margin-right: auto; color: var(--quiet); font-variant-numeric: tabular-nums; }
 .filters { position: sticky; top: var(--bar); z-index: 5; display: flex; align-items: center; gap: 8px; margin: 8px calc(var(--gap) * -1) 0; padding: 12px var(--gap); background: var(--ground); }
 .fpills { display: flex; flex-wrap: wrap; gap: 8px; }
 .fpill, .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--control); background: var(--surface); color: var(--quiet); font-size: 13px; font-weight: 500; white-space: nowrap; }
@@ -162,6 +169,7 @@ input::placeholder, textarea::placeholder { color: var(--quiet); opacity: 1; }
 .card { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--card); background: var(--surface); text-decoration: none; }
 .card:hover { background: var(--hover); }
 .card-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.card-h .tag { margin-block: -2px; }
 .card-n { font-weight: 600; line-height: 1.3; }
 .card-g { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--quiet); font-size: 13px; line-height: 1.4; }
 .card-f { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: auto; padding-top: 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -174,17 +182,37 @@ input::placeholder, textarea::placeholder { color: var(--quiet); opacity: 1; }
 /* A system. */
 .sys, #view-overview, #view-network { max-width: 1680px; }
 .sys-h { display: flex; flex-direction: column; }
-.trail { display: flex; flex-wrap: wrap; gap: 0 8px; margin-bottom: 12px; color: var(--quiet); font-size: 13px; }
+.trail { display: flex; flex-wrap: wrap; gap: 0 8px; color: var(--quiet); font-size: 13px; }
 .trail > * + *::before { content: "/"; margin-right: 8px; color: var(--edge); font-weight: 400; }
 .sys-t { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
 .sys-t .work { flex: none; }
 .sys-h .lede { margin-top: 8px; }
-.sibs { display: flex; gap: 6px; margin: 20px calc(var(--gap) * -1) 0; padding: 4px var(--gap); overflow-x: auto; scrollbar-width: none; }
-.sibs::-webkit-scrollbar { display: none; }
-.sibs:not(:has(.sib + .sib)) { display: none; }
-.sib { flex: none; padding: 6px 12px; border-radius: var(--control); color: var(--quiet); font-size: 13px; font-weight: 500; text-decoration: none; }
-.sib:hover { background: var(--hover); color: var(--ink); }
-.sib[aria-current] { background: var(--wash); color: var(--ink); }
+.sys-n { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
+.pager { display: flex; align-items: center; gap: 8px; }
+.pager .where { margin-right: 4px; color: var(--quiet); font-size: 13px; font-variant-numeric: tabular-nums; }
+.pager .turn { width: 36px; padding: 0; }
+.pager .browse { display: none; }
+
+/* Every system, beside the open one. On a narrow screen it slides over the page. */
+.rail { display: none; }
+.railed { display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 32px; padding-left: 0; }
+.railed > .view { width: 100%; }
+.railed > .rail { position: sticky; top: var(--bar); display: flex; flex-direction: column; align-self: start; height: calc(100vh - var(--bar)); height: calc(100dvh - var(--bar)); margin: -28px 0 -72px; border-right: 1px solid var(--line); background: var(--ground); }
+.rail-h { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 12px; border-bottom: 1px solid var(--line); }
+.rail-h .ftext { flex: none; width: 100%; margin: 0; }
+.rail-t { display: flex; gap: 8px; }
+.rail-t .fpill { flex: 1 1 auto; justify-content: center; padding: 0 8px; }
+.rail-s { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; color: var(--quiet); font-size: 13px; font-variant-numeric: tabular-nums; }
+.rail-s button { padding: 4px 0; border: 0; background: none; color: var(--accent); font-weight: 500; }
+.rail-s button:hover { text-decoration: underline; }
+.rail-l { position: relative; flex: 1; overflow-y: auto; padding: 4px 8px 24px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+.rail-l h3 { padding: 16px 8px 4px; color: var(--quiet); font-size: 13px; font-weight: 500; }
+.rail-l a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; padding: 5px 8px; border-radius: var(--control); font-size: 14px; line-height: 1.35; text-decoration: none; }
+.rail-l a:hover { background: var(--hover); }
+.rail-l a[aria-current] { background: var(--wash); font-weight: 600; }
+.rail-l a:focus-visible { outline-offset: -2px; }
+.rail-l .new { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.rail-x, .veil { display: none; }
 .tabset { display: flex; gap: 28px; margin-top: 16px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
 .tab { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 2px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--quiet); font-weight: 500; }
 .tab:hover { color: var(--ink); }
@@ -402,6 +430,12 @@ dialog::backdrop { background: var(--veil); }
 .stage { flex: 1; min-height: 0; overflow: hidden; touch-action: none; cursor: grab; }
 .stage > svg { display: block; width: auto; height: auto; max-width: none !important; margin: 24px; }
 
+@media (max-width: 1500px) {
+  .sys .sys-b { grid-template-columns: minmax(0, 1fr); }
+  .sys .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .sys .facts > * + * { border-top: 0; border-left: 1px solid var(--line); }
+  .sys :is(.change, .nums) { align-content: start; }
+}
 @media (max-width: 1240px) {
   .now-row { grid-template-columns: minmax(0, 1fr); }
   .limit { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0 28px; }
@@ -423,6 +457,15 @@ dialog::backdrop { background: var(--veil); }
   .net:has(.picked) .side { order: -1; }
   .top-in { gap: 16px; }
   .find { min-width: 0; }
+  .railed { display: block; padding-left: var(--gap); }
+  .railed > .rail { display: none; }
+  .railed > .rail.out { position: fixed; inset: 0 auto 0 0; z-index: 20; display: flex; width: min(340px, 88vw); height: auto; margin: 0; padding-top: env(safe-area-inset-top, 0px); box-shadow: var(--lift); }
+  .rail.out + .veil { position: fixed; inset: 0; z-index: 19; display: block; background: var(--veil); }
+  .rail-x { display: flex; align-items: center; justify-content: space-between; }
+  .rail-x .x { margin: 0 -8px 0 0; }
+  .rail-l a { min-height: 44px; font-size: 15px; }
+  .rail-s button { min-height: 44px; }
+  .pager .browse { display: inline-flex; }
 }
 @media (max-width: 819px) {
   html { scroll-padding-top: calc(var(--bar) + 16px); }
@@ -438,12 +481,16 @@ dialog::backdrop { background: var(--veil); }
   .tabs a:focus-visible { outline-offset: -2px; }
   .tabs .n { display: none; }
   .tabs .tag { position: absolute; top: 2px; left: calc(50% + 10px); min-height: 18px; padding: 0 5px; line-height: 18px; }
-  .btn, .work, .map, .grow, .play, .open, .chip, .fpill, .flip button, .sib, .limit-f button, .change .see, .to-box, .nchip, .rw-h button, .x, .nlist button { min-height: 44px; }
+  .btn, .work, .map, .grow, .play, .open, .chip, .fpill, .flip button, .limit-f button, .change .see, .to-box, .nchip, .rw-h button, .x, .nlist button { min-height: 44px; }
   #pal-x { width: 44px; height: 44px; }
   .pal-h input { height: 44px; }
-  .sib { display: inline-flex; align-items: center; }
   .brand, .trail a { display: inline-flex; align-items: center; min-height: 44px; }
-  .trail { align-items: center; margin: -12px 0 0; }
+  .trail { align-items: center; margin-top: -12px; }
+  .sys-n { gap: 0; }
+  .pager { flex: 1 0 100%; }
+  .pager .browse { margin-right: auto; }
+  .pager .turn { width: 44px; }
+  .rail .ftext { order: 0; flex: none; }
   .needs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .dir-h { margin-top: 40px; }
   .filters { position: static; gap: 12px; padding-bottom: 4px; }
@@ -454,9 +501,9 @@ dialog::backdrop { background: var(--veil); }
   .sys-t { display: contents; }
   .sys-h .lede { order: 1; }
   .sys-t .work { order: 2; align-self: flex-start; margin-top: 16px; }
-  .sibs { order: 3; }
   .tabset { gap: 22px; margin-left: calc(var(--gap) * -1); margin-right: calc(var(--gap) * -1); padding: 0 var(--gap); }
-  .chips { flex-wrap: nowrap; margin-left: calc(var(--gap) * -1); padding: 0 0 0 var(--gap); overflow-x: auto; scrollbar-width: none; }
+  .tools { flex-wrap: wrap; }
+  .chips { flex: 1 0 calc(100% + var(--gap) * 2); flex-wrap: nowrap; margin: 0 calc(var(--gap) * -1); padding: 0 var(--gap); overflow-x: auto; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chips .lead { display: none; }
   .chip { flex: none; }
@@ -497,6 +544,9 @@ dialog::backdrop { background: var(--veil); }
   .need .need-n { grid-row: 1 / span 2; align-self: center; }
   .need b { margin: 0; }
   .need .need-s { margin-top: 1px; }
+  .need .read { grid-column: 2; justify-self: start; }
+  .need:has(.read:not([hidden])) .need-n { align-self: start; }
+  .dir-h { flex-wrap: wrap; gap: 4px 16px; }
   .limit { display: flex; }
   .limit-h { flex-direction: row; justify-content: space-between; }
   .sys-t .work { align-self: stretch; }
@@ -529,20 +579,25 @@ if (location.hash.length > 1 && location.hash !== '#systems') document.documentE
 </nav>
 <button type="button" class="find" id="find" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="/ Meta+K Control+K"><i data-lucide="search"></i><span>Search</span><kbd aria-hidden="true">/</kbd></button>
 </div></header>
-<main>
+<main id="main">
+<aside class="rail" id="rail" aria-label="Every System"><div class="rail-h">
+<div class="rail-x"><h2>Systems</h2><button type="button" class="x" id="rail-x">Close</button></div>
+<input class="ftext" id="rtext" type="text" placeholder="Filter by Word" aria-label="Filter by Word" autocomplete="off"><div class="rail-t" id="rpills"></div>
+<div class="rail-s"><span id="rshow"></span><button type="button" id="rclear" hidden>Show All</button></div>
+<button type="button" class="btn read" hidden>Mark All as Read</button></div><nav class="rail-l" id="rlist" aria-label="Systems"></nav></aside><div class="veil" id="veil"></div>
 <section class="view on first" id="view-systems" data-view="systems">
 <div class="home-h"><h1 tabindex="-1">Needs You</h1><p class="quiet"><!--COUNT--> Systems and <!--LINKS--> Links</p></div>
 <div class="now-row"><div class="needs">
 <a class="need" id="need-approvals" href="#approvals" data-open="approvals"><span class="need-n">–</span> <b>Approvals Waiting</b> <span class="need-s" aria-live="polite">Loading requests.</span></a>
 <a class="need" id="need-recap" href="#recap" data-open="recap"><span class="need-n">–</span> <b>Routines Needing Attention</b> <span class="need-s" aria-live="polite">Loading the recap.</span></a>
-<a class="need" id="need-changed" href="#systems" data-filter="changed"><span class="need-n">–</span> <b>Systems Changed</b> <span class="need-s" aria-live="polite">Checking what you have seen.</span></a>
+<div class="need" id="need-changed"><span class="need-n">–</span> <b><a href="#systems" data-filter="changed">Systems Changed</a></b> <span class="need-s" aria-live="polite">Checking what you have seen.</span><button type="button" class="btn read" hidden>Mark All as Read</button></div>
 <a class="need" id="need-missing" href="#systems" data-filter="missing"><span class="need-n">–</span> <b>Systems Missing a Loop</b> <span class="need-s"></span></a>
 </div>
 <section class="limit" id="meter" aria-labelledby="limit-h"><div class="limit-h"><h2 id="limit-h">Weekly Limit</h2><b id="m-used"></b></div>
 <div class="meter" role="img" id="m-bar" aria-label="Loading"><span class="m-r" style="width:0"></span><span class="m-o" style="width:0"></span></div>
 <p id="usage" aria-live="polite">Loading the weekly limit.</p>
 <div class="limit-f"><span id="m-at"></span><button type="button" class="btn" id="m-refresh" title="Read the weekly limit again." hidden><i data-lucide="refresh-cw"></i>Refresh</button></div></section></div>
-<div class="dir-h" id="directory"><h2 tabindex="-1">All Systems</h2><p id="showing" aria-live="polite"></p></div>
+<div class="dir-h" id="directory"><h2 tabindex="-1">All Systems</h2><p id="showing" aria-live="polite"></p><button type="button" class="btn read" id="dir-read" hidden>Mark All as Read</button></div>
 <div class="filters" role="group" aria-label="Filter the Systems"><div class="fpills" id="fpills"></div><input class="ftext" id="ftext" type="text" placeholder="Filter by Word" aria-label="Filter by Word" autocomplete="off"></div>
 <div id="list"><!--LIST--></div>
 <div class="nothing" id="empty" hidden><p>No system matches.</p><button type="button" class="btn" id="clear">Show All Systems</button></div>
@@ -591,6 +646,8 @@ const late = ms => new Promise(done => setTimeout(() => done(null), ms));
 const reach = async name => { try { const use = window.claude && window.claude.use; return use ? await Promise.race([use(name), late(10000)]) || null : null; } catch (e) { return null; } };
 const dbReady = reach('db'), mcpReady = reach('mcp');
 
+let shown = null;  // The view on screen.
+
 /* Home: the four cards. */
 function need(id, state, n, text) {
   const card = $('need-' + id);
@@ -600,25 +657,43 @@ function need(id, state, n, text) {
 /* The directory: one category or all, two switches and a word, narrowed in place. */
 const filter = { cat: '', changed: false, missing: false }, ftext = $('ftext'), pills = $('fpills'), cats = all('#list .cat');
 const cards = all('#list .card');
-function pill(words, n, pressed, press) {
+function pill(words, n, pressed, press, home = pills) {
   const b = button('fpill', words); b.append(say('span', 'n', String(n)));
   b.addEventListener('click', () => { press(); find(); }); b.sync = () => b.setAttribute('aria-pressed', String(pressed()));
-  pills.append(b); return b;
+  home.append(b); return b;
 }
-pill('All', cards.length, () => !filter.cat, () => { filter.cat = ''; });
+pill('All', cards.length, () => !filter.cat && !filter.changed && !filter.missing, () => { Object.assign(filter, { cat: '', changed: false, missing: false }); });
 cats.forEach(c => pill(c.dataset.cat, all('.card', c).length, () => filter.cat === c.dataset.cat, () => { filter.cat = c.dataset.cat; }));
 pills.append(say('span', 'fsep'));
-const fresh = pill('Changed', 0, () => filter.changed, () => { filter.changed = !filter.changed; });
 const lacking = cards.filter(c => +c.dataset.miss > 0).length;
-pill('Missing a Loop', lacking, () => filter.missing, () => { filter.missing = !filter.missing; });
+const fresh = [pills, $('rpills')].map(home => {
+  const b = pill('Changed', 0, () => filter.changed, () => { filter.changed = !filter.changed; }, home);
+  pill(home === pills ? 'Missing a Loop' : 'Missing', lacking, () => filter.missing, () => { filter.missing = !filter.missing; }, home).title = 'Systems missing a feedback loop.';
+  return b;
+});
+// The rail holds a row for every card, narrowed by the same filter, so the list a reader picks from stays beside what they open.
+const rail = $('rail'), rlist = $('rlist'), rtext = $('rtext'), rows = new Map();
+all('#list .proj').forEach(p => {
+  const box = say('div'); box.append(say('h3', '', p.dataset.proj));
+  all('.card', p).forEach(c => { const a = say('a', '', c.dataset.name); a.href = c.getAttribute('href'); a.dataset.open = c.dataset.open; rows.set(c.dataset.open, a); box.append(a); });
+  rlist.append(box);
+});
+const walk = new Set();  // Under Changed, a system stays listed once it is opened, so the reader can step through them all.
 need('missing', lacking ? 'live' : 'calm', lacking, lacking ? 'A feedback loop is known to be missing.' : 'Every known loop is in place.');
 function find() {
   const words = ftext.value.trim().toLowerCase().split(/\s+/).filter(Boolean); let n = 0;
+  if (filter.changed) cards.forEach(c => { if (c.dataset.fresh) walk.add(c.dataset.open); }); else walk.clear();
   cards.forEach(c => {
-    const on = words.every(w => c.dataset.k.includes(w)) && (!filter.cat || c.dataset.cat === filter.cat) && (!filter.changed || !!c.dataset.fresh) && (!filter.missing || +c.dataset.miss > 0);
+    const on = words.every(w => c.dataset.k.includes(w)) && (!filter.cat || c.dataset.cat === filter.cat) && (!filter.changed || walk.has(c.dataset.open)) && (!filter.missing || +c.dataset.miss > 0);
     c.hidden = !on; if (on) n++;
+    const row = rows.get(c.dataset.open); row.dataset.on = on ? '1' : ''; row.hidden = !on && !row.hasAttribute('aria-current');
   });
-  all('#list .proj, #list .cat').forEach(g => { g.hidden = !g.querySelector('.card:not([hidden])'); });
+  [...rlist.children].forEach(g => { g.hidden = !g.querySelector('a:not([hidden])'); });
+  if (rtext.value !== ftext.value) rtext.value = ftext.value;
+  $('rshow').textContent = `Showing ${n} of ${cards.length}`; $('rclear').hidden = n === cards.length;
+  reads(); paged();
+  all('#list .proj, #list .cat').forEach(g => { const some = all('.card:not([hidden])', g).length, n = g.querySelector('.cat-n .n'); g.hidden = !some; if (n) n.textContent = some; });
+  fresh.forEach(b => { b.querySelector('.n').textContent = filter.changed ? walk.size : unread; b.disabled = !unread && !filter.changed; });
   all('.fpill').forEach(b => b.sync());
   $('showing').textContent = `Showing ${n} of ${cards.length}`;
   $('empty').hidden = n > 0;
@@ -626,11 +701,13 @@ function find() {
 function clearFilter() { Object.assign(filter, { cat: '', changed: false, missing: false }); ftext.value = ''; }
 ftext.addEventListener('input', find);
 ftext.addEventListener('keydown', e => { if (e.key === 'Escape') { ftext.value = ''; find(); } });
+rtext.addEventListener('input', () => { ftext.value = rtext.value; find(); });
+$('rclear').addEventListener('click', () => { clearFilter(); find(); reveal(); rtext.focus(); });
 $('clear').addEventListener('click', () => { clearFilter(); find(); ftext.focus(); });
 document.addEventListener('click', e => {
   const card = e.target.closest('[data-filter]');
   if (!card || e.metaKey || e.ctrlKey || e.shiftKey) return;
-  e.preventDefault(); clearFilter(); filter[card.dataset.filter] = card.dataset.state === 'live'; find();
+  e.preventDefault(); clearFilter(); filter[card.dataset.filter] = card.closest('.need').dataset.state === 'live'; find();
   $('directory').scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
   $('directory').querySelector('h2').focus({ preventScroll: true });
 });
@@ -638,6 +715,7 @@ document.addEventListener('click', e => {
 /* Tags: New for a system this reader has never opened, Updated for one whose mark changed since they last did. What they have
    seen is a mark per system, kept in this browser at once and, where the page reaches its store, for them on every device. */
 const marked = items.filter(i => i.dataset.mark), KEY = 'systems-index-seen';
+let undo = null, undoing = 0, unread = 0;
 let seen = null, store = null, saving = Promise.resolve(), looked = null;
 const opened = new Set();
 try { const kept = JSON.parse(localStorage.getItem(KEY) || 'null'); if (kept && typeof kept === 'object') seen = kept; } catch (e) { /* Nothing kept. */ }
@@ -648,12 +726,30 @@ function state(i) {
 }
 function tag() {
   let n = 0;
-  marked.forEach(i => { const s = state(i), t = i.querySelector('.tag'); t.textContent = s; t.hidden = !s; i.dataset.fresh = s ? '1' : ''; if (s) n++; });
-  fresh.querySelector('.n').textContent = n; fresh.disabled = !n;
-  if (!n) filter.changed = false;
+  marked.forEach(i => { const s = state(i), t = i.querySelector('.tag'); t.textContent = s; t.hidden = !s; i.dataset.fresh = s ? '1' : ''; if (s) n++;
+    const row = rows.get(i.dataset.open), dot = row.querySelector('.new');
+    if (!s && dot) dot.remove(); else if (s && !dot) { const d = say('span', 'new'); d.append(say('span', 'sr', s)); row.append(d); }
+  });
+  unread = n;
+  if (!n && !walk.size) filter.changed = false;
   need('changed', n ? 'live' : 'calm', n, n ? 'New or updated since you last looked.' : 'You have seen every change.');
   find();
 }
+/* Mark All as Read: every tag clears at once, and for ten seconds the same button takes it back. */
+function reads() {
+  all('.read').forEach(b => { b.textContent = undo ? 'Undo' : 'Mark All as Read'; b.hidden = !undo && (!unread || (b.id === 'dir-read' && !filter.changed)); });
+}
+function readAll() {
+  clearTimeout(undoing);
+  if (undo) { undo.forEach(([slug, was]) => { if (was === undefined) delete seen[slug]; else seen[slug] = was; }); undo = null; }
+  else {
+    undo = marked.filter(state).map(i => [i.dataset.open, seen[i.dataset.open]]);
+    marked.forEach(i => { seen[i.dataset.open] = i.dataset.mark; });
+    walk.clear(); undoing = setTimeout(() => { undo = null; reads(); }, 10000);
+  }
+  keep(); tag();
+}
+document.addEventListener('click', e => { if (e.target.closest('.read') && seen) readAll(); });
 function keep() {
   try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) { /* Kept in the store only, or this visit only. */ }
   if (!store) return;
@@ -1205,8 +1301,60 @@ function pick(slug) {
   if (stacked.matches) scrollTo(0, 0);
 }
 
+/* The rail and the pager. The pager sits in the open system's heading and steps through what the rail lists. */
+const pager = say('div', 'pager'), where = say('span', 'where'), browse = button('btn browse', 'Browse Systems', 'panel-left');
+const turns = [['Previous System', 'chevron-left', -1], ['Next System', 'chevron-right', 1]].map(([name, mark, by]) => {
+  const b = button('btn turn', '', mark); b.setAttribute('aria-label', name); b.addEventListener('click', () => step(by)); return b;
+});
+pager.append(browse, where, ...turns);
+const listed = () => [...rows.values()].filter(a => !a.hidden);
+function paged() {
+  if (!shown || !isSystem(shown)) return;
+  const row = listed(), i = row.findIndex(a => a.hasAttribute('aria-current'));
+  where.textContent = `${i + 1} of ${row.length}`;
+  turns.forEach((b, n) => { const to = row[i + (n ? 1 : -1)]; b.disabled = !to; b.title = to ? to.firstChild.textContent : ''; });
+}
+function step(by) {
+  const row = listed(), to = row[row.findIndex(a => a.hasAttribute('aria-current')) + by];
+  if (to) go(to.dataset.open);
+  return !!to;
+}
+function beside(view) {
+  const on = isSystem(view);
+  $('main').classList.toggle('railed', on); drawer(false);
+  rows.forEach((a, slug) => { if (on && slug === view.dataset.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (!on) walk.clear();
+  if (seen) tag(); else find();
+  if (!on) return;
+  view.querySelector('.sys-n').append(pager); icons(); reveal();
+}
+// The rail alone scrolls to the open system, and only when its row is out of sight.
+function reveal() {
+  const a = rlist.querySelector('[aria-current]'); if (!a) return;
+  const r = a.getBoundingClientRect(), l = rlist.getBoundingClientRect();
+  if (r.top < l.top + 32 || r.bottom > l.bottom - 32) rlist.scrollTop += r.top - l.top - (l.height - r.height) / 2;
+}
+function drawer(open) {
+  if (rail.classList.contains('out') === open) return;
+  rail.classList.toggle('out', open);
+  if (open) { rail.setAttribute('role', 'dialog'); rail.setAttribute('aria-modal', 'true'); } else { rail.removeAttribute('role'); rail.removeAttribute('aria-modal'); }
+  document.documentElement.style.overflow = open ? 'hidden' : '';
+  all('.top, .view').forEach(e => { e.inert = open; });
+  if (open) { reveal(); $('rail-x').focus(); } else browse.focus({ preventScroll: true });
+}
+browse.addEventListener('click', () => drawer(true));
+$('rail-x').addEventListener('click', () => drawer(false));
+$('veil').addEventListener('click', () => drawer(false));
+stacked.addEventListener('change', () => drawer(false));
+rail.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && rail.classList.contains('out')) { e.stopPropagation(); drawer(false); return; }
+  const row = listed(), at = row.indexOf(document.activeElement);
+  if (e.target === rtext && e.key === 'Enter') { const to = row.find(a => a.dataset.on); if (to) { e.preventDefault(); go(to.dataset.open); } return; }
+  const by = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!by || (at < 0 && e.target !== rtext)) return;
+  e.preventDefault(); (row[at + by] || (by < 0 ? rtext : row[at])).focus();
+});
+
 /* Moving between views. The address ends in the view's name, so a view can be linked to and the back button works. */
-let shown = null;
 const left = new Map();  // Where the reader was in each view when they left it.
 let lastY = scrollY;    // The browser moves the page before it says the address changed, so the place is kept as it scrolls.
 addEventListener('scroll', () => { lastY = scrollY; }, { passive: true });
@@ -1223,9 +1371,9 @@ addEventListener('pagehide', () => { mind(); try { sessionStorage.setItem(PLACES
 function show(name, focus) {
   const view = views.get(name) || views.get('systems');
   if (view === shown) return;
-  const first = views.get('systems');
+  const first = views.get('systems'), from = shown && isSystem(shown) ? shown.querySelector('.tab[aria-selected="true"]') : null;
   mind();
-  // Back and Forward return to that place; a link to a system starts at the top of its chart.
+  // Back and Forward return to that place; a link to a system starts at its top, on the tab the last system was open on.
   const was = !focus || view === first ? left.get(view) : null;
   first.classList.add('shown');
   views.forEach(v => v.classList.toggle('on', v === view));
@@ -1234,10 +1382,9 @@ function show(name, focus) {
   all('.tabs a').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.title = view === first ? 'Systems Index' : view.querySelector('h1').textContent + ' · Systems Index';
   if (isSystem(view)) {
-    tabTo(view, (was && was.tab) || 'chart'); all('.spot', view).forEach(s => s.classList.remove('spot')); saw(view);
-    const row = view.querySelector('.sibs'), on = row && row.querySelector('[aria-current]');
-    if (on) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+    const tab = (was && was.tab) || (from && from.dataset.tab); tabTo(view, view.querySelector(`[data-tab="${tab}"]`) ? tab : 'chart'); all('.spot', view).forEach(s => s.classList.remove('spot')); saw(view);
   } else looked = null;
+  beside(view);
   scrollTo(0, was ? was.y : 0); lastY = scrollY;
   if (focus) view.querySelector('h1').focus({ preventScroll: true });
   cue();
@@ -1298,7 +1445,7 @@ function mark(i, scroll) {
   if (hits[i]) { pq.setAttribute('aria-activedescendant', hits[i].row.id); if (scroll) hits[i].row.scrollIntoView({ block: 'nearest' }); } else pq.removeAttribute('aria-activedescendant');
 }
 function choose(i) { const h = hits[i]; if (!h) return; palette.close(); h.o.run(); }
-function search() { if (palette.open || work.open || !zoom.hidden) return; pq.value = ''; look(); palette.showModal(); pq.focus(); }
+function search() { if (palette.open || work.open || !zoom.hidden || rail.classList.contains('out')) return; pq.value = ''; look(); palette.showModal(); pq.focus(); }
 $('find').addEventListener('click', search);
 $('pal-x').addEventListener('click', () => palette.close());
 palette.addEventListener('click', e => { if (e.target === palette) palette.close(); });
@@ -1313,11 +1460,9 @@ document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); search(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.target.closest('input, textarea, dialog') || !zoom.hidden) return;
   if (e.key === '/') { e.preventDefault(); search(); return; }
-  // Left and right step through the systems of one project.
-  const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-  if (!step || !shown || !isSystem(shown)) return;
-  const row = all('.sib', shown), i = row.findIndex(s => s.hasAttribute('aria-current')), to = row[i + step];
-  if (to) { e.preventDefault(); go(to.dataset.open); }
+  // Left and right step through the systems the rail lists.
+  const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (by && shown && isSystem(shown) && step(by)) e.preventDefault();
 });
 
 /* Work on This System: the prompt names the system and goes through /systems. In the Claude app on the Mac the prompt-rewrite
