@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keeps the Mac's and PC's connectors, tool switches and plugins the same, checks hooks and logins,
+"""Keeps the Mac mini's and PC's connectors, tool switches and plugins the same, checks hooks and logins,
 and sends the PC a test prompt. Args: --dry-run, show. The last printed line is the verdict."""
 
 import base64
@@ -36,24 +36,26 @@ CHECKED_FILES = (("skip.txt", SKIP_ON_MAIN, os.path.join(BASE, "skip.txt")),
                   os.path.join(BASE, "probe.py")),
                  ("claude-sync-run.sh", "error-reporting/services/claude/claude-sync-run.sh",
                   os.path.expanduser("~/bin/claude-sync-run.sh")))
-# The last good copy of the Mac's setup: its list and its files. The Mac is
-# asleep most hours, and an unreachable Mac is never a Mac that deleted everything.
+# The last good copy of the Mac mini's setup: its list and its files. An unreachable Mac mini is
+# never a Mac mini that deleted everything.
 SOURCE_DIR = os.path.join(BASE, "source")
-# The Mac copy each machine last agreed on, by hash, so a later difference can be read three ways.
+# The Mac mini copy each machine last agreed on, by hash, so a later difference can be read three ways.
 AGREED_DIR = os.path.join(SOURCE_DIR, "agreed")
 SKIP_CAP = 15
 # At most this many CLAUDE.md headings may be kept as one machine's own with an "own" line.
 OWN_CAP = 12
-# The Mac's memory notes, relative to its home; copied to ~/.claude/mac-notes/ on the Pi and the PC,
-# whose CLAUDE.md imports their index. A note gone from the Mac is archived there.
-MAC_NOTES = ".claude/projects/-Users-trentontaylor/memory"
+# The memory notes, relative to the Mac mini's home; copied to ~/.claude/mac-notes/ on the other machines,
+# whose CLAUDE.md imports their index. A note gone from the Mac mini is archived there. On the Mac mini
+# ~/.claude/mac-notes is a link to this folder, so its CLAUDE.md holds the same section.
+MAC_NOTES = ".claude/projects/-Users-trentbtaylor-mini/memory"
 NOTES_REL = "mac-notes/"
 NOTES_HEADING = "Notes from the Mac"
 NOTES_SECTION = ("# " + NOTES_HEADING + "\n\n"
-                 "- The owner's memory notes from the Mac, copied to ~/.claude/mac-notes/ every hour by the Claude "
-                 "sync. Their rules hold on this machine too: read a note before work it touches. The index below "
-                 "names each note by its file in that folder.\n"
-                 "- Never edit them here. A change goes into the note on the Mac, and the next sync brings it.\n\n"
+                 "- The owner's memory notes. The Mac mini keeps them, and the Claude sync copies them every hour to "
+                 "~/.claude/mac-notes/ on every other machine. Their rules hold on all of them: read a note before "
+                 "work it touches. The index below names each note by its file in that folder.\n"
+                 "- Edit them only on the Mac mini (`ssh trenton-mini`, the same folder), never in another machine's "
+                 "copy: the next sync brings the change everywhere.\n\n"
                  "@~/.claude/mac-notes/MEMORY.md")
 REMOVE_CAP = 10
 # Hours a remove line may have nothing left to remove on every machine it names before each run
@@ -72,7 +74,7 @@ SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "-o", "ServerAli
 
 DEFAULTS = {
     "machines": {
-        "mac": {"label": "Mac", "ssh": "trenton-mac"},
+        "mac": {"label": "MacBook", "ssh": "trenton-mac"},
         "mini": {"label": "Mac mini", "ssh": "trenton-mini"},
         "pc": {"label": "PC", "ssh": "trentons-desktop"},
         # The Pi runs this, so its own ~/.claude is read without ssh.
@@ -83,12 +85,12 @@ DEFAULTS = {
     "prompt_failures_before_attention": 3,
 }
 
-SIDES = ("mac", "pc")
-# The setup pass copies the MacBook's ~/.claude to these. The Pi has no Claude app, so it is not in
-# SIDES, where every app category would read it as "no file"; SIDES merges two machines, so the Mac mini
-# is not in it either.
-SETUP_SIDES = ("pi", "pc", "mini")
-# The Finish Loop hook's settings lines. Raised when missing anywhere: a line lost on the Mac would
+SIDES = ("mini", "pc")
+# The setup pass copies the Mac mini's ~/.claude to these. The Pi has no Claude app, so it is not in
+# SIDES, where every app category would read it as "no file". The MacBook is often closed, so it is not in
+# SIDES either: nothing waits on it, and it is brought up to date on the first run that finds it awake.
+SETUP_SIDES = ("pi", "pc", "mac")
+# The Finish Loop hook's settings lines. Raised when missing anywhere: a line lost on the Mac mini would
 # otherwise be copied out as the truth.
 REQUIRED_HOOKS = ("hook:Stop::finish-loop.py", "hook:SessionStart::finish-loop.py",
                   "hook:PreToolUse:mcp__ccd_turn__wrap_up:finish-loop.py",
@@ -98,7 +100,7 @@ CATEGORIES = ("servers", "toggles", "plugins")
 APP_MANAGED = ("servers", "toggles")
 NAMES = {"servers": "connector", "toggles": "tool switch", "plugins": "plugin"}
 
-# Connectors only a Mac has, beyond the extensions whose manifests say so.
+# Connectors only a Mac mini has, beyond the extensions whose manifests say so.
 MAC_ONLY = {"Claude Code iOS Simulator"}
 # Connectors a person turns on in the app's settings. A difference is mentioned, never changed.
 SWITCHES = {"computer-use": "Computer use"}
@@ -172,7 +174,7 @@ def items(category, picture):
 
 
 def merge(base, mac, pc):
-    """The three-way merge: whichever side moved away from base wins, and the Mac when both did."""
+    """The three-way merge: whichever side moved away from base wins, and the Mac mini when both did."""
     final = {}
     for name in sorted(set(base) | set(mac) | set(pc)):
         was, m, p = base.get(name), mac.get(name), pc.get(name)
@@ -239,7 +241,7 @@ def describe(category, names):
 def platform_only(pictures):
     """Connector names one machine's sessions can have that the other's never will."""
     out = set(MAC_ONLY) | set(SWITCHES)
-    for side, other in (("mac", "pc"), ("pc", "mac")):
+    for side, other in (("mini", "pc"), ("pc", "mini")):
         other_os = pictures[other]["os"]
         for ext in pictures[side].get("extensions") or []:
             platforms = ext.get("platforms")
@@ -268,11 +270,11 @@ def compare_connectors(pictures, labels):
         return attention, notes
     names = {side: set(lists[side]["names"]) for side in SIDES}
     for switch, label in SWITCHES.items():
-        for side, other in (("mac", "pc"), ("pc", "mac")):
+        for side, other in (("mini", "pc"), ("pc", "mini")):
             if switch in names[side] and switch not in names[other]:
                 notes.append("%s is switched off on the %s (a setting only you change)" % (label, labels[other]))
     skip = platform_only(pictures)
-    for side, other in (("mac", "pc"), ("pc", "mac")):
+    for side, other in (("mini", "pc"), ("pc", "mini")):
         missing = names[side] - names[other] - skip
         if not missing:
             continue
@@ -285,34 +287,50 @@ def compare_connectors(pictures, labels):
     return attention, notes
 
 
-def pi_plugins(final, mac_picture, dry_run):
-    """Gives the Pi the Mac and PC's merged plugins. A plugin only the Pi has is kept and said, like a
-    file only one machine has, since a routine there may need it. Returns (lines, attention)."""
+def follower_plugins(host, label, have, final, source_picture, dry_run):
+    """Gives a machine outside the merge the merged plugins. A plugin only that machine has is kept and
+    said, like a file only one machine has, since work there may need it. Returns (lines, attention)."""
     lines, attention = [], []
-    settings = load(os.path.join(os.path.expanduser("~"), ".claude", "settings.json"), None)
-    if not isinstance(settings, dict):
-        return lines, ["couldn't read the Pi's settings.json, so its plugins aren't compared"]
-    have = {n for n, on in (settings.get("enabledPlugins") or {}).items() if on is True}
     missing, extra = sorted(set(final) - have), sorted(have - set(final))
     if extra:
-        lines.append("Pi: keeps plugin %s, which the Mac and the PC don't have" % ", ".join(extra))
+        lines.append("%s: keeps plugin %s, which the Mac mini and the PC don't have" % (label, ", ".join(extra)))
     if not missing:
         return lines, attention
     if dry_run:
-        lines.append("would: Pi: set plugin %s" % ", ".join(missing))
+        lines.append("would: %s: set plugin %s" % (label, ", ".join(missing)))
         return lines, attention
     wanted = {n.split("@", 1)[1] for n in missing if "@" in n}
-    known = {k: v for k, v in (mac_picture.get("marketplaces") or {}).items() if k in wanted}
+    known = {k: v for k, v in (source_picture.get("marketplaces") or {}).items() if k in wanted}
     payload = {"plugins": {"set": {n: True for n in missing}, "remove": [], "marketplaces": known}}
     try:
-        outcome = remote(None, "apply", base64.b64encode(json.dumps(payload).encode()).decode())
+        outcome = remote(host, "apply", base64.b64encode(json.dumps(payload).encode()).decode())
     except Exception as error:
-        return lines, ["couldn't give the Pi plugin %s: %s" % (", ".join(missing), error)]
+        return lines, ["couldn't give the %s plugin %s: %s" % (label, ", ".join(missing), error)]
     if set(missing) <= set(outcome.get("plugins") or []):
-        lines.append("Pi: set plugin %s" % ", ".join(missing))
+        lines.append("%s: set plugin %s" % (label, ", ".join(missing)))
     else:
-        attention.append("the Pi still lacks plugin %s after it was written" % ", ".join(missing))
+        attention.append("the %s still lacks plugin %s after it was written" % (label, ", ".join(missing)))
     return lines, attention
+
+
+def all_followers(machines, final, source_picture, dry_run):
+    """The merged plugins on the Pi, and on the MacBook when it is awake."""
+    lines, attention = [], []
+    settings = load(os.path.join(os.path.expanduser("~"), ".claude", "settings.json"), None)
+    if isinstance(settings, dict):
+        have = {n for n, on in (settings.get("enabledPlugins") or {}).items() if on is True}
+        lines, attention = follower_plugins(None, "Pi", have, final, source_picture, dry_run)
+    else:
+        attention.append("couldn't read the Pi's settings.json, so its plugins aren't compared")
+    host, label = machines["mac"]["ssh"], machines["mac"]["label"]
+    try:
+        have = set(items("plugins", remote(host, "probe")) or {})
+    except Offline:
+        return lines, attention
+    except Exception as error:
+        return lines, attention + ["couldn't read the %s: %s" % (label, error)]
+    more_lines, more_attention = follower_plugins(host, label, have, final, source_picture, dry_run)
+    return lines + more_lines, attention + more_attention
 
 
 def hook_problems(pictures, labels):
@@ -338,7 +356,7 @@ def hook_problems(pictures, labels):
 
 def login_action(picture):
     """What to do about one machine's stored Claude login: "ok", "file" or "sign-in". A blanked
-    login is replaced with the long-lived token from ~/.claude/machine.env; the Mac uses the keychain."""
+    login is replaced with the long-lived token from ~/.claude/machine.env; the Mac mini uses the keychain."""
     login = picture.get("login")
     if not login or login.get("keychain") or login.get("stored_ok"):
         return "ok"
@@ -439,8 +457,8 @@ def unlisted_sections(headings, shared, own, labels):
 
 
 def with_notes(source):
-    """The Mac's listing as the Pi and the PC should match it: plus the section that imports the notes.
-    A Mac listing with no notes keeps every copy: a read gone wrong, not a Mac that deleted them."""
+    """The Mac mini's listing as the Pi and the PC should match it: plus the section that imports the notes.
+    A listing with no notes keeps every copy: a read gone wrong, not a Mac mini that deleted them."""
     out = dict(source)
     out["sections"] = dict(source.get("sections") or {})
     out["sections"][NOTES_HEADING] = {"sha": hashlib.sha256(NOTES_SECTION.encode("utf-8")).hexdigest(),
@@ -573,8 +591,8 @@ def write_by_rename(path, data):
 
 
 def refresh_source(host, skip):
-    """Lists the Mac and refreshes the Pi's copy of its files, in report mode too, so the first
-    apply run works even with the Mac asleep."""
+    """Lists the Mac mini and refreshes the Pi's copy of its files, in report mode too, so the first
+    apply run works even with the Mac mini asleep."""
     listing = remote(host, "setup-list", payload={"skip": skip, "notes": MAC_NOTES})
     for rel in NEVER_COPIED:
         # A refetched cache would only drift here; dropping it also lets the sweep below delete
@@ -618,7 +636,7 @@ def units(listing, shared):
 
 
 def setup_diff(source, target, patterns, shared):
-    """(missing, different, extra) names between the Mac's list and one machine's.
+    """(missing, different, extra) names between the Mac mini's list and one machine's.
     A CLAUDE.md section only the machine has is its own and never an extra."""
     mac = {k: v for k, v in units(source, shared).items() if not matches(k, patterns)}
     here = {k: v for k, v in units(target, shared).items() if not matches(k, patterns)}
@@ -628,7 +646,7 @@ def setup_diff(source, target, patterns, shared):
     return missing, different, extra
 
 
-# A Mac file changed more recently than this may be mid-edit, so it waits for a later run.
+# A Mac mini file changed more recently than this may be mid-edit, so it waits for a later run.
 QUIET_SECONDS = 600
 
 
@@ -643,11 +661,11 @@ def fingerprints(listing):
 
 
 def record_synced(synced, source, listing):
-    """Keeps, per file and per CLAUDE.md section, the hash the machine and the Mac last agreed
-    on. What the Mac no longer has is dropped, so the record never outgrows the Mac's list."""
+    """Keeps, per file and per CLAUDE.md section, the hash the machine and the Mac mini last agreed
+    on. What neither has any more is dropped, so the record never outgrows the two lists."""
     mac, here = fingerprints(source), fingerprints(listing)
     for name in list(synced):
-        if name not in mac:
+        if name not in mac and name not in here:
             del synced[name]
     for name, sha in mac.items():
         if here.get(name) == sha:
@@ -677,8 +695,8 @@ def prune_agreed(state):
 
 
 def written_here(name, target, synced):
-    """Whether a file or CLAUDE.md section on the machine changed since it last matched the Mac: an edit
-    made there, which the Mac's copy never writes over. A lessons file counts even if never matched."""
+    """Whether a file or CLAUDE.md section on the machine changed since it last matched the Mac mini: an edit
+    made there, which the Mac mini's copy never writes over. A lessons file counts even if never matched."""
     here = fingerprints(target)
     if name not in here or name in NEVER_COPIED:
         return False
@@ -689,9 +707,9 @@ def written_here(name, target, synced):
 
 
 def nothing_lost(here, mac, base=None):
-    """Whether writing the Mac's copy over the machine's loses nothing written there: an older Mac copy
+    """Whether writing the Mac mini's copy over the machine's loses nothing written there: an older Mac mini copy
     put on the machine by hand, not an edit. With the copy both last agreed on, every line the machine
-    added is in the Mac's and none it took out is; without it, the Mac's holds all of the machine's in order."""
+    added is in the Mac mini's and none it took out is; without it, the Mac mini's holds all of the machine's in order."""
     if base is not None:
         h, m, b = set(here.splitlines()), set(mac.splitlines()), set(base.splitlines())
         return h - b <= m and not (b - h) & m
@@ -700,7 +718,7 @@ def nothing_lost(here, mac, base=None):
 
 
 def superseded(host, source, target, diff, synced):
-    """Names written_here would keep whose Mac copy loses nothing of the machine's, read off the machine."""
+    """Names written_here would keep whose Mac mini copy loses nothing of the machine's, read off the machine."""
     files = source.get("files") or {}
     held = [rel for rel in sorted((set(diff[0]) | set(diff[1])) & set(files)) if written_here(rel, target, synced)]
     if not held:
@@ -724,9 +742,9 @@ def superseded(host, source, target, diff, synced):
 
 
 def setup_payload(source, target, diff, removable, synced, replace=frozenset()):
-    """What one machine needs written to match the Mac. Returns (payload, names waiting on a Mac
+    """What one machine needs written to match the Mac mini. Returns (payload, names waiting on a Mac mini
     mid-edit, [name, why] for names that can't be copied, names edited on the machine and kept).
-    replace names machine copies the Mac's copy wholly contains, which are copied, never kept."""
+    replace names machine copies the Mac mini's copy wholly contains, which are copied, never kept."""
     missing, different, extra = diff
     todo = set(missing) | set(different)
     files = source.get("files") or {}
@@ -774,7 +792,10 @@ def setup_payload(source, target, diff, removable, synced, replace=frozenset()):
         else:
             payload["hooks_add"].append(entry)
     for name in extra:
-        if removal(name, removable) or (name.startswith(NOTES_REL) and source.get("has_notes")):
+        # A note that never matched the Mac mini was written on this machine, not deleted from the Mac mini.
+        if name.startswith(NOTES_REL) and name not in synced and not removal(name, removable):
+            kept.append(name)
+        elif removal(name, removable) or (name.startswith(NOTES_REL) and source.get("has_notes")):
             payload["remove_hooks" if name.startswith("hook:") else "remove_files"].append(name)
     return payload, waiting, refused, kept
 
@@ -821,7 +842,7 @@ def setup_report(label, diff, removable):
 
 
 def setup_pass(machines, up, dry_run, state, held_by):
-    """Compares each machine's skills, hooks, CLAUDE.md and settings hooks with the Mac's. Returns
+    """Compares each machine's skills, hooks, CLAUDE.md and settings hooks with the Mac mini's. Returns
     (lines to print, attention); notes go out as @setup lines so the status line is unchanged."""
     # Raised in report mode too: only a landed change may change the skip list or this code.
     why = fetch_main()
@@ -876,24 +897,27 @@ def setup_pass(machines, up, dry_run, state, held_by):
         return out + ["@setup note: " + over], refused + ([over] if mode == "apply" and not dry_run else [])
     apply_on = mode == "apply" and not dry_run
     try:
-        if "mac" in up:
-            source = refresh_source(machines["mac"]["ssh"], for_machine(skip, "mac"))
-            out.append("@setup source: the Mac, listed now")
+        if "mini" in up:
+            source = refresh_source(machines["mini"]["ssh"], for_machine(skip, "mini"))
+            out.append("@setup source: the Mac mini, listed now")
         else:
             source = load(os.path.join(SOURCE_DIR, "manifest.json"), None)
             if source is None:
-                return out + ["@setup note: the Mac is asleep and the Pi has no copy of its setup yet"], refused
-            out.append("@setup source: the Pi's last good copy of the Mac's list, %s old" % age_text(
+                return out + ["@setup note: the Mac mini is asleep and the Pi has no copy of its setup yet"], refused
+            out.append("@setup source: the Pi's last good copy of the Mac mini's list, %s old" % age_text(
                 time.time() - source["at"]))
     except Exception as error:  # in report mode a fault here leaves the rest of the run as it was
         out.append("@setup note: the setup compare broke: %s" % error)
         return out, refused + (["the setup sync broke: %s" % error] if apply_on else [])
     attention = refused
-    if "mac" in up:
-        attention += lost_hooks(source, machines["mac"]["label"])
-    headings = {"mac": [h for h in source.get("sections") or {}]}
+    if "mini" in up:
+        attention += lost_hooks(source, machines["mini"]["label"])
+    headings = {"mini": [h for h in source.get("sections") or {}]}
     source = with_notes(source)
     shared.add(NOTES_HEADING)
+    records = state.setdefault("setup", {}).setdefault("synced", {})
+    for side in [side for side in records if side not in SETUP_SIDES]:
+        del records[side]
     extras = {}
     for side in SETUP_SIDES:
         label = machines[side]["label"]
@@ -905,7 +929,7 @@ def setup_pass(machines, up, dry_run, state, held_by):
             synced = state.setdefault("setup", {}).setdefault("synced", {}).setdefault(side, {})
             lines, found = setup_machine(machines[side]["ssh"], label, source, for_machine(skip, side),
                                          for_machine(remove, side), shared, apply_on, synced, extras, side,
-                                         headings, "mac" in up)
+                                         headings, "mini" in up)
             out += lines
             attention += found
         except Offline as error:  # a machine outside SIDES is not probed first, so it is found off here
@@ -951,9 +975,9 @@ def spent_removes(remove, extras, state, now):
 
 def setup_machine(host, label, source, patterns, removable, shared, apply_on, synced, extras, side, headings,
                   live=True):
-    """Compares one machine with the Mac and, with apply_on, copies to it and rereads it. Returns (lines
+    """Compares one machine with the Mac mini and, with apply_on, copies to it and rereads it. Returns (lines
     to print, attention); fills extras[side] (extras left) and headings[side] (its CLAUDE.md headings).
-    live is whether source was listed off the Mac this run rather than read from the Pi's last copy."""
+    live is whether source was listed off the Mac mini this run rather than read from the Pi's last copy."""
     out, attention = [], []
     target = remote(host, "setup-list", payload={"skip": patterns})
     headings[side] = [h for h in target.get("sections") or {} if h != NOTES_HEADING]
@@ -966,22 +990,22 @@ def setup_machine(host, label, source, patterns, removable, shared, apply_on, sy
     payload, waiting, refused, kept = setup_payload(source, target, diff, removable, synced,
                                                     superseded(host, source, target, diff, synced))
     # An edit made on the machine is never lost or overwritten unseen: both copies stay, and each
-    # run raises it until a person copies it to the Mac or puts the Mac's copy back. Against the
-    # Pi's last copy of an asleep Mac's list, a change made on the Mac after that copy and written
-    # to every machine looks the same as one made here, so it is kept and raised once the Mac answers.
-    found = ["%s on %s since it last matched the Mac, kept: %s" % (
+    # run raises it until a person copies it to the Mac mini or puts the Mac mini's copy back. Against the
+    # Pi's last copy of an asleep Mac mini's list, a change made on the Mac mini after that copy and written
+    # to every machine looks the same as one made here, so it is kept and raised once the Mac mini answers.
+    found = ["%s on %s since it last matched the Mac mini, kept: %s" % (
         "lesson written" if rel.endswith(LESSONS) else "edited", label, rel) for rel in kept]
     if live:
         attention += found
     else:
-        out += ["  %s; raised when the Mac answers" % line for line in found]
+        out += ["  %s; raised when the Mac mini answers" % line for line in found]
     payload["shared"] = sorted(shared)
     done = remote(host, "setup-apply", payload=payload, timeout=600)
     out.append("@setup %s: copied %d files, wrote %d CLAUDE.md sections, added %d hooks, "
                "archived %d files and removed %d hooks" % (
                    label, len(done["copied"]), len(done["sections"]), len(done["hooks_added"]),
                    len(done["removed"]), len(done["hooks_removed"])))
-    out += ["  waits (the Mac changed it in the last %d min) %s" % (QUIET_SECONDS // 60, n) for n in waiting]
+    out += ["  waits (the Mac mini changed it in the last %d min) %s" % (QUIET_SECONDS // 60, n) for n in waiting]
     out += ["  not copied %s: %s" % (n, why) for n, why in refused + done["refused"]]
     attention += ["the setup sync stopped a write on the %s: %s" % (label, why) for why in done["guard"]]
     fresh = remote(host, "setup-list", payload={"skip": patterns})
@@ -996,7 +1020,7 @@ def setup_machine(host, label, source, patterns, removable, shared, apply_on, sy
     record_synced(synced, source, fresh)
     extras[side] = set(after[2])
     headings[side] = [h for h in fresh.get("sections") or {} if h != NOTES_HEADING]
-    # A copy that didn't take files a ticket. What waits on a Mac mid-edit goes next run, and
+    # A copy that didn't take files a ticket. What waits on a Mac mini mid-edit goes next run, and
     # a kept edit has its own line above.
     left = [n for n in after[0] + after[1] if n not in waiting and n not in kept]
     if left:
@@ -1079,16 +1103,16 @@ def run(dry_run=False):
             # A connector that runs on only one machine is that machine's alone.
             if category == "servers":
                 for name in list(local):
-                    if name not in seen[local[name]]:
+                    if name not in seen.get(local[name], {}):
                         del local[name]
                 seen = {side: {n: v for n, v in seen[side].items() if n not in local} for side in SIDES}
             base = bases.get(category)
             if base is None:
-                base = dict(seen["pc"])  # the first run: whatever the PC has differs from the Mac, and the Mac wins
-            final = merge(base, seen["mac"], seen["pc"])
+                base = dict(seen["pc"])  # the first run: whatever the PC has differs from the Mac mini, and the Mac mini wins
+            final = merge(base, seen["mini"], seen["pc"])
             if category == "servers":
                 for name, value in list(final.items()):
-                    for side, other in (("mac", "pc"), ("pc", "mac")):
+                    for side, other in (("mini", "pc"), ("pc", "mini")):
                         if seen[other].get(name) == value and seen[side].get(name) != value and \
                                 not portable(value, pictures[side]["os"]):
                             local[name] = other
@@ -1155,8 +1179,8 @@ def run(dry_run=False):
         if all(applied[side].get(category, True) for side in SIDES):
             state["base"][category] = final
 
-    if "plugins" in synced and "mac" in pictures:
-        more_lines, more_attention = pi_plugins(synced["plugins"], pictures["mac"], dry_run)
+    if "plugins" in synced and "mini" in pictures:
+        more_lines, more_attention = all_followers(machines, synced["plugins"], pictures["mini"], dry_run)
         lines += more_lines
         attention += more_attention
 
@@ -1197,7 +1221,7 @@ def run(dry_run=False):
         print("note: " + note)
     for line in setup_lines:
         print(line)
-    summary = "; ".join(lines + notes) or "Mac and PC match"
+    summary = "; ".join(lines + notes) or "Mac mini and PC match"
     print("summary: " + summary[:600])
     # A finding exits 0 and goes in the status line: routine-deliver.py treats any non-zero exit as
     # a crash and drops the finding. Only a check that breaks exits non-zero, by raising.

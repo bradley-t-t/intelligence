@@ -630,7 +630,7 @@ def main():
     if leaks:
         wanted["door"] = ("New tables got past the storage door", "\n".join("- **%s** `%s` %s" % f for f in leaks) +
                           "\n\nThese tables are new since the last count and break a rule the door reads. Find how each was "
-                          "made and close that way in `~/.claude/hooks/storage-door.py` on the MacBook, which the Claude sync copies to the other machines.\n")
+                          "made and close that way in `~/.claude/hooks/storage-door.py` on the Mac mini, which the Claude sync copies to the other machines.\n")
     try:
         # A door ticket stays until the door is fixed, so a quiet night does not close it.
         said = tickets(conf, wanted, counted)

@@ -2,7 +2,7 @@
   "_comment": "Optional. Without a devices list the machines are the device guard's. skip names machines to leave out.",
   "skip": [],
   "devices": [
-    {"name": "Mac", "kind": "mac", "ssh": "trenton-mac", "offline_ok_hours": 72},
+    {"name": "Mac", "kind": "mac", "ssh": "trenton-mac", "offline_ok_hours": 87600},
     {"name": "Pi", "kind": "linux", "local": true},
     {"name": "Desktop", "kind": "windows", "ssh": "trentons-desktop", "offline_ok_hours": 168}
   ]

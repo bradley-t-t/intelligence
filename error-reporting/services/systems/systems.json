@@ -1205,17 +1205,17 @@
       "now": {
         "nodes": [
           ["edits", "Setup Changes\nThey are edits on any machine,\nan expired sign-in or a\nchanged mode.", 0, 0],
-          ["drift", "Setup Differences\nThey are between the MacBook,\nthe Mini, the Pi and the PC.", 1, 0, "stock"],
-          ["copy", "Copy to Match\nIt sends the Mac's skills, hooks,\nmemory notes and shared CLAUDE.md\nsections. It merges the Mac's and\nthe PC's connectors and plugins,\nand gives the Pi the plugins too.", 2, 0, "part", ["rules-and-memory", "finish-loop", "ship", "systems-directory", "file-conventions", "agent-coordination"]],
+          ["drift", "Setup Differences\nThey are between the Mini, the Pi,\nthe PC and the MacBook, which\ncatches up when it wakes.", 1, 0, "stock"],
+          ["copy", "Copy to Match\nIt sends the Mini's skills, hooks,\nmemory notes and shared CLAUDE.md\nsections. It merges the Mini's and\nthe PC's connectors and plugins.\nThe Pi and the MacBook get the\nplugins too.", 2, 0, "part", ["rules-and-memory", "finish-loop", "ship", "systems-directory", "file-conventions", "agent-coordination"]],
           ["same", "Matching Machines\nThe run reads each one again\nand counts what still differs.", 3, 0],
           ["token", "Bypass Guard\nOn the Mac and the PC it puts\nbypass mode back. The watchdog\nchecks it runs. Device Guard keeps\nits jobs on its reviewed list.", 0, 1, "check", ["routine-failure-door", "device-guard"]],
           ["cmp", "Claude Sync\nIt runs at ten minutes to every\nhour. Four times a day it first\nupdates the Pi's Claude Code.", 1, 1, "check"],
           ["skip", "Skip List\nIt and the sync's files must match\nmain. After a change, one run only\nreports. A remove line with nothing\nto remove for a day is raised.", 2, 1, "check", "pi-install"],
           ["probe", "PC Test Prompt\nA blocked prompt or three hours with\nno answer is reported. A used-up\nsign-in is renewed from the PC's\nlong-lived token. That has not\nbeen needed yet.", 3, 1, "check"],
-          ["lesson", "Lesson Guard\nA lesson written on the Pi\nor the PC is never\noverwritten.", 0, 2, "part", "skill-lessons"],
+          ["lesson", "Lesson Guard\nA lesson written on the Pi,\nthe PC or the MacBook is\nnever overwritten.", 0, 2, "part", "skill-lessons"],
           ["door", "Failure Door\nA machine that still differs, a\nstopped write, a lost skip list\nor a lost hook line is a ticket.", 1, 2, "check", "routine-failure-door"],
           ["remove", "Remove List\nIts files are archived and its hooks\nare removed. Past ten lines, the\nsync copies nothing.", 2, 2],
-          ["offmac", "Edits Off the Mac\nAn edit on the Pi, PC or Mini is\nkept and raised on every run. A\nMac copy that already holds the\nedit is copied over.", 0, 3, "gate"],
+          ["offmac", "Edits Off the Mini\nAn edit on the Pi, the PC or the\nMacBook is kept and raised on every\nrun. A Mini copy that already holds\nthe edit is copied over.", 0, 3, "gate"],
           ["conn", "Connectors\nIt reads each app's log and raises a\nmachine whose sessions now get none\nof the account's connectors. It\ncompares names when both logs hold\nthem. An app file it cannot find is\na ticket.", 1, 3, "check"],
           ["own", "Lone CLAUDE.md Sections\nA section only one machine keeps,\nnot shared and not listed as that\nmachine's own, is raised on\nevery run.", 3, 3, "check", "rules-and-memory"],
           ["pcown", "PC-Only Hooks and Skills\nThe sync lists them on every\nrun and leaves them in place.", 2, 3]
@@ -1239,6 +1239,44 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-22",
+          "why": "The Mac mini now holds the main copy of the Claude setup, because the MacBook is often closed, so a change reaches your other machines each hour with the MacBook shut.",
+          "nodes": [
+            ["edits", "Setup Changes\nThey are edits on any machine,\nan expired sign-in or a\nchanged mode.", 0, 0],
+            ["drift", "Setup Differences\nThey are between the MacBook,\nthe Mini, the Pi and the PC.", 1, 0, "stock"],
+            ["copy", "Copy to Match\nIt sends the Mac's skills, hooks,\nmemory notes and shared CLAUDE.md\nsections. It merges the Mac's and\nthe PC's connectors and plugins,\nand gives the Pi the plugins too.", 2, 0, "part", ["rules-and-memory", "finish-loop", "ship", "systems-directory", "file-conventions", "agent-coordination"]],
+            ["same", "Matching Machines\nThe run reads each one again\nand counts what still differs.", 3, 0],
+            ["token", "Bypass Guard\nOn the Mac and the PC it puts\nbypass mode back. The watchdog\nchecks it runs. Device Guard keeps\nits jobs on its reviewed list.", 0, 1, "check", ["routine-failure-door", "device-guard"]],
+            ["cmp", "Claude Sync\nIt runs at ten minutes to every\nhour. Four times a day it first\nupdates the Pi's Claude Code.", 1, 1, "check"],
+            ["skip", "Skip List\nIt and the sync's files must match\nmain. After a change, one run only\nreports. A remove line with nothing\nto remove for a day is raised.", 2, 1, "check", "pi-install"],
+            ["probe", "PC Test Prompt\nA blocked prompt or three hours with\nno answer is reported. A used-up\nsign-in is renewed from the PC's\nlong-lived token. That has not\nbeen needed yet.", 3, 1, "check"],
+            ["lesson", "Lesson Guard\nA lesson written on the Pi\nor the PC is never\noverwritten.", 0, 2, "part", "skill-lessons"],
+            ["door", "Failure Door\nA machine that still differs, a\nstopped write, a lost skip list\nor a lost hook line is a ticket.", 1, 2, "check", "routine-failure-door"],
+            ["remove", "Remove List\nIts files are archived and its hooks\nare removed. Past ten lines, the\nsync copies nothing.", 2, 2],
+            ["offmac", "Edits Off the Mac\nAn edit on the Pi, PC or Mini is\nkept and raised on every run. A\nMac copy that already holds the\nedit is copied over.", 0, 3, "gate"],
+            ["conn", "Connectors\nIt reads each app's log and raises a\nmachine whose sessions now get none\nof the account's connectors. It\ncompares names when both logs hold\nthem. An app file it cannot find is\na ticket.", 1, 3, "check"],
+            ["own", "Lone CLAUDE.md Sections\nA section only one machine keeps,\nnot shared and not listed as that\nmachine's own, is raised on\nevery run.", 3, 3, "check", "rules-and-memory"],
+            ["pcown", "PC-Only Hooks and Skills\nThe sync lists them on every\nrun and leaves them in place.", 2, 3]
+          ],
+          "edges": [
+            ["edits", "drift", "Drifts"],
+            ["drift", "copy", "Is copied"],
+            ["copy", "same", "Copies"],
+            ["token", "edits", "Repairs", "info"],
+            ["cmp", "drift", "Counts", "info"],
+            ["skip", "copy", "Sets scope", "info"],
+            ["probe", "same", "Proves", "info"],
+            ["lesson", "cmp", "Keeps both", "info"],
+            ["remove", "cmp", "Clears", "info"],
+            ["cmp", "door", "Fails", "info"],
+            ["conn", "door", "Fails", "info"],
+            ["own", "door", "Fails", "info"],
+            ["skip", "remove", "Raises spent lines", "info"],
+            ["pcown", "remove", "Is kept", "info"],
+            ["offmac", "drift>copy", "Holds", "info"]
+          ]
+        },
         {
           "until": "2026-12-13",
           "why": "A Mac copy that already holds an edit made on the Pi or the PC is now copied over, because nothing would be lost, so only edits that exist nowhere else are held and raised.",
@@ -1294,44 +1332,6 @@
             ["remove", "Remove List\nIts files are archived and its hooks\nare removed. Past ten lines, the\nsync copies nothing.", 2, 2],
             ["offmac", "Edits Off the Mac\nAn edit on the Pi or the PC is\nkept and raised on every run. It\nhas not been needed yet.", 0, 3, "check"],
             ["conn", "Connectors\nIt reads the PC's Claude-Data folder\nand compares connector counts, and\nnames too when an app's log holds them.\nAn app file it cannot find is a ticket.", 1, 3, "check"],
-            ["own", "Lone CLAUDE.md Sections\nA section only one machine keeps,\nnot shared and not listed as that\nmachine's own, is raised on\nevery run.", 3, 3, "check", "rules-and-memory"],
-            ["pcown", "PC-Only Hooks and Skills\nThe sync lists them on every\nrun and leaves them in place.", 2, 3]
-          ],
-          "edges": [
-            ["edits", "drift", "Drifts"],
-            ["drift", "copy", "Is copied"],
-            ["copy", "same", "Copies"],
-            ["token", "edits", "Repairs", "info"],
-            ["cmp", "drift", "Counts", "info"],
-            ["skip", "copy", "Sets scope", "info"],
-            ["probe", "same", "Proves", "info"],
-            ["lesson", "cmp", "Keeps both", "info"],
-            ["remove", "cmp", "Clears", "info"],
-            ["cmp", "door", "Fails", "info"],
-            ["offmac", "lesson", "Keeps edits", "info"],
-            ["conn", "door", "Fails", "info"],
-            ["own", "door", "Fails", "info"],
-            ["skip", "remove", "Raises spent lines", "info"],
-            ["pcown", "remove", "Is kept", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-10T00:53",
-          "why": "The connector check now says it compares counts, since the app logs give it no connector names.",
-          "nodes": [
-            ["edits", "Setup Changes\nThey are edits on any machine,\nan expired sign-in or a\nchanged mode.", 0, 0],
-            ["drift", "Setup Differences\nThey are between the Mac,\nthe Pi and the PC.", 1, 0, "stock"],
-            ["copy", "Copy to Match\nIt sends the Mac's skills, hooks,\nmemory notes and shared CLAUDE.md\nsections. It merges the Mac's and\nthe PC's connectors and plugins,\nand gives the Pi the plugins too.", 2, 0, "part", ["rules-and-memory", "finish-loop", "ship", "systems-directory", "file-conventions", "agent-coordination"]],
-            ["same", "Matching Machines\nThe run reads each one again\nand counts what still differs.", 3, 0],
-            ["token", "Bypass Guard\nOn the Mac and the PC it puts\nbypass mode back. The watchdog\nchecks it runs. Device Guard keeps\nits jobs on its reviewed list.", 0, 1, "check", ["routine-failure-door", "device-guard"]],
-            ["cmp", "Claude Sync\nIt runs at ten minutes to every\nhour. Four times a day it first\nupdates the Pi's Claude Code.", 1, 1, "check"],
-            ["skip", "Skip List\nIt and the sync's files must match\nmain. After a change, one run only\nreports. A remove line with nothing\nto remove for a day is raised.", 2, 1, "check"],
-            ["probe", "PC Test Prompt\nA blocked prompt or three hours with\nno answer is reported. A used-up\nsign-in is renewed from the PC's\nlong-lived token. That has not\nbeen needed yet.", 3, 1, "check"],
-            ["lesson", "Lesson Guard\nA lesson written on the Pi\nor the PC is never\noverwritten.", 0, 2, "part", "skill-lessons"],
-            ["door", "Failure Door\nA machine that still differs, a\nstopped write, a lost skip list\nor a lost hook line is a ticket.", 1, 2, "check", "routine-failure-door"],
-            ["remove", "Remove List\nIts files are archived and its hooks\nare removed. Past ten lines, the\nsync copies nothing.", 2, 2],
-            ["offmac", "Edits Off the Mac\nAn edit on the Pi or the PC is\nkept and raised on every run. It\nhas not been needed yet.", 0, 3, "check"],
-            ["conn", "Connectors\nIt reads the PC's Claude-Data\nfolder and compares connectors.\nAn app file it cannot find is\na ticket.", 1, 3, "check"],
             ["own", "Lone CLAUDE.md Sections\nA section only one machine keeps,\nnot shared and not listed as that\nmachine's own, is raised on\nevery run.", 3, 3, "check", "rules-and-memory"],
             ["pcown", "PC-Only Hooks and Skills\nThe sync lists them on every\nrun and leaves them in place.", 2, 3]
           ],
@@ -1656,7 +1656,7 @@
       "goal": "Keep the standing rules Claude works by true and short, so every session does what the owner asked without being told again.",
       "stock": "The rules are the lines in CLAUDE.md and the memory notes that tell Claude how to work. The system keeps them true and few: at most 30 notes in a folder.",
       "keep": "low",
-      "files": ["~/.claude/CLAUDE.md", "~/.claude/projects/-Users-trentontaylor/memory/", "intelligence:error-reporting/services/memory/", "intelligence:error-reporting/constants/memory/memory-prune.prompt.md", "pi:crontab memory-prune", "intelligence:error-reporting/constants/claude/skip.txt", "pi:~/.claude/mac-notes/ (made by a run)", "~/.claude/projects/*/memory/"],
+      "files": ["~/.claude/CLAUDE.md", "~/.claude/projects/-Users-trentbtaylor-mini/memory/", "intelligence:error-reporting/services/memory/", "intelligence:error-reporting/constants/memory/memory-prune.prompt.md", "pi:crontab memory-prune", "intelligence:error-reporting/constants/claude/skip.txt", "pi:~/.claude/mac-notes/ (made by a run)", "~/.claude/projects/*/memory/"],
       "checked": "2026-12-21",
       "now": {
         "nodes": [
@@ -1665,13 +1665,13 @@
           ["merge", "Merged or Archived\nNothing is ever deleted.", 2, 0],
           ["over", "A Way Under the Cap\nWhen the notes are over the cap,\nthe weekly prune merges or archives\nthe weakest and raises a folder\nthat is still over.", 3, 0, "check"],
           ["caps", "Caps List\nDisk Upkeep counts the copies of\nthe notes on the Pi and the PC\nagainst 40, and the PC's own notes\nagainst 30, and raises one over.", 0, 1, "check", "disk-upkeep"],
-          ["prune", "Memory Prune\nEach week the Pi merges, fixes\nand archives copies of the notes.\nA closed MacBook gains none, so\nit waits for the next open one.", 1, 1, "check", "routine-failure-door"],
-          ["sync", "Claude Sync\nIt carries the sections skip.txt\nnames and the MacBook's notes to\nthe Mini, the Pi and the PC.", 2, 1, "part", "claude-setup-sync"],
+          ["prune", "Memory Prune\nEach week the Pi merges, fixes\nand archives copies of the notes\nthe Mini holds, then sends them\nback.", 1, 1, "check", "routine-failure-door"],
+          ["sync", "Claude Sync\nIt carries the sections skip.txt\nnames and the Mini's notes to\nthe Pi, the PC and the MacBook.", 2, 1, "part", "claude-setup-sync"],
           ["drift", "Drift Correction\nEach sync raises a CLAUDE.md\nsection that one machine keeps\nalone, and the raise opens a\nticket until it is shared or\nlisted as that machine's own.", 3, 1, "check", "claude-setup-sync"],
-          ["other", "Other Folders\nThe prune also reads every\nproject's notes on the Mac, prunes\nthem and raises a folder that is\nover its cap.", 0, 2, "check"],
+          ["other", "Other Folders\nThe prune also reads every\nproject's notes on the Mini, prunes\nthem and raises a folder that is\nover its cap.", 0, 2, "check"],
           ["stalefact", "A Stale-Fact Check\nThe prune checks each note's facts\nagainst their live source and fixes\na fact that is out of date.", 1, 2, "check"],
-          ["back", "Write-Back Guard\nIt sends nothing with a broken\nindex, and leaves alone a note\nthe Mac changed. It has not been\nneeded yet.", 2, 2, "gate"],
-          ["notes", "Notes Off the Mac\nThe sync copies them to the Mini,\nthe Pi and the PC and reads\neach copy back, so a rule kept\nin a note reaches routines there.", 3, 2, "check", "claude-setup-sync"]
+          ["back", "Write-Back Guard\nIt sends nothing with a broken\nindex, and leaves alone a note\nthe Mini changed. It has not been\nneeded yet.", 2, 2, "gate"],
+          ["notes", "Notes Off the Mini\nThe sync copies them to the Pi,\nthe PC and the MacBook and reads\neach copy back, so a rule kept\nin a note reaches routines there.", 3, 2, "check", "claude-setup-sync"]
         ],
         "edges": [
           ["corr", "rules", "Adds"],
@@ -1688,6 +1688,37 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-22",
+          "why": "Your memory notes now live on the Mac mini, because the weekly prune had to wait for an open MacBook, so it now runs every week.",
+          "nodes": [
+            ["corr", "New Rules\nThe owner corrects Claude, or a\nsession saves what it learned.", 0, 0],
+            ["rules", "Rules\nThey are CLAUDE.md and\nthe memory notes.", 1, 0, "stock"],
+            ["merge", "Merged or Archived\nNothing is ever deleted.", 2, 0],
+            ["over", "A Way Under the Cap\nWhen the notes are over the cap,\nthe weekly prune merges or archives\nthe weakest and raises a folder\nthat is still over.", 3, 0, "check"],
+            ["caps", "Caps List\nDisk Upkeep counts the copies of\nthe notes on the Pi and the PC\nagainst 40, and the PC's own notes\nagainst 30, and raises one over.", 0, 1, "check", "disk-upkeep"],
+            ["prune", "Memory Prune\nEach week the Pi merges, fixes\nand archives copies of the notes.\nA closed MacBook gains none, so\nit waits for the next open one.", 1, 1, "check", "routine-failure-door"],
+            ["sync", "Claude Sync\nIt carries the sections skip.txt\nnames and the MacBook's notes to\nthe Mini, the Pi and the PC.", 2, 1, "part", "claude-setup-sync"],
+            ["drift", "Drift Correction\nEach sync raises a CLAUDE.md\nsection that one machine keeps\nalone, and the raise opens a\nticket until it is shared or\nlisted as that machine's own.", 3, 1, "check", "claude-setup-sync"],
+            ["other", "Other Folders\nThe prune also reads every\nproject's notes on the Mac, prunes\nthem and raises a folder that is\nover its cap.", 0, 2, "check"],
+            ["stalefact", "A Stale-Fact Check\nThe prune checks each note's facts\nagainst their live source and fixes\na fact that is out of date.", 1, 2, "check"],
+            ["back", "Write-Back Guard\nIt sends nothing with a broken\nindex, and leaves alone a note\nthe Mac changed. It has not been\nneeded yet.", 2, 2, "gate"],
+            ["notes", "Notes Off the Mac\nThe sync copies them to the Mini,\nthe Pi and the PC and reads\neach copy back, so a rule kept\nin a note reaches routines there.", 3, 2, "check", "claude-setup-sync"]
+          ],
+          "edges": [
+            ["corr", "rules", "Adds"],
+            ["rules", "merge", "Are pruned"],
+            ["caps", "rules", "Counts", "info"],
+            ["prune", "rules", "Merges and fixes", "info"],
+            ["rules", "sync", "Are copied", "info"],
+            ["drift", "sync", "Raises drift", "info"],
+            ["stalefact", "prune", "Checks facts", "info"],
+            ["over", "merge", "Cuts the weakest", "info"],
+            ["other", "prune", "Adds folders", "info"],
+            ["notes", "sync", "Sends notes", "info"],
+            ["back", "rules>merge", "Holds", "info"]
+          ]
+        },
         {
           "until": "2026-12-12",
           "why": "The size limit now checks your notes on the Pi and the PC, because the space check no longer reads the Mac's copies, so a note file that grows too long on either is still caught.",
@@ -1750,37 +1781,6 @@
             ["other", "prune", "Adds folders", "info"],
             ["notes", "sync", "Sends notes", "info"],
             ["trim", "merge", "Never cut", "miss"]
-          ]
-        },
-        {
-          "until": "2026-12-08T18:58",
-          "why": "Added a missing loop: nothing brings the main rules file back under its 100-line cap, which it has passed, because only the notes are pruned.",
-          "nodes": [
-            ["corr", "New Rules\nThe owner corrects Claude, or a\nsession saves what it learned.", 0, 0],
-            ["rules", "Rules\nThey are CLAUDE.md and\nthe memory notes.", 1, 0, "stock"],
-            ["merge", "Merged or Archived\nNothing is ever deleted.", 2, 0],
-            ["over", "A Way Under the Cap\nWhen the notes are over the cap,\nthe weekly prune merges or archives\nthe weakest and raises a folder\nthat is still over.", 3, 0, "check"],
-            ["caps", "Caps List\nDisk Upkeep counts CLAUDE.md\nagainst 100 lines and the notes\nagainst 30, and raises one over.", 0, 1, "check", "disk-upkeep"],
-            ["prune", "Memory Prune\nEach week the Pi merges, fixes\nand archives copies of the notes.\nNo prune in 9 days is reported.", 1, 1, "check", "routine-failure-door"],
-            ["sync", "Claude Sync\nIt carries the sections skip.txt\nnames and the Mac's memory notes\nto the Pi and the PC.", 2, 1, "part", "claude-setup-sync"],
-            ["drift", "Drift Correction\nEach sync raises a CLAUDE.md\nsection that one machine keeps\nalone, and the raise opens a\nticket until it is shared or\nlisted as that machine's own.", 3, 1, "check", "claude-setup-sync"],
-            ["other", "Other Folders\nThe prune also reads every\nproject's notes on the Mac, prunes\nthem and raises a folder that is\nover its cap.", 0, 2, "check"],
-            ["stalefact", "A Stale-Fact Check\nThe prune checks each note's facts\nagainst their live source and fixes\na fact that is out of date.", 1, 2, "check"],
-            ["back", "Write-Back Guard\nIt sends nothing with a broken\nindex, and leaves alone a note\nthe Mac changed. It has not been\nneeded yet.", 2, 2, "check"],
-            ["notes", "Notes Off the Mac\nThe sync copies the Mac's notes\nto the Pi and the PC and reads\neach copy back, so a rule kept\nin a note reaches routines there.", 3, 2, "check", "claude-setup-sync"]
-          ],
-          "edges": [
-            ["corr", "rules", "Adds"],
-            ["rules", "merge", "Are pruned"],
-            ["caps", "rules", "Counts", "info"],
-            ["prune", "rules", "Merges and fixes", "info"],
-            ["rules", "sync", "Are copied", "info"],
-            ["drift", "sync", "Raises drift", "info"],
-            ["stalefact", "prune", "Checks facts", "info"],
-            ["back", "prune", "Guards", "info"],
-            ["over", "merge", "Cuts the weakest", "info"],
-            ["other", "prune", "Adds folders", "info"],
-            ["notes", "sync", "Sends notes", "info"]
           ]
         }
       ]
@@ -2012,7 +2012,7 @@
       "checked": "2026-12-21",
       "now": {
         "nodes": [
-          ["guard", "Lesson Guard\nThe hourly Claude sync keeps a\nlesson written off the MacBook\nand raises it on every run until it\nreaches the MacBook.", 1, 0, "check", "claude-setup-sync"],
+          ["guard", "Lesson Guard\nThe hourly Claude sync keeps a\nlesson written off the Mac mini\nand raises it on every run until it\nreaches the Mac mini.", 1, 0, "check", "claude-setup-sync"],
           ["run", "A Skill Run\nIt is conventions, draft, locust,\nproposal, orchestrate, redesign,\nsystems or ship.", 0, 1, "part", ["file-conventions", "systems-directory", "ship", "locust", "website-redesigns"]],
           ["less", "Lessons\nEach skill keeps at most 20.", 1, 1, "stock"],
           ["rule", "Graduation\nA lesson seen twice\nbecomes a rule.", 2, 1],
@@ -2035,7 +2035,32 @@
       },
       "prior": [
         {
-          "until": "2026-12-22",
+          "until": "2026-12-22T18:30",
+          "why": "A lesson now counts as home once it reaches the Mac mini, because the MacBook no longer holds the main copy, so no lesson waits for the MacBook to open.",
+          "nodes": [
+            ["guard", "Lesson Guard\nThe hourly Claude sync keeps a\nlesson written off the MacBook\nand raises it on every run until it\nreaches the MacBook.", 1, 0, "check", "claude-setup-sync"],
+            ["run", "A Skill Run\nIt is conventions, draft, locust,\nproposal, orchestrate, redesign,\nsystems or ship.", 0, 1, "part", ["file-conventions", "systems-directory", "ship", "locust", "website-redesigns"]],
+            ["less", "Lessons\nEach skill keeps at most 20.", 1, 1, "stock"],
+            ["rule", "Graduation\nA lesson seen twice\nbecomes a rule.", 2, 1],
+            ["out", "Outcome Read-Back\nA conventions, orchestrate or locust\nrun reads what the last one led to.", 0, 2, "check"],
+            ["rev", "Reviewer and Lander\nNeither one did the work.", 1, 2, "check"],
+            ["weak", "The Cap\nThe weakest line is\nreplaced at 20 lines.", 2, 2],
+            ["grad", "A Graduation Check\nThe Nightly Routine Review raises\neach lesson seen twice, by its words,\ntwo dates or two tickets it cites,\non every night until it becomes a\nrule or is dropped.", 3, 1, "check", "nightly-review"],
+            ["caps", "Caps List\nDisk Upkeep counts each skill's\nlessons file against 24 lines.\nThat leaves room for 20 lessons.", 0, 0, "check", "disk-upkeep"]
+          ],
+          "edges": [
+            ["run", "less", "Learns"],
+            ["less", "rule", "Graduates"],
+            ["less", "weak", "Is replaced"],
+            ["guard", "less", "Keeps", "info"],
+            ["out", "run", "Is read first", "info"],
+            ["rev", "less", "Sends findings", "info"],
+            ["grad", "rule", "Raises", "info"],
+            ["caps", "less", "Counts", "info"]
+          ]
+        },
+        {
+          "until": "2026-12-22T18:17",
           "why": "Redesign runs now keep lessons like the other skills, because what you pick and turn down shows your taste, so the next site's first versions start closer to it.",
           "nodes": [
             ["guard", "Lesson Guard\nThe hourly Claude sync keeps a\nlesson written on the Pi or the PC\nand raises it on every run until it\nreaches the Mac. It has not been\nneeded yet.", 1, 0, "check", "claude-setup-sync"],
@@ -2065,33 +2090,6 @@
           "nodes": [
             ["guard", "Lesson Guard\nThe hourly Claude sync keeps a\nlesson written on the Pi or the PC\nand raises it on every run until it\nreaches the Mac. It has not been\nneeded yet.", 1, 0, "check", "claude-setup-sync"],
             ["run", "A Skill Run\nIt is conventions, draft, locust,\nproposal, orchestrate, systems\nor ship.", 0, 1, "part", ["file-conventions", "systems-directory", "ship", "locust"]],
-            ["less", "Lessons\nEach skill keeps at most 20.", 1, 1, "stock"],
-            ["rule", "Graduation\nA lesson seen twice\nbecomes a rule.", 2, 1],
-            ["out", "Outcome Read-Back\nA conventions or orchestrate run reads\nwhat the last one led to.", 0, 2, "check"],
-            ["rev", "Reviewer and Lander\nNeither one did the work.", 1, 2, "check"],
-            ["weak", "The Cap\nThe weakest line is\nreplaced at 20 lines.", 2, 2],
-            ["grad", "A Graduation Check\nThe Nightly Routine Review raises\neach lesson seen twice that is still\nnot a rule on every night until it\nbecomes a rule or is dropped.", 3, 1, "check", "nightly-review"],
-            ["caps", "Caps List\nDisk Upkeep counts each skill's\nlessons file against 24 lines.\nThat leaves room for 20 lessons.", 0, 0, "check", "disk-upkeep"],
-            ["unseen", "Ticket Evidence Not Counted Yet\nThe graduation check now counts a\nlesson that cites two tickets as seen\ntwice, but no nightly review has run\nit yet. Until one does, a fault that\nturned main red three times gets\nno check.", 3, 2, "miss"]
-          ],
-          "edges": [
-            ["run", "less", "Learns"],
-            ["less", "rule", "Graduates"],
-            ["less", "weak", "Is replaced"],
-            ["guard", "less", "Keeps", "info"],
-            ["out", "run", "Is read first", "info"],
-            ["rev", "less", "Sends findings", "info"],
-            ["grad", "rule", "Raises", "info"],
-            ["caps", "less", "Counts", "info"],
-            ["unseen", "grad", "Not counted yet", "miss"]
-          ]
-        },
-        {
-          "until": "2026-12-12T15:10",
-          "why": "Added the new locust skill to the skills that keep lessons.",
-          "nodes": [
-            ["guard", "Lesson Guard\nThe hourly Claude sync keeps a\nlesson written on the Pi or the PC\nand raises it on every run until it\nreaches the Mac. It has not been\nneeded yet.", 1, 0, "check", "claude-setup-sync"],
-            ["run", "A Skill Run\nIt is conventions, draft, proposal,\norchestrate, systems or ship.", 0, 1, "part", ["file-conventions", "systems-directory", "ship"]],
             ["less", "Lessons\nEach skill keeps at most 20.", 1, 1, "stock"],
             ["rule", "Graduation\nA lesson seen twice\nbecomes a rule.", 2, 1],
             ["out", "Outcome Read-Back\nA conventions or orchestrate run reads\nwhat the last one led to.", 0, 2, "check"],
@@ -2264,7 +2262,7 @@
       "goal": "Let several agents work at the same time without two of them changing the same file unaware of each other.",
       "stock": "An agent at work is a Claude session or helper that is running now, counted with the files it is changing. Many may run at once, but never two on the same file.",
       "keep": "moving",
-      "files": ["~/.claude/CLAUDE.md", "~/.claude/hooks/block-computer-use.py", "~/.claude/hooks/no-timed-waits.py", "~/.claude/state/no-timed-waits/ (made by a run)", "pi:~/.claude/state/no-timed-waits/blocks.log (made by a run)", "intelligence:error-reporting/services/routines/WaitGuardCountService.py", "pi:crontab wait-guard-count", "~/.claude/skills/orchestrate/", "intelligence:error-reporting/services/ship/", "TaylorURL/.github:ship/undone.sh", "~/.claude/skills/conventions/", "~/.claude/projects/-Users-trentontaylor/memory/twenty-four-agents-at-once.md", "~/.claude/projects/-Users-trentontaylor/memory/no-timed-waits.md"],
+      "files": ["~/.claude/CLAUDE.md", "~/.claude/hooks/block-computer-use.py", "~/.claude/hooks/no-timed-waits.py", "~/.claude/state/no-timed-waits/ (made by a run)", "pi:~/.claude/state/no-timed-waits/blocks.log (made by a run)", "intelligence:error-reporting/services/routines/WaitGuardCountService.py", "pi:crontab wait-guard-count", "~/.claude/skills/orchestrate/", "intelligence:error-reporting/services/ship/", "TaylorURL/.github:ship/undone.sh", "~/.claude/skills/conventions/", "~/.claude/projects/-Users-trentbtaylor-mini/memory/twenty-four-agents-at-once.md", "~/.claude/projects/-Users-trentbtaylor-mini/memory/no-timed-waits.md"],
       "checked": "2026-12-12",
       "now": {
         "nodes": [

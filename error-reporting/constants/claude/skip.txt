@@ -10,18 +10,18 @@ sections: Think in systems; Finish the job; Landing and releasing; Branches; Tes
 own pc: Minecraft servers; Uploads do NOT go through curl — a hook blocks them. Use `mcfs put` (see Shared rules).    # the PC's server boxes; the second is a line inside its code block
 
 skills/synced/**                 # the desktop app's own skill sync; never written here
-**/outcomes.jsonl                # skill outcomes stay on the Mac (lessons.md files are synced)
+**/outcomes.jsonl                # skill outcomes stay on the Mac mini (lessons.md files are synced)
 **/memory/**                     # each machine's own memory
 *credentials*                    # sign-ins
 pc:hook:*:finish-loop.py         # the PC's two finish-loop entries, wrapped for Git Bash
 pc:skills/domebreak-release/**   # PC-only project skill
 **/__pycache__/**                # Python's compiled copies
-*.[tT]rash*/**                   # a trashed skill or hook is not live on the Mac and is never live elsewhere
+*.[tT]rash*/**                   # a trashed skill or hook is not live on the Mac mini and is never live elsewhere
 skills/conventions/stats.json    # per-machine run state of the skill
 skills/conventions/pending.md    # same
 skills/orchestrate/runs.md       # same
-pi,pc:skills/proposal/**         # Mac-only: runs Chrome from /Applications and writes ~/Documents
-pi,pc:hooks/block-computer-use.py   # Mac-only: its advice names Mac-only tools
+pi,pc:skills/proposal/**         # Macs only: runs Chrome from /Applications and writes ~/Documents
+pi,pc:hooks/block-computer-use.py   # Macs only: its advice names their tools
 pi,pc:hook:*:block-computer-use.py  # its settings entry
 
 # Extras removed in apply mode (moved to ~/.claude/state/claude-sync-archive/<date>/). At most 10
