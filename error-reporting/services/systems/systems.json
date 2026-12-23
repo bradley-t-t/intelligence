@@ -5883,24 +5883,49 @@
           ["calls", "Tool Calls\nSessions and helpers call\nbrowser, fetch and shell tools.", 0, 1, "part"],
           ["stray", "Stray Work Visits\nA work site opened off the\nwork desktop, or Teams anywhere.", 1, 1, "stock"],
           ["ended", "Visit Ends\nThe session closes its tab\nwhen the page is done.", 2, 1, "part"],
-          ["door", "Work Chrome Door\nBefore a browser or Teams call runs,\na hook refuses a work site off the\nwork desktop and any Teams use.", 0, 0, "gate"],
-          ["shell", "Shell and Fetch Calls\nA curl or web fetch to a work site\npasses the hook, so work mail can\nopen off the work desktop.", 0, 2, "miss"],
+          ["door", "Work Chrome Door\nA hook refuses a work site opened\noff the work desktop, any other\nsite in it, and any Teams use.", 0, 0, "gate"],
           ["rule", "The Rule\nCLAUDE.md tells every session\nwhere work sites open.", 1, 0, "part", "rules-and-memory"],
           ["sync", "Claude Setup Sync\nEach hour it copies the hook and\nits settings line to every machine.", 1, 2, "part", "claude-setup-sync"],
-          ["look", "No Look Back\nNothing reads past calls for a work\nsite opened elsewhere, so the owner\nfinds each slip first.", 2, 2, "miss"],
+          ["look", "Nightly Look Back\nEach night it reads the past week's\ncalls on every computer and keeps\none ticket open while any got past.", 2, 2, "check"],
           ["corr", "Owner Corrections\nEach night it rules whether a\ncomplaint about work sites is\nalready stopped by this hook.", 3, 2, "part", "owner-corrections"]
         ],
         "edges": [
           ["calls", "stray", "Opens"],
           ["stray", "ended", "Closes"],
           ["door", "calls>stray", "Refuses", "info"],
-          ["shell", "calls>stray", "Not refused", "miss"],
           ["rule", "calls", "Guides", "info"],
           ["sync", "door", "Installs", "info"],
-          ["look", "stray", "Not counted", "miss"],
+          ["look", "stray", "Counts", "info"],
           ["corr", "door", "Rules on it", "info"]
         ]
-      }
+      },
+      "prior": [
+        {
+          "until": "2026-12-23",
+          "why": "Shell commands and web fetches to work sites are now refused and past calls are read each night, because slips got through, so a missed one is ticketed before you find it.",
+          "nodes": [
+            ["calls", "Tool Calls\nSessions and helpers call\nbrowser, fetch and shell tools.", 0, 1, "part"],
+            ["stray", "Stray Work Visits\nA work site opened off the\nwork desktop, or Teams anywhere.", 1, 1, "stock"],
+            ["ended", "Visit Ends\nThe session closes its tab\nwhen the page is done.", 2, 1, "part"],
+            ["door", "Work Chrome Door\nBefore a browser or Teams call runs,\na hook refuses a work site off the\nwork desktop and any Teams use.", 0, 0, "gate"],
+            ["shell", "Shell and Fetch Calls\nA curl or web fetch to a work site\npasses the hook, so work mail can\nopen off the work desktop.", 0, 2, "miss"],
+            ["rule", "The Rule\nCLAUDE.md tells every session\nwhere work sites open.", 1, 0, "part", "rules-and-memory"],
+            ["sync", "Claude Setup Sync\nEach hour it copies the hook and\nits settings line to every machine.", 1, 2, "part", "claude-setup-sync"],
+            ["look", "No Look Back\nNothing reads past calls for a work\nsite opened elsewhere, so the owner\nfinds each slip first.", 2, 2, "miss"],
+            ["corr", "Owner Corrections\nEach night it rules whether a\ncomplaint about work sites is\nalready stopped by this hook.", 3, 2, "part", "owner-corrections"]
+          ],
+          "edges": [
+            ["calls", "stray", "Opens"],
+            ["stray", "ended", "Closes"],
+            ["door", "calls>stray", "Refuses", "info"],
+            ["shell", "calls>stray", "Not refused", "miss"],
+            ["rule", "calls", "Guides", "info"],
+            ["sync", "door", "Installs", "info"],
+            ["look", "stray", "Not counted", "miss"],
+            ["corr", "door", "Rules on it", "info"]
+          ]
+        }
+      ]
     },
     {
       "slug": "mac-cli-runner",
