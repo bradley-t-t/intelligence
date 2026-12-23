@@ -34,6 +34,10 @@ LIVE_REACH = os.path.join(HOME, "voice-assistant", "data", "live-mac-reach.json"
 # Seconds the age check may hold while the Mac looks freshly woken: one 15-minute watchdog gap
 # plus slack. Still stale after the hold means the Mac is flapping, which is reported.
 LIVE_WAKE_HOLD = 20 * 60
+# The live picture itself. Its watch section carries `read_at`, when Garmin last answered, which
+# moves every ten minutes whether or not the owner wears the watch.
+LIVE_PICTURE = os.path.join(HOME, "voice-assistant", "data", "live.json")
+GARMIN_ID, GARMIN_LIMIT = "garmin-watch", 6 * 3600
 # Relative to the Mac's home directory, where the ssh command starts.
 BYPASS_ERR = ".claude/state/bypass-guard.err"
 # launchd's own stops (SIGTERM, SIGKILL) when it unloads or restarts a job. They
@@ -337,7 +341,7 @@ class Run:
         ledger row, since no run is left to close them. state["absent"] holds when each left."""
         keep = {routine_ledger.name_of(command) for fields, command in listed}
         keep |= {key.rsplit(" ", 1)[-1] for key in set(self.found) | set(self.state.get("watch", {}))}
-        keep |= set(MAC_AGENTS.values()) | {ID, SWEEP_ID} | running
+        keep |= set(MAC_AGENTS.values()) | {ID, SWEEP_ID, GARMIN_ID} | running
         # An empty crontab or a systemctl scope that didn't answer proves nothing is gone.
         if not listed or self.state.get("down"):
             return
@@ -676,6 +680,26 @@ class Run:
             else:
                 self.append(MAC_AGENTS[label], "ok", "%s ran clean" % label)
                 self.clean(MAC_AGENTS[label], "%s ran clean" % label)
+
+    def garmin(self):
+        """Once an hour: Garmin must have answered Sunday's live picture within GARMIN_LIMIT. Says only
+        how old the read is, never a figure from the watch."""
+        if self.has_row(GARMIN_ID, self.now - 3600):
+            return
+        try:
+            with open(LIVE_PICTURE) as handle:
+                read_at = json.load(handle)["watch"]["read_at"]
+            stale = self.now - read_at > GARMIN_LIMIT
+        except (OSError, ValueError, KeyError, TypeError):
+            stale = True
+        if stale:
+            self.append(GARMIN_ID, "fail", "Garmin has not answered Sunday's live picture in %d hours. On the "
+                        "Pi, ~/voice-assistant/services/watches/GarminService.py now says why. A refused key "
+                        "needs a new one from the owner, made in Garmin Connect and saved as "
+                        "garmin-gcdc-api-key" % (GARMIN_LIMIT // 3600), deliver=True)
+        else:
+            self.append(GARMIN_ID, "ok", "Garmin answered Sunday's live picture")
+            self.clean(GARMIN_ID, "Garmin answered Sunday's live picture")
 
     def sweep(self):
         """Once an hour: each machine the privacy sweep covers must have finished clean yesterday or
@@ -1083,6 +1107,7 @@ def main():
         run.missing()
         run.mac()
         run.sweep()
+        run.garmin()
         run.deliver()
         run.save()
         run.trim()
