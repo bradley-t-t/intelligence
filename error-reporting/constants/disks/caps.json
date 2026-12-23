@@ -17,9 +17,9 @@
     {"machine": "all", "path": "~/.claude/state", "count": 0, "action": "report", "skip": [
       "*.log", "*.err", "claude-sync-archive", "finish-loop", "mcp-discover-verdicts.json", "no-timed-waits",
       "redesign", "session-names", "comment-pass", "lower-auto-showings-*.json"]},
-    {"machine": "all", "path": "~/.claude/*.bak*", "count": 0, "action": "archive"},
-    {"machine": "all", "path": "~/.claude/*/*.bak*", "count": 0, "action": "archive"},
-    {"machine": "all", "path": "~/.claude/*/*/*.bak*", "count": 0, "action": "archive"},
+    {"machine": "all", "path": "~/.claude/*.bak*", "days": 1, "action": "archive"},
+    {"machine": "all", "path": "~/.claude/*/*.bak*", "days": 1, "action": "archive"},
+    {"machine": "all", "path": "~/.claude/*/*/*.bak*", "days": 1, "action": "archive"},
     {"machine": "all", "path": "~/.claude/state/claude-sync-archive", "days": 30, "action": "archive"},
     {"machine": "all", "path": "~/.claude/*.tmp.*", "days": 1, "action": "archive"},
     {"machine": "all", "path": "~/.claude/backups", "count": 3, "action": "archive", "skip": [".claude.json.backup.*"]},
