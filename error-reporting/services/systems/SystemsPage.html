@@ -716,9 +716,11 @@ document.addEventListener('click', e => {
    seen is a mark per system, kept in this browser at once and, where the page reaches its store, for them on every device. */
 const marked = items.filter(i => i.dataset.mark), KEY = 'systems-index-seen';
 let undo = null, undoing = 0, unread = 0;
+/* A mark is the date of a system's newest recorded change. One kept as a fingerprint of its text counts as read. */
+const dated = marks => { marked.forEach(i => { if (/^[0-9a-f]{12}$/.test(marks[i.dataset.open])) marks[i.dataset.open] = i.dataset.mark; }); return marks; };
 let seen = null, store = null, saving = Promise.resolve(), looked = null;
 const opened = new Set();
-try { const kept = JSON.parse(localStorage.getItem(KEY) || 'null'); if (kept && typeof kept === 'object') seen = kept; } catch (e) { /* Nothing kept. */ }
+try { const kept = JSON.parse(localStorage.getItem(KEY) || 'null'); if (kept && typeof kept === 'object') seen = dated(kept); } catch (e) { /* Nothing kept. */ }
 function state(i) {
   if (!seen) return '';
   if (!Object.hasOwn(seen, i.dataset.open)) return 'New';
@@ -769,12 +771,12 @@ function saw(view) {
   seen[slug] = item.dataset.mark; keep(); tag();
 }
 function settle(kept) {
-  const mine = seen, now = Object.fromEntries(marked.map(i => [i.dataset.open, i.dataset.mark]));
+  const mine = seen, read = dated({ ...kept }), now = Object.fromEntries(marked.map(i => [i.dataset.open, i.dataset.mark]));
   if (!mine && !kept) seen = { ...now };  // The first visit anywhere counts every system as seen, so nothing opens tagged.
   else {
     seen = {};
     new Set([...Object.keys(mine || {}), ...Object.keys(kept || {})]).forEach(slug => {
-      const a = (kept || {})[slug], b = (mine || {})[slug];
+      const a = read[slug], b = (mine || {})[slug];
       seen[slug] = a === now[slug] || b === now[slug] ? now[slug] : (a ?? b);
     });
   }

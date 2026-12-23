@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="chart-session-names" viewBox="0 0 826 1144" role="img" aria-label="Session Names" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:826px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-session-names" viewBox="0 0 826 1115" role="img" aria-label="Session Names" style="font-family:'SF Pro Text',system-ui,-apple-system,'Segoe UI',sans-serif;max-width:826px;width:100%;height:auto">
 <style>.chart-session-names { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --box: #ffffff; --shade: rgba(0,0,0,.13); --good: #059669; --bad: #e11d48; --loop: #4f46e5; --miss: #d97706; --help: #71717a; --system: #c026d3; } @media (prefers-color-scheme: dark) { .chart-session-names { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --box: #232326; --shade: rgba(0,0,0,.6); --good: #34d399; --bad: #f43f5e; --loop: #818cf8; --miss: #fbbf24; --help: #a1a1aa; --system: #e879f9; } } [data-mode=light] .chart-session-names, [data-theme=light] .chart-session-names { --ink: #0a0a0a; --onink: #ffffff; --text: #0a0a0a; --soft: #5c5c61; --film: #f4f4f5; --label: #ffffff; --box: #ffffff; --shade: rgba(0,0,0,.13); --good: #059669; --bad: #e11d48; --loop: #4f46e5; --miss: #d97706; --help: #71717a; --system: #c026d3; } [data-mode=dark] .chart-session-names, [data-theme=dark] .chart-session-names { --ink: #ededed; --onink: #0a0a0a; --text: #ededed; --soft: #98989d; --film: #19191b; --label: #0a0a0a; --box: #232326; --shade: rgba(0,0,0,.6); --good: #34d399; --bad: #f43f5e; --loop: #818cf8; --miss: #fbbf24; --help: #a1a1aa; --system: #e879f9; }</style>
 <defs><marker id="session-names-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--good)"/></marker><marker id="session-names-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--bad)"/></marker><marker id="session-names-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--loop)"/></marker><marker id="session-names-miss" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--miss)"/></marker><marker id="session-names-help" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--help)"/></marker><filter id="session-names-lift" x="-20%" y="-25%" width="140%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="5" style="flood-color:var(--shade)"/></filter></defs>
-<rect width="826" height="1144" style="fill:var(--label)"/>
+<rect width="826" height="1115" style="fill:var(--label)"/>
 <text x="24" y="27" style="fill:var(--text);font-size:15px;font-weight:700;letter-spacing:-.01em">Session Names</text>
 <g transform="translate(0 52)"><circle cx="32.0" cy="-4.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(27.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g><circle cx="32" cy="-4" r="7.5" style="fill:none;stroke:var(--bad);stroke-width:1.6"/><text x="46" y="0" style="fill:var(--soft);font-size:10.5px">The Stock: Wrong Names (Keep It Low)</text><circle cx="280.0" cy="-4.0" r="7.5" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(275.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g><path d="M291 -4L303 -4" style="fill:none;stroke:var(--good);stroke-width:2.4"/><path d="M302 -8L309 -4L302 0z" style="fill:var(--good)"/><text x="314" y="0" style="fill:var(--soft);font-size:10.5px">Helps the Goal</text><circle cx="419.0" cy="-4.0" r="7.5" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(414.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g><path d="M430 -4L442 -4" style="fill:none;stroke:var(--bad);stroke-width:2.4"/><path d="M441 -8L448 -4L441 0z" style="fill:var(--bad)"/><text x="453" y="0" style="fill:var(--soft);font-size:10.5px">Works Against the Goal</text><circle cx="605.0" cy="-4.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(600.5 -8.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g><path d="M616 -4L628 -4" style="fill:none;stroke:var(--loop);stroke-width:1.3"/><path d="M627 -8L634 -4L627 0z" style="fill:var(--loop)"/><text x="639" y="0" style="fill:var(--soft);font-size:10.5px">A Feedback Loop</text><circle cx="32.0" cy="16.0" r="6.9" style="fill:none;stroke:var(--miss);stroke-width:1.2;stroke-dasharray:2.4 2"/><g transform="translate(27.5 11.5) scale(0.375)" style="fill:none;stroke:var(--miss);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></g><path d="M43 16L55 16" style="fill:none;stroke:var(--miss);stroke-width:1.3;stroke-dasharray:3 3"/><path d="M54 12L61 16L54 20z" style="fill:var(--miss)"/><text x="66" y="20" style="fill:var(--soft);font-size:10.5px">A Missing Loop</text><circle cx="171.0" cy="16.0" r="7.5" style="fill:var(--help);fill-opacity:.15"/><g transform="translate(166.5 11.5) scale(0.375)" style="fill:none;stroke:var(--help);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g><text x="185" y="20" style="fill:var(--soft);font-size:10.5px">A Tool</text><circle cx="242.0" cy="16.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(237.5 11.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 5h10l5 7-5 7H7l-5-7z"/></g><text x="256" y="20" style="fill:var(--soft);font-size:10.5px">A Gate: Only a Yes Goes On</text><circle cx="431.0" cy="16.0" r="7.5" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(426.5 11.5) scale(0.375)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g><text x="445" y="20" style="fill:var(--soft);font-size:10.5px">Another System</text></g><g transform="translate(0 46)">
 <path d="M211.0 174.0L211.0 220.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#session-names-bad)"/>
-<path d="M211.0 608.0L211.0 654.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#session-names-good)"/>
-<path d="M211.0 759.0L211.0 805.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#session-names-good)"/>
-<path d="M211.0 925.0L211.0 971.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#session-names-good)"/>
-<path d="M348.0 701.0L447.0 701.0Q457.0 701.0 457.0 691.0L457.0 424.0Q457.0 414.0 447.0 414.0L349.0 414.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#session-names-loop)"/>
-<path d="M348.0 865.0L447.0 865.0Q457.0 865.0 457.0 855.0L457.0 424.0Q457.0 414.0 447.0 414.0L349.0 414.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#session-names-loop)"/>
-<path d="M531.0 712.0L348.0 712.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#session-names-loop)"/>
+<path d="M211.0 594.0L211.0 640.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#session-names-good)"/>
+<path d="M211.0 745.0L211.0 791.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#session-names-good)"/>
+<path d="M211.0 896.0L211.0 942.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#session-names-good)"/>
+<path d="M348.0 687.0L447.0 687.0Q457.0 687.0 457.0 677.0L457.0 417.0Q457.0 407.0 447.0 407.0L349.0 407.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#session-names-loop)"/>
+<path d="M329.0 843.5L447.0 843.5Q457.0 843.5 457.0 833.5L457.0 417.0Q457.0 407.0 447.0 407.0L349.0 407.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#session-names-loop)"/>
+<path d="M531.0 698.0L348.0 698.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#session-names-loop)"/>
 <rect x="103.0" y="72.0" width="216" height="99" rx="14" style="fill:var(--box);filter:url(#session-names-lift)"/>
 <circle cx="121.0" cy="87.0" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(115.6 81.6) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
 <text x="135.0" y="90.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 1 · Adds to the Stock</text>
@@ -18,72 +18,70 @@
 <text x="211.0" y="125.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The app names a new chat in its own</text>
 <text x="211.0" y="140.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">style, and a chat moves on to</text>
 <text x="211.0" y="155.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">another subject.</text>
-<rect x="76.0" y="223.0" width="270" height="382" rx="14" style="fill:var(--box);filter:url(#session-names-lift);stroke:var(--bad);stroke-width:2.6"/>
+<rect x="76.0" y="223.0" width="270" height="368" rx="14" style="fill:var(--box);filter:url(#session-names-lift);stroke:var(--bad);stroke-width:2.6"/>
 <circle cx="94.0" cy="238.0" r="9.0" style="fill:var(--bad);fill-opacity:.15"/><g transform="translate(88.6 232.6) scale(0.450)" style="fill:none;stroke:var(--bad);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g>
 <text x="108.0" y="241.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 2 · The Stock: Keep It Low</text>
 <text x="211.0" y="261.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Wrong Names</text>
 <text x="211.0" y="276.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">They break the owner&#x27;s style or no</text>
 <text x="211.0" y="291.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">longer say what the chat is about.</text>
-<rect x="86.0" y="307.0" width="250.0" height="288.0" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
+<rect x="86.0" y="307.0" width="250.0" height="274.5" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
 <circle cx="99.0" cy="319.5" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(94.5 315.0) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
 <text x="111.0" y="323.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Shows the name</text>
 <text x="211.0" y="341.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Name Reminder</text>
 <text x="211.0" y="354.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">It puts the live name in front of</text>
 <text x="211.0" y="368.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">every turn, with what is wrong</text>
 <text x="211.0" y="381.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">with it.</text>
-<rect x="94.0" y="392.5" width="234.0" height="101.0" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
+<rect x="94.0" y="392.5" width="234.0" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
 <circle cx="107.0" cy="405.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(102.5 400.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
 <text x="119.0" y="408.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">1 · A Feedback Loop · Teaches</text>
 <text x="211.0" y="426.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Owner Renames</text>
-<text x="211.0" y="440.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">A name the owner types over one of</text>
-<text x="211.0" y="453.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">Claude&#x27;s is logged and shown to new</text>
-<text x="211.0" y="467.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">sessions as the way to do it. It has</text>
-<text x="211.0" y="480.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">not been needed yet.</text>
-<rect x="94.0" y="499.5" width="234.0" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
-<circle cx="107.0" cy="512.0" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(102.5 507.5) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="119.0" y="515.5" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Feedback Loop · Warns</text>
-<text x="211.0" y="533.5" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Session Start Report</text>
-<text x="211.0" y="547.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">It names the misses and the hook&#x27;s</text>
-<text x="211.0" y="560.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">own errors from the past week. It</text>
-<text x="211.0" y="574.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">has not been needed yet.</text>
-<rect x="103.0" y="974.0" width="216" height="84" rx="14" style="fill:var(--box);filter:url(#session-names-lift)"/>
-<circle cx="121.0" cy="989.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(115.6 983.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
-<text x="135.0" y="992.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 3 · Takes From the Stock</text>
-<text x="211.0" y="1012.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Renamed Chats</text>
-<text x="211.0" y="1027.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The name says what the</text>
-<text x="211.0" y="1042.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">chat is about now.</text>
-<path class="hex" d="M99.7 663.2Q103.0 657.0 110.0 657.0L312.0 657.0Q319.0 657.0 322.3 663.2L341.7 700.3Q345.0 706.5 341.7 712.7L322.3 749.8Q319.0 756.0 312.0 756.0L110.0 756.0Q103.0 756.0 99.7 749.8L80.3 712.7Q77.0 706.5 80.3 700.3Z" style="fill:var(--box);filter:url(#session-names-lift);stroke:var(--loop);stroke-width:2"/>
-<circle cx="121.0" cy="672.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(115.6 666.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 5h10l5 7-5 7H7l-5-7z"/></g>
-<text x="135.0" y="675.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Gate</text>
-<text x="211.0" y="695.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Style Check</text>
-<text x="211.0" y="710.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It refuses to end a turn whose name</text>
-<text x="211.0" y="725.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">breaks the style, up to twice, then</text>
-<text x="211.0" y="740.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">logs the miss.</text>
-<path class="hex" d="M100.1 814.4Q103.0 808.0 110.0 808.0L312.0 808.0Q319.0 808.0 321.9 814.4L342.1 858.6Q345.0 865.0 342.1 871.4L321.9 915.6Q319.0 922.0 312.0 922.0L110.0 922.0Q103.0 922.0 100.1 915.6L79.9 871.4Q77.0 865.0 79.9 858.6Z" style="fill:var(--box);filter:url(#session-names-lift);stroke:var(--loop);stroke-width:2"/>
-<circle cx="121.0" cy="823.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(115.6 817.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 5h10l5 7-5 7H7l-5-7z"/></g>
-<text x="135.0" y="826.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Gate</text>
-<text x="211.0" y="846.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Forced Look</text>
-<text x="211.0" y="861.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">After 8 prompts with no rename, the</text>
-<text x="211.0" y="876.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">name must be set or confirmed again,</text>
-<text x="211.0" y="891.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">since a script cannot read meaning.</text>
-<text x="211.0" y="906.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It has not been needed yet.</text>
-<rect x="534.0" y="657.0" width="216" height="99" rx="14" style="fill:var(--box);filter:url(#session-names-lift)"/>
-<circle cx="552.0" cy="672.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(546.6 666.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="566.0" y="675.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
-<text x="642.0" y="695.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Setup Sync</text>
-<text x="642.0" y="710.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Every hour it copies the hook, its</text>
-<text x="642.0" y="725.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">settings lines and the naming rule</text>
-<text x="642.0" y="740.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">to the other machines.</text>
+<text x="211.0" y="440.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">A name the owner types over one</text>
+<text x="211.0" y="453.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">of Claude&#x27;s is logged and shown</text>
+<text x="211.0" y="467.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">to new sessions as an example.</text>
+<rect x="94.0" y="486.0" width="234.0" height="87.5" rx="11" style="fill:var(--loop);fill-opacity:.09"/>
+<circle cx="107.0" cy="498.5" r="7.5" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(102.5 494.0) scale(0.375)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="119.0" y="502.0" style="fill:var(--soft);font-size:9.5px;font-weight:600;letter-spacing:.02em">2 · A Feedback Loop · Warns</text>
+<text x="211.0" y="520.0" text-anchor="middle" style="fill:var(--text);font-size:11.5px;font-weight:600">Session Start Report</text>
+<text x="211.0" y="533.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">It names the misses and</text>
+<text x="211.0" y="547.0" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">the hook&#x27;s own errors</text>
+<text x="211.0" y="560.5" text-anchor="middle" style="fill:var(--soft);font-size:10.5px">from the past week.</text>
+<rect x="103.0" y="945.0" width="216" height="84" rx="14" style="fill:var(--box);filter:url(#session-names-lift)"/>
+<circle cx="121.0" cy="960.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(115.6 954.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="135.0" y="963.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Step 3 · Takes From the Stock</text>
+<text x="211.0" y="983.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Renamed Chats</text>
+<text x="211.0" y="998.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">The name says what the</text>
+<text x="211.0" y="1013.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">chat is about now.</text>
+<path class="hex" d="M99.7 649.2Q103.0 643.0 110.0 643.0L312.0 643.0Q319.0 643.0 322.3 649.2L341.7 686.3Q345.0 692.5 341.7 698.7L322.3 735.8Q319.0 742.0 312.0 742.0L110.0 742.0Q103.0 742.0 99.7 735.8L80.3 698.7Q77.0 692.5 80.3 686.3Z" style="fill:var(--box);filter:url(#session-names-lift);stroke:var(--loop);stroke-width:2"/>
+<circle cx="121.0" cy="658.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(115.6 652.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 5h10l5 7-5 7H7l-5-7z"/></g>
+<text x="135.0" y="661.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Gate</text>
+<text x="211.0" y="681.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Style Check</text>
+<text x="211.0" y="696.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It refuses to end a turn whose name</text>
+<text x="211.0" y="711.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">breaks the style, up to twice, then</text>
+<text x="211.0" y="726.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">logs the miss.</text>
+<path class="hex" d="M118.7 800.2Q122.0 794.0 129.0 794.0L293.0 794.0Q300.0 794.0 303.3 800.2L322.7 837.3Q326.0 843.5 322.7 849.7L303.3 886.8Q300.0 893.0 293.0 893.0L129.0 893.0Q122.0 893.0 118.7 886.8L99.3 849.7Q96.0 843.5 99.3 837.3Z" style="fill:var(--box);filter:url(#session-names-lift);stroke:var(--loop);stroke-width:2"/>
+<circle cx="140.0" cy="809.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(134.6 803.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 5h10l5 7-5 7H7l-5-7z"/></g>
+<text x="154.0" y="812.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Gate</text>
+<text x="211.0" y="832.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Forced Look</text>
+<text x="211.0" y="847.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">After 8 prompts with no</text>
+<text x="211.0" y="862.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">rename, the name must be</text>
+<text x="211.0" y="877.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">set or confirmed again.</text>
+<rect x="534.0" y="643.0" width="216" height="99" rx="14" style="fill:var(--box);filter:url(#session-names-lift)"/>
+<circle cx="552.0" cy="658.0" r="9.0" style="fill:var(--system);fill-opacity:.15"/><g transform="translate(546.6 652.6) scale(0.450)" style="fill:none;stroke:var(--system);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="566.0" y="661.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Tool</text>
+<text x="642.0" y="681.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Setup Sync</text>
+<text x="642.0" y="696.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">Every hour it copies the hook, its</text>
+<text x="642.0" y="711.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">settings lines and the naming rule</text>
+<text x="642.0" y="726.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">to the other machines.</text>
 <rect x="193.6" y="188.0" width="34.8" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="211.0" y="200.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
-<rect x="196.4" y="773.0" width="29.1" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="211.0" y="785.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Yes</text>
-<rect x="162.2" y="939.0" width="97.5" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="211.0" y="951.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Yes, is renamed</text>
-<rect x="366.6" y="680.5" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="404.0" y="693.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">No, refuses</text>
-<rect x="365.1" y="856.0" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="402.5" y="868.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">No, refuses</text>
-<rect x="398.1" y="703.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="421.2" y="715.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Copies</text>
+<rect x="196.4" y="759.0" width="29.1" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="211.0" y="771.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Yes</text>
+<rect x="162.2" y="910.0" width="97.5" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="211.0" y="922.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Yes, is renamed</text>
+<rect x="366.6" y="666.5" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="404.0" y="679.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">No, refuses</text>
+<rect x="355.6" y="834.5" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="393.0" y="847.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">No, refuses</text>
+<rect x="398.1" y="689.0" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="421.2" y="701.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Copies</text>
 </g></svg>
