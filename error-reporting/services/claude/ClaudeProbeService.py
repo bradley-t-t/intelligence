@@ -541,7 +541,9 @@ def apply(payload):
 
 
 CLAUDE_DIR = os.path.join(HOME, ".claude")
-SETUP_DIRS = ("skills", "hooks")
+SETUP_DIRS = ("skills", "hooks", "output-styles", "commands", "agents")
+# The settings that must read the same on every machine. They are compared, never written.
+SHARED_SETTINGS = ("attribution", "includeCoAuthoredBy", "outputStyle", "skillOverrides")
 # The desktop app syncs this folder itself. Nothing here lists it or writes under it,
 # whatever a skip list says.
 APP_SKILLS = "skills/synced/"
@@ -590,7 +592,7 @@ def note_files(notes):
 
 
 def setup_files(skip, notes=None):
-    """Each skill and hook file not skipped, as path under ~/.claude -> sha256, mtime and mode, and
+    """Each file in SETUP_DIRS not skipped, as path under ~/.claude -> sha256, mtime and mode, and
     the notes: from ~/<notes> on the Mac mini, from ~/.claude/mac-notes on a machine they are copied to."""
     files = note_files(notes) if notes else {}
     for top in SETUP_DIRS + (() if notes else (NOTES_TOP,)):
@@ -685,6 +687,7 @@ def setup_list(skip, notes=None):
     settings = read_json(settings_path, {}) or {}
     return {"at": time.time(), "files": setup_files(skip, notes),
             "sections": sections, "hooks": setup_hooks(settings, skip),
+            "shared_settings": {key: settings.get(key) for key in SHARED_SETTINGS},
             # Every hook in settings.json, skip list or no, so a check that has to see one the sync
             # never compares (the PC's finish-loop entries, wrapped for Git Bash) reads these.
             "hook_names": [entry["name"] for entry in setup_hooks(settings, [])], "claude_md": text,

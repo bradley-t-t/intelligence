@@ -15,6 +15,7 @@ skills/synced/**                 # the desktop app's own skill sync; never writt
 *credentials*                    # sign-ins
 pc:hook:*:finish-loop.py         # the PC's two finish-loop entries, wrapped for Git Bash
 pc:skills/domebreak-release/**   # PC-only project skill
+*.[bn][ae][kw]*                  # a .bak or .new copy beside the real file
 **/__pycache__/**                # Python's compiled copies
 *.[tT]rash*/**                   # a trashed skill or hook is not live on the Mac mini and is never live elsewhere
 skills/conventions/stats.json    # per-machine run state of the skill
@@ -25,6 +26,6 @@ pi,pc:hooks/block-computer-use.py   # Macs only: its advice names their tools
 pi,pc:hook:*:block-computer-use.py  # its settings entry
 
 # Extras removed in apply mode (moved to ~/.claude/state/claude-sync-archive/<date>/). At most 10
-# lines, each naming exactly one file under skills/ or hooks/, or one hook entry, with no wildcard.
+# lines, each naming exactly one file the sync carries, or one hook entry, with no wildcard.
 
 end                              # the last line: a copy cut off before it is never used

@@ -468,6 +468,8 @@ def measure(row, now):
             if n > cap:
                 overs.append((shown(path), n, [path]))
         return unit, cap, overs
+    if unit == "count" and cap == 0:  # nothing may be here, so each entry is named
+        return unit, cap, [(shown(path), 1, []) for path in items]
     if unit == "count":
         # Entries are only counted. Their ages are read (a walk of each folder) only to pick what
         # an archive row moves, never for a report row or a row under its cap.
@@ -819,6 +821,11 @@ def caps_machine(device):
     return {"mac": "mac", "windows": "pc"}.get(device["kind"], device["name"].lower())
 
 
+def rows_for(rows, machine):
+    """The caps.json rows one machine takes: its own, and the ones for "all"."""
+    return [r for r in rows if r.get("machine") in (machine, "all")]
+
+
 def run_caps(device, rows, dry, deferred=None):
     """Counts one machine's caps where it lives. Returns the lines it printed."""
     if device.get("local"):
@@ -836,16 +843,17 @@ def run_caps(device, rows, dry, deferred=None):
 
     if device["kind"] == "windows":
         # The PC keeps its copy; it is sent again only when it is missing or differs from this one.
-        argv = ssh(device) + ["python %s caps --rows %s --expect %s" % (
-            REMOTE_CAPS, payload, hashlib.sha256(source).hexdigest())]
-        lines, result = ask(argv, None)
+        # The rows go in on stdin: cmd.exe cuts a command line off at 8,191 characters.
+        argv = ssh(device) + ["python %s caps --rows - --expect %s" % (
+            REMOTE_CAPS, hashlib.sha256(source).hexdigest())]
+        lines, result = ask(argv, payload.encode())
         if not any(l.startswith("@caps over=") for l in lines):
             copy = subprocess.run(["scp", "-q"] + connect_opts(device) +
                                   [os.path.abspath(__file__), "%s:%s" % (device["ssh"], REMOTE_CAPS)],
                                   capture_output=True, text=True, timeout=120)
             if copy.returncode != 0:
                 raise RuntimeError((copy.stderr or "scp failed").strip()[-300:])
-            lines, result = ask(argv, None)
+            lines, result = ask(argv, payload.encode())
     else:
         lines, result = ask(ssh(device) + ["python3 - caps --rows %s" % payload], source)
     if not any(l.startswith("@caps over=") for l in lines):
@@ -927,7 +935,7 @@ def report_row(key):
 def caps_for(device, rows, dry, saved, now):
     """One machine's count: its lines and @caps numbers, or why it failed (never affects the clean).
     A row slower than SLOW_ROW is counted once a day after 02:00 and carried in between."""
-    rows = [r for r in rows if r.get("machine") == caps_machine(device)]
+    rows = rows_for(rows, caps_machine(device))
     if not rows:
         return None
     before = saved.get("rows") if isinstance(saved, dict) and isinstance(saved.get("rows"), dict) else {}
@@ -1042,13 +1050,14 @@ def clean_and_count(device, entry, now, dry, force, rows, caps_dry, saved):
         return line, None
     if line and (line.startswith(device["name"] + ": not reached") or
                  line.startswith(device["name"] + ": could not be read")):
-        mine = [r for r in rows if r.get("machine") == caps_machine(device)]
+        mine = rows_for(rows, caps_machine(device))
         return line, ({"error": "asleep", "of": len(mine)} if mine else None)
     return line, caps_for(device, rows, caps_dry, saved, now)
 
 
 def caps_main(argv):
-    """`caps <machine>` reads caps.json beside this file; `caps --rows <base64>` is how ssh calls it."""
+    """`caps <machine>` reads caps.json beside this file; `caps --rows <base64>` is how ssh calls it,
+    with - for base64 on stdin."""
     if argv[:1] == ["--rows"] and len(argv) > 1:
         if argv[2:3] == ["--expect"]:
             with open(os.path.abspath(__file__), "rb") as handle:
@@ -1056,7 +1065,7 @@ def caps_main(argv):
             if argv[3:4] != [mine]:
                 print("@caps stale: this copy differs from the Pi's")
                 return 0
-        spec = json.loads(base64.b64decode(argv[1]).decode())
+        spec = json.loads(base64.b64decode(sys.stdin.read() if argv[1] == "-" else argv[1]).decode())
         rows, dry, deferred = spec.get("caps", []), spec.get("dry", True), spec.get("deferred")
     else:
         try:
@@ -1065,7 +1074,7 @@ def caps_main(argv):
             print("@caps skipped: %s" % error)
             return 0
         machine = argv[0] if argv else "pi"
-        rows, deferred = [r for r in rows if r.get("machine") == machine], None
+        rows, deferred = rows_for(rows, machine), None
     print("\n".join(count_caps(rows, dry, deferred if isinstance(deferred, list) else None)[0]))
     return 0
 
