@@ -2189,7 +2189,7 @@
       "slug": "locust",
       "name": "Local Model Swarm",
       "project": "Claude Setup",
-      "goal": "Get small tasks and long reading done on the owner's own computer instead of on Claude usage, for every session and every routine that can use it, with whoever started the work reading each result before it counts.",
+      "goal": "Get small tasks and long reading done on the owner's own computer instead of on Claude usage, for every routine that can use it and every session the owner asks to, with whoever started the work reading each result before it counts.",
       "stock": "An open task is one small piece of work given to the swarm whose result the session has not taken yet. Each one should pass through, either taken, replaced by a smaller task or reported as not done.",
       "keep": "moving",
       "files": ["~/.claude/skills/locust/", "~/Locust/ (made by a run)", "intelligence:error-reporting/constants/disks/caps.json", "llama.cpp on the PC, which serves Muse Glimmer at 127.0.0.1:10100", "~/.claude/hooks/routine-locust.py"],
@@ -2205,7 +2205,7 @@
           ["stuck", "Stuck Worker Stop\nA worker that repeats\nitself or runs past\nfifteen minutes is ended.", 2, 2, "check"],
           ["tries", "Check and Retry\nThe runner runs the check, and\nshows what failed to the next\ntry. There are three tries.", 3, 0, "gate"],
           ["review", "Manager's Review\nThe session or routine reads\nevery result that passed and\nsends a thin one back.", 3, 2, "gate"],
-          ["guide", "Who Does What\nEvery turn outside an orchestrate run is told\nwhen to use the workers, and long output goes to them.", 0, 3, "check"],
+          ["guide", "Who Does What\nEvery routine turn is told when to use the\nworkers. A session uses them only when asked.", 0, 3, "check"],
           ["past", "Past Runs\nEach run first reads the\nlessons, the last five\nruns and later commits\nthat touched their work.", 0, 2, "check", "skill-lessons"],
           ["caps", "Run Folders Capped\nDisk Upkeep keeps the newest run\nfolders on each machine and archives\nthe rest.", 1, 0, "check", "disk-upkeep"],
           ["nightly", "Handover Fix\nThe review counts what each\nroutine hands over but changes\nnone, so Claude reads what the PC could.", 1, 3, "miss", "nightly-review"],
@@ -2228,6 +2228,41 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-22T22:10",
+          "why": "Your chats no longer send work to the local model on their own, because you want that only through the swarm, so only routines are told to use it.",
+          "nodes": [
+            ["split", "The Session or Routine\nIt plans the work and splits it into\nsmall tasks, each with a check that\na script can run.", 0, 1],
+            ["open", "Open Tasks\nThe session has not taken\ntheir results.", 1, 1, "stock"],
+            ["work", "Worker Agents\nOne at a time runs on the PC's\nlocal model, in its own copy\nof the files.", 2, 1],
+            ["take", "Taken Work\nThe change is in the worktree\nand lands through ship.", 3, 1, "part", "ship"],
+            ["door", "Task Door\nIt refuses a task with no check,\na shared file, or a check that\npasses before any work is done.", 0, 0, "gate"],
+            ["limits", "Worker Limits\nA worker runs only its\nlisted commands in its own\ncopy, with no web. Changes\nto other files are undone.", 2, 0, "check"],
+            ["stuck", "Stuck Worker Stop\nA worker that repeats\nitself or runs past\nfifteen minutes is ended.", 2, 2, "check"],
+            ["tries", "Check and Retry\nThe runner runs the check, and\nshows what failed to the next\ntry. There are three tries.", 3, 0, "gate"],
+            ["review", "Manager's Review\nThe session or routine reads\nevery result that passed and\nsends a thin one back.", 3, 2, "gate"],
+            ["guide", "Who Does What\nEvery turn outside an orchestrate run is told\nwhen to use the workers, and long output goes to them.", 0, 3, "check"],
+            ["past", "Past Runs\nEach run first reads the\nlessons, the last five\nruns and later commits\nthat touched their work.", 0, 2, "check", "skill-lessons"],
+            ["caps", "Run Folders Capped\nDisk Upkeep keeps the newest run\nfolders on each machine and archives\nthe rest.", 1, 0, "check", "disk-upkeep"],
+            ["nightly", "Handover Fix\nThe review counts what each\nroutine hands over but changes\nnone, so Claude reads what the PC could.", 1, 3, "miss", "nightly-review"],
+            ["reads", "Failed Reads Unraised\nA worker read cut short is only logged,\nso Claude pays for the reading until someone asks.", 3, 3, "miss"]
+          ],
+          "edges": [
+            ["split", "open", "Adds"],
+            ["open", "work", "Is worked"],
+            ["work", "take", "Is taken"],
+            ["limits", "work", "Limits", "info"],
+            ["stuck", "work", "Ends", "info"],
+            ["guide", "split", "Refuses", "info"],
+            ["past", "split", "Is read first", "info"],
+            ["caps", "work", "Archives old runs", "info"],
+            ["nightly", "split", "Not fixed", "miss"],
+            ["reads", "work", "Not raised", "miss"],
+            ["door", "split>open", "Refuses", "info"],
+            ["tries", "work>take", "Sends back", "info"],
+            ["review", "work>take", "Sends back", "info"]
+          ]
+        },
         {
           "until": "2026-12-22T21:10",
           "why": "Found a gap: worker reads that are cut short are only logged, because nothing counts or raises them, so Claude pays for reading the PC was meant to do until you ask.",
@@ -2292,39 +2327,6 @@
             ["door", "split>open", "Refuses", "info"],
             ["tries", "work>take", "Sends back", "info"],
             ["review", "work>take", "Sends back", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-21T17:30",
-          "why": "The swarm now runs on Muse Glimmer one worker at a time, because you chose it over Qwen and it fills the PC's memory, so each task takes longer but still costs no Claude usage.",
-          "nodes": [
-            ["split", "The Session or Routine\nIt plans the work and splits it into\nsmall tasks, each with a check that\na script can run.", 0, 1],
-            ["open", "Open Tasks\nThe session has not taken\ntheir results.", 1, 1, "stock"],
-            ["work", "Worker Agents\nFour at a time run on the PC's\nlocal model, each in its own copy\nof the files.", 2, 1],
-            ["take", "Taken Work\nThe change is in the worktree\nand lands through ship.", 3, 1, "part", "ship"],
-            ["door", "Task Door\nIt refuses a task with no check,\na shared file, or a check that\npasses before any work is done.", 0, 0, "check"],
-            ["limits", "Worker Limits\nA worker runs only its\nlisted commands in its own\ncopy, with no web. Changes\nto other files are undone.", 2, 0, "check"],
-            ["stuck", "Stuck Worker Stop\nA worker that repeats one step, keeps\ntrying what it is refused or runs past\nfour minutes is ended.", 2, 2, "check"],
-            ["tries", "Check and Retry\nThe runner runs the check, and\nshows what failed to the next\ntry. There are three tries.", 3, 0, "check"],
-            ["review", "Manager's Review\nThe session or routine reads\nevery result that passed and\nsends a thin one back.", 3, 2, "check"],
-            ["guide", "Who Does What\nEvery turn is told when to run the\nskill, and its long output goes to\nthe workers for notes it judges. A\nsession running the skill is refused\nwhen it edits a file itself.", 0, 3, "check"],
-            ["past", "Past Runs\nEach run first reads the\nlessons, the last five\nruns and later commits\nthat touched their work.", 0, 2, "check", "skill-lessons"],
-            ["caps", "Run Folders Capped\nDisk Upkeep keeps the newest run\nfolders on each machine and archives\nthe rest.", 1, 0, "check", "disk-upkeep"],
-            ["nightly", "Nightly Fix Not Made Yet\nThe review counts what each\nroutine hands over but\nchanges none, so Claude\nreads what the PC could.", 1, 3, "miss", "nightly-review"]
-          ],
-          "edges": [
-            ["split", "open", "Adds"],
-            ["open", "work", "Is worked"],
-            ["work", "take", "Is taken"],
-            ["door", "split>open", "Refuses", "info"],
-            ["limits", "work", "Limits", "info"],
-            ["stuck", "work", "Ends", "info"],
-            ["tries", "work", "Sends back", "info"],
-            ["review", "work>take", "Sends back", "info"],
-            ["guide", "split", "Refuses", "info"],
-            ["past", "split", "Is read first", "info"],
-            ["caps", "work", "Archives old runs", "info"],
-            ["nightly", "split", "Not fixed yet", "miss"]
           ]
         }
       ]
@@ -2967,7 +2969,7 @@
           ["read", "Daily Read\nEach evening one turn rules on every\nmessage the owner typed that day and\nopens at most 5 tickets.", 0, 1, "check"],
           ["count", "Ruling Count\nA message with no ruling is\nread again, and a ticket\nthat is not real is refused.", 1, 1, "check"],
           ["again", "Repeat Check\nA criticism made again after\nits ticket closed reopens it\nand asks for a stronger fix.", 2, 1, "check"],
-          ["second", "Weekly Second Look\nThe weekly judge rereads each\nclosed fix, so without it a weak\nfix could stand for good.", 0, 2, "miss", "systems-directory"],
+          ["second", "Second Look\nThe systems judge rereads each\nclosed fix, so without it a weak\nfix could stand for good.", 0, 2, "miss", "systems-directory"],
           ["door", "Failure Door\nA run that fails or leaves a message\nwith no ruling opens a ticket.", 1, 2, "check", "routine-failure-door"],
           ["approve", "Approval Hold\nA fix that would contact anyone\nwaits for the owner's yes.", 2, 2, "gate", "systems-directory"]
         ],
@@ -3176,7 +3178,7 @@
           ["sync", "Ticket Sync\nEach dashed box gets one open\nloop ticket before the build.", 1, 2],
           ["stock", "Missing Loops", 2, 1, "stock"],
           ["build", "Continuous Build\nWhile a loop waits, a turn\nbuilds the worst two and\nlands them through /ship.", 3, 0, "part", ["ship", "pi-install", "routine-failure-door"]],
-          ["proof", "Judge's Proof\nIn its weekly pass the judge\ndraws a built loop as a\ncheck once a run proves it.", 2, 3, "check"],
+          ["proof", "Judge's Proof\nTwice a day the judge\ndraws a built loop as a\ncheck once a run proves it.", 2, 3, "check"],
           ["idle", "Idle Skip\nNo turn starts when no loop\nwaits, or when nothing changed\nsince a run that built nothing.", 0, 0, "check"],
           ["owner", "Owner Never Asked\nA question the builder writes goes\nback to the queue, so no loop\never waits on the owner.", 1, 0, "part"],
           ["early", "Proof Run\nOnce a loop is live, the\nbuilder starts its job's\nreal run, unless that would\ncontact or repeat something.", 0, 0, "check"],
@@ -3203,6 +3205,43 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-22T22:10",
+          "why": "The judge now rules on built loops at 6 AM and 6 PM, because a finished loop counted as missing until the next weekly pass, so the missing count drops the same day a loop is proven.",
+          "nodes": [
+            ["charts", "System Charts\nThe judge draws each loop a\nsystem lacks as a dashed box.", 0, 3, "part", "systems-directory"],
+            ["gap", "Gap Count\nThe judge raises a week\nno loop ticket closes, a\nbox with no ticket and a\nloop unbuilt for 3 days.", 2, 0, "check", "systems-directory"],
+            ["guard", "Builder Guard\nThe run script reports a\nmissing loop's box that\na loop branch changed.", 0, 0, "check"],
+            ["shared", "Shared Fixes\nGaps with one cause are built\nonce, with a check at the door.", 0, 0, "check"],
+            ["sync", "Ticket Sync\nEach dashed box gets one open\nloop ticket before the build.", 1, 2],
+            ["stock", "Missing Loops", 2, 1, "stock"],
+            ["build", "Continuous Build\nWhile a loop waits, a turn\nbuilds the worst two and\nlands them through /ship.", 3, 0, "part", ["ship", "pi-install", "routine-failure-door"]],
+            ["proof", "Judge's Proof\nIn its weekly pass the judge\ndraws a built loop as a\ncheck once a run proves it.", 2, 3, "check"],
+            ["idle", "Idle Skip\nNo turn starts when no loop\nwaits, or when nothing changed\nsince a run that built nothing.", 0, 0, "check"],
+            ["owner", "Owner Never Asked\nA question the builder writes goes\nback to the queue, so no loop\never waits on the owner.", 1, 0, "part"],
+            ["early", "Proof Run\nOnce a loop is live, the\nbuilder starts its job's\nreal run, unless that would\ncontact or repeat something.", 0, 0, "check"],
+            ["harm", "Harm Test\nThe judge draws a missing loop\nonly when it can name its harm.", 1, 1, "gate", "systems-directory"],
+            ["decline", "Not Worth Building\nThe builder declines a loop not worth its\ncost or one that brings back a removed\nthing. The judge rules on it.", 3, 1, "check"],
+            ["approve", "Approval Hold\nA loop that would contact\nanyone waits for the owner's\nyes on the Approvals page.", 2, 2, "gate", "systems-directory"]
+          ],
+          "edges": [
+            ["charts", "sync", "Are read", "info"],
+            ["sync", "stock", "Opens a ticket"],
+            ["stock", "gap", "Is counted", "info"],
+            ["guard", "build", "Limits", "info"],
+            ["shared", "build", "Groups", "info"],
+            ["build", "proof", "Labels built", "info"],
+            ["build", "owner", "Writes a question", "info"],
+            ["early", "proof", "Starts it", "info"],
+            ["idle", "build", "Skips", "info"],
+            ["decline", "build", "Limits", "info"],
+            ["stock", "build", "Is read", "info"],
+            ["stock", "proof", "Is proven", "flow", 120],
+            ["stock", "decline", "Is ruled out", "flow"],
+            ["harm", "sync>stock", "Refuses", "info"],
+            ["approve", "stock>proof", "Holds", "info"]
+          ]
+        },
         {
           "until": "2026-12-22",
           "why": "The builder turns down any fix that would bring back something you removed, because removals must stick, so nothing you deleted returns through a new loop.",
@@ -3255,43 +3294,6 @@
             ["idle", "Idle Skip\nNo turn starts when no loop\nwaits, or when nothing changed\nsince a run that built nothing.", 3, 2, "check"],
             ["owner", "Owner Never Asked\nA question the builder writes goes\nback to the queue, so no loop\never waits on the owner.", 2, 2, "part"],
             ["early", "Proof Run\nOnce a loop is live, the\nbuilder starts its job's\nreal run, unless that\nwould send something.", 4, 1, "check"],
-            ["harm", "Harm Test\nThe judge draws a missing loop\nonly when it can name its harm.", 0, 2, "check", "systems-directory"],
-            ["decline", "Not Worth Building\nThe builder may decline a loop\nwith its reason, and only the\njudge rules on it.", 1, 2, "check"],
-            ["approve", "Approval Hold\nA loop that would contact\nanyone waits for the owner's\nyes on the Approvals page.", 1, 3, "part", "systems-directory"]
-          ],
-          "edges": [
-            ["charts", "sync", "Are read", "info"],
-            ["sync", "stock", "Opens a ticket"],
-            ["stock", "gap", "Is counted", "info"],
-            ["guard", "build", "Limits", "info"],
-            ["shared", "build", "Groups", "info"],
-            ["build", "proof", "Labels built", "info"],
-            ["build", "owner", "Writes a question", "info"],
-            ["early", "proof", "Starts it", "info"],
-            ["idle", "build", "Skips", "info"],
-            ["harm", "sync", "Limits", "info"],
-            ["decline", "build", "Limits", "info"],
-            ["stock", "build", "Is read", "info"],
-            ["stock", "proof", "Is proven", "flow", 120],
-            ["stock", "decline", "Is ruled out", "flow"],
-            ["approve", "build", "Holds", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-12T14:40",
-          "why": "The judge now reads built loops in one weekly pass, so a loop with no proof yet waits a week, not up to a day.",
-          "nodes": [
-            ["charts", "System Charts\nThe judge draws each loop a\nsystem lacks as a dashed box.", 0, 0, "part", "systems-directory"],
-            ["gap", "Gap Count\nThe judge's full pass raises a day\nno loop ticket closes, a dashed box\nwith no ticket, or a loop not built\nwithin 3 days. It has not been\nneeded yet.", 1, 0, "check", "systems-directory"],
-            ["guard", "Builder Guard\nThe run script reports a\nmissing loop's box that\na loop branch changed.", 2, 0, "check"],
-            ["shared", "Shared Fixes\nGaps with one cause are built\nonce, with a check at the door.", 3, 0, "check"],
-            ["sync", "Ticket Sync\nEach dashed box gets one open\nloop ticket before the build.", 0, 1],
-            ["stock", "Missing Loops", 1, 1, "stock"],
-            ["build", "Continuous Build\nWhile a loop waits, a turn\nbuilds the worst two and\nlands them through /ship.", 2, 1, "part", ["ship", "pi-install", "routine-failure-door"]],
-            ["proof", "Judge's Proof\nWhen a built loop's proof is due,\nthe judge draws it as a\ncheck once a run proves it, and\nwaits twice as long, up to a day,\neach time it finds no proof.", 3, 1, "check"],
-            ["idle", "Idle Skip\nNo turn starts when no loop\nwaits, or when nothing changed\nsince a run that built nothing.", 3, 2, "check"],
-            ["owner", "Owner Never Asked\nA question the builder writes goes\nback to the queue, so no loop\never waits on the owner.", 2, 2, "part"],
-            ["early", "Proof Run\nOnce a loop is live, the builder\nstarts its job's real run itself,\nunless the job would send\nsomething, and names that run.", 4, 1, "check"],
             ["harm", "Harm Test\nThe judge draws a missing loop\nonly when it can name its harm.", 0, 2, "check", "systems-directory"],
             ["decline", "Not Worth Building\nThe builder may decline a loop\nwith its reason, and only the\njudge rules on it.", 1, 2, "check"],
             ["approve", "Approval Hold\nA loop that would contact\nanyone waits for the owner's\nyes on the Approvals page.", 1, 3, "part", "systems-directory"]
