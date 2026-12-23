@@ -17,6 +17,8 @@ BEHIND_DAYS=3
 MAC_DAYS=8
 # Hours another session's pushed branch may cover a count before it is reported anyway.
 COVER_HOURS=24
+# A full pass never fits in the local model's 15 minutes, so trying it first only delays every pass.
+export LOCAL_FIRST=off
 
 mkdir -p "$LOGS" "$HOME_DIR"
 TODAY=$(date +%F)
