@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Counts overdue chat sessions on the Pi, the Mac mini and the MacBook.
 
-A session is working when its transcript in ~/.claude/projects changed in the last 15 minutes.
+A session is working when its transcript in ~/.claude/projects holds a message from the last 2 hours
+and its last message is not the reply that ends a turn.
 Its turn started at the owner's last prompt. It is overdue when that turn has run past the
 4-hour budget and no step on its task list was finished in the last hour. Every working session
 older than an hour is listed with how far it has got. The count wanted is 0.
@@ -19,7 +20,7 @@ import sys
 import time
 from datetime import datetime
 
-WORKING_SECONDS = 15 * 60
+WORKING_SECONDS = 2 * 3600
 BUDGET_SECONDS = 4 * 3600
 STEP_SECONDS = 3600
 LIST_SECONDS = 3600
@@ -48,12 +49,13 @@ def is_prompt(entry):
 
 
 def read_session(path, now):
-    turn = last_step = None
+    turn = last_step = last_seen = None
+    ended = False
     todos = []
     created, finished = set(), set()
     with open(path, errors="replace") as handle:
         for line in handle:
-            if '"user"' not in line and not any(tool in line for tool in TASK_TOOLS):
+            if '"user"' not in line and '"assistant"' not in line and not any(tool in line for tool in TASK_TOOLS):
                 continue
             try:
                 entry = json.loads(line)
@@ -62,6 +64,9 @@ def read_session(path, now):
             when = stamp(entry.get("timestamp"))
             if when is None:
                 continue
+            if entry.get("type") in ("user", "assistant"):
+                last_seen = when
+                ended = (entry.get("message") or {}).get("stop_reason") == "end_turn"
             if is_prompt(entry):
                 turn = when
                 continue
@@ -82,7 +87,9 @@ def read_session(path, now):
                     if args.get("taskId") not in finished:
                         last_step = when
                     finished.add(args.get("taskId"))
-    if turn is None:
+    # A hook can append a record to a finished session's file, so activity goes by its last message,
+    # and a session waiting on its helpers writes nothing for a while, so the window is wide.
+    if turn is None or ended or last_seen is None or now - last_seen > WORKING_SECONDS:
         return None
     total = len(todos) if todos else len(created)
     done = todos.count("completed") if todos else len(finished)
