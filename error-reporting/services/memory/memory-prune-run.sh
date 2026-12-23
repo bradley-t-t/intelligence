@@ -21,11 +21,14 @@ CLAUDE=$(command -v claude || echo "$HOME/.local/bin/claude")
 attention() { echo "ROUTINE-STATUS: attention $1"; exit 0; }
 
 [ -f "$PROMPT" ] || attention "no prompt at $PROMPT"
+# CLAUDE.md is counted on every run, a done week included, and raised at the end of the run.
+LONG=$(python3 "$SERVICE" rules) || attention "CLAUDE.md's lines could not be counted"
+rules_over() { [ -z "$LONG" ] || attention "$(echo "$LONG" | paste -sd ';' - | sed 's/;/; /g')"; }
 DUE=$(python3 "$SERVICE" due) || attention "whether a prune is due could not be read"
-if [ "$DUE" = done ]; then echo "done this week"; echo "ROUTINE-STATUS: ok"; exit 0; fi
+if [ "$DUE" = done ]; then echo "done this week"; rules_over; echo "ROUTINE-STATUS: ok"; exit 0; fi
 if ! python3 "$SERVICE" pull; then
   # The off-Pi watch already raises a Mac mini that stops answering, so it is not raised twice.
-  echo "the Mac mini does not answer; the next hour tries again"; echo "ROUTINE-STATUS: ok"; exit 0
+  echo "the Mac mini does not answer; the next hour tries again"; rules_over; echo "ROUTINE-STATUS: ok"; exit 0
 fi
 cd "$HOME_DIR/work" || attention "the copies could not be opened"
 timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions < <(printf '[SCHEDULED TASK memory-prune]\n\n'; cat "$PROMPT") > "$LOG" 2>&1
@@ -36,5 +39,6 @@ ls -t "$LOGS/$ID"-2*.log 2>/dev/null | tail -n +9 | xargs -r rm -f
 python3 "$SERVICE" push || attention "the pruned notes were not all sent to the Mac mini; the lines above say which"
 # A folder the prune could not bring under its cap is raised, not only written in its log.
 OVER=$(python3 "$SERVICE" over) || attention "whether the notes are under their caps could not be read"
-[ -z "$OVER" ] || attention "notes still over their cap after the prune: $(echo "$OVER" | paste -sd ';' - | sed 's/;/; /g')"
+[ -z "$OVER" ] || attention "notes still over their cap after the prune: $(echo "$OVER" | paste -sd ';' - | sed 's/;/; /g')${LONG:+; $(echo "$LONG" | paste -sd ';' - | sed 's/;/; /g')}"
+rules_over
 echo "ROUTINE-STATUS: ok"
