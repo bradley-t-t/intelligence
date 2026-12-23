@@ -57,6 +57,7 @@ ROUTES = {
 }
 EMPTY = re.compile(r"^\W*(n/?a|none|not tried|untried|skipped|same as above|unknown|did not try|not applicable)\b", re.I)
 CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.\w+|\+?\d[\d ().-]{8,}\d")
+SECRET = re.compile(r"[A-Za-z0-9_\-+=]{28,}")
 
 
 class Refused(RuntimeError):
@@ -269,6 +270,8 @@ def hand_off(number, given):
         find, replace = str(edit.get("find") or ""), str(edit.get("replace") or "")
         if len(find) < 12 or len(find) > 1500 or len(replace) > 1500 or find == replace:
             raise Refused("each edit needs a find of 12 to 1500 characters and a different replace of at most 1500")
+        if any(re.search(r"\d", word) and re.search(r"[A-Za-z]", word) and not re.match(r"trig_|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$", word) for word in SECRET.findall(find + " " + replace)):
+            raise Refused("an edit that holds a key or a token cannot go on a ticket")
         if set(CONTACT.findall(replace)) - set(CONTACT.findall(find)):
             raise Refused("a new address or number waits for the owner on the Approvals page, not a hand-off")
     for comment in tickets.comments([row["number"]])[row["number"]]:
@@ -334,9 +337,10 @@ def facts():
         elif labels & {"stalled", "handed-off", "exhausted"}:
             system = re.search(r"^Systems?:\s*([\w-]+)", row["body"], re.M)
             key = KEY.search(row["title"])
+            first = re.search(r"^Every run since (\S+) asked for attention", row["body"], re.M)
             stalls.append({"number": row["number"], "title": title_of(row), "checks": count,
                            "system": system.group(1) if system else "", "routine": key.group(1) if key else "",
-                           "since": tickets.stamp(since or row["created_at"])[:10],
+                           "since": (first.group(1) if first else tickets.stamp(since or row["created_at"]))[:10],
                            "state": "handed-off" if "handed-off" in labels else "stalled"})
     return {"alerts": alerts, "stalls": {"items": sorted(stalls, key=lambda item: item["since"])}}
 

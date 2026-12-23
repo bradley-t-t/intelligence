@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Systems Index</title>
-<meta name="claude:search" content="The Systems Index: every system that runs more than once, as a directory of cards by category and project. The home page shows what needs you (approvals, routines, changed systems, missing loops) and the weekly limit. Each system has its chart, loops, connections and what changed, with a list of every system beside it. Also a network of how systems connect, a daily recap and approvals. Top tabs and a search palette. Also called a systems map or systems directory.">
+<meta name="claude:search" content="The Systems Index: every system that runs more than once, as a directory of cards by category and project. The home page shows what needs you (alerts, approvals, routines, changed systems, missing loops) and the weekly limit. Each system has its chart, loops, connections and what changed, with a list of every system beside it. Also a network of how systems connect, a daily recap, alerts and approvals. Top tabs and a search palette. Also called a systems map or systems directory.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
 <style>
 /*THEME*/
@@ -101,6 +101,7 @@ i[data-lucide="search"]::before { content: "\2315"; } i[data-lucide="x"]::before
 .tabs a[aria-current] { background: var(--wash); color: var(--ink); }
 .tabs .n { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .tabs .tag { font-variant-numeric: tabular-nums; }
+.tabs a[aria-current] .tag.bad { background: var(--bad); color: var(--ground, var(--surface)); }
 .find { display: flex; align-items: center; gap: 10px; min-width: 220px; height: 36px; padding: 0 7px 0 12px; border: 1px solid var(--edge); border-radius: var(--control); background: var(--surface); color: var(--quiet); }
 .find:hover { background: var(--hover); color: var(--ink); }
 .find kbd { margin-left: auto; }
@@ -130,6 +131,14 @@ main { padding: 28px var(--gap) 72px; }
 .need b a:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 2px; }
 .read { font-size: 13px; white-space: nowrap; }
 .need .read { position: relative; z-index: 1; align-self: flex-start; margin-top: 12px; }
+#need-alerts { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 18px; padding: 14px 18px; }
+#need-alerts :is(.need-n, .lucide) { grid-row: 1 / span 2; }
+#need-alerts .lucide { grid-column: 3; color: var(--quiet); }
+#need-alerts b { margin: 0; align-self: end; }
+#need-alerts .need-s { margin-top: 1px; align-self: start; }
+#need-alerts[data-state="live"] { border-color: var(--bad); background: var(--bad-wash); }
+#need-alerts[data-state="live"] .need-n { color: var(--bad); }
+#need-alerts[data-state="live"] .need-s { color: var(--ink); }
 .limit { display: flex; flex-direction: column; padding: 16px 18px 18px; border: 1px solid var(--line); border-radius: var(--card); background: var(--surface); }
 .limit-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .limit-h h2 { font-size: 15px; }
@@ -175,6 +184,8 @@ input::placeholder, textarea::placeholder { color: var(--quiet); opacity: 1; }
 .card-f { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: auto; padding-top: 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
 .fact { display: inline-flex; align-items: center; gap: 6px; color: var(--quiet); }
 .fact svg.lucide { width: 13px; height: 13px; }
+.f-stall svg.lucide { color: var(--warn); }
+.f-stall.live, .f-stall.live svg.lucide { color: var(--bad); }
 .r-miss > .dot { background: none; border: 2px dashed var(--hue); width: 10px; height: 10px; }
 .nothing { margin-top: 24px; padding: 40px 24px; border: 1px dashed var(--edge); border-radius: var(--card); text-align: center; }
 .nothing .btn { margin-top: 14px; }
@@ -350,8 +361,8 @@ input::placeholder, textarea::placeholder { color: var(--quiet); opacity: 1; }
 .picked .nline { opacity: 0.08; }
 .picked .nline.near { stroke-width: 2; opacity: 1; }
 
-/* Recap and approvals: reading pages, kept to a comfortable width. */
-#view-recap, #view-approvals { max-width: 860px; }
+/* Recap, approvals and alerts: reading pages, kept to a comfortable width. */
+#view-recap, #view-approvals, #view-alerts { max-width: 860px; }
 .stack { display: grid; gap: 16px; margin-top: 28px; }
 .stack > h2 { margin-top: 20px; }
 .stack > h2:first-child { margin-top: 0; }
@@ -385,6 +396,22 @@ input::placeholder, textarea::placeholder { color: var(--quiet); opacity: 1; }
 .acts a { margin-left: auto; }
 .ask a, .fold-b a { display: inline-flex; align-items: center; gap: 6px; }
 .fold-b a { margin-top: 14px; }
+.ask dd a { font-size: inherit; }
+.picks { display: grid; gap: 12px; margin-top: 8px; }
+.picks li { display: grid; grid-template-columns: 232px minmax(0, 1fr); align-items: center; gap: 4px 24px; }
+.picks .btn { justify-content: center; min-width: 0; }
+.picks span { text-wrap: pretty; }
+.picks .tag { margin-left: 8px; }
+.picks li:last-child .btn { border-color: transparent; color: var(--quiet); }
+.sheet-h + .said, .ask > h2 + .said { margin-top: 4px; }
+.needs-l .said { text-wrap: pretty; }
+.own { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.own textarea { flex: 1 1 100%; min-height: 72px; padding: 10px 12px; border: 1px solid var(--edge); border-radius: var(--control); background: var(--surface); font-size: 16px; resize: vertical; }
+.own .none { align-self: center; }
+.sheet > .tried { margin: 20px 0 -14px; border-top: 1px solid var(--line); }
+.tried > summary { padding: 10px 0; }
+.tried .fold-b { padding: 0 0 18px 19px; }
+.tried p { text-wrap: pretty; overflow-wrap: anywhere; }
 
 /* What floats: the search palette, the dialog that starts a session, and the chart at full screen. */
 dialog { padding: 0; border: 1px solid var(--line); border-radius: var(--card); background: var(--float); color: var(--ink); box-shadow: var(--lift); }
@@ -475,7 +502,7 @@ dialog::backdrop { background: var(--veil); }
   .top-in { justify-content: space-between; }
   .find { width: 44px; height: 44px; padding: 0; justify-content: center; }
   .find span, .find kbd { display: none; }
-  .js .tabs { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--ground); }
+  .js .tabs { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; margin: 0; padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--ground); }
   .tabs a { position: relative; flex-direction: column; justify-content: center; gap: 2px; height: 56px; padding: 0; font-size: 13px; line-height: 1.3; }
   .tabs a svg.lucide { display: block; width: 22px; height: 22px; }
   .tabs a:focus-visible { outline-offset: -2px; }
@@ -547,6 +574,7 @@ dialog::backdrop { background: var(--veil); }
   .need .read { grid-column: 2; justify-self: start; }
   .need:has(.read:not([hidden])) .need-n { align-self: start; }
   .dir-h { flex-wrap: wrap; gap: 4px 16px; }
+  #need-alerts { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 0; padding: 14px 16px; }
   .limit { display: flex; }
   .limit-h { flex-direction: row; justify-content: space-between; }
   .sys-t .work { align-self: stretch; }
@@ -557,6 +585,8 @@ dialog::backdrop { background: var(--veil); }
   .card-g { -webkit-line-clamp: 1; }
   .card-f { padding-top: 2px; }
   .ask dl > div { grid-template-columns: minmax(0, 1fr); }
+  .picks { gap: 18px; }
+  .picks li { grid-template-columns: minmax(0, 1fr); }
   .facts > * + * { border-left: 0; border-top: 1px solid var(--line); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
@@ -574,6 +604,7 @@ if (location.hash.length > 1 && location.hash !== '#systems') document.documentE
 <a href="#systems" data-open="systems" data-tab="systems"><i data-lucide="layout-grid"></i>Systems<span class="n"><!--COUNT--></span></a>
 <a href="#overview" data-open="overview" data-tab="overview"><i data-lucide="scan-eye"></i>Overview</a>
 <a href="#network" data-open="network" data-tab="network"><i data-lucide="share-2"></i>Network</a>
+<a href="#alerts" data-open="alerts" data-tab="alerts"><i data-lucide="triangle-alert"></i>Alerts<b class="tag bad" id="alertn" hidden></b></a>
 <a href="#recap" data-open="recap" data-tab="recap"><i data-lucide="calendar-days"></i>Recap<b class="tag bad" id="recapn" hidden></b></a>
 <a href="#approvals" data-open="approvals" data-tab="approvals"><i data-lucide="circle-check"></i>Approvals<b class="tag" id="asks" hidden></b></a>
 </nav>
@@ -588,6 +619,7 @@ if (location.hash.length > 1 && location.hash !== '#systems') document.documentE
 <section class="view on first" id="view-systems" data-view="systems">
 <div class="home-h"><h1 tabindex="-1">Needs You</h1><p class="quiet"><!--COUNT--> Systems and <!--LINKS--> Links</p></div>
 <div class="now-row"><div class="needs">
+<a class="need" id="need-alerts" href="#alerts" data-open="alerts"><span class="need-n">–</span> <b>Problems Only You Can Settle</b> <span class="need-s" aria-live="polite">Loading alerts.</span><i data-lucide="chevron-right"></i></a>
 <a class="need" id="need-approvals" href="#approvals" data-open="approvals"><span class="need-n">–</span> <b>Approvals Waiting</b> <span class="need-s" aria-live="polite">Loading requests.</span></a>
 <a class="need" id="need-recap" href="#recap" data-open="recap"><span class="need-n">–</span> <b>Routines Needing Attention</b> <span class="need-s" aria-live="polite">Loading the recap.</span></a>
 <div class="need" id="need-changed"><span class="need-n">–</span> <b><a href="#systems" data-filter="changed">Systems Changed</a></b> <span class="need-s" aria-live="polite">Checking what you have seen.</span><button type="button" class="btn read" hidden>Mark All as Read</button></div>
@@ -606,6 +638,9 @@ if (location.hash.length > 1 && location.hash !== '#systems') document.documentE
 <div class="sys-b"><div class="panels"><div class="tools"><!--SWITCHES--></div><div class="plate"><!--OVERVIEW--></div></div><!--STATS--></div></section>
 <section class="view" id="view-network" data-view="network"><h1 tabindex="-1">How the Systems Connect</h1>
 <div class="net"><div class="scroll"><!--NETWORK--></div><div class="side" id="side" aria-live="polite"><!--NETSIDE--></div></div></section>
+<section class="view" id="view-alerts" data-view="alerts"><h1 tabindex="-1">Alerts</h1>
+<p class="lede">A problem is here once every way to fix it has been tried and none worked. Pick an answer and the work starts again within three hours.</p>
+<div class="stack" id="alertlist" aria-live="polite"><p class="blank">Loading alerts.</p></div></section>
 <section class="view" id="view-recap" data-view="recap"><h1 tabindex="-1">Daily Recap</h1>
 <p class="lede">Where every routine stands each night, written between midnight and 4 AM. A routine needs attention only when something in it is seriously broken.</p>
 <div class="stack" id="recaplist" aria-live="polite"><p class="blank">Loading the recap.</p></div></section>
@@ -614,7 +649,7 @@ if (location.hash.length > 1 && location.hash !== '#systems') document.documentE
 <div class="stack" id="asklist" aria-live="polite"><p class="blank">Loading requests.</p></div></section>
 <!--VIEWS-->
 </main>
-<dialog id="palette" aria-label="Search"><div class="pal-h"><i data-lucide="search"></i><input id="pal-q" type="text" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" aria-label="Search" placeholder="Systems, views, days, approvals" autocomplete="off" spellcheck="false"><button type="button" id="pal-x" aria-label="Close Search"><i data-lucide="x"></i></button></div>
+<dialog id="palette" aria-label="Search"><div class="pal-h"><i data-lucide="search"></i><input id="pal-q" type="text" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list" aria-label="Search" placeholder="Systems, views, days, alerts, approvals" autocomplete="off" spellcheck="false"><button type="button" id="pal-x" aria-label="Close Search"><i data-lucide="x"></i></button></div>
 <div id="pal-list" role="listbox" aria-label="Matches"></div></dialog>
 <dialog id="work" aria-labelledby="work-name"><form method="dialog">
 <div class="dh"><div><h2 id="work-name"></h2><p>Opens a new Claude Code session on this system in the intelligence repository, with your words as its first prompt.</p></div><button type="submit" class="x" value="close">Close</button></div>
@@ -648,7 +683,7 @@ const dbReady = reach('db'), mcpReady = reach('mcp');
 
 let shown = null;  // The view on screen.
 
-/* Home: the four cards. */
+/* Home: the cards for what needs the reader. */
 function need(id, state, n, text) {
   const card = $('need-' + id);
   card.dataset.state = state; card.querySelector('.need-n').textContent = n; card.querySelector('.need-s').textContent = text;
@@ -855,6 +890,112 @@ const isDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d), dayName = d => new Date(d + 'T
   const timer = setTimeout(() => fail('The requests did not load. Open this page again later.'), 10000);
   const wrong = () => { clearTimeout(timer); fail('The requests could not be read.'); };
   try { db.collection('approvals').onSnapshot(snap => { clearTimeout(timer); draw(snap.docs || []); }, wrong); } catch (e) { wrong(); }
+})();
+
+/* Alerts: alerts/<ticket number> is a problem no route could fix, and stalls/latest lists the ones whose routes are still being
+   tried. The Usage Refresh job on the Pi writes both every three hours and carries each answer given here to its ticket. */
+let alerts = [], stalls = [];
+const ROUTES = { 'another-machine': 'Another Computer', 'another-sign-in': 'Another Tool or Sign-In', 'hand-off': 'The Claude App on the Mac Mini', 'different-fix': 'A Different Fix', 'smaller-goal': 'A Different Goal' };
+(async () => {
+  const list = $('alertlist'), badge = $('alertn');
+  const fail = (text, short) => { list.replaceChildren(blank('cloud-off', text)); need('alerts', 'off', '–', short || text); icons(); };
+  const db = await dbReady;
+  if (!db) { fail('This view cannot reach the store, so alerts cannot be shown here.', 'The store cannot be reached.'); return; }
+  const system = slug => cards.find(c => c.dataset.open === slug), today = () => new Date().toLocaleDateString('en-CA');
+  const short = d => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  function about(v) {
+    const p = say('p', 'said'), c = system(v.system), at = new Date(v.asked);
+    if (c) { const a = say('a', '', c.dataset.name); a.href = '#' + v.system; a.dataset.open = v.system; p.append(a); }
+    if (!isNaN(at)) p.append((c ? ' · ' : '') + 'Since ' + at.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }));
+    return p;
+  }
+  function facts(v) {
+    const dl = say('dl'), add = (label, what) => { const d = say('div'); d.append(say('dt', '', label), say('dd', '', String(what || 'Not given.'))); dl.append(d); };
+    add('What Goes Wrong', v.harm);
+    add('What It Needs From You', v.needs);
+    return dl;
+  }
+  function tried(d, v) {
+    const box = say('details', 'fold tried'), head = say('summary'), body = say('div', 'fold-b'), all = Array.isArray(v.tried) ? v.tried : [];
+    head.append(say('span', '', 'What Was Tried'), say('span', 'said', all.length + plural(all.length, ' Route', ' Routes')));
+    all.forEach(t => body.append(say('h3', '', ROUTES[t.route] || String(t.route)), say('p', '', String(t.tried)), say('p', 'said', String(t.got))));
+    box.open = reading.has(d.id); box.addEventListener('toggle', () => { if (box.open) reading.add(d.id); else reading.delete(d.id); });
+    box.append(head, body); return box;
+  }
+  // What the reader has typed, opened and just answered, kept when the list is drawn again under them.
+  const written = new Map(), reading = new Set(), settled = new Set();
+  function undo(d) {
+    const v = d.data() || {}, box = say('article', 'sheet ask'), acts = say('div', 'acts'), wrong = say('span', 'none'), back = button('btn', 'Undo', 'undo-2');
+    wrong.setAttribute('role', 'status');
+    back.addEventListener('click', async () => {
+      back.disabled = true; settled.delete(d.id); written.set(d.id, String(v.words || ''));
+      try { await db.doc('alerts/' + d.id).update({ answer: '', words: '', answered: '' }); }
+      catch (e) { settled.add(d.id); back.disabled = false; wrong.textContent = 'The answer was not taken back. Try again.'; }
+    });
+    acts.append(back, wrong); box.append(say('h2', '', String(v.problem)), say('p', 'said', 'Your answer: ' + String(v.answer)), acts); return box;
+  }
+  function waiting(d) {
+    const v = d.data() || {}, box = say('article', 'sheet ask'), picks = say('ul', 'picks'), own = say('div', 'own'), wrong = say('span', 'none');
+    const words = say('textarea'), send = button('btn', 'Send', 'send'), all = [];
+    wrong.setAttribute('role', 'status');
+    const answer = async word => {
+      all.forEach(b => { b.disabled = true; }); wrong.textContent = ''; settled.add(d.id);
+      try { await db.doc('alerts/' + d.id).update({ answer: word, words: words.value.trim().slice(0, 1000), answered: today() }); written.delete(d.id); }
+      catch (e) { settled.delete(d.id); all.forEach(b => { b.disabled = false; }); send.disabled = !words.value.trim(); wrong.textContent = 'The answer was not saved. Try again.'; }
+    };
+    const choices = [...(Array.isArray(v.choices) ? v.choices : []), { label: 'Do Nothing', does: 'The ticket is closed and nothing more is tried.' }];
+    choices.forEach((c, i) => { const li = say('li'), b = button(i ? 'btn' : 'btn main', String(c.label)); b.addEventListener('click', () => answer(String(c.label))); all.push(b); const does = say('span', '', String(c.does || '')); if (!i && choices.length > 2) does.append(say('b', 'tag', 'Recommended')); li.append(b, does); picks.append(li); });
+    words.id = 'own-' + d.id; words.rows = 2; words.maxLength = 1000; words.value = written.get(d.id) || '';
+    const label = say('label', 'sr', 'Your Own Answer'); label.htmlFor = words.id; words.placeholder = 'Add a note to your pick, or write your own answer';
+    words.addEventListener('input', () => { written.set(d.id, words.value); send.disabled = !words.value.trim(); });
+    send.disabled = !words.value.trim(); send.addEventListener('click', () => answer('In My Own Words')); all.push(send);
+    own.append(label, words, send, wrong);
+    box.append(say('h2', '', String(v.problem || 'Ticket ' + d.id)), about(v), facts(v), say('h3', '', 'Your Answer'), picks, own, tried(d, v));
+    return box;
+  }
+  function done(d) {
+    const v = d.data() || {}, box = say('details', 'fold ask'), head = say('summary'), body = say('div', 'fold-b');
+    head.append(say('span', '', String(v.problem || 'Ticket ' + d.id)), say('span', 'said', String(v.answer) + (isDay(v.answered) ? ' on ' + short(v.answered) : '')));
+    if (v.words) body.append(say('p', '', String(v.words)));
+    body.append(about(v), facts(v)); box.append(head, body); return box;
+  }
+  function stall(v) {
+    const li = say('li'), c = system(v.system || v.routine), bits = [];
+    if (c) bits.push(c.dataset.name);
+    if (isDay(v.since)) bits.push('Stuck since ' + short(v.since));
+    if (v.checks) bits.push('Checked ' + v.checks + plural(v.checks, ' time', ' times') + ' with no change');
+    if (v.state === 'handed-off') bits.push('Routine Watch makes the change at 12:30\u00a0PM');
+    li.append(say('b', '', String(v.title)), say('span', 'said', bits.join(' · '))); return li;
+  }
+  function onCards() {
+    const held = {}, live = new Set(alerts.filter(d => !(d.data() || {}).answer).map(d => d.data().system));
+    [...stalls.map(v => v.system || v.routine), ...alerts.filter(d => !(d.data() || {}).answer).map(d => (d.data() || {}).system)].forEach(slug => { if (slug) held[slug] = (held[slug] || 0) + 1; });
+    cards.forEach(c => {
+      const row = c.querySelector('.card-f'), old = row.querySelector('.f-stall'), n = held[c.dataset.open];
+      if (old) old.remove();
+      if (n) { const f = say('span', 'fact f-stall' + (live.has(c.dataset.open) ? ' live' : ''), n + plural(n, ' Stall', ' Stalls')); f.prepend(icon('octagon-pause')); row.append(f); }
+    });
+  }
+  function draw() {
+    const open = alerts.filter(d => !(d.data() || {}).answer).sort((a, b) => String(a.data().asked || '').localeCompare(String(b.data().asked || ''))), n = open.length;
+    const past = alerts.filter(d => (d.data() || {}).answer && !settled.has(d.id)).sort((a, b) => String(b.data().answered || '').localeCompare(String(a.data().answered || ''))).slice(0, 20);
+    badge.textContent = n; badge.hidden = !n;
+    need('alerts', n ? 'live' : 'calm', n, n === 1 ? String(open[0].data().problem) : n ? String(open[0].data().problem) + ', and ' + (n - 1) + ' more.' : 'Nothing is stuck on you.');
+    const here = alerts.filter(d => open.includes(d) || (settled.has(d.id) && d.data().answer)).sort((a, b) => String(a.data().asked || '').localeCompare(String(b.data().asked || '')));
+    const parts = here.length ? here.map(d => open.includes(d) ? waiting(d) : undo(d)) : [blank('circle-check', 'Nothing is stuck on you.')];
+    if (stalls.length) { const box = say('div', 'sheet'), ul = say('ul', 'needs-l'); box.style.paddingBlock = '8px'; ul.append(...stalls.map(stall)); box.append(ul); parts.push(say('h2', '', 'Still Being Tried'), box); }
+    if (past.length) { const rows = say('div', 'rows'); rows.append(...past.map(done)); parts.push(say('h2', '', 'Answered'), rows); }
+    const at = document.activeElement, typing = at && at.id.startsWith('own-') ? [at.id, at.selectionStart, at.selectionEnd] : null;
+    list.replaceChildren(...parts); onCards(); icons();
+    if (typing && $(typing[0])) { $(typing[0]).focus({ preventScroll: true }); $(typing[0]).setSelectionRange(typing[1], typing[2]); }
+  }
+  let loaded = false;
+  const timer = setTimeout(() => fail('The alerts did not load. Open this page again later.'), 10000);
+  const wrong = () => { clearTimeout(timer); fail('The alerts could not be read.'); };
+  try {
+    db.collection('alerts').onSnapshot(snap => { clearTimeout(timer); alerts = snap.docs || []; loaded = true; draw(); }, wrong);
+    db.doc('stalls/latest').onSnapshot(snap => { const v = snap.exists ? snap.data() : null; stalls = v && Array.isArray(v.items) ? v.items : []; if (loaded) draw(); }, () => { /* The alerts stand without this list. */ });
+  } catch (e) { wrong(); }
 })();
 
 /* Daily Recap: recap/<YYYY-MM-DD> in the page's store, one document a day, which the Routine Recap job on the Pi writes
@@ -1412,15 +1553,16 @@ function act(e) {
 document.addEventListener('click', act);
 document.addEventListener('keydown', act);
 
-/* Search: one palette over every view, system, recap day and request. */
+/* Search: one palette over every view, system, recap day, alert and request. */
 const palette = $('palette'), pq = $('pal-q'), plist = $('pal-list');
 let hits = [], at = 0;
 function sources() {
-  const page = [['systems', 'Systems', 'What needs you, and every system', 'layout-grid'], ['overview', 'Overview', 'How every system is watched and corrected', 'scan-eye'], ['network', 'Network', 'How the systems connect', 'share-2'], ['recap', 'Recap', 'Where every routine stands each night', 'calendar-days'], ['approvals', 'Approvals', 'Requests that wait for your answer', 'circle-check']];
+  const page = [['systems', 'Systems', 'What needs you, and every system', 'layout-grid'], ['overview', 'Overview', 'How every system is watched and corrected', 'scan-eye'], ['network', 'Network', 'How the systems connect', 'share-2'], ['alerts', 'Alerts', 'Problems only you can settle', 'triangle-alert'], ['recap', 'Recap', 'Where every routine stands each night', 'calendar-days'], ['approvals', 'Approvals', 'Requests that wait for your answer', 'circle-check']];
   return [
     ['Systems', cards.map(c => ({ icon: 'workflow', name: c.dataset.name, meta: c.dataset.proj, k: c.dataset.k, run: () => go(c.dataset.open) }))],
     ['Views', page.map(([slug, name, meta, icon]) => ({ icon, name, meta, k: (name + ' ' + meta).toLowerCase(), run: () => go(slug) }))],
     ['Recap Days', recaps.map(v => ({ icon: 'calendar-days', name: dayName(v.day), meta: String(v.summary || ''), k: (dayName(v.day) + ' ' + v.day + ' ' + (v.summary || '')).toLowerCase(), run: () => { go('recap'); const d = document.querySelector(`#recaplist [data-day="${CSS.escape(v.day)}"]`); if (d) { if ('open' in d) d.open = true; d.scrollIntoView({ block: 'center' }); } } }))],
+    ['Alerts', alerts.map(d => ({ d, v: d.data() || {} })).map(({ d, v }) => ({ icon: 'triangle-alert', name: String(v.problem || 'Ticket ' + d.id), meta: v.answer ? 'Answered' : 'Waiting', k: `${v.problem || ''} ${v.system || ''} ${d.id}`.toLowerCase(), run: () => go('alerts') }))],
     ['Approvals', requests.map(d => ({ d, v: d.data() || {} })).map(({ d, v }) => ({ icon: 'circle-check', name: String(v.title || 'Ticket ' + d.id), meta: v.decision === 'approved' ? 'Approved' : v.decision === 'declined' ? 'Declined' : 'Waiting', k: `${v.title || ''} ${v.system || ''} ${d.id}`.toLowerCase(), run: () => go('approvals') }))],
   ];
 }
