@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, os.environ.get("REPO_UPKEEP_HOME", str(Path.home() / "repo-upkeep")))
 from snapshot import NOT_HIS  # noqa: E402
 
-# The same two owners snapshot.py walks, less the repositories that are not his.
+# The same two owners snapshot.py walks, less the repositories someone else owns.
 SCOPE = "is:pr is:open org:TaylorURL user:bradley-t-t" + "".join(
     " -repo:" + r for r in sorted(NOT_HIS))
 QUERY = """
