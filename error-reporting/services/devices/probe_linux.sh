@@ -1,5 +1,5 @@
 #!/bin/sh
-# Read-only device guard probe for the Pi, the VPS and the cube. Prints @list/@fact/@info/@alert.
+# Read-only device guard probe for the Pi and the cube. Prints @list/@fact/@info/@alert.
 # Plain POSIX sh: the cube has no bash and no sudo. The Pi reads root's files through `sudo -n`.
 S=""
 [ "$(id -u)" = 0 ] || S="sudo -n"

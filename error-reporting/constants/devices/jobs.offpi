@@ -16,6 +16,8 @@ Mac	login-items	Sunday
 Mac	alert	A launch job runs from a hidden or temporary path: /Users/trentontaylor/Library/LaunchAgents/com.sunday.live.plist -> /Users/trentontaylor/.sunday/live/clients/MacLive.py
 Mac	alert	A launch job runs from a hidden or temporary path: /Users/trentontaylor/Library/LaunchAgents/com.taylorurl.claude-bypass-guard.plist -> /Users/trentontaylor/.claude/tools/bypass-guard.py
 Mac	alert	A launch job runs from a hidden or temporary path: /Users/trentontaylor/Library/LaunchAgents/com.taylorurl.fight-review.plist -> /Users/trentontaylor/.runelite/combat-hotkeys/fight-review/server.py
+# Off by the owner's choice.
+Mac	alert	The firewall is off
 # Mini
 Mini	launch-jobs	/Users/trentbtaylor-mini/Library/LaunchAgents/com.taylorurl.supabase-cli-agent.plist -> /opt/homebrew/bin/python3 /Users/trentbtaylor-mini/.local/share/supabase-cli-agent/supabase_cli_agent.py
 Mini	user-services	com.taylorurl.supabase-cli-agent
@@ -28,3 +30,7 @@ Desktop	run-keys	electron.app.Sunday -> "C:\Users\trent\AppData\Local\Programs\S
 Desktop	scheduled-tasks	\Claude Bypass Guard -> C:\Users\trent\AppData\Local\Programs\Python\Python312\pythonw.exe
 Desktop	scheduled-tasks	\Sunday -> C:\Users\trent\AppData\Local\Programs\Sunday\Sunday.exe
 Desktop	scheduled-tasks	\SundayDevice -> conhost.exe
+# Off by the owner's choice.
+Desktop	alert	Windows Firewall is off on the Domain profile
+Desktop	alert	Windows Firewall is off on the Private profile
+Desktop	alert	Windows Firewall is off on the Public profile
