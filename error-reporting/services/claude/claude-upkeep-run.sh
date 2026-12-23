@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Updates Claude Code at 1:50, 7:50, 13:50 and 19:50, then runs the sync, which sees that version.
+# Updates Claude Code at 1:50, 7:50, 13:50 and 19:50, then runs the sync, which sees that version,
+# and counts chat sessions on the Pi and both Macs running past their time budget.
 # Cron runs this under the id claude-sync, the id the sync reports under, so a problem shows once.
 set -uo pipefail
 
@@ -31,6 +32,7 @@ case "$(date +%-H)" in
 esac
 
 step "Claude sync" claude-sync "$BIN/claude-sync-run.sh"
+step "Overdue sessions" session-overdue /usr/bin/python3 "$BIN/session-overdue.py" > /dev/null
 "$BIN/private-sync.sh" || PROBLEMS+=("the private folder did not reach the Mac mini")
 
 if [ ${#PROBLEMS[@]} -eq 0 ]; then
