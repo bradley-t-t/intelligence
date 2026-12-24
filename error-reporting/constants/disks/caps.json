@@ -64,7 +64,7 @@
     {"machine": "pi",  "path": "~/error-reporter/history.json", "bytes": 2097152, "action": "report"},
     {"machine": "pi",  "path": "~/error-reporter/dismissed.json", "bytes": 262144, "action": "report"},
     {"machine": "pi",  "path": "~/live-agent/live-agent.log", "lines": 5000, "action": "trim"},
-    {"machine": "pi",  "path": "~/sunday-car/car-gateway.log", "lines": 5000, "action": "trim"},
+    {"machine": "pi",  "path": "~/sunday-phone/car-gateway.log", "lines": 5000, "action": "trim"},
     {"machine": "pi",  "path": "~/sunday-devices/devices.log", "lines": 5000, "action": "trim"},
     {"machine": "pi",  "path": "~/voice-assistant/data/drift", "days": 30, "action": "archive"},
     {"machine": "pi",  "path": "~/voice-assistant/data/transcripts.sqlite3", "bytes": 1073741824, "action": "report"},
