@@ -363,8 +363,11 @@ input::placeholder, textarea::placeholder { color: var(--quiet); opacity: 1; }
 .picked .nline { opacity: 0.08; }
 .picked .nline.near { stroke-width: 2; opacity: 1; }
 
-/* Recap, approvals and alerts: reading pages, kept to a comfortable width. */
-#view-alerts, #view-recap, #view-approvals { max-width: 1040px; }
+/* Alerts, recap and approvals run from one end of the bar to the other. */
+:is(#view-alerts, #view-recap, #view-approvals) { max-width: none; }
+:is(#view-alerts, #view-recap, #view-approvals) h1 { font-size: 24px; }
+:is(#view-alerts, #view-recap, #view-approvals) .blank { flex-direction: row; justify-content: center; padding: 18px; }
+:is(#view-alerts, #view-recap, #view-approvals) .blank svg.lucide { width: 20px; height: 20px; }
 .stack { display: grid; gap: 16px; margin-top: 28px; }
 .stack > h2 { margin-top: 20px; }
 .stack > h2:first-child { margin-top: 0; }
@@ -372,14 +375,9 @@ input::placeholder, textarea::placeholder { color: var(--quiet); opacity: 1; }
 .blank svg.lucide { width: 28px; height: 28px; stroke-width: 1.5; color: var(--quiet); }
 .sheet { padding: 24px; border: 1px solid var(--line); border-radius: var(--card); background: var(--surface); }
 .sheet-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
-.sheet .sum { margin-top: 12px; text-wrap: pretty; }
-.sheet h3 { margin: 24px 0 4px; color: var(--quiet); font-size: 13px; }
-.needs-l li { padding: 12px 0; }
-.needs-l li + li { border-top: 1px solid var(--line); }
-.needs-l b { display: block; font-weight: 600; }
 .rows { overflow: hidden; border: 1px solid var(--line); border-radius: var(--card); background: var(--surface); }
 .fold + .fold { border-top: 1px solid var(--line); }
-.fold > summary { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 20px; cursor: pointer; list-style: none; font-weight: 500; }
+.fold > summary { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 20px; cursor: pointer; list-style: none; font-weight: 500; }
 .fold > summary::-webkit-details-marker { display: none; }
 .fold > summary::before { content: ""; flex: none; width: 7px; height: 7px; border: solid var(--quiet); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
 .fold[open] > summary::before { transform: rotate(45deg); }
@@ -400,23 +398,57 @@ input::placeholder, textarea::placeholder { color: var(--quiet); opacity: 1; }
 .fold-b a { margin-top: 14px; }
 .ask dd a { font-size: inherit; }
 .sheet-h + .said, .ask > h2 + .said { margin-top: 4px; }
-.needs-l .said { text-wrap: pretty; }
 
-/* Alerts: one line for each, and one open at a time. */
-#alertlist { display: grid; gap: 8px; margin-top: 20px; }
-#alertlist > h2 { display: flex; align-items: baseline; gap: 8px; margin-top: 16px; font-size: 15px; }
-#alertlist > h2:first-child { margin-top: 0; }
-#alertlist > h2 span { color: var(--quiet); font-weight: 400; font-variant-numeric: tabular-nums; }
-.al + .al { border-top: 1px solid var(--line); }
-.al-h { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 16px; border: 0; background: none; text-align: left; }
-button.al-h:hover { background: var(--hover); }
-button.al-h:focus-visible { outline-offset: -3px; }
-.al-h > svg.lucide { flex: none; width: 16px; height: 16px; color: var(--quiet); }
-.al-h[aria-expanded="true"] > svg.lucide { transform: rotate(90deg); }
-.al-t { flex: 1; font-weight: 500; line-height: 1.35; }
-.al-m { flex: none; color: var(--quiet); font-size: 13px; }
-.al-h[aria-expanded="true"] .al-t { font-weight: 600; }
-.al-b { padding: 4px 16px 16px 44px; }
+/* Alerts and Recap: three totals, then a line for each problem or routine, which opens under itself. */
+#alertlist, #recaplist { margin-top: 18px; }
+.tally { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 22px; border: 1px solid var(--line); border-radius: var(--card); background: var(--surface); }
+.tally div { display: flex; align-items: baseline; gap: 10px; padding: 12px 18px; }
+.tally div + div { border-left: 1px solid var(--line); }
+.tally b { font-size: 26px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tally span { font-size: 14px; }
+.t-ask { color: var(--warn); } .t-bad { color: var(--bad); } .t-ok { color: var(--good); }
+.set + .set { margin-top: 24px; }
+.set > h2, .set-h { display: flex; align-items: center; margin-bottom: 6px; }
+.set h2 { font-size: 15px; }
+.ln { border-top: 1px solid var(--line); }
+.ln-h { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 0; border: 0; background: none; text-align: left; }
+button.ln-h:hover .ln-t b { text-decoration: underline; text-underline-offset: 3px; }
+.ln-i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--wash); color: var(--quiet); }
+.ln-i.ask { background: var(--warn-wash); color: var(--warn); } .ln-i.bad { background: var(--bad-wash); color: var(--bad); } .ln-i.ok { background: var(--good-wash); color: var(--good); }
+.ln-t { flex: 1; }
+.ln-t b { display: block; font-weight: 600; line-height: 1.35; }
+.ln-t span { display: block; color: var(--quiet); font-size: 13px; line-height: 1.45; text-wrap: pretty; }
+.ln-t .none { color: var(--bad); }
+.ln-m { flex: none; color: var(--quiet); font-size: 13px; }
+.ln-s { flex: none; width: 100px; font-size: 13px; }
+.ln-a { flex: none; display: flex; gap: 6px; }
+.ln-a .btn { min-height: 32px; padding: 0 12px; font-size: 13px; }
+.ln-a .more { width: 32px; padding: 0; }
+.ln-a .more[aria-expanded="true"] { background: var(--wash); }
+.strip { flex: none; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; width: 176px; }
+.strip i, .key-n i { height: 20px; border-radius: 4px; background: color-mix(in srgb, var(--good) 70%, var(--surface)); }
+:is(.strip, .key-n) i.no { background: var(--bad); } :is(.strip, .key-n) i.na { background: var(--wash); }
+.wide .ln-h { padding: 7px 0; }
+.wide .strip { width: clamp(340px, 46%, 760px); }
+.set-h .strip { margin-left: auto; }
+.set-h .strip button { height: 26px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--quiet); font-size: 13px; font-variant-numeric: tabular-nums; }
+.set-h .strip button:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+.set-h .strip button[aria-pressed="true"] { background: var(--wash); color: var(--ink); }
+.set-h .strip button:disabled { cursor: default; }
+.key-n { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: var(--quiet); font-size: 13px; }
+.key-n i { width: 14px; height: 14px; border-radius: 3px; }
+.key-n i:not(:first-child) { margin-left: 12px; }
+.said-l { padding: 0 0 14px 46px; font-size: 14px; }
+.said-l li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 4px 0; text-wrap: pretty; }
+.al-b .said-l { padding-left: 0; }
+.al-e:not(:has(.tried)) > .said { position: static; text-align: right; }
+.said-l b { color: var(--quiet); font-weight: 500; }
+.day-n { margin-bottom: 22px; padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--card); background: var(--surface); }
+.day-n > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.day-n p { margin-top: 4px; text-wrap: pretty; }
+.day-n .said-l { margin-top: 8px; padding: 0; }
+.day-n .said-l li { grid-template-columns: 200px minmax(0, 1fr); }
+.al-b { padding: 4px 0 16px 46px; }
 .al-g { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 16px 32px; }
 .al-g > .ans { grid-area: 1 / 2 / span 2; }
 .al-g > .say { align-self: start; }
@@ -432,6 +464,7 @@ button.al-h:focus-visible { outline-offset: -3px; }
 .pick:disabled { color: var(--quiet); cursor: default; }
 .pick > svg.lucide { position: absolute; top: calc(50% - 8px); right: 12px; width: 16px; height: 16px; color: var(--quiet); }
 .pick b { margin-right: 8px; font-weight: 600; }
+.pick .tag { background: var(--wash); color: var(--ink); }
 .pick span:not(.tag) { display: block; color: var(--quiet); font-size: 13px; line-height: 1.4; }
 .say { border: 1px solid var(--edge); border-radius: var(--control); background: var(--surface); }
 .say:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
@@ -571,8 +604,8 @@ dialog::backdrop { background: var(--veil); }
   .top-in { justify-content: space-between; }
   .find { width: 44px; height: 44px; padding: 0; justify-content: center; }
   .find span, .find kbd { display: none; }
-  .js .tabs { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; margin: 0; padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--ground); }
-  .tabs a { position: relative; flex-direction: column; justify-content: center; gap: 2px; height: 56px; padding: 0; font-size: 13px; line-height: 1.3; }
+  .js .tabs { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.1fr); gap: 0; margin: 0; padding: 5px 2px calc(5px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--ground); }
+  .tabs a { position: relative; flex-direction: column; justify-content: center; gap: 2px; height: 56px; padding: 0; font-size: 12px; letter-spacing: 0; line-height: 1.3; }
   .tabs a svg.lucide { display: block; width: 22px; height: 22px; }
   .tabs a:focus-visible { outline-offset: -2px; }
   .tabs .n { display: none; }
@@ -616,10 +649,27 @@ dialog::backdrop { background: var(--veil); }
   #net { min-width: 620px; }
   .sheet { padding: 20px; }
   .acts .btn { flex: 1; }
-  .al-h { flex-wrap: wrap; gap: 0 10px; min-height: 56px; padding: 8px 12px; }
-  .al-t { flex-basis: calc(100% - 26px); }
-  .al-m { flex: 0 0 100%; padding-left: 26px; }
-  .al-b { padding: 4px 12px 14px; }
+  .tally div { flex-direction: column; gap: 0; padding: 10px 12px; }
+  .tally b { font-size: 22px; }
+  .tally span { font-size: 13px; line-height: 1.3; }
+  .ln-h, .set-h { flex-wrap: wrap; gap: 8px 12px; }
+  .ln:not(.wide *) .ln-h { align-items: flex-start; }
+  .ln-t { flex: 1 1 calc(100% - 44px); }
+  .ln-m { flex: 1 0 100%; padding-left: 44px; }
+  .ln .strip { flex: none; width: calc(100% - 44px); margin-left: 44px; }
+  .ln-a { flex: 1 0 100%; padding-left: 44px; }
+  .ln-a .btn { flex: 1 1 0; min-height: 44px; padding: 0 8px; }
+  .ln-a .more { flex: none; width: 44px; }
+  .ln-a:not(:has(.btn + .btn)) { order: -1; flex: none; padding: 0; }
+  .ln-h:not(:has(.btn + .btn)) :is(.ln-i, .ln-t) { order: -2; }
+  .ln-h:has(.ln-a):not(:has(.btn + .btn)) .ln-t { flex-basis: calc(100% - 100px); }
+  .wide .ln-t { flex: 1; }
+  .wide .ln-s { width: auto; }
+  .wide .strip, .set-h .strip { width: 100%; margin-left: 0; }
+  .set-h .strip button { height: 36px; }
+  .said-l { padding-left: 0; }
+  .said-l li, .day-n .said-l li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .al-b { padding: 4px 0 14px; }
   .al-g { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .al-g > .ans { grid-area: auto; }
   .al-e > .said { line-height: 44px; }
@@ -685,7 +735,7 @@ if (location.hash.length > 1 && location.hash !== '#systems') document.documentE
 <a href="#overview" data-open="overview" data-tab="overview"><i data-lucide="scan-eye"></i>Overview</a>
 <a href="#network" data-open="network" data-tab="network"><i data-lucide="share-2"></i>Network</a>
 <a href="#alerts" data-open="alerts" data-tab="alerts"><i data-lucide="triangle-alert"></i>Alerts<b class="tag bad" id="alertn" hidden></b></a>
-<a href="#recap" data-open="recap" data-tab="recap"><i data-lucide="calendar-days"></i>Recap<b class="tag bad" id="recapn" hidden></b></a>
+<a href="#recap" data-open="recap" data-tab="recap"><i data-lucide="calendar-days"></i>Recap</a>
 <a href="#approvals" data-open="approvals" data-tab="approvals"><i data-lucide="circle-check"></i>Approvals<b class="tag" id="asks" hidden></b></a>
 </nav>
 <button type="button" class="find" id="find" aria-label="Search" aria-haspopup="dialog" aria-keyshortcuts="/ Meta+K Control+K"><i data-lucide="search"></i><span>Search</span><kbd aria-hidden="true">/</kbd></button>
@@ -699,7 +749,7 @@ if (location.hash.length > 1 && location.hash !== '#systems') document.documentE
 <section class="view on first" id="view-systems" data-view="systems">
 <div class="home-h"><h1 tabindex="-1">Needs You</h1><p class="quiet"><!--COUNT--> Systems and <!--LINKS--> Links</p></div>
 <div class="now-row"><div class="needs">
-<a class="need" id="need-alerts" href="#alerts" data-open="alerts"><span class="need-n">–</span> <b>Problems Only You Can Settle</b> <span class="need-s" aria-live="polite">Loading alerts.</span><i data-lucide="chevron-right"></i></a>
+<a class="need" id="need-alerts" href="#alerts" data-open="alerts"><span class="need-n">–</span> <b>Open Alerts</b> <span class="need-s" aria-live="polite">Loading alerts.</span><i data-lucide="chevron-right"></i></a>
 <a class="need" id="need-approvals" href="#approvals" data-open="approvals"><span class="need-n">–</span> <b>Approvals Waiting</b> <span class="need-s" aria-live="polite">Loading requests.</span></a>
 <a class="need" id="need-recap" href="#recap" data-open="recap"><span class="need-n">–</span> <b>Routines Needing Attention</b> <span class="need-s" aria-live="polite">Loading the recap.</span></a>
 <div class="need" id="need-changed"><span class="need-n">–</span> <b><a href="#systems" data-filter="changed">Systems Changed</a></b> <span class="need-s" aria-live="polite">Checking what you have seen.</span><button type="button" class="btn read" hidden>Mark All as Read</button></div>
@@ -719,11 +769,9 @@ if (location.hash.length > 1 && location.hash !== '#systems') document.documentE
 <section class="view" id="view-network" data-view="network"><div class="home-h"><h1 tabindex="-1">How the Systems Connect</h1><button type="button" class="btn canvas-all"><i data-lucide="map"></i>See All on One Canvas</button></div>
 <div class="net"><div class="scroll"><!--NETWORK--></div><div class="side" id="side" aria-live="polite"><!--NETSIDE--></div></div></section>
 <section class="view" id="view-alerts" data-view="alerts"><h1 tabindex="-1">Alerts</h1>
-<p class="lede">Problems nobody else can settle, because every way to fix them has been tried.</p>
 <div id="alertlist" aria-live="polite"><p class="blank">Loading alerts.</p></div></section>
-<section class="view" id="view-recap" data-view="recap"><h1 tabindex="-1">Daily Recap</h1>
-<p class="lede">Where every routine stands each night, written between midnight and 4 AM. A routine needs attention only when something in it is seriously broken.</p>
-<div class="stack" id="recaplist" aria-live="polite"><p class="blank">Loading the recap.</p></div></section>
+<section class="view" id="view-recap" data-view="recap"><h1 tabindex="-1">Recap</h1>
+<div id="recaplist" aria-live="polite"><p class="blank">Loading the recap.</p></div></section>
 <section class="view" id="view-approvals" data-view="approvals"><h1 tabindex="-1">Approvals</h1>
 <p class="lede">A new system, or a change to one, that would contact anyone (an email, a text, a call, a post or a message) is built only after you approve it here. Routine Watch brings new requests here and carries your answer back each day at 12:30 PM.</p>
 <div class="stack" id="asklist" aria-live="polite"><p class="blank">Loading requests.</p></div></section>
@@ -972,12 +1020,36 @@ const isDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d), dayName = d => new Date(d + 'T
   try { db.collection('approvals').onSnapshot(snap => { clearTimeout(timer); draw(snap.docs || []); }, wrong); } catch (e) { wrong(); }
 })();
 
+/* What Alerts and Recap share. A routine the newest recap says is broken, with no clean run since, is `broken` and is an alert
+   too. `nights` is the last nine nights, each with its recap or none. `fixes` holds the session started on a routine. */
+let alerts = [], stalls = [], broken = null, fine = null, nights = [], drawAlerts = () => {}, showDay = () => {};
+const fixes = new Map(), key = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const named = v => (v && Array.isArray(v.attention) ? v.attention : []).filter(Boolean), same = (a, b) => key(a.name) === key(b.name) || (!!a.id && a.id === b.id);
+const shortDay = d => new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+const MARKS = [[/privacy/, 'eraser'], [/material.*sync|logistics/, 'refresh-cw-off'], [/mail/, 'mail-x'], [/browser|chrome/, 'ban'], [/report/, 'file-chart-column'], [/recap|schedule/, 'calendar-days'], [/guard|security/, 'shield-alert'], [/answer|voice|speech/, 'audio-lines'], [/usage|speed/, 'gauge'], [/review/, 'moon'], [/smyrna|repair|fix/, 'wrench'], [/disk|storage/, 'hard-drive'], [/watch|monitor/, 'eye'], [/ticket|error/, 'bug'], [/client|pipeline/, 'briefcase']];
+function badgeOf(about, look) { const box = say('span', 'ln-i ' + look), hit = MARKS.find(([is]) => is.test(String(about || '').toLowerCase())); box.append(icon(look === 'ok' ? 'check' : !hit ? 'workflow' : look === 'ask' && hit[1] === 'mail-x' ? 'mail-open' : hit[1])); return box; }
+function strip(n) {
+  const box = say('span', 'strip'), bad = nights.filter(t => n && named(t.v).some(o => same(o, n)));
+  nights.forEach(t => box.append(say('i', !t.v ? 'na' : bad.includes(t) ? 'no' : '')));
+  box.setAttribute('role', 'img'); box.setAttribute('aria-label', bad.length ? 'Not working ' + bad.map(t => shortDay(t.day)).join('; ') : 'Fine every night'); return box;
+}
+function tally(...parts) {
+  const box = say('div', 'tally');
+  parts.forEach(([n, look, words]) => { const d = say('div'); d.append(say('b', look, String(n ?? '\u2013')), say('span', '', words)); box.append(d); });
+  return box;
+}
+function saidOf(n) {
+  const ul = say('ul', 'said-l');
+  recaps.forEach(v => { const o = named(v).find(o => same(o, n)); if (o) { const li = say('li'); li.append(say('b', '', shortDay(v.day)), say('span', '', String(o.issue || ''))); ul.append(li); } });
+  return ul;
+}
+
 /* Alerts: alerts/<ticket number> is a problem no route could fix, and stalls/latest lists the ones whose routes are still being
-   tried. The Usage Refresh job on the Pi writes both every three hours and carries each answer given here to its ticket. A
-   question or a fix in the reader's own words starts a session on the Mac mini through the prompt-rewrite server, and is kept
-   on the alert as `session`. An alert with a fix session leaves the waiting list for a day, then comes back if its ticket is
-   still open. Where that server is out of reach, as on a phone, the words go to the ticket as an answer. */
-let alerts = [], stalls = [];
+   tried. The Usage Refresh job on the Pi writes both every three hours and carries each answer given here to its ticket. Every
+   routine the newest recap says is broken is listed with them. A question or a fix in the reader's own words starts a session
+   on the Mac mini through the prompt-rewrite server, and is kept as `session` on the alert, or at fixes/<routine>. A fix
+   session takes a problem off the waiting list for a day, or for a routine until the next recap still names it. Where that
+   server is out of reach, as on a phone, the words go to the ticket as an answer. */
 const ROUTES = { 'another-machine': 'Another Computer', 'another-sign-in': 'Another Tool or Sign-In', 'hand-off': 'The Claude App on the Mac Mini', 'different-fix': 'A Different Fix', 'smaller-goal': 'A Different Goal' };
 const HELD_FOR = 24 * 60 * 60 * 1000, inSession = v => !!v.session && v.session.kind === 'fix' && Date.now() - new Date(v.session.at) < HELD_FOR;
 const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v); };
@@ -992,8 +1064,9 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
   const clock = at => at.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   // What the reader has open, typed and just answered, kept when the list is drawn again under them.
   const written = new Map(), reading = new Set(), settled = new Set(), busy = new Set(), wrongs = new Map();
-  let shown = null;
-  const save = (d, what) => db.doc('alerts/' + d.id).update(what);
+  let shown = '';
+  const save = (d, what) => d.routine ? db.doc('fixes/' + d.routine).set(what) : db.doc('alerts/' + d.id).update(what);
+  const FIX = 'Find out why it is not working, fix the cause, and prove it with a clean run.';
   function about(v) {
     const c = system(v.system), at = new Date(v.asked), bits = [];
     if (c) bits.push(c.dataset.name);
@@ -1017,11 +1090,11 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
     await save(d, { answer: '', words: '', answered: '' }); settled.delete(d.id); written.set(d.id, words);
   }, 'The answer was not taken back. Try again.');
   function begin(d, kind) {
-    const v = d.data() || {}, text = (written.get(d.id) || '').trim();
+    const v = d.data() || {}, text = (written.get(d.id) || '').trim() || (d.routine && kind === 'fix' ? FIX : '');
     if (!text) return;
     let started = null;
     change(d, async () => {
-      const res = await mcp.callTool(RWS, 'start_session', { system: String(v.system || ''), prompt: text, alert: { number: d.id, kind, problem: String(v.problem || '') } });
+      const res = await mcp.callTool(RWS, 'start_session', { system: String(v.system || ''), prompt: text, alert: { number: d.routine ? '' : d.id, routine: d.routine || '', kind, problem: String(v.problem || '') } });
       started = res && res.payload;
       if (!started || !started.name) throw new Error('not started');
       written.delete(d.id);
@@ -1040,7 +1113,7 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
   }
   function facts(v, apart) {
     const box = say('div', 'facts-a');
-    [['What Goes Wrong', v.harm], ['What It Needs From You', v.needs]].forEach(([label, text]) => { const at = apart ? say('div') : box; at.append(say('h3', '', label), say('p', '', String(text || 'Not given.'))); if (apart) box.append(at); });
+    [['What It Needs From You', v.needs]].forEach(([label, text]) => { const at = apart ? say('div') : box; at.append(say('h3', '', label), say('p', '', String(text || 'Not given.'))); if (apart) box.append(at); });
     return box;
   }
   function answers(d, v) {
@@ -1058,8 +1131,8 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
     const note = say('p', wrongs.has(d.id) ? 'wrong' : '', on ? 'Working on it.' : wrongs.get(d.id) || (mcp ? 'Ask and Fix It each start a session on the Mac mini.' : 'Goes to the ticket. Sessions start from the Claude app on a Mac.'));
     note.setAttribute('role', 'status');
     words.id = label.htmlFor = 'own-' + d.id; words.rows = 2; words.maxLength = mcp ? 4000 : 1000; words.value = written.get(d.id) || '';
-    words.placeholder = mcp ? 'Ask a question, or say how to fix it' : 'Say how to fix it';
-    const all = [ask, fix].filter(Boolean), sync = () => all.forEach(b => { b.disabled = on || !words.value.trim(); });
+    words.placeholder = d.routine ? 'Ask a question, or say how to fix it (optional)' : mcp ? 'Ask a question, or say how to fix it' : 'Say how to fix it';
+    const all = [ask, fix].filter(Boolean), sync = () => all.forEach(b => { b.disabled = on || !(words.value.trim() || (d.routine && b === fix)); });
     words.addEventListener('input', () => { written.set(d.id, words.value); sync(); });
     if (ask) ask.addEventListener('click', () => begin(d, 'ask'));
     fix.addEventListener('click', () => mcp ? begin(d, 'fix') : answer(d, 'In My Own Words'));
@@ -1081,7 +1154,8 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
       grid.append(facts(v, true)); box.append(line, grid);
     } else {
       if (v.session) box.append(session(d, v));
-      grid.append(facts(v, inSession(v))); if (!inSession(v)) grid.append(answers(d, v), own(d)); box.append(grid);
+      if (d.routine) { box.append(saidOf(d.n)); if (!inSession(v)) box.append(mcp ? own(d) : say('p', 'said', 'Fixes start from the Claude app on a Mac.')); }
+      else { grid.append(facts(v, inSession(v))); if (!inSession(v)) grid.append(answers(d, v), own(d)); box.append(grid); }
       if (inSession(v) && wrongs.has(d.id)) box.append(say('p', 'none', wrongs.get(d.id)));
     }
     if (Array.isArray(v.tried) && v.tried.length) end.append(tried(d, v));
@@ -1089,22 +1163,38 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
     box.append(end);
     return box;
   }
+  // One problem on a line: what it is, the nights a routine failed, the answers most likely wanted, and the rest under it.
   function row(d) {
-    const v = d.data() || {}, box = say('article', 'al'), head = button('al-h', ''), open = shown === d.id;
-    head.id = 'alh-' + d.id; head.setAttribute('aria-expanded', String(open)); if (open) head.setAttribute('aria-controls', 'al-' + d.id);
-    const meta = v.answer ? String(v.answer) + (isDay(v.answered) ? ' · ' + short(v.answered) : '') : v.session && !inSession(v) && v.session.kind === 'ask' ? 'Asked ' + day(new Date(v.session.at)) + ' · ' + about(v) : about(v);
-    head.append(icon('chevron-right'), say('span', 'al-t', String(v.problem || 'Ticket ' + d.id)), say('span', 'al-m', meta));
-    head.addEventListener('click', () => { shown = open ? '' : d.id; draw(); });
-    box.append(head); if (open) box.append(body(d, v)); return box;
+    const v = d.data() || {}, box = say('article', 'ln'), head = say('div', 'ln-h'), text = say('div', 'ln-t'), acts = say('div', 'ln-a');
+    const open = shown === d.id, on = busy.has(d.id), held = inSession(v), c = system(v.system);
+    text.append(say('b', '', String(v.problem || 'Ticket ' + d.id)), say('span', '', String(v.harm || '')));
+    if (wrongs.has(d.id) && !open) { const w = say('span', 'none', wrongs.get(d.id)); w.setAttribute('role', 'status'); text.append(w); }
+    head.append(badgeOf(d.routine || v.system, v.answer || held ? '' : d.routine ? 'bad' : 'ask'), text);
+    const press = (cls, words, does) => { const b = button(cls, words); b.disabled = on; b.addEventListener('click', does); acts.append(b); };
+    if (v.answer) {
+      head.append(say('span', 'ln-m', String(v.answer) + (isDay(v.answered) ? ' \u00b7 ' + short(v.answered) : '')));
+      if (settled.has(d.id)) press('btn', 'Undo', () => undo(d));
+    } else if (held) head.append(say('span', 'ln-m', 'Fix started ' + day(new Date(v.session.at)) + ', ' + clock(new Date(v.session.at))));
+    else if (d.routine) { head.append(strip(d.n)); if (mcp) press('btn main', on ? 'Starting' : 'Fix It', () => begin(d, 'fix')); }
+    else (Array.isArray(v.choices) ? v.choices : []).slice(0, 2).forEach((a, i) => press(i ? 'btn' : 'btn main', String(a.label), () => answer(d, String(a.label))));
+    const more = button('btn more', '', 'ellipsis'); more.id = 'more-' + d.id; more.setAttribute('aria-label', 'More on ' + String(v.problem || (c && c.dataset.name) || d.id)); more.setAttribute('aria-expanded', String(open));
+    if (open) more.setAttribute('aria-controls', 'al-' + d.id);
+    more.addEventListener('click', () => { shown = open ? '' : d.id; draw(); });
+    acts.append(more); head.append(acts); box.append(head); if (open) box.append(body(d, v)); return box;
   }
   function stall(v) {
-    const li = say('article', 'al'), head = say('div', 'al-h'), c = system(v.system || v.routine), bits = [];
+    const box = say('article', 'ln'), head = say('div', 'ln-h'), text = say('div', 'ln-t'), c = system(v.system || v.routine), bits = [];
     if (c) bits.push(c.dataset.name);
     if (isDay(v.since)) bits.push('Since ' + short(v.since));
     if (v.checks) bits.push('Checked ' + v.checks + plural(v.checks, ' time', ' times'));
     if (v.state === 'handed-off') bits.push('Changes at 12:30\u00a0PM');
-    head.append(icon('rotate-cw'), say('span', 'al-t', String(v.title)), say('span', 'al-m', bits.join(' · '))); li.append(head); return li;
+    text.append(say('b', '', String(v.title)), say('span', '', bits.join(' \u00b7 '))); head.append(badgeOf(v.system || v.routine, ''), text); box.append(head); return box;
   }
+  // A broken routine in the shape of an alert, so both are drawn, asked about and fixed by the same code.
+  const routine = n => {
+    const id = n.id || key(n.name), kept = fixes.get(id), made = recaps[0] && recaps[0].made, over = kept && kept.kind === 'fix' && String(made || '') > String(kept.at);
+    return { id: 'r-' + id, routine: id, n, data: () => ({ problem: n.title || n.name, harm: n.issue, system: id, session: over ? null : kept }) };
+  };
   function onCards() {
     const count = {}, live = new Set(alerts.filter(waits).map(d => d.data().system));
     [...stalls.map(v => v.system || v.routine), ...alerts.filter(d => !(d.data() || {}).answer).map(d => (d.data() || {}).system)].forEach(slug => { if (slug) count[slug] = (count[slug] || 0) + 1; });
@@ -1119,23 +1209,26 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
     const open = alerts.filter(waits).sort(by('asked')), n = open.length;
     const doing = alerts.filter(d => !(d.data() || {}).answer && inSession(d.data() || {})).sort(by('asked'));
     const past = alerts.filter(d => (d.data() || {}).answer).sort(by('answered')).reverse().slice(0, 20);
-    badge.textContent = n; badge.hidden = !n;
-    need('alerts', n ? 'live' : 'calm', n, n === 1 ? String(open[0].data().problem) : n ? String(open[0].data().problem) + ', and ' + (n - 1) + ' more.' : 'Nothing is stuck on you.');
-    if (shown === null && n) shown = open[0].id;
-    const parts = [], group = (title, rows) => { if (!rows.length) return; const h = say('h2', '', title), box = say('div', 'rows'); h.append(say('span', '', String(rows.length))); box.append(...rows); parts.push(h, box); };
-    if (!n) parts.push(blank('circle-check', 'Nothing is stuck on you.'));
-    group('Waiting for You', open.map(row)); group('Being Fixed in a Session', doing.map(row)); group('Still Being Tried', stalls.map(stall)); group('Answered', past.map(row));
+    const down = (broken || []).map(routine), hurt = down.filter(waits), total = n + hurt.length;
+    badge.textContent = total; badge.hidden = !total;
+    need('alerts', total ? 'live' : 'calm', total, [n && n + plural(n, ' needs an answer', ' need an answer'), hurt.length && hurt.length + plural(hurt.length, ' routine is not working', ' routines are not working')].filter(Boolean).join(', ') + (total ? '.' : 'Nothing needs you.'));
+    const parts = [tally([n, 't-ask', plural(n, 'Needs an Answer', 'Need an Answer')], [broken && hurt.length, 't-bad', 'Not Working'], [fine, 't-ok', 'Running Fine'])];
+    const group = (title, rows) => { if (!rows.length) return; const box = say('section', 'set'); box.append(say('h2', '', title), ...rows); parts.push(box); };
+    if (!total) parts.push(blank('circle-check', 'Nothing needs you.'));
+    group('Need an Answer', open.map(row)); group('Not Working', hurt.map(row)); group('Being Fixed', [...doing, ...down.filter(d => !waits(d))].map(row)); group('Still Being Tried', stalls.map(stall)); group('Answered', past.map(row));
     const at = document.activeElement, id = at && list.contains(at) ? at.id : '', caret = id.startsWith('own-') ? [at.selectionStart, at.selectionEnd] : null;
     list.replaceChildren(...parts); onCards(); icons();
     if (id && $(id)) { $(id).focus({ preventScroll: true }); if (caret) $(id).setSelectionRange(...caret); }
   }
   let loaded = false;
+  drawAlerts = () => { if (loaded) draw(); };
   mcpReady.then(m => { mcp = m; if (loaded) draw(); });
   const timer = setTimeout(() => fail('The alerts did not load. Open this page again later.'), 10000);
   const wrong = () => { clearTimeout(timer); fail('The alerts could not be read.'); };
   try {
     db.collection('alerts').onSnapshot(snap => { clearTimeout(timer); alerts = snap.docs || []; loaded = true; draw(); }, wrong);
     db.doc('stalls/latest').onSnapshot(snap => { const v = snap.exists ? snap.data() : null; stalls = v && Array.isArray(v.items) ? v.items : []; if (loaded) draw(); }, () => { /* The alerts stand without this list. */ });
+    db.collection('fixes').onSnapshot(snap => { fixes.clear(); (snap.docs || []).forEach(d => { const v = d.data() || {}; if (v.session) fixes.set(d.id, v.session); }); drawAlerts(); }, () => { /* A routine then shows no session. */ });
   } catch (e) { wrong(); }
 })();
 
@@ -1144,50 +1237,53 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
    hours, holds each routine's newest run; a routine the newest recap named that has had a clean run since it was written
    has recovered and no longer counts as needing attention. */
 (async () => {
-  const list = $('recaplist'), badge = $('recapn');
-  const fail = (text, short) => { list.replaceChildren(blank('cloud-off', text)); need('recap', 'off', '–', short || text); icons(); };
+  const list = $('recaplist');
+  const fail = (text, short) => { list.replaceChildren(blank('cloud-off', text)); need('recap', 'off', '\u2013', short || text); icons(); };
   const db = await dbReady;
   if (!db) { fail('This view cannot reach the store, so the recap cannot be shown here.', 'The store cannot be reached.'); return; }
-  let runs = {}, docs = [];
-  const key = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  let runs = {}, docs = [], opened = '', picked = '';
   const runOf = n => runs[n.id] || Object.entries(runs).find(([id]) => key(id) === key(n.name) || key(id) === 'mac' + key(n.name))?.[1];
   const recovered = (v, n) => { const r = runOf(n); return v === recaps[0] && r && r.outcome === 'ok' && typeof v.made === 'string' && r.at > v.made ? r : null; };
-  const wants = v => (Array.isArray(v.attention) ? v.attention.filter(Boolean) : []).filter(n => !recovered(v, n));
-  const healed = v => (Array.isArray(v.attention) ? v.attention.filter(Boolean) : []).filter(n => recovered(v, n));
-  const status = n => say('b', n ? 'tag bad' : 'tag ok', n ? n + plural(n, ' needs attention', ' need attention') : 'All good');
-  function body(v, summary) {
-    const out = [], hurt = wants(v);
-    if (v.summary) out.push(say('p', summary, String(v.summary)));
-    if (hurt.length) {
-      const ul = say('ul', 'needs-l');
-      hurt.forEach(n => { const li = say('li'); li.append(say('b', '', String(n.name || '')), document.createTextNode(n.issue || '')); ul.append(li); });
-      out.push(say('h3', '', 'Needs Attention'), ul);
-    }
-    const back = healed(v);
-    if (back.length) {
-      const ul = say('ul', 'needs-l');
-      back.forEach(n => { const li = say('li'), at = new Date(recovered(v, n).at); li.append(say('b', '', String(n.name || '')), document.createTextNode('Clean run ' + at.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) + '.')); ul.append(li); });
-      out.push(say('h3', '', 'Recovered Since'), ul);
-    }
-    return out;
+  const back = (d, n) => { const at = new Date(d + 'T12:00:00'); at.setDate(at.getDate() - n); return at.toLocaleDateString('en-CA'); };
+  function dayBox(v) {
+    const box = say('article', 'day-n'), head = say('div'), x = button('x', 'Close'), ul = say('ul', 'said-l');
+    x.addEventListener('click', () => { picked = ''; draw(); });
+    head.append(say('h2', '', dayName(v.day)), x); box.append(head, say('p', '', String(v.summary || '')));
+    named(v).forEach(n => { const li = say('li'); li.append(say('b', '', String(n.name || '')), say('span', '', String(n.issue || ''))); ul.append(li); });
+    if (ul.children.length) box.append(ul); return box;
+  }
+  function row(n, total) {
+    const box = say('article', 'ln'), open = !!n && opened === key(n.name), head = n ? button('ln-h', '') : say('div', 'ln-h'), text = say('span', 'ln-t');
+    const now = n && named(recaps[0]).find(o => same(o, n)), well = now && recovered(recaps[0], now);
+    text.append(say('b', '', n ? n.name : total + plural(total, ' Other Routine', ' Other Routines')));
+    head.append(badgeOf(n && (n.id || n.name), !n ? 'ok' : now && !well ? 'bad' : ''), text, say('span', 'ln-s ' + (now && !well ? 't-bad' : 't-ok'), well ? 'Recovered' : now ? 'Not Working' : 'Fine'), strip(n));
+    box.append(head);
+    if (n) { head.id = 'rc-' + key(n.name); head.setAttribute('aria-expanded', String(open)); head.addEventListener('click', () => { opened = open ? '' : key(n.name); draw(); }); }
+    if (open) box.append(saidOf(n)); return box;
   }
   function draw() {
-    const days = docs.map(d => d.data() || {}).filter(v => typeof v.day === 'string').sort((a, b) => b.day.localeCompare(a.day));
+    const days = docs.map(d => d.data() || {}).filter(v => isDay(v.day)).sort((a, b) => b.day.localeCompare(a.day));
     recaps = days;
-    if (!days.length) { list.replaceChildren(blank('calendar-x', 'No recap has been written yet.')); badge.hidden = true; need('recap', 'calm', '0', 'No recap has been written yet.'); icons(); return; }
-    const [newest, ...older] = days, n = wants(newest).length;
-    badge.textContent = n; badge.hidden = !n;
-    need('recap', n ? 'live' : 'calm', n, (n ? 'Something is seriously broken as of ' : 'All good as of ') + dayName(newest.day) + '.');
-    const first = say('article', 'sheet'), head = say('div', 'sheet-h');
-    first.dataset.day = newest.day; head.append(say('h2', '', dayName(newest.day)), status(n)); first.append(head, ...body(newest, 'sum'));
-    const parts = [first];
-    if (older.length) {
-      const rows = say('div', 'rows');
-      older.forEach(v => { const box = say('details', 'fold'), s = say('summary'), b = say('div', 'fold-b'); box.dataset.day = v.day; s.append(say('span', '', dayName(v.day)), status(wants(v).length)); b.append(...body(v, '')); box.append(s, b); rows.append(box); });
-      parts.push(say('h2', '', 'Earlier Days'), rows);
-    }
-    list.replaceChildren(...parts);
+    if (!days.length) { broken = []; list.replaceChildren(blank('calendar-x', 'No recap has been written yet.')); need('recap', 'calm', '0', 'No recap has been written yet.'); icons(); drawAlerts(); return; }
+    const [newest] = days, hurt = named(newest), all = Number((newest.counts || {}).total) || 0, last = newest.day >= back(new Date().toLocaleDateString('en-CA'), 1);
+    broken = hurt.filter(n => !recovered(newest, n)); fine = all ? all - broken.length : null;
+    nights = [...Array(9)].map((_, i) => back(newest.day, 8 - i)).map(day => ({ day, v: days.find(v => v.day === day) || null }));
+    need('recap', broken.length ? 'live' : 'calm', broken.length, (broken.length ? 'Something is seriously broken as of ' : 'All good as of ') + dayName(newest.day) + '.');
+    const kept = nights.filter(t => t.v), seenAt = [];
+    [...kept].reverse().forEach(t => named(t.v).forEach(n => { const had = seenAt.find(o => same(o.n, n)); if (had) had.count++; else seenAt.push({ n, count: 1, now: t.v === newest }); }));
+    seenAt.sort((a, b) => b.now - a.now || b.count - a.count);
+    const box = say('section', 'set wide'), head = say('div', 'set-h'), dates = say('div', 'strip'), legend = say('p', 'key-n');
+    nights.forEach(t => { const b = button('', String(+t.day.slice(8))); b.id = 'dn-' + t.day; b.disabled = !t.v; b.setAttribute('aria-label', dayName(t.day)); b.setAttribute('aria-pressed', String(picked === t.day)); b.addEventListener('click', () => { picked = picked === t.day ? '' : t.day; draw(); }); dates.append(b); });
+    head.append(say('h2', '', 'Last Nine Nights'), dates); box.append(head, ...seenAt.map(o => row(o.n)));
+    if (all > seenAt.length) box.append(row(null, all - seenAt.length));
+    legend.append(say('i', 'no'), 'Not Working', say('i'), 'Fine', say('i', 'na'), 'No Recap');
+    const parts = [tally([all ? all - hurt.length : null, 't-ok', last ? 'Ran Fine Last Night' : 'Ran Fine ' + shortDay(newest.day)], [hurt.length, 't-bad', 'Did Not Work'], [kept.filter(t => !named(t.v).length).length + ' of ' + kept.length, '', 'Recaps With No Trouble'])];
+    const day = days.find(v => v.day === picked); if (day) parts.push(dayBox(day));
+    const at = document.activeElement, id = at && list.contains(at) ? at.id : '';
+    list.replaceChildren(...parts, box, legend); drawAlerts(); icons();
+    if (id && $(id)) $(id).focus({ preventScroll: true });
   }
+  showDay = day => { picked = day; draw(); scrollTo(0, 0); };
   const timer = setTimeout(() => fail('The recap did not load. Open this page again later.'), 10000);
   const wrong = () => { clearTimeout(timer); fail('The recap could not be read.'); };
   try {
@@ -2083,12 +2179,12 @@ document.addEventListener('keydown', act);
 const palette = $('palette'), pq = $('pal-q'), plist = $('pal-list');
 let hits = [], at = 0;
 function sources() {
-  const page = [['systems', 'Systems', 'What needs you, and every system', 'layout-grid'], ['overview', 'Overview', 'How every system is watched and corrected', 'scan-eye'], ['network', 'Network', 'How the systems connect', 'share-2'], ['alerts', 'Alerts', 'Problems only you can settle', 'triangle-alert'], ['recap', 'Recap', 'Where every routine stands each night', 'calendar-days'], ['approvals', 'Approvals', 'Requests that wait for your answer', 'circle-check']];
+  const page = [['systems', 'Systems', 'What needs you, and every system', 'layout-grid'], ['overview', 'Overview', 'How every system is watched and corrected', 'scan-eye'], ['network', 'Network', 'How the systems connect', 'share-2'], ['alerts', 'Alerts', 'Problems that need you', 'triangle-alert'], ['recap', 'Recap', 'Where every routine stands each night', 'calendar-days'], ['approvals', 'Approvals', 'Requests that wait for your answer', 'circle-check']];
   return [
     ['Systems', cards.map(c => ({ icon: 'workflow', name: c.dataset.name, meta: c.dataset.proj, k: c.dataset.k, run: () => go(c.dataset.open) }))],
     ['Views', page.map(([slug, name, meta, icon]) => ({ icon, name, meta, k: (name + ' ' + meta).toLowerCase(), run: () => go(slug) }))],
-    ['Recap Days', recaps.map(v => ({ icon: 'calendar-days', name: dayName(v.day), meta: String(v.summary || ''), k: (dayName(v.day) + ' ' + v.day + ' ' + (v.summary || '')).toLowerCase(), run: () => { go('recap'); const d = document.querySelector(`#recaplist [data-day="${CSS.escape(v.day)}"]`); if (d) { if ('open' in d) d.open = true; d.scrollIntoView({ block: 'center' }); } } }))],
-    ['Alerts', alerts.map(d => ({ d, v: d.data() || {} })).map(({ d, v }) => ({ icon: 'triangle-alert', name: String(v.problem || 'Ticket ' + d.id), meta: v.answer ? 'Answered' : 'Waiting', k: `${v.problem || ''} ${v.system || ''} ${d.id}`.toLowerCase(), run: () => go('alerts') }))],
+    ['Recap Days', recaps.map(v => ({ icon: 'calendar-days', name: dayName(v.day), meta: String(v.summary || ''), k: (dayName(v.day) + ' ' + v.day + ' ' + (v.summary || '')).toLowerCase(), run: () => { go('recap'); showDay(v.day); } }))],
+    ['Alerts', [...(broken || []).map(n => ({ icon: 'triangle-alert', name: String(n.title || n.name), meta: 'Not Working', k: `${n.title || ''} ${n.name} ${n.id || ''}`.toLowerCase(), run: () => go('alerts') })), ...alerts.map(d => ({ d, v: d.data() || {} })).map(({ d, v }) => ({ icon: 'triangle-alert', name: String(v.problem || 'Ticket ' + d.id), meta: v.answer ? 'Answered' : 'Waiting', k: `${v.problem || ''} ${v.system || ''} ${d.id}`.toLowerCase(), run: () => go('alerts') }))]],
     ['Approvals', requests.map(d => ({ d, v: d.data() || {} })).map(({ d, v }) => ({ icon: 'circle-check', name: String(v.title || 'Ticket ' + d.id), meta: v.decision === 'approved' ? 'Approved' : v.decision === 'declined' ? 'Declined' : 'Waiting', k: `${v.title || ''} ${v.system || ''} ${d.id}`.toLowerCase(), run: () => go('approvals') }))],
   ];
 }
