@@ -17,7 +17,9 @@ TRIM_AGE = 7 * 86400
 
 
 def guard_take(folder):
-    """Copies what the turn must not change into folder, with the time it was taken."""
+    """Copies what the turn must not change into folder, with the time from before the first copy: a delivery that
+    writes while the copies are made then counts as later than them."""
+    at = time.time()
     os.makedirs(folder + "/tickets", exist_ok=True)
     for name in GUARD_ROWS:
         if os.path.exists(LOGS + "/" + name):
@@ -27,7 +29,7 @@ def guard_take(folder):
         with open(path, "rb") as source, open(folder + "/tickets/" + os.path.basename(path), "wb") as copy:
             copy.write(source.read())
     with open(folder + "/at", "w") as handle:
-        handle.write(str(time.time()))
+        handle.write(str(at))
 
 
 def row_start(name, line):
