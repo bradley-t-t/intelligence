@@ -92,6 +92,9 @@ def dispatch(open_repair, state_dir, ticket=None):
     return its record. The mail key is withheld from the unattended turn; the runner fetches its
     own copy after."""
     open_repair["ticket"] = ticket
+    # Counted from here, not from the claim: filing the ticket can take minutes of the runner's time.
+    open_repair["dispatched"] = time.time()
+    open_repair["deadline"] = time.time() + REPAIR_DEADLINE
     path = state_dir / ("%s.repair.json" % open_repair["routine"])
     with repair_slot(state_dir):
         write_whole(path, open_repair)
@@ -197,7 +200,8 @@ def drain(state_dir):
                 continue
             if tried:
                 # The age sweep queued this because the hand-back is the stall: the routine has said the
-                # same thing for a day with its sends held, and nothing else ages a hand-back out.
+                # same thing for a day with its sends held, and a hand-back stands for
+                # REPAIR_RETRY_HOURS.
                 print("queued: %s was handed back a day or more ago and is still complaining, so the "
                       "age sweep is asking again" % routine)
             # Skip one a repair has answered since it was queued: the fix is on the ticket and the
