@@ -21,6 +21,7 @@ The local model never decides it is done: this script reads its exit, its time a
 Each turn adds one line to ~/routine-usage/local-first.jsonl, which usage-count.py counts each day. A
 handed-over try's whole output is kept in ~/routine-logs/local-first/, and the job's own log gets one line
 naming it. LOCAL_FIRST=off in a job's environment runs Claude straight away."""
+import fcntl
 import importlib.util
 import json
 import os
@@ -111,14 +112,19 @@ def note(row):
     row["at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     try:
         os.makedirs(os.path.dirname(LEDGER), exist_ok=True)
+        lock = os.open(LEDGER + ".lock", os.O_WRONLY | os.O_CREAT, 0o644)
         try:
-            with open(LEDGER) as handle:
-                kept = handle.readlines()[-(LEDGER_LINES - 1):]
-        except OSError:
-            kept = []
-        with open(LEDGER + ".tmp", "w") as handle:
-            handle.writelines(kept + [json.dumps(row, sort_keys=True) + "\n"])
-        os.replace(LEDGER + ".tmp", LEDGER)
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            try:
+                with open(LEDGER) as handle:
+                    kept = handle.readlines()[-(LEDGER_LINES - 1):]
+            except OSError:
+                kept = []
+            with open(LEDGER + ".tmp", "w") as handle:
+                handle.writelines(kept + [json.dumps(row, sort_keys=True) + "\n"])
+            os.replace(LEDGER + ".tmp", LEDGER)
+        finally:
+            os.close(lock)
     except OSError:
         pass
 
