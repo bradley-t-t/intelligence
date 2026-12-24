@@ -277,8 +277,6 @@ def unrecorded_release(state, repo, r, host):
     """A green run on main for a repo with no deployment record: load the site the run did not load."""
     # The load is a plain GET, so a dry run makes it too and reports what it got; only filing is held back.
     why = load(host)
-    # A repo whose host records no deployment on GitHub gets its live check here; a site that does not
-    # answer gets one `tooling` issue.
     if DRY:
         print("loaded https://%s/ after %s on %s: %s" % (host, r["headSha"][:7], repo, why or "it answered"))
     if why is None:
