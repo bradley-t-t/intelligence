@@ -59,13 +59,33 @@ def http_json(url, headers=None, body=None, timeout=45):
         time.sleep(pause)
 
 
+# GitHub's answer when every routine on this machine shares one token and the burst between them trips its
+# per-minute limit: HTTP 403 or 429 saying "rate limit". It lifts within a minute or so, and GitHub asks
+# for at least that long between tries, so it gets a longer pause than a gateway fault.
+GH_LIMIT_PAUSE = 30
+
+
 def gh(*args, timeout=90):
     """GitHub, except that an `issue` call goes to the ticket queue."""
+    return json.loads(gh_text(*args, timeout=timeout) or "null")
+
+
+def gh_text(*args, timeout=90):
+    """What a `gh` (or `tickets`) call prints. Asked again, within the run's waiting budget, when GitHub
+    answers that the token is going too fast; any other failure is an answer."""
+    global waited
     command = "tickets" if args[0] == "issue" else "gh"
-    done = subprocess.run((command,) + args, capture_output=True, text=True, timeout=timeout)
-    if done.returncode:
-        raise Unreadable("%s %s: %s" % (command, " ".join(args[:2]), (done.stderr or done.stdout).strip()[-300:]))
-    return json.loads(done.stdout or "null")
+    for attempt in range(1, TRIES + 1):
+        done = subprocess.run((command,) + args, capture_output=True, text=True, timeout=timeout)
+        if not done.returncode:
+            return done.stdout
+        said = (done.stderr or done.stdout).strip()
+        fault = Unreadable("%s %s: %s" % (command, " ".join(args[:2]), said[-300:]))
+        limited = "rate limit" in said.lower() and ("HTTP 403" in said or "HTTP 429" in said)
+        if not limited or attempt == TRIES or waited + GH_LIMIT_PAUSE > WAIT_BUDGET:
+            raise fault
+        waited += GH_LIMIT_PAUSE
+        time.sleep(GH_LIMIT_PAUSE)
 
 
 def stored_signins():

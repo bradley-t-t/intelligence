@@ -4,13 +4,12 @@ import json
 import os
 import re
 import socket
-import subprocess
 import time
 import urllib.parse
 
 import owner_config
 from JobWatchConfig import UTC
-from JobWatchReadService import Unreadable, gh, http_json, management_token
+from JobWatchReadService import Unreadable, gh, gh_text, http_json, management_token
 from JobWatchTextUtility import bare, clean_error, local, span
 from JobWatchTicketService import finding
 
@@ -91,11 +90,11 @@ def site_lists(conf):
     except (OSError, ValueError, KeyError, AttributeError) as error:
         raise Unreadable("a site list: %s" % error)
     repo, path = conf["portfolio"]["repo"], conf["portfolio"]["path"]
-    done = subprocess.run(["gh", "api", "-H", "Accept: application/vnd.github.raw",
-                           "repos/%s/contents/%s" % (repo, path)], capture_output=True, text=True, timeout=90)
-    if done.returncode:
-        raise Unreadable("the portfolio rows in %s: %s" % (repo, (done.stderr or done.stdout).strip()[-200:]))
-    portfolio = {bare(u) for u in re.findall(r"""url:\s*['"]([^'"]+)""", done.stdout)}
+    try:
+        text = gh_text("api", "-H", "Accept: application/vnd.github.raw", "repos/%s/contents/%s" % (repo, path))
+    except Unreadable as error:
+        raise Unreadable("the portfolio rows in %s: %s" % (repo, str(error)[-200:]))
+    portfolio = {bare(u) for u in re.findall(r"""url:\s*['"]([^'"]+)""", text)}
     lists["Daily Maintenance (the roster `%s` and the portfolio rows in %s)" % (conf["roster"], repo)] = roster | portfolio
     return lists
 
