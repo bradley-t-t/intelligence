@@ -14,6 +14,8 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+import skill_list
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE, "config.json")
 STATE_PATH = os.path.join(BASE, "state.json")
@@ -32,6 +34,8 @@ MAIN_CONFIG = ("[core]\n\trepositoryformatversion = 0\n\tbare = true\n\thooksPat
 CHECKED_FILES = (("skip.txt", SKIP_ON_MAIN, os.path.join(BASE, "skip.txt")),
                  ("claude_sync.py", "error-reporting/services/claude/ClaudeSyncService.py",
                   os.path.join(BASE, "claude_sync.py")),
+                 ("skill_list.py", "error-reporting/services/claude/SkillListService.py",
+                  os.path.join(BASE, "skill_list.py")),
                  ("probe.py", "error-reporting/services/claude/ClaudeProbeService.py",
                   os.path.join(BASE, "probe.py")),
                  ("claude-sync-run.sh", "error-reporting/services/claude/claude-sync-run.sh",
@@ -465,6 +469,50 @@ def with_notes(source):
                                       "text": NOTES_SECTION}
     out["has_notes"] = any(rel.startswith(NOTES_REL) for rel in source.get("files") or {})
     return out
+
+
+def with_skills(source, patterns, own):
+    """(the listing plus the My Skills section one machine should hold, what is wrong with the Mac mini's skills).
+    patterns leaves out the skills that machine doesn't get; own is name -> SKILL.md text of those only it has."""
+    skills = {}
+    for rel in source.get("files") or {}:
+        found = skill_list.SKILL_FILE.match(rel)
+        if found and not matches(rel, patterns):
+            with open(source_file(rel), encoding="utf-8", errors="replace") as handle:
+                skills[found.group(1)] = handle.read()
+    wrong = skill_list.section(skills)[1]
+    text = skill_list.section(dict(own, **skills))[0]
+    out = dict(source)
+    out["sections"] = dict(source.get("sections") or {})
+    out["sections"][skill_list.HEADING] = {"sha": hashlib.sha256(text.encode("utf-8")).hexdigest(), "text": text}
+    return out, wrong
+
+
+def own_skills(host, source, target):
+    """The SKILL.md text of each skill only this machine has, by name."""
+    rels = [rel for rel in target.get("files") or {}
+            if skill_list.SKILL_FILE.match(rel) and rel not in (source.get("files") or {})]
+    packed = remote(host, "setup-pack", payload={"paths": rels}) if rels else {}
+    return {skill_list.SKILL_FILE.match(rel).group(1): base64.b64decode(data).decode("utf-8", "replace")
+            for rel, data in packed.items()}
+
+
+def write_mini_skills(host, source, shared, apply_on):
+    """Puts the My Skills section in the Mac mini's own CLAUDE.md. Returns (lines to print, attention)."""
+    listed, wrong = with_skills(source, [], {})
+    section = listed["sections"][skill_list.HEADING]
+    if (source["sections"].get(skill_list.HEADING) or {}).get("sha") == section["sha"]:
+        return [], wrong
+    if not apply_on:
+        return ["@setup note: the Mac mini's My Skills list is behind its skills"], wrong
+    if source["at"] - ((source.get("mtimes") or {}).get("CLAUDE.md") or 0) < QUIET_SECONDS:
+        return ["@setup note: the Mac mini's My Skills list waits, because its CLAUDE.md was just changed"], wrong
+    done = remote(host, "setup-apply", payload={"sections": {skill_list.HEADING: section["text"]},
+                                                "shared": sorted(shared | {skill_list.HEADING})})
+    if skill_list.HEADING not in done["sections"]:
+        why = done["guard"] + ["%s: %s" % (name, said) for name, said in done["refused"]]
+        return [], wrong + ["the Mac mini's My Skills list wasn't written: %s" % ("; ".join(why) or "no reason given")]
+    return ["@setup Mac mini: wrote its My Skills list"], wrong
 
 
 def git_main(*args, timeout=30):
@@ -946,9 +994,16 @@ def setup_pass(machines, up, dry_run, state, held_by):
     attention = refused
     if "mini" in up:
         attention += lost_hooks(source, machines["mini"]["label"])
+    try:
+        if "mini" in up:
+            lines, found = write_mini_skills(machines["mini"]["ssh"], source, shared, apply_on)
+            out += lines
+            attention += found
+    except Exception as error:
+        attention.append("the My Skills list broke on the Mac mini: %s" % error)
     headings = {"mini": [h for h in source.get("sections") or {}]}
     source = with_notes(source)
-    shared.add(NOTES_HEADING)
+    shared |= {NOTES_HEADING, skill_list.HEADING}
     records = state.setdefault("setup", {}).setdefault("synced", {})
     for side in [side for side in records if side not in SETUP_SIDES]:
         del records[side]
@@ -1015,6 +1070,7 @@ def setup_machine(host, label, source, patterns, removable, shared, apply_on, sy
     out, attention = [], []
     target = remote(host, "setup-list", payload={"skip": patterns})
     headings[side] = [h for h in target.get("sections") or {} if h != NOTES_HEADING]
+    source = with_skills(source, patterns, own_skills(host, source, target))[0]
     diff = setup_diff(source, target, patterns, shared)
     out += setup_report(label, diff, removable)
     if not apply_on:
