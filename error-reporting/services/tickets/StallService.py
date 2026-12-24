@@ -47,6 +47,9 @@ RESET = re.compile(r"cannot[\s-]+fix|answered on the systems index|waits for its
 ANSWERED = "The owner answered on the Systems Index"
 SETTLED = re.compile(r"cannot[\s-]+fix|waits for its proof", re.I)
 KEY = re.compile(r"\(stall:([\w.-]+)\)")
+# A run that ended on `decision`, and a clause of its reason that opens with a routine's name.
+DECIDED = re.compile(r"^ROUTINE-STATUS:\s*decision\s+", re.I)
+CLAUSE = re.compile(r"^([\w.-]+):\s")
 # What a turn has to try before a problem may be put to the owner, in the order it tries them.
 ROUTES = {
     "another-machine": "the same step from each other computer: the Pi, the PC, the Mac mini, the MacBook",
@@ -96,12 +99,33 @@ def opened(*labels):
     return [(row, said[row["number"]]) for row in found]
 
 
+def relayed(reason, routine, names):
+    """True when a `decision` row only passes on what other routines said, each clause opening with the name of a
+    routine the ledger holds rows for. Those rows are counted under their own names, so the relay asking every hour
+    is not the relay stuck: a watcher over six routines reads clean only on the rare hour all six are, and its own
+    work (0 problems) was done. A clause naming no routine, or a host, still counts. The ledger cuts a long reason,
+    so a last clause with no name on it is the cut."""
+    found = DECIDED.match(reason)
+    if not found:
+        return False
+    clauses = [clause.strip() for clause in reason[found.end():].split("; ")]
+    named = 0
+    for index, clause in enumerate(clauses):
+        match = CLAUSE.match(clause)
+        if match and match.group(1) in names and match.group(1) != routine:
+            named += 1
+        elif not (index == len(clauses) - 1 and named and not match):
+            return False
+    return named > 0
+
+
 def streaks(lines, fixed):
     """Routines whose newest rows all ask for attention, with the days they did. A row from before the routine's
     ticket was closed as fixed (`fixed`, routine to time) is about what that fix settled, so it does not count."""
     held = {}
-    for line in lines:
-        part = line.rstrip("\n").split("\t")
+    rows = [line.rstrip("\n").split("\t") for line in lines]
+    names = {part[1] for part in rows if len(part) >= 6}
+    for part in rows:
         if len(part) < 6 or part[2] not in ("ok", "attention"):
             continue
         when, routine, outcome, reason = part[0], part[1], part[2], part[5]
@@ -109,7 +133,7 @@ def streaks(lines, fixed):
             moment(when)
         except ValueError:
             continue
-        if outcome == "ok":
+        if outcome == "ok" or relayed(reason, routine, names):
             held.pop(routine, None)
             continue
         if routine in fixed and moment(when) <= fixed[routine]:
