@@ -204,12 +204,15 @@ def shared_hold():
 
 
 # A failure that says the Mac is off, in the wordings the routines use for it ("because the Mac does
-# not answer", "trenton-mini is not answering", "trenton-mini has not answered for 30 hours").
+# not answer", "trenton-mini is not answering", "trenton-mini has not answered for 30 hours"), and
+# the ones with the Mac as the object ("could not be read from the Mac", "could not reach trenton-mini").
 MAC_DOWN = re.compile(
     r"\b(?:the mac(?: mini)?|trenton-mini|mac)\b[^.;|]{0,40}?\b(?:does not answer|doesn't answer|did not answer|"
     r"didn't answer|is not answering|isn't answering|not answering|has not answered|hasn't answered|"
     r"is unreachable|unreachable|is off\b|is asleep|cannot be reached|can't be reached|"
-    r"could not be reached|not reached)", re.I)
+    r"could not be reached|not reached)"
+    r"|\b(?:could not|couldn't|cannot|can't|unable to|failed to) (?:be read from|be fetched from|"
+    r"read from|reach|connect to) (?:the mac(?: mini)?|trenton-mini|mac)\b", re.I)
 # The clause offbox-watch writes beside a Mac task it has not heard from.
 MAC_AWAKE = re.compile(r"only runs while that computer is awake", re.I)
 MAC_PROBE = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "trenton-mini", "true"]
