@@ -6,7 +6,7 @@ review undid that move two nights after it landed (#3240) by restoring the old m
 the map in the same pull request, so the map is read from the base branch as well as from this one, and
 an entry missing here fails too. The price table keeps the old model's row, to price turns already run.
 
-Usage: RoutineModelCheck.py <root> <base ref>. Exits 0 when clean, 1 naming each line, 2 when it could
+Usage: RoutineModelService.py <root> <base ref>. Exits 0 when clean, 1 naming each line, 2 when it could
 not read a map."""
 
 import json

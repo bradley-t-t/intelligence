@@ -44,4 +44,4 @@ jobs:
         # The merge commit and the main it lands on, so a change that drops a model from the list is seen.
         with:
           fetch-depth: 2
-      - run: python3 error-reporting/services/routines/RoutineModelCheck.py . HEAD^1
+      - run: python3 error-reporting/services/routines/RoutineModelService.py . HEAD^1

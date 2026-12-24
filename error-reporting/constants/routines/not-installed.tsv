@@ -14,7 +14,7 @@ error-reporting/services/disks/machine-sweep.service	a systemd unit, rendered an
 error-reporting/services/disks/machine-sweep.timer	a systemd unit, rendered and installed by routine-install.sh
 error-reporting/services/errors/config.example.json	a template; the Pi keeps its own config
 error-reporting/services/errors/error-reporter.service	a systemd unit, rendered and installed by routine-install.sh
-error-reporting/services/routines/RoutineModelCheck.py	a pull request door, run by the Routines workflow and not on the Pi
+error-reporting/services/routines/RoutineModelService.py	a pull request door, run by the Routines workflow and not on the Pi
 error-reporting/services/routines/RoutineStatusLineService.py	a pull request door, run by the Routines workflow and not on the Pi
 error-reporting/services/routines/tailscale-ensure.service	a systemd unit, rendered and installed by routine-install.sh
 error-reporting/services/systems/CorrectionService.py	run by owner-corrections-run.sh from its own checkout of main
