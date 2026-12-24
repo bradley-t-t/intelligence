@@ -4,9 +4,8 @@
 routine-run.py grades an exit-0 run with no `ROUTINE-STATUS: ok <what it did>` line as ok but marks
 it, routine-deliver.py refuses to close a ticket on a run that proved nothing, and the watchdog
 reports the routine once its first clean run has gone by. So a routine that never prints the line
-keeps every ticket it ever opens open for good, and the machine finds that out only after the
-routine has shipped and run: three times now (#2370, #2466, #3392), each caught a day late and each
-costing a ticket and a repair turn. This is the door the three went through.
+keeps every ticket it opens open for good, and without this check that shows only after the routine
+has shipped and run.
 
 For every routine the tracked crontab starts through routine-run.py it collects the tracked files
 that run reaches - the paths on the cron line, the files installed under the routine's own folder,
