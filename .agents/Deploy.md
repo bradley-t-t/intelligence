@@ -1,6 +1,6 @@
 # Deploy
 
-A deploy copies files to the Pi. It is not a checkout on the Pi. `deploy.sh` reads `error-reporting/constants/routines/installed.tsv` for where each file goes, and `push` restarts only what changed.
+A deploy copies files to the Pi. `deploy.sh` reads `error-reporting/constants/routines/installed.tsv` for where each file goes, and `push` restarts only what changed.
 
 ## Commands
 
