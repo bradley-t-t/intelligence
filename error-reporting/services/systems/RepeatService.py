@@ -23,8 +23,8 @@ SHOWN = 10  # repeats one ticket lists
 ALWAYS_ON = "Mac mini"
 TAG = re.compile(r"\(hook-repeat:([^)]+)\)")
 
-# Runs on each computer. A reply repeats an earlier one at .2 of its four-word runs or .7 of its words when a Stop hook sent
-# the turn back and no work followed, at .6 of its runs when work did follow, and at .8 with no hook.
+# Runs on each computer. A reply repeats an earlier one at .2 of its four-word runs or .7 of its words when a Stop hook
+# sent the turn back and no work followed, at .6 of its runs when work did follow, and at .8 with no hook.
 EXTRACT = r'''
 import glob, json, os, re, sys, time
 since = time.time() - %d * 86400
