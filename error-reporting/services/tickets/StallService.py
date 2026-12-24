@@ -46,6 +46,10 @@ LEFT_DAYS = 30
 STILL = re.compile(r"still[\s-]+blocked", re.I)
 RESET = re.compile(r"cannot[\s-]+fix|answered on the systems index|waits for its proof", re.I)
 # A conclusion that ends a stall without closing the ticket: a new blocker, or a fix whose next run will show it.
+# The slug of the system that raises every alert this file files.
+RAISED_BY = "error-tickets"
+# A routine that is not working is an alert with no ticket until the owner answers it, at alerts/routine-<id>.
+ROUTINE_ALERT = re.compile(r"^routine-([a-z0-9][a-z0-9-]{1,59})$")
 ANSWERED = "The owner answered on the Systems Index"
 SETTLED = re.compile(r"cannot[\s-]+fix|waits for its proof", re.I)
 KEY = re.compile(r"\(stall:([\w.-]+)\)")
@@ -384,7 +388,9 @@ def facts():
         labels, (count, since) = set(row["labels"]), checks(said)
         alert = alert_of(said) if "exhausted" in labels else None
         if alert:
-            alerts[str(row["number"])] = {"number": row["number"], **alert}
+            # The system whose chart carries the card, when the alert is about another one.
+            raised = {} if alert.get("system") == RAISED_BY else {"by": RAISED_BY}
+            alerts[str(row["number"])] = {"number": row["number"], **alert, **raised}
         elif labels & {"stalled", "handed-off", "exhausted"}:
             system = re.search(r"^Systems?:\s*([\w-]+)", row["body"], re.M)
             key = KEY.search(row["title"])
@@ -396,8 +402,30 @@ def facts():
     return {"alerts": alerts, "stalls": {"items": sorted(stalls, key=lambda item: item["since"])}}
 
 
+def answer_routine(routine, document):
+    """Opens the ticket for a fix the owner asked for on a routine's alert. The ticket names the ask it answers, so one
+    answer opens one ticket however often it is read."""
+    answer, words = (" ".join(str(document.get(key) or "").split())[:most] for key, most in (("answer", 60), ("words", 1000)))
+    asked = str(document.get("asked") or "")
+    if not asked or not answer or answer == "Do Nothing" or answer != "Fix It" and not words:
+        return False
+    line, key = "Answers the alert of %s." % asked, "(alert:%s)" % routine
+    if any(row["title"].endswith(key) and line in row["body"] for row in tickets.rows([("title", "ilike.*(alert:*")], 1000)):
+        return False
+    problem, harm = (" ".join(str(document.get(name) or "").split())[:400] for name in ("problem", "harm"))
+    tickets.create("%s is not working and the owner asked for a fix %s" % (routine, key),
+                   "Routine: `%s`\n\n%s. %s\n\n%s: %s.%s\n\n%s\n\nRead its latest runs in `~/routine-logs` first, and any open "
+                   "`routine-repair` ticket on it. Fix the cause, never the reading, and prove it with a clean run, which is what "
+                   "takes the alert off the page." % (routine, problem, harm, ANSWERED, answer,
+                                                       "\n\nIn the owner's words: " + words if words else "", line), ["tooling", "answered"])
+    return True
+
+
 def answer_one(ident, document):
     """Carries one answer, and says whether there was one to carry."""
+    routine = ROUTINE_ALERT.match(ident)
+    if routine:
+        return answer_routine(routine.group(1), document)
     answer = " ".join(str(document.get("answer") or "").split())[:60]
     if not answer or not ident.isdigit():
         return False
