@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Fail a pull request that puts a routine back on a model the owner has moved every routine off.
 
-`superseded` in constants/usage/prices.json maps each such model to the one that replaced it. The nightly
-review undid that move two nights after it landed (#3240) by restoring the old model lines and deleting
-the map in the same pull request, so the map is read from the base branch as well as from this one, and
-an entry missing here fails too. The price table keeps the old model's row, to price turns already run.
+`superseded` in constants/usage/prices.json maps each such model to the one that replaced it. The map is read
+from the base branch as well as from this one, so a pull request cannot pass by deleting an entry: one missing
+here fails too. The price table keeps the old model's row, to price turns already run.
 
 Usage: RoutineModelService.py <root> <base ref>. Exits 0 when clean, 1 naming each line, 2 when it could
 not read a map."""
