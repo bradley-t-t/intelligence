@@ -439,8 +439,7 @@ def why_not(path, branch, main, busy, tracks):
 
 
 def tend(cwd, busy):
-    # A push address that is not GitHub's is pushing switched off on purpose, like the pre-rewrite clones of
-    # bradley-t-t/sunday (pushurl no-push-old-history): named and left, never tried and raised every night.
+    # A push address that is not GitHub's (pushurl no-push-old-history) is pushing switched off on purpose.
     push_to = git(cwd, "remote", "get-url", "--push", "origin", check=False)
     if "github.com" not in push_to.lower():
         report["left"].append({"path": cwd, "reason": "origin's push address is %r, so pushing is switched off "
@@ -459,6 +458,9 @@ def tend(cwd, busy):
     main = "origin/main"
     if not git(cwd, "rev-parse", "--verify", "-q", main, check=False):
         report["left"].append({"path": cwd, "reason": "no origin/main"})
+        return
+    if not git(cwd, "merge-base", main, "HEAD", check=False):  # a clone from before a history rewrite
+        report["left"].append({"path": cwd, "reason": "shares no history with origin/main: nothing is pushed"})
         return
     trees = worktrees(cwd)
     rows = git(cwd, "for-each-ref", "refs/heads", "--format=%(refname:short)\t%(objectname)\t%(upstream:track)")
@@ -486,7 +488,6 @@ def tend(cwd, busy):
     for tree in trees:
         if tree.get("detached") and tree.get("HEAD") and unpushed(cwd, tree["HEAD"], main):
             push(cwd, None, tree["HEAD"])
-    # On Sunday it runs with --root=<home> --push-only: it pushes what is only there and removes nothing.
     if PUSH_ONLY:
         return
     if not DRY:
