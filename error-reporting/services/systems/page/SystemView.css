@@ -1,0 +1,62 @@
+/* A system. */
+.sys, #view-overview, #view-network { max-width: 1680px; }
+.sys-h { display: flex; flex-direction: column; }
+.trail { display: flex; flex-wrap: wrap; gap: 0 8px; color: var(--quiet); font-size: 13px; }
+.trail > * + *::before { content: "/"; margin-right: 8px; color: var(--edge); font-weight: 400; }
+.sys-t { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.sys-t .work { flex: none; }
+.sys-h .lede { margin-top: 8px; }
+.sys-n { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 12px; }
+.pager { display: flex; align-items: center; gap: 8px; }
+.pager .where { margin-right: 4px; color: var(--quiet); font-size: 13px; font-variant-numeric: tabular-nums; }
+.pager .turn { width: 36px; padding: 0; }
+.pager .browse { display: none; }
+
+/* Every system, beside the open one. On a narrow screen it slides over the page. */
+.rail { display: none; }
+.railed { display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 32px; padding-left: 0; }
+.railed > .view { width: 100%; }
+.railed > .rail { position: sticky; top: var(--bar); display: flex; flex-direction: column; align-self: start; height: calc(100vh - var(--bar)); height: calc(100dvh - var(--bar)); margin: -28px 0 -72px; border-right: 1px solid var(--line); background: var(--ground); }
+.rail-h { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 12px; border-bottom: 1px solid var(--line); }
+.rail-h .ftext { flex: none; width: 100%; margin: 0; }
+.rail-t { display: flex; gap: 8px; }
+.rail-t .fpill { flex: 1 1 auto; justify-content: center; padding: 0 8px; }
+.rail-s { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; color: var(--quiet); font-size: 13px; font-variant-numeric: tabular-nums; }
+.rail-s button { padding: 4px 0; border: 0; background: none; color: var(--accent); font-weight: 500; }
+.rail-s button:hover { text-decoration: underline; }
+.rail-l { position: relative; flex: 1; overflow-y: auto; padding: 4px 8px 24px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+.rail-l h3 { padding: 16px 8px 4px; color: var(--quiet); font-size: 13px; font-weight: 500; }
+.rail-l a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; padding: 5px 8px; border-radius: var(--control); font-size: 14px; line-height: 1.35; text-decoration: none; }
+.rail-l a:hover { background: var(--hover); }
+.rail-l a[aria-current] { background: var(--wash); font-weight: 600; }
+.rail-l a:focus-visible { outline-offset: -2px; }
+.rail-l .new { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.rail-x, .veil { display: none; }
+.tabset { display: flex; gap: 28px; margin-top: 16px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.tab { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 2px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--quiet); font-weight: 500; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { border-color: var(--ink); color: var(--ink); }
+.tab:focus-visible { outline-offset: -3px; }
+.tab .n { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.tab .new { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.sys-b { display: grid; grid-template-columns: minmax(0, 1fr) 256px; gap: 16px; align-items: start; margin-top: 20px; }
+.js .panel:not(.on) { display: none; }
+.panel + .panel { margin-top: 40px; }
+.js .panel { margin-top: 0; }
+.facts { border: 1px solid var(--line); border-radius: var(--card); background: var(--surface); }
+.fact-b, .nums { padding: 16px; }
+.facts > * + * { border-top: 1px solid var(--line); }
+.facts h2 { font-size: 13px; font-weight: 500; color: var(--quiet); }
+.stock .sn { margin: 4px 0 10px; font-weight: 600; line-height: 1.3; }
+.stock .sd { margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--quiet); }
+.nums { display: grid; gap: 10px; }
+.nums > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.nums dt { display: flex; align-items: center; gap: 8px; }
+.nums dt::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--hue, var(--system)); }
+.nums .r-miss dt::before { width: 10px; height: 10px; margin: 0 -1px; border: 2px dashed var(--hue); background: none; }
+.nums dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+.change { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.change time { margin-left: auto; color: var(--quiet); font-size: 13px; }
+.change p { flex-basis: 100%; font-size: 13px; line-height: 1.5; text-wrap: pretty; }
+.sys-b:has(.panel.on[data-panel="changed"]) .change { display: none; }
+.change .see { padding: 4px 0; border: 0; background: none; }

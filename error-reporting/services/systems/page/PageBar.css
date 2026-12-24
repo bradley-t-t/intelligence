@@ -1,0 +1,24 @@
+/* The bar across the top. Its views become a bar at the bottom on a phone. */
+.top { position: sticky; top: 0; z-index: 10; background: var(--ground); border-bottom: 1px solid var(--line); }
+.top-in { display: flex; align-items: center; gap: 24px; height: var(--bar); padding: 0 var(--gap); }
+.brand { flex: none; font-weight: 600; text-decoration: none; }
+.tabs { display: flex; align-items: center; gap: 4px; margin-right: auto; }
+.tabs a { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: var(--control); color: var(--quiet); font-weight: 500; text-decoration: none; }
+.tabs a svg.lucide { display: none; }
+.tabs a:hover { background: var(--hover); color: var(--ink); }
+.tabs a[aria-current] { background: var(--wash); color: var(--ink); }
+.tabs .n { font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.tabs .tag { font-variant-numeric: tabular-nums; }
+.tabs a[aria-current] .tag.bad { background: var(--bad); color: var(--ground, var(--surface)); }
+.find { display: flex; align-items: center; gap: 10px; min-width: 220px; height: 36px; padding: 0 7px 0 12px; border: 1px solid var(--edge); border-radius: var(--control); background: var(--surface); color: var(--quiet); }
+.find:hover { background: var(--hover); color: var(--ink); }
+.find kbd { margin-left: auto; }
+kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px; font: 500 13px/1 var(--sans); }
+
+main { padding: 28px var(--gap) 72px; }
+.view { max-width: 1360px; margin: 0 auto; }
+.view + .view { margin-top: 72px; }
+.js .view { margin-top: 0; }
+.js .view:not(.on), .js.deep .view.first:not(.shown) { display: none; }
+.view > .lede { margin-top: 10px; }
+.lede { max-width: 72ch; color: var(--quiet); text-wrap: pretty; }

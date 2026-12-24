@@ -3,6 +3,7 @@ import datetime
 import hashlib
 import html
 import json
+import re
 
 import SystemColorService as colors
 import SystemNetworkService as network
@@ -13,6 +14,10 @@ from SystemLayoutService import views
 from SystemStoredChartService import HERE
 
 PUBLISHED = HERE / "published.txt"
+# The page's styles and script, one file for each part of the page. The parts share one scope once they are joined.
+PARTS = HERE / "page"
+# The line in SystemsPage.html that a part takes the place of, its line end included.
+PART = re.compile(r"^/\*PART (\w+\.(?:css|js))\*/\n", re.M)
 
 
 def list_html(systems, found):
@@ -179,6 +184,11 @@ def box_links(systems):
     return json.dumps(held, separators=(",", ":")).replace("</", "<\\/")
 
 
+def page_template():
+    """The page before its values go in: SystemsPage.html, with each part of its styles and script put where it is named."""
+    return PART.sub(lambda part: (PARTS / part[1]).read_text(), (HERE / "SystemsPage.html").read_text())
+
+
 def page_html():
     """The Systems Index page: the directory of systems, and one view each for the overview, the network and every system."""
     systems = load()
@@ -186,7 +196,7 @@ def page_html():
     overview = held()["overview"]
     category = {project: name for name, members in categories() for project in members}
     views = [view_html(system, category.get(system["project"], ""), systems, found) for system in systems]
-    template = (HERE / "SystemsPage.html").read_text()
+    template = page_template()
     return (template.replace("<!--LIST-->", list_html(systems, found)).replace("<!--VIEWS-->", "\n".join(views)).replace("<!--COUNT-->", str(len(systems)))
             .replace("<!--NETWORK-->", network.network(systems, projects())).replace("<!--NETSIDE-->", network.summary_html(systems, projects()))
             .replace("/*LIGHT*/", colors.css()).replace("/*DARK*/", colors.css(dark=True)).replace("/*ROLES*/", colors.css_classes())
