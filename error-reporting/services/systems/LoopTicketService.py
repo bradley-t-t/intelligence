@@ -32,7 +32,6 @@ import datetime
 import fcntl
 import importlib.util
 import json
-import os
 import pathlib
 import re
 import subprocess
@@ -56,12 +55,9 @@ LABEL_BUILT = "built"
 PACE = 3
 # Seconds a sync receipt may stand in for what GitHub's issue list has not caught up with.
 RECEIPT_FRESH = 3600
-# Where the one lock on this machine lives, with the record of what the last syncs opened beside it.
-# Every caller shares it whatever checkout it runs from. The environment names another only for a test.
-# It is kept under the home folder, not the temp folder: the Pi empties /tmp at boot, and built-seen.json
-# lost there would count every loop the judge sent back from the day it was opened again.
-SYNC_DIR = pathlib.Path(os.environ.get("LOOP_TICKET_SYNC_DIR") or
-                        pathlib.Path.home() / ".local" / "state" / "loop-ticket-sync")
+# The one lock on this machine and the record of what the last syncs opened, shared by every caller. Kept under the
+# home folder: /tmp is emptied at boot, and built-seen.json lost there would restart every wait.
+SYNC_DIR = pathlib.Path.home() / ".local" / "state" / "loop-ticket-sync"
 
 
 @contextlib.contextmanager
