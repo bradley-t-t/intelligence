@@ -11,6 +11,9 @@ LOGS=/home/sunday/routine-logs
 LOG="$LOGS/$ID-$(date -u +%Y%m%dT%H%M%SZ).log"
 MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
 LIMIT=${ROUTINE_LIMIT:-5400}
+# Results one pass reads, and the seconds it may take: every one is read again within three days.
+READS_A_PASS=10
+READING_LIMIT=2400
 # Days the page on claude.ai may stay behind main before it is reported.
 BEHIND_DAYS=3
 # Days a Mac-only entry may stay behind before it is reported: the MacBook can sleep through a week of passes.
@@ -108,6 +111,22 @@ for PR in $(gh pr list --state open --json number,headRefName \
   esac
 done
 git fetch -q origin || attention "the repo could not be fetched after the earlier passes were landed"
+
+# The results no script can judge are read first, in a turn of its own that sees only what each result should show and
+# where to look, so no chart it is about to compare tells it what to expect.
+READING=$HOME_DIR/result-reading
+rm -rf "$READING" && mkdir -p -m 700 "$READING"
+python3 /home/sunday/job-watch/job_watch.py due "$READS_A_PASS" > "$READING/asked.json" \
+  || fault "the results due a reading could not be listed"
+timeout "$READING_LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions \
+  < <(printf '[SCHEDULED TASK systems-drawings-check]\n\n'; cat "$HOME_DIR/result-reader.prompt.md"; printf '\nThe folder is %s\n' "$READING") \
+  > "$READING/turn.log" 2>&1 || echo "the reading turn ended early"
+TAKEN=$(python3 /home/sunday/job-watch/job_watch.py take "$READING/verdicts.json" "$READING/asked.json") \
+  || fault "no result was read: ${TAKEN:-nothing was taken}"
+echo "$TAKEN"
+# What the turn copied to look at, such as mail and chats, goes with the turn. Its verdicts are kept.
+find "$READING" -mindepth 1 -maxdepth 1 ! -name asked.json ! -name verdicts.json ! -name turn.log -exec rm -rf {} +
+[ "${1:-}" != results ] || report
 
 BRANCH=chore/systems-drawings-check-$(date +%Y%m%d-%H%M)
 git checkout -q -f -B "$BRANCH" origin/main || attention "no branch could be cut from main"
@@ -221,7 +240,7 @@ else
 fi
 # One function, so a branch tip is graded by the same rule as main.
 bad_from_check() {
-  grep -oE "(undrawn|unchecked|overcap|unworded|undefined|crossed|unlinked|unowned|stale): [1-9][0-9]*" \
+  grep -oE "(undrawn|unchecked|overcap|unworded|undefined|crossed|unlinked|unlooked|unowned|stale): [1-9][0-9]*" \
     <<<"$(head -1 <<<"$1")" | paste -sd, -
 }
 BAD=$(bad_from_check "$CHECK")

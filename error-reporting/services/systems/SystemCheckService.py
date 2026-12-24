@@ -7,6 +7,7 @@ import subprocess
 
 import SystemNetworkService as network
 import SystemRegistryService as register
+from JobWatchResultRuleService import faults
 from SystemChangeService import self_checked, unrecorded
 from SystemEntryService import SCOPE, drawings_of, held, load, misordered, projects, public_charts, stored
 from SystemLayoutService import crossings, views
@@ -99,7 +100,8 @@ def counts(at_door=False):
              "split": [f'{s["slug"]} {" / ".join(", ".join(group) for group in groups)}' for s in systems + [overview]
                        for groups in [pieces(s["now"])] if len(groups) > 1],
              "unordered": [line for s in systems for line in misordered(s)],
-             "unlinked": network.unlinked(systems, projects())}
+             "unlinked": network.unlinked(systems, projects()),
+             "unlooked": faults(register.results(not at_door), [s["slug"] for s in systems])}
     # The overview is compared too, so it carries a date like every system.
     dated = systems + [overview]
     found["undated"] = [f'{s["slug"]} has no `checked` date; an entry is dated the day its chart is drawn'
@@ -144,7 +146,7 @@ def counts(at_door=False):
 
 def check(at_door=False):
     found = counts(at_door)
-    shown = [name for name in ("undrawn", "undated", "unchecked", "overcap", "unordered", "unworded", "undefined", "crossed", "split", "unlinked", "unowned", "unclaimed", "misplaced",
+    shown = [name for name in ("undrawn", "undated", "unchecked", "overcap", "unordered", "unworded", "undefined", "crossed", "split", "unlinked", "unlooked", "unowned", "unclaimed", "misplaced",
                                "unpublished", "stale", "selfchecked", "unrecorded", "untested") if name in found]
     print(" ".join([f"systems: {len(load())}"] + [f"{name}: {len(found[name])}" for name in shown]))
     bad = [(name, line) for name in shown if name not in ("unpublished", "untested") for line in found[name]]

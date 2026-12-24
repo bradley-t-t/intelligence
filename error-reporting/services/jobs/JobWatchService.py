@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Job Watch: reads what the owner's timed jobs left behind and files one `tooling` ticket for each job
-that keeps failing or misses its goal. Hourly on Sunday, no Claude turn: job_watch.py [--dry-run]."""
+that keeps failing or misses its goal, and checks every system's real result from outside it. Hourly on Sunday, no
+Claude turn: job_watch.py [--dry-run]. `look <system>` looks at one result now; `due <n>` and `take <verdicts> <asked>`
+serve the reviewer's turn."""
 import json
 import os
 import subprocess
@@ -9,17 +11,20 @@ import sys
 BASE = os.path.dirname(os.path.abspath(__file__))
 # Installed, every module sits beside this file; in a checkout each is in its own layer's folder.
 sys.path[:0] = [BASE, os.path.expanduser("~/bin")] + [
-    os.path.join(BASE, os.pardir, os.pardir, layer, "jobs") for layer in ("constants", "models", "utils")]
+    os.path.join(BASE, os.pardir, os.pardir, *layer) for layer in (
+        ("constants", "jobs"), ("models", "jobs"), ("utils", "jobs"), ("services", "tickets"), ("services", "routines"))]
 from JobWatchConfig import DRY  # noqa: E402
 from JobWatchFeedService import feeds, live_chat, live_sites  # noqa: E402
 from JobWatchGitHubService import github  # noqa: E402
 from JobWatchInstallService import installs  # noqa: E402
 from JobWatchPgCronService import pg_cron  # noqa: E402
 from JobWatchReadService import Unreadable  # noqa: E402
+from JobWatchResultService import due, look_now, results, take  # noqa: E402
 from JobWatchSiteService import outages, sites  # noqa: E402
 from JobWatchSpeedService import speed  # noqa: E402
 from JobWatchTicketService import file_tickets  # noqa: E402
 from JobWatchVercelService import jobs, site_runs, vercel  # noqa: E402
+from TicketService import TicketError  # noqa: E402
 
 CONFIG = next((p for p in (os.path.join(BASE, "jobs.json"),
                            os.path.join(BASE, os.pardir, os.pardir, "constants", "jobs", "jobs.json"))
@@ -53,6 +58,12 @@ def main():
         file_tickets(found, conf, notes)
     except (Unreadable, subprocess.TimeoutExpired) as error:
         unread.append("tickets: %s" % error)
+    try:
+        blind = results(conf, notes)
+        if blind:
+            unread.append("results: " + "; ".join(blind))
+    except (Unreadable, TicketError, subprocess.SubprocessError, KeyError, ValueError, TypeError, OSError) as error:
+        unread.append("results: %s" % (error or type(error).__name__))
     print("job watch%s: %d findings" % (" (dry run)" if DRY else "", len(found)))
     for line in notes:
         print("  " + line)
@@ -69,4 +80,11 @@ def main():
 
 
 if __name__ == "__main__":
+    ASKED = [word for word in sys.argv[1:] if word != "--dry-run"]
+    if ASKED[:1] == ["look"] and len(ASKED) == 2:
+        sys.exit(look_now(ASKED[1]))
+    if ASKED[:1] == ["due"] and len(ASKED) == 2:
+        sys.exit(due(int(ASKED[1])))
+    if ASKED[:1] == ["take"] and len(ASKED) == 3:
+        sys.exit(take(ASKED[1], ASKED[2]))
     sys.exit(main())
