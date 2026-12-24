@@ -3,8 +3,8 @@ import os
 
 from DiskCapMeasureService import HOME, shown, size_of
 
-# Bytes. A home folder no caps.json row covers is raised only at this size (SYSTEMS.md test 6);
-# smaller, every scratch folder would be listed. Checkouts and tool caches below are skipped.
+# Bytes. A home folder with no caps.json row is raised only at this size; smaller, every scratch
+# folder would be listed. Checkouts and tool caches below are skipped.
 UNLISTED_FLOOR = 100 * 1024 ** 2
 UNLISTED_DEPTH = 2
 UNLISTED_SKIP = {".cache", ".npm", ".nvm", ".gradle", ".cargo", ".rustup", ".pyenv", ".local",
