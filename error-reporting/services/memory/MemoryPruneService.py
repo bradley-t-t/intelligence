@@ -4,7 +4,8 @@
   memory_prune.py due     print `done` or `due` from when the last prune finished
   memory_prune.py pull    copy the notes and their archive from the Mac mini, and note what each file was
   memory_prune.py push    check the pruned copies, then write them back; a folder with a file the Mac mini
-                          changed since the pull is left alone and named, and the week stays due. Exit 1 when anything was not written.
+                          changed since the pull is left alone and named, and the week stays due.
+                          Exit 1 when anything was not written.
   memory_prune.py over    print one line for each cap the copies are still over; nothing when none
   memory_prune.py rules   count CLAUDE.md's lines on every machine; print one line for each over RULES_CAP
 
@@ -105,6 +106,10 @@ whole = any(rel.startswith("memory-archive/") for rel in moved)
 kept = {os.path.dirname(rel) for rel in moved}
 job = {part: {rel: was for rel, was in files.items() if not whole and os.path.dirname(rel) not in kept}
        for part, files in job.items()}
+# The next prune skips moves the log shows, so the log stays as it was while a folder's moves are held back.
+if kept:
+    for name in ("prune-log.md", "prune-log-old.md"):
+        job["write"].pop("memory-archive/" + name, None)
 for rel, (old, data) in job["write"].items():
     path = os.path.join(base, rel)
     if sha(path) != old:
@@ -236,7 +241,7 @@ def push():
         print("the Mac mini did not take the notes: %s" % done.stderr.strip()[-300:])
         return 1
     left = json.loads(done.stdout)
-    print("asked to send %d files and remove %d; %d left alone" % (len(job["write"]), len(job["remove"]), len(left)))
+    print("asked to send %d files and remove %d; %d changed there or not archived" % (len(job["write"]), len(job["remove"]), len(left)))
     print("\n".join(left))
     if not left:
         with open(LAST, "w") as handle:
