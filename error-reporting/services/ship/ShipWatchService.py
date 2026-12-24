@@ -42,14 +42,13 @@ TRANSIENT = re.compile(
     r"name or service not known|network is unreachable|connection refused|connection reset|"
     r"no route to host|handshake failure|tls handshake timeout|operation timed out",
     re.I)
-# GitHub's own faults and replies cut off mid-stream; either may follow work GitHub did, so these retry
-# only reads (calls passing `tries`). Never add a 4xx: hiding a 404 or 403 hides a real break. A spent
-# rate limit is the one 403 that is not: GitHub refused for now, so the read waits out the grace unretried.
-# gh's rate-limit reply runs past 300 characters with its cause at the front, so all of it is judged.
+# GitHub's own faults may follow work GitHub did, so these retry only reads (calls passing `tries`). Never add a 4xx: it
+# would hide a real break. A spent rate limit is a 403 that means "not now", so the read waits out the grace unretried.
 SERVER_FAULT = re.compile(
     r"http 5\d\d\b|returned error: 5\d\d\b|bad gateway|service unavailable|"
     r"gateway time-?out|internal server error|unexpected eof|i/o timeout",
     re.I)
+# gh's rate-limit reply runs past 300 characters with its cause at the front, so all of it is judged.
 RATE_LIMITED = re.compile(r"api rate limit exceeded|secondary rate limit|http 429\b", re.I)
 
 
