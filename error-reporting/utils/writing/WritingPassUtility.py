@@ -1,6 +1,7 @@
 """Helpers for writing-pass.py, which loads this file by path (installed as ~/bin/_lib.py).
 Each one is a contract the writing pass and its hooks must answer the same way."""
 
+import contextlib
 import copy
 import json
 import os
@@ -117,12 +118,23 @@ def load_state(state_dir, slug, empty):
         return copy.deepcopy(empty)
 
 
+@contextlib.contextmanager
+def file_lock(path):
+    """Held over the read, the change and the write of one state file, across processes."""
+    import fcntl
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    with open(str(path) + ".lock", "a") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        yield
+
+
 def save_state(state_dir, slug, state):
     state_dir = Path(state_dir)
     state_dir.mkdir(parents=True, exist_ok=True)
-    state_path(state_dir, slug).write_text(
-        json.dumps(state, indent=2, sort_keys=True) + "\n"
-    )
+    path = state_path(state_dir, slug)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
+    os.replace(tmp, path)
 
 
 def context(state_dir, empty, cwd=None):
