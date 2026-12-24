@@ -1,15 +1,13 @@
 /* Daily Recap: recap/<YYYY-MM-DD> in the page's store, one document a day, which the Routine Recap job on the Pi writes
-   between midnight and 4 AM: a summary and the routines that need attention. runs/latest, which the Pi rewrites every three
-   hours, holds each routine's newest run; a routine the newest recap named that has had a clean run since it was written
-   has recovered and no longer counts as needing attention. */
+   between midnight and 4 AM: a summary and the routines that need attention. health/latest holds the routines that are not
+   working now: a check on the Pi every minute rewrites it when that changes. A routine the newest recap named that is not in
+   it has recovered. Until it loads, the newest recap stands in for it. */
 (async () => {
   const list = $('recaplist');
   const fail = (text, short) => { list.replaceChildren(blank('cloud-off', text)); need('recap', 'off', '\u2013', short || text); icons(); };
   const db = await dbReady;
   if (!db) { fail('This view cannot reach the store, so the recap cannot be shown here.', 'The store cannot be reached.'); return; }
-  let runs = {}, docs = [], opened = '', picked = '';
-  const runOf = n => runs[n.id] || Object.entries(runs).find(([id]) => key(id) === key(n.name) || key(id) === 'mac' + key(n.name))?.[1];
-  const recovered = (v, n) => { const r = runOf(n); return v === recaps[0] && r && r.outcome === 'ok' && typeof v.made === 'string' && r.at > v.made ? r : null; };
+  let health = null, docs = [], opened = '', picked = '';
   const back = (d, n) => { const at = new Date(d + 'T12:00:00'); at.setDate(at.getDate() - n); return at.toLocaleDateString('en-CA'); };
   function dayBox(v) {
     const box = say('article', 'day-n'), head = say('div'), x = button('x', 'Close'), ul = say('ul', 'said-l');
@@ -20,9 +18,9 @@
   }
   function row(n, total) {
     const box = say('article', 'ln'), open = !!n && opened === key(n.name), head = n ? button('ln-h', '') : say('div', 'ln-h'), text = say('span', 'ln-t');
-    const now = n && named(recaps[0]).find(o => same(o, n)), well = now && recovered(recaps[0], now);
+    const down = n && (broken || []).some(o => same(o, n)), well = n && !down && named(recaps[0]).some(o => same(o, n));
     text.append(say('b', '', n ? n.name : total + plural(total, ' Other Routine', ' Other Routines')));
-    head.append(badgeOf(n && (n.id || n.name), !n ? 'ok' : now && !well ? 'bad' : ''), text, say('span', 'ln-s ' + (now && !well ? 't-bad' : 't-ok'), well ? 'Recovered' : now ? 'Not Working' : 'Fine'), strip(n));
+    head.append(badgeOf(n && (n.id || n.name), !n ? 'ok' : down ? 'bad' : ''), text, say('span', 'ln-s ' + (down ? 't-bad' : 't-ok'), well ? 'Recovered' : down ? 'Not Working' : 'Fine'), strip(n));
     box.append(head);
     if (n) { head.id = 'rc-' + key(n.name); head.setAttribute('aria-expanded', String(open)); head.addEventListener('click', () => { opened = open ? '' : key(n.name); draw(); }); }
     if (open) box.append(saidOf(n)); return box;
@@ -30,13 +28,15 @@
   function draw() {
     const days = docs.map(d => d.data() || {}).filter(v => isDay(v.day)).sort((a, b) => b.day.localeCompare(a.day));
     recaps = days;
-    if (!days.length) { broken = []; list.replaceChildren(blank('calendar-x', 'No recap has been written yet.')); need('recap', 'calm', '0', 'No recap has been written yet.'); icons(); drawAlerts(); return; }
+    if (!days.length) { broken = named(health); list.replaceChildren(blank('calendar-x', 'No recap has been written yet.')); need('recap', 'calm', '0', 'No recap has been written yet.'); icons(); drawAlerts(); return; }
     const [newest] = days, hurt = named(newest), all = Number((newest.counts || {}).total) || 0, last = newest.day >= back(new Date().toLocaleDateString('en-CA'), 1);
-    broken = hurt.filter(n => !recovered(newest, n)); fine = all ? all - broken.length : null;
+    const count = Number((health || {}).total) || all;
+    broken = health ? named(health) : hurt; fine = count ? count - broken.length : null;
     nights = [...Array(9)].map((_, i) => back(newest.day, 8 - i)).map(day => ({ day, v: days.find(v => v.day === day) || null }));
-    need('recap', broken.length ? 'live' : 'calm', broken.length, (broken.length ? 'Something is seriously broken as of ' : 'All good as of ') + dayName(newest.day) + '.');
+    need('recap', broken.length ? 'live' : 'calm', broken.length, health ? (broken.length ? 'Something is seriously broken now.' : 'Every routine is working now.') : (broken.length ? 'Something is seriously broken as of ' : 'All good as of ') + dayName(newest.day) + '.');
     const kept = nights.filter(t => t.v), seenAt = [];
     [...kept].reverse().forEach(t => named(t.v).forEach(n => { const had = seenAt.find(o => same(o.n, n)); if (had) had.count++; else seenAt.push({ n, count: 1, now: t.v === newest }); }));
+    broken.forEach(n => { const had = seenAt.find(o => same(o.n, n)); if (had) had.now = true; else seenAt.push({ n, count: 0, now: true }); });
     seenAt.sort((a, b) => b.now - a.now || b.count - a.count);
     const box = say('section', 'set wide'), head = say('div', 'set-h'), dates = say('div', 'strip'), legend = say('p', 'key-n');
     nights.forEach(t => { const b = button('', String(+t.day.slice(8))); b.id = 'dn-' + t.day; b.disabled = !t.v; b.setAttribute('aria-label', dayName(t.day)); b.setAttribute('aria-pressed', String(picked === t.day)); b.addEventListener('click', () => { picked = picked === t.day ? '' : t.day; draw(); }); dates.append(b); });
@@ -54,6 +54,6 @@
   const wrong = () => { clearTimeout(timer); fail('The recap could not be read.'); };
   try {
     db.collection('recap').onSnapshot(snap => { clearTimeout(timer); docs = snap.docs || []; draw(); }, wrong);
-    db.doc('runs/latest').onSnapshot(snap => { const v = snap.exists ? snap.data() : null; runs = v && v.runs && typeof v.runs === 'object' ? v.runs : {}; if (docs.length) draw(); }, () => { /* The recap stands without the newest runs. */ });
+    db.doc('health/latest').onSnapshot(snap => { const v = snap.exists ? snap.data() : null; health = v && Array.isArray(v.attention) ? v : null; if (docs.length) draw(); }, () => { /* The newest recap then stands in for it. */ });
   } catch (e) { wrong(); }
 })();

@@ -1,5 +1,4 @@
-/* What Alerts and Recap share. A routine the newest recap says is broken, with no clean run since, is `broken` and is an alert
-   too. `nights` is the last nine nights, each with its recap or none. `fixes` holds the session started on a routine. */
+/* What Alerts and Recap share. A routine that is not working now is `broken` and is an alert too. `nights` is the last nine nights, each with its recap or none. `fixes` holds the session started on a routine. */
 let alerts = [], stalls = [], broken = null, fine = null, nights = [], drawAlerts = () => {}, showDay = () => {};
 const fixes = new Map(), key = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const named = v => (v && Array.isArray(v.attention) ? v.attention : []).filter(Boolean), same = (a, b) => key(a.name) === key(b.name) || (!!a.id && a.id === b.id);
@@ -19,5 +18,6 @@ function tally(...parts) {
 function saidOf(n) {
   const ul = say('ul', 'said-l');
   recaps.forEach(v => { const o = named(v).find(o => same(o, n)); if (o) { const li = say('li'); li.append(say('b', '', shortDay(v.day)), say('span', '', String(o.issue || ''))); ul.append(li); } });
+  if (!ul.children.length && n.issue) { const li = say('li'); li.append(say('b', '', 'Now'), say('span', '', String(n.issue))); ul.append(li); }
   return ul;
 }

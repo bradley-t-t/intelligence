@@ -5,8 +5,11 @@ Systems Index. Reads only; writes nothing.
 A routine is broken when its own runs are failing and have not had a clean run since: its newest
 run failed, died or never started (twice in a row for one that runs more than twice a day, so a
 single blip that the next run clears is not called broken), or an off-Pi routine that reports in
-has been silent longer than offbox.json allows. A routine whose newest run ended in `attention`
-is `flagged`: it ran and raised something, and the reader decides whether its main job failed.
+has been silent longer than offbox.json allows. A failure is over once a Failure Door ticket for the
+routine closed as done after it and none is open, because a clean run is what closes one: some
+routines, such as the privacy sweep, write their failures to the ledger and never a clean run. A
+routine whose newest run ended in `attention` is `flagged`: it ran and raised something, and the
+reader decides whether its main job failed.
 Everything else is good. A watcher's attention line about another routine is that routine's,
 not the watcher's.
 
@@ -37,11 +40,12 @@ DOOR_LABEL = "routine-repair"
 NAMED = re.compile(r"^routine:\s*([\w.-]+)\s*$", re.M)
 
 
-def door_tickets(known):
-    """Open Failure Door tickets by routine id, or None when GitHub cannot be read."""
+def door_tickets(known, state="open"):
+    """The Failure Door's open or closed tickets by routine id, or None when they cannot be read."""
     try:
         done = subprocess.run(["tickets", "issue", "list", "--repo", TICKETS, "--label", DOOR_LABEL,
-                               "--state", "open", "--limit", "500", "--json", "number,title,body"],
+                               "--state", state, "--limit", "500", "--json",
+                               "number,title,body,closedAt,stateReason"],
                               capture_output=True, text=True, timeout=60)
         issues = json.loads(done.stdout) if done.returncode == 0 else None
     except (OSError, subprocess.SubprocessError, ValueError):
@@ -62,7 +66,9 @@ def door_tickets(known):
         if other and other.group(1).lower() in known:
             rid = other.group(1).lower()
             title = title[other.end():]
-        held.setdefault(rid, []).append({"number": issue["number"], "title": title})
+        held.setdefault(rid, []).append({"number": issue["number"], "title": title,
+                                         "closed": issue.get("closedAt") or "",
+                                         "done": str(issue.get("stateReason") or "").upper() == "COMPLETED"})
     return held
 
 
@@ -105,6 +111,7 @@ def main():
         pass
 
     held = door_tickets(set(rows))
+    closed = door_tickets(set(rows), "closed")
     disagreed = 0
     routines = []
     for rid in sorted(rows):
@@ -118,6 +125,11 @@ def main():
         week = sum(1 for at, _, _ in runs if at >= now - datetime.timedelta(days=7))
         need = 2 if week > FREQUENT else 1
         silent = (now - newest_at).total_seconds() / 3600
+        failed_at = newest_at.strftime("%Y-%m-%dT%H:%M:%SZ")
+        over = any(t["done"] and t["closed"] > failed_at for t in (closed or {}).get(rid, []))
+        if streak and over and not (held or {}).get(rid):
+            streak = 0
+            newest = "recovered"
         if streak >= need:
             status = "broken"
         elif rid in limits and silent > limits[rid]:
@@ -146,7 +158,7 @@ def main():
     counts["total"] = len(routines)
     print(json.dumps({"day": day.isoformat(), "made": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
                       "counts": counts, "routines": routines,
-                      "door": {"read": held is not None,
+                      "door": {"read": held is not None and closed is not None,
                                "open": sum(len(t) for t in (held or {}).values()),
                                "good_with_ticket": disagreed}}, indent=1))
 
