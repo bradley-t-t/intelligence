@@ -45,12 +45,12 @@ HAND_OFF_HOURS = 50
 LEFT_DAYS = 30
 STILL = re.compile(r"still[\s-]+blocked", re.I)
 RESET = re.compile(r"cannot[\s-]+fix|answered on the systems index|waits for its proof", re.I)
-# A conclusion that ends a stall without closing the ticket: a new blocker, or a fix whose next run will show it.
 # The slug of the system that raises every alert this file files.
 RAISED_BY = "error-tickets"
 # A routine that is not working is an alert with no ticket until the owner answers it, at alerts/routine-<id>.
 ROUTINE_ALERT = re.compile(r"^routine-([a-z0-9][a-z0-9-]{1,59})$")
 ANSWERED = "The owner answered on the Systems Index"
+# A conclusion that ends a stall without closing the ticket: a new blocker, or a fix whose next run will show it.
 SETTLED = re.compile(r"cannot[\s-]+fix|waits for its proof", re.I)
 KEY = re.compile(r"\(stall:([\w.-]+)\)")
 # A run that ended on `decision`, and a clause of its reason that opens with a routine's name.
