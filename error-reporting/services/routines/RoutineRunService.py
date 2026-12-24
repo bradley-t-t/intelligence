@@ -1,19 +1,14 @@
 #!/usr/bin/env python3
 """Runs `routine-run.py <id> -- <command ...>` as is and adds a ledger line: ok, attention, fail
 or skip. On a wrapper error the command runs bare, and routine-watchdog.py reports the gap."""
-import json
 import os
 import re
 import signal
-import stat
 import subprocess
 import sys
 import time
 
 SKIP_EXIT = 75
-TAIL_BYTES = 64 * 1024
-# How much of a log's end is kept before the run, to tell later that it was not rewritten.
-MARK_BYTES = 256
 # Added to the ledger reason when a trim during the run hid this run's status line.
 LOST = "log trimmed during the run, status line unreadable"
 # Nothing the run printed could be read back, so exit 0 is not evidence of a clean run.
@@ -21,83 +16,16 @@ UNREAD = "no output reached routine-run.py; read the routine's own log"
 # An ok run with no ROUTINE-STATUS line; its ticket can never close (routine-deliver.py needs an
 # ok line). routine-watchdog.py reads this marker.
 NOSTATUS = "exit 0 with no ROUTINE-STATUS line"
-# A deliver call that hangs must not keep the wrapper alive for ever.
-HELPER_SECONDS = 600
 # routine-install.sh is given this long to put the Pi's copy of the repository's files in
 # step before the routine starts. A hang there must not hold the wrapper up for ever either.
 INSTALL_SECONDS = 150
 # Endings of files a run reads or executes. Lock and log paths are left off: a first run makes
 # them.
 ROUTINE_FILE_ENDINGS = (".py", ".sh", ".md", ".json", ".tsv", ".prompt")
-KEEP_RUN_LOGS = 5
 # Put first on every job's PATH: the `claude` there runs each turn on the PC's local model first and
 # on Claude only when that try needs help (RoutineLocalFirstService.py).
 LOCAL_FIRST = os.path.expanduser("~/bin/local-first")
 FORWARDED = (signal.SIGTERM, signal.SIGINT)
-# Lines routine-deliver.py prints when it handled a run (sent, held, quiet, dispatched, filed).
-# "not sent", gh errors and "no ticket filed" mean it did not.
-HANDLED = re.compile(r"^(delivered |held: |quiet: |dispatched: |filed ticket #)")
-# Same status line routine-deliver.py reads. The ledger records `decision` as attention; only
-# routine-deliver.py treats it differently (no repair agent).
-STATUS_LINE = re.compile(r"^ROUTINE-STATUS:\s*(ok|attention|decision)\b.*$", re.I | re.M)
-
-
-def path_of(fd):
-    """The file an inherited descriptor writes to, when it is a regular file."""
-    try:
-        if not stat.S_ISREG(os.fstat(fd).st_mode):
-            return None
-    except OSError:
-        return None
-    if os.path.exists("/proc/self/fd/%d" % fd):
-        return os.path.realpath("/proc/self/fd/%d" % fd)
-    import fcntl
-    if hasattr(fcntl, "F_GETPATH"):
-        return fcntl.fcntl(fd, fcntl.F_GETPATH, b"\0" * 1024).rstrip(b"\0").decode()
-    return None
-
-
-def spot(path):
-    """(file identity, size, the bytes just before the end) of path, or None when it can't be read."""
-    try:
-        with open(path, "rb") as handle:
-            info = os.fstat(handle.fileno())
-            handle.seek(max(0, info.st_size - MARK_BYTES))
-            mark = handle.read(info.st_size - handle.tell())
-            return (info.st_dev, info.st_ino), info.st_size, mark
-    except OSError:
-        return None
-
-
-def added(path, before, limit=TAIL_BYTES):
-    """What was added to path since spot() gave before, at most its last limit bytes.
-    None when the file was replaced, cut or rewritten (a trim) in the meantime."""
-    if before is None:
-        return b""
-    identity, offset, mark = before
-    try:
-        with open(path, "rb") as handle:
-            info = os.fstat(handle.fileno())
-            if (info.st_dev, info.st_ino) != identity or info.st_size < offset:
-                return None
-            handle.seek(offset - len(mark))
-            if handle.read(len(mark)) != mark:
-                return None
-            handle.seek(max(offset, info.st_size - limit))
-            return handle.read()
-    except OSError:
-        return None
-
-
-def read_all(path, limit=TAIL_BYTES):
-    """The last limit bytes of path."""
-    try:
-        with open(path, "rb") as handle:
-            handle.seek(0, 2)
-            handle.seek(max(0, handle.tell() - limit))
-            return handle.read()
-    except OSError:
-        return b""
 
 
 def start_environment():
@@ -147,23 +75,6 @@ def alive(pid):
     return True
 
 
-def open_tickets(path):
-    """The tickets a routine's `<routine>.ticket.json` holds: one entry per standing problem
-    (`{"problems": {<key>: {"ticket": N}}}`), and the older single `"ticket"` shape is still read."""
-    try:
-        with open(path) as handle:
-            found = json.load(handle)
-    except (OSError, ValueError):
-        return []
-    if not isinstance(found, dict):
-        return []
-    held = found.get("problems")
-    if isinstance(held, dict):
-        return [kept["ticket"] for kept in held.values()
-                if isinstance(kept, dict) and kept.get("ticket")]
-    return [found["ticket"]] if found.get("ticket") else []
-
-
 class Run:
     def __init__(self, routine, command, ledger):
         self.routine = routine
@@ -172,37 +83,22 @@ class Run:
         self.child = None
         self.pending = []
 
-    def prepare(self):
-        """Everything the wrapper notes before the command starts."""
+    def prepare(self, output, report):
+        """Everything the wrapper notes before the command starts. output and report are the Output and
+        Report classes, passed in because main imports them where a failure costs only the ledger line."""
         self.logs = os.path.dirname(self.ledger.LEDGER)
         self.home = os.path.dirname(self.logs)
-        self.deliver_log = os.path.join(self.logs, "deliver.log")
         self.pid_file = os.path.join(self.ledger.RUN_DIR, self.routine + ".pid")
-        self.latest = os.path.join(self.logs, self.routine + "-latest.log")
         self.start = time.time()
         self.clock = time.monotonic()
-        # The command's output goes where cron sent it; when that is a file,
-        # what it added there is read back afterwards instead of being piped.
-        self.outputs = []
-        for fd in (1, 2):
-            path = path_of(fd)
-            before = spot(path) if path else None
-            if before and path not in [p for p, _ in self.outputs]:
-                self.outputs.append((path, before))
-        self.latest_before = self.latest_state()
-        self.deliver_before = spot(self.deliver_log)
+        self.output = output(os.path.join(self.logs, self.routine + "-latest.log"))
+        self.report = report(self.routine, self.logs, self.home, self.start, self.output, FORWARDED)
         # Before the pid file, so a stop that comes as soon as the run is visible is passed on.
         for number in FORWARDED:
             # A signal the caller set to be ignored stays ignored for the command.
             if signal.getsignal(number) is not signal.SIG_IGN:
                 signal.signal(number, self.forward)
         self.write_pid()
-
-    def latest_state(self):
-        try:
-            return os.path.realpath(self.latest), os.stat(self.latest).st_mtime
-        except OSError:
-            return None
 
     def forward(self, number, frame):
         if self.child is None:
@@ -275,7 +171,7 @@ class Run:
                 # there is: nothing else watches the account's limit from here.
                 self.released()
             try:
-                self.hand_off(*report)
+                self.report.hand_off(*report)
             except Exception:
                 pass
         if returned < 0:
@@ -312,30 +208,11 @@ class Run:
             except OSError:
                 pass
 
-    def captured(self):
-        """(the last TAIL_BYTES the command printed into its output files, True when a file was trimmed meanwhile)."""
-        parts = [added(path, before) for path, before in self.outputs]
-        text = b"".join(part for part in parts if part)
-        return text[-TAIL_BYTES:].decode("utf-8", "replace"), None in parts
-
-    def status(self, tail):
-        """(the last ROUTINE-STATUS line, the log it was found in) or ("", None)."""
-        said = [m.group(0) for m in STATUS_LINE.finditer(tail)]
-        if said:
-            return said[-1].strip(), None
-        after = self.latest_state()
-        if after and after != self.latest_before:
-            text = read_all(after[0]).decode("utf-8", "replace")
-            said = [m.group(0) for m in STATUS_LINE.finditer(text)]
-            if said:
-                return said[-1].strip(), after[0]
-        return "", None
-
     def finish(self, code):
         seconds = time.monotonic() - self.clock
-        tail, trimmed = self.captured()
-        line, found_in = self.status(tail)
-        unread = not tail.strip() and not line and self.latest_state() == self.latest_before
+        tail, trimmed = self.output.captured()
+        line, found_in = self.output.status(tail)
+        unread = not tail.strip() and not line and self.output.latest_state() == self.output.latest_before
         if code == SKIP_EXIT:
             outcome, reason = "skip", "busy"
         elif code != 0:
@@ -346,10 +223,10 @@ class Run:
         else:
             # A quiet routine and an unreadable one look the same here, so it stays ok but carries
             # the marker that the grade rests on the exit code alone.
-            outcome, reason = "ok", UNREAD if unread and not self.outputs else ""
+            outcome, reason = "ok", UNREAD if unread and not self.output.outputs else ""
             if not reason and not line and not trimmed:
                 reason = NOSTATUS
-        if unread and not self.outputs and outcome == "fail":
+        if unread and not self.output.outputs and outcome == "fail":
             # Why "exit 1" arrived with no reason on it, so the next reader looks in the right place.
             reason = reason + "; " + UNREAD
         if trimmed and not line and code != SKIP_EXIT:
@@ -360,104 +237,6 @@ class Run:
             # A failed ledger write must not leave a pid file that would read as "died".
             self.remove_pid()
         return outcome, code, tail, found_in
-
-    def hand_off(self, outcome, code, tail, found_in):
-        """Leave the deliver call to a detached process, so the wrapper exits with the job.
-        Under systemd a oneshot unit stops leftovers on exit, so a timer job's report may be cut."""
-        if outcome in ("fail", "attention") and not self.reported_itself():
-            task = lambda: self.deliver(code, tail, found_in)
-        elif outcome == "ok" and self.awaiting_clean_run():
-            task = lambda: self.clean(tail)
-        else:
-            return
-        first = os.fork()
-        if first:
-            os.waitpid(first, 0)
-            return
-        try:
-            os.setsid()
-            if os.fork():
-                os._exit(0)
-            for number in FORWARDED:
-                signal.signal(number, signal.SIG_DFL)
-            quiet = os.open(os.devnull, os.O_RDWR)
-            for fd in (0, 1, 2):
-                os.dup2(quiet, fd)
-            try:
-                task()
-            except Exception as error:
-                with open(self.deliver_log, "a") as handle:
-                    handle.write("%s  %s  routine-run: report failed: %r\n"
-                                 % (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), self.routine, error))
-        finally:
-            os._exit(0)
-
-    def reported_itself(self):
-        """True when deliver.log gained a line during the run saying routine-deliver.py handled this routine."""
-        # A trimmed deliver.log reads as nothing added: delivering twice is held as a repeat, missing one is not.
-        lines = (added(self.deliver_log, self.deliver_before, 1 << 20) or b"").decode("utf-8", "replace")
-        for row in lines.splitlines():
-            parts = row.split("  ", 2)
-            if len(parts) == 3 and parts[1] == self.routine and HANDLED.match(parts[2]):
-                return True
-        return False
-
-    def awaiting_clean_run(self):
-        """True when an ok run has something to end: an open ticket or a send hold."""
-        if os.path.exists(os.path.join(self.logs, self.routine + ".deliver.json")):
-            return True
-        return bool(open_tickets(os.path.join(self.logs, self.routine + ".ticket.json")))
-
-    def write_tail(self, tail):
-        stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(self.start))
-        path = os.path.join(self.logs, "%s-run-%s.log" % (self.routine, stamp))
-        with open(path, "w") as handle:
-            handle.write(tail if tail.strip() else
-                         "routine-run: %s printed nothing the wrapper could read.\n" % self.routine)
-        self.prune()
-        return path
-
-    def prune(self):
-        """Keep only the newest KEEP_RUN_LOGS of this routine's -run- logs."""
-        mine = re.compile(r"^%s-run-\d{8}T\d{6}Z\.log$" % re.escape(self.routine))
-        logs = sorted(name for name in os.listdir(self.logs) if mine.match(name))
-        for name in logs[:-KEEP_RUN_LOGS]:
-            try:
-                os.unlink(os.path.join(self.logs, name))
-            except OSError:
-                pass
-
-    def helper(self, arguments):
-        """Run a deliver call, its output stamped into deliver.log the way the repair sweep does."""
-        done = subprocess.run(arguments, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                              stderr=subprocess.STDOUT, timeout=HELPER_SECONDS)
-        stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-        lines = done.stdout.decode("utf-8", "replace").splitlines()
-        if lines:
-            with open(self.deliver_log, "a") as handle:
-                handle.writelines("%s  %s  %s\n" % (stamp, self.routine, row) for row in lines)
-        return done.returncode
-
-    def deliver(self, code, tail, found_in):
-        """Report a failure the routine did not report itself."""
-        log = found_in or self.write_tail(tail)
-        bin_dir = os.path.join(self.home, "bin")
-        credential = subprocess.run(
-            ["python3", os.path.join(bin_dir, "owner_config.py"), "get", "notify.mail_credential",
-             "resend-api-key"], stdin=subprocess.DEVNULL, capture_output=True, text=True,
-            timeout=HELPER_SECONDS).stdout.strip() or "resend-api-key"
-        self.helper([os.path.join(bin_dir, "with-credential.py"), credential + "=RESEND_API_KEY", "--",
-                     "python3", os.path.join(bin_dir, "routine-deliver.py"), self.routine, str(code), log])
-
-    def clean(self, tail):
-        """Close the routine's ticket and end its send hold on a clean run. An older deliver refuses --clean; that is fine."""
-        after = self.latest_state()
-        log = after[0] if after and after != self.latest_before else self.write_tail(tail)
-        try:
-            self.helper(["python3", os.path.join(self.home, "bin", "routine-deliver.py"), "--clean",
-                         self.routine, log])
-        except Exception:
-            pass
 
 
 def usage():
@@ -544,8 +323,10 @@ def main():
         # Imported here so a broken or missing module only costs the ledger line.
         sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
         import routine_ledger
+        from RoutineRunOutputService import Output
+        from RoutineRunReportService import Report
         run = Run(routine, command, routine_ledger)
-        run.prepare()
+        run.prepare(Output, Report)
     except Exception as error:
         return unwrapped(command, routine, error, locals().get("run"))
     return run.go()
