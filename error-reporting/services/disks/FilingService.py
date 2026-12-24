@@ -4,6 +4,7 @@ DiskUpkeepService.py sends it to each Mac and the PC once a day. On a machine by
 FilingService.py <layout.json> [--dry-run | move <from> <to> | undo <YYYY-MM-DD>].
 It never deletes or overwrites, and never moves a folder, a link, a hidden file or an open file."""
 
+import ctypes
 import fnmatch
 import json
 import os
@@ -84,14 +85,33 @@ def free_place(path):
     return place
 
 
+def rename_new(source, target):
+    """Renames source to target, raising FileExistsError when target is taken: a plain POSIX rename replaces it."""
+    if sys.platform != "darwin":
+        os.rename(source, target)
+        return
+    libc = ctypes.CDLL(None, use_errno=True)
+    if libc.renamex_np(os.fsencode(source), os.fsencode(target), 4):  # RENAME_EXCL
+        code = ctypes.get_errno()
+        raise OSError(code, os.strerror(code), target)
+
+
 def move(source, target):
     """Moves one thing, logs it and returns where it went. A change of case alone keeps the name."""
     same = os.path.lexists(target) and os.path.samefile(source, target)
-    if not same:
-        target = free_place(target)
     os.makedirs(os.path.dirname(target), exist_ok=True)
     os.makedirs(os.path.dirname(LOG_PATH), exist_ok=True)
-    os.rename(source, target)
+    if same:
+        os.rename(source, target)
+    else:
+        wanted = target
+        while True:
+            target = free_place(wanted)
+            try:
+                rename_new(source, target)
+                break
+            except FileExistsError:
+                continue  # taken since free_place looked
     with open(LOG_PATH, "a", encoding="utf-8") as log:
         log.write(json.dumps({"at": time.strftime("%Y-%m-%d %H:%M"), "from": shown(source),
                               "to": shown(target)}) + "\n")
