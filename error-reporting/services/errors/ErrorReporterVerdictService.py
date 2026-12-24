@@ -30,9 +30,8 @@ def read_dismissed():
 
 
 def prune_dismissed(ledger):
-    """Drops the verdict on every error nobody has met in DISMISSED_MAX_AGE, in place. Returns how
-    many went. An entry's age is the later of its ruling and its last recurrence, so one that keeps
-    arriving is never dropped while it does."""
+    """Drops, in place, each verdict whose ruling and last recurrence are both older than
+    DISMISSED_MAX_AGE. Returns how many went."""
     cutoff = time.time() - DISMISSED_MAX_AGE
     stale = [fingerprint for fingerprint, entry in ledger.items()
              if max(entry.get("at") or 0, entry.get("first_recurrence") or 0) < cutoff]
