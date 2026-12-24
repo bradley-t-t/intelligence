@@ -1,6 +1,12 @@
 # source path in this repository<TAB>absolute path on the Pi. routine-install.sh copies main onto
 # the Pi from this list; a file missing here goes stale. routine-install.sh manifest checks it.
 error-reporting/constants/errors/error-monitor.prompt.md	/home/sunday/error-monitor/error-monitor.prompt.md
+error-reporting/constants/storage/StorageUpkeepConfig.py	/home/sunday/storage-upkeep/StorageUpkeepConfig.py
+error-reporting/services/storage/StorageUpkeepReadService.py	/home/sunday/storage-upkeep/StorageUpkeepReadService.py
+error-reporting/services/storage/StorageUpkeepCodeService.py	/home/sunday/storage-upkeep/StorageUpkeepCodeService.py
+error-reporting/services/storage/StorageUpkeepPostgresService.py	/home/sunday/storage-upkeep/StorageUpkeepPostgresService.py
+error-reporting/services/storage/StorageUpkeepSQLiteService.py	/home/sunday/storage-upkeep/StorageUpkeepSQLiteService.py
+error-reporting/services/storage/StorageUpkeepTicketService.py	/home/sunday/storage-upkeep/StorageUpkeepTicketService.py
 error-reporting/services/storage/StorageUpkeepService.py	/home/sunday/storage-upkeep/storage_upkeep.py
 error-reporting/constants/storage/storage.json	/home/sunday/storage-upkeep/storage.json
 error-reporting/constants/jobs/jobs.json	/home/sunday/job-watch/jobs.json
@@ -71,6 +77,14 @@ error-reporting/constants/devices/safe.reviewed	/home/sunday/device-guard/safe.r
 error-reporting/services/disks/clean_linux.sh	/home/sunday/disk-upkeep/clean_linux.sh
 error-reporting/services/disks/clean_mac.sh	/home/sunday/disk-upkeep/clean_mac.sh
 error-reporting/services/disks/clean_windows.ps1	/home/sunday/disk-upkeep/clean_windows.ps1
+error-reporting/services/disks/DiskCapMeasureService.py	/home/sunday/disk-upkeep/DiskCapMeasureService.py
+error-reporting/services/disks/DiskCapActionService.py	/home/sunday/disk-upkeep/DiskCapActionService.py
+error-reporting/services/disks/DiskCapCountService.py	/home/sunday/disk-upkeep/DiskCapCountService.py
+error-reporting/services/disks/DiskUpkeepMachineService.py	/home/sunday/disk-upkeep/DiskUpkeepMachineService.py
+error-reporting/services/disks/DiskCapMachineService.py	/home/sunday/disk-upkeep/DiskCapMachineService.py
+error-reporting/services/disks/DiskUpkeepCleanService.py	/home/sunday/disk-upkeep/DiskUpkeepCleanService.py
+error-reporting/services/disks/DiskUpkeepFilingService.py	/home/sunday/disk-upkeep/DiskUpkeepFilingService.py
+error-reporting/services/disks/DiskUpkeepUnlistedService.py	/home/sunday/disk-upkeep/DiskUpkeepUnlistedService.py
 error-reporting/services/disks/DiskUpkeepService.py	/home/sunday/disk-upkeep/disk_upkeep.py
 error-reporting/services/disks/FilingService.py	/home/sunday/disk-upkeep/filing.py
 error-reporting/services/errors/error-monitor-run.sh	/home/sunday/bin/error-monitor-run.sh
@@ -85,6 +99,18 @@ error-reporting/services/errors/ServerFeedReadingService.py	/home/sunday/error-r
 error-reporting/services/errors/ServerFeedRoutineService.py	/home/sunday/error-reporter/ServerFeedRoutineService.py
 error-reporting/services/errors/ServerFeedService.py	/home/sunday/error-reporter/server_feed.py
 error-reporting/services/errors/StatusFeedService.py	/home/sunday/error-reporter/status_feed.py
+error-reporting/constants/jobs/JobWatchConfig.py	/home/sunday/job-watch/JobWatchConfig.py
+error-reporting/models/jobs/JobWatchCron.py	/home/sunday/job-watch/JobWatchCron.py
+error-reporting/utils/jobs/JobWatchTextUtility.py	/home/sunday/job-watch/JobWatchTextUtility.py
+error-reporting/services/jobs/JobWatchReadService.py	/home/sunday/job-watch/JobWatchReadService.py
+error-reporting/services/jobs/JobWatchTicketService.py	/home/sunday/job-watch/JobWatchTicketService.py
+error-reporting/services/jobs/JobWatchVercelService.py	/home/sunday/job-watch/JobWatchVercelService.py
+error-reporting/services/jobs/JobWatchPgCronService.py	/home/sunday/job-watch/JobWatchPgCronService.py
+error-reporting/services/jobs/JobWatchFeedService.py	/home/sunday/job-watch/JobWatchFeedService.py
+error-reporting/services/jobs/JobWatchGitHubService.py	/home/sunday/job-watch/JobWatchGitHubService.py
+error-reporting/services/jobs/JobWatchSiteService.py	/home/sunday/job-watch/JobWatchSiteService.py
+error-reporting/services/jobs/JobWatchSpeedService.py	/home/sunday/job-watch/JobWatchSpeedService.py
+error-reporting/services/jobs/JobWatchInstallService.py	/home/sunday/job-watch/JobWatchInstallService.py
 error-reporting/services/jobs/JobWatchService.py	/home/sunday/job-watch/job_watch.py
 error-reporting/services/live/MacLivePullService.py	/home/sunday/bin/mac-live-pull.py
 error-reporting/services/loops/loop-builder-run.sh	/home/sunday/bin/loop-builder-run.sh
