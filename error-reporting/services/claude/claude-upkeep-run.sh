@@ -30,7 +30,7 @@ step() {
 
 step "Claude sync" claude-sync "$BIN/claude-sync-run.sh"
 step "Overdue sessions" session-overdue /usr/bin/python3 "$BIN/session-overdue.py" > /dev/null
-"$BIN/private-sync.sh" || PROBLEMS+=("the private folder did not reach the Mac mini")
+"$BIN/private-sync.sh" || PROBLEMS+=("the private folder was not synced everywhere; claude-upkeep.log says why")
 
 if [ ${#PROBLEMS[@]} -eq 0 ]; then
   echo "ROUTINE-STATUS: ok"
