@@ -107,7 +107,7 @@ def main(argv):
     for line in complaints:
         print("  %s" % line)
     print("deploy: the Pi's profile serves the routine list, and it disagrees with this checkout - "
-          "owner_config.py set host.routines_feed on the Pi is what a reader sees, "
+          "host.routines_feed in owner.json on the Pi is what a reader sees, "
           "so ROUTINES and that key have to be changed together")
     return 1
 
