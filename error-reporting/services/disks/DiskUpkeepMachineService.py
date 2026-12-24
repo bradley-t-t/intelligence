@@ -46,10 +46,8 @@ def guard_says_unreachable(name):
 
 
 def guard_retired():
-    """The machines the device guard has retired after days without an answer. A retired machine has no disk
-    to clean and no end to its missing: cleaning it raises the same unreachable line every hour, which is an
-    alarm nobody can answer. The guard drops `retired` the moment one answers again and raises that return
-    itself, so the machine is cleaned again on the next run with nothing else to change."""
+    """The machines the device guard has retired. Cleaning one would raise an unreachable alarm every
+    hour; the guard drops "retired" once the machine answers, so its cleans resume by themselves."""
     devices = load(GUARD_STATE, {}).get("devices", {})
     return {name for name, entry in devices.items() if isinstance(entry, dict) and entry.get("retired")}
 
