@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Keeps the Mac mini's screen clear: quits apps left open, hides the ones jobs read from, cancels stale prompts.
+Also keeps the screen from locking, since prompts cannot be seen on a locked one.
 Args: none for one pass, dry to print what a pass would do, status for the line the off-Pi watch reads.
 A pass acts only when nobody has used the keyboard or mouse for IDLE seconds, and never approves a prompt."""
 
@@ -23,6 +24,7 @@ TRIES = 3             # quits an app may refuse before it is raised
 STALE = 1800          # seconds without a pass before status says the job stopped
 REPEAT_DAYS = 3       # different days in the last week a prompt was cancelled before it is raised
 WEEK = 7 * 86400
+AWAKE = 900           # seconds each pass holds the screen on, longer than the gap to the next pass
 
 KEEP = {"com.anthropic.claudefordesktop"}
 # Finder cannot stay closed, and jobs read mail, texts and calendars through the others.
@@ -140,9 +142,24 @@ def crash_notices_off(dry):
         sh("/usr/bin/defaults", "write", "com.apple.CrashReporter", "DialogType", "none")
 
 
+def keep_unlocked():
+    """The Mac locks only after its display sleeps or its screen saver starts, so neither may happen."""
+    if sh("/usr/bin/defaults", "-currentHost", "read", "com.apple.screensaver", "idleTime").stdout.strip() != "0":
+        sh("/usr/bin/defaults", "-currentHost", "write", "com.apple.screensaver", "idleTime", "-int", "0")
+    # In a session of its own, or launchd would end it with this pass.
+    subprocess.Popen(["/usr/bin/caffeinate", "-d", "-t", str(AWAKE)], start_new_session=True,
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def locked():
+    return '"IOConsoleLocked" = Yes' in sh("/usr/sbin/ioreg", "-n", "Root", "-d1").stdout
+
+
 def sweep(dry=False):
     now = time.time()
     state = load()
+    if not dry:
+        keep_unlocked()
     crash_notices_off(dry)
     seen, table, away = look(), processes(), idle_seconds()
     old_apps, old_prompts = state.get("apps", {}), state.get("prompts", {})
@@ -217,6 +234,8 @@ def status():
     state, now, wrong = load(), time.time(), []
     if now - state.get("ran", 0) > STALE:
         wrong.append("no pass in the last %d minutes" % (STALE / 60))
+    if locked():
+        wrong.append("the screen is locked")
     wrong += ["%s will not quit" % row["name"] for row in state.get("apps", {}).values() if row["tries"] >= TRIES]
     if state.get("away", 0) >= IDLE:
         wrong += ["a prompt from %s will not close" % key.split()[0] for key, row in state.get("prompts", {}).items()
