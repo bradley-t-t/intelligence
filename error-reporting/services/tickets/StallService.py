@@ -8,7 +8,8 @@ nothing changed, or a routine that has asked for attention three days running wi
                                        back a hand-off nobody took, and prints the counts as JSON
     stalls.py exhaust <n> < JSON       the door to an alert: refused until every route holds what came back tonight
     stalls.py hand-off <n> < JSON      gives a wording change in a cloud task to Routine Watch
-    stalls.py hand-offs                prints the hand-offs that wait, as JSON, for Routine Watch
+    stalls.py hand-offs                prints the hand-offs that wait, as JSON, for Routine Watch, each with the
+                                       owner's answer when its ticket's alert was answered
     stalls.py handed <n> done|refused <what happened>
     stalls.py facts                    the alerts and stalls the Systems Index should show, as JSON
     stalls.py answers < JSON           carries the owner's answers from the page's alert documents to the tickets
@@ -302,12 +303,18 @@ def hand_off(number, given):
             raise Refused("an edit that holds a key or a token cannot go on a ticket")
         if set(CONTACT.findall(replace)) - set(CONTACT.findall(find)):
             raise Refused("a new address or number waits for the owner on the Approvals page, not a hand-off")
-    for comment in tickets.comments([row["number"]])[row["number"]]:
+    said = tickets.comments([row["number"]])[row["number"]]
+    answer = owner_answer(said)
+    for comment in said:
         before = block(comment["body"], "hand-off") if comment["body"].startswith("HAND-OFF") else None
-        if before and before["task"] == task and [e["find"] for e in before["edits"]] == [e["find"] for e in edits]:
+        # The same change may go once more only to carry an owner's answer the earlier one did not hold.
+        if before and before["task"] == task and [e["find"] for e in before["edits"]] == [e["find"] for e in edits] \
+                and (before.get("answer") or not answer):
             raise Refused("this change was handed over before and came back, so read why on the ticket and take another route")
     what = {"task": task, "edits": [{"find": e["find"], "replace": e.get("replace") or ""} for e in edits],
             "why": plain(given.get("why"), "why", 400, 12)}
+    if answer:
+        what["answer"] = answer
     tickets.note(row["number"], "HAND-OFF to Routine Watch, which can edit cloud tasks from the Mac mini.\n\n"
                  "```json hand-off\n%s\n```" % json.dumps(what, indent=1))
     tickets.relabel(row["number"], add=["handed-off", "unresolved"], drop=["stalled", "in-progress"])
@@ -320,7 +327,9 @@ def hand_offs():
         for comment in reversed(said):
             what = block(comment["body"], "hand-off") if comment["body"].startswith("HAND-OFF") else None
             if what:
-                out.append({"number": row["number"], "title": row["title"], **what})
+                what.pop("answer", None)
+                answer = owner_answer(said)
+                out.append({"number": row["number"], "title": row["title"], **what, **({"answer": answer} if answer else {})})
                 break
     print(json.dumps(out, indent=1))
 
@@ -344,6 +353,20 @@ def handed(number, outcome, why):
 
 def title_of(row):
     return re.sub(r"\s*\((?:job|loop|stall|storage|fp):[^)]*\)\s*$", "", row["title"])
+
+
+def owner_answer(said):
+    """The owner's pick on the newest alert, as `answers` carried it from the page, or None. Routine Watch reads it
+    to let a hand-off past a never rule only as far as the pick's `does` goes."""
+    asked = [at for at, comment in enumerate(said) if block(comment["body"], "alert")]
+    if not asked:
+        return None
+    alert = block(said[asked[-1]]["body"], "alert")
+    for comment in said[asked[-1] + 1:]:
+        for choice in alert.get("choices") or []:
+            if comment["body"].startswith("%s: %s." % (ANSWERED, choice["label"])):
+                return {"label": choice["label"], "does": choice["does"], "asked": alert.get("asked")}
+    return None
 
 
 def alert_of(said):
