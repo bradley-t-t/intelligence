@@ -22,7 +22,7 @@ It comes from Systemizer (https://github.com/bradley-t-t/systemizer), the public
 
 The Systems Index is the page Systemizer builds from those entries, with nothing added. What the page does and how it looks is Systemizer's, and its own docs explain it. What each reader has seen is kept in the page's own store, so the artifact declares `db` and `user` and no local server.
 
-It is the artifact "Systems Index", https://claude.ai/artifact/LEh2guHjbyqHLQJ7dzb9vz (slug `9bc6f8ec-a3d2-4791-8134-e86e1a2a7ebb`).
+It is the artifact "Systemizer Index", https://claude.ai/artifact/LEh2guHjbyqHLQJ7dzb9vz (slug `9bc6f8ec-a3d2-4791-8134-e86e1a2a7ebb`).
 
 ## Reading an entry's files
 
@@ -170,7 +170,7 @@ python3 $S/SystemDrawingService.py build
 python3 $S/SystemDrawingService.py page /tmp/systems-index.html
 ```
 
-Publish that page to the Systems Index artifact as `index.html` (the artifact tool, slug above, the live version as the base). Never make a second artifact. Then:
+Publish that page to the Systems Index artifact as `index.html` (the artifact tool, slug above, the live version as the base). Keep its title, Systemizer Index: the built page still says Systems Index. Never make a second artifact. Then:
 
 ```bash
 python3 $S/SystemDrawingService.py stamp
