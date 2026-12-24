@@ -61,7 +61,7 @@ Profile README standard (that file only):
 - Every claim comes from the code. Never invent features, numbers, links or commands.
 - No version badge. Take out any that is left.
 
-About box: one-line description, no period, 3-6 topics, homepage = real live domain (Steam Workshop for mods, npm for packages); leave homepage alone if unverifiable. Fix the same copy in package.json/pyproject.toml/plugin manifest description fields. Never touch anything a build reads.
+About box: one-line description, short and the length of the other repos' (roughly 90 characters at most; the README's first sentence, trimmed to the point, is the source where one fits, never the whole README intro), no period, 3-6 topics, homepage = real live domain (Steam Workshop for mods, npm for packages); leave homepage alone if unverifiable. A description past that length, or longer than its repo's peers carry, is a wrong About box and gets shortened. Fix the same copy in package.json/pyproject.toml/plugin manifest description fields. Never touch anything a build reads.
 
 Run each repo's own prettier on changed files.
 
