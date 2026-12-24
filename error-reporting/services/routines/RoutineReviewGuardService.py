@@ -70,6 +70,22 @@ def ticket_open(number):
     return {"OPEN": True, "CLOSED": False}.get(state.stdout.strip()) if state.returncode == 0 else None
 
 
+def copied_tickets(kept):
+    """The ticket numbers in a copied record file, in today's shape or the older single-ticket one."""
+    try:
+        found = json.loads(kept)
+        held = found.get("problems")
+        return [one["ticket"] for one in (held.values() if isinstance(held, dict) else [found]) if one.get("ticket")]
+    except (ValueError, AttributeError):
+        return []
+
+
+def written_since(routine, at):
+    """True when a delivery wrote the routine's records after `at`. Its lines reach deliver.log only
+    after it ends, while the lock file already holds the time of its write."""
+    return float(text_of(LOGS + "/" + routine + ".records.lock") or 0) >= at
+
+
 def guard_check(folder):
     """Puts back every guarded row and ticket record the turn changed, and prints one line saying what,
     or nothing when the turn changed none. A record routine-deliver.py touched during the turn is its own."""
@@ -114,23 +130,20 @@ def guard_check(folder):
             continue
         if any(re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(routine), line) for line in delivered):
             continue
+        if written_since(routine, at):
+            continue
         if not os.path.exists(path):
-            try:
-                number = json.loads(kept).get("ticket")
-            except ValueError:
-                number = None
-            state = ticket_open(number) if number else None
-            if state is False:
+            states = [ticket_open(number) for number in copied_tickets(kept)]
+            if states and all(state is False for state in states):
                 continue
-            if state is None:
+            if True not in states:
                 said.append("%s removed, and whether its ticket is still open could not be read" % name)
                 continue
-        # Compared again under the writer's own lock: a delivery's lines reach deliver.log only after it ends, while
-        # the lock file already holds the time of its write.
+        # Asked again under the writer's own lock, since GitHub may have taken a minute to answer.
         lock = os.open(LOGS + "/" + routine + ".records.lock", os.O_RDWR | os.O_CREAT, 0o644)
         try:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            if float(os.pread(lock, 32, 0) or 0) >= at:
+            if written_since(routine, at):
                 continue
             with open(path + ".tmp", "wb") as handle:
                 handle.write(kept)
