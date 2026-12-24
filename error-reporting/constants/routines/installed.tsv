@@ -1,6 +1,12 @@
 # source path in this repository<TAB>absolute path on the Pi. routine-install.sh copies main onto
 # the Pi from this list; a file missing here goes stale. routine-install.sh manifest checks it.
 error-reporting/constants/errors/error-monitor.prompt.md	/home/sunday/error-monitor/error-monitor.prompt.md
+error-reporting/constants/storage/StorageUpkeepConfig.py	/home/sunday/storage-upkeep/StorageUpkeepConfig.py
+error-reporting/services/storage/StorageUpkeepReadService.py	/home/sunday/storage-upkeep/StorageUpkeepReadService.py
+error-reporting/services/storage/StorageUpkeepCodeService.py	/home/sunday/storage-upkeep/StorageUpkeepCodeService.py
+error-reporting/services/storage/StorageUpkeepPostgresService.py	/home/sunday/storage-upkeep/StorageUpkeepPostgresService.py
+error-reporting/services/storage/StorageUpkeepSQLiteService.py	/home/sunday/storage-upkeep/StorageUpkeepSQLiteService.py
+error-reporting/services/storage/StorageUpkeepTicketService.py	/home/sunday/storage-upkeep/StorageUpkeepTicketService.py
 error-reporting/services/storage/StorageUpkeepService.py	/home/sunday/storage-upkeep/storage_upkeep.py
 error-reporting/constants/storage/storage.json	/home/sunday/storage-upkeep/storage.json
 error-reporting/constants/jobs/jobs.json	/home/sunday/job-watch/jobs.json
