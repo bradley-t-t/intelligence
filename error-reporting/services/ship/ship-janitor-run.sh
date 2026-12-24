@@ -8,9 +8,22 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 OWNERS=$(python3 /home/sunday/bin/owner_config.py get github.owners | python3 -c 'import json,sys; print(" ".join(json.load(sys.stdin)))')
 
+# `python3 -` over ssh reads one script and has no second file to import, so the modules go in front of
+# ship-janitor.py as text, each before the ones that import it. ascii() keeps the PC's code page out of it.
+python3 - "$SHIP" ShipJanitorReportService ShipJanitorGitService ShipJanitorHeadsService \
+  ShipJanitorRescueService > "$TMP/ship-janitor.py" <<'PY'
+import os, sys
+read = lambda name: ascii(open(os.path.join(sys.argv[1], name + ".py"), encoding="utf-8").read())
+print("import sys, types")
+for name in sys.argv[2:]:
+    print("sys.modules[%r] = types.ModuleType(%r)" % (name, name))
+    print("exec(compile(%s, %r, 'exec'), sys.modules[%r].__dict__)" % (read(name), name + ".py", name))
+print("exec(compile(%s, 'ship-janitor.py', 'exec'))" % read("ship-janitor"))
+PY
+
 for host in trenton-mac trenton-mini trentons-desktop; do
   timeout 1800 ssh -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=15 "$host" \
-    "python3 - $OWNERS" < "$SHIP/ship-janitor.py" > "$TMP/$host.json" 2> "$TMP/$host.err"
+    "python3 - $OWNERS" < "$TMP/ship-janitor.py" > "$TMP/$host.json" 2> "$TMP/$host.err"
   echo $? > "$TMP/$host.code"
 done
 timeout 1800 python3 "$SHIP/ship-janitor.py" --root=/home/sunday --push-only $OWNERS > "$TMP/pi.json" 2> "$TMP/pi.err"

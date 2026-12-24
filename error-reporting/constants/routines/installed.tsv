@@ -50,6 +50,8 @@ error-reporting/services/clientwork/client-work-catchup.sh	/home/sunday/bin/clie
 error-reporting/services/clientwork/client-work-run.sh	/home/sunday/bin/client-work-run.sh
 error-reporting/services/clientwork/ClientWorkValidateService.py	/home/sunday/client-work/validate.py
 error-reporting/utils/clientwork/ClientWorkUtility.py	/home/sunday/client-work/cwlib.py
+error-reporting/services/clients/ClientMonitorSourceService.py	/home/sunday/client-monitor/ClientMonitorSourceService.py
+error-reporting/services/clients/ClientMonitorBillingService.py	/home/sunday/client-monitor/ClientMonitorBillingService.py
 error-reporting/services/clients/ClientMonitorService.py	/home/sunday/client-monitor/client_monitor.py
 error-reporting/services/credentials/CredentialService.py	/home/sunday/bin/with-credential.py
 error-reporting/services/credentials/cryptofort-mcp.sh	/home/sunday/.claude/tools/cryptofort-mcp.sh
@@ -79,6 +81,8 @@ error-reporting/services/errors/ErrorReporterHistoryService.py	/home/sunday/erro
 error-reporting/services/errors/ErrorReporterVerdictService.py	/home/sunday/error-reporter/ErrorReporterVerdictService.py
 error-reporting/services/errors/ErrorReporterFilterService.py	/home/sunday/error-reporter/ErrorReporterFilterService.py
 error-reporting/services/errors/ErrorReporterService.py	/home/sunday/error-reporter/error_reporter.py
+error-reporting/services/errors/ServerFeedReadingService.py	/home/sunday/error-reporter/ServerFeedReadingService.py
+error-reporting/services/errors/ServerFeedRoutineService.py	/home/sunday/error-reporter/ServerFeedRoutineService.py
 error-reporting/services/errors/ServerFeedService.py	/home/sunday/error-reporter/server_feed.py
 error-reporting/services/errors/StatusFeedService.py	/home/sunday/error-reporter/status_feed.py
 error-reporting/services/jobs/JobWatchService.py	/home/sunday/job-watch/job_watch.py
@@ -90,6 +94,10 @@ error-reporting/services/maintenance/PSISliceService.py	/home/sunday/bin/psi-sli
 error-reporting/services/memory/memory-prune-run.sh	/home/sunday/bin/memory-prune-run.sh
 error-reporting/services/memory/MemoryPruneService.py	/home/sunday/memory-prune/memory_prune.py
 error-reporting/services/onetickbot/onetickbot-update-run.sh	/home/sunday/bin/onetickbot-update-run.sh
+error-reporting/services/onetickbot/OneTickBotRemoteService.py	/home/sunday/onetickbot-update/OneTickBotRemoteService.py
+error-reporting/services/onetickbot/OneTickBotStateService.py	/home/sunday/onetickbot-update/OneTickBotStateService.py
+error-reporting/services/onetickbot/OneTickBotBuildService.py	/home/sunday/onetickbot-update/OneTickBotBuildService.py
+error-reporting/services/onetickbot/OneTickBotCopyService.py	/home/sunday/onetickbot-update/OneTickBotCopyService.py
 error-reporting/services/onetickbot/OneTickBotUpdateService.py	/home/sunday/onetickbot-update/onetickbot_update.py
 error-reporting/services/onetickbot/onetickbot-update-tick.sh	/home/sunday/bin/onetickbot-update-tick.sh
 error-reporting/services/pipeline/PipelineCollectService.py	/home/sunday/pipeline/collect.py
@@ -179,6 +187,10 @@ error-reporting/services/routines/RoutineWatchdogCoverageService.py	/home/sunday
 error-reporting/services/routines/RoutineWatchdogMissedService.py	/home/sunday/bin/RoutineWatchdogMissedService.py
 error-reporting/services/routines/RoutineWatchdogService.py	/home/sunday/bin/routine-watchdog.py
 error-reporting/services/routines/tailscale-ensure.sh	/home/sunday/bin/tailscale-ensure.sh
+error-reporting/services/ship/ShipJanitorReportService.py	/home/sunday/ship/ShipJanitorReportService.py
+error-reporting/services/ship/ShipJanitorGitService.py	/home/sunday/ship/ShipJanitorGitService.py
+error-reporting/services/ship/ShipJanitorHeadsService.py	/home/sunday/ship/ShipJanitorHeadsService.py
+error-reporting/services/ship/ShipJanitorRescueService.py	/home/sunday/ship/ShipJanitorRescueService.py
 error-reporting/services/ship/ship-janitor-run.sh	/home/sunday/bin/ship-janitor-run.sh
 error-reporting/services/ship/ShipJanitorService.py	/home/sunday/ship/ship-janitor.py
 error-reporting/services/ship/ShipBehindService.py	/home/sunday/bin/ship_behind.py
@@ -186,6 +198,9 @@ error-reporting/services/ship/ShipWatchService.py	/home/sunday/bin/ship-watch.py
 error-reporting/services/systems/owner-corrections-run.sh	/home/sunday/bin/owner-corrections-run.sh
 error-reporting/services/systems/systems-judge-run.sh	/home/sunday/bin/systems-judge-run.sh
 error-reporting/services/uptime/UptimeMonitorService.py	/home/sunday/uptime-monitor/monitor.py
+error-reporting/services/writing/WritingScoreService.py	/home/sunday/bin/WritingScoreService.py
+error-reporting/services/writing/WritingLandingService.py	/home/sunday/bin/WritingLandingService.py
+error-reporting/services/writing/WritingCopyGateService.py	/home/sunday/bin/WritingCopyGateService.py
 error-reporting/services/writing/WritingPassService.py	/home/sunday/bin/writing-pass.py
 error-reporting/utils/pipeline/PipelineUtility.py	/home/sunday/pipeline/pipelib.py
 error-reporting/utils/writing/WritingPassUtility.py	/home/sunday/bin/_lib.py
