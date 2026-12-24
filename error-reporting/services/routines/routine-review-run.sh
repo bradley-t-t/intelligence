@@ -42,6 +42,8 @@ elif ! python3 "$HOME_DIR/routine_review.py" collect "$FACTS" --write > "$LOG" 2
   echo "ROUTINE-STATUS: attention the day's facts could not be collected" >> "$LOG"
 else
   python3 "$HOME_DIR/routine_review.py" cloud "$FACTS" >> "$LOG" 2>&1
+  # No owner is in this run, so Systemizer lets it neither quote a yes nor take an approval gate off.
+  export SYSTEMIZER_ALONE=1
   START_EPOCH=$(date +%s)
   export ROUTINE_LIMIT="$LIMIT" ROUTINE_START_EPOCH="$START_EPOCH" ROUTINE_DEADLINE_EPOCH=$(( START_EPOCH + LIMIT ))
   {
@@ -51,6 +53,8 @@ else
     tail -c 6000 "$HOME_DIR/history.md" 2>/dev/null || echo "None yet."
     printf '\n\n# Left open\n\n'
     cat "$HOME_DIR/open.md" 2>/dev/null || echo "Nothing."
+    printf '\n\n# Systems to streamline\n\n'
+    python3 "$ROUTINE_REVIEW_REPO/error-reporting/services/systems/SystemDrawingService.py" streamline 2>> "$LOG" || echo "Nothing waits."
     printf '\n\n'
     cat "$FACTS"
   } > "$LOGS/$ID.prompt"

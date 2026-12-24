@@ -137,6 +137,19 @@ where the name is a slug, `overview`, or a file name in `drawings/prior`, and se
 
 A new system, or a change to one, that would contact anyone in any way it did not before (an email, a text, a call, a post, a message, an invite or a notification, to the owner or anyone else) is built only once the owner approves it. The owner asking for it in his own words in a live session is the approval. Anything else that would build one (the judge, the Loop Builder, the Error Monitor, the nightly review or a session working on its own) builds nothing: it files or relabels one ticket in `bradley-t-t/intelligence` labelled `needs-approval` and nothing else, with `CONTACTS: <who, how and when>` and `WHY: <one plain sentence>` on lines of their own, and goes on with its other work. No routine works a `needs-approval` ticket. Routine Watch, each day at 12:30 PM on the Mac, copies every open one to the Approvals page of the Systems Index (`approvals/<ticket number>` in the page's store) and carries the owner's answer back: on Approve it removes `needs-approval` and adds `approved` and `tooling`, so the Error Monitor builds it; on Decline it closes the ticket. A ticket labelled `approved` has passed this gate and is never sent back to it.
 
+**An approval gate on a system** is something else: the owner's word that a system is not to be changed without asking. The method's Approval gates section holds for every session and every routine here: the judge, the Loop Builder, the Error Monitor and the nightly review read `ask_first` in the entry before they change anything the system runs. A routine asks by opening one `needs-approval` ticket with `CONTACTS: nobody` and a `WHY:` line, and Routine Watch carries it to the Approvals page and the answer back. A ticket labelled `approved` is the yes: give its number to `start_change` as `approval`. The answer is on the ticket and the index, not in a file here, so check the label before you use it.
+
+## Streamline
+
+The method's Streamline section, and for this setup:
+
+- **One run settles the hints:** the Nightly Routine Review on the Pi, every night, under its section 1b. It is already the run that changes routines, judges its own changes and undoes them, so nothing else here answers hints or joins systems on its own. The session hook is left out on purpose: most sessions in this repository are routines with work of their own.
+- **A session with the owner in it** may settle one the owner asks about, with the same tools. It leaves alone any system that is still proving a change (`SystemDrawingService.py streamline` lists them).
+- **The judge** still folds two entries that manage one stock when only the register is wrong. Where two systems really run, it leaves them to the review, and it answers a hint only when the door refuses its own edit for one.
+- **A pull request** that adds a system, or edits the entry of one with an open hint, answers it in the same pull request: `SystemDrawingService.py connector answer_hint '<json>'`. The door counts it as `unanswered`.
+- **Copies** go to `~/Archives/systems` on the computer that made the change, named by `kept` in `systems.json`.
+- `streamline.json` here holds only public systems. The private folder's own holds the rest, and the Claude sync carries it.
+
 ## Create
 
 "Build a system for X", "make this a routine", `/systems create X`. The method's steps, and:

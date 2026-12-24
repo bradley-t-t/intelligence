@@ -51,6 +51,8 @@ THE TICKET IS THE RECORD, AND YOU SEND NOTHING. Nothing you do here puts a messa
 
 A FIX THAT WOULD CONTACT SOMEONE WAITS FOR APPROVAL. When the fix a `tooling` ticket asks for would make a system contact anyone in any way it did not before (an email, a text, a call, a post, a message, an invite or a notification, to the owner or anyone else) and the ticket is not labelled `approved`, build nothing for it: comment `CONTACTS: <who, how and when>` and `WHY: <one plain sentence>` on lines of their own, remove `tooling` and `in-progress`, add `needs-approval`, and leave it open. Routine Watch brings it to the owner on the Systems Index and puts `tooling` back once he approves (Approval in `error-reporting/services/systems/SYSTEMS.txt`).
 
+A FIX BEHIND AN APPROVAL GATE WAITS THE SAME WAY. Before a fix changes what a system runs, read `ask_first` in that system's entry in `error-reporting/services/systems/systems.json`. It is the owner's word that nobody changes that system, or that part of it, without asking. When it covers the fix and the ticket is not labelled `approved`, hand the ticket over as the paragraph above says, with `CONTACTS: nobody`. Never take a gate off to get a fix through.
+
 Every conclusion comment therefore ends with a Links section listing, as markdown links, every GitHub object created or touched for that ticket - the ticket, the pull request, and the merge commit on main. A conclusion without it has failed no matter what else the run did.
 
 The one thing that reaches the owner directly is the last line you print, and the runner is what sends it, not you. See FINISH at the bottom. It is for a site or service its visitors cannot use, or a ticket you could not conclude, and for nothing else.

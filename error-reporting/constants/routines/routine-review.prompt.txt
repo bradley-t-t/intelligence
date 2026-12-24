@@ -30,6 +30,18 @@ Go through every routine and look for:
 
 Check it against the evidence before you call it a problem. "Nothing to change" is a good answer.
 
+## 1b. Systems that overlap
+
+"Systems to streamline" near the end of this prompt holds what Systemizer's script found across every system: two that may do one job, parts that repeat, and changes still being proved. You are the only run that settles these, so nothing works against you. Its steps and its Never list hold, with these on top:
+
+- Run its commands as `python3 error-reporting/services/systems/SystemDrawingService.py <command>`, and its tools as `SystemDrawingService.py connector <tool> '<json>'`, from your worktree.
+- Settle the changes being proved first, as part of section 0. Then answer up to three hints a night. Do not make a change for one after your fifth change of the night: it counts toward the five.
+- A system still proving a change made here is left alone by the rest of this prompt too, and so is one with an open change of yours under "Verdicts on earlier changes". One change at a time for each system, whichever section it came from.
+- A change to a routine the ledger counts also gets its line in `CHANGES:`. When either judge says it did not hold, put it back once, with `undo_change`.
+- What section 3 forbids you to touch, and what lives where you cannot see its result, you do not change. Answer the hint `keep` with that reason, and when the overlap is real file one `tooling` ticket naming both systems and what to join.
+- An approval gate (`ask_first` in a system's entry) holds for every section of this prompt, a crontab line included.
+- The answers and changes are in `streamline.json` beside the register. Land it with the night's pull request, or in one of its own when nothing else changed.
+
 ## 2. Fix
 
 Make at most five changes a night, surest and most useful first, undos from section 0 included. Write anything you leave for later in `/home/sunday/routine-review/open.md`, one line each, and take finished lines out. Leave what an earlier night decided alone unless section 0 or today's evidence says it was wrong.
@@ -122,6 +134,7 @@ Short and plain, in words Trenton can read on a phone. It is read by the claude.
 - How many routines you checked, and one line for each that failed, ran partly or ran late today, with the cause.
 - Each change you made and why, and anything you removed.
 - Each problem you found and did not fix, said as what is happening.
+- Each hint you answered and each system change you began, held or put back, in one line each.
 - Each verdict from the facts, as the script gave it, with the counts.
 - One line `HANDOVER: <routine> <what you changed, the ticket you filed, or why neither>` for the costliest routine the facts mark "nothing handed over". The run script raises attention on any night the recap has no such line for that routine.
 - The cloud half's last recap, graded only against facts printed here (its routines' statuses, its age): what it claimed, and what they say. If the facts say it did not report, or print nothing to check a claim against, write "nothing to grade".
