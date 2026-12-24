@@ -10,8 +10,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.expanduser("~/bin")]
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.expanduser("~/bin"),
+                os.path.expanduser("~/.claude/skills/conventions")]
 import owner_config  # noqa: E402
+from personal_repos import not_his  # noqa: E402
 
 HOME = Path(os.environ.get("CONVENTIONS_RECOUNT_HOME", Path.home() / "file-conventions"))
 CLONES = HOME / "repos"
@@ -44,7 +46,7 @@ def repos():
     for owner in OWNERS:
         listed = json.loads(run(["gh", "repo", "list", owner, "--limit", "500", "--no-archived",
                                  "--json", "nameWithOwner,isFork"]))
-        found += [r["nameWithOwner"] for r in listed if not r["isFork"]]
+        found += [r["nameWithOwner"] for r in listed if not r["isFork"] and not not_his(r["nameWithOwner"])]
     return sorted(found)
 
 
