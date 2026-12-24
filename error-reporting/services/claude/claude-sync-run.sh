@@ -10,7 +10,7 @@ STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 LOG="$LOGS/$ID-$STAMP.log"
 mkdir -p "$LOGS"
 
-timeout 1500 python3 "$HOME/claude-sync/claude_sync.py" > "$LOG" 2>&1
+timeout 2700 python3 "$HOME/claude-sync/claude_sync.py" > "$LOG" 2>&1
 STATUS=$?
 grep -q '^ROUTINE-STATUS:' "$LOG" || echo "ROUTINE-STATUS: attention the sync check stopped before it finished (exit $STATUS)" >> "$LOG"
 

@@ -3,8 +3,12 @@
   "entry": [],
   "acronyms": ["CI", "PSI", "CLI", "MCP", "OSRS"],
   "names": ["Trenton", "Taylor", "Bradley"],
-  "keep": ["error-reporting/vendor/ai-writing"],
+  "keep": ["error-reporting/vendor/ai-writing", ".skills"],
   "keepWhy": {
-    "error-reporting/vendor/ai-writing": "patterns.js and validate.js are byte for byte detector/patterns.js and detector/validate.js of conorbronsdon/avoid-ai-writing v3.23.1 (MIT); replaced whole, never edited"
+    "error-reporting/vendor/ai-writing": "patterns.js and validate.js are byte for byte detector/patterns.js and detector/validate.js of conorbronsdon/avoid-ai-writing v3.23.1 (MIT); replaced whole, never edited",
+    ".skills": "generated output: ClaudeSyncSkillsCopyService.py writes it each hour from the skills on the Mac mini, whose files call each other by these names"
+  },
+  "longWhy": {
+    ".skills": "generated output: a skill's script is copied as it is installed, one file loaded whole"
   }
 }

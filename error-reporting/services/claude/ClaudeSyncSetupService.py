@@ -13,6 +13,7 @@ from ClaudeSyncEditService import LESSONS, lift_lessons, prune_agreed, record_sy
 from ClaudeSyncMainService import fetch_main, install_now, installed_differs, skip_change_seen
 from ClaudeSyncRemoteService import Offline, remote
 from ClaudeSyncSkillListService import own_skills, with_skills, write_mini_skills
+from ClaudeSyncSkillsCopyService import copy_skills, match_engine
 from ClaudeSyncSkipService import (
     SKIP_CAP, SKIP_PATH, SPENT_HOURS, for_machine, matches, read_skiplist, removal, spent_removes,
     unlisted_sections)
@@ -237,6 +238,10 @@ def setup_pass(machines, up, dry_run, state, held_by):
             attention += found
     except Exception as error:
         attention.append("the My Skills list broke on the Mac mini: %s" % error)
+    if "mini" in up:
+        source, lines, found = public_skills(machines["mini"]["ssh"], source, for_machine(skip, "mini"), state, apply_on)
+        out += lines
+        attention += found
     headings = {"mini": [h for h in source.get("sections") or {}]}
     source = with_notes(source)
     shared |= {NOTES_HEADING, skill_list.HEADING}
@@ -271,6 +276,26 @@ def setup_pass(machines, up, dry_run, state, held_by):
                          "so cut %s from the list: %s" % (len(spent), "s" if len(spent) > 1 else "", SPENT_HOURS,
                                                           "them" if len(spent) > 1 else "it", ", ".join(spent)))
     return out, attention
+
+
+def public_skills(host, source, skip, state, apply_on):
+    """Brings the Mac mini's /systems and /system in step with Systemizer, then .skills on main in step with the Mac mini.
+    Returns (the Mac mini's list as it is after that, lines to print, attention)."""
+    out, attention = [], []
+    try:
+        written = match_engine(host, source) if apply_on else []
+        if written:
+            source = refresh_source(host, skip)
+            out.append("@setup Mac mini: wrote %s as Systemizer has them" % ", ".join(written))
+    except Exception as error:
+        attention.append("the Mac mini's /systems skill could not be matched to Systemizer: %s" % error)
+    try:
+        lines, found = copy_skills(source, state, apply_on)
+        out += lines
+        attention += found
+    except Exception as error:
+        attention.append("the public skills copy did not go through: %s" % error)
+    return source, out, attention
 
 
 def setup_machine(host, label, source, patterns, removable, shared, apply_on, synced, extras, side, headings,

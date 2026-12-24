@@ -13,6 +13,7 @@
   SystemDrawingService.py page <out.html>  write the Systems Index page
   SystemDrawingService.py stamp <file>     record that the page this file holds is the one published
   SystemDrawingService.py pin              move to Systemizer's newest commit; run build, page and check after it
+  SystemDrawingService.py install          write the /systems and /system skills as the pinned commit holds them
 """
 import sys
 
@@ -25,7 +26,7 @@ from systemizer.__main__ import main  # noqa: E402
 from systemizer.services.registers.SystemChangeService import charts_and_dates  # noqa: E402, F401
 
 # What this command calls them -> what the engine does.
-COMMANDS = {"chat": "svg", **{name: name for name in ("method", "build", "check", "door", "png", "page", "stamp", "list")}}
+COMMANDS = {"chat": "svg", **{name: name for name in ("method", "build", "check", "door", "png", "page", "stamp", "list", "install")}}
 
 if __name__ == "__main__":
     words = sys.argv[1:]
