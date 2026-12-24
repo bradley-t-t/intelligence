@@ -19,8 +19,8 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
   const system = slug => cards.find(c => c.dataset.open === slug), today = () => new Date().toLocaleDateString('en-CA');
   const day = at => at.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), short = d => day(new Date(d + 'T12:00:00'));
   const clock = at => at.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-  // What the reader has open, typed and just answered, kept when the list is drawn again under them.
-  const written = new Map(), reading = new Set(), settled = new Set(), busy = new Set(), wrongs = new Map();
+  // What the reader has open and typed, kept when the list is drawn again under them.
+  const written = new Map(), reading = new Set(), busy = new Set(), wrongs = new Map();
   let shown = '';
   const save = (d, what) => d.routine ? db.doc('fixes/' + d.routine).set(what) : db.doc('alerts/' + d.id).update(what);
   const FIX = 'Find out why it is not working, fix the cause, and prove it with a clean run.';
@@ -37,15 +37,10 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
     try { await what(); } catch (e) { wrongs.set(d.id, typeof failed === 'function' ? failed(e || {}) : failed); }
     busy.delete(d.id); draw();
   }
+  // An answered alert is done, so it leaves the page as soon as its answer is saved.
   const answer = (d, word) => change(d, async () => {
-    settled.add(d.id);
-    try { await save(d, { answer: word, words: (written.get(d.id) || '').trim().slice(0, 1000), answered: today() }); written.delete(d.id); }
-    catch (e) { settled.delete(d.id); throw e; }
+    await save(d, { answer: word, words: (written.get(d.id) || '').trim().slice(0, 1000), answered: today() }); written.delete(d.id);
   }, 'The answer was not saved. Try again.');
-  const undo = d => change(d, async () => {
-    const words = String((d.data() || {}).words || '');
-    await save(d, { answer: '', words: '', answered: '' }); settled.delete(d.id); written.set(d.id, words);
-  }, 'The answer was not taken back. Try again.');
   // Says what stopped a session from starting. Where the page has no local server, the buttons become links from here on.
   function unstarted(e) {
     if (NO_SERVER.has(e.code)) { mcp = null; return 'A session cannot start from inside this page here. Press Ask to open it in Claude Code instead.'; }
@@ -132,17 +127,10 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
   }
   function body(d, v) {
     const box = say('div', 'al-b'), grid = say('div', 'al-g'), end = say('div', 'al-e'), c = system(v.system); box.id = 'al-' + d.id;
-    if (v.answer) {
-      const p = say('p', '', 'Your answer: ' + v.answer + (v.words ? '. ' + v.words : '')), line = say('div', 'al-s'); line.append(p);
-      if (settled.has(d.id)) { const b = button('btn', 'Undo', 'undo-2'); b.disabled = busy.has(d.id); b.addEventListener('click', () => undo(d)); line.append(b); }
-      if (wrongs.has(d.id)) { const w = say('p', 'none', wrongs.get(d.id)); w.setAttribute('role', 'status'); line.append(w); }
-      grid.append(facts(v, true)); box.append(line, grid);
-    } else {
-      if (v.session) box.append(session(d, v));
-      if (d.routine) { box.append(saidOf(d.n)); if (!inSession(v)) box.append(own(d)); }
-      else { grid.append(facts(v, inSession(v))); if (!inSession(v)) grid.append(answers(d, v), own(d)); box.append(grid); }
-      if (inSession(v) && wrongs.has(d.id)) box.append(say('p', 'none', wrongs.get(d.id)));
-    }
+    if (v.session) box.append(session(d, v));
+    if (d.routine) { box.append(saidOf(d.n)); if (!inSession(v)) box.append(own(d)); }
+    else { grid.append(facts(v, inSession(v))); if (!inSession(v)) grid.append(answers(d, v), own(d)); box.append(grid); }
+    if (inSession(v) && wrongs.has(d.id)) box.append(say('p', 'none', wrongs.get(d.id)));
     if (Array.isArray(v.tried) && v.tried.length) end.append(tried(d, v));
     if (c) { const p = say('p', 'said'), a = say('a', '', 'See ' + c.dataset.name); a.href = '#' + v.system; a.dataset.open = v.system; p.append(a); end.append(p); }
     box.append(end);
@@ -154,12 +142,9 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
     const open = shown === d.id, on = busy.has(d.id), held = inSession(v), c = system(v.system);
     text.append(say('b', '', String(v.problem || 'Ticket ' + d.id)), say('span', '', String(v.harm || '')));
     if (wrongs.has(d.id) && !open) { const w = say('span', 'none', wrongs.get(d.id)); w.setAttribute('role', 'status'); text.append(w); }
-    head.append(badgeOf(d.routine || v.system, v.answer || held ? '' : d.routine ? 'bad' : 'ask'), text);
+    head.append(badgeOf(d.routine || v.system, held ? '' : d.routine ? 'bad' : 'ask'), text);
     const press = (cls, words, does) => { const b = button(cls, words); b.disabled = on; b.addEventListener('click', does); acts.append(b); };
-    if (v.answer) {
-      head.append(say('span', 'ln-m', String(v.answer) + (isDay(v.answered) ? ' \u00b7 ' + short(v.answered) : '')));
-      if (settled.has(d.id)) press('btn', 'Undo', () => undo(d));
-    } else if (held) head.append(say('span', 'ln-m', 'Fix started ' + day(new Date(v.session.at)) + ', ' + clock(new Date(v.session.at))));
+    if (held) head.append(say('span', 'ln-m', 'Fix started ' + day(new Date(v.session.at)) + ', ' + clock(new Date(v.session.at))));
     else if (d.routine) { head.append(strip(d.n)); if (mcp) press('btn main', on ? 'Starting' : 'Fix It', () => begin(d, 'fix')); }
     else (Array.isArray(v.choices) ? v.choices : []).slice(0, 2).forEach((a, i) => press(i ? 'btn' : 'btn main', String(a.label), () => answer(d, String(a.label))));
     const more = button('btn more', '', 'ellipsis'); more.id = 'more-' + d.id; more.setAttribute('aria-label', 'More on ' + String(v.problem || (c && c.dataset.name) || d.id)); more.setAttribute('aria-expanded', String(open));
@@ -193,14 +178,13 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
     const by = key => (a, b) => String((a.data() || {})[key] || '').localeCompare(String((b.data() || {})[key] || ''));
     const open = alerts.filter(waits).sort(by('asked')), n = open.length;
     const doing = alerts.filter(d => !(d.data() || {}).answer && inSession(d.data() || {})).sort(by('asked'));
-    const past = alerts.filter(d => (d.data() || {}).answer).sort(by('answered')).reverse().slice(0, 20);
     const down = (broken || []).map(routine), hurt = down.filter(waits), total = n + hurt.length;
     badge.textContent = total; badge.hidden = !total;
     need('alerts', total ? 'live' : 'calm', total, [n && n + plural(n, ' needs an answer', ' need an answer'), hurt.length && hurt.length + plural(hurt.length, ' routine is not working', ' routines are not working')].filter(Boolean).join(', ') + (total ? '.' : 'Nothing needs you.'));
     const parts = [tally([n, 't-ask', plural(n, 'Needs an Answer', 'Need an Answer')], [broken && hurt.length, 't-bad', 'Not Working'], [fine, 't-ok', 'Running Fine'])];
     const group = (title, rows) => { if (!rows.length) return; const box = say('section', 'set'); box.append(say('h2', '', title), ...rows); parts.push(box); };
     if (!total) parts.push(blank('circle-check', 'Nothing needs you.'));
-    group('Need an Answer', open.map(row)); group('Not Working', hurt.map(row)); group('Being Fixed', [...doing, ...down.filter(d => !waits(d))].map(row)); group('Still Being Tried', stalls.map(stall)); group('Answered', past.map(row));
+    group('Need an Answer', open.map(row)); group('Not Working', hurt.map(row)); group('Being Fixed', [...doing, ...down.filter(d => !waits(d))].map(row)); group('Still Being Tried', stalls.map(stall));
     const at = document.activeElement, id = at && list.contains(at) ? at.id : '', caret = id.startsWith('own-') ? [at.selectionStart, at.selectionEnd] : null;
     list.replaceChildren(...parts); onCards(); icons();
     if (id && $(id)) { $(id).focus({ preventScroll: true }); if (caret) $(id).setSelectionRange(...caret); }
