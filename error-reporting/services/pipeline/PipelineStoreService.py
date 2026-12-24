@@ -158,9 +158,34 @@ def stale(run):
     save(os.path.join(run, "stale.json"), out)
     return out, expired
 
+def file_instructions(run, path):
+    """Moves each instruction this run applied to done/ and returns the names it did not apply. `path` is
+    the list the turn edits; its copy from before the turn is in the run folder."""
+    name = os.path.basename(path)
+    before = load(os.path.join(run, name.replace(".json", ".before.json")))
+    log = load(path).get("instructions_log") or []
+    # Only entries this run added count, because a file name can be used again.
+    for e in before.get("instructions_log") or []:
+        if e in log: log.remove(e)
+    sources = [str(e.get("source", "")) for e in log if isinstance(e, dict)]
+    box = os.path.join(os.path.dirname(path), "instructions")
+    left = []
+    for i in load(os.path.join(run, "instructions.json")):
+        named = re.compile(r"(?<![\w.-])%s(?![\w-]|\.\w)" % re.escape(i["file"]))
+        if not any(named.search(s) for s in sources):
+            left.append(i["file"]); continue
+        pending = os.path.join(box, "pending", i["file"])
+        try:
+            # A file rewritten while the turn worked holds words no turn has read, so it stays pending.
+            with open(pending, errors="ignore") as f: same = f.read()[:4000] == i["text"]
+            if same: os.replace(pending, os.path.join(box, "done", "%s-%s" % (os.path.basename(run), i["file"])))
+        except FileNotFoundError:
+            pass
+    return left
+
 
 if __name__ == "__main__":
-    # pipelib.py publish <file> <name> | pipelib.py stale <run>: used by the run scripts.
+    # Used by the run scripts; the usage line below lists the verbs.
     import sys
     if sys.argv[1:2] == ["publish"] and len(sys.argv) == 4:
         path, mac = publish(sys.argv[2], sys.argv[3])
@@ -174,5 +199,7 @@ if __name__ == "__main__":
             print("stale: skipped, the collector wrote nothing"); sys.exit(0)
         out, expired = res
         print("stale: flagged=%d no_date=%d suggestions expired=%d" % (len(out["flagged"]), len(out["no_date"]), expired))
+    elif sys.argv[1:2] == ["instructions"] and len(sys.argv) == 4:
+        print("\n".join(file_instructions(sys.argv[2], sys.argv[3])))
     else:
-        sys.exit("usage: pipelib.py publish <file> <name> | pipelib.py stale <run>")
+        sys.exit("usage: pipelib.py publish <file> <name> | pipelib.py stale <run> | pipelib.py instructions <run> <list>")

@@ -137,22 +137,13 @@ st.setdefault("cursors", {}).update(json.load(open(cp)) if os.path.exists(cp) el
 st["last_run"] = stamp; st["last_run_at"] = time.time()
 tmp = sp + ".tmp"; json.dump(st, open(tmp, "w"), indent=1); os.replace(tmp, sp)
 PY
-  while IFS= read -r f; do
-    # Only entries this run added count, because a file name can be used again.
-    if python3 - "$RUN/requests.before.json" "$CWD/requests.json" "$f" <<'PY'
-import json, re, sys
-old, log = [json.load(open(p)).get("instructions_log") or [] for p in sys.argv[1:3]]
-for e in old:
-    if e in log: log.remove(e)
-name = re.compile(r"(?<![\w.-])%s(?![\w-]|\.\w)" % re.escape(sys.argv[3]))
-sys.exit(0 if any(name.search(str(e.get("source", ""))) for e in log if isinstance(e, dict)) else 1)
-PY
-    then
-      mv -f "$CWD/instructions/pending/$f" "$CWD/instructions/done/$STAMP-$f" 2>/dev/null
-    else
-      PROBLEMS+=("the owner's instruction $f was not applied, so it stays pending for the next run")
-    fi
-  done < <(python3 -c 'import json,sys; [print(i["file"]) for i in json.load(open(sys.argv[1]))]' "$RUN/instructions.json")
+  if LEFT=$(python3 /home/sunday/pipeline/pipelib.py instructions "$RUN" "$CWD/requests.json" 2>> "$LOG"); then
+    while IFS= read -r f; do
+      [ -n "$f" ] && PROBLEMS+=("the owner's instruction $f was not applied, so it stays pending for the next run")
+    done <<< "$LEFT"
+  else
+    PROBLEMS+=("the owner's instructions could not be filed; any left in pending are read again next run")
+  fi
   find "$CWD/runs" -mindepth 1 -maxdepth 1 -type d -mtime +45 -exec rm -rf {} + 2>/dev/null
 fi
 
