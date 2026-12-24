@@ -13,6 +13,9 @@
   SystemDrawingService.py page <out.html>  write the Systems Index page
   SystemDrawingService.py stamp <file>     record that the page this file holds is the one published
   SystemDrawingService.py pin              move to Systemizer's newest commit; run build, page and check after it
+  SystemDrawingService.py hints            list the signs of overlap and waste nobody has answered, and change nothing
+  SystemDrawingService.py streamline       print the prompt that settles them, with what waits; exit 1 when nothing does
+  SystemDrawingService.py connector <tool> [json]   run one of Systemizer's tools, such as answer_hint, start_change or add_gate
   SystemDrawingService.py install          write the /systems and /system skills as the pinned commit holds them
 """
 import sys
@@ -26,13 +29,15 @@ from systemizer.__main__ import main  # noqa: E402
 from systemizer.services.registers.SystemChangeService import charts_and_dates  # noqa: E402, F401
 
 # What this command calls them -> what the engine does.
-COMMANDS = {"chat": "svg", **{name: name for name in ("method", "build", "check", "door", "png", "page", "stamp", "list", "install")}}
+COMMANDS = {"chat": "svg", **{name: name for name in ("method", "build", "check", "door", "png", "page", "stamp", "list", "hints", "streamline", "connector")},
+            # The nightly review settles the hints here, so no chat session is ever told to.
+            "install": "install --no-hook"}
 
 if __name__ == "__main__":
     words = sys.argv[1:]
     if words == ["pin"]:
         engine.pin()
     elif words and words[0] in COMMANDS:
-        main([COMMANDS[words[0]], *words[1:], "--at", str(engine.HERE)])
+        main([*COMMANDS[words[0]].split(), *words[1:], "--at", str(engine.HERE)])
     else:
         sys.exit(__doc__)

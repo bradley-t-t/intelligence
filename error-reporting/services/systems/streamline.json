@@ -1,0 +1,136 @@
+{
+  "answers": {
+    "files:nightly-review+routine-usage": {
+      "seen": "32b0fc92f559",
+      "answer": "keep",
+      "why": "The shared files are the review itself. Routine Usage counts and judges what each routine spends, and the nightly review is the one that applies the trims, so the two read the same files for different ends and one counter feeds both.",
+      "read": [
+        "error-reporting/services/routines/RoutineReviewUsageService.py",
+        "error-reporting/services/usage/UsageCountService.py"
+      ],
+      "on": "2026-12-24"
+    },
+    "copy:error-tickets+routine-failure-door": {
+      "seen": "40dd66b781f9",
+      "answer": "keep",
+      "why": "The shared lines are a small loader that reads one setting. Each script is installed on its own and has to start without the other, so each keeps its own copy.",
+      "read": [
+        "intelligence:error-reporting/constants/routines/RoutineDeliverConfig.py",
+        "error-reporting/services/uptime/HeartbeatService.py"
+      ],
+      "on": "2026-12-24"
+    },
+    "files:claude-setup-sync+finish-loop": {
+      "seen": "3dbb283d0e59",
+      "answer": "keep",
+      "why": "The shared files belong to the setup sync, which copies the Finish Loop's hook to each computer and restores its settings lines when one goes missing. Only the hook itself does the Finish Loop's job, so nothing runs twice.",
+      "read": [
+        "~/.claude/hooks/finish-loop.py",
+        "intelligence:error-reporting/services/claude/ClaudeSyncSetupService.py",
+        "intelligence:error-reporting/services/claude/ClaudeProbeHookService.py"
+      ],
+      "on": "2026-12-24"
+    },
+    "files:dependency-security+repo-upkeep": {
+      "seen": "417499e9bf21",
+      "answer": "keep",
+      "why": "The two shared files set the weekly package update pull requests. One system uses them to find updates and scans for known holes, the other lands what they open, so each does its own half.",
+      "read": [
+        "TaylorURL/tiretracker:.github/dependabot.yml",
+        "bradley-t-t/cryptofort:.github/dependabot.yml"
+      ],
+      "on": "2026-12-24"
+    },
+    "files:file-conventions+orchestrated-goals": {
+      "seen": "4e4550797cc3",
+      "answer": "keep",
+      "why": "One script already watches both kinds of run for one that stopped partway, so the check exists once. The other shared file says where a run's files live. The systems do different work.",
+      "read": [
+        "intelligence:error-reporting/services/conventions/StalledRunsService.py",
+        "~/.claude/skills/orchestrate/pi.md"
+      ],
+      "on": "2026-12-24"
+    },
+    "files:locust+routine-usage": {
+      "seen": "d8dabe9a7fec",
+      "answer": "keep",
+      "why": "One system does small tasks on the local model, the other counts what every routine used, the local model included. The shared files are that one counter, which runs once for both.",
+      "read": [
+        "intelligence:error-reporting/services/usage/UsageCountLocalModelService.py",
+        "~/.claude/hooks/routine-locust.py"
+      ],
+      "on": "2026-12-24"
+    },
+    "goal:console-speed-readings+portfolio-speed-scores": {
+      "seen": "288824f3f51f",
+      "answer": "keep",
+      "why": "One takes a single reading of each site around the clock, so the console is never out of date. The other measures carefully each day before it changes a public score or files a ticket. Using one for both would lose either the fresh reading or the careful one.",
+      "read": [
+        "TaylorURL/taylorurl-com:supabase/functions/site-speed-refresh/index.ts",
+        "error-reporting/services/portfolio/PSISliceService.py",
+        "intelligence:error-reporting/constants/portfolio/portfolio-speed-scores.prompt.txt"
+      ],
+      "on": "2026-12-24"
+    },
+    "goal:live-chat+sunday-answers": {
+      "seen": "f444232773b7",
+      "answer": "keep",
+      "why": "One answers typed questions from strangers on a website, with no tools and a spending cap. The other answers the owner's spoken questions aloud. Only the wording of the goals is alike, and they share no code.",
+      "read": [
+        "sunday:site/LiveChatServer.py",
+        "sunday:server/services/waits/WaitLineService.py"
+      ],
+      "on": "2026-12-24"
+    },
+    "goal:portfolio-captures+portfolio-speed-scores": {
+      "seen": "e0ddff3e1a41",
+      "answer": "keep",
+      "why": "One retakes the preview pictures and the other measures speed scores. Both serve the same page, but neither can do the other's work.",
+      "read": [
+        "TaylorURL/taylorurl-com:.github/workflows/portfolio-captures.yml",
+        "TaylorURL/taylorurl-com:scripts/portfolio/capture-portfolio.js",
+        "intelligence:error-reporting/constants/portfolio/portfolio-speed-scores.prompt.txt"
+      ],
+      "on": "2026-12-24"
+    },
+    "size:claude-setup-sync": {
+      "seen": "4b227777d4dd",
+      "answer": "keep",
+      "why": "It keeps many kinds of setup the same on four computers, and each box is a different thing it compares or guards. Splitting it would add a second hourly run and take no work away.",
+      "read": [
+        "intelligence:error-reporting/services/claude/claude-sync-run.sh",
+        "intelligence:error-reporting/services/claude/ClaudeSyncSetupService.py"
+      ],
+      "on": "2026-12-24"
+    },
+    "step:dependency-security": {
+      "seen": "23c40ec9d938",
+      "answer": "keep",
+      "why": "The two scans cover two repositories with different rules: one also reads the code and stops at moderate holes, the other judges shipped packages apart from build tools. One shared scan would loosen one of them.",
+      "read": [
+        "TaylorURL/tiretracker:.github/workflows/security-scan.yml",
+        "bradley-t-t/cryptofort:.github/workflows/security-scan.yml"
+      ],
+      "on": "2026-12-24"
+    },
+    "step:fight-review+mac-cli-runner": {
+      "seen": "ebd2d8a22c2b",
+      "answer": "keep",
+      "why": "Each box is one setting that has the computer restart that system's own program when it stops. They are different programs on different computers, so there is nothing to join.",
+      "read": [
+        "~/Library/LaunchAgents/com.taylorurl.supabase-cli-agent.plist",
+        "~/Library/LaunchAgents/com.taylorurl.fight-review.plist"
+      ],
+      "on": "2026-12-24"
+    },
+    "goals": {
+      "seen": "e2414782ce6c",
+      "answer": "keep",
+      "why": "Read side by side with every other system the owner has.",
+      "read": [
+        "systems.json"
+      ],
+      "on": "2026-12-24"
+    }
+  }
+}

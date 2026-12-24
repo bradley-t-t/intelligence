@@ -160,7 +160,7 @@ OWN=
 UNEXPLAINED=
 for SHA in $(git log --format=%H "$BASE..HEAD" -- $GUARDED); do
   FILES=$(git show --pretty=format: --name-only "$SHA" -- $GUARDED \
-    | grep -vE '^error-reporting/services/systems/(systems\.json|lessons\.txt|drawings/)' | paste -sd' ' -)
+    | grep -vE '^error-reporting/services/systems/(systems\.json|streamline\.json|lessons\.txt|drawings/)' | paste -sd' ' -)
   [ -n "$FILES" ] || continue
   HEADS=$(gh api "repos/bradley-t-t/intelligence/commits/$SHA/pulls" --jq '.[].head.ref' 2>/dev/null) \
     || HEADS=$(gh api "repos/bradley-t-t/intelligence/commits/$SHA/pulls" --jq '.[].head.ref' 2>/dev/null) \
