@@ -207,9 +207,33 @@ def change(number, values):
     return done[0]
 
 
+CORRECTION, SETTLE_HOURS = "Owner correction:", 24
+
+
+def settled(number):
+    """An owner correction closes on a day of real use with no repeat, never on the fix's own replay."""
+    held = comments([int(number)])[int(number)]
+    waits = [c for c in held if c["body"].lstrip().startswith("Waits for its proof:")]
+    if not waits:
+        raise TicketError("#%s is an owner correction: it closes only after its fix has had %d hours of real use. "
+                          "Conclude it `Waits for its proof:` with `unresolved` on, and close it on a re-check "
+                          "%d hours later" % (number, SETTLE_HOURS, SETTLE_HOURS))
+    since = waits[-1]["created_at"]
+    if any(c["created_at"] > since and c["body"].lstrip().startswith("Came back:") for c in held):
+        raise TicketError("#%s: the owner said it again after its last fix (a `Came back:` comment follows the newest "
+                          "`Waits for its proof:`). Build a stronger kind of fix and wait again" % number)
+    age = time.time() - datetime.datetime.fromisoformat(since.replace("Z", "+00:00")).timestamp()
+    if age < SETTLE_HOURS * 3600:
+        raise TicketError("#%s: its newest `Waits for its proof:` is %.1f hours old; it closes once %d hours of use "
+                          "pass with no `Came back:`" % (number, age / 3600, SETTLE_HOURS))
+
+
 def proved(number):
     """A wrong result's ticket closes on the look that opened it, never on a worker's word that it is fixed."""
-    asked = re.search(r"\(job:result-([\w.-]+)\)", one(number)["title"])
+    title = one(number)["title"]
+    if title.startswith(CORRECTION):
+        settled(number)
+    asked = re.search(r"\(job:result-([\w.-]+)\)", title)
     if not asked:
         return
     try:
