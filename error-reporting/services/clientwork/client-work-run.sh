@@ -145,7 +145,16 @@ st["last_run"] = stamp; st["last_run_at"] = time.time()
 tmp = sp + ".tmp"; json.dump(st, open(tmp, "w"), indent=1); os.replace(tmp, sp)
 PY
   for f in $(python3 -c 'import json,sys; print(" ".join(i["file"] for i in json.load(open(sys.argv[1]))))' "$RUN/instructions.json"); do
-    mv -f "$CWD/instructions/pending/$f" "$CWD/instructions/done/$STAMP-$f" 2>/dev/null
+    if python3 - "$CWD/requests.json" "$f" <<'PY'
+import json, sys
+log = json.load(open(sys.argv[1])).get("instructions_log") or []
+sys.exit(0 if any(sys.argv[2] in str(e.get("source", "")) for e in log if isinstance(e, dict)) else 1)
+PY
+    then
+      mv -f "$CWD/instructions/pending/$f" "$CWD/instructions/done/$STAMP-$f" 2>/dev/null
+    else
+      PROBLEMS+=("the owner's instruction $f was not applied, so it stays pending for the next run")
+    fi
   done
   find "$CWD/runs" -mindepth 1 -maxdepth 1 -type d -mtime +45 -exec rm -rf {} + 2>/dev/null
 fi
