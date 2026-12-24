@@ -157,7 +157,8 @@ def hold(cause, routine, said="", now=None, seconds=None):
         clears = resets_at(said, now) or (now + seconds)
         _write({"cause": cause, "said": " ".join((said or "").split())[:300],
                 "at": now, "clears_at": clears, "by": str(routine),
-                "folded": [str(routine)], "skipped": {}, "probe": None})
+                "folded": [str(routine)], "skipped": (kept or {}).get("skipped") or {},
+                "probe": None})
     return True
 
 
