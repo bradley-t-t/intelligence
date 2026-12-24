@@ -74,6 +74,8 @@ def shared_cause(routine, reason, status, over_limit):
                 module.drop("mac")
                 return None, False
             first = module.hold("mac", routine, reason)
+            if first is None:
+                return None, False
         else:
             return None, False
         return module.live() or {}, first
@@ -97,9 +99,6 @@ def hold_ticket(number):
     if module is None or not number:
         return
     try:
-        kept = module.live()
-        if kept and not kept.get("ticket"):
-            kept["ticket"] = number
-            module._write(kept)
+        module.keep_ticket(number)
     except Exception:
         pass

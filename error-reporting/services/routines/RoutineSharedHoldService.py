@@ -25,6 +25,8 @@ Folding three unrelated failures into one cause is the risk that buys this. It i
 owner still hears, once, and the email names every routine folded in, so nothing goes quiet. An
 unrecognised cause holds for THIRTY_MINUTES only, so a wrong fold costs each routine one slot.
 """
+import contextlib
+import fcntl
 import json
 import os
 import re
@@ -52,6 +54,15 @@ MAC_SECONDS = 12 * 60 * 60
 FOLD_ONLY = {"mac"}
 # Wordings that carry a reset time, so a hold can end when the limit does instead of guessing.
 RESETS_AT = re.compile(r"resets?(?:\s+at)?\s+(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m", re.I)
+
+
+@contextlib.contextmanager
+def _held():
+    """The hold's lock, over each read and the write it decides."""
+    os.makedirs(os.path.dirname(HOLD), exist_ok=True)
+    with open(HOLD + ".lock", "a") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        yield
 
 
 def _read():
@@ -127,21 +138,26 @@ def hold(cause, routine, said="", now=None, seconds=None):
     """Record the cause, and say whether this routine is the first to report it.
 
     True means this run is the one that files the ticket and sends the email. False means the cause
-    is already held and this routine is folded into it, which is how one cause stops being N."""
+    is already held and this routine is folded into it, which is how one cause stops being N. None
+    means another cause took the hold while the Mac was being probed, and it stands: a "mac" hold
+    stops no run, so writing it over a limit would start every held routine again."""
     now = time.time() if now is None else now
-    kept = _read()
-    if kept and kept.get("cause") == cause and now < kept.get("clears_at", 0):
-        kept["folded"] = sorted(set(kept.get("folded") or []) | {str(routine)})
-        if cause == "mac":
-            kept["clears_at"] = max(kept.get("clears_at", 0), now + MAC_SECONDS)
-        _write(kept)
-        return False
-    if seconds is None:
-        seconds = {"limit": LIMIT_SECONDS, "mac": MAC_SECONDS}.get(cause, UNKNOWN_SECONDS)
-    clears = resets_at(said, now) or (now + seconds)
-    _write({"cause": cause, "said": " ".join((said or "").split())[:300],
-            "at": now, "clears_at": clears, "by": str(routine),
-            "folded": [str(routine)], "skipped": {}, "probe": None})
+    with _held():
+        kept = _read()
+        if kept and kept.get("cause") == cause and now < kept.get("clears_at", 0):
+            kept["folded"] = sorted(set(kept.get("folded") or []) | {str(routine)})
+            if cause == "mac":
+                kept["clears_at"] = max(kept.get("clears_at", 0), now + MAC_SECONDS)
+            _write(kept)
+            return False
+        if cause == "mac" and kept and kept.get("cause") != "mac":
+            return None
+        if seconds is None:
+            seconds = {"limit": LIMIT_SECONDS, "mac": MAC_SECONDS}.get(cause, UNKNOWN_SECONDS)
+        clears = resets_at(said, now) or (now + seconds)
+        _write({"cause": cause, "said": " ".join((said or "").split())[:300],
+                "at": now, "clears_at": clears, "by": str(routine),
+                "folded": [str(routine)], "skipped": {}, "probe": None})
     return True
 
 
@@ -155,25 +171,26 @@ def check(routine, now=None, command=()):
     The command is kept with the skipped slot, because the door is the only place that knows how
     cron starts this routine, and releasing the slot later means running exactly that again."""
     now = time.time() if now is None else now
-    kept = _read()
-    if not kept or kept.get("cause") in FOLD_ONLY:
-        return None
-    if now >= kept.get("clears_at", 0):
-        probe = kept.get("probe") or {}
-        # A probe that never reported is not a probe that passed, so after one UNKNOWN_SECONDS
-        # another routine takes its turn rather than the hold standing for ever.
-        if probe.get("routine") and now - probe.get("at", 0) < UNKNOWN_SECONDS:
-            if probe["routine"] == str(routine):
-                return None
-            return "held: %s, waiting on the %s run that is testing it" % (
-                reason(kept), probe["routine"])
-        kept["probe"] = {"routine": str(routine), "at": now}
+    with _held():
+        kept = _read()
+        if not kept or kept.get("cause") in FOLD_ONLY:
+            return None
+        if now >= kept.get("clears_at", 0):
+            probe = kept.get("probe") or {}
+            # A probe that never reported is not a probe that passed, so after one UNKNOWN_SECONDS
+            # another routine takes its turn rather than the hold standing for ever.
+            if probe.get("routine") and now - probe.get("at", 0) < UNKNOWN_SECONDS:
+                if probe["routine"] == str(routine):
+                    return None
+                return "held: %s, waiting on the %s run that is testing it" % (
+                    reason(kept), probe["routine"])
+            kept["probe"] = {"routine": str(routine), "at": now}
+            _write(kept)
+            return None
+        note = kept.get("skipped") or {}
+        note[str(routine)] = {"at": now, "command": [str(part) for part in command]}
+        kept["skipped"] = note
         _write(kept)
-        return None
-    note = kept.get("skipped") or {}
-    note[str(routine)] = {"at": now, "command": [str(part) for part in command]}
-    kept["skipped"] = note
-    _write(kept)
     return "held: %s, so this run was not started" % reason(kept)
 
 
@@ -208,23 +225,24 @@ def clear(routine=None, now=None):
     skipped that is worth running now: the sparse routines, whose next tick is hours away. The
     caller runs each command once, the way cron would have."""
     now = time.time() if now is None else now
-    kept = _read()
-    if not kept:
-        return []
-    if kept.get("cause") in FOLD_ONLY and routine is not None and \
-            str(routine) not in (kept.get("folded") or []):
-        # A routine that never needed the Mac working says nothing about whether the Mac is back.
-        return []
-    if routine is not None and kept.get("probe") and \
-            kept["probe"].get("routine") not in (None, str(routine)):
-        # Another routine is the probe. A run that got through on its own schedule proving the
-        # cause gone is good news, and taking the hold away here would start every held run at
-        # once, which is the pile-up this module exists to stop.
-        return []
-    try:
-        os.unlink(HOLD)
-    except OSError:
-        pass
+    with _held():
+        kept = _read()
+        if not kept:
+            return []
+        if kept.get("cause") in FOLD_ONLY and routine is not None and \
+                str(routine) not in (kept.get("folded") or []):
+            # A routine that never needed the Mac working says nothing about whether the Mac is back.
+            return []
+        if routine is not None and kept.get("probe") and \
+                kept["probe"].get("routine") not in (None, str(routine)):
+            # Another routine is the probe. A run that got through on its own schedule proving the
+            # cause gone is good news, and taking the hold away here would start every held run at
+            # once, which is the pile-up this module exists to stop.
+            return []
+        try:
+            os.unlink(HOLD)
+        except OSError:
+            pass
     out = []
     for name, slot in sorted((kept.get("skipped") or {}).items(),
                              key=lambda pair: (pair[1] or {}).get("at", 0)):
@@ -251,12 +269,22 @@ def reason(kept=None):
 
 def drop(cause):
     """Take out a hold of this cause, once the thing it waited on is seen back."""
-    kept = _read()
-    if kept and kept.get("cause") == cause:
-        try:
-            os.unlink(HOLD)
-        except OSError:
-            pass
+    with _held():
+        kept = _read()
+        if kept and kept.get("cause") == cause:
+            try:
+                os.unlink(HOLD)
+            except OSError:
+                pass
+
+
+def keep_ticket(number):
+    """Keep the cause's one ticket on the hold while it holds, unless it has one."""
+    with _held():
+        kept = live()
+        if kept and not kept.get("ticket"):
+            kept["ticket"] = number
+            _write(kept)
 
 
 def live(now=None):
