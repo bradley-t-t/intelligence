@@ -6,7 +6,7 @@ import os
 import shutil
 import time
 
-from ClaudeProbeMachineService import HOME, app_dir, read_json
+from ClaudeProbeMachineService import HOME, app_dir, read_bytes, read_json
 
 # Copies of a file this service is about to rewrite, kept together and never beside the file.
 BACKUP_DIR = os.path.join(HOME, ".claude", "backups", "setup")
@@ -26,9 +26,20 @@ def backup(path, stamp):
             pass
 
 
-def write_json(path, data, stamp):
-    """Writes JSON with the file's own line endings and final newline kept: LF stays LF
-    on Windows too, where text mode would have turned every line into CRLF."""
+def read_settings(path):
+    """(bytes, object) of a settings file, (b"", {}) when there is none; ValueError when it isn't a JSON object."""
+    raw = read_bytes(path)
+    data = json.loads(raw.decode("utf-8")) if raw else {}
+    if not isinstance(data, dict):
+        raise ValueError("%s isn't a JSON object" % os.path.basename(path))
+    return raw, data
+
+
+def write_json(path, data, stamp, was=None):
+    """Writes JSON with the file's mode, line endings and final newline kept: LF stays LF
+    on Windows too, where text mode would have turned every line into CRLF.
+    With was, the bytes data was made from (b"" for no file), writes nothing and returns None if the file
+    no longer holds them; else returns the bytes written."""
     backup(path, stamp)
     try:
         with open(path, "rb") as handle:
@@ -42,7 +53,13 @@ def write_json(path, data, stamp):
     tmp = path + ".claude-sync.tmp"
     with open(tmp, "w", encoding="utf-8", newline="") as handle:
         handle.write(text)
+    if os.path.exists(path):
+        shutil.copymode(path, tmp)
+    if was is not None and read_bytes(path) != was:
+        os.remove(tmp)
+        return None
     os.replace(tmp, path)
+    return text.encode("utf-8")
 
 
 def apply(payload):
@@ -76,29 +93,33 @@ def apply(payload):
     plugins, hooks = payload.get("plugins"), payload.get("hooks")
     if plugins or hooks:
         path = os.path.join(HOME, ".claude", "settings.json")
-        settings = read_json(path, {}) or {}
-        if plugins:
-            enabled = settings.setdefault("enabledPlugins", {})
-            for name in plugins.get("remove", []):
-                enabled.pop(name, None)
-            enabled.update(plugins.get("set", {}))
-            if not enabled:
-                settings.pop("enabledPlugins", None)
-            for name, entry in (plugins.get("marketplaces") or {}).items():
-                settings.setdefault("extraKnownMarketplaces", {}).setdefault(name, entry)
-            done["plugins"] = sorted(enabled)
-        if hooks:
-            changed = 0
-            for groups in (settings.get("hooks") or {}).values():
-                for group in groups or []:
-                    for hook in group.get("hooks") or []:
-                        for old, new in hooks.get("replace", []):
-                            if old in hook.get("command", ""):
-                                hook["command"] = hook["command"].replace(old, new)
-                                changed += 1
-                            if any(old in a for a in hook.get("args") or []):
-                                hook["args"] = [a.replace(old, new) for a in hook["args"]]
-                                changed += 1
-            done["hooks"] = changed
-        write_json(path, settings, stamp)
+        for _ in range(3):
+            raw, settings = read_settings(path)
+            if plugins:
+                enabled = settings.setdefault("enabledPlugins", {})
+                for name in plugins.get("remove", []):
+                    enabled.pop(name, None)
+                enabled.update(plugins.get("set", {}))
+                if not enabled:
+                    settings.pop("enabledPlugins", None)
+                for name, entry in (plugins.get("marketplaces") or {}).items():
+                    settings.setdefault("extraKnownMarketplaces", {}).setdefault(name, entry)
+                done["plugins"] = sorted(enabled)
+            if hooks:
+                changed = 0
+                for groups in (settings.get("hooks") or {}).values():
+                    for group in groups or []:
+                        for hook in group.get("hooks") or []:
+                            for old, new in hooks.get("replace", []):
+                                if old in hook.get("command", ""):
+                                    hook["command"] = hook["command"].replace(old, new)
+                                    changed += 1
+                                if any(old in a for a in hook.get("args") or []):
+                                    hook["args"] = [a.replace(old, new) for a in hook["args"]]
+                                    changed += 1
+                done["hooks"] = changed
+            if write_json(path, settings, stamp, raw) is not None:
+                break
+        else:
+            raise RuntimeError("settings.json kept changing, so nothing was written")
     return done
