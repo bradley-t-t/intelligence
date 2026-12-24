@@ -70,7 +70,7 @@ def phone_speed(conf, notes):
                     "seconds of the question reaching it" % goal, facts,
                     ["The timings: `log(\"stream first piece in ...\")` and `log(\"phone ... -> ... in ...\")` in "
                      "`car/CarGateway.py` of bradley-t-t/sunday, which answers through `phone_answer` in "
-                     "`server/VoiceServer.py`",
+                     "`server/services/phones/PhoneAnswerService.py`",
                      "The log: `%s` on the Pi" % conf["phone_log"]])]
 
 
@@ -133,7 +133,8 @@ def house_speed(conf, notes):
     return [finding("sunday-answer-speed", "Sunday takes %.0f seconds to start answering, over the %d-second goal"
                     % (median, goal), "Sunday should start a spoken answer within %d seconds of the question ending"
                     % goal, facts,
-                    ["The stopwatch: `stopwatch` in `server/VoiceServer.py` of bradley-t-t/sunday, logged as "
+                    ["The stopwatch: `stopwatch` in `server/services/outputs/CubeSpeakerService.py` of "
+                     "bradley-t-t/sunday, logged as "
                      "`stopwatch <id>: ... first sound <n> ms, answer <n> ms`; a turn is timed to its answer, "
                      "not to a waiting line said before it",
                      "The log: `%s` on the Pi" % conf["log"]])]
