@@ -42,6 +42,12 @@ def row_start(name, line):
         return None
 
 
+def file_rows(path):
+    """A file's rows, the last one ended even where it was cut short, as the next append leaves it."""
+    rows = text_of(path).splitlines(True)
+    return rows[:-1] + [rows[-1].rstrip("\n") + "\n"] if rows else []
+
+
 def kept_rows(name, before, now, at):
     """(rows the file should hold, rows put back, rows taken out). A row before held that now lacks is
     put back, unless a trim cut it from the front."""
@@ -101,13 +107,13 @@ def guard_check(folder):
     for name in GUARD_ROWS:
         if not os.path.exists(folder + "/" + name):
             continue
-        before = open(folder + "/" + name, "rb").read().decode("utf-8", "replace").splitlines(True)
+        before = file_rows(folder + "/" + name)
         lock = os.open(LOGS + "/" + name + ".lock", os.O_RDWR | os.O_CREAT, 0o644)
         try:
             # Every append to the file takes this lock, so none lands between the read and the rename.
             fcntl.flock(lock, fcntl.LOCK_EX)
             path = LOGS + "/" + name
-            now = open(path, "rb").read().decode("utf-8", "replace").splitlines(True) if os.path.exists(path) else []
+            now = file_rows(path)
             rows, back, out = kept_rows(name, before, now, at)
             if rows != now:
                 write_lines(path, rows)

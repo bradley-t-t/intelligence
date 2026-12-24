@@ -141,8 +141,12 @@ def remember_close(state_dir, routine, number, kept):
         lock = os.open(state_dir / "ticket-history.jsonl.lock", os.O_WRONLY | os.O_CREAT, 0o644)
         try:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+            fd = os.open(path, os.O_RDWR | os.O_APPEND | os.O_CREAT, 0o644)
             try:
+                # A line a full disk or a power loss cut short has no line break, and would swallow this one.
+                size = os.fstat(fd).st_size
+                if size and os.pread(fd, 1, size - 1) != b"\n":
+                    line = "\n" + line
                 os.write(fd, line.encode())
             finally:
                 os.close(fd)
