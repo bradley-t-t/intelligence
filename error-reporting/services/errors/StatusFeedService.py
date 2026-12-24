@@ -81,7 +81,7 @@ def public_line(config, issue):
                 if line.strip().lower().startswith("public:"):
                     text = line.split(":", 1)[1].strip()
     except Exception:
-        pass
+        return ""
     _public_lines[key] = text
     return text
 
