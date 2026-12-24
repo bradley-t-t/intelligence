@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Saves a routine's page of the Systems Index from the Pi: `usage` copies the plan's weekly limit to
-usage/latest, keeps the Alerts view in step with the tickets both ways, and writes each routine's newest run to
-runs/latest, so the page shows a routine the newest recap named as recovered once it has had a clean run since;
+usage/latest and carries the owner's answers back; `live` keeps the Alerts view within minutes of the truth;
 `recap` writes the ended day's Daily Recap to recap/<day>, each routine it names carrying its ledger id.
+
+`live` runs every minute. It works out which routines are failing or raised something, which alerts and stalls
+are open, and compares that with what the page was last read back to hold. When nothing differs it ends there,
+with no Claude turn. When something does, a session writes only the difference: health/latest holds the routines
+that are not working now, and the session's verdict on each finding is kept in live.json, so one is judged once.
 
 Alerts (StallService.py) are problems only the owner can settle. A pass puts each new one at alerts/<ticket>, the
 stalls still being worked at stalls/latest, takes away an alert whose ticket is settled, and carries each answer
@@ -17,8 +21,8 @@ from the comparison.
 The real `claude` is called by its path because the local-first one (RoutineLocalFirstService.py) only takes
 over `-p` calls, and the local model has no artifact tools.
 
-Usage: index-save.py usage | recap [YYYY-MM-DD]. Prints one ROUTINE-STATUS line, or exits 75 (a skip) when the
-day's recap is already saved."""
+Usage: index-save.py usage | live | recap [YYYY-MM-DD]. Prints one ROUTINE-STATUS line, or exits 75 (a skip) when
+the day's recap is already saved, or when a `live` pass failed and the next minute tries again."""
 import datetime
 import json
 import os
@@ -36,16 +40,20 @@ SAVED = BASE + "/recap-saved"
 CLAUDE = "/usr/bin/claude"
 MODEL = os.environ.get("ROUTINE_MODEL", "claude-opus-5-5")
 SKIP_EXIT = 75
-LEDGER = HOME + "/routine-logs/run-ledger.tsv"
-# How far back runs/latest looks for a routine's newest run: past the oldest recap the page shows first.
-RUNS_DAYS = 3
+# What `live` last read back from the page, the verdict on each finding, and its failures in a row.
+LIVE = BASE + "/live.json"
+# A `live` pass that fails is tried again the next minute this many times, then raised and tried less often.
+LIVE_TRIES = 3
+LIVE_REST_MINUTES = 15
+# More sessions than this in a day means a finding is changing its words, not that the world is changing.
+LIVE_SESSIONS = 60
 STALLS = HOME + "/bin/stalls.py"
 # The alert documents the page held after the last pass, which says what to take away on the next.
 HELD = BASE + "/alerts-held.json"
 # An answered alert stays on the page, folded, for this long.
 ANSWERED_DAYS = 30
 # Each session gets at most this long to write its document and read it back.
-SECONDS = {"usage-refresh": 600, "routine-recap": 1500}
+SECONDS = {"usage-refresh": 600, "index-live": 240, "routine-recap": 1500}
 
 
 class Failed(Exception):
@@ -130,66 +138,36 @@ def alerts_wanted():
             "stalls": want["stalls"]}
 
 
-def alerts_settled(want, result):
-    """Carries the owner's answers to their tickets, and says how many alerts the page holds."""
+def keep(path, data):
+    with open(path + ".tmp", "w") as handle:
+        json.dump(data, handle, indent=1, sort_keys=True)
+    os.replace(path + ".tmp", path)
+
+
+def answers_carried(result):
+    """Notes the alerts the page holds and carries the owner's answers to their tickets."""
     held = result.get("alerts")
     if not isinstance(held, dict):
         raise Failed("the alerts did not read back: %s" % str(result.get("alerts_error") or "no reason given")[:120])
-    with open(HELD + ".tmp", "w") as handle:
-        json.dump(held, handle)
-    os.replace(HELD + ".tmp", HELD)
+    keep(HELD, held)
     given = {ident: document for ident, document in held.items() if document.get("answer")}
     done = subprocess.run([sys.executable, STALLS, "answers"], input=json.dumps(given), capture_output=True,
                           text=True, timeout=180)
     if done.returncode:
         raise Failed("an answer on the Alerts view was not carried: %s" % done.stderr.strip()[:120])
-    lost = [ident for ident, alert in want["put"].items()
-            if any((held.get(ident) or {}).get(key) != alert[key] for key in ("asked", "needs", "problem"))]
-    if lost:
-        raise Failed("%d alerts did not reach the page: %s" % (len(lost), ", ".join(lost)))
-    if result.get("stalls") != want["stalls"]["items"]:
-        raise Failed("the list of stalls on the page is not the one it was given")
-    return "%d alerts and %d stalls on the page, %s" % (len(want["put"]), len(want["stalls"]["items"]), done.stdout.strip())
-
-
-def newest_runs():
-    """Each routine's newest run in the ledger over the last RUNS_DAYS: {id: {"outcome": ..., "at": start}}."""
-    since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=RUNS_DAYS)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    runs = {}
-    try:
-        with open(LEDGER, encoding="utf-8", errors="replace") as handle:
-            for line in handle:
-                field = line.rstrip("\n").split("\t")
-                if len(field) < 3 or field[0] < since:
-                    continue
-                if field[1] not in runs or runs[field[1]]["at"] <= field[0]:
-                    runs[field[1]] = {"outcome": field[2], "at": field[0]}
-    except OSError as error:
-        raise Failed("the run ledger could not be read: %s" % error)
-    return runs
+    return done.stdout.strip()
 
 
 def usage():
     printed = facts([HOME + "/bin/usage-count.py", "meter"], 300, any_exit=True)
     error = printed.pop("error", None)
     data = {k: v for k, v in printed.items() if v is not None}
-    # The two halves never hold each other up: each is written when it can be, and what failed is raised at the end.
+    result = session("usage-refresh", {"usage": data})
+    # The two halves never hold each other up: what failed is raised once both are done.
     try:
-        want, alerts = alerts_wanted(), ""
-    except Failed as wrong:
-        want, alerts = None, wrong
-    try:
-        runs, ran = newest_runs(), ""
-    except Failed as wrong:
-        runs, ran = {}, wrong
-    result = session("usage-refresh", {"usage": data, "alerts": want or {}, "runs": runs})
-    if runs and result.get("runs") != runs:
-        ran = Failed("runs/latest does not hold the newest runs it was given")
-    if want:
-        try:
-            alerts = alerts_settled(want, result)
-        except (Failed, subprocess.TimeoutExpired) as wrong:
-            alerts = wrong
+        carried, unread = answers_carried(result), None
+    except (Failed, subprocess.TimeoutExpired) as wrong:
+        carried, unread = "", wrong
     if not data:
         raise Failed(error or "the weekly limit could not be read")
     saved = result["document"]
@@ -198,12 +176,104 @@ def usage():
         raise Failed("usage/latest does not hold the figures it was given: %s" % ", ".join(wrong))
     if error:
         raise Failed(error)
-    if isinstance(alerts, Exception):
-        raise Failed("the Alerts view: %s" % alerts)
-    if isinstance(ran, Exception):
-        raise Failed(str(ran))
+    if unread:
+        raise Failed("the Alerts view: %s" % unread)
     week = data.get("limit_week") or {}
-    return "routines used %s%% of the weekly limit, %s%% used in all; %s" % (week.get("routines"), week.get("used"), alerts)
+    return "routines used %s%% of the weekly limit, %s%% used in all; %s" % (week.get("routines"), week.get("used"), carried)
+
+
+def finding(routine):
+    """Names one finding, so a new one is judged and one that only counts higher is not judged again."""
+    return "%s|%s|%s" % (routine["id"], routine["status"], re.sub(r"\d+", "#", routine["reason"])[:200])
+
+
+def held_live():
+    try:
+        with open(LIVE) as handle:
+            return json.load(handle)
+    except (OSError, ValueError):
+        return {}
+
+
+def live_pass(state, now):
+    """Compares the page with the world and writes what differs. Says what it did."""
+    given = facts([HOME + "/bin/routine-recap.py"], 120)
+    if not given["door"]["read"]:
+        raise Failed("the Failure Door tickets could not be read")
+    want = alerts_wanted()
+    try:
+        with open(HELD) as handle:
+            held = json.load(handle)
+    except (OSError, ValueError):
+        held = {}
+    verdicts = state.get("verdicts") or {}
+    found = {finding(routine): routine for routine in given["routines"] if routine["status"] != "good"}
+    judge = [routine for name, routine in found.items() if name not in verdicts]
+    known = [verdicts[name] for name in sorted(found) if verdicts.get(name)]
+    work = {}
+    if judge or known != state.get("attention"):
+        work["health"] = {"known": known, "judge": judge, "total": given["counts"]["total"],
+                          "made": now.strftime("%Y-%m-%dT%H:%M:%SZ")}
+    put = {ident: alert for ident, alert in want["put"].items() if (held.get(ident) or {}).get("asked") != alert["asked"]}
+    if put or want["remove"] or want["remove_answered"]:
+        work["alerts"] = {"put": put, "remove": want["remove"], "remove_answered": want["remove_answered"]}
+    if want["stalls"]["items"] != state.get("stalls"):
+        work["stalls"] = want["stalls"]
+    if not work:
+        return "the page matches %d routines, %d alerts and %d stalls" % (
+            given["counts"]["total"], len(want["put"]), len(want["stalls"]["items"]))
+    day = now.date().isoformat()
+    state["sessions"] = {day: (state.get("sessions") or {}).get(day, 0) + 1}
+    result = session("index-live", work)
+    named = result["document"].get("attention")
+    if not isinstance(named, list):
+        raise Failed("health/latest did not read back whole")
+    if "health" in work:
+        by_id = {entry.get("id"): entry for entry in named if isinstance(entry, dict)}
+        if [entry for entry in known if entry not in named] or set(by_id) - {r["id"] for r in found.values()}:
+            raise Failed("health/latest does not hold the routines it was given")
+        silent = [r["id"] for r in judge if r["status"] == "broken" and r["id"] not in by_id]
+        if silent or any(not entry.get("title") or not entry.get("issue") for entry in named):
+            raise Failed("health/latest leaves out what is wrong with %s" % (", ".join(silent) or "a routine"))
+        fresh = {finding(routine): by_id.get(routine["id"]) for routine in judge}
+        state["verdicts"] = {name: fresh.get(name, verdicts.get(name)) for name in found}
+        state["attention"] = [state["verdicts"][name] for name in sorted(found) if state["verdicts"][name]]
+    answers_carried(result)
+    page = result["alerts"]
+    lost = [ident for ident, alert in put.items()
+            if any((page.get(ident) or {}).get(key) != alert[key] for key in ("asked", "needs", "problem"))]
+    if lost:
+        raise Failed("%d alerts did not reach the page: %s" % (len(lost), ", ".join(lost)))
+    if "stalls" in work:
+        if result.get("stalls") != want["stalls"]["items"]:
+            raise Failed("the list of stalls on the page is not the one it was given")
+        state["stalls"] = want["stalls"]["items"]
+    if state["sessions"][day] > LIVE_SESSIONS:
+        raise Failed("the page was written %d times today, over the %d a day it should need"
+                     % (state["sessions"][day], LIVE_SESSIONS))
+    return "wrote %s: %d routines not working, %d alerts, %d stalls" % (
+        " and ".join(sorted(work)), len(named), len(want["put"]), len(want["stalls"]["items"]))
+
+
+def live():
+    now = datetime.datetime.now(datetime.timezone.utc)
+    state = held_live()
+    failed = int(state.get("failed") or 0)
+    if failed >= LIVE_TRIES and now.minute % LIVE_REST_MINUTES:
+        print("%d passes in a row failed, so the next try waits for the quarter hour" % failed)
+        sys.exit(SKIP_EXIT)
+    try:
+        said = live_pass(state, now)
+    except (Failed, OSError, subprocess.SubprocessError) as error:
+        state["failed"] = failed + 1
+        keep(LIVE, state)
+        if state["failed"] < LIVE_TRIES:
+            print("try %d failed, and the next minute tries again: %s" % (state["failed"], error))
+            sys.exit(SKIP_EXIT)
+        raise
+    state["failed"] = 0
+    keep(LIVE, state)
+    return said
 
 
 def recap(day):
@@ -235,12 +305,14 @@ def recap(day):
 
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
-    if mode not in ("usage", "recap"):
+    if mode not in ("usage", "live", "recap"):
         print(__doc__)
         return 2
     try:
         if mode == "usage":
             said = usage()
+        elif mode == "live":
+            said = live()
         else:
             yesterday = datetime.datetime.now(ZoneInfo("America/Chicago")).date() - datetime.timedelta(days=1)
             said = recap(sys.argv[2] if len(sys.argv) > 2 else yesterday.isoformat())

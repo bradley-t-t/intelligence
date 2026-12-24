@@ -1,6 +1,6 @@
 /* Alerts: alerts/<ticket number> is a problem no route could fix, and stalls/latest lists the ones whose routes are still being
-   tried. The Usage Refresh job on the Pi writes both every three hours and carries each answer given here to its ticket. Every
-   routine the newest recap says is broken is listed with them. A question or a fix in the reader's own words starts a session
+   tried. A check on the Pi every minute rewrites both when they change, and the Usage Refresh job carries each answer given
+   here to its ticket every three hours. Every routine that is not working now (health/latest) is listed with them. A question or a fix in the reader's own words starts a session
    on the Mac mini through the prompt-rewrite server, and is kept as `session` on the alert, or at fixes/<routine>. A fix
    session takes a problem off the waiting list for a day, or for a routine until the next recap still names it. Where that
    server is out of reach, as in a browser or on a phone, Ask opens Claude Code on the web with the question filled in and the

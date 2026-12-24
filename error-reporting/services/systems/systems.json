@@ -5459,7 +5459,7 @@
       "checked": "2026-12-24",
       "now": {
         "nodes": [
-          ["index", "Weekly Limit on the Systems Index\nEvery 3 hours a job copies the\nroutines' part of the weekly limit,\nand any alerts, to the page.", 0, 0, "part", ["systems-directory", "error-tickets"]],
+          ["index", "Weekly Limit on the Systems Index\nEvery 3 hours a job copies the\nroutines' part of the limit, and\ncarries alert answers to tickets.", 0, 0, "part", ["systems-directory", "error-tickets"]],
           ["count", "Daily Usage Count\nAt 12:10 PM the Pi prices every\nturn on every machine and splits\nroutines from manual use.", 1, 0, "check", "pi-install"],
           ["guard", "Usage Verdict\nA trim holds only when usage per\nrun fell, failures did not rise\nand the routine met its goal.", 2, 0, "check"],
           ["turns", "Routine Turns\nPi routines, Mac tasks and their\nrepair turns start Claude turns\nthat spend usage.", 0, 1],
@@ -5487,6 +5487,37 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-24",
+          "why": "The job that updates the weekly limit no longer writes alerts, because a check every minute now does, so alerts stay current and this job only copies the limit and your answers.",
+          "nodes": [
+            ["index", "Weekly Limit on the Systems Index\nEvery 3 hours a job copies the\nroutines' part of the weekly limit,\nand any alerts, to the page.", 0, 0, "part", ["systems-directory", "error-tickets"]],
+            ["count", "Daily Usage Count\nAt 12:10 PM the Pi prices every\nturn on every machine and splits\nroutines from manual use.", 1, 0, "check", "pi-install"],
+            ["guard", "Usage Verdict\nA trim holds only when usage per\nrun fell, failures did not rise\nand the routine met its goal.", 2, 0, "check"],
+            ["turns", "Routine Turns\nPi routines, Mac tasks and their\nrepair turns start Claude turns\nthat spend usage.", 0, 1],
+            ["waste", "Usage That Buys Nothing\nTurns a script could do, turns\nstarted when nothing changed, and\nturns on failed or repaired runs.", 1, 1, "stock"],
+            ["trims", "Usage Trims\nThe Nightly Routine Review cuts the\ncostliest routine's usage and\nkeeps every result it gives.", 2, 1, "part", "nightly-review"],
+            ["cloud", "Cloud Run Count\nRoutine Watch files each\nclaude.ai run with the\nPi, and the daily count\nadds it to routine usage.", 3, 1, "check"],
+            ["door", "Unmarked Prompt Check\nIt raises a folder that spent\n$5 with no routine named, and a\nroutine that no system names.", 0, 2, "check"],
+            ["price", "Price Check\nIt raises a price over a\nquarter off what Claude\nCode records, and a routine\non a replaced model.", 1, 2, "check"],
+            ["fail", "Failure Door\nA count that fails or cannot read\na machine opens a ticket.", 2, 2, "check", "routine-failure-door"],
+            ["results", "Results Count\nEach night a script counts\nhow much of each routine's\ngoal was met. A trim with\nno count is not kept.", 3, 2, "check", ["client-work", "sales-pipeline", "portfolio-speed-scores", "error-tickets", "onetickbot-update", "repo-upkeep", "systems-directory"]],
+            ["local", "Local Model First\nRoutine turns run first on\nthe PC's local model.\nClaude takes one when that\ntry fails or asks for help.", 3, 0, "check", "locust"]
+          ],
+          "edges": [
+            ["turns", "waste", "Adds"],
+            ["waste", "trims", "Is cut"],
+            ["count", "waste", "Counts", "info"],
+            ["count", "index", "Is copied", "info"],
+            ["count", "fail", "Fails", "info"],
+            ["door", "turns", "Flags", "info"],
+            ["price", "count", "Corrects", "info"],
+            ["guard", "trims", "Judges each trim", "info"],
+            ["cloud", "waste", "Adds cloud runs", "info"],
+            ["results", "guard", "Feeds the verdict", "info"],
+            ["local", "turns", "Tries locally first", "info"]
+          ]
+        },
         {
           "until": "2026-12-22",
           "why": "The job that updates the weekly limit now also puts alerts on the page and brings your answers back, because one visit can do both, so it costs no extra run.",
@@ -5547,37 +5578,6 @@
             ["cloud", "waste", "Adds cloud runs", "info"],
             ["results", "guard", "Feeds the verdict", "info"],
             ["local", "turns>waste", "Tries locally first", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-21T12:00",
-          "why": "Every routine turn now tries the free local model before Claude, because real runs have shown it working, so routines spend less of your plan for the same results.",
-          "nodes": [
-            ["index", "Weekly Limit on the Systems Index\nEvery 3 hours the Usage Refresh task\nreads the plan's weekly limit again\nand copies routines' part of it to\nthe foot of the page's list.", 0, 0, "part", "systems-directory"],
-            ["count", "Daily Usage Count\nAt 12:10 PM the Pi prices every\nturn on the Pi, the Mac and the PC\nand splits routines from manual use,\nreading which routines exist from the\ncheckout the installer keeps on main.", 1, 0, "check", "pi-install"],
-            ["guard", "Usage Verdict\nA trim holds only when usage per\nrun fell, failures did not rise\nand the routine met its goal.", 2, 0, "check"],
-            ["turns", "Routine Turns\nPi routines, Mac tasks and their\nrepair turns start Claude turns\nthat spend usage.", 0, 1],
-            ["waste", "Usage That Buys Nothing\nTurns a script could do, turns\nstarted when nothing changed, and\nturns on failed or repaired runs.", 1, 1, "stock"],
-            ["trims", "Usage Trims\nThe Nightly Routine Review cuts the\ncostliest routine's usage and\nkeeps every result it gives.", 2, 1, "part", "nightly-review"],
-            ["cloud", "Cloud Run Count\nRoutine Watch files each\nclaude.ai run with the\nPi, and the daily count\nadds it to routine usage.", 3, 1, "check"],
-            ["door", "Unmarked Prompt Check\nIt raises a folder that spent\n$5 with no routine named, and a\nroutine that no system names.", 0, 2, "check"],
-            ["price", "Price Check\nIt raises a price over a\nquarter off what Claude\nCode records, and a routine\non a replaced model.", 1, 2, "check"],
-            ["fail", "Failure Door\nA count that fails or cannot read\na machine opens a ticket.", 2, 2, "check", "routine-failure-door"],
-            ["results", "Results Count\nEach night a script counts\nhow much of each routine's\ngoal was met. A trim with\nno count is not kept.", 3, 2, "check", ["client-work", "sales-pipeline", "portfolio-speed-scores", "error-tickets", "onetickbot-update", "repo-upkeep", "systems-directory"]],
-            ["local", "Local Model First\nEvery Pi routine turn runs first on\nthe PC's local model. Claude takes\nthe turn only when that try asks\nfor help, fails, runs out of time\nor finds the PC off, and it gets\nthe try's last words.", 3, 0, "miss", "locust"]
-          ],
-          "edges": [
-            ["turns", "waste", "Adds"],
-            ["waste", "trims", "Is cut"],
-            ["count", "waste", "Counts", "info"],
-            ["count", "index", "Is copied", "info"],
-            ["count", "fail", "Fails", "info"],
-            ["door", "turns", "Flags", "info"],
-            ["price", "count", "Corrects", "info"],
-            ["guard", "waste>trims", "Judges each trim", "info"],
-            ["cloud", "waste", "Adds cloud runs", "info"],
-            ["results", "guard", "Feeds the verdict", "info"],
-            ["local", "turns>waste", "Not yet run", "miss"]
           ]
         }
       ]
@@ -5766,12 +5766,41 @@
       "slug": "routine-recap",
       "name": "Routine Recap",
       "project": "Routines",
-      "goal": "Each morning one page tells you in plain words whether every routine is working, and names only the routines that are seriously broken.",
+      "goal": "One page tells you in plain words whether every routine is working, names only the ones that are seriously broken, and is never more than 5 minutes behind.",
       "stock": "An unreported night is a day that has ended whose recap of every routine's status is not on the Systems Index yet. The system wants none.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/routines/RoutineRecapService.py", "pi:crontab routine-recap", "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py", "intelligence:error-reporting/constants/routines/routine-recap.prompt.txt", "intelligence:error-reporting/services/systems/SystemsPage.html", "intelligence:error-reporting/services/systems/page/RecapList.js", "the routine-recap line of installed.tsv"],
+      "files": ["intelligence:error-reporting/services/routines/RoutineRecapService.py", "pi:crontab routine-recap", "pi:crontab index-live", "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py", "intelligence:error-reporting/constants/routines/routine-recap.prompt.txt", "intelligence:error-reporting/constants/routines/index-live.prompt.txt", "pi:~/index-save/live.json (made by a run)", "intelligence:error-reporting/services/systems/SystemsPage.html", "intelligence:error-reporting/services/systems/page/RecapList.js", "the routine-recap line of installed.tsv"],
       "checked": "2026-12-24",
       "prior": [
+        {
+          "until": "2026-12-24",
+          "why": "Alerts now shows a routine as failing or fixed within 5 minutes, because it waited for the nightly recap and some fixes never cleared, so what you see there is what is true now.",
+          "nodes": [
+            ["day", "Each Day Ends\nEvery midnight leaves one more day\nthat needs its recap.", 0, 0],
+            ["nights", "Unreported Nights\nA day that has ended with no\nrecap on the Systems Index.", 1, 0, "stock"],
+            ["task", "Routine Recap Job\nFrom 12:15 to 3:15 AM a\nsession on the Pi reads\neach routine's results and\nwrites the day's recap.", 2, 0],
+            ["page", "Daily Recap on the Systems Index\nEach day shows a summary and the\nroutines that need attention.", 3, 0, "part", "systems-directory"],
+            ["retry", "Hourly Retry\nA run that fails leaves\nthe day unwritten, and the\nnext hourly run writes it.", 1, 1, "check"],
+            ["ledger", "Ledger Read\nEvery routine comes from\nthe run ledger, so a new\none is included on its own.", 2, 1, "check"],
+            ["rule", "Broken Rule\nA script calls a routine broken\nwhile its runs keep failing, and\nthe page clears it after a clean run.", 2, 1, "check", "routine-usage"],
+            ["verdict", "Verdict Check\nA routine the ledger calls\ngood while it has an open\nfailure ticket is flagged.", 2, 1, "check", "error-tickets"],
+            ["readback", "Read Back\nEach saved day is read\nback from the page before\nthe run counts as done.", 3, 1, "check"],
+            ["cap", "Thirty Day Cap\nDays older than 30 are\ndeleted on every run.", 3, 1, "check"],
+            ["door", "Failure Door\nA run that fails, never starts or\nsaves nothing opens a ticket.", 2, 2, "check", "routine-failure-door"]
+          ],
+          "edges": [
+            ["day", "nights", "Adds"],
+            ["nights", "task", "Is written"],
+            ["task", "page", "Saves"],
+            ["retry", "task", "Tries again", "info"],
+            ["ledger", "task", "Feeds", "info"],
+            ["rule", "task", "Sets broken", "info"],
+            ["verdict", "task", "Compares", "info"],
+            ["readback", "page", "Confirms", "info"],
+            ["cap", "page", "Trims", "info"],
+            ["task", "door", "Fails", "info"]
+          ]
+        },
         {
           "until": "2026-12-23",
           "why": "A routine named broken that has had a clean run since the recap is shown as recovered, because the page held it broken for a day, so the morning list matches what still fails.",
@@ -5829,35 +5858,6 @@
             ["cap", "page", "Trims", "info"],
             ["task", "door", "Fails", "info"]
           ]
-        },
-        {
-          "until": "2026-12-21T12:00",
-          "why": "A routine is no longer called good while a failure ticket for it is still open, because the recap now checks those tickets, so the morning page matches what is broken.",
-          "nodes": [
-            ["day", "Each Day Ends\nEvery midnight leaves one more day\nthat needs its recap.", 0, 0],
-            ["nights", "Unreported Nights\nA day that has ended with no\nrecap on the Systems Index.", 1, 0, "stock"],
-            ["task", "Routine Recap Task\nFrom 12:15 to 3:15 AM the Mac reads\nwhere each routine stands from the\nPi, decides Good or Needs Attention\nand writes the day in plain words.", 2, 0],
-            ["page", "Daily Recap on the Systems Index\nEach day shows a summary and the\nroutines that need attention.", 3, 0, "part", "systems-directory"],
-            ["retry", "Hourly Retry\nA run that fails leaves\nthe day unwritten, and the\nnext hourly run writes it.", 1, 1, "check"],
-            ["ledger", "Ledger Read\nEvery routine comes from\nthe run ledger, so a new\none is included on its own.", 2, 1, "check"],
-            ["rule", "Broken Rule\nA script, not the writer, calls\na routine broken when its runs\nkeep failing or it goes silent.", 2, 1, "check"],
-            ["verdict", "Verdict Check\nNothing compares a Good verdict with\nthe tickets the Failure Door holds\nopen for that routine.", 2, 1, "miss"],
-            ["readback", "Read Back\nEach saved day is read back and\nchecked before the run notes\nitself done.", 3, 1, "check"],
-            ["cap", "Thirty Day Cap\nDays older than 30 are\ndeleted on every run.", 3, 1, "check"],
-            ["door", "Failure Door\nA run that fails, or no word from the\ntask for 30 hours, opens a ticket.", 2, 2, "check", "routine-failure-door"]
-          ],
-          "edges": [
-            ["day", "nights", "Adds"],
-            ["nights", "task", "Is written"],
-            ["task", "page", "Saves"],
-            ["retry", "nights>task", "Tries again", "info"],
-            ["ledger", "task", "Feeds", "info"],
-            ["rule", "task", "Sets broken", "info"],
-            ["verdict", "task", "Not compared", "miss"],
-            ["readback", "page", "Confirms", "info"],
-            ["cap", "page", "Trims", "info"],
-            ["task", "door", "Fails", "info"]
-          ]
         }
       ],
       "now": {
@@ -5868,7 +5868,7 @@
           ["page", "Daily Recap on the Systems Index\nEach day shows a summary and the\nroutines that need attention.", 3, 0, "part", "systems-directory"],
           ["retry", "Hourly Retry\nA run that fails leaves\nthe day unwritten, and the\nnext hourly run writes it.", 1, 1, "check"],
           ["ledger", "Ledger Read\nEvery routine comes from\nthe run ledger, so a new\none is included on its own.", 2, 1, "check"],
-          ["rule", "Broken Rule\nA script calls a routine broken\nwhile its runs keep failing, and\nthe page clears it after a clean run.", 2, 1, "check", "routine-usage"],
+          ["rule", "Minute Check\nEvery minute a script compares\nthe page with every routine and\nalert, and writes what changed.", 2, 1, "check", "routine-usage"],
           ["verdict", "Verdict Check\nA routine the ledger calls\ngood while it has an open\nfailure ticket is flagged.", 2, 1, "check", "error-tickets"],
           ["readback", "Read Back\nEach saved day is read\nback from the page before\nthe run counts as done.", 3, 1, "check"],
           ["cap", "Thirty Day Cap\nDays older than 30 are\ndeleted on every run.", 3, 1, "check"],
@@ -5880,7 +5880,7 @@
           ["task", "page", "Saves"],
           ["retry", "task", "Tries again", "info"],
           ["ledger", "task", "Feeds", "info"],
-          ["rule", "task", "Sets broken", "info"],
+          ["rule", "page", "Corrects", "info"],
           ["verdict", "task", "Compares", "info"],
           ["readback", "page", "Confirms", "info"],
           ["cap", "page", "Trims", "info"],
