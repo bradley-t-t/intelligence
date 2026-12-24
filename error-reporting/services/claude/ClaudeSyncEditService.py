@@ -67,9 +67,8 @@ def written_here(name, target, synced):
 
 
 def nothing_lost(here, mac, base=None):
-    """Whether writing the Mac mini's copy over the machine's loses nothing written there: an older Mac mini copy
-    put on the machine by hand, not an edit. With the copy both last agreed on, every line the machine
-    added is in the Mac mini's and none it took out is; without it, the Mac mini's holds all of the machine's in order."""
+    """Whether the Mac mini's copy loses nothing written on the machine. With base, the copy both last agreed on, lines
+    are compared three ways; without it, the Mac mini's must hold all of the machine's lines in order."""
     if base is not None:
         h, m, b = set(here.splitlines()), set(mac.splitlines()), set(base.splitlines())
         return h - b <= m and not (b - h) & m
