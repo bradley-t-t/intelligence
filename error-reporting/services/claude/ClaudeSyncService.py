@@ -112,7 +112,9 @@ def run(dry_run=False):
                 # A machine that answered but whose app file can't be found means the app moved
                 # its folder, so the comparison stops until the probe looks in the right place.
                 for side in SIDES:
-                    if current[side] is None:
+                    if current[side] is None and category == "plugins":
+                        attention.append("couldn't read the %s's settings.json, so plugins aren't compared" % labels[side])
+                    elif current[side] is None:
                         attention.append("couldn't find the Claude app's %s file on the %s (looked in %s), so %ss "
                                          "aren't compared" % (category, labels[side], pictures[side].get("app_dir"),
                                                               NAMES[category]))

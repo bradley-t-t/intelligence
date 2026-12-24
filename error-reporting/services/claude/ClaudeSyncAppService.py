@@ -182,10 +182,12 @@ def all_followers(machines, final, source_picture, dry_run):
         attention.append("couldn't read the Pi's settings.json, so its plugins aren't compared")
     host, label = machines["mac"]["ssh"], machines["mac"]["label"]
     try:
-        have = set(items("plugins", remote(host, "probe")) or {})
+        have = items("plugins", remote(host, "probe"))
     except Offline:
         return lines, attention
     except Exception as error:
         return lines, attention + ["couldn't read the %s: %s" % (label, error)]
-    more_lines, more_attention = follower_plugins(host, label, have, final, source_picture, dry_run)
+    if have is None:
+        return lines, attention + ["couldn't read the %s's settings.json, so its plugins aren't compared" % label]
+    more_lines, more_attention = follower_plugins(host, label, set(have), final, source_picture, dry_run)
     return lines + more_lines, attention + more_attention
