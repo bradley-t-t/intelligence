@@ -23,12 +23,8 @@ if [ -z "$HOST" ]; then
   exit 64
 fi
 
-# Every file this repository is the source of, and where it lives on the host, is a row of
-# error-reporting/constants/routines/installed.tsv, the one list of what this repository puts on
-# the Pi - the same list routine-install.sh reads hourly. Its two tab-separated columns are the
-# repository path and the absolute path on the Pi; this script keeps them as `source|dest|unit`,
-# with the source relative to error-reporting/ and the unit a push restarts named by UNITS_FOR_ERRORS
-# just below. A file not on that list does not travel.
+# Each row of installed.tsv as `source|dest|unit`: source relative to error-reporting/, dest to the account's home,
+# and the unit a push restarts.
 UNITS_FOR_ERRORS=error-reporter.service
 
 MAP=$(awk -F'\t' -v u="$UNITS_FOR_ERRORS" '
