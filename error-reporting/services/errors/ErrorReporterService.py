@@ -17,8 +17,9 @@ import server_feed
 import status_feed
 import tickets
 
-# Installed, every module sits beside this file; in a checkout the helpers have a folder of their own.
+# Installed, every module sits beside this file; in a checkout the helpers and the config have folders of their own.
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "utils", "errors"))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "constants", "errors"))
 from ErrorReporterConfig import CONFIG  # noqa: E402
 from ErrorReporterFilterService import (describes_nothing, extension_only, not_a_reader,  # noqa: E402
                                         origin_allowed, paused_on_purpose)
