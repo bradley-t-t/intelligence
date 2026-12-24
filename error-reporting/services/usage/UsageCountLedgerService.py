@@ -1,7 +1,5 @@
 """The files the usage count keeps, and the run ledger it reads to know which run a session belongs to."""
-import contextlib
 import datetime
-import fcntl
 import os
 
 HOME = os.path.expanduser("~")
@@ -16,14 +14,6 @@ ZONE = "America/Chicago"
 KEEP = 30
 # A session that started this long after its run's start or end still counts as that run's.
 RUN_SLACK = 30
-
-
-@contextlib.contextmanager
-def latest_lock():
-    """Held over a read and write of latest.json, which the daily count and each meter both save."""
-    with open(STATE + "/latest.lock", "a") as handle:
-        fcntl.flock(handle, fcntl.LOCK_EX)
-        yield
 
 
 def local_day(stamp):

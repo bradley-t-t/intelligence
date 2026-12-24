@@ -4,7 +4,6 @@
     usage-count.py               count the last DAYS days and write usage-daily.jsonl and latest.json
     usage-count.py scan <since>  print this machine's sessions since an epoch, as JSON (run on each machine)
     usage-count.py cloud         file the claude.ai task runs Routine Watch read, as JSON on stdin
-    usage-count.py meter         read the weekly limit again, keep it in latest.json and print the page's fields
 
 Usage is priced from each turn's tokens at the API prices in prices.json, a stand-in for the plan's limit.
 A session is a routine's when its prompt names one (`[SCHEDULED TASK <id>]`, `[ROUTINE REPAIR <id>]` or
@@ -22,8 +21,8 @@ import os
 import sys
 
 from UsageCountCloudService import add_cloud, file_cloud
-from UsageCountLedgerService import DAILY, KEEP, LATEST, STATE, ZONE, latest_lock, ledger_runs, local_day, run_of
-from UsageCountLimitService import limit_week, meter, week_share
+from UsageCountLedgerService import DAILY, KEEP, LATEST, STATE, ZONE, ledger_runs, local_day, run_of
+from UsageCountLimitService import limit_week, week_share
 from UsageCountLocalModelService import add_local_first, add_local_share, local_model_down, share_falling
 from UsageCountOwnerService import jobs_here, owners, runs_here
 from UsageCountScanService import PRICES, QUICK, gather, print_scan
@@ -172,10 +171,9 @@ def count():
     os.replace(DAILY + ".tmp", DAILY)
     latest = dict(old[days[-1]], counted_at=datetime.datetime.now(ZoneInfo(ZONE)).isoformat(timespec="minutes"),
                   week_share=week_share(rows), limit_week=limit_week(rows))
-    with latest_lock():
-        with open(LATEST + ".tmp", "w") as handle:
-            json.dump(latest, handle, sort_keys=True)
-        os.replace(LATEST + ".tmp", LATEST)
+    with open(LATEST + ".tmp", "w") as handle:
+        json.dump(latest, handle, sort_keys=True)
+    os.replace(LATEST + ".tmp", LATEST)
     problems = []
     # A machine missed now is only a gap when no run has read it for the oldest counted day either:
     # a recount keeps the fuller line, so a Mac asleep at this run but read earlier lost nothing, and
@@ -251,8 +249,6 @@ def count():
 if __name__ == "__main__":
     if sys.argv[1:2] == ["cloud"]:
         file_cloud()
-    elif sys.argv[1:2] == ["meter"]:
-        sys.exit(meter())
     elif sys.argv[1:2] == ["scan"]:
         print_scan(sys.argv[2])
     else:

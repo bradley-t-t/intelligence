@@ -1,11 +1,10 @@
 """The plan's weekly limit as Claude Code reads it, and routines' part of it."""
 import datetime
 import json
-import os
 import shutil
 import subprocess
 
-from UsageCountLedgerService import DAILY, HOME, LATEST, STATE, ZONE, latest_lock
+from UsageCountLedgerService import HOME, STATE, ZONE
 
 # One short turn whose stream carries the plan's weekly limit as Claude Code reads it. The marker makes its
 # cost this routine's own.
@@ -59,35 +58,3 @@ def limit_week(rows):
     return {"used": round(100 * window["utilization"], 1), "routines": round(100 * window["utilization"] * share, 1),
             "share": round(share, 4), "since": since,
             "resets": datetime.datetime.fromtimestamp(window["resetsAt"], zone).isoformat(timespec="minutes")}
-
-
-# What the Systems Index keeps in usage/latest, as `meter` prints it.
-PAGE_FIELDS = ("day", "total", "routines_total", "share", "counted_at", "metered_at", "limit_week",
-               "local_share")
-
-
-def meter():
-    """Read the plan's weekly limit again against the days already counted, so the Systems Index can show it
-    fresher than the daily count. latest.json keeps the new figure; the page's fields are printed as JSON,
-    with `error` set when the limit could not be read and the last figure kept."""
-    from zoneinfo import ZoneInfo
-    try:
-        latest = json.load(open(LATEST))
-        rows = [json.loads(raw) for raw in open(DAILY) if raw.strip()]
-    except (OSError, ValueError) as e:
-        print(json.dumps({"error": "no count to meter against: %s" % e}))
-        return 1
-    window = limit_week(rows)
-    if window:
-        with latest_lock():
-            latest = json.load(open(LATEST))
-            latest["limit_week"] = window
-            latest["metered_at"] = datetime.datetime.now(ZoneInfo(ZONE)).isoformat(timespec="minutes")
-            with open(LATEST + ".tmp", "w") as handle:
-                json.dump(latest, handle, sort_keys=True)
-            os.replace(LATEST + ".tmp", LATEST)
-    out = {k: latest.get(k) for k in PAGE_FIELDS}
-    if not window:
-        out["error"] = "could not read the plan's weekly limit from Claude Code"
-    print(json.dumps(out, sort_keys=True))
-    return 0 if window else 1
