@@ -43,11 +43,14 @@ TRANSIENT = re.compile(
     r"no route to host|handshake failure|tls handshake timeout|operation timed out",
     re.I)
 # GitHub's own faults and replies cut off mid-stream; either may follow work GitHub did, so these retry
-# only reads (calls passing `tries`). Never add a 4xx: hiding a 404 or 403 hides a real break.
+# only reads (calls passing `tries`). Never add a 4xx: hiding a 404 or 403 hides a real break. A spent
+# rate limit is the one 403 that is not: GitHub refused for now, so the read waits out the grace unretried.
+# gh's rate-limit reply runs past 300 characters with its cause at the front, so all of it is judged.
 SERVER_FAULT = re.compile(
     r"http 5\d\d\b|returned error: 5\d\d\b|bad gateway|service unavailable|"
     r"gateway time-?out|internal server error|unexpected eof|i/o timeout",
     re.I)
+RATE_LIMITED = re.compile(r"api rate limit exceeded|secondary rate limit|http 429\b", re.I)
 
 
 class Unreachable(RuntimeError):
@@ -59,7 +62,7 @@ def unreadable(why, read=False):
     got out always counts; a GitHub 5xx counts only on a read, where asking again cannot repeat work."""
     if TRANSIENT.search(why):
         return True
-    return bool(read and SERVER_FAULT.search(why))
+    return bool(read and (SERVER_FAULT.search(why) or RATE_LIMITED.search(why)))
 
 
 REPOS = """query($o: String!) { repositoryOwner(login: $o) { repositories(first: 100, isArchived: false,
@@ -74,10 +77,10 @@ def run(*args, cwd=None, check=True, tries=1):
         done = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=300)
         if not done.returncode:
             return done
-        why = (done.stderr or done.stdout).strip()[-300:]
-        named = " ".join(args[:3])
-        gone = unreadable(why, read=tries > 1)
-        if gone and attempt < tries:
+        full = (done.stderr or done.stdout).strip()
+        why, named = full[:300] if RATE_LIMITED.search(full) else full[-300:], " ".join(args[:3])
+        gone = unreadable(full, read=tries > 1)
+        if gone and attempt < tries and not RATE_LIMITED.search(full):
             print("%s did not get through (%s); trying again in %gs, %d of %d"
                   % (named, " ".join(why.split()), READ_GAP, attempt + 1, tries), file=sys.stderr)
             time.sleep(READ_GAP)
@@ -198,10 +201,7 @@ def open_revert(repo, r, message, branch):
 
 def site_host(url):
     """The bare host of a repo's website field, or "" when it has none."""
-    if not url:
-        return ""
-    host = urllib.parse.urlsplit(url if "//" in url else "https://" + url).hostname or ""
-    return host.lower()
+    return (urllib.parse.urlsplit(url if "//" in url else "https://" + url).hostname or "").lower() if url else ""
 
 
 def not_ours():
@@ -316,8 +316,8 @@ def watch(state, repo, host=""):
     if "could not find any workflows" in listed.stderr:
         return
     if listed.returncode:
-        why = listed.stderr.strip()[-300:]
-        raise (Unreachable if unreadable(why, read=True) else RuntimeError)(why)
+        why = listed.stderr.strip()
+        raise (Unreachable if unreadable(why, read=True) else RuntimeError)(why[:300] if RATE_LIMITED.search(why) else why[-300:])
     runs = json.loads(listed.stdout)
     runs.sort(key=lambda x: x["createdAt"], reverse=True)
     for r in runs:
@@ -374,9 +374,7 @@ def mark_reachable(state):
 def plain_wait(seconds):
     """A wait in whole minutes, for a line a person reads."""
     minutes = int(seconds // 60)
-    if minutes < 1:
-        return "under a minute"
-    return "%d minute%s" % (minutes, "" if minutes == 1 else "s")
+    return "under a minute" if minutes < 1 else "%d minute%s" % (minutes, "" if minutes == 1 else "s")
 
 
 def unreachable_status(state, did, why):
@@ -439,17 +437,19 @@ def main():
         except (RuntimeError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
             failed += 1
             print("%s: %s" % (repo, error), file=sys.stderr)
-    behind, uncompared = ship_behind.behind_builds(run, gh_json, DRY)
     gone = len(unreadable_now)
     # routine-deliver.py closes this routine's ticket only on a run whose log it reads as ok, and
     # that takes a status line; a repo whose runs could not be read is the one thing worth raising.
     did = "watched %d repos, %d of them loaded directly and %d only because they were pushed lately" % (
         len(repos), sum(1 for _, h in repos if h), by_push)
-    did, failed = did + ship_behind.summary(behind, uncompared), failed + bool(uncompared)
-    # Every repo gone at once means the route is down, so it takes the same grace. Distinct names:
-    # one repo under two owners in the settings is one read.
+    # Every repo gone at once means the route is down or the rate limit spent, so it takes the same grace.
+    # Distinct names: one repo under two owners in the settings is one read.
     if repos and gone == len({repo for repo, _ in repos}):
-        return unreachable_status(state, did, "none of the %d repos could be read" % gone)
+        return unreachable_status(state, did, "none of the %d repos could be read: %s" % (gone, min(unreadable_now.values())))
+    # A rate limit spent mid-tick fails every compare as well; the build pairs are compared next tick.
+    spent = any(RATE_LIMITED.search(why) for why in unreadable_now.values())
+    behind, uncompared = ([], "") if spent else ship_behind.behind_builds(run, gh_json, DRY)
+    did, failed = did + ship_behind.summary(behind, uncompared), failed + bool(uncompared)
     mark_reachable(state)
     # Only a tick that read a repo can say the ones it could not read are the repos' own doing.
     stuck = track_unreadable(state, unreadable_now) if read else []
