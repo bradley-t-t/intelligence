@@ -10,7 +10,9 @@ FAILED=0
 
 # Keeps each script's problem (its attention line this run, or a non-zero exit), or the "ok"
 # printed below would be the last status line routine-run.py sees.
-state() { echo "$(readlink -f "$1" 2>/dev/null) $({ wc -c < "$1"; } 2>/dev/null)"; }
+# A log rewritten in place with a line of the same length keeps its size, so read its target,
+# its modification time to the nanosecond and its checksum.
+state() { echo "$(readlink -f "$1" 2>/dev/null) $(stat -L -c %y "$1" 2>/dev/null) $({ cksum < "$1"; } 2>/dev/null)"; }
 step() {
   local what=$1 id=$2 rc line="" log before
   log="$LOGS/$id-latest.log"
