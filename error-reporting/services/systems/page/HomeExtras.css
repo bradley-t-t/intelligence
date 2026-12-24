@@ -1,0 +1,52 @@
+/* What the owner's page adds to the shared one: the alert card, the weekly limit and the dialog that starts a session. */
+:is(.ask a, .fold-b a) { color: var(--accent); font-size: 13px; font-weight: 500; text-decoration: none; text-underline-offset: 3px; }
+:is(.ask a, .fold-b a):is(:hover, :focus-visible) { text-decoration: underline; }
+.work { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--control); background: var(--surface); font-weight: 500; line-height: 1.2; text-decoration: none; }
+.work { border-color: var(--fill); background: var(--fill); color: var(--on-fill); }
+.work:hover { border-color: var(--fill-hover); background: var(--fill-hover); }
+#need-alerts { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 18px; padding: 14px 18px; }
+#need-alerts :is(.need-n, .lucide) { grid-row: 1 / span 2; }
+#need-alerts .lucide { grid-column: 3; color: var(--quiet); }
+#need-alerts b { margin: 0; align-self: end; }
+#need-alerts .need-s { margin-top: 1px; align-self: start; }
+#need-alerts[data-state="live"] { border-color: var(--bad); background: var(--bad-wash); }
+#need-alerts[data-state="live"] .need-n { color: var(--bad); }
+#need-alerts[data-state="live"] .need-s { color: var(--ink); }
+.limit { display: flex; flex-direction: column; padding: 16px 18px 18px; border: 1px solid var(--line); border-radius: var(--card); background: var(--surface); }
+.limit-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.limit-h h2 { font-size: 15px; }
+.limit-h b { font-size: 28px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.meter { display: flex; height: 8px; margin: 8px 0 10px; overflow: hidden; border-radius: 999px; background: var(--wash); }
+.meter span { height: 100%; transition: width 0.6s ease-out; }
+.meter .m-r { background: var(--accent); }
+.meter .m-o { background: color-mix(in srgb, var(--accent) 45%, var(--surface)); }
+.limit p, .limit-f { color: var(--quiet); }
+.limit p { font-size: 13px; line-height: 1.45; }
+.limit-f { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 10px; font-size: 13px; }
+.limit-f button { flex: none; font-size: 13px; }
+.limit-f button svg.lucide { width: 14px; height: 14px; }
+.limit-f button.busy svg { animation: turn 1s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+.f-stall svg.lucide { color: var(--warn); }
+.f-stall.live, .f-stall.live svg.lucide { color: var(--bad); }
+.sys-t .work { flex: none; }
+#work { width: min(600px, calc(100vw - 32px)); }
+#work form { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
+.dh { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.dh p { margin-top: 6px; color: var(--quiet); }
+#work textarea { width: 100%; min-height: 132px; padding: 12px 14px; border: 1px solid var(--edge); border-radius: var(--control); background: var(--surface); font-size: 16px; resize: vertical; }
+.rw { display: none; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--control); background: var(--raised); }
+.can-rw .rw { display: block; }
+.rw-h { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 13px; font-weight: 600; }
+.rw-h .st { margin-left: auto; font-weight: 400; }
+.rw-h .st.busy::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: currentColor; animation: pulse 1s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.25; } }
+.rw-h button { min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--control); background: none; font-size: 13px; font-weight: 500; }
+.rw-t { min-height: 3em; margin-top: 6px; white-space: pre-wrap; }
+.rw-t:empty::before { content: attr(data-empty); color: var(--quiet); }
+.stale .rw-t { opacity: 0.55; }
+.can-rw .solo { display: none; }
+.df { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.df p { flex: 1 1 220px; color: var(--quiet); font-size: 13px; }
+.now-row { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 16px; }
+.needs { grid-template-columns: repeat(4, minmax(0, 1fr)); }

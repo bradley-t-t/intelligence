@@ -24,4 +24,4 @@ jobs:
           python-version: '3.11'
       - run: python3 error-reporting/services/systems/SystemDrawingService.py door
         env:
-          SYSTEMS_BASE: HEAD^1
+          SYSTEMIZER_BASE: HEAD^1
