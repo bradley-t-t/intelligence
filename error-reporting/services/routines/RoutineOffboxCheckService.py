@@ -48,6 +48,16 @@ print(json.dumps(out))
 """
 
 
+# How a detail names tasks switched off under the signed-in account, so a run that cannot reach the
+# host reads the last word the same way.
+SWITCHED_OFF = "switched off on purpose:"
+
+
+def switched_off(detail):
+    """True when an app-task detail says only that tasks were switched off, which is the owner's call."""
+    return (detail or "").startswith(SWITCHED_OFF)
+
+
 def probe(entry):
     """(verdict, detail) for one probe: "ok", "no" when the host answered and the check did not
     match, or "unreachable" when ssh never carried the command there and so nothing is known."""
@@ -62,7 +72,8 @@ def probe(entry):
 def app_tasks(entry):
     """(verdict, detail) for the Claude app's scheduled tasks on a host: "ok" when every task the
     entry names is registered and enabled under the account the app is signed in to and on the
-    schedule the entry's `crons` gives it, "no" naming the ones that are not, or "unreachable" when
+    schedule the entry's `crons` gives it, "no" naming the ones that are not, "off" when all are
+    registered and on schedule but some are switched off, or "unreachable" when
     nothing came back. This is the door the 30-hour silence came through: a task registered under an
     account the app has left is quietly never run, and until this check the only sign of it was its
     notes going missing a day later."""
@@ -88,12 +99,19 @@ def app_tasks(entry):
     live = (state.get("account") or "", state.get("org") or "")
     if not live[0] or not live[1]:
         return "no", "the app names no signed-in account"
-    missing = [want for want in entry["tasks"]
-               if not any(task["enabled"] and (task["account"], task["org"]) == live
-                          for task in state["tasks"] if task["id"] == want)]
+    # A task registered under the signed-in account and switched off was switched off by somebody, on
+    # purpose: on 2026-12-24 the owner had the SRM tasks paused for Christmas Eve, to stay off until
+    # he says otherwise, and this check called it broken and sent a repair turn after it every hour.
+    # No repair can know when he wants them back, so that is his call; a task missing from the
+    # signed-in account, the 2026-12-10 failure, is still a problem.
+    mine = [task for task in state["tasks"] if (task["account"], task["org"]) == live]
+    missing = [want for want in entry["tasks"] if not any(task["id"] == want for task in mine)]
+    off = [want for want in entry["tasks"] if want not in missing
+           and not any(task["enabled"] for task in mine if task["id"] == want)]
     if missing:
-        return "no", ("not registered and on under the signed-in account %s: %s"
-                      % (live[0][:8], ", ".join(missing)))
+        return "no", ("not registered under the signed-in account %s: %s%s"
+                      % (live[0][:8], ", ".join(missing),
+                         "; %s %s" % (SWITCHED_OFF, ", ".join(off)) if off else ""))
     # A task set to run at the wrong time is as quiet as one that is not registered at all, and the
     # entry's `crons` is what it is meant to be set to. On 2026-12-17 Schedule Screenshots was
     # registered, enabled and set to fire once, at 4:45 PM. That run was cut short by a network
@@ -111,4 +129,7 @@ def app_tasks(entry):
             wrong.append("%s is on %s, not %s" % (want, on[0] or "no schedule", cron))
     if wrong:
         return "no", "registered on the wrong schedule: " + "; ".join(wrong)
+    if off:
+        return "off", ("%s %s; turn them back on in the Claude app when they should run again"
+                       % (SWITCHED_OFF, ", ".join(off)))
     return "ok", ""

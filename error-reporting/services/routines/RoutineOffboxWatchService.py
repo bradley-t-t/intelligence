@@ -10,7 +10,7 @@ import os
 import sys
 import time
 
-from RoutineOffboxCheckService import app_tasks, probe
+from RoutineOffboxCheckService import app_tasks, probe, switched_off
 from RoutineOffboxHostService import answers, silent
 from RoutineOffboxNoteService import answered, host_quiet, owners_call, watcher_late
 
@@ -103,7 +103,8 @@ def main():
                 skipped[host] = skipped.get(host, 0) + 1
                 row = newest.get(entry["id"])
                 if row is not None and row["outcome"] != "ok":
-                    problems.append("%s: %s" % (entry["id"], row.get("reason") or row["outcome"]))
+                    said_last = "%s: %s" % (entry["id"], row.get("reason") or row["outcome"])
+                    (calls if switched_off(row.get("reason")) else problems).append(said_last)
                 continue
             verdict, detail = probe(entry) if entry["how"] == "probe" else app_tasks(entry)
             # A connection that never carried the command proves nothing about the job, so it writes
@@ -120,7 +121,9 @@ def main():
             if not dry:
                 routine_ledger.append(entry["id"], "ok" if verdict == "ok" else "attention", 0, 0.0,
                                       detail)
-            if verdict != "ok":
+            if verdict == "off":
+                calls.append("%s: %s" % (entry["id"], detail))
+            elif verdict != "ok":
                 problems.append("%s: %s" % (entry["id"], detail))
             continue
         # A note entry reads the Pi's own ledger, so it is checked whether or not the host is awake.
