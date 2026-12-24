@@ -20,9 +20,9 @@ if [ ! -f "$PROMPT" ]; then
   exit 1
 fi
 
-# The output style and the draft check are written for chat replies, and a turn that answers
-# one turns its last message into a recap with no status line in it, which the runner reads as a
-# turn that died (2026-12-12). So the contract is stamped in front of the prompt.
+# The output style and the draft check are written for chat replies, and a turn that answers one
+# turns its last message into a recap with no status line, which the runner reads as a turn that
+# died. So the contract is stamped in front of the prompt.
 OUTPUT_IS_A_LOG=$(cat <<'TXT'
 [WHAT YOU PRINT IS A LOG, NOT A REPLY TO A PERSON. Nobody is watching a screen
 at the other end of this turn. Only your final message reaches the log, and a
@@ -46,9 +46,8 @@ TXT
 # interactive session started by hand is unaffected by it.
 MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
 
-# A local-model try closes this run on "ok" without measuring anything: on Dec 15 and 16 it
-# printed scores it never read and the run met 0 of 83 readings. The run's whole job is the
-# readings, so it goes to Claude straight away.
+# Always Claude: a local-model try can end on "ok" with scores it never read, and the readings are
+# the whole job.
 export LOCAL_FIRST=off
 
 # The turn gets its deadline as ROUTINE_DEADLINE_EPOCH, so it can finish the release step before
