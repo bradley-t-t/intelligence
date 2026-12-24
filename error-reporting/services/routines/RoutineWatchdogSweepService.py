@@ -45,14 +45,14 @@ def sweep_ready(ssh):
 
 class PrivacySweep:
     def __init__(self, record, deliveries):
-        self.now, self.state, self.held = record.now, record.state, record.held
+        self.now, self.state, self.held, self.rows = record.now, record.state, record.held, record.rows
         self.append, self.clean = record.append, deliveries.clean
 
     def sweep(self):
         """Once an hour: each machine the privacy sweep covers must have finished clean yesterday or
         today. Names the machine and the day only, never anything the sweep found or removed."""
-        # A clean day writes nothing: by rule the sweep keeps no log, count, report or ledger row, so
-        # the hourly throttle lives in this watchdog's own state file, not in an `ok` row.
+        # By rule the sweep keeps no log, count, report or ledger row, so the hourly throttle lives in
+        # this watchdog's own state file; the watchdog's only clean row is the one that ends a fail.
         if self.now - self.state.get("swept", {}).get("checked", 0) < 3600:
             return
         self.state["swept"] = {"checked": self.now}
