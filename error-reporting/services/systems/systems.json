@@ -804,7 +804,7 @@
           "why": "Work that keeps being checked and never moves now gets every way of fixing it tried, because it used to be checked again forever, so only what truly needs you reaches you.",
           "nodes": [
             ["rep", "Error Reporter\nIt files each new browser\nerror once, and holds back\none a ticket ruled out.", 0, 3],
-            ["maint", "Daily Maintenance\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 2, 3],
+            ["maint", "Portfolio Speed Scores\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 2, 3],
             ["tool", "Tooling Tickets\nOther systems file their\nfaults and failing jobs here.", 1, 0, "part", ["systems-directory", "ship", "file-conventions", "agent-coordination", "nightly-review"]],
             ["q", "Open Tickets", 2, 1, "stock"],
             ["turn", "Error Monitor Turn\nIt runs every 10 minutes when\na ticket waits, and lands each\nfix through Ship.", 3, 2, "part", "ship"],
@@ -845,7 +845,7 @@
           "why": "Landing lessons left open past two nights now join the queue, because the nightly review hands them over, so they get fixed instead of waiting on nobody.",
           "nodes": [
             ["rep", "Error Reporter\nIt files each new browser\nerror once, and holds back\none a ticket ruled out.", 0, 2],
-            ["maint", "Daily Maintenance\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 0, 0],
+            ["maint", "Portfolio Speed Scores\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 0, 0],
             ["tool", "Tooling Tickets\nOther systems file their\nfaults and failing jobs here.", 0, 1, "part", ["systems-directory", "ship", "file-conventions", "agent-coordination"]],
             ["q", "Open Tickets", 1, 1, "stock"],
             ["turn", "Error Monitor Turn\nIt runs every 10 minutes when\na ticket waits, and lands each\nfix through Ship.", 2, 1, "part", "ship"],
@@ -886,7 +886,7 @@
           "why": "A parked ticket is now retried every 12 hours, because the wait used to double up to a week, so a stuck ticket is picked up again within 12 hours of being unblocked.",
           "nodes": [
             ["rep", "Error Reporter\nIt files each new browser\nerror once, and holds back\none a ticket ruled out.", 0, 2],
-            ["maint", "Daily Maintenance\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 0, 0],
+            ["maint", "Portfolio Speed Scores\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 0, 0],
             ["tool", "Tooling Tickets\nThe systems judge, Ship Watch,\nDaily Maintenance, File Conventions\nand the wait guard's count file\nfaults and failing jobs.", 0, 1, "part", ["systems-directory", "ship", "file-conventions", "agent-coordination"]],
             ["q", "Open Tickets", 1, 1, "stock"],
             ["turn", "Error Monitor Turn\nIt runs every 10 minutes when\na ticket waits, and lands each\nfix through Ship.", 2, 1, "part", "ship"],
