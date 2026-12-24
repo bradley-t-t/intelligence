@@ -3129,7 +3129,7 @@
             ["second", "fix", "Reopens a weak fix", "info"]
           ],
           "until": "2026-12-24",
-          "why": "An owner correction closed as soon as its fix replayed cleanly, and two came back within hours, so the ticket tool now refuses to close one until its fix has had a day of real use with no repeat."
+          "why": "A correction ticket now closes only after its fix has had a day of real use with no repeat, because two closed on their own replay and came back within hours, so a criticism said again reaches an open ticket and forces a stronger fix."
         },
         {
           "nodes": [
