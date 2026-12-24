@@ -93,8 +93,7 @@ def record_verdict(issue):
             print("fp:%s no longer ruled out" % fingerprint)
 
 
-# The webhook is a hand-made repo setting no rebuild restores, so verdicts are also read on a timer;
-# the hook is only the fast path.
+# Nothing tells this service when a ticket closes, so verdicts are read on a timer.
 VERDICT_SWEEP_SECONDS = 300
 VERDICT_SWEEP_LOOKBACK = 14 * 86400
 
@@ -120,7 +119,7 @@ def sweep_verdicts(since):
 
 
 def keep_verdicts_current():
-    """Walks the ticket repository for closures the hook never delivered."""
+    """Reads new ticket verdicts into the ledger every VERDICT_SWEEP_SECONDS. Never returns."""
     since = time.time() - VERDICT_SWEEP_LOOKBACK
     while True:
         started = time.time()
