@@ -159,7 +159,7 @@ def file_ticket(routine, reason, status, log, state_dir=None, tail=None,
             lead = "The repair did not hold. The next run failed"
             kept.pop("fixed_at")
             kept["reopened"] = int(kept.get("reopened") or 0) + 1
-            write_ticket_state(state_dir, routine, kept)
+            write_ticket_state(state_dir, routine, kept, gone=("fixed_at",))
             ticket_call("--method", "DELETE", "/repos/%s/issues/%s/labels/%s"
                % (TICKETS, number, AWAITING_LABEL))
         if state_dir is not None and kept.get("ticket") == number:

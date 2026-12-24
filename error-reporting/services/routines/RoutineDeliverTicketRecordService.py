@@ -1,9 +1,11 @@
 """Keeps each routine's open tickets in `<routine>.ticket.json` and the closed ones in
 ticket-history.jsonl."""
+import contextlib
 import datetime
 import fcntl
 import json
 import os
+import time
 
 from RoutineDeliverComplaintUtility import covered, problem_clauses, problem_key
 
@@ -70,9 +72,23 @@ def ticket_records(state_dir, routine):
     return merged_records(stored_ticket_records(state_dir, routine))[0]
 
 
-def write_ticket_records(state_dir, routine, records):
+@contextlib.contextmanager
+def records_held(state_dir, routine):
+    """Hold the routine's records for one read, change and write. Never call GitHub inside it:
+    `<routine>.ticket.lock` is the one held over that, and it is always taken first."""
+    lock = os.open(state_dir / ("%s.records.lock" % routine), os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield lock
+    finally:
+        os.close(lock)
+
+
+def write_ticket_records(state_dir, routine, records, lock):
     """Write `<routine>.ticket.json` by rename, so no reader sees half a file. No records left
-    leaves no file, the way one closed ticket did before."""
+    leaves no file. `lock` is the one records_held gave, and it keeps the time of this write, by
+    which the review's guard tells a delivery's change from the review's own."""
+    os.pwrite(lock, b"%.6f" % time.time(), 0)
     path = ticket_state(state_dir, routine)
     if not records:
         path.unlink(missing_ok=True)
@@ -82,26 +98,32 @@ def write_ticket_records(state_dir, routine, records):
     os.replace(spare, path)
 
 
-def write_ticket_state(state_dir, routine, kept):
-    """Put one problem's record back, leaving the routine's other problems where they are."""
-    records = ticket_records(state_dir, routine)
-    number = kept.get("ticket")
-    key = problem_key(kept.get("reason")) if kept.get("reason") else next(
-        (k for k, held in records.items() if number and held.get("ticket") == number), "")
-    # The key follows the record's own reason and any other entry naming the same ticket goes, so a
-    # record that gains a reason or is reworded moves rather than doubling.
-    records = {k: held for k, held in records.items()
-               if k != key and not (number and held.get("ticket") == number)}
-    records[key] = kept
-    write_ticket_records(state_dir, routine, records)
+def write_ticket_state(state_dir, routine, kept, gone=()):
+    """Put one problem's record back, leaving the routine's other problems where they are. A field
+    another run added to the same ticket meanwhile stays, unless `gone` names it."""
+    with records_held(state_dir, routine) as lock:
+        records = ticket_records(state_dir, routine)
+        number = kept.get("ticket")
+        standing = next((held for held in records.values()
+                         if number and held.get("ticket") == number), {})
+        kept = {**{field: held for field, held in standing.items() if field not in gone}, **kept}
+        key = problem_key(kept.get("reason")) if kept.get("reason") else next(
+            (k for k, held in records.items() if number and held.get("ticket") == number), "")
+        # The key follows the record's own reason and any other entry naming the same ticket goes, so a
+        # record that gains a reason or is reworded moves rather than doubling.
+        records = {k: held for k, held in records.items()
+                   if k != key and not (number and held.get("ticket") == number)}
+        records[key] = kept
+        write_ticket_records(state_dir, routine, records, lock)
 
 
 def forget_ticket(state_dir, routine, number):
     """Drop the record for one ticket, leaving the routine's other problems theirs."""
-    records = ticket_records(state_dir, routine)
-    left = {key: kept for key, kept in records.items() if kept.get("ticket") != number}
-    if len(left) != len(records):
-        write_ticket_records(state_dir, routine, left)
+    with records_held(state_dir, routine) as lock:
+        records = ticket_records(state_dir, routine)
+        left = {key: kept for key, kept in records.items() if kept.get("ticket") != number}
+        if len(left) != len(records):
+            write_ticket_records(state_dir, routine, left, lock)
 
 
 def remember_close(state_dir, routine, number, kept):

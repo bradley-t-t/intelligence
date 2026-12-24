@@ -125,9 +125,18 @@ def guard_check(folder):
             if state is None:
                 said.append("%s removed, and whether its ticket is still open could not be read" % name)
                 continue
-        with open(path + ".tmp", "wb") as handle:
-            handle.write(kept)
-        os.replace(path + ".tmp", path)
+        # Compared again under the writer's own lock: a delivery's lines reach deliver.log only after it ends, while
+        # the lock file already holds the time of its write.
+        lock = os.open(LOGS + "/" + routine + ".records.lock", os.O_RDWR | os.O_CREAT, 0o644)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if float(os.pread(lock, 32, 0) or 0) >= at:
+                continue
+            with open(path + ".tmp", "wb") as handle:
+                handle.write(kept)
+            os.replace(path + ".tmp", path)
+        finally:
+            os.close(lock)
         said.append("%s put back" % name)
     if said:
         print("the review changed the files its verdicts are counted from: " + "; ".join(said))
