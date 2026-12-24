@@ -22,7 +22,7 @@ When `git cherry origin/main HEAD` shows no `+` and the tree is clean, the work 
 
 ## The run
 
-**1. Read what is changing.** `git status --porcelain` and `git diff`, staged and not. The subject line comes from this, not from the conversation. Then run `node ~/.claude/skills/conventions/check.mjs <root> --changed origin/main --record gate` and fix what it prints until it reads `violations: 0`. Nothing lands above 0: step 5's `check` runs the same count and refuses the pull request, so this run only finds it sooner, and a machine without the checker still meets it there. A public repo with no `.conventions.json` is refused too: run `/conventions` on it first. A private one passes uncounted.
+**1. Read what is changing.** `git status --porcelain` and `git diff`, staged and not. The subject line comes from this, not from the conversation. Then run `node ~/.claude/skills/conventions/check.mjs <root> --changed origin/main --record gate` and fix what it prints until it reads `violations: 0`. Nothing lands above 0: step 5's `check` runs the same count and refuses the pull request, so this run only finds it sooner, and a machine without the checker still meets it there. A public repo with no `conventions/conventions.json` is refused too: run `/conventions` on it first. A private one passes uncounted.
 
 **2. Commit.** One commit, everything staged. The subject is one line, imperative, sentence case, in the project's own terms: `Put the hero's entrance back and let the tag settle first`. No prefix, no emoji, no trailer.
 

@@ -20,6 +20,8 @@ BARE = Path.home() / "repos"
 RECORD = Path.home() / "routine-logs" / "conventions-recount.json"
 CHECKER = Path.home() / ".claude" / "skills" / "conventions" / "check.mjs"
 OWNERS = ["bradley-t-t", "TaylorURL"]
+# Where a repo keeps its settings, then the old place some still use.
+SETTINGS = ("conventions/conventions.json", ".conventions.json")
 LABEL = "tooling"
 TAG = "(conventions:%s)"
 # Lines of the checker's output quoted on a ticket; the rest is one command away.
@@ -73,19 +75,20 @@ def set_aside():
 
 
 def under_standard(repo, bare):
-    """A repo is under the standard once a conventions run has written its .conventions.json."""
+    """A repo is under the standard once a conventions run has written its settings."""
     if bare:
         if not bare_path(repo).is_dir():
             raise Unreadable("%s is missing; if the owner had it deleted, take it out of bare in %s" % (bare_path(repo), RECORD))
         return bool(run(["git", "--git-dir", str(bare_path(repo)), "ls-tree", "--name-only", "HEAD",
-                         ".conventions.json"]).strip())
-    done = subprocess.run(["gh", "api", "repos/%s/contents/.conventions.json" % repo, "--jq", ".size"],
-                          capture_output=True, text=True, timeout=120)
-    if done.returncode == 0:
-        return True
-    if "Not Found" in done.stderr or "404" in done.stderr:
-        return False
-    raise Unreadable("gh api %s: %s" % (repo, done.stderr.strip()[-200:]))
+                         *SETTINGS]).strip())
+    for path in SETTINGS:
+        done = subprocess.run(["gh", "api", "repos/%s/contents/%s" % (repo, path), "--jq", ".size"],
+                              capture_output=True, text=True, timeout=120)
+        if done.returncode == 0:
+            return True
+        if "Not Found" not in done.stderr and "404" not in done.stderr:
+            raise Unreadable("gh api %s: %s" % (repo, done.stderr.strip()[-200:]))
+    return False
 
 
 def fetch(repo, bare):
@@ -110,7 +113,7 @@ def fetch(repo, bare):
 def kept_paths(where):
     """Each kept path must carry its proof under keepWhy; whether it holds is a reader's call. A kept
     path missing from the copy is not a break: build outputs are kept by name, made only where built."""
-    config = json.loads((where / ".conventions.json").read_text())
+    config = json.loads(next(where / path for path in SETTINGS if (where / path).is_file()).read_text())
     trim = lambda p: p.strip().removeprefix("./").rstrip("/")
     proofs = {trim(k): str(v).strip() for k, v in (config.get("keepWhy") or {}).items()}
     return ["kept path %s  ->  has no proof under keepWhy; write it or move the path" % path
@@ -124,7 +127,7 @@ def count(where):
     out = done.stdout.replace(str(where) + "/", "")
     lines = [l.strip() for l in out.splitlines() if "  ->  " in l]
     if done.returncode == 2:
-        lines.append("no source folder was checked; list every folder of product code under src in .conventions.json")
+        lines.append("no source folder was checked; list every folder of product code under src in %s" % SETTINGS[0])
     return lines + kept_paths(where), out
 
 
