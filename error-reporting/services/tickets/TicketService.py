@@ -208,6 +208,7 @@ def change(number, values):
 
 
 CORRECTION, SETTLE_HOURS = "Owner correction:", 24
+CAME_BACK = "Came back:"
 
 
 def settled(number):
@@ -219,7 +220,7 @@ def settled(number):
                           "Conclude it `Waits for its proof:` with `unresolved` on, and close it on a re-check "
                           "%d hours later" % (number, SETTLE_HOURS, SETTLE_HOURS))
     since = waits[-1]["created_at"]
-    if any(c["created_at"] > since and c["body"].lstrip().startswith("Came back:") for c in held):
+    if any(c["created_at"] > since and c["body"].lstrip().startswith(CAME_BACK) for c in held):
         raise TicketError("#%s: the owner said it again after its last fix (a `Came back:` comment follows the newest "
                           "`Waits for its proof:`). Build a stronger kind of fix and wait again" % number)
     age = time.time() - datetime.datetime.fromisoformat(since.replace("Z", "+00:00")).timestamp()
@@ -247,6 +248,18 @@ def proved(number):
                           "with `unresolved` on, and Job Watch closes it on the first look that passes" % (number, said))
 
 
+def close(number, values):
+    """Closes a ticket, and opens it again when the owner's word came in after proved() looked."""
+    row = change(number, values)
+    if row["title"].startswith(CORRECTION):
+        try:
+            settled(number)
+        except TicketError:
+            change(number, {"state": "open"})
+            raise
+    return row
+
+
 def relabel(number, add=(), drop=()):
     done = rest("POST", "rpc/ticket_label", {"ticket": int(number), "add_labels": list(add),
                                               "drop_labels": list(drop)})
@@ -264,7 +277,12 @@ def create(title, body, labels):
 
 def note(number, body):
     one(number)
-    return rest("POST", "ticket_comments", {"ticket": int(number), "body": body}, "return=representation")[0]
+    said = rest("POST", "ticket_comments", {"ticket": int(number), "body": body}, "return=representation")[0]
+    # Read after the comment is in, so a close that checked before it landed is undone here.
+    if body.lstrip().startswith(CAME_BACK) and one(number)["state"] == "closed":
+        change(number, {"state": "open"})
+        relabel(number, add=["tooling"], drop=["resolved", "unresolved"])
+    return said
 
 
 def request(method, path, payload=None):
@@ -315,10 +333,12 @@ def request(method, path, payload=None):
             done = one(number)
         return [{"name": name} for name in done["labels"]]
     if method == "PATCH":
+        save = change
         if payload.get("state") == "closed":
             proved(number)
-        row = change(number, {key: payload[key] for key in ("title", "body", "state", "state_reason", "labels")
-                              if key in payload})
+            save = close
+        row = save(number, {key: payload[key] for key in ("title", "body", "state", "state_reason", "labels")
+                            if key in payload})
     else:
         row = one(number)
     return as_api(row, len(comments([int(number)])[int(number)]))
@@ -431,8 +451,10 @@ def acted(args):
             proved(args.number)
         if args.comment:
             note(args.number, args.comment)
-        change(args.number, {"state": "open"} if args.verb == "reopen" else
-               {"state": "closed", "state_reason": args.reason.replace(" ", "_")})
+        if args.verb == "close":
+            close(args.number, {"state": "closed", "state_reason": args.reason.replace(" ", "_")})
+        else:
+            change(args.number, {"state": "open"})
     print(LINK % args.number)
 
 
