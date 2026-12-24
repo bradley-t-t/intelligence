@@ -7,7 +7,7 @@ import subprocess
 import SystemEngineService as engine
 import SystemRegistryService as register
 import SystemScheduleService as schedule
-from JobWatchResultRuleService import faults
+from JobWatchResultRule import faults
 
 # Every job on the Pi's schedule runs through this system's wrapper, or is one it lists as left unwrapped.
 DOOR = "routine-failure-door"

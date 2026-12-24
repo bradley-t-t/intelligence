@@ -9,7 +9,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-sys.path[:0] = [str(REPO / "error-reporting" / "constants" / "profiles"), str(REPO / "error-reporting" / "services" / "jobs")]
+sys.path[:0] = [str(REPO / "error-reporting" / "constants" / "profiles"), str(REPO / "error-reporting" / "models" / "jobs")]
 import ProfileConfig as profile  # noqa: E402
 
 DATA = HERE / "systems.json"

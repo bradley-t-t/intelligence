@@ -15,7 +15,7 @@ WAITING = ["stalled", "handed-off", "exhausted", "unresolved", "in-progress", "i
 
 
 def item(slug, one, wrong):
-    place = one["read"] if one.get("read") else "`%s` in JobWatchResultLookService.py, judged by `%s` in JobWatchResultRuleService.py" % (one["look"], one["rule"])
+    place = one["read"] if one.get("read") else "`%s` in JobWatchResultLookService.py, judged by `%s` in JobWatchResultRule.py" % (one["look"], one["rule"])
     made = finding(KEY % slug, "%s: the result is wrong" % one["name"], one["shows"], wrong, [
         "The look: %s" % place,
         "Run it again with `python3 ~/job-watch/job_watch.py look %s` on the Pi" % slug,

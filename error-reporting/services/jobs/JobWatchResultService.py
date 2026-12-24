@@ -12,8 +12,13 @@ import time
 from JobWatchConfig import DRY
 from JobWatchReadService import Unreadable
 from JobWatchResultLookService import LOOKS
-from JobWatchResultRuleService import RULES, faults
 from JobWatchResultTicketService import settle
+
+# The Pi installs the rules under another name than the repository gives them.
+try:
+    from JobWatchResultRuleService import RULES, faults
+except ImportError:
+    from JobWatchResultRule import RULES, faults
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 LIST = next(p for p in (os.path.join(BASE, "results.json"),
