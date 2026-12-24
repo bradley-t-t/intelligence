@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from StorageUpkeepConfig import CLONES
 from StorageUpkeepReadService import Unreadable, run
 
-SCHEMA_FILES = (":!*.sql", ":!*.md", ":!*.json", ":!*.types.ts", ":!*lock*", ":!*.min.js", ":!*.svg")
+SCHEMA_FILES = (":!*.sql", ":!*.md", ":!*.prompt.txt", ":!*.json", ":!*.types.ts", ":!*lock*", ":!*.min.js", ":!*.svg")
 FROM = re.compile(r"\.from\(\s*(['\"`])(\w+)\1\s*\)((?:(?!\.from\()[\s\S]){0,300}?)\.select\(\s*(?:\)|(['\"`])\*\s*(?:,|\4))")
 WRITES = re.compile(r"\.(insert|update|upsert|delete)\(")
 

@@ -24,7 +24,7 @@ def body_for(store, faults):
         lines.append("- and %d more, in `~/storage-upkeep/state.json` on Sunday" % (len(faults) - QUOTED))
     return ("The nightly storage count found %d faults in the %s database: %s.\n\n%s\n\n"
             "Each rule, and how to fix a fault without breaking the app that uses the table, is in "
-            "`error-reporting/constants/storage/standard.md`. Work the speed faults first, then shape, one table at a "
+            "`error-reporting/constants/storage/standard.txt`. Work the speed faults first, then shape, one table at a "
             "time with the code that uses it. A fault that should stand gets a line under `exempt` in "
             "`error-reporting/constants/storage/storage.json` with its reason. Where a line says a person decides, "
             "leave it.\n\nThe count reads the database again every night, rewrites this list, and closes the ticket at 0. "

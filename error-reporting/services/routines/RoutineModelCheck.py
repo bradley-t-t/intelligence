@@ -37,7 +37,7 @@ def main():
     for model in sorted({**before, **now}):
         # A longer id that starts the same way, such as the successor's, is a different model.
         found = git(root, "grep", "-nP", re.escape(model) + r"(?!-?\d)", "--", "error-reporting", ":!" + PRICES,
-                    ":!error-reporting/services/systems", ":!*.md")
+                    ":!error-reporting/services/systems", ":!*.md", ":!*.prompt.txt")
         if found.returncode > 1:
             print("could not search for %s: %s" % (model, found.stderr.strip()))
             return 2

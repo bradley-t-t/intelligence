@@ -8,7 +8,7 @@ Anyone who touches a system follows this file: a session on any machine and ever
 
 ## Before anything
 
-Read `lessons.md` beside this file and apply every line.
+Read the lessons file beside this one and apply every line.
 
 Say which system you mean before anything else: the thing being managed, what adds to it and what removes from it. One run, one repo over time and the tool over many runs are three different systems. Do not mix them.
 
@@ -209,4 +209,4 @@ These counts say the index is in step with `systems.json`. They do not say a cha
 
 ## What this run learned
 
-Something the next run should know goes in `lessons.md` beside this file, in the same pull request. At most 20 lines, each one thing a run showed with the evidence. Past 20 a new line replaces the weakest. A lesson a script could check, seen twice, becomes a count in `check` and its line is deleted. The judge deletes a lesson that no longer holds.
+Something the next run should know goes in `error-reporting/services/systems/lessons.txt`, in the same pull request. At most 20 lines, each one thing a run showed with the evidence. Past 20 a new line replaces the weakest. A lesson a script could check, seen twice, becomes a count in `check` and its line is deleted. The judge deletes a lesson that no longer holds.

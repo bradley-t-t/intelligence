@@ -23,7 +23,7 @@ error-reporting/services/systems/WorkChromeLookbackService.py	run by owner-corre
 error-reporting/services/systems/LoopTicketService.py	the systems judge runs it from its own checkout
 error-reporting/services/systems/AlertSessionService.py	runs on the Mac mini from its own checkout, started by PromptRewriteService.py
 error-reporting/services/systems/PromptRewriteService.py	the Claude app on the Mac runs it as a local MCP server from the Mac checkout
-error-reporting/services/systems/SYSTEMS.md	read from a checkout
+error-reporting/services/systems/SYSTEMS.txt	read from a checkout
 error-reporting/services/systems/SystemColorService.py	the systems judge runs it from its own checkout
 error-reporting/services/systems/SystemDrawingService.py	the systems judge runs it from its own checkout
 error-reporting/services/systems/SystemLineService.py	the systems judge runs it from its own checkout
@@ -45,13 +45,13 @@ error-reporting/services/systems/SystemRegistryService.py	the systems judge runs
 error-reporting/services/systems/SystemNetworkService.py	the systems judge runs it from its own checkout
 error-reporting/services/systems/SystemPictureService.py	SystemDrawingService.py runs it from the same checkout to make a chart a PNG
 error-reporting/services/systems/SystemsPage.html	read from a checkout to build the page
-error-reporting/services/systems/lessons.md	read from a checkout
+error-reporting/services/systems/lessons.txt	read from a checkout
 error-reporting/services/systems/published.txt	read from a checkout
 error-reporting/services/systems/systems.json	read from a checkout
 error-reporting/services/uptime/HeartbeatService.py	runs on GitHub, off the Pi
 error-reporting/services/uptime/config.example.json	a template; the Pi keeps its own config
 error-reporting/services/uptime/uptime-monitor.service	a systemd unit, rendered and installed by routine-install.sh
 error-reporting/services/uptime/uptime-monitor.timer	a systemd unit, rendered and installed by routine-install.sh
-error-reporting/vendor/ai-writing/VENDOR.md	notes on where the vendored files came from
-error-reporting/vendor/avoid-ai-writing/VENDOR.md	notes on where the vendored files came from
-error-reporting/constants/storage/standard.md	the standard a person or a ticket turn reads in the repo; no job on the Pi opens it
+error-reporting/vendor/ai-writing/VENDOR.txt	notes on where the vendored files came from
+error-reporting/vendor/avoid-ai-writing/VENDOR.txt	notes on where the vendored files came from
+error-reporting/constants/storage/standard.txt	the standard a person or a ticket turn reads in the repo; no job on the Pi opens it

@@ -30,7 +30,7 @@ This repo holds the services a Raspberry Pi runs to watch the TaylorURL sites, p
 
 ## Landing
 
-- Land by `error-reporting/services/ship/SHIP.md`: one branch off `main`, one pull request, squash merge. `main` is the only long-lived branch.
+- Land by `error-reporting/services/ship/SHIP.txt`: one branch off `main`, one pull request, squash merge. `main` is the only long-lived branch.
 - A squash merge's commit message is the pull request's title and body, so the body is held to the same bar as a commit message. The shared check refuses a commit message that names an AI vendor in certain shapes, and two of them are a bare domain: `claude.ai` and `anthropic.com`. A pull request about a cloud task is where this bites, because naming the thing is the obvious way to describe it. Write "the cloud task" or "the assistant's web app" in the title and body instead, and keep the domain to the files, which the check does not read. The pull request's own run cannot catch it: that run reads the branch's commits, and the body does not become a commit message until the merge, so the first thing to fail is the push run on `main` - after the merge, where it can no longer be fixed without rewriting history.
 
 ## Other files

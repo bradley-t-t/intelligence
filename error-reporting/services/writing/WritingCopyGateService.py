@@ -20,7 +20,7 @@ final_reply = getattr(_lib, "final_reply", None)
 
 COPY_SKILL = "copywriting"
 COPY_OVERRIDE = "INTELLIGENCE_ALLOW_COPY"
-VENDOR_MARKER = getattr(_lib, "VENDOR_MARKER", "VENDOR.md") if _lib else "VENDOR.md"
+VENDOR_MARKER = getattr(_lib, "VENDOR_MARKER", "VENDOR.txt") if _lib else "VENDOR.txt"
 
 
 def hook_payload():

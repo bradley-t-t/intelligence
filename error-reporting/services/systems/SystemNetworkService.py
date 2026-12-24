@@ -20,7 +20,7 @@ PI = ("ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", "sunday")
 # Where a systemd unit the owner installed is kept. The distribution's own units are not under this.
 OWN_UNITS = "/etc/systemd/system/"
 # Files whose text talks about every system, or about the past, so a name in them is not a connection.
-QUIET = ("systems.json", "published.txt", "lessons.md")
+QUIET = ("systems.json", "published.txt", "lessons.txt")
 # The folders in a home that the operating system makes, which belong to no system.
 SYSTEM_FOLDERS = {"Desktop", "Documents", "Downloads", "Music", "Pictures", "Public", "Templates", "Videos"}
 CAPS = "error-reporting/constants/disks/caps.json"
