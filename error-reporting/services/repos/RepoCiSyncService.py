@@ -11,9 +11,9 @@ unproved release done.
 
 Matching the caller is a byte test, not a judgement, so this does it: one squash auto-merge pull
 request per repo whose copy differs, and the repo's own `check` run on that pull request is what
-proves the new file before it lands. A copy that is missing altogether, or a repo still carrying
-an attribution.yml, is a question about whether the repo belongs under ship at all, so those are
-left for a turn to answer.
+proves the new file before it lands. A repo with no copy is a new one, so it gets the file the same
+way. A repo still carrying an attribution.yml is a question about whether it belongs under ship at
+all, so that is left for a turn to answer.
 
 Prints one line per repo it acted on, and nothing when every copy matches. Exits 1 if gh failed.
 """
@@ -29,8 +29,8 @@ CI_PATH = ".github/workflows/ci.yml"
 CALLER = "TaylorURL/.github"
 CALLER_PATH = "ship/caller.yml"
 MESSAGE = "Match .github/workflows/ci.yml to the shared ship caller"
-BODY = ("The shared caller at %s %s has moved and this repository still carries the file it\n"
-        "replaced. This makes the copy byte-identical again, so the `check` the release runs on\n"
+BODY = ("The shared caller at %s %s is not what this repository carries, because the\n"
+        "caller moved or the repository is new. This makes the copy byte-identical, so the `check` the release runs on\n"
         "is the one every other repository runs.\n" % (CALLER, CALLER_PATH))
 
 QUERY = """
@@ -169,8 +169,8 @@ def put(name, text, head_sha):
     number = opened[0]["number"]
     auto = gh("pr", "merge", "--repo", name, str(number), "--squash", "--auto", check=False)
     if auto is not None:
-        return "%s ci.yml drifted from the caller: #%d opened, on auto-merge" % (name, number)
-    return "%s ci.yml drifted from the caller: #%d opened, %s" % (name, number,
+        return "%s ci.yml did not match the caller: #%d opened, on auto-merge" % (name, number)
+    return "%s ci.yml did not match the caller: #%d opened, %s" % (name, number,
                                                                  land(name, number).split(": ")[-1])
 
 
@@ -184,9 +184,6 @@ def main():
         workflows = {e["name"] for e in (repo["wf"] or {}).get("entries", [])}
         have = (repo["ci"] or {}).get("oid")
         if have == oid or "attribution.yml" in workflows:
-            continue
-        if not have:
-            lines.append("%s carries no %s, which is a turn's to answer" % (name, CI_PATH))
             continue
         open_sync = [p["number"] for p in repo["pullRequests"]["nodes"]
                      if p["headRefName"] == BRANCH]
