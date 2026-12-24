@@ -30,8 +30,8 @@ DATE = re.compile(r"\b(20\d\d-\d\d-\d\d)\b")
 RUNS_READ = 5
 # job_state's answer for a repo GitHub no longer has.
 GONE = object()
-# A branch deleted again that is back again inside this many days is raised: the Ship Janitor no longer
-# pushes such a branch back, so whatever does is a fault to find.
+# A branch deleted again that is back again inside this many days is raised: nothing should be pushing
+# it, so whatever does is a fault to find.
 COME_BACK_DAYS = 7
 CAME_BACK = "came back under its deleted head"
 
