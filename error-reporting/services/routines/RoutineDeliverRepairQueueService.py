@@ -35,7 +35,8 @@ RESTART_CUT_OFF = re.compile(r"was cut off when the machine restarted", re.I)
 
 def restart_cut_off(reason):
     """True when the complaint is a restart taking a run down, which has no defect in it to repair.
-    Why the machine restarted is the owner's to look at, and the email below says so."""
+    Why the machine restarted is the owner's to look at, and the email
+    RoutineDeliverService.py sends says so."""
     # Nothing failed and the wrapper got no signal, so an agent can only find the plumbing working,
     # hand the words back and hold the one repair slot up to an hour while a real breakage queues.
     return bool(RESTART_CUT_OFF.search(str(reason)))

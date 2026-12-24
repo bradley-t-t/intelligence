@@ -260,7 +260,7 @@ def close_if_clean(routine, log, state_dir, judged=False, note=None):
         return 0
     if not judged:
         # The wrapper calls a run ok when it exits 0, even one that printed no
-        # status line. Only a log this file would itself call ok proves the fix.
+        # status line. Only a log RoutineDeliverVerdictService.py would call ok proves the fix.
         text = log.read_text(errors="ignore") if log.exists() else ""
         kind, reason = verdict(routine, 0, text)
         if kind != "ok":
