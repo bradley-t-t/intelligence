@@ -41,7 +41,6 @@ def main():
         if r["id"] in seen:
             doc["requests"].remove(r); fixes.append("removed a second copy of %s" % r["id"]); continue
         seen.add(r["id"])
-        # a client the list actually holds
         # A request with no client in clients.json takes its pre-turn client, else is dropped from the page.
         orphan = False
         if r.get("client_id") not in clients:
@@ -64,13 +63,10 @@ def main():
             r["status"] = "Open"; fixes.append("%s: Trenton says it is open; kept Open" % r["id"])
         if r.get("status") == "Partly done":
             r["status"] = "Open"; fixes.append("%s: Partly done is not a status any more; Open" % r["id"])
-        # status
-        # A status that isn't one of the four becomes the old one, or Open.
         if not orphan and r.get("status") not in C.STATUSES:
             bad = r.get("status")
             r["status"] = (o or {}).get("status") or "Open"
             fixes.append("%s: status %r is not one of the four; kept %s" % (r["id"], bad, r["status"]))
-        # evidence has to point at something
         # Evidence that names no reference at all is removed, since it proves nothing.
         ev = []
         for e in (r.get("evidence") or []):
@@ -80,23 +76,17 @@ def main():
             e["note"] = clean(e.get("note"))
             ev.append(e)
         r["evidence"] = ev
-        # Done needs proof
-        # Done without at least one evidence item goes back to Open.
         if r["status"] == "Done" and not ev:
             r["status"] = "Open"
             fixes.append("%s: Done with no evidence, so it stays Open" % r["id"])
-        # Done or Dropped on a request the turn invented this run and cannot evidence: Open.
         if r["status"] == "Dropped" and not orphan and not o and not ev and not r.get("dropped_quote"):
             r["status"] = "Open"
             fixes.append("%s: a new request cannot start out Dropped; left Open" % r["id"])
-        # dates
-        # A request with no asked_on date gets one filled in.
         if not C.d(r.get("asked_on")):
             r["asked_on"] = (o or {}).get("asked_on") or today
             fixes.append("%s: no asked_on date; used %s" % (r["id"], r["asked_on"]))
         if C.d(r["asked_on"]) and C.d(r["asked_on"]) > C.today():
             r["asked_on"] = today; fixes.append("%s: asked_on was in the future; used today" % r["id"])
-        # no money, anywhere a person reads
         # Money in a quote, a line, a note or a next step is scrubbed with pipelib's scrubber.
         for f in ("quote", "what", "next_step", "note"):
             if r.get(f) and C.has_money(r[f]):
@@ -107,7 +97,6 @@ def main():
         if r["status"] == "Done" and not r.get("done_on"):
             r["done_on"] = max([e.get("date", "")[:10] for e in ev] + [today])
 
-    # nothing disappears
     # A request that disappeared comes back as it was.
     for rid, o in bid.items():
         if rid not in seen:
