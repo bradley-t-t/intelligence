@@ -8,7 +8,7 @@ COUNTER = re.compile(r"\d+(?:[.,:]\d+)*")
 
 
 # A findings list's two wordings (how many are new, how many still stand) are one complaint: keyed
-# apart, each flip closed the ticket, filed it again and started the owner's three sends over.
+# apart, each flip would close the ticket, file it again and start the owner's three sends over.
 STANDING = re.compile(r"^\d+ (?:new|still open, none new\b[^:]*):")
 # The "new" wording of the same complaint: the run found a way in that was not there before. It
 # is sent even past the hold and the cap, since telling the owner the same day is the point.
@@ -32,17 +32,14 @@ def issue_key(reason):
 def told_already(known, reason):
     """Whether the complaint last sent accounts for every failure this run's reason names.
 
-    A reason that joins several failures with `;` loses and regains a clause as one of them
-    clears while the rest stand, and `issue_key` keys every flip apart from the last. Each flip
-    read as a new complaint and started the owner's three sends over, so disk-upkeep mailed him
-    about a host that had been unreachable for a month, and dispatched a repair for it, every
-    time an unrelated clause beside it came or went. Only a failure the last complaint does not
-    name is new.
+    A reason that joins several failures with `;` loses and regains a clause as one of them clears
+    while the rest stand, and `issue_key` keys every flip apart from the last. Read as a new complaint,
+    a flip would start the owner's three sends over and dispatch another repair, so only a failure the
+    last complaint does not name is new.
 
-    Only a complaint that was already carrying several failures is read this way. A routine that
-    reports one failure at a time keeps the exact key it has always had: `alike` is a word-overlap
-    test, and reaching for it on every routine's single complaint would hide a genuinely different
-    failure that happened to share half its words."""
+    Only a complaint that already carries several failures is read this way. A routine that reports one
+    failure at a time is compared by its exact key: `alike` is a word-overlap test, and on a single
+    complaint it would hide a different failure that shares half its words."""
     mine, theirs = complaints(reason), complaints(known)
     if len(theirs) < 2 or not mine:
         return False
@@ -109,8 +106,8 @@ def covered(reason, known):
 def same_complaint(one, other):
     """Whether two reasons name the same failures, each one's parts accounted for by the other.
     `covered` alone reads a reason carrying a failure beside a known one as that known one."""
-    # One way is right for "have I already been told about everything in this?", wrong for "is this
-    # the same finding?"; asking it both ways is the second question.
+    # One way asks whether everything in a reason was already told; both ways ask whether the two
+    # reasons are the same finding.
     return covered(one, other) and covered(other, one)
 
 
