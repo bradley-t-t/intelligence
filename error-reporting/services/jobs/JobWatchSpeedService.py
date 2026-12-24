@@ -69,7 +69,7 @@ def phone_speed(conf, notes):
                     % (median, goal), "Sunday should start a spoken answer on the iPhone or in the truck within %d "
                     "seconds of the question reaching it" % goal, facts,
                     ["The timings: `log(\"stream first piece in ...\")` and `log(\"phone ... -> ... in ...\")` in "
-                     "`car/CarGateway.py` of bradley-t-t/sunday, which answers through `phone_answer` in "
+                     "`phone/CarGateway.py` of bradley-t-t/sunday, which answers through `phone_answer` in "
                      "`server/services/phones/PhoneAnswerService.py`",
                      "The log: `%s` on the Pi" % conf["phone_log"]])]
 
