@@ -239,9 +239,10 @@ if [ "$STATUS" -eq 0 ] && [ -s "$FACTS" ]; then
     RESTATED=""
     echo "the items the review clears itself could not be read again after the turn" >> "$LOG"
   fi
-  NEEDS=$(python3 - "$FACTS" "$REFILED_READ" "$UNREFILED" "$RESTATED_READ" "$RESTATED" <<'PY'
+  NEEDS=$(python3 - "$FACTS" "$REFILED_READ" "$UNREFILED" "$RESTATED_READ" "$RESTATED" "$LOG" <<'PY'
 import re, sys
 text = open(sys.argv[1], "rb").read().decode("utf-8", "replace")
+log = open(sys.argv[6], "rb").read().decode("utf-8", "replace")
 # What restated printed stands in for the sections of the same name: a label it printed takes the facts'
 # section out, whether it left an item standing under that label or none at all.
 restated, covered = {}, set()
@@ -261,6 +262,16 @@ for label, body in re.findall(r"^#+ Raise tonight:?\s*([^\n]*)\n(.*?)(?=^#)", te
              and l.strip()[2:].strip().lower() not in ("none", "nothing", "empty")]
     raised += restated.get(label, []) if label in covered else items
 raised += [l.strip().lstrip("- ").strip() for l in text.splitlines() if "cannot undo: raise it" in l.lower()]
+# The costliest routine that handed nothing to the local model needs a HANDOVER line in the recap
+# naming it, or the prompt's ask to take one goes unanswered night after night.
+idle = [(float(cost), name) for name, cost in
+        re.findall(r"^- (\S+): nothing handed over; \$([0-9.]+) on Claude", text, re.M) if float(cost) > 0]
+if idle:
+    cost, name = max(idle)
+    recaps = re.findall(r"^RECAP:[^\n]*\n(.*?)^ROUTINE-STATUS:", log, re.M | re.S)
+    if not re.search(r"^[\s>*_-]*HANDOVER:[*_]*\s*" + re.escape(name) + r"\b", recaps[-1] if recaps else "", re.M):
+        raised.insert(0, "the recap gave no HANDOVER verdict for %s, the costliest routine that handed nothing"
+                      " to the local model ($%.2f on Claude in 7 days)" % (name, cost))
 # Only when the reading after the turn succeeded: its line replaces the facts' one, and is left out
 # when the turn filed every refused change again.
 UNJUDGED_RAISE = "changes last night named no routine the run ledger counts"
