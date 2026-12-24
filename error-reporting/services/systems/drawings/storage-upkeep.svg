@@ -11,7 +11,7 @@
 <path d="M79.0 1197.5L65.0 1197.5Q55.0 1197.5 55.0 1187.5L55.0 124.0Q55.0 114.0 65.0 114.0L96.5 114.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#storage-upkeep-loop)"/>
 <path d="M289.0 1507.0L654.5 1507.0Q664.5 1507.0 664.5 1497.0L664.5 594.0Q664.5 584.0 654.5 584.0L616.5 584.0" style="fill:none;stroke:var(--bad);stroke-width:2.4" marker-end="url(#storage-upkeep-bad)"/>
 <path d="M383.5 584.0L369.5 584.0Q359.5 584.0 359.5 594.0L359.5 900.5Q359.5 910.5 369.5 910.5L696.0 910.5" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#storage-upkeep-good)"/>
-<path d="M500.0 812.0L500.0 1346.0Q500.0 1356.0 510.0 1356.0L705.0 1356.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#storage-upkeep-good)"/>
+<path d="M500.0 812.0L500.0 1346.0Q500.0 1356.0 510.0 1356.0L693.0 1356.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#storage-upkeep-good)"/>
 <path d="M520.0 812.0L520.0 1640.5Q520.0 1650.5 530.0 1650.5L675.0 1650.5" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#storage-upkeep-good)"/>
 <path d="M904.0 910.5L1090.0 910.5Q1100.0 910.5 1100.0 920.5L1100.0 1016.5" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#storage-upkeep-good)"/>
 <path d="M800.0 1296.0L800.0 1064.0Q800.0 1054.0 810.0 1054.0L1014.0 1054.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#storage-upkeep-good)"/>
@@ -95,15 +95,15 @@
 <text x="800.0" y="1654.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">They delete visitors after an hour,</text>
 <text x="800.0" y="1669.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">live counts after 30 days and run</text>
 <text x="800.0" y="1684.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">records after 7 days.</text>
-<rect x="708.0" y="1299.0" width="184" height="114" rx="14" style="fill:var(--box);filter:url(#storage-upkeep-lift);stroke:var(--system);stroke-width:2.4"/>
-<circle cx="726.0" cy="1314.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(720.6 1308.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
-<text x="740.0" y="1317.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
-<path d="M876.0 1313.0L883.0 1306.0M877.6 1306.0L883.0 1306.0L883.0 1311.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
+<rect x="696.0" y="1299.0" width="208" height="114" rx="14" style="fill:var(--box);filter:url(#storage-upkeep-lift);stroke:var(--system);stroke-width:2.4"/>
+<circle cx="714.0" cy="1314.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(708.6 1308.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="728.0" y="1317.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
+<path d="M888.0 1313.0L895.0 1306.0M889.6 1306.0L895.0 1306.0L895.0 1311.4" style="fill:none;stroke:var(--system);stroke-width:1.2"/>
 <text x="800.0" y="1337.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Retirement</text>
-<text x="800.0" y="1352.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">An empty table unused for</text>
-<text x="800.0" y="1367.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">90 days is set aside, and</text>
-<text x="800.0" y="1382.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">dropped 30 days later if</text>
-<text x="800.0" y="1397.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">nothing asks for it.</text>
+<text x="800.0" y="1352.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">An empty table unused 90 days</text>
+<text x="800.0" y="1367.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">is saved and set aside, then</text>
+<text x="800.0" y="1382.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">dropped after 30. Disk Upkeep</text>
+<text x="800.0" y="1397.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">caps the copies.</text>
 <rect x="699.0" y="861.0" width="202" height="99" rx="14" style="fill:var(--box);filter:url(#storage-upkeep-lift);stroke:var(--system);stroke-width:2.4"/>
 <circle cx="717.0" cy="876.0" r="9.0" style="fill:var(--good);fill-opacity:.15"/><g transform="translate(711.6 870.6) scale(0.450)" style="fill:none;stroke:var(--good);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
 <text x="731.0" y="879.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">Takes From the Stock</text>
@@ -151,8 +151,8 @@
 <text x="476.8" y="1510.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Adds</text>
 <rect x="532.6" y="901.5" width="57.6" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="561.4" y="914.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is fixed</text>
-<rect x="568.0" y="1347.0" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="602.5" y="1359.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is retired</text>
+<rect x="562.0" y="1347.0" width="69.0" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="596.5" y="1359.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is retired</text>
 <rect x="565.9" y="1641.5" width="63.3" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="597.5" y="1654.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Is pruned</text>
 <rect x="978.9" y="901.5" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
