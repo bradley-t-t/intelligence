@@ -52,9 +52,8 @@ def setup_diff(source, target, patterns, shared):
 
 
 def setup_payload(source, target, diff, removable, synced, replace=frozenset()):
-    """What one machine needs written to match the Mac mini. Returns (payload, names waiting on a Mac mini
-    mid-edit, [name, why] for names that can't be copied, names edited on the machine and kept).
-    replace names machine copies the Mac mini's copy wholly contains, which are copied, never kept."""
+    """What one machine needs written to match the Mac mini: (payload, names waiting on a Mac mini mid-edit, [name, why]
+    for what can't be copied, names edited there and kept). Names in replace are copied, never kept."""
     missing, different, extra = diff
     todo = set(missing) | set(different)
     files = source.get("files") or {}
