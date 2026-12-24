@@ -208,8 +208,8 @@
           ["lessons", "work", "Is read first", "info"],
           ["livecheck", "live", "Loads", "info"],
           ["livecheck", "watch", "Fails twice", "info"],
-          ["watch", "pr", "Reverts", "info"],
-          ["janitor", "pr", "Pushes", "info"],
+          ["watch", "pr", "Reverts"],
+          ["janitor", "pr", "Pushes"],
           ["watch", "review", "Is counted", "info"],
           ["review", "lessons", "Adds lessons", "info"],
           ["watch", "ticket", "Opens a ticket", "info"],
@@ -519,7 +519,7 @@
           ["lock", "install", "Limits", "info"],
           ["builder", "land", "Lists new files", "info"],
           ["failed", "install", "Opens a ticket", "info"],
-          ["units", "old", "Installs the units", "info"],
+          ["old", "units", "Are updated"],
           ["door", "land>old", "Refuses", "info"],
           ["ask", "land>old", "Holds", "info"]
         ]
@@ -627,7 +627,7 @@
           ["facts", "find", "Finds"],
           ["find", "fix", "Is patched"],
           ["fix", "verdict", "Is judged", "info"],
-          ["verdict", "find", "Undoes", "info"],
+          ["verdict", "find", "Puts back"],
           ["cloud", "facts", "Is read", "info"],
           ["repeats", "find", "Flags", "info"],
           ["lessons", "fix", "Lists what waits", "info"],
@@ -966,13 +966,13 @@
           ["off", "unblock", "Waits to merge"],
           ["unblock", "out", "Merges"],
           ["verify", "rep", "Prunes", "info"],
-          ["review", "off", "Fixes", "info"],
+          ["off", "review", "Is reviewed"],
           ["settled", "rep", "Takes out", "info"],
           ["helpers", "unblock", "Watches", "info"],
           ["rep", "unseen", "Holds back", "info"],
           ["turn", "door", "Fails", "info"],
           ["unseen", "off", "Raises branches", "info"],
-          ["back", "off", "Deletes again", "info"]
+          ["off", "back", "Is deleted again"]
         ]
       },
       "prior": [
@@ -1495,7 +1495,7 @@
           ["intake", "leads", "Adds"],
           ["leads", "out", "Closes"],
           ["turn", "leads", "Updates", "info"],
-          ["val", "leads", "Undoes", "info"],
+          ["val", "leads", "Puts back"],
           ["leads", "pdf", "Is reported", "info"],
           ["owner", "leads", "Applies answers", "info"],
           ["stale", "pdf", "Flags", "info"],

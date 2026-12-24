@@ -1,97 +1,98 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="chart-pi-install" viewBox="0 0 947 1048" role="img" aria-label="Pi Install" style="font-family:Geist,Inter,'SF Pro Text',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:947px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-pi-install" viewBox="0 0 1057 1068" role="img" aria-label="Pi Install" style="font-family:Geist,Inter,'SF Pro Text',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:1057px;width:100%;height:auto">
 <style>.chart-pi-install { --ink: #0a0a0a; --onink: #ffffff; --text: #17181c; --soft: #595c65; --film: #f1f1f3; --label: #ffffff; --box: #ffffff; --rim: #d9dade; --tint: #f1f3fe; --good: #0a7d5a; --bad: #be181e; --loop: #3d53d3; --miss: #a35a00; --help: #62656d; --system: #62656d; } @media (prefers-color-scheme: dark) { .chart-pi-install { --ink: #ededed; --onink: #0a0a0a; --text: #f0f0f2; --soft: #a9acb5; --film: #1b1c1f; --label: #101113; --box: #1d1e22; --rim: #3a3c43; --tint: #1f2333; --good: #3fcf9f; --bad: #ff6172; --loop: #93a4ff; --miss: #f2b24d; --help: #a5a8b0; --system: #a5a8b0; } } [data-mode=light] .chart-pi-install, [data-theme=light] .chart-pi-install { --ink: #0a0a0a; --onink: #ffffff; --text: #17181c; --soft: #595c65; --film: #f1f1f3; --label: #ffffff; --box: #ffffff; --rim: #d9dade; --tint: #f1f3fe; --good: #0a7d5a; --bad: #be181e; --loop: #3d53d3; --miss: #a35a00; --help: #62656d; --system: #62656d; } [data-mode=dark] .chart-pi-install, [data-theme=dark] .chart-pi-install { --ink: #ededed; --onink: #0a0a0a; --text: #f0f0f2; --soft: #a9acb5; --film: #1b1c1f; --label: #101113; --box: #1d1e22; --rim: #3a3c43; --tint: #1f2333; --good: #3fcf9f; --bad: #ff6172; --loop: #93a4ff; --miss: #f2b24d; --help: #a5a8b0; --system: #a5a8b0; }</style>
 <defs><marker id="pi-install-flow-good" viewBox="0 -9.6 12 19.2" refX="0.6" refY="0" markerWidth="12" markerHeight="19.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -9.6L12 0L0 9.6z" style="fill:var(--good)"/></marker><marker id="pi-install-info-good" viewBox="0 -4.4 8 8.8" refX="0.6" refY="0" markerWidth="8" markerHeight="8.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -4.4L8 0L0 4.4z" style="fill:var(--good)"/></marker><marker id="pi-install-flow-bad" viewBox="0 -9.6 12 19.2" refX="0.6" refY="0" markerWidth="12" markerHeight="19.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -9.6L12 0L0 9.6z" style="fill:var(--bad)"/></marker><marker id="pi-install-info-bad" viewBox="0 -4.4 8 8.8" refX="0.6" refY="0" markerWidth="8" markerHeight="8.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -4.4L8 0L0 4.4z" style="fill:var(--bad)"/></marker><marker id="pi-install-flow-loop" viewBox="0 -9.6 12 19.2" refX="0.6" refY="0" markerWidth="12" markerHeight="19.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -9.6L12 0L0 9.6z" style="fill:var(--loop)"/></marker><marker id="pi-install-info-loop" viewBox="0 -4.4 8 8.8" refX="0.6" refY="0" markerWidth="8" markerHeight="8.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -4.4L8 0L0 4.4z" style="fill:var(--loop)"/></marker><marker id="pi-install-flow-miss" viewBox="0 -9.6 12 19.2" refX="0.6" refY="0" markerWidth="12" markerHeight="19.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -9.6L12 0L0 9.6z" style="fill:var(--miss)"/></marker><marker id="pi-install-info-miss" viewBox="0 -4.4 8 8.8" refX="0.6" refY="0" markerWidth="8" markerHeight="8.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -4.4L8 0L0 4.4z" style="fill:var(--miss)"/></marker><marker id="pi-install-flow-help" viewBox="0 -9.6 12 19.2" refX="0.6" refY="0" markerWidth="12" markerHeight="19.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -9.6L12 0L0 9.6z" style="fill:var(--help)"/></marker><marker id="pi-install-info-help" viewBox="0 -4.4 8 8.8" refX="0.6" refY="0" markerWidth="8" markerHeight="8.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -4.4L8 0L0 4.4z" style="fill:var(--help)"/></marker></defs>
-<rect width="947" height="1048" style="fill:var(--label)"/>
+<rect width="1057" height="1068" style="fill:var(--label)"/>
 <text x="28.0" y="34.0" style="font-size:19px;fill:var(--text);font-weight:650;letter-spacing:-.01em">Pi Install</text>
-<path d="M28 982L919 982" style="stroke:var(--rim);stroke-width:1"/><g transform="translate(0 1006)"><g transform="translate(28 0)"><rect x="1" y="-8" width="20" height="16" rx="4" style="fill:var(--box);stroke:var(--bad);stroke-width:2"/><rect x="3.5" y="0" width="15" height="5.5" rx="1.5" style="fill:var(--bad);fill-opacity:.4"/><text x="30" y="4.2" style="fill:var(--soft);font-size:12px">The Stock: Out-of-Date Files</text></g><g transform="translate(268 0)"><path d="M0 0L17 0" style="fill:none;stroke:var(--good);stroke-width:8"/><path d="M0 0L17 0" style="fill:none;stroke:var(--label);stroke-width:5"/><path d="M16 -7L28 0L16 7z" style="fill:var(--good)"/><text x="36" y="4.2" style="fill:var(--soft);font-size:12px">Helps the Goal</text></g><g transform="translate(420 0)"><path d="M0 0L17 0" style="fill:none;stroke:var(--bad);stroke-width:8"/><path d="M0 0L17 0" style="fill:none;stroke:var(--label);stroke-width:5"/><path d="M16 -7L28 0L16 7z" style="fill:var(--bad)"/><text x="36" y="4.2" style="fill:var(--soft);font-size:12px">Works Against the Goal</text></g><g transform="translate(626 0)"><path d="M0 0L19 0" style="fill:none;stroke:var(--loop);stroke-width:1.6"/><path d="M18 -4L26 0L18 4z" style="fill:var(--loop)"/><text x="34" y="4.2" style="fill:var(--soft);font-size:12px">A Feedback Loop</text></g><g transform="translate(783 0)"><rect x="0" y="-7" width="22" height="14" rx="4" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/><text x="30" y="4.2" style="fill:var(--soft);font-size:12px">A Tool</text></g><g transform="translate(28 26)"><path d="M5 -7L21 -7L26 0L21 7L5 7L0 0z" style="fill:var(--tint);stroke:var(--loop);stroke-width:1.6"/><text x="34" y="4.2" style="fill:var(--soft);font-size:12px">A Gate: Only a Yes Goes On</text></g><g transform="translate(259 26)"><rect x="1.0" y="-8.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(3.5 -5.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g><text x="26" y="4.2" style="fill:var(--soft);font-size:12px">Another System</text></g></g><g transform="translate(0 8)">
-<path d="M541.0 328.0L636.0 328.0Q650.0 328.0 650.0 314.0L650.0 166.0Q650.0 152.0 636.0 152.0L531.0 152.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#pi-install-info-loop)"/>
-<path d="M541.0 500.0L654.0 500.0Q668.0 500.0 668.0 486.0L668.0 146.0Q668.0 132.0 654.0 132.0L531.0 132.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#pi-install-info-loop)"/>
-<path d="M408.0 806.0L408.0 762.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#pi-install-info-loop)"/>
-<path d="M648.4 883.2L531.0 883.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#pi-install-info-loop)"/>
-<path d="M672.8 694.2L531.0 694.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#pi-install-info-loop)"/>
-<path d="M523.0 857.2L640.4 857.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#pi-install-info-loop)"/>
-<path d="M523.0 668.2L664.8 668.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#pi-install-info-loop)"/>
-<path d="M398.0 212.0L398.0 252.0" style="fill:none;stroke:var(--bad);stroke-width:10" marker-end="url(#pi-install-flow-bad)"/>
-<path d="M398.0 212.0L398.0 252.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
-<path d="M398.0 392.0L398.0 432.0" style="fill:none;stroke:var(--bad);stroke-width:10" marker-end="url(#pi-install-flow-bad)"/>
-<path d="M398.0 392.0L398.0 432.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
-<path d="M398.0 556.0L398.0 596.0" style="fill:none;stroke:var(--bad);stroke-width:10" marker-end="url(#pi-install-flow-bad)"/>
-<path d="M398.0 556.0L398.0 596.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
-<path d="M388.0 754.0L388.0 794.0" style="fill:none;stroke:var(--good);stroke-width:10" marker-end="url(#pi-install-flow-good)"/>
-<path d="M388.0 754.0L388.0 794.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
-<rect x="32.0" y="817.0" width="270" height="106" rx="14" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/>
-<circle cx="57.0" cy="838.0" r="9.0" style="fill:var(--help)"/><g transform="translate(51.8 832.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
-<text x="73.0" y="841.9" style="font-size:11px;fill:var(--help);font-weight:600">A Tool · Limits</text>
-<text x="48.0" y="868.0" style="font-size:14px;fill:var(--text);font-weight:600">Install Lock</text>
-<text x="48.0" y="888.0" style="font-size:12px;fill:var(--soft)">One installer at a time puts the</text>
-<text x="48.0" y="904.5" style="font-size:12px;fill:var(--soft)">files in step.</text>
-<rect x="32.0" y="81.0" width="270" height="122" rx="14" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/>
-<circle cx="57.0" cy="102.0" r="9.0" style="fill:var(--help)"/><g transform="translate(51.8 96.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
-<text x="73.0" y="105.9" style="font-size:11px;fill:var(--help);font-weight:600">A Tool · Lists new files</text>
-<rect x="244.0" y="94.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(246.5 96.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="48.0" y="132.0" style="font-size:14px;fill:var(--text);font-weight:600">Loop Builder</text>
-<text x="48.0" y="152.0" style="font-size:12px;fill:var(--soft)">Each loop it builds puts its</text>
-<text x="48.0" y="168.5" style="font-size:12px;fill:var(--soft)">new files on the list in the</text>
-<text x="48.0" y="185.0" style="font-size:12px;fill:var(--soft)">same pull request.</text>
-<rect x="276.0" y="75.0" width="244" height="134" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
-<circle cx="301.0" cy="96.0" r="9.0" style="fill:var(--bad)"/><g transform="translate(295.8 90.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
-<text x="317.0" y="99.9" style="font-size:11px;fill:var(--bad);font-weight:600">Step 1 · Adds to the Stock</text>
-<text x="292.0" y="126.0" style="font-size:14px;fill:var(--text);font-weight:600">A Change to a Routine</text>
-<text x="292.0" y="146.0" style="font-size:12px;fill:var(--soft)">A pull request changes a file a</text>
-<text x="292.0" y="162.5" style="font-size:12px;fill:var(--soft)">routine runs, and merging it makes</text>
-<text x="292.0" y="179.0" style="font-size:12px;fill:var(--soft)">the copy old.</text>
-<rect x="276.0" y="611.0" width="244" height="140" rx="14" style="fill:var(--box);stroke:var(--bad);stroke-width:2.4"/>
-<rect class="tank" x="281.0" y="699.0" width="234.0" height="47.0" rx="9" style="fill:var(--bad);fill-opacity:.07"/><rect class="level" data-share="0.25" data-low="746.0" x="281.0" y="734.2" width="234.0" height="11.8" rx="5.9" style="fill:var(--bad);fill-opacity:.3"/>
-<circle cx="301.0" cy="632.0" r="9.0" style="fill:var(--bad)"/><g transform="translate(295.8 626.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g>
-<text x="317.0" y="635.9" style="font-size:11px;fill:var(--bad);font-weight:600">Step 2 · The Stock</text>
-<text x="292.0" y="662.0" style="font-size:14px;fill:var(--text);font-weight:600">Out-of-Date Files</text>
-<g transform="translate(291.5 677.5) scale(0.542)" style="fill:none;stroke:var(--bad);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></g>
-<text x="309.0" y="688.0" style="font-size:12px;fill:var(--text);font-weight:600">Keep It Low</text>
-<rect x="276.0" y="809.0" width="244" height="122" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
-<circle cx="301.0" cy="830.0" r="9.0" style="fill:var(--good)"/><g transform="translate(295.8 824.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
-<text x="317.0" y="833.9" style="font-size:11px;fill:var(--good);font-weight:600">Step 3 · Takes From the Stock</text>
-<rect x="488.0" y="822.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(490.5 824.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="292.0" y="860.0" style="font-size:14px;fill:var(--text);font-weight:600">Install at the Door</text>
-<text x="292.0" y="880.0" style="font-size:12px;fill:var(--soft)">Before every routine starts, the</text>
-<text x="292.0" y="896.5" style="font-size:12px;fill:var(--soft)">wrapper copies main onto the Pi,</text>
-<text x="292.0" y="913.0" style="font-size:12px;fill:var(--soft)">fetched at most 5 minutes earlier.</text>
-<path class="hex" d="M274.0 273.7Q276.0 267.0 283.0 267.0L513.0 267.0Q520.0 267.0 522.0 273.7L536.0 321.3Q538.0 328.0 536.0 334.7L522.0 382.3Q520.0 389.0 513.0 389.0L283.0 389.0Q276.0 389.0 274.0 382.3L260.0 334.7Q258.0 328.0 260.0 321.3Z" style="fill:var(--tint);stroke:var(--loop);stroke-width:1.8"/>
-<circle cx="301.0" cy="288.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(295.8 282.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M5 21V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v16"/><path d="M2 21h20"/><path d="M15 12v.01"/></g>
-<text x="317.0" y="291.9" style="font-size:11px;fill:var(--loop);font-weight:600">A Gate</text>
-<rect x="488.0" y="280.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(490.5 282.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="292.0" y="318.0" style="font-size:14px;fill:var(--text);font-weight:600">List Check</text>
-<text x="292.0" y="338.0" style="font-size:12px;fill:var(--soft)">A pull request fails when a listed</text>
-<text x="292.0" y="354.5" style="font-size:12px;fill:var(--soft)">file is missing, cannot run or is not</text>
-<text x="292.0" y="371.0" style="font-size:12px;fill:var(--soft)">on the reviewed lists.</text>
-<path class="hex" d="M273.7 453.6Q276.0 447.0 283.0 447.0L513.0 447.0Q520.0 447.0 522.3 453.6L535.7 493.4Q538.0 500.0 535.7 506.6L522.3 546.4Q520.0 553.0 513.0 553.0L283.0 553.0Q276.0 553.0 273.7 546.4L260.3 506.6Q258.0 500.0 260.3 493.4Z" style="fill:var(--tint);stroke:var(--loop);stroke-width:1.8"/>
-<circle cx="301.0" cy="468.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(295.8 462.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M5 21V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v16"/><path d="M2 21h20"/><path d="M15 12v.01"/></g>
-<text x="317.0" y="471.9" style="font-size:11px;fill:var(--loop);font-weight:600">A Gate</text>
-<text x="292.0" y="498.0" style="font-size:14px;fill:var(--text);font-weight:600">New File Line</text>
-<text x="292.0" y="518.0" style="font-size:12px;fill:var(--soft)">The list check asks for a line when</text>
-<text x="292.0" y="534.5" style="font-size:12px;fill:var(--soft)">a routine gains a file.</text>
-<rect x="651.4" y="809.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
-<circle cx="676.4" cy="830.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(671.2 824.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="692.4" y="833.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 1 · A Feedback Loop</text>
-<rect x="863.4" y="822.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(865.9 824.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="667.4" y="860.0" style="font-size:14px;fill:var(--text);font-weight:600">Failed Installs</text>
-<text x="667.4" y="880.0" style="font-size:12px;fill:var(--soft)">Each hour Job Watch compares the</text>
-<text x="667.4" y="896.5" style="font-size:12px;fill:var(--soft)">installed files with main, and opens</text>
-<text x="667.4" y="913.0" style="font-size:12px;fill:var(--soft)">a ticket for one out of step.</text>
-<rect x="675.8" y="620.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
-<circle cx="700.8" cy="641.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(695.6 635.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="716.8" y="644.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 2 · A Feedback Loop</text>
-<text x="691.8" y="671.0" style="font-size:14px;fill:var(--text);font-weight:600">Unit Files</text>
-<text x="691.8" y="691.0" style="font-size:12px;fill:var(--soft)">At every routine start the installer</text>
-<text x="691.8" y="707.5" style="font-size:12px;fill:var(--soft)">updates changed systemd units and</text>
-<text x="691.8" y="724.0" style="font-size:12px;fill:var(--soft)">restarts their timers.</text>
-<rect x="409.0" y="404.8" width="28.3" height="18" rx="6" style="fill:var(--label)"/><text x="423.1" y="417.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Yes</text>
-<rect x="409.0" y="568.8" width="138.1" height="18" rx="6" style="fill:var(--label)"/><text x="478.1" y="581.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Yes, makes a file old</text>
-<rect x="557.0" y="319.0" width="77.1" height="18" rx="6" style="fill:var(--label)"/><text x="595.5" y="332.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">No, refuses</text>
-<rect x="572.0" y="491.0" width="64.9" height="18" rx="6" style="fill:var(--label)"/><text x="604.5" y="504.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">No, holds</text>
-<rect x="299.9" y="766.8" width="77.1" height="18" rx="6" style="fill:var(--label)"/><text x="338.4" y="779.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is replaced</text>
-<rect x="419.0" y="766.8" width="58.8" height="18" rx="6" style="fill:var(--label)"/><text x="448.4" y="779.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Corrects</text>
-<rect x="538.0" y="887.2" width="95.4" height="18" rx="6" style="fill:var(--label)"/><text x="585.7" y="900.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Opens a ticket</text>
-<rect x="538.0" y="698.2" width="119.8" height="18" rx="6" style="fill:var(--label)"/><text x="597.9" y="711.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Installs the units</text>
-<rect x="550.2" y="835.2" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="585.7" y="848.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
-<rect x="562.4" y="646.2" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="597.9" y="659.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
+<path d="M28 1002L1029 1002" style="stroke:var(--rim);stroke-width:1"/><g transform="translate(0 1026)"><g transform="translate(28 0)"><rect x="1" y="-8" width="20" height="16" rx="4" style="fill:var(--box);stroke:var(--bad);stroke-width:2"/><rect x="3.5" y="0" width="15" height="5.5" rx="1.5" style="fill:var(--bad);fill-opacity:.4"/><text x="30" y="4.2" style="fill:var(--soft);font-size:12px">The Stock: Out-of-Date Files</text></g><g transform="translate(268 0)"><path d="M0 0L17 0" style="fill:none;stroke:var(--good);stroke-width:8"/><path d="M0 0L17 0" style="fill:none;stroke:var(--label);stroke-width:5"/><path d="M16 -7L28 0L16 7z" style="fill:var(--good)"/><text x="36" y="4.2" style="fill:var(--soft);font-size:12px">Helps the Goal</text></g><g transform="translate(420 0)"><path d="M0 0L17 0" style="fill:none;stroke:var(--bad);stroke-width:8"/><path d="M0 0L17 0" style="fill:none;stroke:var(--label);stroke-width:5"/><path d="M16 -7L28 0L16 7z" style="fill:var(--bad)"/><text x="36" y="4.2" style="fill:var(--soft);font-size:12px">Works Against the Goal</text></g><g transform="translate(626 0)"><path d="M0 0L19 0" style="fill:none;stroke:var(--loop);stroke-width:1.6"/><path d="M18 -4L26 0L18 4z" style="fill:var(--loop)"/><text x="34" y="4.2" style="fill:var(--soft);font-size:12px">A Feedback Loop</text></g><g transform="translate(783 0)"><rect x="0" y="-7" width="22" height="14" rx="4" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/><text x="30" y="4.2" style="fill:var(--soft);font-size:12px">A Tool</text></g><g transform="translate(28 26)"><path d="M5 -7L21 -7L26 0L21 7L5 7L0 0z" style="fill:var(--tint);stroke:var(--loop);stroke-width:1.6"/><text x="34" y="4.2" style="fill:var(--soft);font-size:12px">A Gate: Only a Yes Goes On</text></g><g transform="translate(259 26)"><rect x="1.0" y="-8.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(3.5 -5.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g><text x="26" y="4.2" style="fill:var(--soft);font-size:12px">Another System</text></g></g><g transform="translate(0 8)">
+<path d="M581.0 331.0L609.0 331.0Q623.0 331.0 623.0 317.0L623.0 147.0Q623.0 133.0 609.0 133.0L571.0 133.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#pi-install-info-loop)"/>
+<path d="M581.0 510.0L593.0 510.0Q605.0 510.0 605.0 498.0L605.0 167.0Q605.0 153.0 591.0 153.0L571.0 153.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#pi-install-info-loop)"/>
+<path d="M448.0 825.0L448.0 779.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#pi-install-info-loop)"/>
+<path d="M738.1 708.0L571.0 708.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#pi-install-info-loop)"/>
+<path d="M688.4 902.2L571.0 902.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#pi-install-info-loop)"/>
+<path d="M563.0 876.2L680.4 876.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#pi-install-info-loop)"/>
+<path d="M438.0 213.0L438.0 255.0" style="fill:none;stroke:var(--bad);stroke-width:10" marker-end="url(#pi-install-flow-bad)"/>
+<path d="M438.0 213.0L438.0 255.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
+<path d="M438.0 395.0L438.0 442.0" style="fill:none;stroke:var(--bad);stroke-width:10" marker-end="url(#pi-install-flow-bad)"/>
+<path d="M438.0 395.0L438.0 442.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
+<path d="M438.0 566.0L438.0 613.0" style="fill:none;stroke:var(--bad);stroke-width:10" marker-end="url(#pi-install-flow-bad)"/>
+<path d="M438.0 566.0L438.0 613.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
+<path d="M428.0 771.0L428.0 813.0" style="fill:none;stroke:var(--good);stroke-width:10" marker-end="url(#pi-install-flow-good)"/>
+<path d="M428.0 771.0L428.0 813.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
+<path d="M563.0 688.0L726.1 688.0" style="fill:none;stroke:var(--good);stroke-width:10" marker-end="url(#pi-install-flow-good)"/>
+<path d="M563.0 688.0L726.1 688.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
+<rect x="72.0" y="836.0" width="270" height="106" rx="14" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/>
+<circle cx="97.0" cy="857.0" r="9.0" style="fill:var(--help)"/><g transform="translate(91.8 851.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
+<text x="113.0" y="860.9" style="font-size:11px;fill:var(--help);font-weight:600">A Tool · Limits</text>
+<text x="88.0" y="887.0" style="font-size:14px;fill:var(--text);font-weight:600">Install Lock</text>
+<text x="88.0" y="907.0" style="font-size:12px;fill:var(--soft)">One installer at a time puts the</text>
+<text x="88.0" y="923.5" style="font-size:12px;fill:var(--soft)">files in step.</text>
+<rect x="72.0" y="82.0" width="270" height="122" rx="14" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/>
+<circle cx="97.0" cy="103.0" r="9.0" style="fill:var(--help)"/><g transform="translate(91.8 97.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
+<text x="113.0" y="106.9" style="font-size:11px;fill:var(--help);font-weight:600">A Tool · Lists new files</text>
+<rect x="284.0" y="95.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(286.5 97.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="88.0" y="133.0" style="font-size:14px;fill:var(--text);font-weight:600">Loop Builder</text>
+<text x="88.0" y="153.0" style="font-size:12px;fill:var(--soft)">Each loop it builds puts its</text>
+<text x="88.0" y="169.5" style="font-size:12px;fill:var(--soft)">new files on the list in the</text>
+<text x="88.0" y="186.0" style="font-size:12px;fill:var(--soft)">same pull request.</text>
+<rect x="316.0" y="76.0" width="244" height="134" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
+<circle cx="341.0" cy="97.0" r="9.0" style="fill:var(--bad)"/><g transform="translate(335.8 91.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
+<text x="357.0" y="100.9" style="font-size:11px;fill:var(--bad);font-weight:600">Adds to the Stock</text>
+<text x="332.0" y="127.0" style="font-size:14px;fill:var(--text);font-weight:600">A Change to a Routine</text>
+<text x="332.0" y="147.0" style="font-size:12px;fill:var(--soft)">A pull request changes a file a</text>
+<text x="332.0" y="163.5" style="font-size:12px;fill:var(--soft)">routine runs, and merging it makes</text>
+<text x="332.0" y="180.0" style="font-size:12px;fill:var(--soft)">the copy old.</text>
+<rect x="316.0" y="628.0" width="244" height="140" rx="14" style="fill:var(--box);stroke:var(--bad);stroke-width:2.4"/>
+<rect class="tank" x="321.0" y="716.0" width="234.0" height="47.0" rx="9" style="fill:var(--bad);fill-opacity:.07"/><rect class="level" data-share="0.25" data-low="763.0" x="321.0" y="751.2" width="234.0" height="11.8" rx="5.9" style="fill:var(--bad);fill-opacity:.3"/>
+<circle cx="341.0" cy="649.0" r="9.0" style="fill:var(--bad)"/><g transform="translate(335.8 643.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g>
+<text x="357.0" y="652.9" style="font-size:11px;fill:var(--bad);font-weight:600">The Stock</text>
+<text x="332.0" y="679.0" style="font-size:14px;fill:var(--text);font-weight:600">Out-of-Date Files</text>
+<g transform="translate(331.5 694.5) scale(0.542)" style="fill:none;stroke:var(--bad);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></g>
+<text x="349.0" y="705.0" style="font-size:12px;fill:var(--text);font-weight:600">Keep It Low</text>
+<rect x="316.0" y="828.0" width="244" height="122" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
+<circle cx="341.0" cy="849.0" r="9.0" style="fill:var(--good)"/><g transform="translate(335.8 843.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="357.0" y="852.9" style="font-size:11px;fill:var(--good);font-weight:600">Takes From the Stock</text>
+<rect x="528.0" y="841.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(530.5 843.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="332.0" y="879.0" style="font-size:14px;fill:var(--text);font-weight:600">Install at the Door</text>
+<text x="332.0" y="899.0" style="font-size:12px;fill:var(--soft)">Before every routine starts, the</text>
+<text x="332.0" y="915.5" style="font-size:12px;fill:var(--soft)">wrapper copies main onto the Pi,</text>
+<text x="332.0" y="932.0" style="font-size:12px;fill:var(--soft)">fetched at most 5 minutes earlier.</text>
+<path class="hex" d="M314.0 276.7Q316.0 270.0 323.0 270.0L553.0 270.0Q560.0 270.0 562.0 276.7L576.0 324.3Q578.0 331.0 576.0 337.7L562.0 385.3Q560.0 392.0 553.0 392.0L323.0 392.0Q316.0 392.0 314.0 385.3L300.0 337.7Q298.0 331.0 300.0 324.3Z" style="fill:var(--tint);stroke:var(--loop);stroke-width:1.8"/>
+<circle cx="341.0" cy="291.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(335.8 285.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M5 21V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v16"/><path d="M2 21h20"/><path d="M15 12v.01"/></g>
+<text x="357.0" y="294.9" style="font-size:11px;fill:var(--loop);font-weight:600">A Gate</text>
+<rect x="528.0" y="283.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(530.5 285.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="332.0" y="321.0" style="font-size:14px;fill:var(--text);font-weight:600">List Check</text>
+<text x="332.0" y="341.0" style="font-size:12px;fill:var(--soft)">A pull request fails when a listed</text>
+<text x="332.0" y="357.5" style="font-size:12px;fill:var(--soft)">file is missing, cannot run or is not</text>
+<text x="332.0" y="374.0" style="font-size:12px;fill:var(--soft)">on the reviewed lists.</text>
+<path class="hex" d="M313.7 463.6Q316.0 457.0 323.0 457.0L553.0 457.0Q560.0 457.0 562.3 463.6L575.7 503.4Q578.0 510.0 575.7 516.6L562.3 556.4Q560.0 563.0 553.0 563.0L323.0 563.0Q316.0 563.0 313.7 556.4L300.3 516.6Q298.0 510.0 300.3 503.4Z" style="fill:var(--tint);stroke:var(--loop);stroke-width:1.8"/>
+<circle cx="341.0" cy="478.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(335.8 472.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M5 21V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v16"/><path d="M2 21h20"/><path d="M15 12v.01"/></g>
+<text x="357.0" y="481.9" style="font-size:11px;fill:var(--loop);font-weight:600">A Gate</text>
+<text x="332.0" y="508.0" style="font-size:14px;fill:var(--text);font-weight:600">New File Line</text>
+<text x="332.0" y="528.0" style="font-size:12px;fill:var(--soft)">The list check asks for a line when</text>
+<text x="332.0" y="544.5" style="font-size:12px;fill:var(--soft)">a routine gains a file.</text>
+<rect x="691.4" y="828.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
+<circle cx="716.4" cy="849.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(711.2 843.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="732.4" y="852.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 1 · A Feedback Loop</text>
+<rect x="903.4" y="841.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(905.9 843.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="707.4" y="879.0" style="font-size:14px;fill:var(--text);font-weight:600">Failed Installs</text>
+<text x="707.4" y="899.0" style="font-size:12px;fill:var(--soft)">Each hour Job Watch compares the</text>
+<text x="707.4" y="915.5" style="font-size:12px;fill:var(--soft)">installed files with main, and opens</text>
+<text x="707.4" y="932.0" style="font-size:12px;fill:var(--soft)">a ticket for one out of step.</text>
+<rect x="741.1" y="637.0" width="244" height="122" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
+<circle cx="766.1" cy="658.0" r="9.0" style="fill:var(--good)"/><g transform="translate(760.9 652.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="782.1" y="661.9" style="font-size:11px;fill:var(--good);font-weight:600">Takes From the Stock</text>
+<text x="757.1" y="688.0" style="font-size:14px;fill:var(--text);font-weight:600">Unit Files</text>
+<text x="757.1" y="708.0" style="font-size:12px;fill:var(--soft)">At every routine start the installer</text>
+<text x="757.1" y="724.5" style="font-size:12px;fill:var(--soft)">updates changed systemd units and</text>
+<text x="757.1" y="741.0" style="font-size:12px;fill:var(--soft)">restarts their timers.</text>
+<rect x="449.0" y="410.8" width="28.3" height="18" rx="6" style="fill:var(--label)"/><text x="463.1" y="423.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Yes</text>
+<rect x="449.0" y="581.8" width="138.1" height="18" rx="6" style="fill:var(--label)"/><text x="518.0" y="594.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Yes, makes a file old</text>
+<rect x="627.0" y="222.0" width="77.1" height="18" rx="6" style="fill:var(--label)"/><text x="665.5" y="235.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">No, refuses</text>
+<rect x="572.5" y="393.9" width="64.9" height="18" rx="6" style="fill:var(--label)"/><text x="605.0" y="406.9" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">No, holds</text>
+<rect x="339.9" y="784.7" width="77.1" height="18" rx="6" style="fill:var(--label)"/><text x="378.4" y="797.7" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is replaced</text>
+<rect x="612.0" y="679.0" width="77.1" height="18" rx="6" style="fill:var(--label)"/><text x="650.5" y="692.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Are updated</text>
+<rect x="459.0" y="784.7" width="58.8" height="18" rx="6" style="fill:var(--label)"/><text x="488.4" y="797.7" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Corrects</text>
+<rect x="620.7" y="711.0" width="58.8" height="18" rx="6" style="fill:var(--label)"/><text x="650.1" y="724.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Corrects</text>
+<rect x="578.0" y="906.2" width="95.4" height="18" rx="6" style="fill:var(--label)"/><text x="625.7" y="919.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Opens a ticket</text>
+<rect x="590.2" y="854.2" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="625.7" y="867.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
 </g></svg>
