@@ -57,7 +57,7 @@ else
 # The turn may not change its own judge or the state its verdicts are counted from: any of these
 # files it changes is put back from the copies taken here.
   GUARD=$(mktemp -d)
-  # Four of them are tracked, and routine-install.sh owns a tracked file: a merge that lands while
+  # The scripts and the prompt are tracked, and routine-install.sh owns a tracked file: a merge that lands while
   # the turn runs is installed under it, from the checkout the installer compares against. A file
   # that now matches that checkout holds what main holds, which is the only thing the verdicts need
   # of it, so putting the copy taken before the turn back would undo a merge for the minute until
@@ -70,7 +70,8 @@ else
     source=$(awk -F'\t' -v want="$1" '$2 == want {print $1; exit}' "$INSTALL_MANIFEST")
     [ -n "$source" ] && [ -f "$INSTALL_CHECKOUT/$source" ] && cmp -s "$INSTALL_CHECKOUT/$source" "$1"
   }
-  OWN=("$HOME_DIR/routine_review.py" "$HOME_DIR/routine_result.py" /home/sunday/bin/routine-review-run.sh "$PROMPT"
+  OWN=("$HOME_DIR/routine_review.py" "$HOME_DIR/routine_result.py"
+       "$HOME_DIR"/RoutineReview*.py "$HOME_DIR"/RoutineResult*.py /home/sunday/bin/routine-review-run.sh "$PROMPT"
        "$HOME_DIR/routine-history.jsonl" "$HOME_DIR/changes.jsonl"
        "$HOME_DIR/open-ages.json" "$HOME_DIR/changes-rejected.log"
        "$HOME_DIR/lessons-waiting.json" "$HOME_DIR/lessons-dropped.jsonl")
