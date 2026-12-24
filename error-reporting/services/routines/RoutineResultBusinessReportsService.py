@@ -105,18 +105,15 @@ def business_reports(now):
                 if "mac" in (d.get("ok") or []) and "mac" not in (d.get("errors") or {}):
                     mac_read = True
 
-        # the document
         pdf = os.path.join(rdir, "Client Work.pdf")
         log = os.path.join(LOGS, "client-work-%s.log" % stamp)
         ok_pdf = os.path.exists(pdf) and 1 <= pages(pdf) <= 3
         unit(ok_pdf and delivered(pdf, "Client Work.pdf", log, end), "client work: Client Work.pdf not built and saved")
         text = pdf_text(pdf) if ok_pdf else ""
 
-        # sources
         for s in ("github", "supabase", "pi_claude", "live_sites"):
             unit(s in (dg.get("ok") or []) and s not in (dg.get("errors") or {}), "client work: source %s not read" % s)
 
-        # every open request shown
         for r in after.get("requests", []):
             if printable(r):
                 unit(bool(text) and todo_line(r) in text, "client work: %s missing from the PDF" % r["id"])
@@ -160,7 +157,6 @@ def business_reports(now):
                 if printable(b) and not printable(a):
                     unit(a.get("client_id") in msgs, "client work: %s newly hidden with no new text" % rid)
 
-        # the owner's instructions
         try:
             items = load(rdir + "/instructions.json")
         except (OSError, ValueError):
