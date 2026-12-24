@@ -8,6 +8,7 @@ import time
 
 import skill_list
 
+from ClaudeProbeSetupWriteService import CHANGED
 from ClaudeSyncEditService import LESSONS, lift_lessons, prune_agreed, record_synced, superseded, written_here
 from ClaudeSyncMainService import fetch_main, install_now, installed_differs, skip_change_seen
 from ClaudeSyncRemoteService import Offline, remote
@@ -323,8 +324,9 @@ def setup_machine(host, label, source, patterns, removable, shared, apply_on, sy
     extras[side] = set(after[2])
     headings[side] = [h for h in fresh.get("sections") or {} if h != NOTES_HEADING]
     # A copy that didn't take files a ticket. What waits on a Mac mini mid-edit goes next run, and
-    # a kept edit has its own line above.
-    left = [n for n in after[0] + after[1] if n not in waiting and n not in kept]
+    # a kept edit has its own line above; a name edited there since it was listed goes next run too.
+    later = waiting + kept + [n for n, why in done["refused"] if why == CHANGED]
+    left = [n for n in after[0] + after[1] if n not in later]
     if left:
         attention.append("setup differs on %s: %s%s" % (
             label, left[0], " and %d more" % (len(left) - 1) if len(left) > 1 else ""))
