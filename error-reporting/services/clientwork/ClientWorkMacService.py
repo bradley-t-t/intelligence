@@ -34,7 +34,6 @@ def hits_for(text="", handles=()):
                 out.add(cid); break
     return sorted(out)
 
-# contacts
 def contacts():
     """Every contact card with a name, phone or email, for matching clients."""
     paths = glob.glob(H + "/Library/Application Support/AddressBook/Sources/*/AddressBook-v22.abcddb")
@@ -58,7 +57,6 @@ def contacts():
                 c["emails"] = sorted(set(c["emails"] + r["emails"]))
     OUT["contacts"] = [c for c in cards.values() if c["phones"] or c["emails"]]
 
-# texts
 def handle_hits(handles):
     """Which clients a text belongs to, by phone or email only, never by a word."""
     hd = {digits(h) for h in handles if h} | {str(h).lower() for h in handles if h and "@" in str(h)}
@@ -144,7 +142,6 @@ def sessions():
                                             REQ.get("since_sessions", time.time() - 86400 * 7),
                                             ["outlook-mail-filter", "-home-sunday-pipeline"])
 
-# local repos (read only)
 def git(d, *args):
     r = subprocess.run(["/usr/bin/git", "-C", d] + list(args), capture_output=True, text=True, timeout=120)
     return r.stdout if r.returncode == 0 else ""
