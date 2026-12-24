@@ -9,7 +9,7 @@
 <path d="M224.0 661.0L224.0 849.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#session-names-good)"/>
 <path d="M224.0 954.0L224.0 1000.0" style="fill:none;stroke:var(--good);stroke-width:2.4" marker-end="url(#session-names-good)"/>
 <path d="M375.0 598.5L1089.1 598.5Q1099.1 598.5 1099.1 588.5L1099.1 505.0Q1099.1 495.0 1089.1 495.0L346.5 495.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#session-names-loop)"/>
-<path d="M342.0 901.5L1104.1 901.5Q1114.1 901.5 1114.1 891.5L1114.1 485.0Q1114.1 475.0 1104.1 475.0L346.5 475.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#session-names-loop)"/>
+<path d="M375.0 901.5L1104.1 901.5Q1114.1 901.5 1114.1 891.5L1114.1 485.0Q1114.1 475.0 1104.1 475.0L346.5 475.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#session-names-loop)"/>
 <path d="M407.5 755.0L405.2 755.0Q403.0 755.0 403.0 752.8L403.0 628.5Q403.0 618.5 393.0 618.5L375.0 618.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#session-names-loop)"/>
 <path d="M476.3 297.5L346.5 297.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#session-names-loop)"/>
 <path d="M845.1 297.5L715.3 297.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#session-names-loop)"/>
@@ -52,13 +52,13 @@
 <text x="224.0" y="612.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">It refuses to end a turn whose name</text>
 <text x="224.0" y="627.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">breaks the style, up to twice, reading</text>
 <text x="224.0" y="642.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the chat as the Finish Loop does.</text>
-<path class="hex" d="M131.7 858.2Q135.0 852.0 142.0 852.0L306.0 852.0Q313.0 852.0 316.3 858.2L335.7 895.3Q339.0 901.5 335.7 907.7L316.3 944.8Q313.0 951.0 306.0 951.0L142.0 951.0Q135.0 951.0 131.7 944.8L112.3 907.7Q109.0 901.5 112.3 895.3Z" style="fill:var(--box);filter:url(#session-names-lift);stroke:var(--loop);stroke-width:2"/>
-<circle cx="153.0" cy="867.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(147.6 861.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 5h10l5 7-5 7H7l-5-7z"/></g>
-<text x="167.0" y="870.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Gate</text>
+<path class="hex" d="M98.7 858.2Q102.0 852.0 109.0 852.0L339.0 852.0Q346.0 852.0 349.3 858.2L368.7 895.3Q372.0 901.5 368.7 907.7L349.3 944.8Q346.0 951.0 339.0 951.0L109.0 951.0Q102.0 951.0 98.7 944.8L79.3 907.7Q76.0 901.5 79.3 895.3Z" style="fill:var(--box);filter:url(#session-names-lift);stroke:var(--loop);stroke-width:2"/>
+<circle cx="120.0" cy="867.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(114.6 861.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 5h10l5 7-5 7H7l-5-7z"/></g>
+<text x="134.0" y="870.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Gate</text>
 <text x="224.0" y="890.5" text-anchor="middle" style="fill:var(--text);font-size:12px;font-weight:600">Forced Look</text>
-<text x="224.0" y="905.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">After 8 prompts with no</text>
-<text x="224.0" y="920.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">rename, the name must be</text>
-<text x="224.0" y="935.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">set or confirmed again.</text>
+<text x="224.0" y="905.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">After 8 prompts with no rename,</text>
+<text x="224.0" y="920.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">the turn is refused, up to twice,</text>
+<text x="224.0" y="935.5" text-anchor="middle" style="fill:var(--soft);font-size:11px">until the name is set or confirmed.</text>
 <rect x="848.1" y="223.0" width="221" height="99" rx="14" style="fill:var(--box);filter:url(#session-names-lift)"/>
 <circle cx="866.1" cy="238.0" r="9.0" style="fill:var(--loop);fill-opacity:.15"/><g transform="translate(860.7 232.6) scale(0.450)" style="fill:none;stroke:var(--loop);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
 <text x="880.1" y="241.6" style="fill:var(--soft);font-size:10.5px;font-weight:600;letter-spacing:.02em">A Feedback Loop</text>
@@ -90,8 +90,8 @@
 <text x="172.2" y="965.5" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Yes, is renamed</text>
 <rect x="699.7" y="589.5" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="737.0" y="602.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">No, refuses</text>
-<rect x="690.7" y="892.5" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
-<text x="728.0" y="905.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">No, refuses</text>
+<rect x="707.2" y="892.5" width="74.7" height="17" rx="8.5" style="fill:var(--label)"/>
+<text x="744.5" y="905.0" text-anchor="middle" style="fill:var(--text);font-size:10.5px">No, refuses</text>
 <rect x="379.9" y="677.8" width="46.2" height="17" rx="8.5" style="fill:var(--label)"/>
 <text x="403.0" y="690.2" text-anchor="middle" style="fill:var(--text);font-size:10.5px">Copies</text>
 <rect x="365.5" y="288.5" width="91.8" height="17" rx="8.5" style="fill:var(--label)"/>
