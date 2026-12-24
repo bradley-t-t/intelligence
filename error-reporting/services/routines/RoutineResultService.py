@@ -662,7 +662,7 @@ echo "dist_version=$(p "$DIST" version)"; echo "dist_title=$(p "$DIST" title)"; 
 
 def repo_upkeep(now):
     """Due is five standard items for every repo on bradley-t-t and in the TaylorURL org that is not
-    archived (GitHub makes an archived repo read-only, so the routine cannot change it), plus the
+    archived (GitHub makes an archived repo read-only, so the routine cannot change it) or not his, plus the
     TaylorURL profile README. Per repo: (1) branches - no branch other than main that is a day old (26 hours,
     allowing for the hourly run) with no open PR and every commit already in main, and none holding
     commits main lacks unless reported-branches.md settles it by name and head SHA, and main is the
@@ -676,7 +676,7 @@ def repo_upkeep(now):
     public non-archived repo of its owner, every link names a live non-archived repo by its current
     name, it links no gaming repo, has at least two spoilers, and has no em dash or centering. Met is the units in order when counted, read live
     from GitHub; an unreadable answer raises."""
-    import json, re, subprocess, time
+    import json, re, subprocess, sys, time
     from datetime import datetime, timezone
 
     if now.tzinfo is None:
@@ -772,6 +772,10 @@ query($login:String!, $cursor:String) {
             if not page["pageInfo"]["hasNextPage"]:
                 break
             cursor = page["pageInfo"]["endCursor"]
+    # A repo the standard says is not his (NOT_HIS in snapshot.py) is in no unit of this goal.
+    sys.path.insert(0, HOME)
+    from snapshot import NOT_HIS
+    repos = [r for r in repos if r["nameWithOwner"].lower() not in NOT_HIS]
     if len(repos) < 10:
         raise RuntimeError("GitHub listed only %d repos" % len(repos))
     for r in repos:
