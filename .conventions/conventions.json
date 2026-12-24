@@ -3,8 +3,12 @@
   "entry": [],
   "acronyms": ["PSI", "CLI", "MCP", "OSRS"],
   "names": ["Trenton", "Taylor", "Bradley"],
-  "keep": ["error-reporting/vendor"],
+  "keep": ["error-reporting/vendor", ".skills"],
   "keepWhy": {
-    "error-reporting/vendor": "vendored upstream avoid-ai-writing (MIT): replaced wholesale per error-reporting/vendor/ai-writing/VENDOR.txt; installed as ~/bin/ai-writing/ and ~/bin/avoid-ai-writing/"
+    "error-reporting/vendor": "vendored upstream avoid-ai-writing (MIT): replaced wholesale per error-reporting/vendor/ai-writing/VENDOR.txt; installed as ~/bin/ai-writing/ and ~/bin/avoid-ai-writing/",
+    ".skills": "generated output: ClaudeSyncSkillsCopyService.py writes it each hour from the skills on the Mac mini, whose files call each other by these names"
+  },
+  "longWhy": {
+    ".skills": "generated output: a skill's script is copied as it is installed, one file loaded whole"
   }
 }
