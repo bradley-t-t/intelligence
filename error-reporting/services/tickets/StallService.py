@@ -31,6 +31,7 @@ except ImportError:
     import TicketService as tickets
 
 LEDGER = HOME + "/routine-logs/run-ledger.tsv"
+RENAMED = {"daily-maintenance": "portfolio-speed-scores"}
 CENTRAL = ZoneInfo("America/Chicago")
 # This many checks in a row, or days in a row, with nothing changed is a stall.
 CHECKS = 3
@@ -124,6 +125,9 @@ def streaks(lines, fixed):
     ticket was closed as fixed (`fixed`, routine to time) is about what that fix settled, so it does not count."""
     held = {}
     rows = [line.rstrip("\n").split("\t") for line in lines]
+    for part in rows:
+        if len(part) > 1:
+            part[1] = RENAMED.get(part[1], part[1])
     names = {part[1] for part in rows if len(part) >= 6}
     for part in rows:
         if len(part) < 6 or part[2] not in ("ok", "attention"):

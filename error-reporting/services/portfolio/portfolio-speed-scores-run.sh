@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# One daily-maintenance turn, run by cron at 03:00 Pi time (America/Chicago), a quiet hour.
+# One portfolio-speed-scores turn, run by cron at 03:00 Pi time (America/Chicago), a quiet hour.
 # The safety marker is stamped in here, so no runner can start a turn without it.
 set -uo pipefail
 
-ID=daily-maintenance
-PROMPT=/home/sunday/daily-maintenance/daily-maintenance.prompt.md
+ID=portfolio-speed-scores
+PROMPT=/home/sunday/portfolio-speed-scores/portfolio-speed-scores.prompt.md
 LOGS=/home/sunday/routine-logs
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 LOG="$LOGS/$ID-$STAMP.log"

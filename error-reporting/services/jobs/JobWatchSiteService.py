@@ -95,7 +95,7 @@ def site_lists(conf):
     except Unreadable as error:
         raise Unreadable("the portfolio rows in %s: %s" % (repo, str(error)[-200:]))
     portfolio = {bare(u) for u in re.findall(r"""url:\s*['"]([^'"]+)""", text)}
-    lists["Daily Maintenance (the roster `%s` and the portfolio rows in %s)" % (conf["roster"], repo)] = roster | portfolio
+    lists["Portfolio Speed Scores (the roster `%s` and the portfolio rows in %s)" % (conf["roster"], repo)] = roster | portfolio
     return lists
 
 

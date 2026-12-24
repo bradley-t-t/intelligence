@@ -603,7 +603,7 @@
       "goal": "Improve the routines a little every night, with at most five changes, and undo any of its own changes that the run ledger shows did not hold.",
       "stock": "A finding is something wrong with a routine: a defect, or a routine that has drifted from what it should do. The review wants none left and fixes at most five a night.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/routines/RoutineReviewService.py", "intelligence:error-reporting/services/routines/RoutineReviewCloudService.py", "intelligence:error-reporting/services/routines/RoutineReviewCountService.py", "intelligence:error-reporting/services/routines/RoutineReviewGuardService.py", "intelligence:error-reporting/services/routines/RoutineReviewLedgerService.py", "intelligence:error-reporting/services/routines/RoutineReviewLessonService.py", "intelligence:error-reporting/services/routines/RoutineReviewOpenService.py", "intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py", "intelligence:error-reporting/services/routines/RoutineReviewStateService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/services/routines/RoutineReviewVerdictService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReadService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReportsService.py", "intelligence:error-reporting/services/routines/RoutineResultCommandService.py", "intelligence:error-reporting/services/routines/RoutineResultDailyMaintenanceService.py", "intelligence:error-reporting/services/routines/RoutineResultErrorMonitorService.py", "intelligence:error-reporting/services/routines/RoutineResultOneTickBotUpdateService.py", "intelligence:error-reporting/services/routines/RoutineResultRepoUpkeepService.py", "intelligence:error-reporting/services/routines/RoutineResultSystemsDrawingsService.py", "intelligence:error-reporting/services/routines/routine-review-run.sh", "the replaced models check that runs on every intelligence pull request", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt", "~/.claude/scheduled-tasks/routine-watch/", "pi:crontab routine-review"],
+      "files": ["intelligence:error-reporting/services/routines/RoutineReviewService.py", "intelligence:error-reporting/services/routines/RoutineReviewCloudService.py", "intelligence:error-reporting/services/routines/RoutineReviewCountService.py", "intelligence:error-reporting/services/routines/RoutineReviewGuardService.py", "intelligence:error-reporting/services/routines/RoutineReviewLedgerService.py", "intelligence:error-reporting/services/routines/RoutineReviewLessonService.py", "intelligence:error-reporting/services/routines/RoutineReviewOpenService.py", "intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py", "intelligence:error-reporting/services/routines/RoutineReviewStateService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/services/routines/RoutineReviewVerdictService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReadService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReportsService.py", "intelligence:error-reporting/services/routines/RoutineResultCommandService.py", "intelligence:error-reporting/services/routines/RoutineResultPortfolioSpeedService.py", "intelligence:error-reporting/services/routines/RoutineResultErrorMonitorService.py", "intelligence:error-reporting/services/routines/RoutineResultOneTickBotUpdateService.py", "intelligence:error-reporting/services/routines/RoutineResultRepoUpkeepService.py", "intelligence:error-reporting/services/routines/RoutineResultSystemsDrawingsService.py", "intelligence:error-reporting/services/routines/routine-review-run.sh", "the replaced models check that runs on every intelligence pull request", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt", "~/.claude/scheduled-tasks/routine-watch/", "pi:crontab routine-review"],
       "checked": "2026-12-24",
       "now": {
         "nodes": [
@@ -760,7 +760,7 @@
       "now": {
         "nodes": [
           ["rep", "Error Reporter\nIt files each new browser\nerror once, and holds back\none a ticket ruled out.", 0, 3],
-          ["maint", "Daily Maintenance\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 2, 3],
+          ["maint", "Portfolio Speed Scores\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 2, 3],
           ["tool", "Tooling Tickets\nOther systems file their\nfaults and failing jobs here.", 1, 0, "part", ["systems-directory", "ship", "file-conventions", "agent-coordination", "nightly-review"]],
           ["q", "Open Tickets", 2, 1, "stock"],
           ["turn", "Error Monitor Turn\nIt runs every 10 minutes when\na ticket waits, and lands each\nfix through Ship.", 3, 2, "part", "ship"],
@@ -804,7 +804,7 @@
           "why": "Work that keeps being checked and never moves now gets every way of fixing it tried, because it used to be checked again forever, so only what truly needs you reaches you.",
           "nodes": [
             ["rep", "Error Reporter\nIt files each new browser\nerror once, and holds back\none a ticket ruled out.", 0, 3],
-            ["maint", "Daily Maintenance\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 2, 3],
+            ["maint", "Portfolio Speed Scores\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 2, 3],
             ["tool", "Tooling Tickets\nOther systems file their\nfaults and failing jobs here.", 1, 0, "part", ["systems-directory", "ship", "file-conventions", "agent-coordination", "nightly-review"]],
             ["q", "Open Tickets", 2, 1, "stock"],
             ["turn", "Error Monitor Turn\nIt runs every 10 minutes when\na ticket waits, and lands each\nfix through Ship.", 3, 2, "part", "ship"],
@@ -845,7 +845,7 @@
           "why": "Landing lessons left open past two nights now join the queue, because the nightly review hands them over, so they get fixed instead of waiting on nobody.",
           "nodes": [
             ["rep", "Error Reporter\nIt files each new browser\nerror once, and holds back\none a ticket ruled out.", 0, 2],
-            ["maint", "Daily Maintenance\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 0, 0],
+            ["maint", "Portfolio Speed Scores\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 0, 0],
             ["tool", "Tooling Tickets\nOther systems file their\nfaults and failing jobs here.", 0, 1, "part", ["systems-directory", "ship", "file-conventions", "agent-coordination"]],
             ["q", "Open Tickets", 1, 1, "stock"],
             ["turn", "Error Monitor Turn\nIt runs every 10 minutes when\na ticket waits, and lands each\nfix through Ship.", 2, 1, "part", "ship"],
@@ -886,7 +886,7 @@
           "why": "A parked ticket is now retried every 12 hours, because the wait used to double up to a week, so a stuck ticket is picked up again within 12 hours of being unblocked.",
           "nodes": [
             ["rep", "Error Reporter\nIt files each new browser\nerror once, and holds back\none a ticket ruled out.", 0, 2],
-            ["maint", "Daily Maintenance\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 0, 0],
+            ["maint", "Portfolio Speed Scores\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 0, 0],
             ["tool", "Tooling Tickets\nThe systems judge, Ship Watch,\nDaily Maintenance, File Conventions\nand the wait guard's count file\nfaults and failing jobs.", 0, 1, "part", ["systems-directory", "ship", "file-conventions", "agent-coordination"]],
             ["q", "Open Tickets", 1, 1, "stock"],
             ["turn", "Error Monitor Turn\nIt runs every 10 minutes when\na ticket waits, and lands each\nfix through Ship.", 2, 1, "part", "ship"],
@@ -5370,7 +5370,7 @@
       "goal": "Keep the PageSpeed score shown on every taylorurl.com portfolio row equal to what that site really scores, and raise any site that falls under 95.",
       "stock": "A stale score is a portfolio row's mobile or desktop PageSpeed figure that differs from what its site scores now. The system wants none.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/maintenance/", "intelligence:error-reporting/constants/maintenance/daily-maintenance.prompt.txt", "pi:crontab daily-maintenance", "TaylorURL/taylorurl-com:src/constants/portfolio/PortfolioConstants.js", "TaylorURL/taylorurl-com:src/constants/portfolio/portfolio-provenance.json", "pi:~/daily-maintenance/lessons.md", "pi:~/scratch/ (made by a run)"],
+      "files": ["intelligence:error-reporting/services/portfolio/", "intelligence:error-reporting/constants/portfolio/portfolio-speed-scores.prompt.txt", "pi:crontab portfolio-speed-scores", "TaylorURL/taylorurl-com:src/constants/portfolio/PortfolioConstants.js", "TaylorURL/taylorurl-com:src/constants/portfolio/portfolio-provenance.json", "pi:~/portfolio-speed-scores/lessons.md", "pi:~/scratch/ (made by a run)"],
       "checked": "2026-12-24",
       "now": {
         "nodes": [

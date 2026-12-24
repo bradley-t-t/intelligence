@@ -4,7 +4,7 @@
 # Run each job through routine-run.py or the watchdog reports it. The exempt list lives only in
 # EXEMPT in services/routines/RoutineWatchdogService.py; a copy here would go stale.
 */10 * * * *  /home/sunday/bin/routine-run.py error-monitor -- /home/sunday/bin/error-monitor-tick.sh
-0 3 * * *    /home/sunday/bin/routine-run.py daily-maintenance -- flock -n -E 75 /home/sunday/routine-logs/daily-maintenance.lock /home/sunday/bin/daily-maintenance-run.sh
+0 3 * * *    /home/sunday/bin/routine-run.py portfolio-speed-scores -- flock -n -E 75 /home/sunday/routine-logs/portfolio-speed-scores.lock /home/sunday/bin/portfolio-speed-scores-run.sh
 */5 * * * *   /home/sunday/bin/routine-run.py repair-sweep -- /home/sunday/bin/routine-repair-sweep.sh >> /home/sunday/routine-logs/repair-sweep.log 2>&1
 20 * * * *    /home/sunday/bin/routine-run.py speech-audit -- flock -n -E 75 /home/sunday/routine-logs/speech-audit.lock /home/sunday/bin/speech-audit-run.sh
 * * * * *     /home/sunday/bin/routine-run.py voice-autodeploy -- flock -n -E 75 /home/sunday/routine-logs/voice-autodeploy.lock /home/sunday/bin/voice-autodeploy.sh >> /home/sunday/routine-logs/voice-autodeploy.log 2>&1

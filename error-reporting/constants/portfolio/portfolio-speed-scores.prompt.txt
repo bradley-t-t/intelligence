@@ -5,7 +5,7 @@ HOW THIS ENVIRONMENT WORKS (verified, do not rediscover it):
 - The PageSpeed API key is in CryptoFort as `google-pagespeed-api-key`. Every call that needs it goes through `~/bin/with-credential.py google-pagespeed-api-key=GOOGLE_PAGESPEED_API_KEY -- <command>`, so the key reaches the child's environment and is written nowhere. Never print, echo or file the value.
 - gh is installed and authenticated as the owner. Use it for every ticket, PR, review, and merge.
 - The endpoint is https://www.googleapis.com/pagespeedonline/v5/runPagespeed. `category=performance` is what the row quotes; pass `strategy=mobile` for one reading and `strategy=desktop` for the other. The performance score comes back at `lighthouseResult.categories.performance.score` as a fraction; the row stores it as a whole number out of 100.
-- Read /home/sunday/daily-maintenance/lessons.md before step 0. It holds what earlier runs showed, one line each. If it is missing, go on without it.
+- Read /home/sunday/portfolio-speed-scores/lessons.md before step 0. It holds what earlier runs showed, one line each. If it is missing, go on without it.
 - Never edit lessons.md yourself. When this run learns something a later run needs that neither this prompt nor lessons.md says, print it as one line `LESSON: <one sentence>` before the status line; the nightly review moves it into lessons.md.
 
 HOW TO RUN WORK THAT OUTLASTS ONE COMMAND. Measuring seventeen sites takes half an hour and no single command may run that long, so the shape of the run decides whether any of it survives.
@@ -48,7 +48,7 @@ git grep -l 'export const PORTFOLIO_PROJECTS' -- 'src/**'
 git ls-files '*portfolio-provenance.json'
 ```
 
-Measure and write against what that finds, and file the correction in the same run so the next one does not repeat the search: `tickets issue create --repo bradley-t-t/intelligence --label tooling --title 'Daily maintenance: <the old path> has moved to <the new path>' --body '<both paths and the command that found them>'`. The npm scripts are the stable handle and they came through the last move unchanged, so lean on `npm run check:portfolio-scores` and `npm run write:portfolio-provenance` rather than on anything that needs a literal path.
+Measure and write against what that finds, and file the correction in the same run so the next one does not repeat the search: `tickets issue create --repo bradley-t-t/intelligence --label tooling --title 'Portfolio speed scores: <the old path> has moved to <the new path>' --body '<both paths and the command that found them>'`. The npm scripts are the stable handle and they came through the last move unchanged, so lean on `npm run check:portfolio-scores` and `npm run write:portfolio-provenance` rather than on anything that needs a literal path.
 
 Neither list contains the other and both have held sites the other did not, so read the two lists rather than recall them - the difference moves whenever a site is sold, launched or retired, and a name written into this prompt is right only on the day it was written. Print today's difference before you measure anything, so a site added to one list since is not missed:
 

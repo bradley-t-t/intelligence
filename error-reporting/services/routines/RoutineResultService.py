@@ -20,7 +20,7 @@ import json
 import sys
 
 from RoutineResultBusinessReportsService import business_reports
-from RoutineResultDailyMaintenanceService import daily_maintenance
+from RoutineResultPortfolioSpeedService import portfolio_speed_scores
 from RoutineResultErrorMonitorService import error_monitor
 from RoutineResultOneTickBotUpdateService import onetickbot_update
 from RoutineResultRepoUpkeepService import repo_upkeep
@@ -29,7 +29,7 @@ from RoutineResultSystemsDrawingsService import systems_drawings_check
 # The counts, by the routine name the run ledger keeps.
 COUNTS = {
     "business-reports": business_reports,
-    "daily-maintenance": daily_maintenance,
+    "portfolio-speed-scores": portfolio_speed_scores,
     "error-monitor": error_monitor,
     "onetickbot-update": onetickbot_update,
     "repo-upkeep": repo_upkeep,

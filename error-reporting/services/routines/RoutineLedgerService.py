@@ -130,12 +130,16 @@ def _shared_lock():
             return None
 
 
+# A renamed routine keeps its old ledger rows: they read as the new id.
+RENAMED = {"daily-maintenance": "portfolio-speed-scores"}
+
+
 def _parse(line: str) -> dict | None:
     parts = line.rstrip("\n").split("\t")
     if len(parts) < 5:
         return None
     try:
-        return {"start": _epoch(parts[0]), "id": parts[1], "outcome": parts[2],
+        return {"start": _epoch(parts[0]), "id": RENAMED.get(parts[1], parts[1]), "outcome": parts[2],
                 "exit": int(parts[3]), "seconds": float(parts[4]),
                 "reason": parts[5] if len(parts) > 5 else ""}
     except ValueError:
