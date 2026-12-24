@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Counts what is left of a thing the owner had removed, in the places this Pi can already read.
 
-Driven by removed.tsv beside it, one line per entry of his Removed things note: a line lands by pull
+Driven by removed.tsv beside it, one line per entry of the owner's Removed things note: a line lands by pull
 request, so the system that sweeps is never the one that decides what counts as removed. This reading
 removes nothing - it says, per line, how many hits are left and where. With `hand-over`, which Device
 Guard runs after each pass, it also keeps the count per line in removed-state.json and hands each new
