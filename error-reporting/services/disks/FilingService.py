@@ -84,7 +84,7 @@ def free_place(path):
 
 
 def rename_new(source, target):
-    """Renames source to target, raising FileExistsError when target is taken: a plain POSIX rename replaces it."""
+    """Renames source to target. On a Mac or Windows a taken target raises FileExistsError; on Linux it is replaced."""
     if sys.platform != "darwin":
         os.rename(source, target)
         return
