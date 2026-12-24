@@ -9,7 +9,8 @@ const ROUTES = { 'another-machine': 'Another Computer', 'another-sign-in': 'Anot
 const HELD_FOR = 24 * 60 * 60 * 1000, inSession = v => !!v.session && v.session.kind === 'fix' && Date.now() - new Date(v.session.at) < HELD_FOR;
 // The codes a call to the local server gives where the page has no way to reach one, which no second try changes.
 const NO_SERVER = new Set(['server_not_connected', 'not_granted', 'not_in_manifest', 'bad_request', 'blocked_by_policy', 'capability_disabled', 'capability_removed', 'held_export']);
-const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v); };
+const isAnswered = v => !!v.answer && (v.answered_ask === undefined || v.answered_ask === String(v.asked || ''));
+const waits = d => { const v = d.data() || {}; return !isAnswered(v) && !inSession(v); };
 (async () => {
   const list = $('alertlist'), badge = $('alertn');
   const fail = (text, short) => { list.replaceChildren(blank('cloud-off', text)); need('alerts', 'off', '–', short || text); icons(); };
@@ -39,7 +40,7 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
   }
   // An answered alert is done, so it leaves the page as soon as its answer is saved.
   const answer = (d, word) => change(d, async () => {
-    await save(d, { answer: word, words: (written.get(d.id) || '').trim().slice(0, 1000), answered: today() }); written.delete(d.id);
+    await save(d, { answer: word, words: (written.get(d.id) || '').trim().slice(0, 1000), answered: today(), answered_ask: String((d.data() || {}).asked || '') }); written.delete(d.id);
   }, 'The answer was not saved. Try again.');
   // Says what stopped a session from starting. Where the page has no local server, the buttons become links from here on.
   function unstarted(e) {
@@ -167,7 +168,7 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
   };
   function onCards() {
     const count = {}, live = new Set(alerts.filter(waits).map(d => d.data().system));
-    [...stalls.map(v => v.system || v.routine), ...alerts.filter(d => !(d.data() || {}).answer).map(d => (d.data() || {}).system)].forEach(slug => { if (slug) count[slug] = (count[slug] || 0) + 1; });
+    [...stalls.map(v => v.system || v.routine), ...alerts.filter(d => !isAnswered(d.data() || {})).map(d => (d.data() || {}).system)].forEach(slug => { if (slug) count[slug] = (count[slug] || 0) + 1; });
     cards.forEach(c => {
       const row = c.querySelector('.card-f'), old = row.querySelector('.f-stall'), n = count[c.dataset.open];
       if (old) old.remove();
@@ -177,7 +178,7 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
   function draw() {
     const by = key => (a, b) => String((a.data() || {})[key] || '').localeCompare(String((b.data() || {})[key] || ''));
     const open = alerts.filter(waits).sort(by('asked')), n = open.length;
-    const doing = alerts.filter(d => !(d.data() || {}).answer && inSession(d.data() || {})).sort(by('asked'));
+    const doing = alerts.filter(d => !isAnswered(d.data() || {}) && inSession(d.data() || {})).sort(by('asked'));
     const down = (broken || []).map(routine), hurt = down.filter(waits), total = n + hurt.length;
     badge.textContent = total; badge.hidden = !total;
     need('alerts', total ? 'live' : 'calm', total, [n && n + plural(n, ' needs an answer', ' need an answer'), hurt.length && hurt.length + plural(hurt.length, ' routine is not working', ' routines are not working')].filter(Boolean).join(', ') + (total ? '.' : 'Nothing needs you.'));

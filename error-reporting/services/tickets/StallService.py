@@ -405,7 +405,8 @@ def answer_one(ident, document):
     said = tickets.comments([row["number"]])[row["number"]]
     alert = alert_of(said)
     # An answer to an earlier ask is not an answer to this one.
-    if row["state"] != "open" or not alert or document.get("asked") != alert["asked"]:
+    if row["state"] != "open" or not alert or document.get("asked") != alert["asked"] \
+            or document.get("answered_ask", alert["asked"]) != alert["asked"]:
         return False
     asked = max(at for at, comment in enumerate(said) if block(comment["body"], "alert"))
     noted = any(comment["body"].startswith(ANSWERED) for comment in said[asked:])
