@@ -5769,11 +5769,40 @@
       "goal": "One page tells you in plain words whether every routine is working, names only the ones that are seriously broken, and is never more than 5 minutes behind.",
       "stock": "An unreported night is a day that has ended whose recap of every routine's status is not on the Systems Index yet. The system wants none.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/routines/RoutineRecapService.py", "pi:crontab routine-recap", "pi:crontab index-live", "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py", "intelligence:error-reporting/constants/routines/routine-recap.prompt.txt", "intelligence:error-reporting/constants/routines/index-live.prompt.txt", "pi:~/index-save/live.json (made by a run)", "intelligence:error-reporting/services/systems/SystemsPage.html", "intelligence:error-reporting/services/systems/page/RecapList.js", "the routine-recap line of installed.tsv"],
+      "files": ["intelligence:error-reporting/services/routines/RoutineRecapService.py", "pi:crontab routine-recap", "pi:crontab index-live", "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py", "intelligence:error-reporting/constants/routines/routine-recap.prompt.txt", "intelligence:error-reporting/constants/routines/index-live.prompt.txt", "pi:~/index-save/live.json (made by a run)", "intelligence:error-reporting/services/systems/SystemsPage.html", "intelligence:error-reporting/services/systems/page/RecapList.js", "intelligence:error-reporting/services/systems/page/RoutineHealth.js", "the run reports the claude.ai and Claude app routines write to the page's store", "the routine-recap line of installed.tsv"],
       "checked": "2026-12-24",
       "prior": [
         {
-          "until": "2026-12-24",
+          "until": "2026-12-24T08:05",
+          "why": "Routines that run in Claude now post their own result to Alerts as they finish, because a daily check brought it a day late, so a fixed one clears itself and a silent one shows.",
+          "nodes": [
+            ["day", "Each Day Ends\nEvery midnight leaves one more day\nthat needs its recap.", 0, 0],
+            ["nights", "Unreported Nights\nA day that has ended with no\nrecap on the Systems Index.", 1, 0, "stock"],
+            ["task", "Routine Recap Job\nFrom 12:15 to 3:15 AM a\nsession on the Pi reads\neach routine's results and\nwrites the day's recap.", 2, 0],
+            ["page", "Daily Recap on the Systems Index\nEach day shows a summary and the\nroutines that need attention.", 3, 0, "part", "systems-directory"],
+            ["retry", "Hourly Retry\nA run that fails leaves\nthe day unwritten, and the\nnext hourly run writes it.", 1, 1, "check"],
+            ["ledger", "Ledger Read\nEvery routine comes from\nthe run ledger, so a new\none is included on its own.", 2, 1, "check"],
+            ["rule", "Minute Check\nEvery minute a script compares\nthe page with every routine and\nalert, and writes what changed.", 2, 1, "check", "routine-usage"],
+            ["verdict", "Verdict Check\nA routine the ledger calls\ngood while it has an open\nfailure ticket is flagged.", 2, 1, "check", "error-tickets"],
+            ["readback", "Read Back\nEach saved day is read\nback from the page before\nthe run counts as done.", 3, 1, "check"],
+            ["cap", "Thirty Day Cap\nDays older than 30 are\ndeleted on every run.", 3, 1, "check"],
+            ["door", "Failure Door\nA run that fails, never starts or\nsaves nothing opens a ticket.", 2, 2, "check", "routine-failure-door"]
+          ],
+          "edges": [
+            ["day", "nights", "Adds"],
+            ["nights", "task", "Is written"],
+            ["task", "page", "Saves"],
+            ["retry", "task", "Tries again", "info"],
+            ["ledger", "task", "Feeds", "info"],
+            ["rule", "page", "Corrects", "info"],
+            ["verdict", "task", "Compares", "info"],
+            ["readback", "page", "Confirms", "info"],
+            ["cap", "page", "Trims", "info"],
+            ["task", "door", "Fails", "info"]
+          ]
+        },
+        {
+          "until": "2026-12-24T07:31",
           "why": "Alerts now shows a routine as failing or fixed within 5 minutes, because it waited for the nightly recap and some fixes never cleared, so what you see there is what is true now.",
           "nodes": [
             ["day", "Each Day Ends\nEvery midnight leaves one more day\nthat needs its recap.", 0, 0],
@@ -5829,35 +5858,6 @@
             ["cap", "page", "Trims", "info"],
             ["task", "door", "Fails", "info"]
           ]
-        },
-        {
-          "until": "2026-12-21T20:00",
-          "why": "Sunday now writes the recap instead of the Claude app on the Mac, because a sleeping Mac missed nights and every try left a chat, so each morning has its recap and no chat.",
-          "nodes": [
-            ["day", "Each Day Ends\nEvery midnight leaves one more day\nthat needs its recap.", 0, 0],
-            ["nights", "Unreported Nights\nA day that has ended with no\nrecap on the Systems Index.", 1, 0, "stock"],
-            ["task", "Routine Recap Task\nFrom 12:15 to 3:15 AM the Mac\nreads each routine's results\nand writes the day's recap.", 2, 0],
-            ["page", "Daily Recap on the Systems Index\nEach day shows a summary and the\nroutines that need attention.", 3, 0, "part", "systems-directory"],
-            ["retry", "Hourly Retry\nA run that fails leaves\nthe day unwritten, and the\nnext hourly run writes it.", 1, 1, "check"],
-            ["ledger", "Ledger Read\nEvery routine comes from\nthe run ledger, so a new\none is included on its own.", 2, 1, "check"],
-            ["rule", "Broken Rule\nA script, not the writer, calls\na routine broken when its runs\nkeep failing or it goes silent.", 2, 1, "check"],
-            ["verdict", "Verdict Check\nA routine the ledger calls\ngood while it has an open\nfailure ticket is flagged.", 2, 1, "check"],
-            ["readback", "Read Back\nEach saved day is read back and\nchecked before the run notes\nitself done.", 3, 1, "check"],
-            ["cap", "Thirty Day Cap\nDays older than 30 are\ndeleted on every run.", 3, 1, "check"],
-            ["door", "Failure Door\nA run that fails, or no word from the\ntask for 30 hours, opens a ticket.", 2, 2, "check", "routine-failure-door"]
-          ],
-          "edges": [
-            ["day", "nights", "Adds"],
-            ["nights", "task", "Is written"],
-            ["task", "page", "Saves"],
-            ["retry", "nights>task", "Tries again", "info"],
-            ["ledger", "task", "Feeds", "info"],
-            ["rule", "task", "Sets broken", "info"],
-            ["verdict", "task", "Compares", "info"],
-            ["readback", "page", "Confirms", "info"],
-            ["cap", "page", "Trims", "info"],
-            ["task", "door", "Fails", "info"]
-          ]
         }
       ],
       "now": {
@@ -5872,7 +5872,8 @@
           ["verdict", "Verdict Check\nA routine the ledger calls\ngood while it has an open\nfailure ticket is flagged.", 2, 1, "check", "error-tickets"],
           ["readback", "Read Back\nEach saved day is read\nback from the page before\nthe run counts as done.", 3, 1, "check"],
           ["cap", "Thirty Day Cap\nDays older than 30 are\ndeleted on every run.", 3, 1, "check"],
-          ["door", "Failure Door\nA run that fails, never starts or\nsaves nothing opens a ticket.", 2, 2, "check", "routine-failure-door"]
+          ["door", "Failure Door\nA run that fails, never starts or\nsaves nothing opens a ticket.", 2, 2, "check", "routine-failure-door"],
+          ["own", "Own Run Report\nA routine run by Claude posts its\nresult as it ends. Without it, a\nfailure shows up to a day late.", 3, 2, "miss"]
         ],
         "edges": [
           ["day", "nights", "Adds"],
@@ -5884,7 +5885,8 @@
           ["verdict", "task", "Compares", "info"],
           ["readback", "page", "Confirms", "info"],
           ["cap", "page", "Trims", "info"],
-          ["task", "door", "Fails", "info"]
+          ["task", "door", "Fails", "info"],
+          ["own", "page", "Not yet posted", "miss"]
         ]
       }
     },

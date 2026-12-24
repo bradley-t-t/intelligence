@@ -149,6 +149,7 @@ def main():
             "runs_day": sum(1 for at, _, _ in runs if start <= at < end),
             "last_at": newest_at.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "last_outcome": newest,
+            "noted": rid in limits,
             "reason": reason if status != "good" else "",
             "bad_in_a_row": streak,
             "open_tickets": [t["number"] for t in tickets],

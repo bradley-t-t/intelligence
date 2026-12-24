@@ -1,6 +1,7 @@
 /* Daily Recap: recap/<YYYY-MM-DD> in the page's store, one document a day, which the Routine Recap job on the Pi writes
    between midnight and 4 AM: a summary and the routines that need attention. health/latest holds the routines that are not
-   working now: a check on the Pi every minute rewrites it when that changes. A routine the newest recap named that is not in
+   working now: a check on the Pi every minute rewrites it when that changes. runs/<routine>
+   holds the newest run of each routine that runs off the Pi, written by that run as it ends. A routine the newest recap named that is not in
    it has recovered. Until it loads, the newest recap stands in for it. */
 (async () => {
   const list = $('recaplist');
@@ -28,10 +29,10 @@
   function draw() {
     const days = docs.map(d => d.data() || {}).filter(v => isDay(v.day)).sort((a, b) => b.day.localeCompare(a.day));
     recaps = days;
-    if (!days.length) { broken = named(health); list.replaceChildren(blank('calendar-x', 'No recap has been written yet.')); need('recap', 'calm', '0', 'No recap has been written yet.'); icons(); drawAlerts(); return; }
+    if (!days.length) { broken = notWorking(health); list.replaceChildren(blank('calendar-x', 'No recap has been written yet.')); need('recap', 'calm', '0', 'No recap has been written yet.'); icons(); drawAlerts(); return; }
     const [newest] = days, hurt = named(newest), all = Number((newest.counts || {}).total) || 0, last = newest.day >= back(new Date().toLocaleDateString('en-CA'), 1);
     const count = Number((health || {}).total) || all;
-    broken = health ? named(health) : hurt; fine = count ? count - broken.length : null;
+    broken = health ? notWorking(health) : hurt; fine = count ? count - broken.length : null;
     nights = [...Array(9)].map((_, i) => back(newest.day, 8 - i)).map(day => ({ day, v: days.find(v => v.day === day) || null }));
     need('recap', broken.length ? 'live' : 'calm', broken.length, health ? (broken.length ? 'Something is seriously broken now.' : 'Every routine is working now.') : (broken.length ? 'Something is seriously broken as of ' : 'All good as of ') + dayName(newest.day) + '.');
     const kept = nights.filter(t => t.v), seenAt = [];
@@ -55,5 +56,7 @@
   try {
     db.collection('recap').onSnapshot(snap => { clearTimeout(timer); docs = snap.docs || []; draw(); }, wrong);
     db.doc('health/latest').onSnapshot(snap => { const v = snap.exists ? snap.data() : null; health = v && Array.isArray(v.attention) ? v : null; if (docs.length) draw(); }, () => { /* The newest recap then stands in for it. */ });
+    db.collection('runs').onSnapshot(snap => { reports.clear(); (snap.docs || []).forEach(d => reports.set(d.id, d.data() || {})); if (docs.length) draw(); }, () => { /* health/latest then stands on its own. */ });
+    setInterval(() => { if (docs.length && health && key(notWorking(health).map(n => n.id).join()) !== key(broken.map(n => n.id).join())) draw(); }, 60000);
   } catch (e) { wrong(); }
 })();
