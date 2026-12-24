@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
 """One hold, shared by every routine, for a cause that is not any one routine's fault.
 
-On 2026-12-10 a single account limit failed seven routines. Each one judged itself alone, so it
-read the limit as its own breakage: seven tickets, nine repair turns that met the same wall, and
-eleven emails telling the owner his automatic fixes had crashed. The repair turns alone spent the
-week's allowance, and the cause was outside all of them.
-
-Each routine holding its own state cannot see that. This module is the piece that can: one file
-both sides read, written when a shared cause is recognised and read at the door before a run
-starts. While it holds, `routine-run.py` skips the run (exit 75, a `skip` line in the ledger), so
-no turn starts and nothing is spent. One ticket is filed and one email sent for the cause itself.
+A routine that judges a shared cause alone reads it as its own breakage, so one cause becomes a
+ticket, a repair turn and an email for each routine. One file, written when a shared cause is
+recognised and read at the door before a run starts, stops that. While it holds, `routine-run.py`
+skips the run (exit 75, a `skip` line in the ledger), so nothing is spent. One ticket is filed and
+one email sent for the cause itself.
 
 Two things trip it, and the second is the one that matters. The first is the account's own limit by
 any wording, which `routine-deliver.py` already recognises. The second reads no wording at all: when
@@ -23,7 +19,7 @@ one's ticket and email, with no repair turn, until a folded routine runs clean o
 
 Folding three unrelated failures into one cause is the risk that buys this. It is bounded: the
 owner still hears, once, and the email names every routine folded in, so nothing goes quiet. An
-unrecognised cause holds for THIRTY_MINUTES only, so a wrong fold costs each routine one slot.
+unrecognised cause holds for UNKNOWN_SECONDS only, so a wrong fold costs each routine one slot.
 """
 import contextlib
 import fcntl
