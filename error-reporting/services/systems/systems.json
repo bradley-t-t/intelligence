@@ -4035,7 +4035,7 @@
       "goal": "Keep track of every change a client asked for until it is done, and show the owner each morning what is still open.",
       "stock": "An open client request is a change a client asked for that is not done with proof, such as a commit or the live site, and not dropped. The system wants none.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/clientwork/", "intelligence:error-reporting/constants/clientwork/", "intelligence:error-reporting/utils/clientwork/ClientWorkUtility.py", "pi:~/client-work/ (installed from the repository)", "pi:~/bin/client-work-run.sh (installed from the repository)", "intelligence:error-reporting/services/reports/business-reports-run.sh", "pi:crontab business-reports", "pi:crontab client-work-catchup", "pi:~/client-work/requests.json (made by a run)"],
+      "files": ["intelligence:error-reporting/services/clientwork/", "intelligence:error-reporting/constants/clientwork/", "pi:~/client-work/ (installed from the repository)", "pi:~/bin/client-work-run.sh (installed from the repository)", "intelligence:error-reporting/services/reports/business-reports-run.sh", "pi:crontab business-reports", "pi:crontab client-work-catchup", "pi:~/client-work/requests.json (made by a run)"],
       "checked": "2026-12-24",
       "now": {
         "nodes": [
