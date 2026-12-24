@@ -1,5 +1,7 @@
 """How Job Watch looks at a system's real result: facts read from outside the system, for the rules to judge."""
 import datetime
+import glob
+import hashlib
 import json
 import os
 import re
@@ -57,6 +59,13 @@ print(json.dumps({"the reply style": mark(("output-styles", "*.md")), "the finis
                   "the memory notes": mark(("memory-notes", "*.md")), "free": round(100 * disk.free / disk.total)}))
 """
 
+SKILLS = r"""
+import glob, hashlib, json, os
+print(json.dumps({os.path.basename(os.path.dirname(path)): [text.count(b"\n"), hashlib.sha256(text).hexdigest()[:12]]
+                  for path in glob.glob(os.path.expanduser("~/.claude/skills/*/SKILL.md")) for text in [open(path, "rb").read()]}))
+"""
+CHECKOUT = os.path.expanduser("~/routine-install/intelligence")
+
 
 def on(host, script):
     """What a script prints when a computer runs it, or None when a computer that may sleep does not answer."""
@@ -83,7 +92,30 @@ def machines():
 
 def setup(_):
     held = machines()
-    return {part: {name: facts[part] for name, facts in held.items()} for part in held["the Pi"] if part != "free"}
+    alike = {part: {name: facts[part] for name, facts in held.items()} for part in held["the Pi"] if part != "free"}
+    return dict(alike, **skills())
+
+
+def skills():
+    """The skills as the Mac mini, this repository's public copy and Systemizer hold them. The copy leaves out clients'
+    names, which never changes how many lines a skill has, so it is compared by that."""
+    mini, public = on(MINI, SKILLS), {}
+    for path in glob.glob(os.path.join(CHECKOUT, ".skills", "*", "SKILL.txt")):
+        with open(path, "rb") as handle:
+            public[os.path.basename(os.path.dirname(path))] = handle.read().count(b"\n")
+    out = {"the public copy of the skills": {
+        "the Mac mini": " ".join("%s:%d" % (name, facts[0]) for name, facts in sorted(mini.items())),
+        "GitHub": " ".join("%s:%d" % one for one in sorted(public.items()))}}
+    with open(os.path.join(CHECKOUT, "error-reporting/services/systems/engine.txt")) as handle:
+        pin = handle.read().strip()
+    for name in ("system", "systems"):
+        done = subprocess.run(["gh", "api", "repos/bradley-t-t/systemizer/contents/.skills/%s/SKILL.txt?ref=%s" % (name, pin),
+                               "-H", "Accept: application/vnd.github.raw"], capture_output=True, timeout=60)
+        if done.returncode:
+            raise Unreadable("Systemizer's %s skill: %s" % (name, done.stderr.decode()[:200]))
+        out["the /%s skill" % name] = {"the Mac mini": (mini.get(name) or [0, "missing"])[1],
+                                       "Systemizer": hashlib.sha256(done.stdout).hexdigest()[:12]}
+    return out
 
 
 def space(conf):
