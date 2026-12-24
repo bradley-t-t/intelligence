@@ -162,6 +162,9 @@ def lend_github_login() -> None:
 def daemon() -> int:
     jobs_dir()
     for left in jobs_dir().glob("*.running"):
+        if left.with_suffix(".ok").exists():
+            left.unlink()
+            continue
         finish(left, {"exit": 1, "stdout": "", "stderr": "the agent restarted while this command ran, so it may have "
                                                          "finished; check before running it again\n"})
     threading.Thread(target=lend_github_login, daemon=True).start()
