@@ -13,20 +13,18 @@ The chart stays the record of what a system lacks. The ticket is what puts that 
 Loop Builder, and its age is what the gap count reads. Only the chart closes a ticket: a builder that
 says it is done changes nothing here until the judge draws the box as a feedback loop.
 
-The receipt is how `gap` learns what `sync` did seconds earlier. A list read right after a write
-can be behind it, and a gap count that read one reported a missing loop as unticketed when its ticket
-already existed. `sync` writes the ticket it found or opened for every missing loop to
-the receipt, and `gap` reads a receipt less than RECEIPT_FRESH old as the open tickets instead of the
-list, naming every key the two disagree on. An older receipt, or none, masks nothing: `gap` falls back
-to the list, so a ticket closed by hand still reads as unticketed the next day.
+The receipt is how `gap` learns what `sync` did seconds earlier. A list read right after a write can be behind
+it. `sync` writes the ticket it found or opened for every missing loop to the receipt, and `gap` reads a
+receipt less than RECEIPT_FRESH old as the open tickets instead of the list, naming every key the two disagree
+on. An older receipt, or none, masks nothing: `gap` falls back to the list, so a ticket closed by hand still
+reads as unticketed the next day.
 
-One ticket per box needs two things of `sync`, because two routines call it from their own checkouts
-under their own locks - the systems judge, which syncs once its turn has ended, and the Loop Builder every ten minutes, which syncs as it starts. Nothing in either lock keeps
-them off each other, and on 2026-12-09 at 01:00 they both read the list before either had written and
-each opened a ticket for all four missing boxes. So `sync` and `gap` hold one machine-wide lock, SYNC_DIR
-/ "lock", for as long as they run; and `sync` records every ticket it opens in SYNC_DIR / "created.json",
-which the next `sync` reads as open alongside the list. An entry older than RECEIPT_FRESH is dropped, so a ticket closed by hand is opened again
-within the hour exactly as before."""
+One ticket per box needs two things of `sync`, because the systems judge and the Loop Builder call it from
+their own checkouts under their own locks. Two syncs that both read the list before either writes would each
+open a ticket for the same box, so `sync` and `gap` hold one machine-wide lock, SYNC_DIR / "lock", for as long
+as they run. `sync` also records every ticket it opens in SYNC_DIR / "created.json", which the next `sync`
+reads as open alongside the list. An entry older than RECEIPT_FRESH is dropped, so a ticket closed by hand is
+opened again within the hour."""
 import contextlib
 import datetime
 import fcntl
