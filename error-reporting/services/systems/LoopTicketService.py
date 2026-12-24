@@ -346,8 +346,7 @@ def counted(history, receipt):
     if standing:
         print("standing: nothing has been built since %s, with %d missing loops open, the oldest %d days"
               % (then[0], len(have), oldest))
-    # The labels come from the list, which carries them. The receipt stands in only for a ticket written
-    # seconds ago, and one that new is younger than UNBUILT_DAYS whatever the receipt says of it.
+    # Labels come from the list; the receipt stands in only for a ticket too new to be past UNBUILT_DAYS.
     # A loop the judge sent back counts from the day it was sent back, not the day it was opened.
     def waited(key):
         return days_old(max(have[key][1], seen.get(key, "")))
