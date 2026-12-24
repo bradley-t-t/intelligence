@@ -1,4 +1,4 @@
-"""Restarts the Claude app to write its own files, only when nobody would notice."""
+"""Closes and reopens the Claude app, only when nobody would notice."""
 
 import os
 import re
@@ -6,7 +6,8 @@ import subprocess
 import time
 
 from ClaudeProbeApplyService import apply
-from ClaudeProbeMachineService import HOME, MAC_APP, WINDOWS, app_started, mac_processes, powershell
+from ClaudeProbeMachineService import (
+    HOME, MAC_APP, WINDOWS, app_started, mac_processes, powershell, read_json)
 
 
 def idle_minutes():
@@ -79,6 +80,27 @@ def busy_sessions():
     return sum(1 for pid, cpu in after.items() if pid in before and cpu - before[pid] > 1)
 
 
+def working_chats():
+    """Chats on this Mac in the middle of something: a turn, a question, or a command left running."""
+    working = 0
+    root = os.path.join(HOME, ".claude", "sessions")
+    try:
+        names = [name for name in os.listdir(root) if name.endswith(".json")]
+    except OSError:
+        names = []
+    alive = {pid for pid, _, _, _ in mac_processes()}
+    for name in names:
+        chat = read_json(os.path.join(root, name), {}) or {}
+        if chat.get("pid") in alive and chat.get("status") not in (None, "idle"):
+            working += 1
+    try:
+        commands = subprocess.run(["ps", "-axo", "command="], capture_output=True, text=True, errors="replace",
+                                  timeout=20).stdout
+    except (OSError, subprocess.SubprocessError):
+        commands = ""
+    return working + commands.count("/.claude/shell-snapshots/")
+
+
 def quiet(min_idle):
     """Why the app can't be restarted right now, or None when nobody would notice."""
     idle = idle_minutes() if WINDOWS else mac_idle_minutes()
@@ -87,6 +109,8 @@ def quiet(min_idle):
     written = recent_transcript_minutes()
     if written is not None and written < min_idle / 2:
         return "a Claude session wrote %d min ago" % written
+    if not WINDOWS and working_chats():
+        return "a chat is working or has a command running"
     if busy_sessions():
         return "a Code session is working"
     return None
@@ -128,7 +152,10 @@ def start_app():
             "Start-ScheduledTask -TaskName 'ClaudeSyncRelaunch'; Start-Sleep 20; "
             "Unregister-ScheduledTask -TaskName 'ClaudeSyncRelaunch' -Confirm:$false", timeout=180)
     else:
-        subprocess.run(["open", "-g", "-a", "Claude"], capture_output=True, timeout=60)
+        # The app keeps what it is opened with, and this runs inside a remote login, so only plain values go in.
+        plain = {name: os.environ[name] for name in ("HOME", "USER", "LOGNAME", "SHELL") if name in os.environ}
+        plain["PATH"] = "/usr/bin:/bin:/usr/sbin:/sbin"
+        subprocess.run(["/usr/bin/open", "-g", "-a", "Claude"], capture_output=True, timeout=60, env=plain)
         for _ in range(30):
             if app_started() is not None:
                 break

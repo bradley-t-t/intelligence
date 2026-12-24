@@ -17,7 +17,7 @@ MAIN_CONFIG = ("[core]\n\trepositoryformatversion = 0\n\tbare = true\n\thooksPat
 # The modules claude_sync.py imports. These and PROBE_MODULES are installed beside it under their own names.
 SYNC_MODULES = ("ClaudeSyncStateService", "ClaudeSyncRemoteService", "ClaudeSyncAppService", "ClaudeSyncMainService",
                 "ClaudeSyncSkipService", "ClaudeSyncSourceService", "ClaudeSyncEditService", "ClaudeSyncSkillListService",
-                "ClaudeSyncSetupService")
+                "ClaudeSyncSetupService", "ClaudeSyncVersionService")
 # Each file checked against main, and where it is installed. The runner is checked too,
 # since it sets the environment the routine runs in.
 CHECKED_FILES = (("skip.txt", SKIP_ON_MAIN, os.path.join(BASE, "skip.txt")),

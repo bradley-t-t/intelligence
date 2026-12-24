@@ -14,7 +14,7 @@ DEFAULTS = {
         # The Pi runs this, so its own ~/.claude is read without ssh.
         "pi": {"label": "Pi", "ssh": None},
     },
-    "restart_idle_minutes": 60,
+    "restart_idle_minutes": 15,
     "prompt_test": True,
     "prompt_failures_before_attention": 3,
 }

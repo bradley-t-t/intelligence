@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Updates Claude Code at 1:50, 7:50, 13:50 and 19:50, then runs the sync, which sees that version,
-# and counts chat sessions on the Pi and both Macs running past their time budget.
+# Runs the sync, which also keeps Claude Code and the Claude app current, and counts chat sessions on the Pi and both Macs running past their time budget.
 # Cron runs this under the id claude-sync, the id the sync reports under, so a problem shows once.
 set -uo pipefail
 
@@ -26,10 +25,6 @@ step() {
     *) [ "$rc" -eq 0 ] || PROBLEMS+=("$what exited $rc") ;;
   esac
 }
-
-case "$(date +%-H)" in
-  1|7|13|19) step "Claude Code update" claude-update "$BIN/claude-update-tick.sh" ;;
-esac
 
 step "Claude sync" claude-sync "$BIN/claude-sync-run.sh"
 step "Overdue sessions" session-overdue /usr/bin/python3 "$BIN/session-overdue.py" > /dev/null
