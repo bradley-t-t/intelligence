@@ -42,8 +42,8 @@ def owned_prefixes():
     anything else is a cloned third-party repo and is left alone."""
     return _profile().owners()
 
-# A directory with a VENDOR.md is someone else's code, copied in, so no pass touches its subtree.
-VENDOR_MARKER = "VENDOR.md"
+# A directory with a VENDOR.txt is someone else's code, copied in, so no pass touches its subtree.
+VENDOR_MARKER = "VENDOR.txt"
 
 
 def shell_tokens(command):
@@ -137,7 +137,7 @@ def context(state_dir, empty, cwd=None):
 
 
 def vendored_roots(paths):
-    """The directories a VENDOR.md marks, each standing for its whole subtree."""
+    """The directories a VENDOR.txt marks, each standing for its whole subtree."""
     return {Path(p).parent for p in paths if Path(p).name == VENDOR_MARKER}
 
 

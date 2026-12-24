@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Approves GitHub's parked CI runs on PRs with auto-merge on, and sets auto-merge on dependabot
 Actions bumps and small (patch or minor) dependency bumps the required check proved, testing every open
-dependabot PR each hour against the four small-bump conditions in constants/repos/standard.md.
+dependabot PR each hour against the four small-bump conditions in constants/repos/standard.txt.
 Prints one line per action; exits 1 if gh failed. --dry-run reads everything and changes nothing."""
 import base64, json, os, re, subprocess, sys
 from pathlib import Path

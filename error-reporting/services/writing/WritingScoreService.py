@@ -112,7 +112,7 @@ def save_state(slug, state):
     _lib.save_state(STATE_DIR, slug, state)
 
 
-# A VENDOR.md subtree is upstream's copy, which nobody here can rewrite, so it never gates.
+# A VENDOR.txt subtree is upstream's copy, which nobody here can rewrite, so it never gates.
 def is_candidate(rel, vendored=frozenset()):
     path = Path(rel)
     if EXCLUDED_DIRS.intersection(path.parts):
@@ -122,7 +122,7 @@ def is_candidate(rel, vendored=frozenset()):
     if path.stem.lower() in EXCLUDED_STEMS or path.name.lower().startswith(EXCLUDED_STEMS):
         return False
     suffix = path.suffix.lower()
-    if suffix in TEXT_SUFFIXES:
+    if suffix in TEXT_SUFFIXES or rel.endswith(".prompt.txt"):
         return True
     return suffix in COPY_CONFIG_SUFFIXES and bool(COPY_CONFIG_RE.search(rel))
 

@@ -37,7 +37,7 @@ SEEN_TWICE = re.compile(r"\bseen (twice|again|in (two|a second) runs?)\b|\bthe s
                         r"\([^()]*\b([2-9]|\d{2,}|two|three|four|five|six|seven|eight|nine|ten|several)\s+"
                         r"(tickets|issues|pull requests|PRs|times)\b[^()]*\)", re.I)
 # Where a kept lesson or stop line ends up, in each repository's main and on the Pi.
-LESSON_HOMES = re.compile(r"(lessons\.md|\.prompt\.md|StopList\.md)$")
+LESSON_HOMES = re.compile(r"(lessons|\.prompt|StopList)\.txt$")
 
 
 def lesson_key(name, line):
@@ -184,7 +184,7 @@ def lesson_copies(sources):
     installed = sh("git -C %s show 'origin/main:error-reporting/constants/routines/installed.tsv'" % REPO)
     for line in installed.splitlines():
         pair = line.split("\t")
-        if len(pair) == 2 and pair[0].strip().endswith("lessons.md"):
+        if len(pair) == 2 and pair[0].strip().endswith("lessons.txt"):
             copies.add(pair[1].strip())
     for name in sources:
         copies.add("%s/.claude/skills/%s/lessons.md" % (HOME, os.path.basename(os.path.dirname(name))))
@@ -192,14 +192,14 @@ def lesson_copies(sources):
 
 
 def lesson_files():
-    """Every lessons.md on main of this repository and Sunday's, and every lessons.md kept on the Pi that no
+    """Every lessons.txt on main of this repository and Sunday's, and every lessons.md kept on the Pi that no
     repository's main holds the source of, as (where, text)."""
     found, sources = [], []
     for repo in (REPO, SUNDAY):
         tree = sh("git -C %s ls-tree -r --name-only origin/main" % repo).splitlines()
         if not tree:
             UNREAD.append("lessons seen twice: main of %s could not be read" % repo)
-        names = [n for n in tree if n.endswith("lessons.md")]
+        names = [n for n in tree if n.endswith("lessons.txt")]
         sources += names
         found += [("%s:%s" % (os.path.basename(repo), n), sh("git -C %s show 'origin/main:%s'" % (repo, n))) for n in names]
     copies = lesson_copies(sources)
