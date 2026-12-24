@@ -48,7 +48,7 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
   }, 'The answer was not taken back. Try again.');
   // Says what stopped a session from starting. Where the page has no local server, the buttons become links from here on.
   function unstarted(e) {
-    if (NO_SERVER.has(e.code)) { mcp = null; return 'A session cannot start from inside this page here. Use the button to open it in Claude Code.'; }
+    if (NO_SERVER.has(e.code)) { mcp = null; return 'A session cannot start from inside this page here. Press Ask to open it in Claude Code instead.'; }
     if (e.code === 'cancelled') return 'The session was not approved, so it did not start.';
     if (e.code === 'tool_error') return 'The session did not start. ' + String(e.message || '').slice(0, 300);
     return 'The session may not have started. Check the Claude app before you try again.';
