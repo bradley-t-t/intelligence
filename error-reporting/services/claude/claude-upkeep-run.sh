@@ -28,7 +28,11 @@ step() {
 
 step "Claude sync" claude-sync "$BIN/claude-sync-run.sh"
 step "Overdue sessions" session-overdue /usr/bin/python3 "$BIN/session-overdue.py" > /dev/null
-"$BIN/private-sync.sh" || PROBLEMS+=("the private folder was not synced everywhere; claude-upkeep.log says why")
+"$BIN/private-sync.sh"
+PRIVATE=$?
+case $PRIVATE in 0 | 2) ;; *) PROBLEMS+=("the private folder was not synced everywhere; claude-upkeep.log says why") ;; esac
+# No file name here: this line goes on a ticket.
+case $PRIVATE in 2 | 3) PROBLEMS+=("a private file was edited in two places, so both edits are held until they match, see ~/.local/state/private-sync/private-sync.log") ;; esac
 
 if [ ${#PROBLEMS[@]} -eq 0 ]; then
   echo "ROUTINE-STATUS: ok"
