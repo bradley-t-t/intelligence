@@ -1,6 +1,7 @@
 """Keeps each routine's open tickets in `<routine>.ticket.json` and the closed ones in
 ticket-history.jsonl."""
 import datetime
+import fcntl
 import json
 import os
 
@@ -112,16 +113,21 @@ def remember_close(state_dir, routine, number, kept):
         "ticket": number, "reopened": int(kept.get("reopened") or 0)}) + "\n"
     path = state_dir / "ticket-history.jsonl"
     try:
-        fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+        lock = os.open(state_dir / "ticket-history.jsonl.lock", os.O_WRONLY | os.O_CREAT, 0o644)
         try:
-            os.write(fd, line.encode())
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+            try:
+                os.write(fd, line.encode())
+            finally:
+                os.close(fd)
+            lines = path.read_text().splitlines(keepends=True)
+            if len(lines) > HISTORY_KEEP:
+                spare = path.with_name(path.name + ".tmp")
+                spare.write_text("".join(lines[-HISTORY_KEEP:]))
+                os.replace(spare, path)
         finally:
-            os.close(fd)
-        lines = path.read_text().splitlines(keepends=True)
-        if len(lines) > HISTORY_KEEP:
-            spare = path.with_name(path.name + ".tmp")
-            spare.write_text("".join(lines[-HISTORY_KEEP:]))
-            os.replace(spare, path)
+            os.close(lock)
     except OSError as err:
         print("ticket history not written: %s" % err)
 

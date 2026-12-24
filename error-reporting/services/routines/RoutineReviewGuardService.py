@@ -84,9 +84,9 @@ def guard_check(folder):
         if not os.path.exists(folder + "/" + name):
             continue
         before = open(folder + "/" + name, "rb").read().decode("utf-8", "replace").splitlines(True)
-        lock = os.open(LOGS + "/run-ledger.tsv.lock", os.O_RDWR | os.O_CREAT, 0o644)
+        lock = os.open(LOGS + "/" + name + ".lock", os.O_RDWR | os.O_CREAT, 0o644)
         try:
-            # The ledger's appends hold this lock shared, so none lands between the read and the rename.
+            # Every append to the file takes this lock, so none lands between the read and the rename.
             fcntl.flock(lock, fcntl.LOCK_EX)
             path = LOGS + "/" + name
             now = open(path, "rb").read().decode("utf-8", "replace").splitlines(True) if os.path.exists(path) else []
