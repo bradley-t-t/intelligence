@@ -3089,7 +3089,7 @@
           ["fix", "System Changes\nThe Error Monitor builds each\nticket into the system it names.", 2, 0, "part", "error-tickets"],
           ["read", "Daily Read\nEach evening one turn rules on every\nnew message the owner typed and\nopens at most 5 tickets.", 0, 1, "check"],
           ["count", "Ruling Count\nA message with no ruling is\nread again, and a ticket\nthat is not real is refused.", 1, 1, "check"],
-          ["again", "Repeat Check\nA criticism made again after\nits ticket closed reopens it\nand asks for a stronger fix.", 2, 1, "check"],
+          ["again", "Repeat Check\nA fix waits a day of real use\nbefore it can close, and a repeat\nsends it back for a stronger fix.", 2, 1, "check"],
           ["second", "Second Look\nEach judge pass rereads every closed\nfix and reopens one that misses a\nuse of the system.", 0, 2, "check", "systems-directory"],
           ["door", "Failure Door\nA run that fails or leaves a message\nwith no ruling opens a ticket.", 1, 2, "check", "routine-failure-door"],
           ["approve", "Approval Hold\nA fix that would contact anyone\nwaits for the owner's yes.", 2, 2, "gate", "systems-directory"]
@@ -3106,6 +3106,31 @@
         ]
       },
       "prior": [
+        {
+          "nodes": [
+            ["said", "The Owner Objects\nHe says in a Claude chat\nthat a result was wrong.", 0, 0],
+            ["stock", "Unlearned Corrections\nA system could still make the\nsame mistake on its next use.", 1, 0, "stock"],
+            ["fix", "System Changes\nThe Error Monitor builds each\nticket into the system it names.", 2, 0, "part", "error-tickets"],
+            ["read", "Daily Read\nEach evening one turn rules on every\nnew message the owner typed and\nopens at most 5 tickets.", 0, 1, "check"],
+            ["count", "Ruling Count\nA message with no ruling is\nread again, and a ticket\nthat is not real is refused.", 1, 1, "check"],
+            ["again", "Repeat Check\nA criticism made again after\nits ticket closed reopens it\nand asks for a stronger fix.", 2, 1, "check"],
+            ["second", "Second Look\nEach judge pass rereads every closed\nfix and reopens one that misses a\nuse of the system.", 0, 2, "check", "systems-directory"],
+            ["door", "Failure Door\nA run that fails or leaves a message\nwith no ruling opens a ticket.", 1, 2, "check", "routine-failure-door"],
+            ["approve", "Approval Hold\nA fix that would contact anyone\nwaits for the owner's yes.", 2, 2, "gate", "systems-directory"]
+          ],
+          "edges": [
+            ["said", "stock", "Adds"],
+            ["stock", "fix", "Is fixed"],
+            ["read", "fix", "Opens a ticket", "info"],
+            ["count", "read", "Sends back", "info"],
+            ["again", "fix", "Reopens", "info"],
+            ["door", "read", "Watches", "info"],
+            ["approve", "stock>fix", "Holds", "info"],
+            ["second", "fix", "Reopens a weak fix", "info"]
+          ],
+          "until": "2026-12-24",
+          "why": "A correction closes only after a day of real use with no repeat, because two closed on their own replay and came back within hours, so a repeat now forces a stronger fix."
+        },
         {
           "nodes": [
             ["said", "The Owner Objects\nHe says in a Claude chat\nthat a result was wrong.", 0, 0],
