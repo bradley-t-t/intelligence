@@ -199,7 +199,6 @@ class Handler(BaseHTTPRequestHandler):
                 entry["suppressed"] += 1
                 self.respond(202, "deduplicated")
                 return
-            DEDUPE[key] = {"last_sent": now, "suppressed": 0}
 
             while GLOBAL_SENDS and now - GLOBAL_SENDS[0] > 300:
                 GLOBAL_SENDS.popleft()
@@ -208,6 +207,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.respond(202, "throttled")
                 return
             GLOBAL_SENDS.append(now)
+            DEDUPE[key] = {"last_sent": now, "suppressed": 0}
 
         if CONFIG.get("errors_repo"):
             # Hashed without the rebuilt parts, so a defect keeps one ticket across deploys.
