@@ -26,6 +26,8 @@ NOTES_SECTION = ("# " + NOTES_HEADING + "\n\n"
                  "- Edit them only on the Mac mini (`ssh trenton-mini`, the same folder), never in another machine's "
                  "copy: the next sync brings the change everywhere.\n\n"
                  "@~/.claude/memory-notes/MEMORY.md")
+# A Mac mini file changed more recently than this may be mid-edit, so it waits for a later run.
+QUIET_SECONDS = 600
 
 
 def with_notes(source):

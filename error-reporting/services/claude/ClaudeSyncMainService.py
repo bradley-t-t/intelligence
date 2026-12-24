@@ -16,12 +16,15 @@ MAIN_CONFIG = ("[core]\n\trepositoryformatversion = 0\n\tbare = true\n\thooksPat
                "[credential \"https://github.com\"]\n\thelper = !gh auth git-credential\n")
 # The modules claude_sync.py imports. These and PROBE_MODULES are installed beside it under their own names.
 SYNC_MODULES = ("ClaudeSyncStateService", "ClaudeSyncRemoteService", "ClaudeSyncAppService", "ClaudeSyncMainService",
-                "ClaudeSyncSkipService", "ClaudeSyncSourceService", "ClaudeSyncEditService", "ClaudeSyncSetupService")
+                "ClaudeSyncSkipService", "ClaudeSyncSourceService", "ClaudeSyncEditService", "ClaudeSyncSkillListService",
+                "ClaudeSyncSetupService")
 # Each file checked against main, and where it is installed. The runner is checked too,
 # since it sets the environment the routine runs in.
 CHECKED_FILES = (("skip.txt", SKIP_ON_MAIN, os.path.join(BASE, "skip.txt")),
                  ("claude_sync.py", "error-reporting/services/claude/ClaudeSyncService.py",
                   os.path.join(BASE, "claude_sync.py")),
+                 ("skill_list.py", "error-reporting/services/claude/SkillListService.py",
+                  os.path.join(BASE, "skill_list.py")),
                  ("probe.py", "error-reporting/services/claude/ClaudeProbeService.py",
                   os.path.join(BASE, "probe.py")),
                  ("claude-sync-run.sh", "error-reporting/services/claude/claude-sync-run.sh",

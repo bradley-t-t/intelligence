@@ -6,14 +6,18 @@ import os
 import re
 import time
 
+import skill_list
+
 from ClaudeSyncEditService import LESSONS, lift_lessons, prune_agreed, record_synced, superseded, written_here
 from ClaudeSyncMainService import fetch_main, install_now, installed_differs, skip_change_seen
 from ClaudeSyncRemoteService import Offline, remote
+from ClaudeSyncSkillListService import own_skills, with_skills, write_mini_skills
 from ClaudeSyncSkipService import (
     SKIP_CAP, SKIP_PATH, SPENT_HOURS, for_machine, matches, read_skiplist, removal, spent_removes,
     unlisted_sections)
 from ClaudeSyncSourceService import (
-    NEVER_COPIED, NOTES_HEADING, NOTES_REL, SECTION, SOURCE_DIR, refresh_source, source_file, with_notes)
+    NEVER_COPIED, NOTES_HEADING, NOTES_REL, QUIET_SECONDS, SECTION, SOURCE_DIR, refresh_source, source_file,
+    with_notes)
 from ClaudeSyncStateService import SETUP_SIDES, SIDES, load
 
 LIST_LINES = 40
@@ -45,10 +49,6 @@ def setup_diff(source, target, patterns, shared):
     different = sorted(k for k in set(mac) & set(here) if mac[k] != here[k])
     extra = sorted(k for k in set(here) - set(mac) if not k.startswith(SECTION))
     return missing, different, extra
-
-
-# A Mac mini file changed more recently than this may be mid-edit, so it waits for a later run.
-QUIET_SECONDS = 600
 
 
 def setup_payload(source, target, diff, removable, synced, replace=frozenset()):
@@ -229,9 +229,16 @@ def setup_pass(machines, up, dry_run, state, held_by):
     attention = refused
     if "mini" in up:
         attention += lost_hooks(source, machines["mini"]["label"])
+    try:
+        if "mini" in up:
+            lines, found = write_mini_skills(machines["mini"]["ssh"], source, shared, apply_on)
+            out += lines
+            attention += found
+    except Exception as error:
+        attention.append("the My Skills list broke on the Mac mini: %s" % error)
     headings = {"mini": [h for h in source.get("sections") or {}]}
     source = with_notes(source)
-    shared.add(NOTES_HEADING)
+    shared |= {NOTES_HEADING, skill_list.HEADING}
     records = state.setdefault("setup", {}).setdefault("synced", {})
     for side in [side for side in records if side not in SETUP_SIDES]:
         del records[side]
@@ -273,6 +280,7 @@ def setup_machine(host, label, source, patterns, removable, shared, apply_on, sy
     out, attention = [], []
     target = remote(host, "setup-list", payload={"skip": patterns})
     headings[side] = [h for h in target.get("sections") or {} if h != NOTES_HEADING]
+    source = with_skills(source, patterns, own_skills(host, source, target))[0]
     diff = setup_diff(source, target, patterns, shared)
     out += setup_report(label, diff, removable)
     if not apply_on:
