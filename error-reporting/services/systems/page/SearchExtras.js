@@ -1,7 +1,0 @@
-/* What the search finds past the systems: the three views the owner's page adds, each recap day, alert and request. */
-moreViews.push(['alerts', 'Alerts', 'Problems that need you', 'triangle-alert'], ['recap', 'Recap', 'Where every routine stands each night', 'calendar-days'], ['approvals', 'Approvals', 'Requests that wait for your answer', 'circle-check']);
-moreGroups.push(
-  () => ['Recap Days', recaps.map(v => ({ icon: 'calendar-days', name: dayName(v.day), meta: String(v.summary || ''), k: (dayName(v.day) + ' ' + v.day + ' ' + (v.summary || '')).toLowerCase(), run: () => { go('recap'); showDay(v.day); } }))],
-  () => ['Alerts', [...(broken || []).map(n => ({ icon: 'triangle-alert', name: String(n.title || n.name), meta: 'Not Working', k: `${n.title || ''} ${n.name} ${n.id || ''}`.toLowerCase(), run: () => go('alerts') })), ...alerts.map(d => ({ d, v: d.data() || {} })).filter(({ v }) => !v.answer).map(({ d, v }) => ({ icon: 'triangle-alert', name: String(v.problem || 'Ticket ' + d.id), meta: 'Waiting', k: `${v.problem || ''} ${v.system || ''} ${d.id}`.toLowerCase(), run: () => go('alerts') }))]],
-  () => ['Approvals', requests.map(d => ({ d, v: d.data() || {} })).map(({ d, v }) => ({ icon: 'circle-check', name: String(v.title || 'Ticket ' + d.id), meta: v.decision === 'approved' ? 'Approved' : v.decision === 'declined' ? 'Declined' : 'Waiting', k: `${v.title || ''} ${v.system || ''} ${d.id}`.toLowerCase(), run: () => go('approvals') }))],
-);
