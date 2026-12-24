@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Keeps the Mac mini's and PC's connectors, tool switches and plugins the same, checks hooks and logins,
-and sends the PC a test prompt. Args: --dry-run, show. The last printed line is the verdict."""
+keeps Claude Code and the Claude app current on all four machines, and sends the PC a test prompt. Args: --dry-run, show. The last printed line is the verdict."""
 
 import base64
 import json
@@ -14,6 +14,7 @@ from ClaudeSyncAppService import (
 from ClaudeSyncRemoteService import Offline, prompt_test, remote
 from ClaudeSyncSetupService import setup_pass
 from ClaudeSyncStateService import SIDES, STATE_PATH, config, load, save_state
+from ClaudeSyncVersionService import version_pass
 
 
 def hook_problems(pictures, labels):
@@ -204,6 +205,11 @@ def run(dry_run=False):
     # After the settings writes above, so the setup pass reads settings.json fresh
     # rather than writing over them; before the test prompt, so it tries any hook added.
     held_by = []
+    version_lines, version_attention, version_notes = version_pass(
+        machines, state, cfg["restart_idle_minutes"], dry_run)
+    lines += version_lines
+    attention += version_attention
+    notes += version_notes
     setup_lines, setup_attention = setup_pass(machines, pictures, dry_run, state, held_by)
     attention = setup_attention + attention  # first, so the status line's 900-character cut keeps it
 

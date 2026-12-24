@@ -17,6 +17,7 @@ from ClaudeProbeMachineService import HOME, WINDOWS, app_dir, app_started, read_
 from ClaudeProbeRestartService import apply_app, quiet
 from ClaudeProbeSetupListService import setup_list, setup_pack
 from ClaudeProbeSetupWriteService import setup_apply
+from ClaudeProbeVersionService import keep_current
 
 
 def probe():
@@ -65,9 +66,11 @@ def main(argv):
         result = setup_pack(payload_in().get("paths") or [], payload_in().get("notes"))
     elif mode == "setup-apply":
         result = setup_apply(payload_in())
+    elif mode == "keep-current":
+        result = keep_current(payload_in())
     else:
         sys.stderr.write("usage: probe.py probe | apply <b64json> | apply-app <minutes> <b64json> | "
-                         "quiet [minutes] | file-login | setup-list | setup-pack | setup-apply\n")
+                         "quiet [minutes] | file-login | setup-list | setup-pack | setup-apply | keep-current\n")
         return 64
     sys.stdout.write("@claude-sync " + json.dumps(result) + "\n")
     return 0

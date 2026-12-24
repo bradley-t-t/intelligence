@@ -14,7 +14,7 @@ PROBE_PATH = os.path.join(BASE, "probe.py")
 PROBE_MODULES = ("ClaudeProbeMachineService", "ClaudeProbeConnectorService", "ClaudeProbeHookService",
                  "ClaudeProbeLoginService", "ClaudeProbeApplyService", "ClaudeProbeSetupListService",
                  "ClaudeProbeArchiveService", "ClaudeProbeHookWriteService", "ClaudeProbeSetupWriteService",
-                 "ClaudeProbeRestartService")
+                 "ClaudeProbeRestartService", "ClaudeProbeVersionService")
 # %a keeps the packed source ASCII, so no machine's own encoding can change it.
 PROBE_LOADER = """import sys, types
 for name, text in %a:
