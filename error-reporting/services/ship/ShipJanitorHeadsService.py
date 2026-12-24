@@ -38,11 +38,8 @@ def origin_heads(cwd):
     """Every branch origin holds as this checkout last fetched it, name to head."""
     rows = git(cwd, "for-each-ref", "refs/remotes/origin", "--format=%(refname:lstrip=3)\t%(objectname)")
     heads = dict(row.split("\t", 1) for row in rows.splitlines() if "\t" in row and not row.startswith("HEAD\t"))
-    # A single-branch clone fetches one branch, so its remote-tracking refs can neither show a branch this
-    # checkout pushed nor lose one origin deleted, even under --prune. origin is asked outright there and its
-    # answer stands in place of them, because it is the whole of what origin holds. Without this the head a
-    # branch was deleted at is never recorded, deleted_at can never see the delete, and the branch is pushed
-    # back on every run: bradley-t-t/intelligence fix/job-watch-ignore-preview-repos came back four nights.
+    # A single-branch clone's remote-tracking refs cannot show a delete, so origin is asked outright there. Without this
+    # deleted_at never sees the delete, and the branch is pushed back on every run.
     if narrow(cwd):
         listed = listed_heads(cwd)
         if listed is not None:
