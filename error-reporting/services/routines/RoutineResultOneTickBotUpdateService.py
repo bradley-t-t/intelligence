@@ -104,7 +104,6 @@ echo "dist_version=$(p "$DIST" version)"; echo "dist_title=$(p "$DIST" title)"; 
         else:
             met += 1
 
-    # The PC.
     ps = ("$f=Join-Path $env:LOCALAPPDATA 'OneTickBot\\OneTickBot.jar'; "
           "if (-not (Test-Path $f)) { 'state=missing'; exit 0 }; "
           "try { Add-Type -AssemblyName System.IO.Compression.FileSystem; "
