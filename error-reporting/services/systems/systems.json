@@ -3856,7 +3856,7 @@
       "slug": "design-upkeep",
       "name": "Sunday Design Upkeep",
       "project": "Sunday",
-      "goal": "Keep Sunday's look, the Reactor, the Horizon icon and its orange, free of faults on every device without changing what was signed off.",
+      "goal": "Keep Sunday's look, the Reactor, the app icon and the orange they share, free of faults on every device without changing what was signed off.",
       "stock": "A look fault is a drawing that is wrong, unclear, cut off, wasteful or never reached, a color that differs between the iPhone, Mac and Windows apps, or a line in the notes that no longer matches the code. The system fixes at most one a day and tries to keep this at zero.",
       "keep": "low",
       "files": ["sunday:ops/design-upkeep-run.sh", "sunday:tools/constants/designs/DesignUpkeepPrompt.txt", "sunday:tools/constants/designs/DesignUpkeepJudgePrompt.txt", "sunday:tools/constants/designs/DesignUpkeepStopList.txt", "sunday:ops/popup-preview/shot.sh", "sunday:popup/components/drawings/ReactorParts.js", "sunday:popup/services/builds/PageBuildService.js", "sunday:popup/services/builds/IconService.py", "pi:~/routine-logs/design-upkeep-history.log", "pi:crontab design-upkeep"],
@@ -3896,7 +3896,7 @@
       "prior": [
         {
           "until": "2026-12-24",
-          "why": "It now looks after the Horizon icon and the orange too, because nothing checked that the iPhone, Mac and Windows apps used the same colors, so a change that would leave one of them different is refused.",
+          "why": "It now looks after the app icon and its orange too, because nothing checked that the iPhone, Mac and Windows apps used the same colors, so a change that makes one of them differ is refused.",
           "nodes": [
             ["work", "New Work\nOther changes touch\nthe Reactor.", 0, 0],
             ["rough", "Reactor Faults\nThey are in the one drawing\nevery device shows.", 1, 0, "stock"],
