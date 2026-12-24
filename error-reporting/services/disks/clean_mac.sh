@@ -111,7 +111,6 @@ for d in "$L"/Logs/*; do
   [ -d "$d" ] && drop_old "old app logs" "$d" 30
 done
 
-# Xcode's build products and device support, if Xcode is back.
 drop_old "Xcode build products" "$L/Developer/Xcode/DerivedData" 14
 drop_old "old iPhone support files" "$L/Developer/Xcode/iOS DeviceSupport" 90
 if [ -d /Applications/Xcode.app ] && [ "$DRY" = 0 ]; then
@@ -204,7 +203,6 @@ $(volume)
 EOF
 echo "@after $free $total"
 
-# When space is short, say where it went.
 if [ "$total" -gt 0 ] && { [ $((free*100/total)) -lt 5 ] || { [ "$free" -lt 16106127360 ] && [ $((free*100/total)) -lt 10 ]; }; }; then
   du -xsk "$H"/* "$H"/.[!.]* "$L"/* 2>/dev/null | sort -rn | head -6 | awk '{k=$1; $1=""; sub(/^ /,""); printf "@big %.0f %s\n", k*1024, $0}'
 fi
