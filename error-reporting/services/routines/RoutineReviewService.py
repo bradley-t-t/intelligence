@@ -37,7 +37,7 @@ from RoutineReviewLessonService import (
 from RoutineReviewOpenService import AGES, OPEN_RAISE, left_open, open_late
 from RoutineReviewReleaseService import release_system
 import RoutineReviewStateService as review_state
-from RoutineReviewStateService import DAY, HOME, LOGS, PRIVATE, UNREAD, epoch, records, sh, text_of
+from RoutineReviewStateService import DAY, HOME, LOGS, PRIVATE, REPO, UNREAD, epoch, records, sh, text_of
 from RoutineReviewUsageService import cut_reads, locust_use, usage_spent
 from RoutineReviewVerdictService import judge, unrefiled
 
@@ -50,20 +50,25 @@ RESTATED_RAISES = (WAITING_RAISE, TWICE_RAISE, OPEN_RAISE)
 
 
 def leftovers():
-    """Files in ~/bin nothing names, and backup or temp files left around."""
+    """Files in ~/bin that nothing names or imports and installed.tsv does not list, and backup or temp files left around."""
     reach = sh("crontab -l") + "\n" + sh("cat /etc/systemd/system/*.service 2>/dev/null")
     sources = []
     for pattern in ("bin/*", "lib/*", "*/*.py", "*/*.sh", "*/*.md", "voice-assistant/*/*.py"):
         for path in glob.glob("%s/%s" % (HOME, pattern)):
             if os.path.isfile(path) and os.path.getsize(path) < 2_000_000 and "/privacy-sweep/" not in path:
                 sources.append((path, open(path, errors="ignore").read()))
+    rows = sh("git -C %s show 'origin/main:error-reporting/constants/routines/installed.tsv'" % REPO).splitlines()
+    installed = {line.split("\t")[-1].strip() for line in rows if not line.startswith("#")}
     unused = []
     for path in sorted(glob.glob(HOME + "/bin/*")):
         base = os.path.basename(path)
-        if not os.path.isfile(path) or base in reach:
+        if not os.path.isfile(path) or base in reach or path in installed:
             continue
         stem = base.removesuffix(".py")
-        if not any(p != path and (base in text or re.search(r"\bimport %s\b" % re.escape(stem), text))
+        # A part is named by its module, never its file: `import X`, `from X import`, or importlib with "X".
+        named = re.compile(r"\bimport ([\w. ]+,)* *{0}\b|\bfrom {0} import\b|"
+                           r"\b(import_module|__import__|spec_from_file_location)\(\s*['\"]{0}['\"]".format(re.escape(stem)))
+        if not any(p != path and (base in text or named.search(text))
                    for p, text in sources):
             unused.append(base)
     stale = [p for pattern in ("*/*.bak*", "bin/*.bak*", ".claude/*.bak*", ".claude.json.tmp.*", ".claude/*.tmp.*")
