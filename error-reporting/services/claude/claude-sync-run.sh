@@ -15,15 +15,12 @@ STATUS=$?
 grep -q '^ROUTINE-STATUS:' "$LOG" || echo "ROUTINE-STATUS: attention the sync check stopped before it finished (exit $STATUS)" >> "$LOG"
 
 # The status line decides: a finding exits 0. A non-zero exit means the check broke, and it is
-# delivered even if no status line was written.
+# delivered even if no status line was written. A clean run leaves the repeat hold alone: it may stand for
+# another step of the same run, and routine-run.py ends it once the whole run is clean.
 if [ $STATUS -ne 0 ] || grep -q '^ROUTINE-STATUS: attention' "$LOG"; then
   "$HOME/bin/with-credential.py" "$MAIL_CRED"=RESEND_API_KEY \
     -- python3 "$HOME/bin/routine-deliver.py" "$ID" "$STATUS" "$LOG" 2>&1 \
     | sed "s|^|$(date -u +%Y-%m-%dT%H:%M:%SZ)  $ID  |" >> "$LOGS/deliver.log"
-else
-  # What routine-deliver.py does for a clean run: clear the hold, so the next real
-  # problem is not mistaken for a repeat of an older one.
-  rm -f "$LOGS/$ID.deliver.json"
 fi
 
 python3 - "$ID" "$STATUS" "$LOG" <<'PY'
