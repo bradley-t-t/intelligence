@@ -170,10 +170,8 @@ for SHA in $(git log --format=%H "$BASE..HEAD" -- $GUARDED); do
 done
 OWN=$(printf '%s\n' $OWN | sort -u | paste -sd' ' -)
 UNEXPLAINED=$(printf '%s' "$UNEXPLAINED" | sed 's/^ //')
-# The private register is laid over main, and a Mac session's edits reach the Pi's copy through the
-# private sync while a check reads it: on 2026-12-24 a take at 07:18 brought an entry whose chart came
-# only with the next take at 07:22, and the pass reported undrawn: 4 that no one had left. A check the
-# folder changed under is read again once the folder holds still through a whole read, up to READS times.
+# A Mac session's edits reach the private register through the private sync while a check reads it, which can count an
+# entry before its chart arrives. A check the folder changed under is read again, up to READS times.
 PRIVATE_DIR=$HOME/.config/owner/intelligence
 READS=4
 for READ in $(seq "$READS"); do
