@@ -87,8 +87,8 @@ def said(done, fallback):
 def reaching():
     """(whether the Mac answers a bare ssh, whether the connection is held for the collect, why not,
     which side was at fault). Asked before the collect, so the collect is timed on its own work."""
-    # A timed-out pull used to ask this too late; asked first, it is answered while it is still true
-    # and leaves the route open.
+    # Asked after a timed-out pull, the answer may already have changed; asked first, it also leaves
+    # the route open.
     try:
         done = subprocess.run(SSH + ["true"], stdin=subprocess.DEVNULL, capture_output=True,
                               text=True, timeout=PROBE_TIMEOUT)
