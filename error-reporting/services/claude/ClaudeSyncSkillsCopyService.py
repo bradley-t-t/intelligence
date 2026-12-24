@@ -8,12 +8,13 @@ import subprocess
 import tempfile
 import time
 
+from ClaudeSyncAccountService import MARKET, is_current, plugin_files, publish
 from ClaudeSyncMainService import MAIN_REF, MAIN_URL, git_main, on_main
 from ClaudeSyncRemoteService import remote
+from ClaudeSyncRunService import REPO, public_path, run, write_files
 from ClaudeSyncSkillsDoorService import Undecided, client_names, named, private_lines, secret_lines, without_names
 from ClaudeSyncSourceService import source_file
 
-REPO = "bradley-t-t/intelligence"
 FOLDER = ".skills/"
 BRANCH = "chore/skills-copy"
 ENGINE = "bradley-t-t/systemizer"
@@ -21,13 +22,6 @@ PIN = "error-reporting/services/systems/engine.txt"
 # Written by a run about a run, so they say nothing about how a skill works.
 RUN_RECORDS = ("runs.md",)
 CHECK_SECONDS = 480
-
-
-def run(*command, cwd=None, timeout=180):
-    done = subprocess.run(command, cwd=cwd, capture_output=True, text=True, timeout=timeout)
-    if done.returncode:
-        raise RuntimeError("%s: %s" % (" ".join(command[:3]), (done.stderr or done.stdout).strip()[-300:]))
-    return done.stdout
 
 
 def engine_skills():
@@ -60,11 +54,6 @@ def match_engine(host, source):
     if done["refused"]:
         raise RuntimeError("; ".join("%s: %s" % (rel, why) for rel, why in done["refused"]))
     return sorted(done["copied"])
-
-
-def public_path(rel):
-    """Where a skill's file sits in the repository. Only README.md and .agents hold MD files there, so each is plain text."""
-    return "." + (rel[:-3] + ".txt" if rel.endswith(".md") else rel)
 
 
 def on_github():
@@ -126,30 +115,28 @@ def new_lines(files, paths):
     return out
 
 
-def land(files, gone):
-    """Puts the change on main by pull request. Returns what happened, or raises with why it did not land."""
-    skills = sorted({path.split("/")[1] for path in list(files) + gone})
-    title = "Copy the skills as they are now: " + ", ".join(skills)
-    body = ("`.skills` holds a copy of every skill, written each hour by the setup sync. This brings it up to date with "
-            "%s.\n" % ", ".join(skills))
+def land(files, gone, plugin):
+    """Puts the change on main by pull request, with the marketplace file when the account needs a new plugin. Returns what
+    happened, or raises with why it did not land."""
+    skills = ", ".join(sorted({path.split("/")[1] for path in list(files) + gone}))
+    title = "Copy the skills as they are now: " + skills if skills else "Give the Claude account the skills as they are now"
+    body = ("`.skills` holds a copy of every skill, written each hour by the setup sync, and `%s` names the commit the Claude "
+            "account loads them from. This brings them up to date.\n" % MARKET)
     with tempfile.TemporaryDirectory(prefix="skills-copy-") as folder:
         run("git", "clone", "--quiet", "--depth=1", "--single-branch", "--branch=main", MAIN_URL, folder, timeout=300)
         for path in gone:
             os.remove(os.path.join(folder, path))
-        for path, (data, mode) in files.items():
-            target = os.path.join(folder, path)
-            os.makedirs(os.path.dirname(target), exist_ok=True)
-            with open(target, "wb") as handle:
-                handle.write(data)
-            os.chmod(target, 0o755 if mode and int(mode) & 0o100 else 0o644)
+        write_files(folder, files)
         run("git", "add", "--all", "--", FOLDER, cwd=folder)
-        if not run("git", "status", "--porcelain", cwd=folder).strip():
-            return "main already holds this copy"
-        run("git", "commit", "--quiet", "-m", title, cwd=folder)
+        run("git", "commit", "--quiet", "--allow-empty", "-m", title, cwd=folder)
         # Read before the push, because a pushed branch is already public.
         leaks = secret_lines(folder)
         if leaks:
             raise RuntimeError("the secret scan stopped it: %s" % "; ".join(leaks[:3]))
+        if plugin:
+            write_files(folder, {MARKET: (publish(plugin), None)})
+            run("git", "add", "--", MARKET, cwd=folder)
+            run("git", "commit", "--quiet", "--amend", "--no-edit", cwd=folder)
         run("git", "push", "--quiet", "--force", "origin", "HEAD:refs/heads/" + BRANCH, cwd=folder, timeout=300)
         head = run("git", "rev-parse", "HEAD", cwd=folder).strip()
     opened = run("gh", "pr", "list", "--repo", REPO, "--head", BRANCH, "--state", "open", "--json", "number", "--jq",
@@ -163,7 +150,7 @@ def land(files, gone):
     wait_for_checks(number)
     run("gh", "pr", "merge", number, "--repo", REPO, "--squash", "--delete-branch", "--match-head-commit", head,
         "--subject", "%s (#%s)" % (title, number), "--body", body)
-    return "landed %s in pull request %s" % (", ".join(skills), number)
+    return "landed %s in pull request %s" % (skills or "the account's plugin", number)
 
 
 def wait_for_checks(number):
@@ -204,10 +191,14 @@ def copy_skills(source, state, apply_on):
     for path in [path for path in passed if path not in files]:
         del passed[path]
     ready = {path: files[path] for path in changed if path not in held}
-    if ready or gone:
-        out.append("@skills copy: " + land(ready, gone))
+    public = {path: ready.get(path) or (on_main(path), files[path][1]) for path in files if path in ready or path in main}
+    plugin = plugin_files(source, public)
+    if is_current(plugin):
+        plugin = None
+    if ready or gone or plugin:
+        out.append("@skills copy: " + land(ready, gone, plugin))
     else:
-        out.append("@skills copy: main holds every skill as the Mac mini has it")
+        out.append("@skills copy: main and the account's plugin hold every skill as the Mac mini has it")
     stuck = sorted(path for path in changed if path in held)
     if stuck:
         attention.append("kept out of the public skills copy until the line is reworded on the Mac mini: %s" % "; ".join(
