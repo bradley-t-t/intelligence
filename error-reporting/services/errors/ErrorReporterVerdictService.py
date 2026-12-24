@@ -16,11 +16,8 @@ DISMISSED_LOCK = threading.Lock()
 # recur often enough to deserve another look.
 RECUR_THRESHOLD = 10
 RECUR_WINDOW = 86400
-# An entry only ever leaves when its ticket is reopened or relabelled, so without this the ledger
-# only grows, and the whole of it is read on every report. A verdict on an error nobody has met for
-# three months is holding nothing back: it goes, and the error files fresh if it ever returns. The
-# verdicts themselves are not lost with it - history.json keeps every one, and that is what writes
-# the `## Previously` block. Disk Upkeep's caps.json carries the matching row for this file.
+# Without an age limit the ledger only grows, and every report reads all of it. history.json keeps the
+# verdicts, so a dropped error still files with its "Previously" block if it returns. caps.json caps this file.
 DISMISSED_MAX_AGE = 90 * 86400
 
 
