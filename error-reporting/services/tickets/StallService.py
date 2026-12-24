@@ -241,10 +241,10 @@ def exhaust(number, given):
         raise Refused("choices has to hold 1 to 4 answers the owner can pick")
     alert = {
         "system": plain(given.get("system"), "system, the slug it belongs to", 60),
-        "problem": for_owner(given.get("problem"), "problem", 90),
-        "harm": for_owner(given.get("harm"), "harm", 260),
+        "problem": for_owner(given.get("problem"), "problem", 60),
+        "harm": for_owner(given.get("harm"), "harm", 140),
         "needs": for_owner(given.get("needs"), "needs", 260),
-        "choices": [{"label": plain(c.get("label"), "a choice's label", 32, 2),
+        "choices": [{"label": plain(c.get("label"), "a choice's label", 20, 2),
                      "does": for_owner(c.get("does"), "what a choice does", 200)} for c in choices],
         "tried": [{"route": name, "tried": plain(routes[name]["tried"], name, 700),
                    "got": plain(routes[name]["got"], name, 700)} for name in ROUTES],

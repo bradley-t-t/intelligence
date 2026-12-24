@@ -49,8 +49,9 @@ START = {
     "inputSchema": {"type": "object", "required": ["system", "prompt"], "properties": {
         "system": {"type": "string", "description": "The system's slug in systems.json."},
         "prompt": {"type": "string", "description": "The request for the session."},
-        "alert": {"type": "object", "required": ["number", "kind"], "properties": {
+        "alert": {"type": "object", "required": ["kind"], "properties": {
             "number": {"type": "string", "description": "The alert's ticket number."},
+            "routine": {"type": "string", "description": "The id of a broken routine, in place of a ticket number."},
             "kind": {"type": "string", "enum": ["ask", "fix"]},
             "problem": {"type": "string", "description": "The alert's title."}}}}},
 }
@@ -112,6 +113,8 @@ def start(args):
     body = str(args.get("prompt") or "").strip()[:MAX_IN]
     s = system(slug)
     if args.get("alert"):
+        # Read again each time, so a change to it needs no restart of the Claude app.
+        importlib.reload(alerts)
         about = {**args["alert"], "text": body, "name": s.get("name", "")}
         return {"opened": True, "started": True, **alerts.send(about)}
     if not s or not body:

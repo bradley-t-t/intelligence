@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Starts a Claude Code session on the Mac mini about one alert on the Systems Index, whichever Mac the page is open on.
+"""Starts a Claude Code session on the Mac mini about one alert, or one broken routine, on the Systems Index, whichever Mac the
+page is open on.
 
-    AlertSessionService.py < JSON     run on the Mac mini: {number, kind, problem, name, text}; prints {url, name}
+    AlertSessionService.py < JSON     run on the Mac mini: {number or routine, kind, problem, name, text};
+                                      prints {url, name}
 
 The session runs in the background with Remote Control on, so it is in the Claude app's Code list on every computer and on
 the phone from its first second. The Mac mini's screen stays locked, so nothing here may need a window or a keystroke.
@@ -42,17 +44,33 @@ open that only I can make, ask me here. Once the fix is proved, comment on the t
 proved, then close it with ssh sunday '~/bin/tickets issue close {number}', which takes the alert off the page."""
 
 
+ROUTINE = """The Systems Index lists the routine {routine} as not working: "{problem}".
+
+{text}
+
+Read its latest runs first, in ~/routine-logs/run-ledger.tsv and ~/routine-logs on Sunday (ssh sunday), and any open ticket that \
+names it (ssh sunday '~/bin/tickets issue list --state open'). """
+
+ROUTINE_ASK = ROUTINE + """Check the live state before you answer. This is a question, so change nothing until I say otherwise \
+in this session."""
+
+ROUTINE_FIX = ROUTINE + """Fix the cause, never the reading, and prove it with a clean run of the routine: the page takes it off \
+the list once the run ledger holds one. If the fix leaves a choice open that only I can make, ask me here. Close any ticket the \
+fix settles, with what was done and how it was proved."""
+
+
 def plain(value, most):
     return " ".join(str(value or "").split())[:most]
 
 
 def checked(given):
     """The request with every field in the shape the prompt needs, or a refusal."""
-    number, kind = str(given.get("number") or ""), given.get("kind")
+    number, routine, kind = str(given.get("number") or ""), str(given.get("routine") or ""), given.get("kind")
     text = str(given.get("text") or "").strip()[:MAX_TEXT]
-    if not re.fullmatch(r"\d{1,9}", number) or kind not in ("ask", "fix") or not text:
-        raise ValueError("An alert's number, ask or fix, and some words are needed.")
-    return {"number": number, "kind": kind, "text": text, "problem": plain(given.get("problem"), 90).replace('"', "'"),
+    known = re.fullmatch(r"[a-z0-9][a-z0-9-]{1,59}", routine) if routine else re.fullmatch(r"\d{1,9}", number)
+    if not known or kind not in ("ask", "fix") or not text:
+        raise ValueError("An alert's number or a routine's id, ask or fix, and some words are needed.")
+    return {"number": number, "routine": routine, "kind": kind, "text": text, "problem": plain(given.get("problem"), 90).replace('"', "'"),
             "name": plain(given.get("name"), 40)}
 
 
@@ -70,8 +88,10 @@ def link(ident):
 def start(given):
     """Starts the session on this computer, which has to be the Mac mini."""
     given = checked(given)
-    name = "%s / Alert %s" % (given["name"] or "Systems Index", "Fix" if given["kind"] == "fix" else "Question")
-    prompt = (FIX if given["kind"] == "fix" else ASK).format(**given)
+    routine = " ".join(word.capitalize() for word in given["routine"].split("-"))
+    name = "%s / Alert %s" % (given["name"] or routine or "Systems Index", "Fix" if given["kind"] == "fix" else "Question")
+    ask, fix = (ROUTINE_ASK, ROUTINE_FIX) if given["routine"] else (ASK, FIX)
+    prompt = (fix if given["kind"] == "fix" else ask).format(**given)
     done = subprocess.run([str(SIGNED_IN), str(CLAUDE), "--bg", "--remote-control", name, "--name", name, prompt],
                           cwd=REPO, capture_output=True, text=True, timeout=60)
     ident = re.search(r"backgrounded\W+([0-9a-f]{8})\b", done.stdout)
