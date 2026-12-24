@@ -99,10 +99,10 @@ def app_tasks(entry):
     live = (state.get("account") or "", state.get("org") or "")
     if not live[0] or not live[1]:
         return "no", "the app names no signed-in account"
-    # A task registered under the signed-in account and switched off was switched off by somebody, on
-    # purpose: on 2026-12-24 the owner had the SRM tasks paused for Christmas Eve, to stay off until
-    # he says otherwise, and this check called it broken and sent a repair turn after it every hour.
-    # No repair can know when he wants them back, so that is his call; a task missing from the
+    # A task registered under the signed-in account and switched off was switched off on purpose: on
+    # 2026-12-24 the SRM tasks were paused for Christmas Eve, to stay off until the owner turns them
+    # back on, and this check called it broken and sent a repair turn after it every hour. No repair
+    # can know when they should come back, so that is the owner's call; a task missing from the
     # signed-in account, the 2026-12-10 failure, is still a problem.
     mine = [task for task in state["tasks"] if (task["account"], task["org"]) == live]
     missing = [want for want in entry["tasks"] if not any(task["id"] == want for task in mine)]
