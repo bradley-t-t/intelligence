@@ -74,11 +74,12 @@ def close_ticket(number, text, state_dir=None, routine=None):
     if not (isinstance(done, dict) and done.get("state") == "closed"):
         if kept and (not kept.get("close_failed_at")
                      or noted != bool(kept.get("close_noted"))):
-            kept.setdefault("close_failed_at", datetime.datetime.now(
-                datetime.timezone.utc).isoformat(timespec="seconds"))
+            # Only this close's own fields: the rest was read before GitHub was asked and may be old.
+            mark = {"ticket": number, "close_failed_at": kept.get("close_failed_at")
+                    or datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
             if noted:
-                kept["close_noted"] = True
-            write_ticket_state(state_dir, routine, kept)
+                mark["close_noted"] = True
+            write_ticket_state(state_dir, routine, mark)
         print("ticket #%s not closed: the ticket queue did not confirm it" % number)
         return False
     if state_dir is not None and routine:

@@ -100,12 +100,15 @@ def write_ticket_records(state_dir, routine, records, lock):
 
 def write_ticket_state(state_dir, routine, kept, gone=()):
     """Put one problem's record back, leaving the routine's other problems where they are. A field
-    another run added to the same ticket meanwhile stays, unless `gone` names it."""
+    another run added to the same ticket meanwhile stays, unless `gone` names it. A `kept` with no
+    `reason` field only marks a standing record, and is dropped when the ticket has none."""
     with records_held(state_dir, routine) as lock:
         records = ticket_records(state_dir, routine)
         number = kept.get("ticket")
         standing = next((held for held in records.values()
                          if number and held.get("ticket") == number), {})
+        if not standing and "reason" not in kept:
+            return
         kept = {**{field: held for field, held in standing.items() if field not in gone}, **kept}
         key = problem_key(kept.get("reason")) if kept.get("reason") else next(
             (k for k, held in records.items() if number and held.get("ticket") == number), "")
