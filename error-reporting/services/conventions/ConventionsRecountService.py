@@ -13,7 +13,7 @@ from pathlib import Path
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.expanduser("~/bin")]
 import owner_config  # noqa: E402
 
-HOME = Path(os.environ.get("CONVENTIONS_RECOUNT_HOME", Path.home() / "conventions-recount"))
+HOME = Path(os.environ.get("CONVENTIONS_RECOUNT_HOME", Path.home() / "file-conventions"))
 CLONES = HOME / "repos"
 # Repos with no copy on GitHub live here as <name>.git and are named under the first owner.
 BARE = Path.home() / "repos"
