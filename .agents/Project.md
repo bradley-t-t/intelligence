@@ -26,7 +26,7 @@ This repo holds the services a Raspberry Pi runs to watch the TaylorURL sites, p
 - Tickets are rows in the owner's own Supabase project, not GitHub issues. GitHub issues are switched on, and nothing here reads them. `services/tickets/TicketService.py`, installed as `tickets` on the Pi, takes the arguments `gh issue` takes.
 - The owner's names and settings come from `error-reporting/constants/profiles/ProfileConfig.py`, installed as `owner_config.py` and read by that name across the services. It takes `$OWNER_CONFIG`, or `~/.config/owner/owner.json`, and an unset key falls back to its `DEFAULTS`, which name nobody. `get <key> [default]` prints one value by dotted key, `path` the file in use, `show` the merged settings, and `render <file> [name]` a prompt file with those values filled in.
 - The real `config.json` files live only on the Pi. A `config.example.json` beside a service shows the shape.
-- `.skills` is a generated copy of the owner's skills. Change a skill in `~/.claude/skills` on the Mac mini, or in Systemizer for `/systems` and `/system`.
+- `.skills` is a generated copy of the owner's skills. Change a skill in `~/.claude/skills` on the Mac mini, or in Systemizer for `/systems` and `/system`. `.claude-plugin/marketplace.json` is generated too: it names the commit the Claude account loads the skills from.
 - A deploy never touches `config.json`, `state.json` or other data files on the Pi.
 
 ## Landing
