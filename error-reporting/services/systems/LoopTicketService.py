@@ -336,11 +336,8 @@ def counted(history, receipt):
           % (len(have), oldest, "%d on %s" % (then[1][0], then[0]) if then else "no earlier day in the history", len(unticketed)))
     for key in unticketed:
         print("unticketed %s" % key)
-    # The level is not the grade. The judge's own pass finds missing loops as it charts systems it
-    # has just taken on, and that inflow is the good half of its job: on 2026-12-09 it closed thirteen
-    # tickets, drew nine new missing loops across eight systems it had added, and the count read as a
-    # rise, which asked the owner to act on work nobody could do. What has to keep happening is the
-    # drain, and what nobody may sit on is a missing loop that has never been started.
+    # The level is not the grade: the judge's own pass can draw new missing loops faster than any are built.
+    # What has to keep happening is the drain, and no missing loop may go unstarted.
     drained = closed_since(repo, then[0]) if have and then else []
     standing = bool(have) and then is not None and not drained
     if drained:
