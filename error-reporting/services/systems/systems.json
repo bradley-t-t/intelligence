@@ -186,7 +186,7 @@
           ["main", "The Main Branch\nA merge is the release. Pi Install\nputs each merged routine file\non Sunday.", 2, 1, "part", "pi-install"],
           ["live", "The Live Site", 3, 1],
           ["lessons", "Procedure and Lessons\nSHIP.md and lessons.md are\nread fresh on every run.", 0, 2],
-          ["check", "Shared Check\nIt runs on the pull request.\nRepo Upkeep frees stuck merges.", 1, 2, "gate", "repo-upkeep"],
+          ["check", "Shared Check\nIt refuses a pull request that\nadds a break of the file standard.\nRepo Upkeep frees stuck merges.", 1, 2, "gate", ["repo-upkeep", "file-conventions"]],
           ["watch", "Ship Watch\nEvery 5 minutes it reverts a\nrelease that broke its site, and\ntickets a red main or a build\nleft behind.", 2, 2, "check"],
           ["livecheck", "Live Check\nIt runs on the merge commit.", 3, 2, "check"],
           ["review", "Nightly Review\nIt turns ship issues into\nlessons, closes the ones a\nlanded change fixed and\ntakes up old pull requests.", 2, 3, "check", "nightly-review"],
@@ -213,6 +213,44 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-23T21:30",
+          "why": "A pull request that adds a break of the file standard is now refused, because the check used to be skipped on some computers, so finished work always lands tidy.",
+          "nodes": [
+            ["stranded", "Branches With No Pull Request\nRepo Upkeep deletes a dead\none or reports it to the\nowner once, and raises any\nthat nobody holds.", 0, 0, "check", "repo-upkeep"],
+            ["janitor", "Ship Janitor\nAt 7:30 PM it pushes work\nheld only on a Mac, the\nPC or the Pi, and clears\nlanded work off all but\nthe Pi.", 1, 0, "check"],
+            ["blind", "Lost Work\nThe janitor saves files\nand commits left on no\nbranch to a rescue branch,\nand raises each one.", 2, 0, "check"],
+            ["work", "Session, Routine or Job\nIt commits on a short branch\nand lands through /ship.", 0, 1, "part", ["rules-and-memory", "sunday-answers"]],
+            ["pr", "Unlanded Work\nThey are branches and open\npull requests.", 1, 1, "stock"],
+            ["main", "The Main Branch\nA merge is the release. Pi Install\nputs each merged routine file\non Sunday.", 2, 1, "part", "pi-install"],
+            ["live", "The Live Site", 3, 1],
+            ["lessons", "Procedure and Lessons\nSHIP.md and lessons.md are\nread fresh on every run.", 0, 2],
+            ["check", "Shared Check\nIt runs on the pull request.\nRepo Upkeep frees stuck merges.", 1, 2, "gate", "repo-upkeep"],
+            ["watch", "Ship Watch\nEvery 5 minutes it reverts a\nrelease that broke its site, and\ntickets a red main or a build\nleft behind.", 2, 2, "check"],
+            ["livecheck", "Live Check\nIt runs on the merge commit.", 3, 2, "check"],
+            ["review", "Nightly Review\nIt turns ship issues into\nlessons, closes the ones a\nlanded change fixed and\ntakes up old pull requests.", 2, 3, "check", "nightly-review"],
+            ["ticket", "Tickets\nA red run it cannot undo goes\nto the error monitor. A failed\nrun goes to the Failure Door.", 3, 3, "part", ["error-tickets", "routine-failure-door"]],
+            ["waiting", "Ship Issues Left Waiting\nEach night the review sends a\nship issue open past two nights\nto the error monitor's queue.", 0, 3, "check", ["nightly-review", "error-tickets"]]
+          ],
+          "edges": [
+            ["work", "pr", "Commits"],
+            ["pr", "main", "Squashes"],
+            ["main", "live", "Deploys"],
+            ["lessons", "work", "Is read first", "info"],
+            ["livecheck", "live", "Loads", "info"],
+            ["livecheck", "watch", "Fails twice", "info"],
+            ["watch", "pr", "Reverts", "info"],
+            ["janitor", "pr", "Pushes", "info"],
+            ["watch", "review", "Is counted", "info"],
+            ["review", "lessons", "Adds lessons", "info"],
+            ["watch", "ticket", "Opens a ticket", "info"],
+            ["stranded", "pr", "Reports", "info"],
+            ["blind", "janitor", "Raises", "info"],
+            ["watch", "live", "Loads", "info"],
+            ["waiting", "lessons", "Raises", "info"],
+            ["check", "pr>main", "Holds", "info"]
+          ]
+        },
         {
           "until": "2026-12-21",
           "why": "A landing lesson left open past two nights now goes to the error monitor, because the nightly review hands it over, so the next landing is less likely to repeat the same mistake.",
@@ -285,44 +323,6 @@
             ["stranded", "pr", "Reports", "info"],
             ["blind", "janitor", "Raises", "info"],
             ["watch", "live", "Loads", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-12T10:30",
-          "why": "Ship Watch now tickets a site's build repository that lacks main an hour after a merge, so that missing loop is part of its box.",
-          "nodes": [
-            ["stranded", "Branches With No Pull Request\nRepo Upkeep deletes a dead\none or reports it to the\nowner once, and raises any\nthat nobody holds.", 0, 0, "check", "repo-upkeep"],
-            ["janitor", "Ship Janitor\nAt 7:30 PM it pushes work held\nonly on the Mac, the PC or the Pi.\nIt never pushes back a branch\norigin deleted when it holds\nnothing more. On the Mac it\nalso clears what landed.", 1, 0, "check"],
-            ["blind", "Lost Work\nThe janitor saves files\nand commits left on no\nbranch to a rescue branch,\nand raises each one.", 2, 0, "check"],
-            ["work", "Session, Routine or Job\nIt commits on a short branch\nand lands through /ship.", 0, 1, "part", ["rules-and-memory", "sunday-answers"]],
-            ["pr", "Unlanded Work\nThey are branches and open\npull requests.", 1, 1, "stock"],
-            ["main", "The Main Branch\nA merge is the release. Pi Install\nputs each merged routine file\non Sunday.", 2, 1, "part", "pi-install"],
-            ["live", "The Live Site", 3, 1],
-            ["lessons", "Procedure and Lessons\nSHIP.md and lessons.md are\nread fresh on every run.", 0, 2],
-            ["check", "Shared Check\nIt runs on the pull request.\nRepo Upkeep frees stuck merges.", 1, 2, "check", "repo-upkeep"],
-            ["watch", "Ship Watch\nIt runs on the Pi every 5 minutes.\nAfter a green release of a site\nthat records no deployment, it\nloads the site itself. A repo with\nno site, like intelligence, is watched\nfor two hours after each push, and\na red main is rerun and ticketed.\nIt has not had to undo a release yet.", 2, 2, "check"],
-            ["livecheck", "Live Check\nIt runs on the merge commit.", 3, 2, "check"],
-            ["review", "Nightly Review\nIt turns ship issues into\nlessons, closes the ones a\nlanded change fixed and\ntakes up old pull requests.", 2, 3, "check", "nightly-review"],
-            ["ticket", "Tickets\nA red run it cannot undo goes\nto the error monitor. A failed\nrun goes to the Failure Door.", 3, 3, "check", ["error-tickets", "routine-failure-door"]],
-            ["behind", "Build Repository Behind\nA site built from another repository,\nsuch as Tire Tracker, is counted live\nonce it answers, even when the build it\nserves lacks the merge. A fix merged\non main then never reaches its users,\nand nothing raises it.", 3, 0, "miss"]
-          ],
-          "edges": [
-            ["work", "pr", "Commits"],
-            ["pr", "main", "Squashes"],
-            ["main", "live", "Deploys"],
-            ["lessons", "work", "Is read first", "info"],
-            ["check", "pr>main", "Holds the merge", "info"],
-            ["livecheck", "live", "Loads", "info"],
-            ["livecheck", "watch", "Fails twice", "info"],
-            ["watch", "pr", "Reverts", "info"],
-            ["janitor", "pr", "Pushes", "info"],
-            ["watch", "review", "Is counted", "info"],
-            ["review", "lessons", "Adds lessons", "info"],
-            ["watch", "ticket", "Opens a ticket", "info"],
-            ["stranded", "pr", "Reports", "info"],
-            ["blind", "janitor", "Raises", "info"],
-            ["watch", "live", "Loads", "info"],
-            ["behind", "live", "Not compared", "miss"]
           ]
         }
       ]
@@ -1883,7 +1883,7 @@
       "goal": "Keep every repo to the same standard, so a file is always where the owner expects it, is named for what it is, and holds nothing the standard rules out.",
       "stock": "A break is a file, a name, a comment or a line of an MD file that the standard in the skill does not allow, such as a file in the wrong folder, code over 500 lines or a site address that redirects. The system tries to have none in any of the owner's repos.",
       "keep": "low",
-      "files": ["~/.claude/skills/conventions/", "~/.claude/skills/orchestrate/pi.md", "intelligence:error-reporting/services/ship/SHIP.md", "intelligence:error-reporting/services/conventions/ConventionsRecountService.py", "pi:crontab conventions-recount", "intelligence:error-reporting/services/conventions/StalledRunsService.py", "pi:crontab stalled-runs", "pi:~/routine-logs/conventions-recount.json (made by a run)"],
+      "files": ["~/.claude/skills/conventions/", "TaylorURL/.github:ship/services/conventions/", "TaylorURL/.github:ship/utils/conventions/", "~/.claude/skills/orchestrate/pi.md", "intelligence:error-reporting/services/ship/SHIP.md", "intelligence:error-reporting/services/conventions/ConventionsRecountService.py", "pi:crontab conventions-recount", "intelligence:error-reporting/services/conventions/StalledRunsService.py", "pi:crontab stalled-runs", "pi:~/routine-logs/conventions-recount.json (made by a run)"],
       "checked": "2026-12-21",
       "now": {
         "nodes": [
@@ -1893,7 +1893,7 @@
           ["out", "Breaks of the Standard\nThey are in any of\nthe owner's repos.", 1, 1, "stock"],
           ["run", "A Conventions Run\nHelpers move, rename\nand merge the files.", 2, 1],
           ["zero", "A Count of Zero\nThe branch lands on main.", 3, 1],
-          ["door", "The Ship Gate\nIn most repos a landing counts\nwhat it adds and checks the repo\nname, agents folder, site\naddress and icon.", 0, 2, "gate", "ship"],
+          ["door", "The Ship Gate\nThe shared check counts what\neach pull request adds, and\nany break stops the landing.", 0, 2, "gate", "ship"],
           ["count", "The Counter\nIt counts breaks, code over\n500 lines, unlisted code\nfolders and wrong site\naddresses.", 1, 2, "check"],
           ["less", "Lessons\nThere are at most 20. One\na script could check, seen\ntwice, becomes a rule.", 2, 2, "check", "skill-lessons"],
           ["results", "Release Results\nWhen a deploy installs\nnew paths, the next\nrun reads how it went.", 3, 2, "check"],
@@ -1920,6 +1920,42 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-23T21:30",
+          "why": "Every pull request is now checked against the standard on GitHub, because a landing could skip the count before, so new files cannot arrive in the wrong shape.",
+          "nodes": [
+            ["recount", "Weekly Recount\nEach Saturday the Pi counts\nevery repo already set up, and\ntickets each one with breaks.", 1, 0, "check", ["routine-failure-door", "error-tickets"]],
+            ["rev", "The Reviewer\nIt made none of the moves.", 2, 0, "gate"],
+            ["new", "New Files and Lines\nSessions and routines\nadd and change them.", 0, 1],
+            ["out", "Breaks of the Standard\nThey are in any of\nthe owner's repos.", 1, 1, "stock"],
+            ["run", "A Conventions Run\nHelpers move, rename\nand merge the files.", 2, 1],
+            ["zero", "A Count of Zero\nThe branch lands on main.", 3, 1],
+            ["door", "The Ship Gate\nIn most repos a landing counts\nwhat it adds and checks the repo\nname, agents folder, site\naddress and icon.", 0, 2, "gate", "ship"],
+            ["count", "The Counter\nIt counts breaks, code over\n500 lines, unlisted code\nfolders and wrong site\naddresses.", 1, 2, "check"],
+            ["less", "Lessons\nThere are at most 20. One\na script could check, seen\ntwice, becomes a rule.", 2, 2, "check", "skill-lessons"],
+            ["results", "Release Results\nWhen a deploy installs\nnew paths, the next\nrun reads how it went.", 3, 2, "check"],
+            ["std", "The Standard\nSKILL.md says where each kind\nof file goes and what may\nbe in it.", 1, 3],
+            ["stalled", "Stalled Runs\nEach day the Pi tickets a\nrun that stopped partway\nand the worktree it left.", 3, 0, "check", ["routine-failure-door", "error-tickets"]],
+            ["kept", "Runs Kept on Purpose\nA keep.md holds a run off the\nstalled check for 14 days,\nthen it is ticketed again.", 0, 0, "check"]
+          ],
+          "edges": [
+            ["new", "out", "Drifts"],
+            ["out", "run", "Is fixed"],
+            ["run", "zero", "Lands"],
+            ["recount", "out", "Counts", "info"],
+            ["count", "out", "Counts", "info"],
+            ["run", "less", "Teaches", "info", 40],
+            ["less", "run", "Guides", "info", 40],
+            ["less", "count", "Graduates", "info"],
+            ["zero", "results", "Goes live", "info"],
+            ["results", "less", "Teaches", "info"],
+            ["std", "count", "Defines", "info"],
+            ["stalled", "run", "Opens a ticket", "info"],
+            ["kept", "stalled", "Holds a run back", "info"],
+            ["door", "new>out", "Refuses", "info"],
+            ["rev", "run>zero", "Sends back", "info"]
+          ]
+        },
         {
           "until": "2026-12-23T21:00",
           "why": "Code over 500 lines now counts as a break, because long files had piled up unseen, so it means code stays in small parts that are easier to change.",
@@ -1968,42 +2004,6 @@
             ["zero", "A Count of Zero\nThe branch lands on main.", 3, 1],
             ["door", "The Ship Gate\nIn most repos a landing counts\nwhat it adds and checks the repo\nname, agents folder, site\naddress and icon.", 0, 2, "gate", "ship"],
             ["count", "The Counter\nIt counts the breaks a script\ncan see, and loads each live\nsite to check its address\nand icon.", 1, 2, "check"],
-            ["less", "Lessons\nThere are at most 20. One\na script could check, seen\ntwice, becomes a rule.", 2, 2, "check", "skill-lessons"],
-            ["results", "Release Results\nWhen a deploy installs\nnew paths, the next\nrun reads how it went.", 3, 2, "check"],
-            ["std", "The Standard\nSKILL.md says where each kind\nof file goes and what may\nbe in it.", 1, 3],
-            ["stalled", "Stalled Runs\nEach day the Pi tickets a\nrun that stopped partway\nand the worktree it left.", 3, 0, "check", ["routine-failure-door", "error-tickets"]],
-            ["kept", "Runs Kept on Purpose\nA keep.md holds a run off the\nstalled check for 14 days,\nthen it is ticketed again.", 0, 0, "check"]
-          ],
-          "edges": [
-            ["new", "out", "Drifts"],
-            ["out", "run", "Is fixed"],
-            ["run", "zero", "Lands"],
-            ["recount", "out", "Counts", "info"],
-            ["count", "out", "Counts", "info"],
-            ["run", "less", "Teaches", "info", 40],
-            ["less", "run", "Guides", "info", 40],
-            ["less", "count", "Graduates", "info"],
-            ["zero", "results", "Goes live", "info"],
-            ["results", "less", "Teaches", "info"],
-            ["std", "count", "Defines", "info"],
-            ["stalled", "run", "Opens a ticket", "info"],
-            ["kept", "stalled", "Holds a run back", "info"],
-            ["door", "new>out", "Refuses", "info"],
-            ["rev", "run>zero", "Sends back", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-23T08:32",
-          "why": "Every site is now checked live for its address and icon, because one named an address that redirects and Google showed no icon for it, so the next one is caught before you see it.",
-          "nodes": [
-            ["recount", "Weekly Recount\nEach Saturday the Pi counts\nevery repo already set up, and\ntickets each one with breaks.", 1, 0, "check", ["routine-failure-door", "error-tickets"]],
-            ["rev", "The Reviewer\nIt made none of the moves.", 2, 0, "gate"],
-            ["new", "New Files and Lines\nSessions and routines\nadd and change them.", 0, 1],
-            ["out", "Breaks of the Standard\nThey are in any of\nthe owner's repos.", 1, 1, "stock"],
-            ["run", "A Conventions Run\nHelpers move, rename\nand merge the files.", 2, 1],
-            ["zero", "A Count of Zero\nThe branch lands on main.", 3, 1],
-            ["door", "The Ship Gate\nIn most repos a landing counts\nwhat it adds, the repo name and\nany misplaced agents folder.", 0, 2, "gate", "ship"],
-            ["count", "The Counter\nIt counts the breaks\na script can see.", 1, 2, "check"],
             ["less", "Lessons\nThere are at most 20. One\na script could check, seen\ntwice, becomes a rule.", 2, 2, "check", "skill-lessons"],
             ["results", "Release Results\nWhen a deploy installs\nnew paths, the next\nrun reads how it went.", 3, 2, "check"],
             ["std", "The Standard\nSKILL.md says where each kind\nof file goes and what may\nbe in it.", 1, 3],
