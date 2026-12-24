@@ -1,0 +1,44 @@
+/*THEME*/
+:root {
+  --ground: #ffffff; --surface: #ffffff; --raised: #fafafa; --hover: #f3f3f3; --wash: #ececec; --float: #ffffff;
+  --line: #e0e0e0; --edge: #878787; --ink: #191919; --quiet: #666666;
+  --fill: #191919; --fill-hover: #3c3c3c; --on-fill: #ffffff;
+  --accent: #b4502c; --accent-wash: #fcf4f0; --focus: #2370cd;
+  --bad: #b62e30; --bad-wash: #fbebeb; --warn: #794c02; --warn-wash: #fdf3dc; --good: #006c10; --good-wash: #e7f4e8;
+  --lift: 0 8px 24px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.08); --veil: rgb(0 0 0 / 0.4);
+  --sans: "Anthropic Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --card: 14px; --control: 8px; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --ground: #191919; --surface: #1f1f1f; --raised: #262626; --hover: #2c2c2c; --wash: #383838; --float: #1f1f1f;
+  --line: #383838; --edge: #878787; --ink: #ededed; --quiet: #a4a4a4;
+  --fill: #efefef; --fill-hover: #d7d7d7; --on-fill: #191919;
+  --accent: #db7e5f; --accent-wash: #3a2620; --focus: #6aabf1;
+  --bad: #f49090; --bad-wash: #3b2324; --warn: #fbb315; --warn-wash: #372c17; --good: #72d071; --good-wash: #1f3320;
+  --lift: 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2); --veil: rgb(0 0 0 / 0.6); color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --ground: #191919; --surface: #1f1f1f; --raised: #262626; --hover: #2c2c2c; --wash: #383838; --float: #1f1f1f;
+  --line: #383838; --edge: #878787; --ink: #ededed; --quiet: #a4a4a4;
+  --fill: #efefef; --fill-hover: #d7d7d7; --on-fill: #191919;
+  --accent: #db7e5f; --accent-wash: #3a2620; --focus: #6aabf1;
+  --bad: #f49090; --bad-wash: #3b2324; --warn: #fbb315; --warn-wash: #372c17; --good: #72d071; --good-wash: #1f3320;
+  --lift: 0 8px 24px rgb(0 0 0 / 0.32), 0 2px 6px rgb(0 0 0 / 0.2); --veil: rgb(0 0 0 / 0.6); color-scheme: dark;
+}
+/*END THEME*/
+/* SystemColorService.py fills in the chart colors, only where charts and their marks are, because two of them (good and bad)
+   share a name with a state of the theme. The line after each fill sets the chart's neutrals from the theme. */
+:root { --bar: 60px; --gap: clamp(16px, 2.8vw, 40px); --page-ink: var(--ink); }
+:is(#list, .sys, #view-overview, #view-network, .zoom) {
+  /*LIGHT*/
+  --ink: var(--page-ink); --text: var(--page-ink); --soft: color-mix(in srgb, var(--quiet) 85%, var(--page-ink)); --onink: var(--on-fill); --plate: var(--raised); --label: var(--plate); --box: var(--surface); --film: var(--surface);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(#list, .sys, #view-overview, #view-network, .zoom) {
+  /*DARK*/
+  --ink: var(--page-ink); --text: var(--page-ink); --soft: var(--quiet); --onink: var(--on-fill); --plate: var(--surface); --label: var(--plate); --box: var(--raised); --film: var(--raised);
+} }
+:root[data-theme="dark"] :is(#list, .sys, #view-overview, #view-network, .zoom) {
+  /*DARK*/
+  --ink: var(--page-ink); --text: var(--page-ink); --soft: var(--quiet); --onink: var(--on-fill); --plate: var(--surface); --label: var(--plate); --box: var(--raised); --film: var(--raised);
+}
+/*ROLES*/
