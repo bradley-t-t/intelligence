@@ -274,9 +274,8 @@ def setup_pass(machines, up, dry_run, state, held_by):
 
 def setup_machine(host, label, source, patterns, removable, shared, apply_on, synced, extras, side, headings,
                   live=True, mini_host=None):
-    """Compares one machine with the Mac mini and, with apply_on, copies to it and rereads it. Returns (lines
-    to print, attention); fills extras[side] (extras left) and headings[side] (its CLAUDE.md headings).
-    live is whether source was listed off the Mac mini this run rather than read from the Pi's last copy."""
+    """Compares one machine with the Mac mini and, with apply_on, copies to it. Returns (lines, attention) and fills
+    extras[side] and headings[side]. live is whether source was listed off the Mac mini this run."""
     out, attention = [], []
     target = remote(host, "setup-list", payload={"skip": patterns})
     headings[side] = [h for h in target.get("sections") or {} if h != NOTES_HEADING]
