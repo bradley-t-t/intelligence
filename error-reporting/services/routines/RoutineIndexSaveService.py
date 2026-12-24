@@ -206,6 +206,10 @@ def live_pass(state, now):
     verdicts = state.get("verdicts") or {}
     found = {finding(routine): routine for routine in given["routines"] if routine["status"] != "good"}
     judge = [routine for name, routine in found.items() if name not in verdicts]
+    # A routine noted from off this machine carries when it was noted, so its own later clean run clears it on the page.
+    for name, routine in found.items():
+        if verdicts.get(name) and routine["noted"]:
+            verdicts[name] = dict(verdicts[name], at=routine["last_at"])
     known = [verdicts[name] for name in sorted(found) if verdicts.get(name)]
     work = {}
     if judge or known != state.get("attention"):
@@ -232,6 +236,9 @@ def live_pass(state, now):
         silent = [r["id"] for r in judge if r["status"] == "broken" and r["id"] not in by_id]
         if silent or any(not entry.get("title") or not entry.get("issue") for entry in named):
             raise Failed("health/latest leaves out what is wrong with %s" % (", ".join(silent) or "a routine"))
+        undated = [r["id"] for r in judge if r["noted"] and r["id"] in by_id and by_id[r["id"]].get("at") != r["last_at"]]
+        if undated:
+            raise Failed("health/latest does not say when %s was noted" % ", ".join(undated))
         fresh = {finding(routine): by_id.get(routine["id"]) for routine in judge}
         state["verdicts"] = {name: fresh.get(name, verdicts.get(name)) for name in found}
         state["attention"] = [state["verdicts"][name] for name in sorted(found) if state["verdicts"][name]]
