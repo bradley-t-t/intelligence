@@ -14,8 +14,8 @@ UNREAD = "no output reached routine-run.py"
 # routine-run.py's marker for an ok run with no ROUTINE-STATUS line. routine-deliver.py closes a
 # ticket only on an ok line, so a routine whose ok runs all carry it never closes its ticket.
 NOSTATUS = "exit 0 with no ROUTINE-STATUS line"
-# When routine-run.py began writing that marker on the Pi (2026-12-04 18:18 UTC). An ok row from
-# before it has no marker either way, so it says nothing about a status line and is not read.
+# Epoch seconds. An ok row older than this carries no marker either way, so it says nothing about a
+# status line and is not read.
 NOSTATUS_SINCE = 1796408306
 # Days an id must be off every list, with no ledger row, before its ticket is closed as removed.
 GONE_DAYS = 8
