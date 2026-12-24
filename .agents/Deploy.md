@@ -13,7 +13,7 @@ deploy/deploy.sh push <subset>  # copy changes over and restart what changed
 deploy/deploy.sh units [push]   # compare or push the systemd units
 ```
 
-- Sources in `installed.tsv` and `push` subsets are relative to `error-reporting/` in a `push` subset.
+- A `push` subset is matched against source paths relative to `error-reporting/`. Sources in `installed.tsv` are relative to the top of the repo.
 - Give `push` a path substring that names only the files to send. A bare `push` sends every mapped file that differs, including ones that differ on the Pi on purpose.
 - `units` renders `services/*/*.service` and `services/*/*.timer` to `/etc/systemd/system/` under the same names.
 - A new file the Pi runs needs a row in `installed.tsv`. A file with no row does not travel. That list is also what the hourly installer reads, so there is one list and not two.
