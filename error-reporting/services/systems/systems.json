@@ -3856,19 +3856,19 @@
       "slug": "design-upkeep",
       "name": "Sunday Design Upkeep",
       "project": "Sunday",
-      "goal": "Keep the Reactor, the one drawing Sunday shows on every device, free of faults without changing the look that was signed off.",
-      "stock": "A Reactor fault is a look that is wrong, unclear, cut off, wasteful or never reached, or a line in its notes that no longer matches the code. The system fixes at most one a day and tries to keep this at zero.",
+      "goal": "Keep Sunday's look, the Reactor, the app icon and the orange they share, free of faults on every device without changing what was signed off.",
+      "stock": "A look fault is a drawing that is wrong, unclear, cut off, wasteful or never reached, a color that differs between the iPhone, Mac and Windows apps, or a line in the notes that no longer matches the code. The system fixes at most one a day and tries to keep this at zero.",
       "keep": "low",
-      "files": ["sunday:ops/design-upkeep-run.sh", "sunday:tools/constants/designs/DesignUpkeepPrompt.txt", "sunday:tools/constants/designs/DesignUpkeepJudgePrompt.txt", "sunday:tools/constants/designs/DesignUpkeepStopList.txt", "sunday:ops/popup-preview/shot.sh", "sunday:popup/components/drawings/ReactorParts.js", "pi:~/routine-logs/design-upkeep-history.log", "pi:crontab design-upkeep"],
+      "files": ["sunday:ops/design-upkeep-run.sh", "sunday:tools/constants/designs/DesignUpkeepPrompt.txt", "sunday:tools/constants/designs/DesignUpkeepJudgePrompt.txt", "sunday:tools/constants/designs/DesignUpkeepStopList.txt", "sunday:ops/popup-preview/shot.sh", "sunday:popup/components/drawings/ReactorParts.js", "sunday:popup/services/builds/PageBuildService.js", "sunday:popup/services/builds/IconService.py", "pi:~/routine-logs/design-upkeep-history.log", "pi:crontab design-upkeep"],
       "checked": "2026-12-24",
       "now": {
         "nodes": [
-          ["work", "New Work\nOther changes touch\nthe Reactor.", 0, 0],
-          ["rough", "Reactor Faults\nThey are in the one drawing\nevery device shows.", 1, 0, "stock"],
+          ["work", "New Work\nOther changes touch\nSunday's look.", 0, 0],
+          ["rough", "Look Faults\nThey are in the drawing, icon or\ncolors every device shows.", 1, 0, "stock"],
           ["turn", "Design Turn\nAt 4:30 AM it fixes one fault\nor changes nothing.", 2, 0],
           ["main", "Main Branch\nA passed change lands by one\npull request behind the check.", 3, 0, "part", "ship"],
           ["owned", "Owned Files\nAnything else the turn\ntouched is put back.", 0, 1, "check"],
-          ["parse", "Code and Motion Check\nThe scripts must parse, and no\nlook may jump to another look.", 1, 1, "gate"],
+          ["parse", "Color and Motion Check\nEvery app must have the same\ncolors, and no look may jump.", 1, 1, "gate"],
           ["judge", "Separate Judge\nIt reads the change and the\npictures, and can refuse.", 2, 1, "gate"],
           ["removal", "Removal Run\nEvery seventh run may\nonly take something away.", 3, 1, "gate"],
           ["review", "Nightly Review\nIt adds a proposed line to\nthe stop list.", 0, 2, "part", "nightly-review"],
@@ -3894,6 +3894,40 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-24",
+          "why": "It now looks after the app icon and its orange too, because nothing checked that the iPhone, Mac and Windows apps used the same colors, so a change that makes one of them differ is refused.",
+          "nodes": [
+            ["work", "New Work\nOther changes touch\nthe Reactor.", 0, 0],
+            ["rough", "Reactor Faults\nThey are in the one drawing\nevery device shows.", 1, 0, "stock"],
+            ["turn", "Design Turn\nAt 4:30 AM it fixes one fault\nor changes nothing.", 2, 0],
+            ["main", "Main Branch\nA passed change lands by one\npull request behind the check.", 3, 0, "part", "ship"],
+            ["owned", "Owned Files\nAnything else the turn\ntouched is put back.", 0, 1, "check"],
+            ["parse", "Code and Motion Check\nThe scripts must parse, and no\nlook may jump to another look.", 1, 1, "gate"],
+            ["judge", "Separate Judge\nIt reads the change and the\npictures, and can refuse.", 2, 1, "gate"],
+            ["removal", "Removal Run\nEvery seventh run may\nonly take something away.", 3, 1, "gate"],
+            ["review", "Nightly Review\nIt adds a proposed line to\nthe stop list.", 0, 2, "part", "nightly-review"],
+            ["stop", "Stop List\nA kind refused twice is\nproposed for it. It\nholds 20 lines at most.", 1, 2, "check"],
+            ["door", "Failure Door\nA run that fails or needs\na person opens a ticket.", 2, 2, "check", "routine-failure-door"],
+            ["history", "Run History\nEach run first reads two weeks\nof its runs and three weeks\nof changes on main.", 3, 2, "check"],
+            ["repeat", "Repeat Match\nThe judge is shown every\nearlier refusal, so a repeated\nkind reaches the stop list.", 1, 3, "check"]
+          ],
+          "edges": [
+            ["work", "rough", "Adds"],
+            ["rough", "turn", "Is fixed"],
+            ["turn", "main", "Lands"],
+            ["owned", "turn", "Puts back", "info"],
+            ["review", "stop", "Adds a line", "info"],
+            ["stop", "turn", "Is read first", "info"],
+            ["history", "turn", "Is read first", "info"],
+            ["turn", "door", "Fails", "info"],
+            ["repeat", "stop", "Names a repeat the same way", "info"],
+            ["parse", "turn>main", "Refuses", "info"],
+            ["removal", "turn>main", "Refuses", "info"],
+            ["judge", "turn>main", "Refuses", "info"],
+            ["judge", "stop", "Proposes a line", "info"]
+          ]
+        },
         {
           "until": "2026-12-13",
           "why": "The repeat check is now proven, because this week it caught a refused change coming back and put its kind on the stop list, so that fault stays out of the Reactor.",
@@ -3960,40 +3994,6 @@
             ["history", "turn", "Is read first", "info"],
             ["turn", "door", "Fails", "info"],
             ["repeat", "stop", "Names a repeat the same way", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-09",
-          "why": "Repeat Match is now a feedback loop: the judge is shown every earlier refusal and names a repeat the same way, so the stop list can catch it.",
-          "nodes": [
-            ["work", "New Work\nOther changes touch\nthe Reactor.", 0, 0],
-            ["rough", "Reactor Faults\nThey are in the one drawing\nevery device shows.", 1, 0, "stock"],
-            ["turn", "Design Turn\nAt 4:30 AM it fixes one fault\nor changes nothing.", 2, 0],
-            ["main", "Main Branch\nA passed change lands by one\npull request behind the check.", 3, 0, "part", "ship"],
-            ["owned", "Owned Files\nAnything else the turn\ntouched is put back.", 0, 1, "check"],
-            ["parse", "Code and Motion Check\nThe scripts must parse, and no\nlook may jump to another look.", 1, 1, "check"],
-            ["judge", "Separate Judge\nIt reads the change and the\npictures, and can refuse.", 2, 1, "check"],
-            ["removal", "Removal Run\nEvery seventh run may\nonly take something away.", 3, 1, "check"],
-            ["review", "Nightly Review\nIt adds a proposed line to\nthe stop list.", 0, 2, "part", "nightly-review"],
-            ["stop", "Stop List\nA kind refused twice is\nproposed for it. It\nholds 20 lines at most.", 1, 2, "check"],
-            ["door", "Failure Door\nA run that fails or needs\na person opens a ticket.", 2, 2, "check", "routine-failure-door"],
-            ["history", "Run History\nEach run first reads two weeks\nof its runs and three weeks\nof changes on main.", 3, 2, "check"],
-            ["repeat", "Repeat Match\nThe judge named the same refused\nchange in new words, so no line\nwas proposed and a daily turn is\nspent on it again.", 1, 3, "miss"]
-          ],
-          "edges": [
-            ["work", "rough", "Adds"],
-            ["rough", "turn", "Is fixed"],
-            ["turn", "main", "Lands"],
-            ["owned", "turn", "Puts back", "info"],
-            ["parse", "turn", "Measures", "info"],
-            ["judge", "turn", "Passes or refuses", "info"],
-            ["removal", "turn", "Allows only removals", "info"],
-            ["judge", "stop", "Proposes a line", "info"],
-            ["review", "stop", "Adds a line", "info"],
-            ["stop", "turn", "Is read first", "info"],
-            ["history", "turn", "Is read first", "info"],
-            ["turn", "door", "Fails", "info"],
-            ["repeat", "stop", "Never matches a repeat", "miss"]
           ]
         }
       ]
