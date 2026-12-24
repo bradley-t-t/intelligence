@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
-"""Files loose files into the one layout in layout.json and gives them one naming style.
-DiskUpkeepService.py sends it to each Mac and the PC once a day. On a machine by hand:
-FilingService.py <layout.json> [--dry-run | move <from> <to> | undo <YYYY-MM-DD>].
-It never deletes or overwrites, and never moves a folder, a link, a hidden file or an open file."""
+"""Files loose files into layout.json's folders under one naming style; never deletes or overwrites.
+Args: <layout.json> [--dry-run | move <from> <to> | undo <YYYY-MM-DD>]. DiskUpkeepFilingService.py sends it out."""
 
 import ctypes
 import fnmatch
@@ -119,7 +117,7 @@ def move(source, target):
 
 
 def loose(folder, keep):
-    """The plain files at the top of a folder that filing may touch."""
+    """The plain files at the top of a folder that filing may touch: never a folder, a link or a hidden file."""
     try:
         names = sorted(os.listdir(folder))
     except FileNotFoundError:
@@ -165,7 +163,7 @@ def plan(layout):
 
 
 def run(layout, dry):
-    """Files what is due and prints the @ lines the Pi reads."""
+    """Files what is due, never an open file, and prints the @ lines the Pi reads."""
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
     done = failed = busy = 0
