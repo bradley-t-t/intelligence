@@ -32,9 +32,8 @@ def landed_since(first, words):
     """Up to 3 commits on main of either repository since `first` whose subject names what this line of
     open.md is about, newest first. A line quoting no failure count and asking for no remedy -- an
     observation, like "X is not confirmed" or "nothing retries Y" -- is falsified by nothing else in the
-    facts, so it sits until a person is raised for a defect fixed days earlier (intelligence#3086: two such
-    lines sat 8 nights past the fixes that landed on Dec 11 and Dec 12). The change that answers a line is
-    the one thing that can retire it, so it is collected beside the line the night the line is raised."""
+    facts, so it would sit until a person is raised for a defect already fixed. The change that answers a
+    line is the one thing that can retire it, so it is collected beside the line the night the line is raised."""
     label = " ".join(re.findall(r"\w+", words.split(":")[0].lower()))
     if len(label) < 5:
         return []
