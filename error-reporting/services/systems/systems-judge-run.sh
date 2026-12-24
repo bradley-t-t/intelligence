@@ -148,7 +148,20 @@ for SHA in $(git log --format=%H "$BASE..HEAD" -- $GUARDED); do
 done
 OWN=$(printf '%s\n' $OWN | sort -u | paste -sd' ' -)
 UNEXPLAINED=$(printf '%s' "$UNEXPLAINED" | sed 's/^ //')
-CHECK=$(python3 error-reporting/services/systems/SystemDrawingService.py check)
+# The private register is laid over main, and a Mac session's edits reach the Pi's copy through the
+# private sync while a check reads it: on 2026-12-24 a take at 07:18 brought an entry whose chart came
+# only with the next take at 07:22, and the pass reported undrawn: 4 that no one had left. A check the
+# folder changed under is read again once the folder holds still through a whole read, up to READS times.
+PRIVATE_DIR=$HOME/.config/owner/intelligence
+READS=4
+for READ in $(seq "$READS"); do
+  MARK=$(mktemp)
+  CHECK=$(python3 error-reporting/services/systems/SystemDrawingService.py check)
+  MOVED=$(find "$PRIVATE_DIR" -newer "$MARK" ! -path '*/__pycache__/*' -print -quit 2>/dev/null)
+  rm -f "$MARK"
+  [ -n "$MOVED" ] || break
+  echo "the private register changed during check read $READ ($MOVED), so it is read again"
+done
 LINE=$(head -1 <<<"$CHECK")
 echo "$LINE"
 # Read the sync's receipt, not the ticket list: that list was once served from a replica seconds behind
