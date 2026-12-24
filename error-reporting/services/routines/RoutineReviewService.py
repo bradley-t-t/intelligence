@@ -90,9 +90,9 @@ def restated():
     """Print what the Raise tonight items the review can clear itself still raise, now that the turn is over: the
     lessons waiting too long, the lessons seen twice and still not a rule, and the lines open.md has held too long.
     The facts are collected before the turn, so their wording of these three is always the state before it, and a
-    turn that drops a lesson, lands one or rewrites open.md in the same run is raised for work it has already done
-    (open.md, 3 nights; intelligence#3284). run.sh asks this afterwards instead and puts these lines in the facts'
-    place, the way it already does for the changes no verdict can judge.
+    turn that drops a lesson, lands one or rewrites open.md in the same run would be raised for work it has already
+    done. run.sh asks this afterwards instead and puts these lines in the facts' place, the way it already does
+    for the changes no verdict can judge.
 
     Each item still standing prints as "<label>\t<item>", and a section with none left prints a bare "<label>\t",
     so run.sh knows which sections it may replace. This reads only: the state the next night counts from was
