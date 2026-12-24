@@ -35,7 +35,6 @@ def main():
         if not any(x["id"] == lid for b in ("won", "lost", "dropped") for x in doc[b]):
             doc["dropped"].append(dropped_before[lid])
 
-    # 1. additions
     for lid, l in list(nid.items()):
         if lid in bid: continue
         if lid in dropped_before and not by(lid, "undrop", "add"):
@@ -45,14 +44,12 @@ def main():
             doc["suggestions"].append({"name": l.get("name"), "company": l.get("company"), "why": "the run tried to add this lead on its own; suggested instead",
                                        "first_seen": today, "status": "new"})
             fixes.append("turned unrequested new lead %s into a suggestion" % lid)
-    # 2. disappearances
     for lid, l in bid.items():
         if lid not in nid and lid not in closed:
             doc["leads"].append(l); fixes.append("put back %s (it vanished without being won, lost or dropped)" % lid)
     for lid in dropped_before:
         if lid not in nid and lid not in closed:
             keep_dropped(lid); fixes.append("put back %s in dropped (it vanished)" % lid)
-    # 3. won needs proof
     for l in list(doc["won"]):
         if l["id"] in bid:
             via = str(l.get("won_via") or "")
@@ -67,7 +64,6 @@ def main():
                 doc[b].remove(l); doc["leads"].append(bid[l["id"]])
                 fixes.append("undid %s for %s: only Trenton closes a lead that way" % (b, l["id"]))
     nid = {l["id"]: l for l in doc["leads"]}
-    # 4. per-lead field rules
     for lid, l in nid.items():
         o = bid.get(lid)
         if l.get("stage") not in P.OPEN:
