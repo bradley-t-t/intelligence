@@ -132,12 +132,9 @@ def run(routine, status, log):
 
     working = pending_live(state_dir)
     tried = handed_back(state_dir / ("%s.tried.json" % routine), reason)
-    # A fix the routine has had no chance to show yet is not a new failure. A fixed verdict drops
-    # the send hold, so without this the next run read the same complaint as new: it filed onto the
-    # ticket again, counted it reopened, and started another agent on a cause already mended. One
-    # account change on the Mac was set to cost sixteen of those, an hour each, between the repair
-    # that fixed it and the watcher's next pass. The fix is on the ticket, the ticket stays open,
-    # and the routine's own clean run is what closes it.
+    # A fix the routine has had no chance to show yet is not a new failure. A fixed verdict drops the
+    # send hold, so without this the next run would reopen the ticket and start another agent on a cause
+    # already mended. The ticket stays open, and the routine's own clean run closes it.
     answered = mended(state_dir / ("%s.fixed.json" % routine), reason)
     if answered and not fresh:
         state.write_text(json.dumps({"reason": reason, "folded": folded + 1,
@@ -154,8 +151,8 @@ def run(routine, status, log):
     # out with the reset time instead.
     over_limit = bool(LIMIT_MESSAGE.search(reason))
     # One cause outside the routine must not become one ticket, one repair turn and one email per
-    # routine, which is what it was on 2026-12-10. The first routine to meet it reports it and the
-    # rest are folded onto that report, and while it is held routine-run.py starts no run at all.
+    # routine. The first routine to meet it reports it, the rest are folded onto that report, and while
+    # it is held routine-run.py starts no run at all, except for a Mac that is off.
     shared, first = shared_cause(routine, reason, status, over_limit)
     if shared and not first:
         if shared.get("ticket"):
