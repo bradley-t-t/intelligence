@@ -113,10 +113,10 @@ query($login:String!, $cursor:String) {
             if not page["pageInfo"]["hasNextPage"]:
                 break
             cursor = page["pageInfo"]["endCursor"]
-    # A repo the standard leaves out (NOT_HIS in snapshot.py) is in no unit of this goal.
+    # A repo the standard leaves out (NOT_HIS in personal_repos.py, the conventions skill) is in no unit of this goal.
     sys.path.insert(0, HOME)
-    from snapshot import NOT_HIS
-    repos = [r for r in repos if r["nameWithOwner"].lower() not in NOT_HIS]
+    from snapshot import not_his
+    repos = [r for r in repos if not not_his(r["nameWithOwner"])]
     if len(repos) < 10:
         raise RuntimeError("GitHub listed only %d repos" % len(repos))
     for r in repos:

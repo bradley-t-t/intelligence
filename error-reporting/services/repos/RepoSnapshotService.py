@@ -8,9 +8,10 @@ HOME = Path(os.environ.get("REPO_UPKEEP_HOME", Path.home() / "repo-upkeep"))
 STATE = HOME / "state.json"
 CHANGES = HOME / "changes.json"
 OWNERS = [("user", "bradley-t-t"), ("organization", "TaylorURL")]
-# Repositories under those owners that belong to someone else: left out of every list, sweep,
-# count and change this routine makes. Their own systems stay as they are. Lower case.
-NOT_HIS = {"taylorurl/tiretracker"}
+# Repositories under those owners that belong to someone else are left out of every list, sweep,
+# count and change this routine makes, by the one personal repos list in the conventions skill.
+sys.path.insert(0, str(Path.home() / ".claude" / "skills" / "conventions"))
+from personal_repos import NOT_HIS, not_his  # noqa: E402,F401
 PROFILES = ["TaylorURL/.github"]
 DRIFT_HOURS = 6
 DEAD_AGE_HOURS = 24
@@ -131,7 +132,7 @@ def live():
                 args += ["-F", "cursor=" + cursor]
             data = gh(*args, parse=True)["data"][kind]["repositories"]
             for n in data["nodes"]:
-                if n["nameWithOwner"].lower() in NOT_HIS:
+                if not_his(n["nameWithOwner"]):
                     continue
                 branches = {r["name"]: {"sha": r["target"]["oid"],
                                         "date": r["target"].get("committedDate")}
@@ -277,7 +278,7 @@ def load():
     if STATE.exists():
         state = json.loads(STATE.read_text())
         state["repos"] = {rid: r for rid, r in state.get("repos", {}).items()
-                          if r["name"].lower() not in NOT_HIS}
+                          if not not_his(r["name"])}
         return state
     return None
 
