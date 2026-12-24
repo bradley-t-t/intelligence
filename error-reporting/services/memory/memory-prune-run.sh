@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The notes live on the Mac mini: the turn prunes copies, and only files unchanged there meanwhile
-# are sent back.
+# The notes live on the Mac mini: the turn prunes copies, and a folder with a file changed there meanwhile
+# is not sent back.
 set -uo pipefail
 
 ID=memory-prune
