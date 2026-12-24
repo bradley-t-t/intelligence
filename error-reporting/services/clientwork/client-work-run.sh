@@ -137,18 +137,22 @@ st.setdefault("cursors", {}).update(json.load(open(cp)) if os.path.exists(cp) el
 st["last_run"] = stamp; st["last_run_at"] = time.time()
 tmp = sp + ".tmp"; json.dump(st, open(tmp, "w"), indent=1); os.replace(tmp, sp)
 PY
-  for f in $(python3 -c 'import json,sys; print(" ".join(i["file"] for i in json.load(open(sys.argv[1]))))' "$RUN/instructions.json"); do
-    if python3 - "$CWD/requests.json" "$f" <<'PY'
-import json, sys
-log = json.load(open(sys.argv[1])).get("instructions_log") or []
-sys.exit(0 if any(sys.argv[2] in str(e.get("source", "")) for e in log if isinstance(e, dict)) else 1)
+  while IFS= read -r f; do
+    # Only entries this run added count, because a file name can be used again.
+    if python3 - "$RUN/requests.before.json" "$CWD/requests.json" "$f" <<'PY'
+import json, re, sys
+old, log = [json.load(open(p)).get("instructions_log") or [] for p in sys.argv[1:3]]
+for e in old:
+    if e in log: log.remove(e)
+name = re.compile(r"(?<![\w.-])%s(?![\w-]|\.\w)" % re.escape(sys.argv[3]))
+sys.exit(0 if any(name.search(str(e.get("source", ""))) for e in log if isinstance(e, dict)) else 1)
 PY
     then
       mv -f "$CWD/instructions/pending/$f" "$CWD/instructions/done/$STAMP-$f" 2>/dev/null
     else
       PROBLEMS+=("the owner's instruction $f was not applied, so it stays pending for the next run")
     fi
-  done
+  done < <(python3 -c 'import json,sys; [print(i["file"]) for i in json.load(open(sys.argv[1]))]' "$RUN/instructions.json")
   find "$CWD/runs" -mindepth 1 -maxdepth 1 -type d -mtime +45 -exec rm -rf {} + 2>/dev/null
 fi
 
