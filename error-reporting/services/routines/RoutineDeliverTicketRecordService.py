@@ -7,7 +7,7 @@ import json
 import os
 import time
 
-from RoutineDeliverComplaintUtility import covered, problem_clauses, problem_key
+from RoutineDeliverComplaintUtility import covered, merged_reason, problem_clauses, problem_key
 
 # The most lines kept in ~/routine-logs/ticket-history.jsonl, one per close.
 HISTORY_KEEP = 500
@@ -98,10 +98,11 @@ def write_ticket_records(state_dir, routine, records, lock):
     os.replace(spare, path)
 
 
-def write_ticket_state(state_dir, routine, kept, gone=()):
+def write_ticket_state(state_dir, routine, kept, gone=(), wider=None):
     """Put one problem's record back, leaving the routine's other problems where they are. A field
     another run added to the same ticket meanwhile stays, unless `gone` names it. A `kept` with no
-    `reason` field only marks a standing record, and is dropped when the ticket has none."""
+    `reason` field only marks a standing record, and is dropped when the ticket has none.
+    The clauses of `wider` are added to the reason the record has now."""
     with records_held(state_dir, routine) as lock:
         records = ticket_records(state_dir, routine)
         number = kept.get("ticket")
@@ -110,6 +111,8 @@ def write_ticket_state(state_dir, routine, kept, gone=()):
         if not standing and "reason" not in kept:
             return
         kept = {**{field: held for field, held in standing.items() if field not in gone}, **kept}
+        if wider:
+            kept["reason"] = merged_reason(kept.get("reason"), wider)
         key = problem_key(kept.get("reason")) if kept.get("reason") else next(
             (k for k, held in records.items() if number and held.get("ticket") == number), "")
         # The key follows the record's own reason and any other entry naming the same ticket goes, so a
