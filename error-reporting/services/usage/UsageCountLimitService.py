@@ -5,7 +5,7 @@ import os
 import shutil
 import subprocess
 
-from UsageCountLedgerService import DAILY, HOME, LATEST, STATE, ZONE
+from UsageCountLedgerService import DAILY, HOME, LATEST, STATE, ZONE, latest_lock
 
 # One short turn whose stream carries the plan's weekly limit as Claude Code reads it. The marker makes its
 # cost this routine's own.
@@ -79,11 +79,13 @@ def meter():
         return 1
     window = limit_week(rows)
     if window:
-        latest["limit_week"] = window
-        latest["metered_at"] = datetime.datetime.now(ZoneInfo(ZONE)).isoformat(timespec="minutes")
-        with open(LATEST + ".tmp", "w") as handle:
-            json.dump(latest, handle, sort_keys=True)
-        os.replace(LATEST + ".tmp", LATEST)
+        with latest_lock():
+            latest = json.load(open(LATEST))
+            latest["limit_week"] = window
+            latest["metered_at"] = datetime.datetime.now(ZoneInfo(ZONE)).isoformat(timespec="minutes")
+            with open(LATEST + ".tmp", "w") as handle:
+                json.dump(latest, handle, sort_keys=True)
+            os.replace(LATEST + ".tmp", LATEST)
     out = {k: latest.get(k) for k in PAGE_FIELDS}
     if not window:
         out["error"] = "could not read the plan's weekly limit from Claude Code"

@@ -22,7 +22,7 @@ import os
 import sys
 
 from UsageCountCloudService import add_cloud, file_cloud
-from UsageCountLedgerService import DAILY, KEEP, LATEST, STATE, ZONE, ledger_runs, local_day, run_of
+from UsageCountLedgerService import DAILY, KEEP, LATEST, STATE, ZONE, latest_lock, ledger_runs, local_day, run_of
 from UsageCountLimitService import limit_week, meter, week_share
 from UsageCountLocalModelService import add_local_first, add_local_share, local_model_down, share_falling
 from UsageCountOwnerService import jobs_here, owners, runs_here
@@ -172,9 +172,10 @@ def count():
     os.replace(DAILY + ".tmp", DAILY)
     latest = dict(old[days[-1]], counted_at=datetime.datetime.now(ZoneInfo(ZONE)).isoformat(timespec="minutes"),
                   week_share=week_share(rows), limit_week=limit_week(rows))
-    with open(LATEST + ".tmp", "w") as handle:
-        json.dump(latest, handle, sort_keys=True)
-    os.replace(LATEST + ".tmp", LATEST)
+    with latest_lock():
+        with open(LATEST + ".tmp", "w") as handle:
+            json.dump(latest, handle, sort_keys=True)
+        os.replace(LATEST + ".tmp", LATEST)
     problems = []
     # A machine missed now is only a gap when no run has read it for the oldest counted day either:
     # a recount keeps the fuller line, so a Mac asleep at this run but read earlier lost nothing, and
