@@ -117,6 +117,12 @@ fi
 # The strongest model: this turn edits, unattended, the plumbing every routine runs on.
 MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
 
+# A routine's checkout holds its uncommitted work while it runs, and a repair turn once checked
+# main out over the systems judge's edits, so the turn's git refuses to move a checkout outside
+# ~/repair-work.
+GUARD_DIR=$HOME/routine-repair/bin
+[ -x "$GUARD_DIR/git" ] && export PATH="$GUARD_DIR:$PATH"
+
 timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions \
   < "$TURN" > "$LOGS/$REPAIR_LOG" 2>&1
 STATUS=$?
