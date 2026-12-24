@@ -46,8 +46,8 @@ ROUTINES = [
         "lock": "error-monitor.lock",
     },
     {
-        "id": "daily-maintenance",
-        "label": "Daily Maintenance",
+        "id": "portfolio-speed-scores",
+        "label": "Portfolio Speed Scores",
         "kind": "routine",
         "cadence": "Daily",
         "does": "Re-measures every live site on PageSpeed, files a ticket for anything under 95, and closes the ones that now clear it.",

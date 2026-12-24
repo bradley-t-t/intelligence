@@ -1,7 +1,7 @@
-"""How much of Daily Maintenance's goal was due and met: the PageSpeed readings and what they owe."""
+"""How much of Portfolio Speed Scores' goal was due and met: the PageSpeed readings and what they owe."""
 
 
-def daily_maintenance(now):
+def portfolio_speed_scores(now):
     """Due, for the 24 hours before `now`: (1) one fresh PageSpeed reading for every (site, strategy)
     pair in the union of the PORTFOLIO_PROJECTS rows (taylorurl-com main as it stood when the run
     started) and the roster's `sites`, less the roster's `ignored` and any site serving
@@ -81,13 +81,13 @@ def daily_maintenance(now):
     if os.path.exists(LEDGER):
         for line in open(LEDGER, encoding='utf-8'):
             f = line.rstrip('\n').split('\t')
-            if len(f) > 1 and f[1] == 'daily-maintenance':
+            if len(f) > 1 and f[1] in ('portfolio-speed-scores', 'daily-maintenance'):
                 t = ts(f[0])
                 if t and start <= t < end:
                     run_start = t
     if run_start is None:
         for name in os.listdir(LOGS):
-            m = re.match(r'daily-maintenance-(\d{8}T\d{6}Z)\.log$', name)
+            m = re.match(r'(?:portfolio-speed-scores|daily-maintenance)-(\d{8}T\d{6}Z)\.log$', name)
             if m:
                 t = dt.datetime.strptime(m.group(1), '%Y%m%dT%H%M%SZ').replace(tzinfo=UTC)
                 if start <= t < end:
@@ -348,5 +348,5 @@ def daily_maintenance(now):
              'portfolio file moved to %s, no tooling ticket' % snap_path)
 
     if run_start is None:
-        misses.insert(0, 'no daily-maintenance run in window')
+        misses.insert(0, 'no portfolio-speed-scores run in window')
     return met, due, misses[:10]

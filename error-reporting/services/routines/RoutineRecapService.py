@@ -29,6 +29,7 @@ import sys
 from zoneinfo import ZoneInfo
 
 LEDGER = os.path.expanduser("~/routine-logs/run-ledger.tsv")
+RENAMED = {"daily-maintenance": "portfolio-speed-scores"}
 REGISTRY = os.path.expanduser("~/offbox-watch/offbox.json")
 CENTRAL = ZoneInfo("America/Chicago")
 BAD = {"fail", "died", "missing"}
@@ -98,7 +99,7 @@ def main():
                 continue
             if at < since:
                 continue
-            rows.setdefault(parts[1], []).append((at, parts[2], parts[5] if len(parts) > 5 else ""))
+            rows.setdefault(RENAMED.get(parts[1], parts[1]), []).append((at, parts[2], parts[5] if len(parts) > 5 else ""))
 
     limits = {}
     try:
