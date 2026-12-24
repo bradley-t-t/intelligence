@@ -1,0 +1,6 @@
+<dialog id="work" aria-labelledby="work-name"><form method="dialog">
+<div class="dh"><div><h2 id="work-name"></h2><p>Opens a new Claude Code session on this system in the intelligence repository, with your words as its first prompt.</p></div><button type="submit" class="x" value="close">Close</button></div>
+<label class="sr" for="work-text">What to Do</label><textarea id="work-text" placeholder="What should change, be checked or be explained about this system?"></textarea>
+<div class="rw" id="work-rw" aria-live="polite"><div class="rw-h">Rewritten by the Local Model<span class="st" id="work-st"></span><button type="button" id="work-rw-copy" aria-label="Copy the Rewrite">Copy</button></div><p class="rw-t" id="work-rw-t" data-empty="The rewrite appears here as you type."></p></div>
+<div class="df"><p>The session runs it through /systems. Ctrl or Command and Enter starts it.</p><button type="button" class="btn solo" id="work-copy"><i data-lucide="copy"></i><span>Copy Prompt</span></button><a class="btn main" id="work-go" href="#" aria-disabled="true"><i data-lucide="square-terminal"></i><span>Start Session</span></a></div>
+</form></dialog>

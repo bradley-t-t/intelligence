@@ -83,4 +83,4 @@ SECTION = "CLAUDE.md#"
 # /ship and /systems download SHIP.md or SYSTEMS.md and lessons.md fresh on every run, so those
 # are caches, never synced. Each skill's SKILL.md still syncs.
 NEVER_COPIED = ("skills/ship/SHIP.md", "skills/ship/lessons.md",
-                "skills/systems/SYSTEMS.md", "skills/systems/lessons.md")
+                "skills/systems/SYSTEMS.md", "skills/systems/lessons.md", "skills/systems/method.md")
