@@ -186,7 +186,13 @@ def box_links(systems):
 
 def page_template():
     """The page before its values go in: SystemsPage.html, with each part of its styles and script put where it is named."""
-    return PART.sub(lambda part: (PARTS / part[1]).read_text(), (HERE / "SystemsPage.html").read_text())
+    shell = (HERE / "SystemsPage.html").read_text()
+    named = sorted(PART.findall(shell))
+    kept = sorted(file.name for file in PARTS.iterdir() if file.suffix in (".css", ".js") and not file.name.startswith("."))
+    if named != kept:
+        raise SystemExit(f"SystemsPage.html has to name each file in page/ once: it names {sorted(set(named) - set(kept)) or 'none'} that are "
+                         f"not there, leaves out {sorted(set(kept) - set(named)) or 'none'}, and names {len(named) - len(set(named))} twice")
+    return PART.sub(lambda part: (PARTS / part[1]).read_text(), shell)
 
 
 def page_html():

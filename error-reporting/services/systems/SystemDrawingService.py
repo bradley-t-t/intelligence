@@ -11,7 +11,8 @@
   SystemDrawingService.py door             the counts a pull request must leave at 0, the ones its own change can break, and
                                            `selfchecked` (a chart the change both edits and dates) and `unrecorded` (a system that works
                                            differently with no new prior, or a box reworded in `now` alone), both compared with
-                                           SYSTEMS_BASE (default: where the branch left origin/main)
+                                           SYSTEMS_BASE (default: where the branch left origin/main); stops when SystemsPage.html
+                                           and the files in page/ do not match
   SystemDrawingService.py page <out.html>  write the Systems Index page: the directory of systems, and a view each for the overview, the network and every system
   SystemDrawingService.py stamp            record that the page as it builds now is the one published
 """
@@ -22,7 +23,7 @@ import SystemPictureService as pictures
 # RoutineResultService.py and systems-judge-run.sh import charts_and_dates from this file.
 from SystemChangeService import charts_and_dates  # noqa: F401
 from SystemCheckService import check
-from SystemPageService import PUBLISHED, page_hash, page_html
+from SystemPageService import PUBLISHED, page_hash, page_html, page_template
 from SystemStoredChartService import build, chart, lay_out_all
 
 
@@ -35,6 +36,7 @@ if __name__ == "__main__":
     elif command == "check":
         sys.exit(check())
     elif command == "door":
+        page_template()
         sys.exit(check(at_door=True))
     elif command == "chat" and len(sys.argv) == 3:
         print(chart(sys.argv[2]))
