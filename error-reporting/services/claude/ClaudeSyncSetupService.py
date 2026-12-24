@@ -167,9 +167,8 @@ def setup_pass(machines, up, dry_run, state, held_by):
     changed = [] if why else installed_differs()
     caught_up = []
     if changed:
-        # routine-install.sh fetches main at most every few minutes, so a merge just before this run
-        # leaves the Pi one landing behind the main fetched above. Installing from main now tells that
-        # apart from a copy changed on the Pi: only what still differs afterwards is a finding.
+        # routine-install.sh fetches only every few minutes, so a fresh merge leaves the Pi one landing behind.
+        # Installing now tells that apart from a copy changed on the Pi.
         install_now()
         still = installed_differs()
         caught_up = [name for name in changed if name not in still]
