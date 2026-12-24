@@ -32,7 +32,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - run: python3 error-reporting/services/routines/RoutineStatusLineCheck.py .
+      - run: python3 error-reporting/services/routines/RoutineStatusLineService.py .
 
   model:
     runs-on: ubuntu-latest
