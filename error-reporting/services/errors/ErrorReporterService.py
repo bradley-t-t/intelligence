@@ -33,7 +33,7 @@ LOCK = threading.Lock()
 PER_IP = {}
 DEDUPE = {}
 GLOBAL_SENDS = deque()
-
+FILING = set()
 
 def prune(now):
     for ip in [k for k, v in PER_IP.items() if not v or now - v[-1] > 120]:
@@ -52,6 +52,11 @@ def dispatch_issue(fingerprint, site, kind, message, stack, page, agent, legacy=
         return
     if legacy and legacy != fingerprint and held_back(legacy):
         return
+    with LOCK:
+        if fingerprint in FILING:
+            print("fp:%s is already being filed, not dispatching" % fingerprint)
+            return
+        FILING.add(fingerprint)
     try:
         open_issues = tickets.request("GET", "/repos/%s/issues?state=open&labels=auto-report&per_page=100" % repo)
         if any("fp:%s" % fingerprint in issue.get("title", "") for issue in open_issues):
@@ -79,6 +84,9 @@ def dispatch_issue(fingerprint, site, kind, message, stack, page, agent, legacy=
         print("dispatched fp:%s as issue #%s" % (fingerprint, number))
     except Exception as error:
         print("dispatch failed for fp:%s: %s" % (fingerprint, error))
+    finally:
+        with LOCK:
+            FILING.discard(fingerprint)
 
 
 class Handler(BaseHTTPRequestHandler):
