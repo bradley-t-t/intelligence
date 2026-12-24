@@ -59,8 +59,8 @@ def setup_payload(source, target, diff, removable, synced, replace=frozenset()):
     todo = set(missing) | set(different)
     files = source.get("files") or {}
     mtimes = source.get("mtimes") or {}
-    payload = {"files": {}, "sections": {}, "hooks_add": [], "remove_files": [], "remove_hooks": [],
-               "archive": time.strftime("%Y%m%d")}
+    payload = {"files": {}, "sections": {}, "sections_was": {}, "hooks_add": [], "remove_files": [],
+               "remove_hooks": [], "archive": time.strftime("%Y%m%d")}
     waiting, refused, kept = [], [], []
 
     def fresh(changed):
@@ -79,7 +79,8 @@ def setup_payload(source, target, diff, removable, synced, replace=frozenset()):
         except OSError:
             refused.append([rel, "the Pi has no copy of it"])
             continue
-        payload["files"][rel] = {"b64": base64.b64encode(data).decode(), "mode": files[rel]["mode"]}
+        payload["files"][rel] = {"b64": base64.b64encode(data).decode(), "mode": files[rel]["mode"],
+                                 "was": ((target.get("files") or {}).get(rel) or {}).get("sha")}
     for heading, info in (source.get("sections") or {}).items():
         if SECTION + heading in todo:
             if written_here(SECTION + heading, target, synced):
@@ -88,6 +89,7 @@ def setup_payload(source, target, diff, removable, synced, replace=frozenset()):
                 waiting.append(SECTION + heading)
             else:
                 payload["sections"][heading] = info["text"]
+                payload["sections_was"][heading] = ((target.get("sections") or {}).get(heading) or {}).get("sha")
     have = set(target.get("files") or {}) | set(payload["files"])
     for entry in source.get("hooks") or []:
         name, rel = entry["name"], entry.get("rel")

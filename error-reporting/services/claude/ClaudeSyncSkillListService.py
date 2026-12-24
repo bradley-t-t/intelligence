@@ -40,13 +40,15 @@ def write_mini_skills(host, source, shared, apply_on):
     """Puts the My Skills section in the Mac mini's own CLAUDE.md. Returns (lines to print, attention)."""
     listed, wrong = with_skills(source, [], {})
     section = listed["sections"][skill_list.HEADING]
-    if (source["sections"].get(skill_list.HEADING) or {}).get("sha") == section["sha"]:
+    was = (source["sections"].get(skill_list.HEADING) or {}).get("sha")
+    if was == section["sha"]:
         return [], wrong
     if not apply_on:
         return ["@setup note: the Mac mini's My Skills list is behind its skills"], wrong
     if source["at"] - ((source.get("mtimes") or {}).get("CLAUDE.md") or 0) < QUIET_SECONDS:
         return ["@setup note: the Mac mini's My Skills list waits, because its CLAUDE.md was just changed"], wrong
     done = remote(host, "setup-apply", payload={"sections": {skill_list.HEADING: section["text"]},
+                                                "sections_was": {skill_list.HEADING: was},
                                                 "shared": sorted(shared | {skill_list.HEADING})})
     if skill_list.HEADING not in done["sections"]:
         why = done["guard"] + ["%s: %s" % (name, said) for name, said in done["refused"]]

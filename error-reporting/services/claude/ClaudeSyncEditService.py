@@ -115,7 +115,8 @@ def lift_lessons(host, mini_host, source, kept, synced):
     if not sending:
         return []
     done = remote(mini_host, "setup-apply", timeout=600, payload={
-        "files": {rel: {"b64": base64.b64encode(data).decode(), "mode": files[rel]["mode"]}
+        "files": {rel: {"b64": base64.b64encode(data).decode(), "mode": files[rel]["mode"],
+                        "was": files[rel]["sha"]}
                   for rel, data in sending.items()},
         "archive": time.strftime("%Y%m%d")})
     lifted = []

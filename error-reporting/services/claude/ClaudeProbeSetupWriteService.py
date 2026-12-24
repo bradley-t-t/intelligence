@@ -1,13 +1,18 @@
 """Writes one machine's share of the setup sync: files, CLAUDE.md sections, hooks and removals."""
 
 import base64
+import hashlib
 import os
 import time
 
 from ClaudeProbeArchiveService import archive, write_bytes
 from ClaudeProbeHookWriteService import change_hooks
-from ClaudeProbeMachineService import read_json
-from ClaudeProbeSetupListService import CLAUDE_DIR, NOTES_TOP, SETUP_DIRS, claude_sections, inside
+from ClaudeProbeMachineService import read_bytes, read_json
+from ClaudeProbeSetupListService import (
+    CLAUDE_DIR, NOTES_TOP, SETUP_DIRS, claude_sections, inside, section_core)
+
+
+CHANGED = "it changed here after it was listed, so it waits for the next run"
 
 
 def splice_sections(text, wanted, shared):
@@ -60,9 +65,15 @@ def setup_apply(payload):
         # The old file is copied to the archive and stays in place until the new one is
         # renamed over it, so the path never goes missing, even if the run is cut off.
         try:
-            if os.path.isfile(path):
+            exists, held = os.path.isfile(path), read_bytes(path)
+            if (hashlib.sha256(held).hexdigest() if exists else None) != spec["was"]:
+                done["refused"].append([rel, CHANGED])
+                continue
+            if exists:
                 archive(path, rel, tag, keep=True)
-            write_bytes(path, base64.b64decode(spec["b64"]), spec.get("mode"))
+            if not write_bytes(path, base64.b64decode(spec["b64"]), spec.get("mode"), was=held):
+                done["refused"].append([rel, CHANGED])
+                continue
         except OSError as error:  # a file in use on Windows, for one; the rest still go
             done["refused"].append([rel, "couldn't write it: %s" % error])
             continue
@@ -80,7 +91,12 @@ def setup_apply(payload):
             text = None
             done["refused"].append(["CLAUDE.md", "couldn't read it as text: %s" % error])
         shared = set(payload.get("shared") or wanted)
-        new = None if text is None else splice_sections(text, wanted, shared)
+        held = {heading: hashlib.sha256(section_core(piece).encode("utf-8")).hexdigest()
+                for heading, piece in claude_sections(text or "")}
+        for heading in [h for h in wanted if text is not None and held.get(h) != payload["sections_was"][h]]:
+            done["refused"].append(["CLAUDE.md#" + heading, CHANGED])
+            del wanted[heading]
+        new = splice_sections(text, wanted, shared) if text is not None and wanted else None
         if new is not None and own_pieces(new, shared) != own_pieces(text, shared):
             # The new file must hold every one of this machine's own sections, byte for byte
             # and in the same order, or nothing is written.
@@ -89,8 +105,11 @@ def setup_apply(payload):
         if new is not None:
             if os.path.isfile(path):
                 archive(path, "CLAUDE.md", tag, keep=True)
-            write_bytes(path, new.encode("utf-8"))
-            done["sections"] = sorted(wanted)
+            if write_bytes(path, new.encode("utf-8"), was=text.encode("utf-8")):
+                done["sections"] = sorted(wanted)
+            else:
+                done["refused"].append(["CLAUDE.md", "it changed while it was being written, so it waits for the "
+                                                     "next run"])
 
     # Hooks change before any script is archived, so no hook is ever left naming a script
     # that has gone: a missing script exits 2, and Claude Code reads that as "block".
