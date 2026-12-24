@@ -45,10 +45,8 @@ if [ -n "$RECHECK_BEFORE" ]; then
   PARKED_JSON=$(tickets issue list --repo "$REPO" --state open \
     --search "label:auto-report,tooling label:unresolved -label:stalled -label:handed-off -label:exhausted updated:<$RECHECK_BEFORE" \
     --limit 50 --json number,title,body 2>/dev/null)
-  # A parked ticket whose cause is a machine the device guard has retired has nothing to re-check: the
-  # machine stays gone until the owner brings it back, so every twelve hours a worker is spent saying so
-  # again. The machine's own hosts come from the uptime monitor's site list, where `device` ties a site to
-  # a machine, so a machine retired later needs no change here. An unanswered query still writes nothing.
+  # A ticket about a retired machine has nothing to re-check until the machine returns. Its hosts come
+  # from the uptime monitor's site list, where "device" ties a site to a machine.
   PARKED=$(PARKED_JSON="$PARKED_JSON" python3 <<'READ_PARKED' 2>/dev/null
 import json
 import os
