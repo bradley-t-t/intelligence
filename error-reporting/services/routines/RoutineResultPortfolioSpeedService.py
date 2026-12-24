@@ -141,7 +141,6 @@ def portfolio_speed_scores(now):
 
     rows = rows_of(gh_raw(snap_path, snap_sha))
 
-    # The roster and its exclusions.
     roster = json.load(open(ROSTER, encoding='utf-8'))
     ignored = {host(str(n)) for n in (roster.get('ignored') or [])}
     union = {k: {'name': v['name'], 'url': v['url'], 'portfolio': True} for k, v in rows.items()}
@@ -221,7 +220,6 @@ def portfolio_speed_scores(now):
             return True, ''
         return False, 'status %r' % status
 
-    # (1) A reading for every pair.
     reading = {}  # (key, strategy) -> ('OK', median) | ('NOT', None)
     for key in sorted(union):
         for strat in ('mobile', 'desktop'):
@@ -241,12 +239,11 @@ def portfolio_speed_scores(now):
     if recs:
         run_day = min(ts(r['measured_at']) for r in recs.values()).date()
 
-    # (2) What the live portfolio page shows.
     page = run(['curl', '-sfL', '-m', '30', 'https://www.taylorurl.com/portfolio?rc=%d' % int(end.timestamp())])
     CARD = re.compile(r'href="/portfolio/([a-z0-9-]+)"[^>]*>(?:(?!</a>).)*?PageSpeed <!-- -->(\d+)<!-- --> mobile'
                       r' · <!-- -->(\d+)<!-- --> desktop</span><span class="block">Median of <!-- -->\d+<!-- -->'
                       r' runs, <!-- -->([A-Za-z]+ \d+, \d{4})', re.S)
-    # The page lists the sites as table rows; the cards it showed before Dec 23, 2026 still parse.
+    # The page may list the sites as cards or as table rows, so both are read.
     TABLE_ROW = re.compile(r'href="/portfolio/([a-z0-9-]+)"[^>]*>[^<]*</a><span>([A-Za-z]+ \d+, \d{4})'
                            r'(?:(?!</tr>).)*?</th><td>(\d+)</td><td>(\d+)</td>', re.S)
     shown = {m.group(1): (int(m.group(2)), int(m.group(3)),
@@ -291,7 +288,6 @@ def portfolio_speed_scores(now):
             g is None or g[0] != 'OK' or rec.get(s) == g[1] for s, g in gots.items())
         unit(ok, '%s: provenance on main not today\'s reading' % key)
 
-    # (4)-(5) Tickets.
     issues = json.loads(run(['tickets', 'issue', 'list', '--repo', TICKET_REPO, '--label', 'maintenance',
                              '--state', 'all', '--limit', '300', '--json',
                              'number,title,state,labels,createdAt,closedAt,updatedAt']))
