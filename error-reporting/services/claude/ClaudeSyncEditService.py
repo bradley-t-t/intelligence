@@ -101,9 +101,8 @@ def superseded(host, source, target, diff, synced):
 
 
 def lift_lessons(host, mini_host, source, kept, synced):
-    """Copies to the Mac mini each kept lessons file whose Mac mini copy is still the one both last agreed on:
-    the machine's copy is then the only change, and a run there wrote it. Returns the names written, which
-    the Pi's copy of the Mac mini's list now carries, so the next machine waits on them like any fresh edit."""
+    """Copies to the Mac mini each kept lessons file that only this machine changed since both last agreed. Returns the
+    names written, which source now carries, so the next machine waits on them like any fresh edit."""
     files = source.get("files") or {}
     todo = [rel for rel in kept if not rel.startswith(SECTION) and rel.split("/")[-1] == LESSONS
             and rel in files and synced.get(rel) == files[rel]["sha"]]
