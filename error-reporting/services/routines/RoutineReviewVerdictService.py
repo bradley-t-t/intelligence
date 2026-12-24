@@ -162,8 +162,8 @@ def undo(change):
 def judge(put, tonight, past, every):
     """A verdict for each earlier change, from the counts. A judged change leaves changes.jsonl, so it is judged
     once; one still "not run yet" after 7 nights is printed once as "never judged". Only a change this review made
-    is judged, which run.sh marks `by`: any other is work the owner asked for, and a verdict on it would undo his
-    decision, as one did to the model every routine runs on (#3240)."""
+    is judged, which run.sh marks `by`: any other is work the owner asked for, and a verdict on it would undo the
+    owner's decision."""
     changes = records(CHANGES)
     rows = {h["night"]: h for h in past + [tonight] if night_of(h["night"])}
     today = datetime.date.fromisoformat(tonight["night"])
