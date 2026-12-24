@@ -24,27 +24,12 @@ error-reporting/services/systems/LoopTicketService.py	the systems judge runs it 
 error-reporting/services/systems/AlertSessionService.py	runs on the Mac mini from its own checkout, started by PromptRewriteService.py
 error-reporting/services/systems/PromptRewriteService.py	the Claude app on the Mac runs it as a local MCP server from the Mac checkout
 error-reporting/services/systems/SYSTEMS.txt	read from a checkout
-error-reporting/services/systems/SystemColorService.py	the systems judge runs it from its own checkout
 error-reporting/services/systems/SystemDrawingService.py	the systems judge runs it from its own checkout
-error-reporting/services/systems/SystemLineService.py	the systems judge runs it from its own checkout
-error-reporting/services/systems/SystemBoxService.py	the systems judge runs it from its own checkout
-error-reporting/services/systems/SystemChangeService.py	the systems judge runs it from its own checkout
-error-reporting/services/systems/SystemChartService.py	the systems judge runs it from its own checkout
-error-reporting/services/systems/SystemCheckService.py	the systems judge runs it from its own checkout
-error-reporting/services/systems/SystemEntryService.py	the systems judge runs it from its own checkout
-error-reporting/services/systems/SystemGridService.py	the systems judge runs it from its own checkout
-error-reporting/services/systems/SystemLayoutService.py	the systems judge runs it from its own checkout
-error-reporting/services/systems/SystemOverlapService.py	the systems judge runs it from its own checkout
-error-reporting/services/systems/SystemPageService.py	the systems judge runs it from its own checkout
-error-reporting/services/systems/SystemStoredChartService.py	the systems judge runs it from its own checkout
-error-reporting/services/systems/SystemWordingService.py	the systems judge runs it from its own checkout
-error-reporting/services/systems/SystemArrowService.py	the systems judge runs it from its own checkout
-error-reporting/services/systems/SystemLabelService.py	the systems judge runs it from its own checkout
-error-reporting/services/systems/SystemRingService.py	the systems judge runs it from its own checkout
 error-reporting/services/systems/SystemRegistryService.py	the systems judge runs it from its own checkout
-error-reporting/services/systems/SystemNetworkService.py	the systems judge runs it from its own checkout
-error-reporting/services/systems/SystemPictureService.py	SystemDrawingService.py runs it from the same checkout to make a chart a PNG
-error-reporting/services/systems/SystemsPage.html	read from a checkout to build the page
+error-reporting/services/systems/SystemEngineService.py	SystemDrawingService.py loads it from the same checkout
+error-reporting/services/systems/SystemScheduleService.py	ExtensionService.py loads it from the same checkout
+error-reporting/services/systems/ExtensionService.py	the check loads it from the same checkout
+error-reporting/services/systems/engine.txt	read from a checkout
 error-reporting/services/systems/lessons.txt	read from a checkout
 error-reporting/services/systems/published.txt	read from a checkout
 error-reporting/services/systems/systems.json	read from a checkout

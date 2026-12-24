@@ -2,6 +2,10 @@
    server rewrites it with the local model and opens the new Code session itself, in the repository that holds every system's
    entry, since this frame cannot follow a claude:// link. Elsewhere the button is that link. */
 const RWS = 'host:prompt-rewrite';
+all('.sys').forEach(v => {
+  const head = v.querySelector('.sys-t'), b = button('work', 'Work on This System', 'square-terminal');
+  b.dataset.slug = v.dataset.view; b.dataset.name = head.querySelector('h1').textContent; head.append(b);
+});
 const work = $('work'), wtext = $('work-text'), wgo = $('work-go'), wcopy = $('work-copy'), wrw = $('work-rw'), wrwt = $('work-rw-t'), wst = $('work-st');
 let wfor = null, wbusy = false, rwmcp = null, rwgot = '', rwfor = '', rwseq = 0, rwtimer = 0, rwabort = null, rwjob = null, wrun = 0;
 const wprompt = (body = wtext.value.trim()) => wfor ? `/systems ${wfor.slug} (${wfor.name}): ${body}` : '';
