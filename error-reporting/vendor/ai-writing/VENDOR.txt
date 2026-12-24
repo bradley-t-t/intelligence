@@ -14,8 +14,8 @@ past the engine's word ceiling — and it exists so the engine underneath it can
 be swapped wholesale.
 
 To update: take the new `detector/patterns.js` and `detector/validate.js` from
-the skill at the version `skills/avoid-ai-writing/SKILL.md` declares, drop them
-in, and run the writing pass over a repo that scored clean before. A category
+the skill at the version `error-reporting/constants/writing/avoid-ai-writing.txt`
+declares, drop them in, and run the writing pass over a repo that scored clean before. A category
 rename upstream shows up as a file that suddenly blocks on nothing, because
 `writing-pass.py` gates on category names it holds itself.
 
