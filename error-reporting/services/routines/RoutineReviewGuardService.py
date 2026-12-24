@@ -44,7 +44,10 @@ def row_start(name, line):
 
 def file_rows(path):
     """A file's rows, the last one ended even where it was cut short, as the next append leaves it."""
-    rows = text_of(path).splitlines(True)
+    if not os.path.exists(path):
+        return []
+    with open(path, "rb") as handle:
+        rows = handle.read().decode("utf-8", "replace").splitlines(True)
     return rows[:-1] + [rows[-1].rstrip("\n") + "\n"] if rows else []
 
 
