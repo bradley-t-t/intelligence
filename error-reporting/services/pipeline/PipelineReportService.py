@@ -13,8 +13,8 @@ from reportlab.pdfgen import canvas as rl_canvas
 
 from PipelineReportLeadsService import leads_plan, page_leads
 from PipelineReportOverviewService import page_overview
-# ClientWorkReportService.py takes its drawing code from this module: F, hexc, mix, mix_dark, Pen, stat_card, wrap.
-from PipelineReportPenService import Pen, footer, hexc, mix, mix_dark, stat_card, wrap
+# ClientWorkReportService.py takes its drawing code from this module: F, hexc, Pen.
+from PipelineReportPenService import Pen, footer, hexc
 from PipelineReportPhraseUtility import display_company, short_timing
 from PipelineReportStyleConstants import F, LEAD_COLORS
 

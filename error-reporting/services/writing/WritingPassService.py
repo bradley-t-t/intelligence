@@ -23,9 +23,11 @@ try:
                                      describe, save_state, scan, survey)
     from WritingLandingService import cmd_guard
     from WritingCopyGateService import cmd_guard_stop, cmd_hook_edit, cmd_hook_skill
+    _UNLOADED = "_lib.py"
 except Exception as err:
     _lib = cmd_guard = cmd_guard_stop = cmd_hook_edit = cmd_hook_skill = None
     _LIB_ERROR = err
+    _UNLOADED = f"{err.name}.py" if getattr(err, "name", None) else "one of its modules"
 
 # Verbs whose failure is a refusal: a run that could not score holds unchecked text.
 # Arming and recording gate nothing and fail quietly.
@@ -166,7 +168,7 @@ def main():
     if _lib is None:
         # Fail closed, like an unrunnable detector: nothing has been checked.
         print(f"BLOCKED: the writing pass could not run.\n\n"
-              f"  _lib.py could not be loaded: {_LIB_ERROR}\n", file=sys.stderr)
+              f"  {_UNLOADED} could not be loaded: {_LIB_ERROR}\n", file=sys.stderr)
         return 2 if mode in BLOCKING_VERBS else 1
     try:
         return commands[mode]()
