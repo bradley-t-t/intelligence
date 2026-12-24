@@ -11,7 +11,7 @@
   SystemDrawingService.py door             the counts a pull request must leave at 0, compared with SYSTEMIZER_BASE (default: where
                                            the branch left main)
   SystemDrawingService.py page <out.html>  write the Systems Index page
-  SystemDrawingService.py stamp            record that the page as it builds now is the one published
+  SystemDrawingService.py stamp <file>     record that the page this file holds is the one published
   SystemDrawingService.py pin              move to Systemizer's newest commit; run build, page and check after it
 """
 import sys
