@@ -23,10 +23,10 @@ drop() {
 drop_old() {
   what="$1"; dir="$2"; days="$3"
   [ -d "$dir" ] || return 0
-  n=$($ROOT find "$dir" -type f -mtime +"$days" -exec du -sk {} + 2>/dev/null | awk '{s+=$1} END {printf "%.0f\n", s}')
+  n=$($ROOT find "$dir" -type f ! -name '*.lock' -mtime +"$days" -exec du -sk {} + 2>/dev/null | awk '{s+=$1} END {printf "%.0f\n", s}')
   [ "$n" -gt 0 ] || return 0
   if [ "$DRY" = 0 ]; then
-    $ROOT find "$dir" -type f -mtime +"$days" -delete 2>/dev/null
+    $ROOT find "$dir" -type f ! -name '*.lock' -mtime +"$days" -delete 2>/dev/null
     $ROOT find "$dir" -mindepth 1 -type d -empty -delete 2>/dev/null
   fi
   freed "$n" "$what"
