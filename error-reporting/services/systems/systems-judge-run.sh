@@ -27,6 +27,9 @@ export LOCAL_FIRST=off
 export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0
 
 mkdir -p "$LOGS" "$HOME_DIR"
+# The crontab's lock covers only the scheduled pass; this one also covers a run started by hand.
+exec 9> "$HOME_DIR/run.lock"
+flock -n 9 || { echo "another run of the systems judge is working"; exit 75; }
 TODAY=$(date +%F)
 set -a
 [ -r /home/sunday/.claude/config/machine.env ] && . /home/sunday/.claude/config/machine.env
@@ -120,7 +123,7 @@ python3 /home/sunday/job-watch/job_watch.py due "$READS_A_PASS" > "$READING/aske
   || fault "the results due a reading could not be listed"
 timeout "$READING_LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions \
   < <(printf '[SCHEDULED TASK systems-drawings-check]\n\n'; cat "$HOME_DIR/result-reader.prompt.md"; printf '\nThe folder is %s\n' "$READING") \
-  > "$READING/turn.log" 2>&1 || echo "the reading turn ended early"
+  > "$READING/turn.log" 2>&1 9>&- || echo "the reading turn ended early"
 TAKEN=$(python3 /home/sunday/job-watch/job_watch.py take "$READING/verdicts.json" "$READING/asked.json") \
   || fault "no result was read: ${TAKEN:-nothing was taken}"
 echo "$TAKEN"
@@ -138,7 +141,7 @@ echo "This is a full pass: every step, for every entry." > "$TURN_PROMPT"
 echo >> "$TURN_PROMPT"
 cat "$PROMPT" >> "$TURN_PROMPT"
 
-timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions < <(printf '[SCHEDULED TASK systems-drawings-check]\n\n'; cat "$TURN_PROMPT") > "$LOG" 2>&1
+timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions < <(printf '[SCHEDULED TASK systems-drawings-check]\n\n'; cat "$TURN_PROMPT") > "$LOG" 2>&1 9>&-
 TURN=$?
 tail -c 1500 "$LOG"
 ls -t "$LOGS/$ID"-2*.log 2>/dev/null | tail -n +15 | xargs -r rm -f
