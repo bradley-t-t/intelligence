@@ -24,7 +24,7 @@ These are the tests every mode uses.
 
 1. **A stock.** One named thing being managed, with what flows in and what flows out, and a plain definition of it in the entry's `stock`: what counts as one, and whether the system wants more of it, less of it or none. The entry's `keep` says the same in one word: `low` (less or none), `high` (more) or `moving` (each one should pass through, such as a lead that should be won or dropped).
 2. **A goal.** One or two plain sentences an outsider would understand. Not how it works; what it is for.
-3. **A count that says done.** A number a script can read, so the system knows it is finished without the owner. When the count is only a stand-in for the goal, say so and add a check on the goal itself.
+3. **A count that says done.** A number a script can read, so the system knows it is finished without the owner. When the count is only a stand-in for the goal, say so. The goal itself is checked by The result check.
 4. **Closed loops.** What a run learns reaches the next run, and what happens in the real world afterward comes back too. If the owner is the one who notices a problem, a loop is missing. A lesson a run prints for a later run waits on a list that a script keeps, not in one night's facts: it is listed every night until its words are in its file or a reader drops it with a reason, and one left waiting is raised, the way the Nightly Routine Review keeps `lessons-waiting.json`.
 5. **A check at the door.** A problem is stopped where it gets in, not only cleaned up where it piles up. A list kept by hand of things that live somewhere else (sites, machines, jobs, files) is compared by a script with what is live on every run, and a thing on one side only is a ticket, the way Job Watch's `sites` source compares every live site with each check's site list.
 6. **A way to shrink.** Whatever can grow (rules, lessons, files, rows) has a cap, and a new line replaces a weaker one. A file or folder a system writes on the Pi, either Mac or the PC (a log, a history, a saved copy, a build it keeps) gets its row in Disk Upkeep's `caps.json` in the same pull request that first writes it, and an `archive` row frees its space only because the `expire` rows empty `~/Archives/caps-<date>/` after 30 days.
@@ -34,6 +34,24 @@ These are the tests every mode uses.
 10. **Repeats that end.** Work that is tried again (a retry, a re-check, a daily finding) counts how many times in a row it came back unchanged, and past a limit it stops repeating and goes to Stalls and alerts. A retry with no limit looks like a working loop: it runs on time, writes its row, and moves nothing. (2026-12-22: nine tickets had been checked 3 to 23 times each with the same answer, and four were a wording change another computer could make in a minute.)
 
 A failed test is a missing loop only when the gap lets through a harm you can name: what goes wrong in the real world, and who or what it reaches. A test broken with no harm behind it is left alone, and nothing is built for it. A feedback loop that stops no harm is weight the system carries for nothing: it is filed for removal, not kept because a test asked for it.
+
+## The result check
+
+A system can run on time, pass every check of its own and still leave the wrong thing in front of a person. So every system's real result is looked at from outside it, by one check they all share, in Job Watch. Each system has one line in `error-reporting/constants/jobs/results.json` (a private system's is in the private folder at that path):
+
+- `shows`: what a person would see when it worked, said without naming the system's own steps.
+- A script's look, `look` with its `rule`, wherever a script can see the result. It reads the screen, the disk, the database or the ticket queue itself, never the system's status line, log or ledger row. `planted` is a failure the rule has to catch: use the real one that got through when there is one.
+- `read` when no script can judge it: where the systems judge's reading turn looks. It reads 10 at a time, so each is read again within three days.
+
+Five things follow with nobody asking:
+
+1. **Check.** Job Watch runs every script's look each hour. One wrong twice running, or one the reviewer calls wrong, opens a `tooling` ticket ending `(job:result-<slug>)`.
+2. **Fix.** The Error Monitor works it like any other.
+3. **Prove.** The same look closes it. Closing it by hand runs the look and is refused until it passes.
+4. **Adapt.** A result that goes wrong again within 30 days reopens its ticket, which then asks for a change to how the system works, not the same kind of fix.
+5. **Escalate.** A second return in 30 days goes through Stalls and alerts: every route, then the owner.
+
+A look that could not see its result for a day, or a reading for four, opens the same ticket, so a blind check is never taken for a passing one. When the owner sees a wrong result first, the look missed it, and what the owner saw becomes its planted failure. A look is never loosened to let a result pass.
 
 ## Folders and names
 
@@ -140,7 +158,7 @@ A new system, or a change to one, that would contact anyone in any way it did no
 2. Read Choosing the fix: a gap that an existing system can carry is a Change to that system. Design what is left against the ten tests before writing any code. Decide the stock, the goal, the count, each loop, the door, the cap, the judge and the watcher.
 3. Describe the design in words, against the ten tests: there is no chart until its entry exists. If the design the owner asked for fails a test, say what is wrong with it, the better one and what it costs. Build the better one when the result asked for stays the same. Ask once when it does not.
 4. Build it. A routine on the Pi runs through the routine wrapper so it writes the run ledger. Something off the Pi gets a line in `offbox.json`. A rule, a skill or a hook goes on the MacBook, the Mac mini, the Pi and the PC. A job that needs a Mac runs on the Mac mini, which is always on, never on the MacBook.
-5. Prove the count reads what you expect on a real run.
+5. Give it its line in `results.json` (The result check), run `python3 ~/job-watch/job_watch.py look <slug>` on the Pi, and prove the count reads what you expect on a real run. The door refuses a system with no line, and a line that lets its own planted failure through.
 6. Add its entry, with its project (one listed in `categories`, or a new one put under the category it belongs to), its stock defined and its links, and go to the last section.
 7. There is no limit on how many systems there are: a setup that grows needs more of them. What keeps the register free of duplicates is the stock. Each entry manages one stock that no other entry manages, so a system whose stock an entry already has is folded into that one (step 1), and a recurring thing with a stock of its own gets an entry of its own, even when a wider system's `files` already name it, because a job listed only in another system's files has no chart, no goal and no missing loops anyone can see.
 
@@ -181,7 +199,7 @@ python3 $S/SystemDrawingService.py stamp
 python3 $S/SystemDrawingService.py check
 ```
 
-`check` must print `undrawn: 0 undated: 0 unchecked: 0 overcap: 0 unordered: 0 unworded: 0 undefined: 0 crossed: 0 split: 0 unlinked: 0 unowned: 0 unclaimed: 0 misplaced: 0 unpublished: 0 stale: 0`. The pull request runs the counts a change can break (`SystemDrawingService.py door`, in `.github/workflows/systems.yml`) and goes red above 0. Land the branch with `/ship`. Show the stored chart of how the system is now (Showing a chart), printed after `build`. On a machine with no artifact tool (the Pi, the PC, a routine), skip the publish and the stamp and land anyway. `check` then prints `unpublished: 1` on `main` until the next `/systems` run on the Mac publishes and stamps the page; the judge reports a page more than 3 days behind. Say that the index is one step behind.
+`check` must print `undrawn: 0 undated: 0 unchecked: 0 overcap: 0 unordered: 0 unworded: 0 undefined: 0 crossed: 0 split: 0 unlinked: 0 unlooked: 0 unowned: 0 unclaimed: 0 misplaced: 0 unpublished: 0 stale: 0`. The pull request runs the counts a change can break (`SystemDrawingService.py door`, in `.github/workflows/systems.yml`) and goes red above 0. Land the branch with `/ship`. Show the stored chart of how the system is now (Showing a chart), printed after `build`. On a machine with no artifact tool (the Pi, the PC, a routine), skip the publish and the stamp and land anyway. `check` then prints `unpublished: 1` on `main` until the next `/systems` run on the Mac publishes and stamps the page; the judge reports a page more than 3 days behind. Say that the index is one step behind.
 
 ## The counts
 
@@ -195,6 +213,7 @@ python3 $S/SystemDrawingService.py check
 - `crossed`: an arrow that runs through a box or a loop's badge it does not join, two arrows that run side by side closer than 15 pixels, an arrow label that sits on a box, or a label that covers another, on the whole chart or on any mix of kinds the page's switches can hide. Move a box.
 - `split`: a chart whose boxes fall into groups that no arrow joins, so it reads as two systems. Add the arrow that joins them, or take out the group that does not belong.
 - `unlinked`: a link that is missing or leads nowhere. It is a box pointing to no system, a system whose project is in no category, a system with a job on the Pi and no link to the Routine Failure Door, a file of one system that names a file of another with no link between the two, or a file two entries list with no link between them. It is a stand-in: it sees connections written in this repo and in `files`. The judge checks the real ones.
+- `unlooked`: a system with no line in `results.json`, a line for no system, one that does not say what a person would see, or one whose rule passes its own planted failure. The door counts it too. It cannot tell a weak look from a strong one: the reading turn and the owner's own corrections do that.
 - `unowned`: a job on the Pi's schedule that no entry names, whether it runs from a crontab line or from a systemd timer the owner installed. A timer the distribution ships is left out, which is read from the unit file being kept under `/lib` rather than in `/etc/systemd/system`.
 - `unclaimed`: a folder no entry's `files` names, by its own path or by something in it. It reads the Pi's home folder as it is now, and the folders in `~/.claude` and `~/.claude/state` that `caps.json` lists under `ours`, where Disk Upkeep raises any other name within the hour on every computer. Name the folder in the entry of the system that uses it, or have it archived when nothing does.
 - `misplaced`: a `pi:` path that is not on the Pi. The Pi is asked for its own files, so this is what prints when an entry names a file for one computer that is really kept on another - a Mac checkout written in for code the Pi runs. Name the checkout the job really runs from. The Pi being unreachable leaves those paths in `untested` instead.

@@ -207,6 +207,22 @@ def change(number, values):
     return done[0]
 
 
+def proved(number):
+    """A wrong result's ticket closes on the look that opened it, never on a worker's word that it is fixed."""
+    asked = re.search(r"\(job:result-([\w.-]+)\)", one(number)["title"])
+    if not asked:
+        return
+    try:
+        seen = subprocess.run(["python3", os.path.expanduser("~/job-watch/job_watch.py"), "look", asked.group(1)],
+                              capture_output=True, text=True, timeout=180)
+        right, said = seen.returncode == 0, (seen.stdout or seen.stderr).strip()[-600:]
+    except (OSError, subprocess.TimeoutExpired) as error:
+        right, said = False, str(error)
+    if not right:
+        raise TicketError("#%s stays open until its look passes. The look says: %s. Conclude it `Waits for its proof:` "
+                          "with `unresolved` on, and Job Watch closes it on the first look that passes" % (number, said))
+
+
 def relabel(number, add=(), drop=()):
     done = rest("POST", "rpc/ticket_label", {"ticket": int(number), "add_labels": list(add),
                                               "drop_labels": list(drop)})
@@ -275,6 +291,8 @@ def request(method, path, payload=None):
             done = one(number)
         return [{"name": name} for name in done["labels"]]
     if method == "PATCH":
+        if payload.get("state") == "closed":
+            proved(number)
         row = change(number, {key: payload[key] for key in ("title", "body", "state", "state_reason", "labels")
                               if key in payload})
     else:
@@ -385,6 +403,8 @@ def acted(args):
         if args.add_label or args.remove_label:
             relabel(args.number, split(args.add_label), split(args.remove_label))
     else:
+        if args.verb == "close":
+            proved(args.number)
         if args.comment:
             note(args.number, args.comment)
         change(args.number, {"state": "open"} if args.verb == "reopen" else

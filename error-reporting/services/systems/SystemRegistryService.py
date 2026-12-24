@@ -9,11 +9,12 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-sys.path.insert(0, str(REPO / "error-reporting" / "constants" / "profiles"))
+sys.path[:0] = [str(REPO / "error-reporting" / "constants" / "profiles"), str(REPO / "error-reporting" / "services" / "jobs")]
 import ProfileConfig as profile  # noqa: E402
 
 DATA = HERE / "systems.json"
 REGISTER = str(DATA.relative_to(REPO))
+RESULTS = "error-reporting/constants/jobs/results.json"
 PRIVATE = profile.PRIVATE
 
 
@@ -28,6 +29,12 @@ def registry(private=True):
         if "prior" in system:
             system["prior"] = [p for p in system["prior"] if "edges" in p]
     return whole
+
+
+def results(private=True):
+    """How each system's real result is looked at, by slug, with the private folder's laid over it like the register's."""
+    text = (REPO / RESULTS).read_text(encoding="utf-8")
+    return json.loads(profile.overlay_text(text, RESULTS) if private else text)["results"]
 
 
 def tracked():

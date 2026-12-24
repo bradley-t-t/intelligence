@@ -10,6 +10,7 @@ error-reporting/services/storage/StorageUpkeepTicketService.py	/home/sunday/stor
 error-reporting/services/storage/StorageUpkeepService.py	/home/sunday/storage-upkeep/storage_upkeep.py
 error-reporting/constants/storage/storage.json	/home/sunday/storage-upkeep/storage.json
 error-reporting/constants/jobs/jobs.json	/home/sunday/job-watch/jobs.json
+error-reporting/constants/jobs/results.json	/home/sunday/job-watch/results.json
 error-reporting/constants/portfolio/portfolio-speed-scores.prompt.txt	/home/sunday/portfolio-speed-scores/portfolio-speed-scores.prompt.md
 error-reporting/constants/loops/loop-builder.prompt.txt	/home/sunday/loop-builder/loop-builder.prompt.md
 error-reporting/constants/memory/memory-prune.prompt.txt	/home/sunday/memory-prune/memory-prune.prompt.md
@@ -21,6 +22,7 @@ error-reporting/constants/repos/repo-upkeep.prompt.txt	/home/sunday/repo-upkeep/
 error-reporting/constants/routines/routine-repair.prompt.txt	/home/sunday/routine-repair/routine-repair.prompt.md
 error-reporting/constants/routines/routine-review.prompt.txt	/home/sunday/routine-review/routine-review.prompt.md
 error-reporting/constants/systems/owner-corrections.prompt.txt	/home/sunday/systems-judge/owner-corrections.prompt.md
+error-reporting/constants/systems/result-reader.prompt.txt	/home/sunday/systems-judge/result-reader.prompt.md
 error-reporting/constants/systems/systems-judge.prompt.txt	/home/sunday/systems-judge/systems-judge.prompt.md
 error-reporting/services/checkouts/work-sync.sh	/home/sunday/bin/work-sync.sh
 error-reporting/services/claude/claude-sync-run.sh	/home/sunday/bin/claude-sync-run.sh
@@ -115,6 +117,12 @@ error-reporting/services/jobs/JobWatchGitHubService.py	/home/sunday/job-watch/Jo
 error-reporting/services/jobs/JobWatchSiteService.py	/home/sunday/job-watch/JobWatchSiteService.py
 error-reporting/services/jobs/JobWatchSpeedService.py	/home/sunday/job-watch/JobWatchSpeedService.py
 error-reporting/services/jobs/JobWatchInstallService.py	/home/sunday/job-watch/JobWatchInstallService.py
+error-reporting/services/jobs/JobWatchResultRuleService.py	/home/sunday/job-watch/JobWatchResultRuleService.py
+error-reporting/services/jobs/JobWatchResultLookService.py	/home/sunday/job-watch/JobWatchResultLookService.py
+error-reporting/services/jobs/JobWatchResultTicketService.py	/home/sunday/job-watch/JobWatchResultTicketService.py
+error-reporting/services/jobs/JobWatchResultService.py	/home/sunday/job-watch/JobWatchResultService.py
+error-reporting/services/routines/RoutineOffboxHostService.py	/home/sunday/job-watch/RoutineOffboxHostService.py
+error-reporting/services/tickets/TicketService.py	/home/sunday/job-watch/TicketService.py
 error-reporting/services/jobs/JobWatchService.py	/home/sunday/job-watch/job_watch.py
 error-reporting/services/live/MacLivePullService.py	/home/sunday/bin/mac-live-pull.py
 error-reporting/services/loops/loop-builder-run.sh	/home/sunday/bin/loop-builder-run.sh
