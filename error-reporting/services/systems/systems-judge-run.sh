@@ -22,8 +22,8 @@ MAC_DAYS=8
 COVER_HOURS=24
 # A full pass never fits in the local model's 15 minutes, so trying it first only delays every pass.
 export LOCAL_FIRST=off
-# Print mode kills background workers ten minutes after the main turn ends, which cut a pass off with
-# most charts unread. Zero turns that off, so LIMIT below is the only limit.
+# Print mode kills background workers ten minutes after the main turn ends, which would cut a pass off
+# with most charts unread. Zero turns that off, so LIMIT below is the only limit.
 export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0
 
 mkdir -p "$LOGS" "$HOME_DIR"
@@ -39,7 +39,7 @@ CLAUDE=$(command -v claude || echo "$HOME/.local/bin/claude")
 # Setup the pass cannot run without stops it here: nothing after the failure can be judged.
 attention() { echo "ROUTINE-STATUS: attention $1"; exit 0; }
 # A fault found once the pass is done is gathered instead, so the one status line carries every
-# one of them. Stopping at the first hid a rising missing-loop count behind any other fault.
+# one of them. Stopping at the first would hide a rising missing-loop count behind any other fault.
 FAULTS=()
 fault() { FAULTS+=("$1"); }
 # Every exit from here on reports what was gathered, so a pass that ends before its turn still says
@@ -76,7 +76,7 @@ for PR in $(gh pr list --state open --json number,headRefName \
     # GitHub works out whether a branch still merges only when something asks, and the first ask
     # answers unknown, so a pull request nobody has opened since it was pushed needs a second one.
     [ "$STANDING" = unknown ] || break
-    # Read once, every pull request older than the last pass looked like one still running.
+    # Read only once, a pull request nobody has opened lately looks like one still running.
     sleep 5
   done
   [ "$STANDING" = unknown ] && STANDING=running
