@@ -3,16 +3,19 @@
    routine the newest recap says is broken is listed with them. A question or a fix in the reader's own words starts a session
    on the Mac mini through the prompt-rewrite server, and is kept as `session` on the alert, or at fixes/<routine>. A fix
    session takes a problem off the waiting list for a day, or for a routine until the next recap still names it. Where that
-   server is out of reach, as on a phone, the words go to the ticket as an answer. */
+   server is out of reach, as in a browser or on a phone, Ask opens Claude Code on the web with the question filled in and the
+   Mac mini picked (links/mini holds its environment), and the words can go to the ticket as an answer instead. */
 const ROUTES = { 'another-machine': 'Another Computer', 'another-sign-in': 'Another Tool or Sign-In', 'hand-off': 'The Claude App on the Mac Mini', 'different-fix': 'A Different Fix', 'smaller-goal': 'A Different Goal' };
 const HELD_FOR = 24 * 60 * 60 * 1000, inSession = v => !!v.session && v.session.kind === 'fix' && Date.now() - new Date(v.session.at) < HELD_FOR;
+// The codes a call to the local server gives where the page has no way to reach one, which no second try changes.
+const NO_SERVER = new Set(['server_not_connected', 'not_granted', 'not_in_manifest', 'bad_request', 'blocked_by_policy', 'capability_disabled', 'capability_removed', 'held_export']);
 const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v); };
 (async () => {
   const list = $('alertlist'), badge = $('alertn');
   const fail = (text, short) => { list.replaceChildren(blank('cloud-off', text)); need('alerts', 'off', '–', short || text); icons(); };
   const db = await dbReady;
   if (!db) { fail('This view cannot reach the store, so alerts cannot be shown here.', 'The store cannot be reached.'); return; }
-  let mcp = null;
+  let mcp = null, mini = '';
   const system = slug => cards.find(c => c.dataset.open === slug), today = () => new Date().toLocaleDateString('en-CA');
   const day = at => at.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), short = d => day(new Date(d + 'T12:00:00'));
   const clock = at => at.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
@@ -31,7 +34,7 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
   async function change(d, what, failed) {
     if (busy.has(d.id)) return;
     busy.add(d.id); wrongs.delete(d.id); draw();
-    try { await what(); } catch (e) { wrongs.set(d.id, failed); }
+    try { await what(); } catch (e) { wrongs.set(d.id, typeof failed === 'function' ? failed(e || {}) : failed); }
     busy.delete(d.id); draw();
   }
   const answer = (d, word) => change(d, async () => {
@@ -43,6 +46,23 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
     const words = String((d.data() || {}).words || '');
     await save(d, { answer: '', words: '', answered: '' }); settled.delete(d.id); written.set(d.id, words);
   }, 'The answer was not taken back. Try again.');
+  // Says what stopped a session from starting. Where the page has no local server, the buttons become links from here on.
+  function unstarted(e) {
+    if (NO_SERVER.has(e.code)) { mcp = null; return 'A session cannot start from inside this page here. Press Ask to open it in Claude Code instead.'; }
+    if (e.code === 'cancelled') return 'The session was not approved, so it did not start.';
+    if (e.code === 'tool_error') return 'The session did not start. ' + String(e.message || '').slice(0, 300);
+    return 'The session may not have started. Check the Claude app before you try again.';
+  }
+  // The same request as a link: a new session on the Mac mini, with the words already in its box.
+  function ahead(d, kind, text) {
+    const v = d.data() || {}, about = d.routine ? 'the routine ' + d.routine + ', listed as not working' : 'alert ' + d.id;
+    const read = d.routine ? "Read its latest runs first, in ~/routine-logs on Sunday (ssh sunday), and any open ticket that names it (ssh sunday '~/bin/tickets issue list --state open')."
+      : "Read the ticket first: ssh sunday '~/bin/tickets issue view " + d.id + " --comments'.";
+    const then = kind === 'fix' ? 'Fix the cause and prove it with a clean run.' : 'This is a question, so change nothing until I say otherwise in this session.';
+    const ask = { prompt: (kind === 'fix' ? 'Fix ' : 'I have a question about ') + about + ' on the Systems Index, "' + String(v.problem || '') + '".\n\n' + text.slice(0, 3000) + '\n\n' + read + ' ' + then };
+    if (mini) ask.environment = mini;
+    return 'https://claude.ai/code?' + new URLSearchParams(ask).toString().replace(/\+/g, '%20');
+  }
   function begin(d, kind) {
     const v = d.data() || {}, text = (written.get(d.id) || '').trim() || (d.routine && kind === 'fix' ? FIX : '');
     if (!text) return;
@@ -53,7 +73,7 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
       if (!started || !started.name) throw new Error('not started');
       written.delete(d.id);
       await save(d, { session: { kind, words: text, at: new Date().toISOString(), name: String(started.name), url: String(started.url || '') } });
-    }, 'The session did not start. The Mac mini may be out of reach. Try again.').then(() => {
+    }, e => { if (NO_SERVER.has(e.code)) shown = d.id; return unstarted(e); }).then(() => {
       if (started && started.name && wrongs.has(d.id)) { wrongs.set(d.id, 'The session started, but this page could not note it. It is in the Claude app as ' + started.name + '.'); draw(); }
     });
   }
@@ -81,15 +101,26 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
   }
   function own(d) {
     const box = say('div', 'say'), foot = say('div', 'say-f'), words = say('textarea'), label = say('label', 'sr', 'Your Question or What to Do');
-    const ask = mcp && button('btn', 'Ask', 'message-circle-question'), fix = button('btn main', mcp ? 'Fix It' : 'Send Answer', mcp ? 'wrench' : 'send'), on = busy.has(d.id);
-    const note = say('p', wrongs.has(d.id) ? 'wrong' : '', on ? 'Working on it.' : wrongs.get(d.id) || (mcp ? 'Ask and Fix It each start a session on the Mac mini.' : 'Goes to the ticket. Sessions start from the Claude app on a Mac.'));
+    // Starts the session through the local server, or is a link to it where there is none.
+    const starter = (cls, text, mark, kind) => {
+      if (mcp) { const b = button(cls, text, mark); b.addEventListener('click', () => begin(d, kind)); return b; }
+      const a = say('a', cls, text); a.target = '_blank'; a.rel = 'noopener'; a.prepend(icon(mark)); return a;
+    };
+    const on = busy.has(d.id), ask = starter('btn', 'Ask', 'message-circle-question', 'ask');
+    const fix = mcp || d.routine ? starter('btn main', 'Fix It', 'wrench', 'fix') : button('btn main', 'Send Answer', 'send');
+    const hint = mcp ? 'Ask and Fix It each start a session on the Mac mini.' : d.routine ? 'Ask and Fix It each open Claude Code with your words filled in.' : 'Ask opens Claude Code with your question filled in. Send Answer goes to the ticket.';
+    const note = say('p', wrongs.has(d.id) ? 'wrong' : '', on ? 'Working on it.' : wrongs.get(d.id) || hint);
     note.setAttribute('role', 'status');
     words.id = label.htmlFor = 'own-' + d.id; words.rows = 2; words.maxLength = mcp ? 4000 : 1000; words.value = written.get(d.id) || '';
-    words.placeholder = d.routine ? 'Ask a question, or say how to fix it (optional)' : mcp ? 'Ask a question, or say how to fix it' : 'Say how to fix it';
-    const all = [ask, fix].filter(Boolean), sync = () => all.forEach(b => { b.disabled = on || !(words.value.trim() || (d.routine && b === fix)); });
+    words.placeholder = d.routine ? 'Ask a question, or say how to fix it (optional)' : 'Ask a question, or say how to fix it';
+    const all = [ask, fix], sync = () => all.forEach(b => {
+      const text = words.value.trim() || (d.routine && b === fix ? FIX : ''), off = on || !text;
+      if (b.tagName !== 'A') { b.disabled = off; return; }
+      b.setAttribute('aria-disabled', String(off));
+      if (off) b.removeAttribute('href'); else b.href = ahead(d, b === fix ? 'fix' : 'ask', text);
+    });
     words.addEventListener('input', () => { written.set(d.id, words.value); sync(); });
-    if (ask) ask.addEventListener('click', () => begin(d, 'ask'));
-    fix.addEventListener('click', () => mcp ? begin(d, 'fix') : answer(d, 'In My Own Words'));
+    if (!mcp && !d.routine) fix.addEventListener('click', () => answer(d, 'In My Own Words'));
     sync(); foot.append(note, ...all); box.append(label, words, foot); return box;
   }
   function tried(d, v) {
@@ -108,7 +139,7 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
       grid.append(facts(v, true)); box.append(line, grid);
     } else {
       if (v.session) box.append(session(d, v));
-      if (d.routine) { box.append(saidOf(d.n)); if (!inSession(v)) box.append(mcp ? own(d) : say('p', 'said', 'Fixes start from the Claude app on a Mac.')); }
+      if (d.routine) { box.append(saidOf(d.n)); if (!inSession(v)) box.append(own(d)); }
       else { grid.append(facts(v, inSession(v))); if (!inSession(v)) grid.append(answers(d, v), own(d)); box.append(grid); }
       if (inSession(v) && wrongs.has(d.id)) box.append(say('p', 'none', wrongs.get(d.id)));
     }
@@ -180,6 +211,7 @@ const waits = d => { const v = d.data() || {}; return !v.answer && !inSession(v)
   const timer = setTimeout(() => fail('The alerts did not load. Open this page again later.'), 10000);
   const wrong = () => { clearTimeout(timer); fail('The alerts could not be read.'); };
   try {
+    db.doc('links/mini').get().then(snap => { mini = String((snap.exists && (snap.data() || {}).environment) || ''); drawAlerts(); }, () => { /* The link then leaves the computer to be picked. */ });
     db.collection('alerts').onSnapshot(snap => { clearTimeout(timer); alerts = snap.docs || []; loaded = true; draw(); }, wrong);
     db.doc('stalls/latest').onSnapshot(snap => { const v = snap.exists ? snap.data() : null; stalls = v && Array.isArray(v.items) ? v.items : []; if (loaded) draw(); }, () => { /* The alerts stand without this list. */ });
     db.collection('fixes').onSnapshot(snap => { fixes.clear(); (snap.docs || []).forEach(d => { const v = d.data() || {}; if (v.session) fixes.set(d.id, v.session); }); drawAlerts(); }, () => { /* A routine then shows no session. */ });
