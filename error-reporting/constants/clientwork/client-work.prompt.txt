@@ -142,7 +142,8 @@ Each item:
 - `next_step` is what Trenton does next, in one line, written plainly: "Send the three photos
   back", "Push the menu page", "Ask whether they still want it".
 - Instructions: apply each one, then append `{date, source: <file>, action, request_id, what}`
-  to `instructions_log`. `action` is one of add, drop, done, reopen, edit, note.
+  to `instructions_log`, with `source` the item's `file` exactly. `action` is one of add, drop,
+  done, reopen, edit, note.
 - Don't touch `rules`. Edit only `requests.json`; leave clients.json, the scripts, this prompt
   and cron alone. If one of them looks wrong, say so in your summary.
 - If a text names someone who looks like a client but isn't in clients.json, do not add them.

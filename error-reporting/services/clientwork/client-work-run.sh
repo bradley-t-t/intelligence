@@ -61,7 +61,9 @@ ls -1t "$CWD"/backups/clients-*.json 2>/dev/null | tail -n +61 | xargs -r rm -f
 python3 - "$CWD/instructions/pending" "$RUN/instructions.json" <<'PY'
 import json, os, sys
 d, out = sys.argv[1], sys.argv[2]
-items = [{"file": f, "text": open(os.path.join(d, f), errors="ignore").read()[:4000]} for f in sorted(os.listdir(d)) if not f.startswith(".")]
+items = [{"file": f, "text": open(os.path.join(d, f), errors="ignore").read()} for f in sorted(os.listdir(d)) if not f.startswith(".")]
+for i in items:
+    if len(i["text"]) > 4000: i["text"] = "(This file is longer than 4000 characters, so it was not read. Apply nothing and log nothing for it.)"
 json.dump(items, open(out, "w"), indent=1)
 PY
 
@@ -139,7 +141,7 @@ tmp = sp + ".tmp"; json.dump(st, open(tmp, "w"), indent=1); os.replace(tmp, sp)
 PY
   if LEFT=$(python3 /home/sunday/pipeline/pipelib.py instructions "$RUN" "$CWD/requests.json" 2>> "$LOG"); then
     while IFS= read -r f; do
-      [ -n "$f" ] && PROBLEMS+=("the owner's instruction $f was not applied, so it stays pending for the next run")
+      [ -n "$f" ] && PROBLEMS+=("the owner's instruction $f")
     done <<< "$LEFT"
   else
     PROBLEMS+=("the owner's instructions could not be filed; any left in pending are read again next run")

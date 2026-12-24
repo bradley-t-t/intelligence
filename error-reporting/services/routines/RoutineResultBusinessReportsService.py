@@ -11,6 +11,11 @@ from RoutineResultBusinessReadService import (
 )
 
 
+def log_sources(doc):
+    """The file each instructions_log entry names. A file counts as applied when a run adds one more entry for it."""
+    return [e.get("source") for e in doc.get("instructions_log") or [] if isinstance(e, dict)]
+
+
 def business_reports(now):
     """Due, for the business-reports run in the 24 hours before `now` (the last one if several):
     Client Work.pdf and Pipeline Report.pdf each built and saved in ~/Documents/Business; every
@@ -161,9 +166,9 @@ def business_reports(now):
             items = load(rdir + "/instructions.json")
         except (OSError, ValueError):
             raise RuntimeError("cannot read client work instructions.json for " + stamp)
-        srcs = [str(e.get("source", "")) for e in after.get("instructions_log") or [] if isinstance(e, dict)]
+        old, new = log_sources(before), log_sources(after)
         for i in items:
-            unit(any(i["file"] in s for s in srcs), "client work: instruction %s not applied" % i["file"])
+            unit(new.count(i["file"]) > old.count(i["file"]), "client work: instruction %s not applied" % i["file"])
 
     # the Mac's texts, due whenever the Mac was on in the window
     if not mac_read:
@@ -280,9 +285,9 @@ def business_reports(now):
             items = load(rdir + "/instructions.json")
         except (OSError, ValueError):
             raise RuntimeError("cannot read pipeline instructions.json for " + stamp)
-        srcs = [str(e.get("source", "")) for e in after.get("instructions_log") or [] if isinstance(e, dict)]
+        old, new = log_sources(before), log_sources(after)
         for i in items:
-            ok = any(i["file"] in s for s in srcs) or os.path.exists(os.path.join(PIPE, "instructions/done", "%s-%s" % (stamp, i["file"])))
+            ok = new.count(i["file"]) > old.count(i["file"]) or os.path.exists(os.path.join(PIPE, "instructions/done", "%s-%s" % (stamp, i["file"])))
             unit(ok, "pipeline: instruction %s not applied" % i["file"])
 
     won_ids = []

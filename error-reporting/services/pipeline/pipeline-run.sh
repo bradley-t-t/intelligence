@@ -36,7 +36,9 @@ python3 /home/sunday/bin/pipeline-answer.py --from-speech >> "$LOG" 2>&1 || PROB
 python3 - "$PIPE/instructions/pending" "$RUN/instructions.json" <<'PY'
 import json, os, sys
 d, out = sys.argv[1], sys.argv[2]
-items = [{"file": f, "text": open(os.path.join(d, f), errors="ignore").read()[:4000]} for f in sorted(os.listdir(d)) if not f.startswith(".")]
+items = [{"file": f, "text": open(os.path.join(d, f), errors="ignore").read()} for f in sorted(os.listdir(d)) if not f.startswith(".")]
+for i in items:
+    if len(i["text"]) > 4000: i["text"] = "(This file is longer than 4000 characters, so it was not read. Apply nothing and log nothing for it.)"
 json.dump(items, open(out, "w"), indent=1)
 PY
 
@@ -113,7 +115,7 @@ PY
   # An answer the turn skipped stays pending for the next run and is raised, so none is filed away unread.
   if LEFT=$(python3 "$PIPE/pipelib.py" instructions "$RUN" "$PIPE/leads.json" 2>> "$LOG"); then
     while IFS= read -r f; do
-      [ -n "$f" ] && PROBLEMS+=("the owner's answer $f was not applied, so it stays pending for the next run")
+      [ -n "$f" ] && PROBLEMS+=("the owner's answer $f")
     done <<< "$LEFT"
   else
     PROBLEMS+=("the owner's answers could not be filed; any left in pending are read again next run")

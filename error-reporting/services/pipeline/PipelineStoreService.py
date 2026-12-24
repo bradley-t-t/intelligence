@@ -158,30 +158,35 @@ def stale(run):
     save(os.path.join(run, "stale.json"), out)
     return out, expired
 
+INSTRUCTION_LIMIT = 4000    # the run scripts hand the turn no file longer than this
+
 def file_instructions(run, path):
-    """Moves each instruction this run applied to done/ and returns the names it did not apply. `path` is
-    the list the turn edits; its copy from before the turn is in the run folder."""
+    """Moves each instruction this run applied to done/ and returns a line for each it could not file.
+    `path` is the list the turn edits; its copy from before the turn is in the run folder."""
     name = os.path.basename(path)
-    before = load(os.path.join(run, name.replace(".json", ".before.json")))
-    log = load(path).get("instructions_log") or []
-    # Only entries this run added count, because a file name can be used again.
-    for e in before.get("instructions_log") or []:
-        if e in log: log.remove(e)
-    sources = [str(e.get("source", "")) for e in log if isinstance(e, dict)]
+    old, new = [[e.get("source") for e in load(p).get("instructions_log") or [] if isinstance(e, dict)]
+                for p in (os.path.join(run, name.replace(".json", ".before.json")), path)]
     box = os.path.join(os.path.dirname(path), "instructions")
-    left = []
+    problems = []
     for i in load(os.path.join(run, "instructions.json")):
-        named = re.compile(r"(?<![\w.-])%s(?![\w-]|\.\w)" % re.escape(i["file"]))
-        if not any(named.search(s) for s in sources):
-            left.append(i["file"]); continue
-        pending = os.path.join(box, "pending", i["file"])
+        f = i["file"]
+        # One entry more than before the turn, because a file name can be used again.
+        applied = new.count(f) > old.count(f)
+        pending = os.path.join(box, "pending", f)
         try:
+            with open(pending, errors="ignore") as h: now = h.read()
+            if len(now) > INSTRUCTION_LIMIT:
+                problems.append("%s is longer than the %d characters a run reads, so it stays pending" % (f, INSTRUCTION_LIMIT)); continue
             # A file rewritten while the turn worked holds words no turn has read, so it stays pending.
-            with open(pending, errors="ignore") as f: same = f.read()[:4000] == i["text"]
-            if same: os.replace(pending, os.path.join(box, "done", "%s-%s" % (os.path.basename(run), i["file"])))
+            if applied and now == i["text"]:
+                os.replace(pending, os.path.join(box, "done", "%s-%s" % (os.path.basename(run), f)))
         except FileNotFoundError:
             pass
-    return left
+        except OSError as e:
+            problems.append("%s could not be filed (%s), so it stays pending" % (f, e.strerror)); continue
+        if not applied:
+            problems.append("%s was not applied, so it stays pending for the next run" % f)
+    return problems
 
 
 if __name__ == "__main__":
