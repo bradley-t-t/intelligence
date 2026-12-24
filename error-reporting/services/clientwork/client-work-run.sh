@@ -14,6 +14,7 @@ RUN="$CWD/runs/$STAMP"
 CRED=/home/sunday/bin/with-credential.py
 DOC="Client Work.pdf"
 RETRY=0
+CURSORS=""
 # --retry stops after the input check and exits 0 without a run.
 [ "${1:-}" = "--retry" ] && RETRY=1
 
@@ -103,7 +104,11 @@ else
 
   # 3. rules: validate.py corrects what the owner's rules don't allow; Done needs evidence
   say "validate"
-  python3 "$CWD/validate.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("requests.json was broken after the turn and was restored")
+  if ! python3 "$CWD/validate.py" --run "$RUN" >> "$LOG" 2>&1; then
+    PROBLEMS+=("requests.json was broken after the turn and was restored")
+  elif [ "$TURN" -eq 0 ] && [[ "$TURNLINE" == "ROUTINE-STATUS: ok"* ]]; then
+    CURSORS="$RUN/cursors.json"
+  fi
 fi
 
 # 4. what needs the owner, written for the page (sends nothing)
@@ -131,7 +136,7 @@ fi
 
 if [ -s "$RUN/digest.json" ]; then
   # 6. cursors, saved last: a run that stops before this step reads the same items again next time
-  python3 - "$CWD/state.json" "$RUN/cursors.json" "$STAMP" <<'PY'
+  python3 - "$CWD/state.json" "$CURSORS" "$STAMP" <<'PY'
 import json, os, sys, time
 sp, cp, stamp = sys.argv[1:]
 st = json.load(open(sp)) if os.path.exists(sp) else {}
