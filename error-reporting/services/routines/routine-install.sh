@@ -372,6 +372,27 @@ if [ -d "$UNIT_DIR" ] && command -v systemctl >/dev/null 2>&1; then
   fi
 fi
 
+# Renamed folders, old:new under $HOME. Once every file the list puts in the new folder is there,
+# what only the old folder holds (a routine's clones, say) moves across and the old folder goes,
+# so a rename leaves no second copy.
+RENAMED="conventions-recount:file-conventions"
+if [ "$MODE" = install ]; then
+  for pair in $RENAMED; do
+    old=$HOME/${pair%%:*} new=$HOME/${pair#*:}
+    [ -d "$old" ] || continue
+    ready=1
+    while IFS=$'\t' read -r source target; do
+      case $target in "$new"/*) [ -f "$target" ] || ready=0 ;; esac
+    done < "$LIST"
+    [ "$ready" = 1 ] && [ -d "$new" ] || continue
+    for item in "$old"/* "$old"/.[!.]*; do
+      [ -e "$item" ] || continue
+      [ -e "$new/$(basename "$item")" ] || mv "$item" "$new/" 2>>"$LOG"
+    done
+    rm -rf "$old" 2>>"$LOG" && note "moved what was left of $old into $new and removed $old"
+  done
+fi
+
 case $MODE in
   install)
     [ "$changed" -gt 0 ] && note "$changed file(s) brought up to date"
