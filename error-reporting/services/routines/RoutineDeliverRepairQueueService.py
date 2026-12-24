@@ -185,8 +185,8 @@ def drain(state_dir):
                 continue
             routine, reason = item.get("routine") or path.name.split(".")[0], item.get("reason", "")
             if no_agent(routine) or restart_cut_off(reason):
-                # Queued before this rule existed: its ticket is already filed, and the routine's next
-                # failure emails the owner rather than starting an agent it is not allowed.
+                # Its ticket is already filed, and the routine's next failure emails the owner rather than
+                # starting an agent it is not allowed.
                 print("queued: dropped %s, its failures go to the owner, not an agent" % routine)
                 path.unlink(missing_ok=True)
                 continue
@@ -196,10 +196,8 @@ def drain(state_dir):
                 path.unlink(missing_ok=True)
                 continue
             if tried:
-                # The age sweep queued this precisely because the hand-back is the stall: the routine
-                # has said the same thing for a day with its sends held, and a hand-back is the one
-                # thing nothing ages out. The repair prompt now tells a turn to decide a reversible
-                # choice rather than give it back, so this one gets another turn under that rule.
+                # The age sweep queued this because the hand-back is the stall: the routine has said the
+                # same thing for a day with its sends held, and nothing else ages a hand-back out.
                 print("queued: %s was handed back a day or more ago and is still complaining, so the "
                       "age sweep is asking again" % routine)
             # Skip one a repair has answered since it was queued: the fix is on the ticket and the
