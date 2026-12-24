@@ -9,12 +9,9 @@ from RoutineDeliverComplaintUtility import alike, covered
 REPAIR_RETRY_HOURS = 168
 
 # Hours a complaint a repair fixed gets no second repair agent, when the routine keeps reporting it.
-# A fix often cannot show in the routine's own words until the thing it mended next runs, and a
-# daily task's next run is up to a day out: offbox-watch said the Mac's watcher had been silent for
-# 30 hours, the repair put its registration back at 01:49 on 2026-12-11, and the watcher's next pass
-# was not until 12:30, so every hourly run between the two reported the same silence as a new
-# complaint and started another agent on a cause already mended. Past this the fix demonstrably did
-# not hold, and the complaint is new again with its own sends.
+# A fix often cannot show in the routine's own words until the thing it mended next runs, and a daily
+# task's next run is up to a day out. Past this the fix did not hold, and the complaint is new again
+# with its own sends.
 FIXED_WAIT_HOURS = 24
 
 # The most hand-backs one routine's record keeps. Age removes entries; this only caps a routine
