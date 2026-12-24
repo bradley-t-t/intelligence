@@ -4,6 +4,7 @@ compared with the copy taken before the turn. Writes runs/<stamp>/validation.jso
 import argparse, copy, datetime, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cwlib as C
+from pipelib import refused
 BASELINE = "2026-11-05"
 try:
     _o = json.load(open(os.path.join(C.CW, "overrides.json")))
@@ -20,7 +21,7 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--run", required=True); a = ap.parse_args()
     before = C.load(os.path.join(a.run, "requests.before.json"))
     clients = C.clients_by_id(C.load(C.CLIENTS, {}) or {})
-    fixes = []
+    fixes, undone = [], set()    # undone: the requests where a change the turn made was put back
     # An unusable file: the pre-run copy goes back and the run says so; the only exit 2.
     try:
         doc = C.load(C.REQUESTS)
@@ -34,13 +35,16 @@ def main():
     doc["rules"] = (before or {}).get("rules", doc.get("rules", {}))
     today = str(C.today())
     bid = {r["id"]: r for r in (before or {}).get("requests", [])}
+    known = set(map(str, bid)) | {str(r["id"]) for r in doc["requests"]}
     seen = set()
 
     for r in list(doc["requests"]):
         o = bid.get(r["id"])
         if r["id"] in seen:
-            doc["requests"].remove(r); fixes.append("removed a second copy of %s" % r["id"]); continue
+            doc["requests"].remove(r); undone.add(str(r["id"])); fixes.append("removed a second copy of %s" % r["id"]); continue
         seen.add(r["id"])
+        # Partly done is kept as Open on purpose, so it is not an undo.
+        asked, asked_client = "Open" if r.get("status") == "Partly done" else r.get("status"), r.get("client_id")
         # A request with no client in clients.json takes its pre-turn client, else is dropped from the page.
         orphan = False
         if r.get("client_id") not in clients:
@@ -52,7 +56,7 @@ def main():
                 fixes.append("%s: no such client %r, so it is held out of the page" % (r["id"], r.get("client_id")))
         # nothing from before the baseline becomes an item
         if not o and (r.get("asked_on") or "") < BASELINE:
-            doc["requests"].remove(r); fixes.append("%s: asked before the %s baseline, so it is not an item" % (r["id"], BASELINE)); continue
+            doc["requests"].remove(r); undone.add(str(r["id"])); fixes.append("%s: asked before the %s baseline, so it is not an item" % (r["id"], BASELINE)); continue
         # the owner's overrides are final
         ovr = OVR.get(r["id"].lower()) or OVR.get((r.get("todo") or "").strip().lower())
         if ovr and ovr["status"] == "done" and r.get("status") != "Done":
@@ -82,6 +86,9 @@ def main():
         if r["status"] == "Dropped" and not orphan and not o and not ev and not r.get("dropped_quote"):
             r["status"] = "Open"
             fixes.append("%s: a new request cannot start out Dropped; left Open" % r["id"])
+        if o: lost = asked != o.get("status") and r["status"] != asked
+        else: lost = r["status"] != asked and (asked in ("Done", "Dropped") or r["status"] == "Dropped")
+        if lost or r.get("client_id") != asked_client: undone.add(str(r["id"]))
         if not C.d(r.get("asked_on")):
             r["asked_on"] = (o or {}).get("asked_on") or today
             fixes.append("%s: no asked_on date; used %s" % (r["id"], r["asked_on"]))
@@ -100,12 +107,13 @@ def main():
     # A request that disappeared comes back as it was.
     for rid, o in bid.items():
         if rid not in seen:
-            doc["requests"].append(o)
+            doc["requests"].append(o); undone.add(str(rid))
             fixes.append("put back %s (a request cannot be deleted, only its status changes)" % rid)
     doc["requests"].sort(key=lambda r: (r.get("asked_on") or "", r.get("client_id") or ""))
     doc["updated"] = C.now()
     C.save(C.REQUESTS, doc)
-    C.save(os.path.join(a.run, "validation.json"), {"restored": False, "fixes": fixes})
+    C.save(os.path.join(a.run, "validation.json"), {"restored": False, "fixes": fixes,
+                                                           "refused": refused(before, doc, "request_id", undone, known)})
     print(json.dumps({"fixes": fixes, "requests": len(doc["requests"])}))
 
 if __name__ == "__main__":

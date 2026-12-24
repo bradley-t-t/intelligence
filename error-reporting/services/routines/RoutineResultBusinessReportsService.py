@@ -11,9 +11,15 @@ from RoutineResultBusinessReadService import (
 )
 
 
-def log_sources(doc):
-    """The file each instructions_log entry names. A file counts as applied when a run adds one more entry for it."""
-    return [e.get("source") for e in doc.get("instructions_log") or [] if isinstance(e, dict)]
+def applied_files(rdir, before, after, items):
+    """Which instruction files this run applied: it added one more log entry for the file, and validate.py
+    accepted the change."""
+    old, new = [[e.get("source") for e in doc.get("instructions_log") or [] if isinstance(e, dict)] for doc in (before, after)]
+    try:
+        refused = load(rdir + "/validation.json").get("refused", [])
+    except (OSError, ValueError):
+        return set()
+    return {i["file"] for i in items if new.count(i["file"]) > old.count(i["file"]) and i["file"] not in refused}
 
 
 def business_reports(now):
@@ -166,9 +172,9 @@ def business_reports(now):
             items = load(rdir + "/instructions.json")
         except (OSError, ValueError):
             raise RuntimeError("cannot read client work instructions.json for " + stamp)
-        old, new = log_sources(before), log_sources(after)
+        applied = applied_files(rdir, before, after, items)
         for i in items:
-            unit(new.count(i["file"]) > old.count(i["file"]), "client work: instruction %s not applied" % i["file"])
+            unit(i["file"] in applied, "client work: instruction %s not applied" % i["file"])
 
     # the Mac's texts, due whenever the Mac was on in the window
     if not mac_read:
@@ -285,9 +291,9 @@ def business_reports(now):
             items = load(rdir + "/instructions.json")
         except (OSError, ValueError):
             raise RuntimeError("cannot read pipeline instructions.json for " + stamp)
-        old, new = log_sources(before), log_sources(after)
+        applied = applied_files(rdir, before, after, items)
         for i in items:
-            ok = new.count(i["file"]) > old.count(i["file"]) or os.path.exists(os.path.join(PIPE, "instructions/done", "%s-%s" % (stamp, i["file"])))
+            ok = i["file"] in applied or os.path.exists(os.path.join(PIPE, "instructions/done", "%s-%s" % (stamp, i["file"])))
             unit(ok, "pipeline: instruction %s not applied" % i["file"])
 
     won_ids = []

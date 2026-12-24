@@ -158,6 +158,20 @@ def stale(run):
     save(os.path.join(run, "stale.json"), out)
     return out, expired
 
+def refused(before, doc, key, undone, known):
+    """The files of the log entries this run added whose change validate.py undid. `undone` holds the ids it
+    put back, `known` every id in the lists, `key` the log's name for an id."""
+    log = list(doc.get("instructions_log") or [])
+    for e in (before or {}).get("instructions_log") or []:
+        if e in log: log.remove(e)
+    log = [(str(e.get(key)), str(e.get("source")), e.get("action")) for e in log if isinstance(e, dict)]
+    out = {f for i, f, action in log if i in undone and action != "none"}
+    # An undo no change entry names belongs to one logged as no change, or whose id is missing or misspelled.
+    rest = undone - {i for i, _, action in log if action != "none"}
+    if rest:
+        out |= {f for i, f, action in log if i in rest or (i not in known and action != "none")}
+    return sorted(out)
+
 INSTRUCTION_LIMIT = 4000    # the run scripts hand the turn no file longer than this
 
 def file_instructions(run, path):
@@ -168,10 +182,12 @@ def file_instructions(run, path):
                 for p in (os.path.join(run, name.replace(".json", ".before.json")), path)]
     box = os.path.join(os.path.dirname(path), "instructions")
     problems = []
+    checked = load(os.path.join(run, "validation.json"))
     for i in load(os.path.join(run, "instructions.json")):
         f = i["file"]
         # One entry more than before the turn, because a file name can be used again.
-        applied = new.count(f) > old.count(f)
+        logged = new.count(f) > old.count(f)
+        applied = logged and checked is not None and f not in checked.get("refused", [])
         pending = os.path.join(box, "pending", f)
         try:
             with open(pending, errors="ignore") as h: now = h.read()
@@ -185,7 +201,8 @@ def file_instructions(run, path):
         except OSError as e:
             problems.append("%s could not be filed (%s), so it stays pending" % (f, e.strerror)); continue
         if not applied:
-            problems.append("%s was not applied, so it stays pending for the next run" % f)
+            problems.append("%s was %s, so it stays pending for the next run" % (
+                f, "logged, but validate.py did not accept its change" if logged else "not applied"))
     return problems
 
 
