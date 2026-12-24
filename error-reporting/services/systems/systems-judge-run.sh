@@ -184,8 +184,7 @@ for READ in $(seq "$READS"); do
 done
 LINE=$(head -1 <<<"$CHECK")
 echo "$LINE"
-# Read the sync's receipt, not the ticket list: that list was once served from a replica seconds behind
-# the write and can miss a ticket just opened.
+# The sync's receipt is read, not the ticket list, which can lag the write and miss a ticket just opened.
 RECEIPT=$HOME_DIR/loop-tickets.json
 SYNC=$(python3 error-reporting/services/systems/LoopTicketService.py sync --receipt "$RECEIPT" 2>&1); SYNC_RC=$?
 echo "$SYNC" | tail -1
