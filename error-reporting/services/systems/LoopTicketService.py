@@ -37,7 +37,6 @@ import pathlib
 import re
 import subprocess
 import sys
-import tempfile
 import time
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -59,8 +58,10 @@ PACE = 3
 RECEIPT_FRESH = 3600
 # Where the one lock on this machine lives, with the record of what the last syncs opened beside it.
 # Every caller shares it whatever checkout it runs from. The environment names another only for a test.
+# It is kept under the home folder, not the temp folder: the Pi empties /tmp at boot, and built-seen.json
+# lost there would count every loop the judge sent back from the day it was opened again.
 SYNC_DIR = pathlib.Path(os.environ.get("LOOP_TICKET_SYNC_DIR") or
-                        pathlib.Path(tempfile.gettempdir()) / "loop-ticket-sync")
+                        pathlib.Path.home() / ".local" / "state" / "loop-ticket-sync")
 
 
 @contextlib.contextmanager
