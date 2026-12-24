@@ -28,7 +28,9 @@ import re
 import subprocess
 import sys
 
+import SystemArrowService as arrow_layout
 import SystemColorService as colors
+import SystemLabelService as label_layout
 import SystemLineService as line_layout
 import SystemNetworkService as network
 import SystemPictureService as pictures
@@ -244,7 +246,7 @@ class Groups:
         paths = []
         for edge in self.edges:
             ends = rings.ring_path(self.nodes, edge, box_size, head_size)
-            paths.append({"d": line_layout.polyline(ends), "points": line_layout.sampled(ends), "segments": [tuple(ends)], "ends": ends})
+            paths.append({"d": arrow_layout.polyline(ends), "points": arrow_layout.sampled(ends), "segments": [tuple(ends)], "ends": ends})
         held = {name: (center(node), box_size(node)) for name, node in self.nodes.items() if node.get("host")}
         return {**held, **ring_boxes(self.nodes)}, self.edges, paths
 
@@ -409,7 +411,7 @@ def grid(nodes, edges, held, first=None):
     ways[:0] = [first] if first else []
     for one in ways:
         laid = way(*one)
-        mess = line_layout.clutter(edges + held.edges, laid[2], places())
+        mess = arrow_layout.clutter(edges + held.edges, laid[2], places())
         score = (len(overlaps(held.nodes, edges + held.edges, laid[2])), line_layout.room_of(*laid[:2]) * (1 + mess))
         if best is None or score < best[0]:
             best = (score, one, mess)
@@ -473,9 +475,9 @@ def gridded(nodes, edges, held, snug, air=0):
         taken += paths[-1]["segments"]
     spread(paths, edges, box)
     edges, paths = edges + ringed, paths + ways
-    line_layout.apart(paths, edges, box, (PAD / 2, TITLE_H - 4, right + PAD / 2, bottom - 4))
+    arrow_layout.apart(paths, edges, box, (PAD / 2, TITLE_H - 4, right + PAD / 2, bottom - 4))
     # A label sits on its arrow, on the longest level run first, and never on a box or another label.
-    line_layout.labels(paths, edges, box, nodes)
+    label_layout.labels(paths, edges, box, nodes)
     return int(right + PAD), int(bottom), paths
 
 
@@ -540,19 +542,19 @@ def orthogonal(edge, box, frame, taken=()):
         for name, ((cx, cy), (w, h)) in box.items():
             if name in (edge["from"], edge["to"]):
                 # The ends may touch their own boxes only where they leave and arrive.
-                found += line_layout.meets(points, cx, cy, w / 2 - 1, h / 2 - 1)
+                found += arrow_layout.meets(points, cx, cy, w / 2 - 1, h / 2 - 1)
             else:
-                found += line_layout.meets(points, cx, cy, w / 2 + 4, h / 2 + 4)
+                found += arrow_layout.meets(points, cx, cy, w / 2 + 4, h / 2 + 4)
         return found
 
     def stubby(points):
         """Whether the last run is too short to show the arrow's head and some line behind it."""
         (x1, y1), (x2, y2) = points[-2:]
-        return abs(x2 - x1) + abs(y2 - y1) < line_layout.HEAD
+        return abs(x2 - x1) + abs(y2 - y1) < arrow_layout.HEAD
 
     def tight(points):
         """How many boxes it does not join it runs close along, where it would look like their edge."""
-        return sum(line_layout.meets(points, cx, cy, w / 2 + 12, h / 2 + 12) for name, ((cx, cy), (w, h)) in box.items() if name not in (edge["from"], edge["to"]))
+        return sum(arrow_layout.meets(points, cx, cy, w / 2 + 12, h / 2 + 12) for name, ((cx, cy), (w, h)) in box.items() if name not in (edge["from"], edge["to"]))
 
     def length(points):
         # Rounded, so two ways of one length tie on every version of Python and the first of them is taken.
@@ -564,9 +566,9 @@ def orthogonal(edge, box, frame, taken=()):
         along_, across = 0, 0
         for (x1, y1), (x2, y2) in zip(points, points[1:]):
             for (u1, v1), (u2, v2) in taken:
-                if y1 == y2 and v1 == v2 and abs(y1 - v1) < line_layout.APART:
+                if y1 == y2 and v1 == v2 and abs(y1 - v1) < arrow_layout.APART:
                     along_ += max(0, min(max(x1, x2), max(u1, u2)) - max(min(x1, x2), min(u1, u2)))
-                elif x1 == x2 and u1 == u2 and abs(x1 - u1) < line_layout.APART:
+                elif x1 == x2 and u1 == u2 and abs(x1 - u1) < arrow_layout.APART:
                     along_ += max(0, min(max(y1, y2), max(v1, v2)) - max(min(y1, y2), min(v1, v2)))
                 elif y1 == y2 and u1 == u2:
                     across += min(x1, x2) < u1 < max(x1, x2) and min(v1, v2) < y1 < max(v1, v2)
@@ -579,8 +581,8 @@ def orthogonal(edge, box, frame, taken=()):
     if hits(best):
         # None of the plain ways is clear, so it finds one between the boxes.
         doors = lambda cx, cy, lo, hi: [((lo[0], cy), (-1, 0)), ((hi[0], cy), (1, 0)), ((cx, lo[1]), (0, -1)), ((cx, hi[1]), (0, 1))]
-        best = line_layout.through(doors(ax, ay, a0, a1), doors(bx, by, b0, b1), box, frame) or best
-    return {"d": line_layout.polyline(best), "points": line_layout.sampled(best), "segments": list(zip(best, best[1:])), "ends": best}
+        best = arrow_layout.through(doors(ax, ay, a0, a1), doors(bx, by, b0, b1), box, frame) or best
+    return {"d": arrow_layout.polyline(best), "points": arrow_layout.sampled(best), "segments": list(zip(best, best[1:])), "ends": best}
 
 
 def spread(paths, edges, box):
@@ -602,7 +604,7 @@ def spread(paths, edges, box):
         (cx, cy), (w, h) = box[name]
         across = where in ("left", "right")
         members.sort(key=lambda m: m[2][1] if across else m[2][0])
-        step = min(line_layout.PORT, ((h if across else w) - 24) / (len(members) - 1))
+        step = min(arrow_layout.PORT, ((h if across else w) - 24) / (len(members) - 1))
         for k, (i, at, _) in enumerate(members):
             pts = paths[i]["ends"]
             shift = (k - (len(members) - 1) / 2) * step
@@ -617,7 +619,7 @@ def spread(paths, edges, box):
                 pts[j] = tuple(p)
     for path in paths:
         pts = path["ends"]
-        path.update(d=line_layout.polyline(pts), points=line_layout.sampled(pts), segments=list(zip(pts, pts[1:])))
+        path.update(d=arrow_layout.polyline(pts), points=arrow_layout.sampled(pts), segments=list(zip(pts, pts[1:])))
 
 
 def crossings(drawing, hide=frozenset()):
@@ -630,7 +632,7 @@ def crossings(drawing, hide=frozenset()):
 def overlaps(nodes, edges, paths):
     """The crossings of boxes already laid out with their arrows' paths."""
     found = [f'arrow {e["from"]} to {e["to"]} runs along arrow {o["from"]} to {o["to"]}'
-             for e, o in line_layout.beside_each_other(edges, paths)]
+             for e, o in arrow_layout.beside_each_other(edges, paths)]
     held = [*((name, (center(node), box_size(node))) for name, node in nodes.items()), *ring_boxes(nodes).items()]
     for edge, path in zip(edges, paths):
         (lx, ly), half = path["label"], len(edge["label"]) * 2.85 + 6
@@ -638,7 +640,7 @@ def overlaps(nodes, edges, paths):
             w, h = w / 2, h / 2
             if edge.get("ring") and name.startswith("the ring of "):
                 continue
-            if name not in (edge["from"], edge["to"]) and any(line_layout.meets(run, cx, cy, w, h) for run in path["segments"]):
+            if name not in (edge["from"], edge["to"]) and any(arrow_layout.meets(run, cx, cy, w, h) for run in path["segments"]):
                 found.append(f'arrow {edge["from"]} to {edge["to"]} runs through {name}')
             if edge["label"] and abs(lx - cx) < w + half and abs(ly - cy) < h + 8:
                 found.append(f'label "{edge["label"]}" sits on {name}')
