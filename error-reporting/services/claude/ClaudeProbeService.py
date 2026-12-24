@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Reads one machine's Claude setup or writes a change to it; claude_sync.py sends it over ssh, with the modules
-it imports packed in front (PROBE_MODULES in ClaudeSyncRemoteService.py). It and those modules are standard library
-only, with no syntax newer than Python 3.9 (the Mac's /usr/bin/python3)."""
+"""Reads one machine's Claude setup or writes a change to it. claude_sync.py sends it over ssh with PROBE_MODULES in
+front, so it and they use only the standard library and nothing newer than Python 3.9 (the Mac's /usr/bin/python3)."""
 
 import base64
 import json
