@@ -3,8 +3,8 @@
   "entry": [],
   "acronyms": ["CI", "PSI", "CLI", "MCP", "OSRS"],
   "names": ["Trenton", "Taylor", "Bradley"],
-  "keep": ["error-reporting/vendor"],
+  "keep": ["error-reporting/vendor/ai-writing"],
   "keepWhy": {
-    "error-reporting/vendor": "vendored upstream avoid-ai-writing (MIT): replaced wholesale per error-reporting/vendor/ai-writing/VENDOR.txt; installed as ~/bin/ai-writing/ and ~/bin/avoid-ai-writing/"
+    "error-reporting/vendor/ai-writing": "patterns.js and validate.js are byte for byte detector/patterns.js and detector/validate.js of conorbronsdon/avoid-ai-writing v3.23.1 (MIT); replaced whole, never edited"
   }
 }
