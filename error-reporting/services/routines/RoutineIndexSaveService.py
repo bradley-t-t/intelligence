@@ -11,7 +11,9 @@ Everything on the page is an alerts/<id> document in Systemizer's own shape. A p
 (StallService.py) is alerts/<ticket>, and a routine that is not working is alerts/routine-<id>, taken away once it works.
 
 `answers` runs every three hours. It also reads runs/<routine>, where each routine that runs off this machine writes its
-own newest run, so a clean run there clears its alert and a failed or missing one raises it.
+own newest run, so a clean run there clears its alert and a failed or missing one raises it. `live` reads them too, as
+soon as a routine's next run should have ended and again when its deadline passes, so a run that failed is on the page
+within minutes of its report and not hours later.
 
 The index keeps its data in a claude.ai artifact, and Claude Code leaves the artifact tools out of every
 `claude -p` run, so the write is made by a background session (`claude --bg`), which has them. This script
@@ -25,6 +27,7 @@ over `-p` calls, and the local model has no artifact tools.
 Usage: index-save.py live | answers. Prints one ROUTINE-STATUS line, or exits 75 (a skip) when a `live` pass failed
 and the next minute tries again."""
 import datetime
+import fcntl
 import json
 import os
 import re
@@ -53,6 +56,11 @@ STALLS = HOME + "/bin/stalls.py"
 HELD = BASE + "/alerts-held.json"
 # The newest run each routine off this machine wrote for itself, as `answers` last read them.
 RUNS = BASE + "/runs-held.json"
+# The alert-answers job's lock, so the run reports are never read by two passes at once.
+ANSWERS_LOCK = HOME + "/routine-logs/alert-answers.lock"
+# A run report's `by` is its next run's end plus this, and the reports are read again at most this often while one is due.
+RUN_SLACK = datetime.timedelta(hours=1)
+RUNS_GAP = datetime.timedelta(minutes=15)
 ROUTINE = "routine-"
 # A routine still not working this long after the owner answered its alert is put to them again.
 ASK_AGAIN_HOURS = 24
@@ -258,6 +266,34 @@ def live_pass(state, now):
     return "wrote %d and removed %d; the page holds %d alerts" % (len(put), len(remove), len(page))
 
 
+def runs_due(now):
+    """True when a routine off this machine should have reported a newer run since the reports were last read: its next
+    run's end, or its deadline, has passed since then."""
+    try:
+        last = datetime.datetime.fromtimestamp(os.path.getmtime(RUNS), datetime.timezone.utc)
+    except OSError:
+        return False
+    if now - last < RUNS_GAP:
+        return False
+    for run in read(RUNS).values():
+        by = moment(run.get("by")) if isinstance(run, dict) else None
+        if by and any(last < due <= now for due in (by - RUN_SLACK, by)):
+            return True
+    return False
+
+
+def runs_read(now):
+    """Reads the run reports again when one is due, unless the alert-answers job is reading them now. Says what it did."""
+    if not runs_due(now):
+        return ""
+    with open(ANSWERS_LOCK, "a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return ""
+        return "a run report was due, so the reports were read (%s); " % answers()
+
+
 def live():
     now = datetime.datetime.now(datetime.timezone.utc)
     state = read(LIVE)
@@ -266,7 +302,8 @@ def live():
         print("%d passes in a row failed, so the next try waits for the quarter hour" % failed)
         sys.exit(SKIP_EXIT)
     try:
-        said = live_pass(state, now)
+        said = runs_read(now)
+        said += live_pass(state, now)
     except (Failed, OSError, subprocess.SubprocessError) as error:
         state["failed"] = failed + 1
         keep(LIVE, state)

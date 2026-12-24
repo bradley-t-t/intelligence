@@ -1,122 +1,123 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="chart-sales-pipeline" viewBox="0 0 1615 1460" role="img" aria-label="Sales Pipeline and Reports" style="font-family:Geist,Inter,'SF Pro Text',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:1615px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-sales-pipeline" viewBox="0 0 1296 912" role="img" aria-label="Sales Pipeline and Reports" style="font-family:Geist,Inter,'SF Pro Text',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:1296px;width:100%;height:auto">
 <style>.chart-sales-pipeline { --ink: #0a0a0a; --onink: #ffffff; --text: #17181c; --soft: #595c65; --film: #f1f1f3; --label: #ffffff; --box: #ffffff; --rim: #d9dade; --tint: #f1f3fe; --good: #0a7d5a; --bad: #be181e; --loop: #3d53d3; --miss: #a35a00; --help: #62656d; --system: #62656d; } @media (prefers-color-scheme: dark) { .chart-sales-pipeline { --ink: #ededed; --onink: #0a0a0a; --text: #f0f0f2; --soft: #a9acb5; --film: #1b1c1f; --label: #101113; --box: #1d1e22; --rim: #3a3c43; --tint: #1f2333; --good: #3fcf9f; --bad: #ff6172; --loop: #93a4ff; --miss: #f2b24d; --help: #a5a8b0; --system: #a5a8b0; } } [data-mode=light] .chart-sales-pipeline, [data-theme=light] .chart-sales-pipeline { --ink: #0a0a0a; --onink: #ffffff; --text: #17181c; --soft: #595c65; --film: #f1f1f3; --label: #ffffff; --box: #ffffff; --rim: #d9dade; --tint: #f1f3fe; --good: #0a7d5a; --bad: #be181e; --loop: #3d53d3; --miss: #a35a00; --help: #62656d; --system: #62656d; } [data-mode=dark] .chart-sales-pipeline, [data-theme=dark] .chart-sales-pipeline { --ink: #ededed; --onink: #0a0a0a; --text: #f0f0f2; --soft: #a9acb5; --film: #1b1c1f; --label: #101113; --box: #1d1e22; --rim: #3a3c43; --tint: #1f2333; --good: #3fcf9f; --bad: #ff6172; --loop: #93a4ff; --miss: #f2b24d; --help: #a5a8b0; --system: #a5a8b0; }</style>
 <defs><marker id="sales-pipeline-flow-good" viewBox="0 -9.6 12 19.2" refX="0.6" refY="0" markerWidth="12" markerHeight="19.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -9.6L12 0L0 9.6z" style="fill:var(--good)"/></marker><marker id="sales-pipeline-info-good" viewBox="0 -4.4 8 8.8" refX="0.6" refY="0" markerWidth="8" markerHeight="8.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -4.4L8 0L0 4.4z" style="fill:var(--good)"/></marker><marker id="sales-pipeline-flow-bad" viewBox="0 -9.6 12 19.2" refX="0.6" refY="0" markerWidth="12" markerHeight="19.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -9.6L12 0L0 9.6z" style="fill:var(--bad)"/></marker><marker id="sales-pipeline-info-bad" viewBox="0 -4.4 8 8.8" refX="0.6" refY="0" markerWidth="8" markerHeight="8.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -4.4L8 0L0 4.4z" style="fill:var(--bad)"/></marker><marker id="sales-pipeline-flow-loop" viewBox="0 -9.6 12 19.2" refX="0.6" refY="0" markerWidth="12" markerHeight="19.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -9.6L12 0L0 9.6z" style="fill:var(--loop)"/></marker><marker id="sales-pipeline-info-loop" viewBox="0 -4.4 8 8.8" refX="0.6" refY="0" markerWidth="8" markerHeight="8.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -4.4L8 0L0 4.4z" style="fill:var(--loop)"/></marker><marker id="sales-pipeline-flow-miss" viewBox="0 -9.6 12 19.2" refX="0.6" refY="0" markerWidth="12" markerHeight="19.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -9.6L12 0L0 9.6z" style="fill:var(--miss)"/></marker><marker id="sales-pipeline-info-miss" viewBox="0 -4.4 8 8.8" refX="0.6" refY="0" markerWidth="8" markerHeight="8.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -4.4L8 0L0 4.4z" style="fill:var(--miss)"/></marker><marker id="sales-pipeline-flow-help" viewBox="0 -9.6 12 19.2" refX="0.6" refY="0" markerWidth="12" markerHeight="19.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -9.6L12 0L0 9.6z" style="fill:var(--help)"/></marker><marker id="sales-pipeline-info-help" viewBox="0 -4.4 8 8.8" refX="0.6" refY="0" markerWidth="8" markerHeight="8.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -4.4L8 0L0 4.4z" style="fill:var(--help)"/></marker></defs>
-<rect width="1615" height="1460" style="fill:var(--label)"/>
+<rect width="1296" height="912" style="fill:var(--label)"/>
 <text x="28.0" y="34.0" style="font-size:19px;fill:var(--text);font-weight:650;letter-spacing:-.01em">Sales Pipeline and Reports</text>
-<path d="M28 1420L1587 1420" style="stroke:var(--rim);stroke-width:1"/><g transform="translate(0 1444)"><g transform="translate(28 0)"><rect x="1" y="-8" width="20" height="16" rx="4" style="fill:var(--box);stroke:var(--help);stroke-width:2"/><rect x="3.5" y="0" width="15" height="5.5" rx="1.5" style="fill:var(--help);fill-opacity:.4"/><text x="30" y="4.2" style="fill:var(--soft);font-size:12px">The Stock: Leads</text></g><g transform="translate(188 0)"><path d="M0 0L17 0" style="fill:none;stroke:var(--good);stroke-width:8"/><path d="M0 0L17 0" style="fill:none;stroke:var(--label);stroke-width:5"/><path d="M16 -7L28 0L16 7z" style="fill:var(--good)"/><text x="36" y="4.2" style="fill:var(--soft);font-size:12px">Helps the Goal</text></g><g transform="translate(340 0)"><path d="M0 0L19 0" style="fill:none;stroke:var(--loop);stroke-width:1.6"/><path d="M18 -4L26 0L18 4z" style="fill:var(--loop)"/><text x="34" y="4.2" style="fill:var(--soft);font-size:12px">A Feedback Loop</text></g><g transform="translate(497 0)"><rect x="0" y="-7" width="22" height="14" rx="4" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/><text x="30" y="4.2" style="fill:var(--soft);font-size:12px">A Tool</text></g><g transform="translate(589 0)"><rect x="1.0" y="-8.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(3.5 -5.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g><text x="26" y="4.2" style="fill:var(--soft);font-size:12px">Another System</text></g></g><g transform="translate(0 8)">
-<path d="M1008.0 441.0L766.0 441.0Q752.0 441.0 752.0 427.0L752.0 427.0Q752.0 413.0 738.0 413.0L339.0 413.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
-<path d="M331.0 453.0L738.0 453.0Q752.0 453.0 752.0 467.0L752.0 933.5Q752.0 947.5 766.0 947.5L1000.0 947.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
-<path d="M1008.0 1119.5L66.0 1119.5Q52.0 1119.5 52.0 1105.5L52.0 380.5Q52.0 370.0 62.5 370.0L73.0 370.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
-<path d="M1133.0 848.0L1133.0 892.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
-<path d="M1133.0 456.0L1133.0 532.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
-<path d="M1133.0 1244.0L1133.0 1200.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
-<path d="M331.0 433.0L720.0 433.0Q734.0 433.0 734.0 447.0L734.0 770.0Q734.0 784.0 748.0 784.0L1000.0 784.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
-<path d="M331.0 473.0L702.0 473.0Q716.0 473.0 716.0 487.0L716.0 1294.0Q716.0 1308.0 730.0 1308.0L1000.0 1308.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
-<path d="M1133.0 995.0L1133.0 1039.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
-<path d="M432.0 329.2L339.0 329.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
-<path d="M1258.0 357.0L1332.7 357.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
-<path d="M1340.7 383.0L1266.0 383.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
-<path d="M331.0 303.2L424.0 303.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
-<path d="M206.0 200.0L206.0 240.0" style="fill:none;stroke:var(--good);stroke-width:10" marker-end="url(#sales-pipeline-flow-good)"/>
-<path d="M206.0 200.0L206.0 240.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
-<path d="M206.0 488.0L206.0 528.0" style="fill:none;stroke:var(--good);stroke-width:10" marker-end="url(#sales-pipeline-flow-good)"/>
-<path d="M206.0 488.0L206.0 528.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
-<rect x="767.0" y="293.0" width="270" height="106" rx="14" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/>
-<circle cx="792.0" cy="314.0" r="9.0" style="fill:var(--help)"/><g transform="translate(786.8 308.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
-<text x="808.0" y="317.9" style="font-size:11px;fill:var(--help);font-weight:600">A Tool · Is read</text>
-<text x="783.0" y="344.0" style="font-size:14px;fill:var(--text);font-weight:600">Morning Sources</text>
-<text x="783.0" y="364.0" style="font-size:12px;fill:var(--soft)">Stripe, the database and Pi sessions</text>
-<text x="783.0" y="380.5" style="font-size:12px;fill:var(--soft)">are read once a day.</text>
-<rect x="84.0" y="75.0" width="244" height="122" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
-<circle cx="109.0" cy="96.0" r="9.0" style="fill:var(--good)"/><g transform="translate(103.8 90.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
-<text x="125.0" y="99.9" style="font-size:11px;fill:var(--good);font-weight:600">Step 1 · Adds to the Stock</text>
-<text x="100.0" y="126.0" style="font-size:14px;fill:var(--text);font-weight:600">Intake</text>
-<text x="100.0" y="146.0" style="font-size:12px;fill:var(--soft)">Five times an hour it adds leads</text>
-<text x="100.0" y="162.5" style="font-size:12px;fill:var(--soft)">from the site chat, and reopens lost</text>
-<text x="100.0" y="179.0" style="font-size:12px;fill:var(--soft)">or dropped ones that write again.</text>
-<rect x="84.0" y="255.0" width="244" height="230" rx="14" style="fill:var(--box);stroke:var(--help);stroke-width:2.4"/>
-<rect class="tank" x="89.0" y="362.5" width="234.0" height="117.5" rx="9" style="fill:var(--help);fill-opacity:.07"/><rect class="level" data-share="0.375" data-low="480.0" x="89.0" y="435.9" width="234.0" height="44.1" rx="9.0" style="fill:var(--help);fill-opacity:.3"/>
-<circle cx="109.0" cy="276.0" r="9.0" style="fill:var(--help)"/><g transform="translate(103.8 270.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g>
-<text x="125.0" y="279.9" style="font-size:11px;fill:var(--help);font-weight:600">Step 2 · The Stock</text>
-<text x="100.0" y="306.0" style="font-size:14px;fill:var(--text);font-weight:600">Leads</text>
-<text x="100.0" y="326.0" style="font-size:12px;fill:var(--soft)">They live in leads.json.</text>
-<g transform="translate(99.5 341.0) scale(0.542)" style="fill:none;stroke:var(--help);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></g>
-<text x="117.0" y="351.5" style="font-size:12px;fill:var(--text);font-weight:600">Keep It Moving</text>
-<rect x="84.0" y="543.0" width="244" height="122" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
-<circle cx="109.0" cy="564.0" r="9.0" style="fill:var(--good)"/><g transform="translate(103.8 558.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
-<text x="125.0" y="567.9" style="font-size:11px;fill:var(--good);font-weight:600">Step 3 · Takes From the Stock</text>
-<text x="100.0" y="594.0" style="font-size:14px;fill:var(--text);font-weight:600">Won, Lost or Dropped</text>
-<text x="100.0" y="614.0" style="font-size:12px;fill:var(--soft)">A win needs a Stripe charge,</text>
-<text x="100.0" y="630.5" style="font-size:12px;fill:var(--soft)">such as a paid proposal, or the</text>
-<text x="100.0" y="647.0" style="font-size:12px;fill:var(--soft)">owner&#x27;s word.</text>
-<rect x="1011.0" y="287.0" width="244" height="166" rx="14" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/>
-<circle cx="1036.0" cy="308.0" r="9.0" style="fill:var(--help)"/><g transform="translate(1030.8 302.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
-<text x="1052.0" y="311.9" style="font-size:11px;fill:var(--help);font-weight:600">A Tool</text>
-<text x="1027.0" y="338.0" style="font-size:14px;fill:var(--text);font-weight:600">Business Reports</text>
-<text x="1027.0" y="358.0" style="font-size:12px;fill:var(--soft)">The turn runs at 6 AM.</text>
-<rect x="435.0" y="255.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
-<circle cx="460.0" cy="276.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(454.8 270.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="476.0" y="279.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 1 · A Feedback Loop</text>
-<text x="451.0" y="306.0" style="font-size:14px;fill:var(--text);font-weight:600">Validator</text>
-<text x="451.0" y="326.0" style="font-size:12px;fill:var(--soft)">It undoes a change the rules do</text>
-<text x="451.0" y="342.5" style="font-size:12px;fill:var(--soft)">not allow, such as a win with no</text>
-<text x="451.0" y="359.0" style="font-size:12px;fill:var(--soft)">Stripe charge.</text>
-<rect x="1011.0" y="903.0" width="244" height="89" rx="14" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/>
-<circle cx="1036.0" cy="924.0" r="9.0" style="fill:var(--help)"/><g transform="translate(1030.8 918.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
-<text x="1052.0" y="927.9" style="font-size:11px;fill:var(--help);font-weight:600">A Tool</text>
-<text x="1027.0" y="954.0" style="font-size:14px;fill:var(--text);font-weight:600">Pipeline Report</text>
-<text x="1027.0" y="974.0" style="font-size:12px;fill:var(--soft)">It has a Needs You panel.</text>
-<rect x="1343.7" y="317.0" width="244" height="106" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
-<circle cx="1368.7" cy="338.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(1363.5 332.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="1384.7" y="341.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 2 · A Feedback Loop</text>
-<rect x="1555.7" y="330.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(1558.2 332.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="1359.7" y="368.0" style="font-size:14px;fill:var(--text);font-weight:600">Failure Door</text>
-<text x="1359.7" y="388.0" style="font-size:12px;fill:var(--soft)">A failed or held run opens a ticket</text>
-<text x="1359.7" y="404.5" style="font-size:12px;fill:var(--soft)">and a repair turn.</text>
-<rect x="1011.0" y="723.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
-<circle cx="1036.0" cy="744.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(1030.8 738.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="1052.0" y="747.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 3 · A Feedback Loop</text>
-<text x="1027.0" y="774.0" style="font-size:14px;fill:var(--text);font-weight:600">Stale Flag</text>
-<text x="1027.0" y="794.0" style="font-size:12px;fill:var(--soft)">A lead with no touch in 60 days</text>
-<text x="1027.0" y="810.5" style="font-size:12px;fill:var(--soft)">goes on the report, at most once</text>
-<text x="1027.0" y="827.0" style="font-size:12px;fill:var(--soft)">in 14 days.</text>
-<rect x="1011.0" y="1050.0" width="244" height="139" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
-<circle cx="1036.0" cy="1071.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(1030.8 1065.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="1052.0" y="1074.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 4 · A Feedback Loop</text>
-<rect x="1223.0" y="1063.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(1225.5 1065.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="1027.0" y="1101.0" style="font-size:14px;fill:var(--text);font-weight:600">Owner&#x27;s Word</text>
-<text x="1027.0" y="1121.0" style="font-size:12px;fill:var(--soft)">Each morning it files what the</text>
-<text x="1027.0" y="1137.5" style="font-size:12px;fill:var(--soft)">owner told Sunday once the</text>
-<text x="1027.0" y="1154.0" style="font-size:12px;fill:var(--soft)">change is accepted, and raises the</text>
-<text x="1027.0" y="1170.5" style="font-size:12px;fill:var(--soft)">rest each day.</text>
-<rect x="1011.0" y="543.0" width="244" height="122" rx="14" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/>
-<circle cx="1036.0" cy="564.0" r="9.0" style="fill:var(--help)"/><g transform="translate(1030.8 558.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
-<text x="1052.0" y="567.9" style="font-size:11px;fill:var(--help);font-weight:600">A Tool</text>
-<rect x="1223.0" y="556.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(1225.5 558.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="1027.0" y="594.0" style="font-size:14px;fill:var(--text);font-weight:600">Client Work Report</text>
-<text x="1027.0" y="614.0" style="font-size:12px;fill:var(--soft)">The same 6 AM run first checks</text>
-<text x="1027.0" y="630.5" style="font-size:12px;fill:var(--soft)">each client request against the work</text>
-<text x="1027.0" y="647.0" style="font-size:12px;fill:var(--soft)">and writes its PDF.</text>
-<rect x="1011.0" y="1247.0" width="244" height="122" rx="14" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/>
-<circle cx="1036.0" cy="1268.0" r="9.0" style="fill:var(--help)"/><g transform="translate(1030.8 1262.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
-<text x="1052.0" y="1271.9" style="font-size:11px;fill:var(--help);font-weight:600">A Tool</text>
-<text x="1027.0" y="1298.0" style="font-size:14px;fill:var(--text);font-weight:600">Truck Briefing</text>
-<text x="1027.0" y="1318.0" style="font-size:12px;fill:var(--soft)">Sunday&#x27;s drive briefing speaks the</text>
-<text x="1027.0" y="1334.5" style="font-size:12px;fill:var(--soft)">leads that are due and asks the</text>
-<text x="1027.0" y="1351.0" style="font-size:12px;fill:var(--soft)">owner what happened.</text>
-<rect x="217.0" y="212.8" width="34.4" height="18" rx="6" style="fill:var(--label)"/><text x="234.2" y="225.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Adds</text>
-<rect x="217.0" y="500.8" width="46.6" height="18" rx="6" style="fill:var(--label)"/><text x="240.3" y="513.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Closes</text>
-<rect x="515.1" y="404.0" width="52.7" height="18" rx="6" style="fill:var(--label)"/><text x="541.5" y="417.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Updates</text>
-<rect x="502.9" y="444.0" width="77.1" height="18" rx="6" style="fill:var(--label)"/><text x="541.5" y="457.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is reported</text>
-<rect x="479.2" y="1110.5" width="101.5" height="18" rx="6" style="fill:var(--label)"/><text x="530.0" y="1123.5" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Applies answers</text>
-<rect x="1144.0" y="860.8" width="40.5" height="18" rx="6" style="fill:var(--label)"/><text x="1164.2" y="873.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Flags</text>
-<rect x="1144.0" y="482.3" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="1179.5" y="495.3" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Runs first</text>
-<rect x="1144.0" y="1204.8" width="34.4" height="18" rx="6" style="fill:var(--label)"/><text x="1161.2" y="1217.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Asks</text>
-<rect x="835.5" y="775.0" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="871.0" y="788.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
-<rect x="835.6" y="1299.0" width="52.7" height="18" rx="6" style="fill:var(--label)"/><text x="862.0" y="1312.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is read</text>
-<rect x="1144.0" y="1007.8" width="101.5" height="18" rx="6" style="fill:var(--label)"/><text x="1194.8" y="1020.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Shows the owner</text>
-<rect x="358.2" y="333.2" width="46.6" height="18" rx="6" style="fill:var(--label)"/><text x="381.5" y="346.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Undoes</text>
-<rect x="1279.1" y="335.0" width="40.5" height="18" rx="6" style="fill:var(--label)"/><text x="1299.3" y="348.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Fails</text>
-<rect x="1273.0" y="387.0" width="52.7" height="18" rx="6" style="fill:var(--label)"/><text x="1299.3" y="400.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Repairs</text>
-<rect x="346.0" y="281.2" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="381.5" y="294.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
+<path d="M28 872L1268 872" style="stroke:var(--rim);stroke-width:1"/><g transform="translate(0 896)"><g transform="translate(28 0)"><rect x="1" y="-8" width="20" height="16" rx="4" style="fill:var(--box);stroke:var(--help);stroke-width:2"/><rect x="3.5" y="0" width="15" height="5.5" rx="1.5" style="fill:var(--help);fill-opacity:.4"/><text x="30" y="4.2" style="fill:var(--soft);font-size:12px">The Stock: Leads</text></g><g transform="translate(188 0)"><path d="M0 0L17 0" style="fill:none;stroke:var(--good);stroke-width:8"/><path d="M0 0L17 0" style="fill:none;stroke:var(--label);stroke-width:5"/><path d="M16 -7L28 0L16 7z" style="fill:var(--good)"/><text x="36" y="4.2" style="fill:var(--soft);font-size:12px">Helps the Goal</text></g><g transform="translate(340 0)"><path d="M0 0L19 0" style="fill:none;stroke:var(--loop);stroke-width:1.6"/><path d="M18 -4L26 0L18 4z" style="fill:var(--loop)"/><text x="34" y="4.2" style="fill:var(--soft);font-size:12px">A Feedback Loop</text></g><g transform="translate(497 0)"><rect x="0" y="-7" width="22" height="14" rx="4" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/><text x="30" y="4.2" style="fill:var(--soft);font-size:12px">A Tool</text></g><g transform="translate(589 0)"><rect x="1.0" y="-8.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(3.5 -5.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g><text x="26" y="4.2" style="fill:var(--soft);font-size:12px">Another System</text></g></g><g transform="translate(0 8)">
+<path d="M760.0 686.2L760.0 656.5Q760.0 642.5 746.0 642.5L627.0 642.5Q613.0 642.5 613.0 628.5L613.0 389.5Q613.0 377.5 625.0 377.5L637.0 377.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
+<path d="M645.0 317.5L327.0 317.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
+<path d="M319.0 546.5L468.0 546.5Q482.0 546.5 482.0 532.5L482.0 371.5Q482.0 357.5 496.0 357.5L637.0 357.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
+<path d="M194.0 201.0L194.0 282.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
+<path d="M780.0 686.2L780.0 662.4Q780.0 648.4 794.0 648.4L922.0 648.4Q936.0 648.4 936.0 634.4L936.0 560.5Q936.0 546.5 950.0 546.5L969.0 546.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
+<path d="M194.0 684.2L194.0 627.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
+<path d="M645.0 297.5L496.0 297.5Q482.0 297.5 482.0 283.5L482.0 151.0Q482.0 137.0 468.0 137.0L327.0 137.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
+<path d="M645.0 337.5L381.9 337.5Q367.9 337.5 367.9 351.5L367.9 734.2Q367.9 748.2 353.9 748.2L327.0 748.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
+<path d="M194.0 385.0L194.0 466.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
+<path d="M780.0 255.0L780.0 209.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
+<path d="M895.0 735.2L969.7 735.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
+<path d="M977.7 761.2L903.0 761.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sales-pipeline-info-loop)"/>
+<path d="M1102.0 201.0L1102.0 323.5Q1102.0 337.5 1088.0 337.5L907.0 337.5" style="fill:none;stroke:var(--good);stroke-width:10" marker-end="url(#sales-pipeline-flow-good)"/>
+<path d="M1102.0 201.0L1102.0 323.5Q1102.0 337.5 1088.0 337.5L907.0 337.5" style="fill:none;stroke:var(--label);stroke-width:7"/>
+<path d="M770.0 420.0L770.0 470.5" style="fill:none;stroke:var(--good);stroke-width:10" marker-end="url(#sales-pipeline-flow-good)"/>
+<path d="M770.0 420.0L770.0 470.5" style="fill:none;stroke:var(--label);stroke-width:7"/>
+<path d="M760.0 201.0L760.0 243.0" style="fill:none;stroke:var(--good);stroke-width:10" marker-end="url(#sales-pipeline-flow-good)"/>
+<path d="M760.0 201.0L760.0 243.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
+<rect x="404.0" y="695.2" width="270" height="106" rx="14" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/>
+<circle cx="429.0" cy="716.2" r="9.0" style="fill:var(--help)"/><g transform="translate(423.8 711.1) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
+<text x="445.0" y="720.1" style="font-size:11px;fill:var(--help);font-weight:600">A Tool · Is read</text>
+<text x="420.0" y="746.2" style="font-size:14px;fill:var(--text);font-weight:600">Morning Sources</text>
+<text x="420.0" y="766.2" style="font-size:12px;fill:var(--soft)">Stripe, the database and Pi sessions</text>
+<text x="420.0" y="782.8" style="font-size:12px;fill:var(--soft)">are read once a day.</text>
+<rect x="980.0" y="76.0" width="244" height="122" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
+<circle cx="1005.0" cy="97.0" r="9.0" style="fill:var(--good)"/><g transform="translate(999.8 91.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="1021.0" y="100.9" style="font-size:11px;fill:var(--good);font-weight:600">Adds to the Stock</text>
+<text x="996.0" y="127.0" style="font-size:14px;fill:var(--text);font-weight:600">Intake</text>
+<text x="996.0" y="147.0" style="font-size:12px;fill:var(--soft)">Five times an hour it adds leads</text>
+<text x="996.0" y="163.5" style="font-size:12px;fill:var(--soft)">from the site chat, and reopens lost</text>
+<text x="996.0" y="180.0" style="font-size:12px;fill:var(--soft)">or dropped ones that write again.</text>
+<rect x="648.0" y="258.0" width="244" height="159" rx="14" style="fill:var(--box);stroke:var(--help);stroke-width:2.4"/>
+<rect class="tank" x="653.0" y="365.5" width="234.0" height="46.5" rx="9" style="fill:var(--help);fill-opacity:.07"/><rect class="level" data-share="0.375" data-low="412.0" x="653.0" y="394.6" width="234.0" height="17.4" rx="8.7" style="fill:var(--help);fill-opacity:.3"/>
+<circle cx="673.0" cy="279.0" r="9.0" style="fill:var(--help)"/><g transform="translate(667.8 273.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g>
+<text x="689.0" y="282.9" style="font-size:11px;fill:var(--help);font-weight:600">The Stock</text>
+<text x="664.0" y="309.0" style="font-size:14px;fill:var(--text);font-weight:600">Leads</text>
+<text x="664.0" y="329.0" style="font-size:12px;fill:var(--soft)">They live in leads.json.</text>
+<g transform="translate(663.5 344.0) scale(0.542)" style="fill:none;stroke:var(--help);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></g>
+<text x="681.0" y="354.5" style="font-size:12px;fill:var(--text);font-weight:600">Keep It Moving</text>
+<rect x="648.0" y="485.5" width="244" height="122" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
+<circle cx="673.0" cy="506.5" r="9.0" style="fill:var(--good)"/><g transform="translate(667.8 501.3) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="689.0" y="510.4" style="font-size:11px;fill:var(--good);font-weight:600">Takes From the Stock</text>
+<text x="664.0" y="536.5" style="font-size:14px;fill:var(--text);font-weight:600">Won, Lost or Dropped</text>
+<text x="664.0" y="556.5" style="font-size:12px;fill:var(--soft)">A win needs a Stripe charge,</text>
+<text x="664.0" y="573.0" style="font-size:12px;fill:var(--soft)">such as a paid proposal, or the</text>
+<text x="664.0" y="589.5" style="font-size:12px;fill:var(--soft)">owner&#x27;s word.</text>
+<rect x="648.0" y="689.2" width="244" height="118" rx="14" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/>
+<circle cx="673.0" cy="710.2" r="9.0" style="fill:var(--help)"/><g transform="translate(667.8 705.1) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
+<text x="689.0" y="714.1" style="font-size:11px;fill:var(--help);font-weight:600">A Tool</text>
+<text x="664.0" y="740.2" style="font-size:14px;fill:var(--text);font-weight:600">Business Reports</text>
+<text x="664.0" y="760.2" style="font-size:12px;fill:var(--soft)">The turn runs at 6 AM.</text>
+<rect x="648.0" y="76.0" width="244" height="122" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
+<circle cx="673.0" cy="97.0" r="9.0" style="fill:var(--good)"/><g transform="translate(667.8 91.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="689.0" y="100.9" style="font-size:11px;fill:var(--good);font-weight:600">Adds to the Stock</text>
+<text x="664.0" y="127.0" style="font-size:14px;fill:var(--text);font-weight:600">Validator</text>
+<text x="664.0" y="147.0" style="font-size:12px;fill:var(--soft)">It undoes a change the rules do</text>
+<text x="664.0" y="163.5" style="font-size:12px;fill:var(--soft)">not allow, such as a win with no</text>
+<text x="664.0" y="180.0" style="font-size:12px;fill:var(--soft)">Stripe charge.</text>
+<rect x="72.0" y="293.0" width="244" height="89" rx="14" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/>
+<circle cx="97.0" cy="314.0" r="9.0" style="fill:var(--help)"/><g transform="translate(91.8 308.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
+<text x="113.0" y="317.9" style="font-size:11px;fill:var(--help);font-weight:600">A Tool</text>
+<text x="88.0" y="344.0" style="font-size:14px;fill:var(--text);font-weight:600">Pipeline Report</text>
+<text x="88.0" y="364.0" style="font-size:12px;fill:var(--soft)">It has a Needs You panel.</text>
+<rect x="980.7" y="695.2" width="244" height="106" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
+<circle cx="1005.7" cy="716.2" r="9.0" style="fill:var(--loop)"/><g transform="translate(1000.5 711.1) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="1021.7" y="720.1" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 1 · A Feedback Loop</text>
+<rect x="1192.7" y="708.2" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(1195.2 710.8) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="996.7" y="746.2" style="font-size:14px;fill:var(--text);font-weight:600">Failure Door</text>
+<text x="996.7" y="766.2" style="font-size:12px;fill:var(--soft)">A failed or held run opens a ticket</text>
+<text x="996.7" y="782.8" style="font-size:12px;fill:var(--soft)">and a repair turn.</text>
+<rect x="72.0" y="76.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
+<circle cx="97.0" cy="97.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(91.8 91.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="113.0" y="100.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 2 · A Feedback Loop</text>
+<text x="88.0" y="127.0" style="font-size:14px;fill:var(--text);font-weight:600">Stale Flag</text>
+<text x="88.0" y="147.0" style="font-size:12px;fill:var(--soft)">A lead with no touch in 60 days</text>
+<text x="88.0" y="163.5" style="font-size:12px;fill:var(--soft)">goes on the report, at most once</text>
+<text x="88.0" y="180.0" style="font-size:12px;fill:var(--soft)">in 14 days.</text>
+<rect x="72.0" y="477.0" width="244" height="139" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
+<circle cx="97.0" cy="498.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(91.8 492.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="113.0" y="501.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 3 · A Feedback Loop</text>
+<rect x="284.0" y="490.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(286.5 492.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="88.0" y="528.0" style="font-size:14px;fill:var(--text);font-weight:600">Owner&#x27;s Word</text>
+<text x="88.0" y="548.0" style="font-size:12px;fill:var(--soft)">Each morning it files what the</text>
+<text x="88.0" y="564.5" style="font-size:12px;fill:var(--soft)">owner told Sunday once the</text>
+<text x="88.0" y="581.0" style="font-size:12px;fill:var(--soft)">change is accepted, and raises the</text>
+<text x="88.0" y="597.5" style="font-size:12px;fill:var(--soft)">rest each day.</text>
+<rect x="980.0" y="485.5" width="244" height="122" rx="14" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/>
+<circle cx="1005.0" cy="506.5" r="9.0" style="fill:var(--help)"/><g transform="translate(999.8 501.3) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
+<text x="1021.0" y="510.4" style="font-size:11px;fill:var(--help);font-weight:600">A Tool</text>
+<rect x="1192.0" y="498.5" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(1194.5 501.0) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="996.0" y="536.5" style="font-size:14px;fill:var(--text);font-weight:600">Client Work Report</text>
+<text x="996.0" y="556.5" style="font-size:12px;fill:var(--soft)">The same 6 AM run first checks</text>
+<text x="996.0" y="573.0" style="font-size:12px;fill:var(--soft)">each client request against the work</text>
+<text x="996.0" y="589.5" style="font-size:12px;fill:var(--soft)">and writes its PDF.</text>
+<rect x="72.0" y="687.2" width="244" height="122" rx="14" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/>
+<circle cx="97.0" cy="708.2" r="9.0" style="fill:var(--help)"/><g transform="translate(91.8 703.1) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
+<text x="113.0" y="712.1" style="font-size:11px;fill:var(--help);font-weight:600">A Tool</text>
+<text x="88.0" y="738.2" style="font-size:14px;fill:var(--text);font-weight:600">Truck Briefing</text>
+<text x="88.0" y="758.2" style="font-size:12px;fill:var(--soft)">Sunday&#x27;s drive briefing speaks the</text>
+<text x="88.0" y="774.8" style="font-size:12px;fill:var(--soft)">leads that are due and asks the</text>
+<text x="88.0" y="791.2" style="font-size:12px;fill:var(--soft)">owner what happened.</text>
+<rect x="981.3" y="328.5" width="34.4" height="18" rx="6" style="fill:var(--label)"/><text x="998.5" y="341.5" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Adds</text>
+<rect x="781.0" y="437.2" width="46.6" height="18" rx="6" style="fill:var(--label)"/><text x="804.3" y="450.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Closes</text>
+<rect x="660.1" y="633.5" width="52.7" height="18" rx="6" style="fill:var(--label)"/><text x="686.5" y="646.5" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Updates</text>
+<rect x="684.1" y="214.7" width="64.9" height="18" rx="6" style="fill:var(--label)"/><text x="716.5" y="227.7" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Puts back</text>
+<rect x="443.4" y="308.5" width="77.1" height="18" rx="6" style="fill:var(--label)"/><text x="482.0" y="321.5" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is reported</text>
+<rect x="512.8" y="348.5" width="101.5" height="18" rx="6" style="fill:var(--label)"/><text x="563.5" y="361.5" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Applies answers</text>
+<rect x="205.0" y="229.4" width="40.5" height="18" rx="6" style="fill:var(--label)"/><text x="225.2" y="242.4" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Flags</text>
+<rect x="822.5" y="639.4" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="858.0" y="652.4" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Runs first</text>
+<rect x="205.0" y="637.4" width="34.4" height="18" rx="6" style="fill:var(--label)"/><text x="222.2" y="650.4" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Asks</text>
+<rect x="528.0" y="288.5" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="563.5" y="301.5" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
+<rect x="341.6" y="492.8" width="52.7" height="18" rx="6" style="fill:var(--label)"/><text x="367.9" y="505.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is read</text>
+<rect x="205.0" y="413.4" width="101.5" height="18" rx="6" style="fill:var(--label)"/><text x="255.8" y="426.4" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Shows the owner</text>
+<rect x="791.0" y="214.7" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="826.5" y="227.7" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
+<rect x="916.1" y="713.2" width="40.5" height="18" rx="6" style="fill:var(--label)"/><text x="936.4" y="726.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Fails</text>
+<rect x="910.0" y="765.2" width="52.7" height="18" rx="6" style="fill:var(--label)"/><text x="936.4" y="778.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Repairs</text>
 </g></svg>
