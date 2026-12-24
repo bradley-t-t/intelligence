@@ -8,10 +8,8 @@ BIN=$HOME/bin
 PROBLEMS=()
 FAILED=0
 
-# Keeps each script's problem (its attention line this run, or a non-zero exit), or the "ok"
-# printed below would be the last status line routine-run.py sees.
-# A log rewritten in place with a line of the same length keeps its size, so read its target,
-# its modification time to the nanosecond and its checksum.
+# Keeps each script's problem, or the "ok" printed below would be the last status line routine-run.py sees.
+# A log rewritten in place can keep its size, so state reads its target, its time to the nanosecond and its checksum.
 state() { echo "$(readlink -f "$1" 2>/dev/null) $(stat -L -c %y "$1" 2>/dev/null) $({ cksum < "$1"; } 2>/dev/null)"; }
 step() {
   local what=$1 id=$2 rc line="" log before
@@ -30,7 +28,11 @@ step() {
 
 step "Claude sync" claude-sync "$BIN/claude-sync-run.sh"
 step "Overdue sessions" session-overdue /usr/bin/python3 "$BIN/session-overdue.py" > /dev/null
-"$BIN/private-sync.sh" || PROBLEMS+=("the private folder did not reach the Mac mini")
+"$BIN/private-sync.sh"
+PRIVATE=$?
+case $PRIVATE in 0 | 2) ;; *) PROBLEMS+=("the private folder was not synced everywhere; claude-upkeep.log says why") ;; esac
+# No file name here: this line goes on a ticket.
+case $PRIVATE in 2 | 3) PROBLEMS+=("a private file was edited in two places, so both edits are held until they match, see ~/.local/state/private-sync/private-sync.log") ;; esac
 
 if [ ${#PROBLEMS[@]} -eq 0 ]; then
   echo "ROUTINE-STATUS: ok"

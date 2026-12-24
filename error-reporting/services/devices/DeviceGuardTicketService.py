@@ -5,8 +5,9 @@ import subprocess
 
 # A finding that has stood this long, and that safe.reviewed's rules let a reviewer pass, is handed to a
 # reviewer outside the guard: one `tooling` ticket in the queue the Error Monitor works, which lands a
-# known-safe line by pull request or says on the ticket why the finding is the owner's to judge. Only the
-# owner's accept closed a finding before, so vendor tasks stood for months beside any real new way in.
+# known-safe line by pull request or says on the ticket why the finding is the owner's to judge. While
+# its cause stands, nothing else but the owner's accept closes one, and old vendor tasks would hide a real
+# new way in.
 REVIEW_AFTER_SECONDS = 7 * 24 * 3600
 TICKETS = "bradley-t-t/intelligence"
 

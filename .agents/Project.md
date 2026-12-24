@@ -15,7 +15,7 @@ This repo holds the services a Raspberry Pi runs to watch the TaylorURL sites, p
 ## Installed names never change
 
 - The Pi runs installed copies, not a checkout. Services run from `/home/sunday/<service>/`.
-- `error-reporting/constants/routines/installed.tsv` pairs each repo file with its installed path, and is the only such list. A file with no row there does not travel, so a new file the Pi runs needs a row.
+- `error-reporting/constants/routines/installed.tsv` pairs each repo file with its installed path, and is the only such list.
 - Never change an installed path. Crontab lines, systemd units, other repos and the routine prompts name installed paths. A repo move changes only the source column of its row.
 - Python modules import each other by installed name (`import server_feed`, `import owner_config`). The round check resolves imports in the layout installed.tsv builds, not in the repo tree.
 

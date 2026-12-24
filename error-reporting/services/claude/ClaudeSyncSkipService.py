@@ -72,7 +72,6 @@ def unlisted_sections(headings, shared, own, labels):
     """The drift check: a CLAUDE.md section neither shared nor on an "own" line, or an own line naming a
     heading the machine no longer has, is raised every run until skip.txt or the machine is put right."""
     out = []
-    # The own lines past OWN_CAP are raised too.
     count = sum(len(names) for names in own.values())
     if count > OWN_CAP:
         out.append("skip.txt has %d own CLAUDE.md headings, over the cap of %d: share a rule or drop one" % (

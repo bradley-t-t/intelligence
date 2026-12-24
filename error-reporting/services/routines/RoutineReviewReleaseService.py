@@ -15,11 +15,9 @@ SHARED = "TaylorURL/.github"
 SHIP_WAIT_HOURS = 48
 # A ship issue carrying any of these is already in a queue, or held by the approval gate, so it is not raised.
 SHIP_HELD = {"tooling", "in-progress", "unresolved", "needs-approval"}
-# These are read for the recap. The two release scripts' caps are also held at the door, by the
-# installer's manifest check, which fails a pull request that pushes either file past its cap, so the
-# same two figures are written in both places and move together. Each is what that script is plus a
-# little room; 250 was a figure neither had ever been under, and a cap nothing was ever held to
-# counted for nothing.
+# Read for the recap. The installer's manifest check holds the two release scripts to the same caps and fails
+# a pull request that passes one, and the caps line in routine-review.prompt.txt states them too, so the two
+# figures are written in all three places and move together.
 CAPS = [("SHIP.md lines", SHIP + "/SHIP.md", 90), ("lessons.md lessons", SHIP + "/lessons.md", 20),
         ("ship-watch.py lines", HOME + "/bin/ship-watch.py", 470),
         ("ship-janitor.py lines", SHIP + "/ship-janitor.py", 540)]

@@ -14,6 +14,9 @@ LIMIT=${ROUTINE_LIMIT:-5400}
 # Results one pass reads, and the seconds it may take: every one is read again within three days.
 READS_A_PASS=10
 READING_LIMIT=2400
+# Seconds a full pass waits for a run started by hand: its reading and ten minutes more. All of a pass's limits
+# together still end hours before the next pass, 12 hours on.
+LOCK_WAIT=3000
 # Days the page on claude.ai may stay behind main before it is reported.
 BEHIND_DAYS=3
 # Days a Mac-only entry may stay behind before it is reported: the MacBook can sleep through a week of passes.
@@ -22,11 +25,15 @@ MAC_DAYS=8
 COVER_HOURS=24
 # A full pass never fits in the local model's 15 minutes, so trying it first only delays every pass.
 export LOCAL_FIRST=off
-# Print mode kills background workers ten minutes after the main turn ends, which cut a pass off with
-# most charts unread. Zero turns that off, so LIMIT below is the only limit.
+# Print mode kills background workers ten minutes after the main turn ends, which would cut a pass off
+# with most charts unread. Zero turns that off, so LIMIT below is the only limit.
 export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0
 
 mkdir -p "$LOGS" "$HOME_DIR"
+# The crontab's lock covers only the scheduled pass; this one also covers a run started by hand.
+exec 9> "$HOME_DIR/run.lock"
+if [ "${1:-}" = results ]; then flock -n 9; else flock -w "$LOCK_WAIT" 9; fi \
+  || { echo "another run of the systems judge is working"; exit 75; }
 TODAY=$(date +%F)
 set -a
 [ -r /home/sunday/.claude/config/machine.env ] && . /home/sunday/.claude/config/machine.env
@@ -36,7 +43,7 @@ CLAUDE=$(command -v claude || echo "$HOME/.local/bin/claude")
 # Setup the pass cannot run without stops it here: nothing after the failure can be judged.
 attention() { echo "ROUTINE-STATUS: attention $1"; exit 0; }
 # A fault found once the pass is done is gathered instead, so the one status line carries every
-# one of them. Stopping at the first hid a rising missing-loop count behind any other fault.
+# one of them. Stopping at the first would hide a rising missing-loop count behind any other fault.
 FAULTS=()
 fault() { FAULTS+=("$1"); }
 # Every exit from here on reports what was gathered, so a pass that ends before its turn still says
@@ -73,7 +80,7 @@ for PR in $(gh pr list --state open --json number,headRefName \
     # GitHub works out whether a branch still merges only when something asks, and the first ask
     # answers unknown, so a pull request nobody has opened since it was pushed needs a second one.
     [ "$STANDING" = unknown ] || break
-    # Read once, every pull request older than the last pass looked like one still running.
+    # Read only once, a pull request nobody has opened lately looks like one still running.
     sleep 5
   done
   [ "$STANDING" = unknown ] && STANDING=running
@@ -118,9 +125,10 @@ READING=$HOME_DIR/result-reading
 rm -rf "$READING" && mkdir -p -m 700 "$READING"
 python3 /home/sunday/job-watch/job_watch.py due "$READS_A_PASS" > "$READING/asked.json" \
   || fault "the results due a reading could not be listed"
-timeout "$READING_LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions \
+# Without setpriv a turn outlives a killed run and works in the folders the next run is using.
+setpriv --pdeathsig TERM timeout "$READING_LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions \
   < <(printf '[SCHEDULED TASK systems-drawings-check]\n\n'; cat "$HOME_DIR/result-reader.prompt.md"; printf '\nThe folder is %s\n' "$READING") \
-  > "$READING/turn.log" 2>&1 || echo "the reading turn ended early"
+  > "$READING/turn.log" 2>&1 9>&- || echo "the reading turn ended early"
 TAKEN=$(python3 /home/sunday/job-watch/job_watch.py take "$READING/verdicts.json" "$READING/asked.json") \
   || fault "no result was read: ${TAKEN:-nothing was taken}"
 echo "$TAKEN"
@@ -138,7 +146,7 @@ echo "This is a full pass: every step, for every entry." > "$TURN_PROMPT"
 echo >> "$TURN_PROMPT"
 cat "$PROMPT" >> "$TURN_PROMPT"
 
-timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions < <(printf '[SCHEDULED TASK systems-drawings-check]\n\n'; cat "$TURN_PROMPT") > "$LOG" 2>&1
+setpriv --pdeathsig TERM timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions < <(printf '[SCHEDULED TASK systems-drawings-check]\n\n'; cat "$TURN_PROMPT") > "$LOG" 2>&1 9>&-
 TURN=$?
 tail -c 1500 "$LOG"
 ls -t "$LOGS/$ID"-2*.log 2>/dev/null | tail -n +15 | xargs -r rm -f
@@ -167,10 +175,8 @@ for SHA in $(git log --format=%H "$BASE..HEAD" -- $GUARDED); do
 done
 OWN=$(printf '%s\n' $OWN | sort -u | paste -sd' ' -)
 UNEXPLAINED=$(printf '%s' "$UNEXPLAINED" | sed 's/^ //')
-# The private register is laid over main, and a Mac session's edits reach the Pi's copy through the
-# private sync while a check reads it: on 2026-12-24 a take at 07:18 brought an entry whose chart came
-# only with the next take at 07:22, and the pass reported undrawn: 4 that no one had left. A check the
-# folder changed under is read again once the folder holds still through a whole read, up to READS times.
+# A Mac session's edits reach the private register through the private sync while a check reads it, which can count an
+# entry before its chart arrives. A check the folder changed under is read again, up to READS times.
 PRIVATE_DIR=$HOME/.config/owner/intelligence
 READS=4
 for READ in $(seq "$READS"); do
@@ -183,8 +189,7 @@ for READ in $(seq "$READS"); do
 done
 LINE=$(head -1 <<<"$CHECK")
 echo "$LINE"
-# Read the sync's receipt, not the ticket list: that list was once served from a replica seconds behind
-# the write and can miss a ticket just opened.
+# The sync's receipt is read, not the ticket list, which can lag the write and miss a ticket just opened.
 RECEIPT=$HOME_DIR/loop-tickets.json
 SYNC=$(python3 error-reporting/services/systems/LoopTicketService.py sync --receipt "$RECEIPT" 2>&1); SYNC_RC=$?
 echo "$SYNC" | tail -1

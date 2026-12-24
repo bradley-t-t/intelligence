@@ -67,9 +67,8 @@ def written_here(name, target, synced):
 
 
 def nothing_lost(here, mac, base=None):
-    """Whether writing the Mac mini's copy over the machine's loses nothing written there: an older Mac mini copy
-    put on the machine by hand, not an edit. With the copy both last agreed on, every line the machine
-    added is in the Mac mini's and none it took out is; without it, the Mac mini's holds all of the machine's in order."""
+    """Whether the Mac mini's copy loses nothing written on the machine. With base, the copy both last agreed on, lines
+    are compared three ways; without it, the Mac mini's must hold all of the machine's lines in order."""
     if base is not None:
         h, m, b = set(here.splitlines()), set(mac.splitlines()), set(base.splitlines())
         return h - b <= m and not (b - h) & m
@@ -102,9 +101,8 @@ def superseded(host, source, target, diff, synced):
 
 
 def lift_lessons(host, mini_host, source, kept, synced):
-    """Copies to the Mac mini each kept lessons file whose Mac mini copy is still the one both last agreed on:
-    the machine's copy is then the only change, and a run there wrote it. Returns the names written, which
-    the Pi's copy of the Mac mini's list now carries, so the next machine waits on them like any fresh edit."""
+    """Copies to the Mac mini each kept lessons file that only this machine changed since both last agreed. Returns the
+    names written, which source now carries, so the next machine waits on them like any fresh edit."""
     files = source.get("files") or {}
     todo = [rel for rel in kept if not rel.startswith(SECTION) and rel.split("/")[-1] == LESSONS
             and rel in files and synced.get(rel) == files[rel]["sha"]]
@@ -115,7 +113,8 @@ def lift_lessons(host, mini_host, source, kept, synced):
     if not sending:
         return []
     done = remote(mini_host, "setup-apply", timeout=600, payload={
-        "files": {rel: {"b64": base64.b64encode(data).decode(), "mode": files[rel]["mode"]}
+        "files": {rel: {"b64": base64.b64encode(data).decode(), "mode": files[rel]["mode"],
+                        "was": files[rel]["sha"]}
                   for rel, data in sending.items()},
         "archive": time.strftime("%Y%m%d")})
     lifted = []

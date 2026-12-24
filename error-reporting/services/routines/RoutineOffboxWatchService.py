@@ -55,10 +55,9 @@ def own_rules(entry):
     """What to tell the owner when a routine whose instructions live in a doc carries rules of its own in
     its task prompt, and "" otherwise. An entry's `pointer` is the most characters such a prompt may
     hold: enough to name the doc and say follow it, too few to restate it. A second set of rules goes
-    stale while the doc moves on, and a run that meets both obeys the stricter one: from 2026-12-17 to
-    2026-12-21 Morning Reports built every report and emailed none, because its prompt still left out
-    the email after the doc had added it. The length is a stand-in for that conflict, and it is
-    read from the copy Routine Watch files each day, so it holds before any step is skipped. Only the
+    stale while the doc moves on, and a run that meets both obeys the stricter one and
+    skips the step. The length is a stand-in for that conflict, and it is read from the copy Routine
+    Watch files each day, so it holds before any step is skipped. Only the
     owner can change a prompt bound to a computer, so this is always their call."""
     limit = entry.get("pointer")
     if not limit:

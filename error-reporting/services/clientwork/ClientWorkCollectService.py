@@ -5,8 +5,7 @@ import argparse, datetime, json, os, re, shutil, subprocess, sys, time, tracebac
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cwlib as C
 
-FIRST = 1793899827.6      # the Nov 5 2026 baseline (2026-11-05 11:30 CT): nothing older is ever read
-#                    (the earlier six-month window, back to May 5, is retired)
+FIRST = 1793899827.6      # 2026-11-05 11:30 CT, the baseline: nothing older is ever read
 SB = "https://gujgtjqqurildqurpffh.supabase.co/rest/v1/"
 TABLES = {"client_sites": "updated_at"}
 ORGS = ["TaylorURL", "bradley-t-t"]
@@ -39,7 +38,6 @@ def tag(text, keys):
             hits.append(cid)
     return hits
 
-# the Mac
 def mac(doc, keys, since):
     # Clients' texts from chat.db, Claude Code sessions and `git log` in the checkouts under ~/Development/TaylorURL.
     req = {"mode": "digest", "keys": keys, "per_client_cap": 4000,
@@ -61,7 +59,6 @@ def macbook(keys, since):
         return None
     return None if got.get("errors") else got.get("claude_transcripts")
 
-# GitHub
 def gh(args, timeout=240):
     r = subprocess.run(["gh"] + args, capture_output=True, text=True, timeout=timeout)
     if r.returncode != 0:
@@ -124,7 +121,6 @@ def github(doc, keys, since):
                                    "merged": (p.get("mergedAt") or "")[:10], "url": p["url"]} for p in prs]})
     return {"repos": out, "unreadable": missing}
 
-# Vercel
 def vercel(doc, keys, since):
     """Deployments, if and only if this machine already holds a way in."""
     token = os.environ.get("VERCEL_TOKEN") or os.environ.get("VERCEL_API_TOKEN")
@@ -160,7 +156,6 @@ def vercel(doc, keys, since):
                             "state": dep.get("state"), "at": str(dep.get("created"))[:16], "commit": ""})
     return out
 
-# Supabase
 def supabase(doc, keys, since):
     key = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
     h = {"apikey": key, "Authorization": "Bearer " + key}
@@ -173,7 +168,6 @@ def supabase(doc, keys, since):
         out[t] = rows
     return out
 
-# the Pi
 def pi_claude(doc, keys, since):
     # The pipeline's own collect.py has the transcript reader, keyed by {"words": [...]}.
     saved = list(sys.path)
@@ -188,7 +182,6 @@ def pi_claude(doc, keys, since):
         for m in s.get("mentions", []): m["clients"] = m.pop("leads", [])
     return out
 
-# live sites
 def _page(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 " + UA})
     with urllib.request.urlopen(req, timeout=30) as r:

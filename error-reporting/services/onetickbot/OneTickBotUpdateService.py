@@ -59,8 +59,8 @@ def observe(state):
         if state.get("osrs_revision"):
             log(f"OSRS moved from revision {state['osrs_revision']} to {revision}")
         state["osrs_revision"], state["osrs_changed_at"] = revision, time.time()
-    # Left by the old develop-then-release flow and by the Mac build that used to run here;
-    # nothing reads them now, and a held complaint must not outlive the step that wrote it.
+    # Nothing reads these keys, and a complaint held in a state file must not outlive the step that
+    # wrote it.
     for key in ("develop", "develop_sha", "release_held"):
         state.pop(key, None)
     for key in ("held", "conflict", "failing_since", "told", "version"):

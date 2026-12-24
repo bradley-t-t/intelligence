@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Write runs/<stamp>/needs.json, what needs the owner today, for the "Needs you" panel on page 1 of
-Client Work.pdf. Sends nothing: the routine never messages anyone, so the panel is the alert."""
+"""Write runs/<stamp>/needs.json, what needs the owner today. Sends nothing, and Client Work.pdf does not
+show it: ClientWorkReportService takes --needs and leaves it out."""
 import argparse, datetime, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cwlib as C
@@ -35,13 +35,12 @@ def main():
     # routine: a source or step that failed this run.
     pf = os.path.join(a.run, "problems.txt")
     if os.path.exists(pf):
-        # the log keeps the exception class; the page says what went wrong in words
+        # The exception class stays in the log; needs.json says what went wrong in words.
         health = [re.sub(r"\b[A-Za-z]*(?:Error|Exception):\s*", "", ln.strip())
                   for ln in open(pf) if ln.strip()][:4]
 
     items = []
     # the client list, which only the owner can settle
-    # clients: confidence isn't high or not yet confirmed, with where the name came from
     unsure = [c for c in cdoc.get("clients", [])
               if c.get("confidence") != "high" or not c.get("confirmed_by_trenton")]
     if unsure:
@@ -51,8 +50,6 @@ def main():
                           "" if len(unsure) != 1 else "s"),
                       "detail": ", ".join(C.client_label(c) for c in unsure[:6]) +
                                 (" and %d more" % (len(unsure) - 6) if len(unsure) > 6 else "")})
-    # the oldest open work
-    # stale: the oldest open requests, and any open request with no next step
     for r in opens[:4]:
         age = C.age(r.get("asked_on"), today)
         c = clients.get(r["client_id"], {})

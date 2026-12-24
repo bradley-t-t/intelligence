@@ -9,7 +9,7 @@ import owner_config  # noqa: E402  the owner's names and settings
 
 SB = "https://gujgtjqqurildqurpffh.supabase.co/rest/v1/"
 UA = "sunday-client-work/1.0"
-MINE = set(owner_config.get("user.own_emails", []))       # Trenton's own Stripe records
+MINE = set(owner_config.get("user.own_emails", []))       # Stripe records that are the owner's own, never a client
 ORGS = ["TaylorURL", "bradley-t-t"]
 STOP = {"com", "org", "app", "website", "the", "inc", "llc", "and"}
 
@@ -27,7 +27,6 @@ def slug(s):
 def words(s):
     return {w for w in re.split(r"[^a-z0-9]+", (s or "").lower()) if len(w) > 2 and w not in STOP}
 
-# sources
 def supabase():
     # Every site the studio runs, its Stripe customer and the business name in `note`.
     key = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
@@ -76,7 +75,6 @@ def mac():
     r = C.ssh("/usr/bin/python3 -", inp=prog, timeout=600)
     return json.loads(r.stdout)
 
-# matching
 def find_contact(cards, name, emails, phones):
     """The contact card for a client: by email, then by phone, then by name."""
     em = {e.lower() for e in emails if e}
@@ -118,7 +116,6 @@ def pick_repo(repos, links, domain, company):
         if hit: repo = "%s/%s" % (hit["org"], hit["name"])
     return repo, vproj, how
 
-# build
 def build(prev, sites, cus, live, repos, cards, links, errors):
     by_cus = {c["id"]: c for c in cus}
     cand = {}       # key -> record being assembled
@@ -153,7 +150,7 @@ def build(prev, sites, cus, live, repos, cards, links, errors):
         email = (c.get("email") or "").lower()
         if email in MINE: continue
         st = set(live.get(c["id"], []))
-        if not (st - {"canceled", "incomplete_expired"}): continue       # only a live plan makes a client
+        if not (st - {"canceled", "incomplete_expired"}): continue
         if c["id"] in cand: continue
         r = rec(c["id"])
         r["name"] = r["name"] or (c.get("name") or "")
@@ -193,7 +190,6 @@ def build(prev, sites, cus, live, repos, cards, links, errors):
         r["confirmed_by_trenton"] = False
         out.append(r)
 
-    # keep what a person wrote
     old = {c["id"]: c for c in (prev.get("clients") or [])}
     merged = []
     # Re-running is safe: every field a person changed, and any added phone or email, is kept.
@@ -229,7 +225,6 @@ def main():
     ap.add_argument("--out", default=C.CLIENTS)
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
-    prev = C.load(a.out, {}) or {}
     errors = {}
     sites, cus, live, repos, cards, links = [], [], {}, [], [], []
     try: sites = supabase()
@@ -244,6 +239,7 @@ def main():
         m = mac(); cards = m.get("contacts") or []; links = m.get("links") or []
         for k, v in (m.get("errors") or {}).items(): errors["mac." + k] = v
     except Exception as e: errors["mac"] = "%s: %s" % (type(e).__name__, e)
+    prev = C.load(a.out, {}) or {}
     doc = build(prev, sites, cus, live, repos, cards, links, errors)
     if a.dry_run:
         print(json.dumps(doc, indent=1)); return

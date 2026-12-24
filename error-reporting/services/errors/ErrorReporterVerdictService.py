@@ -16,11 +16,8 @@ DISMISSED_LOCK = threading.Lock()
 # recur often enough to deserve another look.
 RECUR_THRESHOLD = 10
 RECUR_WINDOW = 86400
-# An entry only ever leaves when its ticket is reopened or relabelled, so without this the ledger
-# only grows, and the whole of it is read on every report. A verdict on an error nobody has met for
-# three months is holding nothing back: it goes, and the error files fresh if it ever returns. The
-# verdicts themselves are not lost with it - history.json keeps every one, and that is what writes
-# the `## Previously` block. Disk Upkeep's caps.json carries the matching row for this file.
+# Without an age limit the ledger only grows, and every report reads all of it. history.json keeps the
+# verdicts, so a dropped error still files with its "Previously" block if it returns. caps.json caps this file.
 DISMISSED_MAX_AGE = 90 * 86400
 
 
@@ -33,9 +30,8 @@ def read_dismissed():
 
 
 def prune_dismissed(ledger):
-    """Drops the verdict on every error nobody has met in DISMISSED_MAX_AGE, in place. Returns how
-    many went. An entry's age is the later of its ruling and its last recurrence, so one that keeps
-    arriving is never dropped while it does."""
+    """Drops, in place, each verdict whose ruling and last recurrence are both older than
+    DISMISSED_MAX_AGE. Returns how many went."""
     cutoff = time.time() - DISMISSED_MAX_AGE
     stale = [fingerprint for fingerprint, entry in ledger.items()
              if max(entry.get("at") or 0, entry.get("first_recurrence") or 0) < cutoff]
@@ -97,8 +93,7 @@ def record_verdict(issue):
             print("fp:%s no longer ruled out" % fingerprint)
 
 
-# The webhook is a hand-made repo setting no rebuild restores, so verdicts are also read on a timer;
-# the hook is only the fast path.
+# Nothing tells this service when a ticket closes, so verdicts are read on a timer.
 VERDICT_SWEEP_SECONDS = 300
 VERDICT_SWEEP_LOOKBACK = 14 * 86400
 
@@ -124,7 +119,7 @@ def sweep_verdicts(since):
 
 
 def keep_verdicts_current():
-    """Walks the ticket repository for closures the hook never delivered."""
+    """Reads new ticket verdicts into the ledger every VERDICT_SWEEP_SECONDS. Never returns."""
     since = time.time() - VERDICT_SWEEP_LOOKBACK
     while True:
         started = time.time()

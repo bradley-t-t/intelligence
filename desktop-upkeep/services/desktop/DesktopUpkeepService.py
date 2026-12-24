@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
-"""Keeps the Mac mini's screen clear: quits apps left open, hides the ones jobs read from, cancels stale prompts.
-Also keeps the screen from locking, since prompts cannot be seen on a locked one.
-Args: none for one pass, dry to print what a pass would do, status for the line the off-Pi watch reads.
-A pass acts only when nobody has used the keyboard or mouse for IDLE seconds, and never approves a prompt."""
+"""Keeps the Mac mini's screen clear and unlocked, touching no app or prompt until nobody has used it for IDLE seconds.
+Args: none for one pass, dry to print it, status for the line the off-Pi watch reads. Never approves a prompt."""
 
 import json
 import os

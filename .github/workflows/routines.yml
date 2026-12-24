@@ -32,7 +32,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - run: python3 error-reporting/services/routines/RoutineStatusLineCheck.py .
+      - run: python3 error-reporting/services/routines/RoutineStatusLineService.py .
 
   model:
     runs-on: ubuntu-latest
@@ -44,4 +44,4 @@ jobs:
         # The merge commit and the main it lands on, so a change that drops a model from the list is seen.
         with:
           fetch-depth: 2
-      - run: python3 error-reporting/services/routines/RoutineModelCheck.py . HEAD^1
+      - run: python3 error-reporting/services/routines/RoutineModelService.py . HEAD^1

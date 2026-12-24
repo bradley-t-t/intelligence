@@ -21,12 +21,14 @@ drop() {
 }
 
 drop_old() {
-  what="$1"; dir="$2"; days="$3"
+  what="$1"; dir="$2"; days="$3"; keep=""
+  # flock never changes a lock's time, so an old one may be held; deleting it lets a second run start.
+  [ "$dir" = "$H/routine-logs" ] && keep='*.lock'
   [ -d "$dir" ] || return 0
-  n=$($ROOT find "$dir" -type f -mtime +"$days" -exec du -sk {} + 2>/dev/null | awk '{s+=$1} END {printf "%.0f\n", s}')
+  n=$($ROOT find "$dir" -type f ! -name "$keep" -mtime +"$days" -exec du -sk {} + 2>/dev/null | awk '{s+=$1} END {printf "%.0f\n", s}')
   [ "$n" -gt 0 ] || return 0
   if [ "$DRY" = 0 ]; then
-    $ROOT find "$dir" -type f -mtime +"$days" -delete 2>/dev/null
+    $ROOT find "$dir" -type f ! -name "$keep" -mtime +"$days" -delete 2>/dev/null
     $ROOT find "$dir" -mindepth 1 -type d -empty -delete 2>/dev/null
   fi
   freed "$n" "$what"
@@ -81,7 +83,6 @@ else
 fi
 ROOT=""
 
-# Download caches in the home folder.
 drop_over "pip's download cache" "$H/.cache/pip" 300
 drop_over "Go's build cache" "$H/.cache/go-build" 1024
 drop_old "npm's one-off packages" "$H/.npm/_npx" 30
@@ -111,7 +112,6 @@ for kind in "$H"/.cache/puppeteer/*; do
   for d in $(ls -t "$kind" 2>/dev/null | sed 1d); do drop "old test browsers" "$kind/$d"; done
 done
 
-# Routine logs past two months.
 drop_old "routine logs older than two months" "$H/routine-logs" 60
 
 set -- $(volume)

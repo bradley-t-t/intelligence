@@ -8,6 +8,7 @@ import time
 
 import skill_list
 
+from ClaudeProbeSetupWriteService import CHANGED
 from ClaudeSyncEditService import LESSONS, lift_lessons, prune_agreed, record_synced, superseded, written_here
 from ClaudeSyncMainService import fetch_main, install_now, installed_differs, skip_change_seen
 from ClaudeSyncRemoteService import Offline, remote
@@ -53,15 +54,14 @@ def setup_diff(source, target, patterns, shared):
 
 
 def setup_payload(source, target, diff, removable, synced, replace=frozenset()):
-    """What one machine needs written to match the Mac mini. Returns (payload, names waiting on a Mac mini
-    mid-edit, [name, why] for names that can't be copied, names edited on the machine and kept).
-    replace names machine copies the Mac mini's copy wholly contains, which are copied, never kept."""
+    """What one machine needs written to match the Mac mini: (payload, names waiting on a Mac mini mid-edit, [name, why]
+    for what can't be copied, names edited there and kept). Names in replace are copied, never kept."""
     missing, different, extra = diff
     todo = set(missing) | set(different)
     files = source.get("files") or {}
     mtimes = source.get("mtimes") or {}
-    payload = {"files": {}, "sections": {}, "hooks_add": [], "remove_files": [], "remove_hooks": [],
-               "archive": time.strftime("%Y%m%d")}
+    payload = {"files": {}, "sections": {}, "sections_was": {}, "hooks_add": [], "remove_files": [],
+               "remove_hooks": [], "archive": time.strftime("%Y%m%d")}
     waiting, refused, kept = [], [], []
 
     def fresh(changed):
@@ -80,7 +80,8 @@ def setup_payload(source, target, diff, removable, synced, replace=frozenset()):
         except OSError:
             refused.append([rel, "the Pi has no copy of it"])
             continue
-        payload["files"][rel] = {"b64": base64.b64encode(data).decode(), "mode": files[rel]["mode"]}
+        payload["files"][rel] = {"b64": base64.b64encode(data).decode(), "mode": files[rel]["mode"],
+                                 "was": ((target.get("files") or {}).get(rel) or {}).get("sha")}
     for heading, info in (source.get("sections") or {}).items():
         if SECTION + heading in todo:
             if written_here(SECTION + heading, target, synced):
@@ -89,6 +90,7 @@ def setup_payload(source, target, diff, removable, synced, replace=frozenset()):
                 waiting.append(SECTION + heading)
             else:
                 payload["sections"][heading] = info["text"]
+                payload["sections_was"][heading] = ((target.get("sections") or {}).get(heading) or {}).get("sha")
     have = set(target.get("files") or {}) | set(payload["files"])
     for entry in source.get("hooks") or []:
         name, rel = entry["name"], entry.get("rel")
@@ -167,9 +169,8 @@ def setup_pass(machines, up, dry_run, state, held_by):
     changed = [] if why else installed_differs()
     caught_up = []
     if changed:
-        # routine-install.sh fetches main at most every few minutes, so a merge just before this run
-        # leaves the Pi one landing behind the main fetched above. Installing from main now tells that
-        # apart from a copy changed on the Pi: only what still differs afterwards is a finding.
+        # routine-install.sh fetches only every few minutes, so a fresh merge leaves the Pi one landing behind.
+        # Installing now tells that apart from a copy changed on the Pi.
         install_now()
         still = installed_differs()
         caught_up = [name for name in changed if name not in still]
@@ -299,9 +300,8 @@ def public_skills(host, source, skip, state, apply_on):
 
 def setup_machine(host, label, source, patterns, removable, shared, apply_on, synced, extras, side, headings,
                   live=True, mini_host=None):
-    """Compares one machine with the Mac mini and, with apply_on, copies to it and rereads it. Returns (lines
-    to print, attention); fills extras[side] (extras left) and headings[side] (its CLAUDE.md headings).
-    live is whether source was listed off the Mac mini this run rather than read from the Pi's last copy."""
+    """Compares one machine with the Mac mini and, with apply_on, copies to it. Returns (lines, attention) and fills
+    extras[side] and headings[side]. live is whether source was listed off the Mac mini this run."""
     out, attention = [], []
     target = remote(host, "setup-list", payload={"skip": patterns})
     headings[side] = [h for h in target.get("sections") or {} if h != NOTES_HEADING]
@@ -318,10 +318,8 @@ def setup_machine(host, label, source, patterns, removable, shared, apply_on, sy
     # there to every machine; only a lessons file changed on both sides is kept and raised below.
     lifted = lift_lessons(host, mini_host, source, kept, synced) if live and mini_host else []
     kept = [rel for rel in kept if rel not in lifted]
-    # An edit made on the machine is never lost or overwritten unseen: both copies stay, and each
-    # run raises it until a person copies it to the Mac mini or puts the Mac mini's copy back. Against the
-    # Pi's last copy of an asleep Mac mini's list, a change made on the Mac mini after that copy and written
-    # to every machine looks the same as one made here, so it is kept and raised once the Mac mini answers.
+    # An edit made here is kept and raised every run until a person settles it. An asleep Mac mini's last listing can't
+    # tell one from a change the Mac mini already sent out, so then it is only printed.
     found = ["%s on %s since it last matched the Mac mini, kept: %s" % (
         "lesson written" if rel.endswith(LESSONS) else "edited", label, rel) for rel in kept]
     if live:
@@ -351,8 +349,9 @@ def setup_machine(host, label, source, patterns, removable, shared, apply_on, sy
     extras[side] = set(after[2])
     headings[side] = [h for h in fresh.get("sections") or {} if h != NOTES_HEADING]
     # A copy that didn't take files a ticket. What waits on a Mac mini mid-edit goes next run, and
-    # a kept edit has its own line above.
-    left = [n for n in after[0] + after[1] if n not in waiting and n not in kept]
+    # a kept edit has its own line above; a name edited there since it was listed goes next run too.
+    later = waiting + kept + [n for n, why in done["refused"] if why == CHANGED]
+    left = [n for n in after[0] + after[1] if n not in later]
     if left:
         attention.append("setup differs on %s: %s%s" % (
             label, left[0], " and %d more" % (len(left) - 1) if len(left) > 1 else ""))

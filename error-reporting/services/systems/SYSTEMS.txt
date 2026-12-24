@@ -168,13 +168,13 @@ From the repo root, in a worktree on a branch of its own:
 ```bash
 S=error-reporting/services/systems
 python3 $S/SystemDrawingService.py build
-python3 $S/SystemDrawingService.py page /tmp/systems-index.html
+P=$(mktemp -d)/index.html && python3 $S/SystemDrawingService.py page "$P" && echo "$P"
 ```
 
 Publish that page to the Systems Index artifact as `index.html` (the artifact tool, slug above, the live version as the base). Keep its title, Systemizer Index: the built page still says Systems Index. Never make a second artifact. Then:
 
 ```bash
-python3 $S/SystemDrawingService.py stamp
+python3 $S/SystemDrawingService.py stamp <the page file>
 python3 $S/SystemDrawingService.py check
 ```
 

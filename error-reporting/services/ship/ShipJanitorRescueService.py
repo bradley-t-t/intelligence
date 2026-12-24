@@ -16,14 +16,11 @@ from ShipJanitorReportService import DAY, DRY, report
 DROP_DAYS = 3
 # Written into a folder whose files have been rescued, so a later run names the branch, not pushes it twice.
 RESCUED = ".rescued-to-origin"
-# One row a try of the local model each routine turn runs first, with the second it ended and how long it ran.
-# A commit written inside one of those spans is that model's provisional work, since the script and not the
-# model decides whether a try is kept and the turn taking a handed-over one over is told to undo what it
-# changed: reset away, it is a turn throwing away its own work, not an agent losing work it never saw.
+# One row for each try of the local model, with the second it ended and how long it ran. A commit written inside one is
+# provisional: the turn that takes the run over is told to undo it, so a reset of it loses no work.
 LOCAL_TRIES = os.path.join(os.path.expanduser("~"), "routine-usage", "local-first.jsonl")
-# Reflog subjects that only move HEAD onto a commit something else wrote: a checkout, a reset, a clone, a fetch
-# or a fast-forward. A commit this checkout only visited is origin's own and cannot be work this disk holds
-# alone, so it is never counted as dropped even once origin has deleted the branch it was the tip of.
+# Reflog subjects that only move HEAD onto a commit something else wrote. Such a commit is origin's own, so it is never
+# counted as dropped, even once origin has deleted its branch.
 FETCHED = re.compile(r"^(checkout:|reset:|clone:|fetch|pull|switch:|branch:|rebase \((start|abort|finish)\))"
                      r"|: Fast-forward$")
 
@@ -149,9 +146,8 @@ def dropped(cwd, main):
                 gone.append(name)
         if gone:
             push(cwd, None, tip)
-            # Each file carries the last commit main wrote it under, because whether this is work nobody has
-            # or a rival design main already landed turns on that alone: "main none" is a file main never
-            # held, and a sha is the one commit to read to settle it.
+            # Each file carries the last commit main wrote it under: "main none" is a file main never held, and a sha is
+            # the one commit to read to tell lost work from a design main answered another way.
             named = ["%s [main %s]" % (name, last_on_main(cwd, base, name, main) or "none") for name in gone[:4]]
             report["dropped"].append("%s: commit %s left by a reset or a deleted branch, changes %s that no "
                                      "branch holds, is on origin as rescue/%s"

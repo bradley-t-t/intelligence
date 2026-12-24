@@ -3,7 +3,7 @@
 
 def repo_upkeep(now):
     """Due is five standard items for every repo on bradley-t-t and in the TaylorURL org that is not
-    archived (GitHub makes an archived repo read-only, so the routine cannot change it) or not his, plus the
+    archived (GitHub makes an archived repo read-only, so the routine cannot change it) or left out by NOT_HIS, plus the
     TaylorURL profile README. Per repo: (1) branches - no branch other than main that is a day old (26 hours,
     allowing for the hourly run) with no open PR and every commit already in main, and none holding
     commits main lacks unless reported-branches.md settles it by name and head SHA, and main is the
@@ -199,7 +199,6 @@ query($login:String!, $cursor:String) {
         topics = {t["topic"]["name"] for t in r["repositoryTopics"]["nodes"]}
         gaming = bool(topics & GAMING)
 
-        # (1) Branches.
         open_heads = {p["headRefName"] for p in r["pullRequests"]["nodes"]}
         bad = []
         if (r["defaultBranchRef"] or {}).get("name") != "main":
@@ -219,7 +218,6 @@ query($login:String!, $cursor:String) {
                 bad.append("unreported %s" % b)
         unit(not bad, "%s branches: %s" % (short, ", ".join(bad)[:80]))
 
-        # (2) Pull requests.
         bad = []
         for pr in r["pullRequests"]["nodes"]:
             if age_h(pr["createdAt"]) < GRACE_H:
@@ -237,15 +235,12 @@ query($login:String!, $cursor:String) {
                 bad.append("#%d stranded" % n)
         unit(not bad, "%s PRs: %s" % (short, ", ".join(bad)[:80]))
 
-        # (3) Check file.
         wf = {e["name"] for e in (r["wf"] or {}).get("entries", [])}
         ci_ok = (r["ci"] or {}).get("oid") == caller_oid and "attribution.yml" not in wf
         unit(ci_ok, "%s ci.yml drifted or missing" % short)
 
-        # (4) Delete branch on merge.
         unit(r["deleteBranchOnMerge"], "%s delete-branch-on-merge off" % short)
 
-        # (5) About box.
         desc = r["description"] or ""
         bad = []
         if not desc.strip() or "\n" in desc or desc.rstrip().endswith("."):
@@ -268,7 +263,6 @@ query($login:String!, $cursor:String) {
             bad.append("gaming repo public")
         unit(not bad, "%s About: %s" % (short, ", ".join(bad)))
 
-    # Profiles.
     archived = {r["nameWithOwner"].lower() for r in repos if r["isArchived"]}
     gaming_names = {r["nameWithOwner"].lower() for r in repos
                     if {t["topic"]["name"] for t in r["repositoryTopics"]["nodes"]} & GAMING}

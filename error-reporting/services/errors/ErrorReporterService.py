@@ -17,8 +17,9 @@ import server_feed
 import status_feed
 import tickets
 
-# Installed, every module sits beside this file; in a checkout the helpers have a folder of their own.
+# Installed, every module sits beside this file; in a checkout the helpers and the config have folders of their own.
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "utils", "errors"))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "constants", "errors"))
 from ErrorReporterConfig import CONFIG  # noqa: E402
 from ErrorReporterFilterService import (describes_nothing, extension_only, not_a_reader,  # noqa: E402
                                         origin_allowed, paused_on_purpose)
@@ -33,6 +34,7 @@ LOCK = threading.Lock()
 PER_IP = {}
 DEDUPE = {}
 GLOBAL_SENDS = deque()
+FILING = set()
 
 
 def prune(now):
@@ -52,6 +54,11 @@ def dispatch_issue(fingerprint, site, kind, message, stack, page, agent, legacy=
         return
     if legacy and legacy != fingerprint and held_back(legacy):
         return
+    with LOCK:
+        if fingerprint in FILING:
+            print("fp:%s is already being filed, not dispatching" % fingerprint)
+            return
+        FILING.add(fingerprint)
     try:
         open_issues = tickets.request("GET", "/repos/%s/issues?state=open&labels=auto-report&per_page=100" % repo)
         if any("fp:%s" % fingerprint in issue.get("title", "") for issue in open_issues):
@@ -79,6 +86,9 @@ def dispatch_issue(fingerprint, site, kind, message, stack, page, agent, legacy=
         print("dispatched fp:%s as issue #%s" % (fingerprint, number))
     except Exception as error:
         print("dispatch failed for fp:%s: %s" % (fingerprint, error))
+    finally:
+        with LOCK:
+            FILING.discard(fingerprint)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -191,7 +201,6 @@ class Handler(BaseHTTPRequestHandler):
                 entry["suppressed"] += 1
                 self.respond(202, "deduplicated")
                 return
-            DEDUPE[key] = {"last_sent": now, "suppressed": 0}
 
             while GLOBAL_SENDS and now - GLOBAL_SENDS[0] > 300:
                 GLOBAL_SENDS.popleft()
@@ -200,6 +209,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.respond(202, "throttled")
                 return
             GLOBAL_SENDS.append(now)
+            DEDUPE[key] = {"last_sent": now, "suppressed": 0}
 
         if CONFIG.get("errors_repo"):
             # Hashed without the rebuilt parts, so a defect keeps one ticket across deploys.

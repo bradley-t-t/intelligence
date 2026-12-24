@@ -5,7 +5,7 @@ import os
 import sys
 import time
 
-from ClaudeProbeMachineService import HOME, read_json
+from ClaudeProbeMachineService import HOME, read_bytes, read_json
 
 # Each machine's long-lived `claude setup-token` sign-in, and the file Claude Code reads its login
 # from. macOS keeps the login in the keychain, so that file is left alone there.
@@ -54,25 +54,36 @@ def login_state():
 
 def file_login():
     """Files this machine's long-lived token as the stored login when Claude Code has blanked a
-    lapsed one. The rest of the file (the connectors' own OAuth) is kept."""
-    state = login_state()
-    if state["keychain"] or state["stored_ok"] or not state["has_token"]:
-        state["filed"] = False
-        return state
-    stored = read_json(CREDENTIALS, {}) or {}
-    oauth = stored.get("claudeAiOauth") or {}
-    oauth["accessToken"] = machine_token()
-    oauth["expiresAt"] = int((time.time() + TOKEN_LIFETIME) * 1000)
-    oauth.setdefault("refreshToken", "")
-    stored["claudeAiOauth"] = oauth
-    tmp = CREDENTIALS + ".claude-sync.tmp"
-    with open(tmp, "w", encoding="utf-8") as handle:
+    lapsed one. The rest of the file (the connectors' own OAuth) is kept, and one saved meanwhile is read again."""
+    for _ in range(3):
+        raw = read_bytes(CREDENTIALS)
+        state = login_state()
+        if state["keychain"] or state["stored_ok"] or not state["has_token"]:
+            break
         try:
-            os.fchmod(handle.fileno(), 0o600)
-        except (AttributeError, OSError):  # Windows has no fchmod
-            pass
-        json.dump(stored, handle)
-    os.replace(tmp, CREDENTIALS)
+            stored = (json.loads(raw.decode("utf-8")) if raw else {}) or {}
+        except ValueError:
+            # Perhaps half saved. The connectors' sign-ins in it can't be read, so it is left as it is.
+            continue
+        oauth = stored.get("claudeAiOauth") or {}
+        oauth["accessToken"] = machine_token()
+        oauth["expiresAt"] = int((time.time() + TOKEN_LIFETIME) * 1000)
+        oauth.setdefault("refreshToken", "")
+        stored["claudeAiOauth"] = oauth
+        tmp = CREDENTIALS + ".claude-sync.tmp"
+        with open(tmp, "w", encoding="utf-8") as handle:
+            try:
+                os.fchmod(handle.fileno(), 0o600)
+            except (AttributeError, OSError):  # Windows has no fchmod
+                pass
+            json.dump(stored, handle)
+        if read_bytes(CREDENTIALS) != raw:
+            os.remove(tmp)
+            continue
+        os.replace(tmp, CREDENTIALS)
+        state = login_state()
+        state["filed"] = True
+        return state
     state = login_state()
-    state["filed"] = True
+    state["filed"] = False
     return state

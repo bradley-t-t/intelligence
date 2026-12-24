@@ -14,6 +14,7 @@ RUN="$CWD/runs/$STAMP"
 CRED=/home/sunday/bin/with-credential.py
 DOC="Client Work.pdf"
 RETRY=0
+CURSORS=""
 # --retry stops after the input check and exits 0 without a run.
 [ "${1:-}" = "--retry" ] && RETRY=1
 
@@ -55,16 +56,17 @@ cp "$CWD/requests.json" "$CWD/backups/requests-$STAMP.json"
 cp "$CWD/clients.json" "$CWD/backups/clients-$STAMP.json"
 ls -1t "$CWD"/backups/requests-*.json 2>/dev/null | tail -n +61 | xargs -r rm -f
 ls -1t "$CWD"/backups/clients-*.json 2>/dev/null | tail -n +61 | xargs -r rm -f
-# Text files in instructions/pending are the owner's instructions for the turn; step 6 moves them
+# Text files in instructions/pending are the owner's instructions for the turn; the last step moves them
 # to done/.
 python3 - "$CWD/instructions/pending" "$RUN/instructions.json" <<'PY'
 import json, os, sys
 d, out = sys.argv[1], sys.argv[2]
-items = [{"file": f, "text": open(os.path.join(d, f), errors="ignore").read()[:4000]} for f in sorted(os.listdir(d)) if not f.startswith(".")]
+items = [{"file": f, "text": open(os.path.join(d, f), errors="ignore").read()} for f in sorted(os.listdir(d)) if not f.startswith(".")]
+for i in items:
+    if len(i["text"]) > 4000: i["text"] = "(This file is longer than 4000 characters, so it was not read. Apply nothing and log nothing for it.)"
 json.dump(items, open(out, "w"), indent=1)
 PY
 
-# 1. collect
 say "collect"
 # The Supabase key reaches this one process only, never the Claude turn.
 timeout 2400 "$CRED" supabase-service-role-sunday=SUPABASE_SERVICE_ROLE_KEY \
@@ -75,7 +77,6 @@ else
   ERRS=$(python3 -c 'import json,sys; e=json.load(open(sys.argv[1])).get("errors",{}); print("; ".join("%s: %s"%(k,str(v)[:160]) for k,v in e.items()))' "$RUN/digest.json")
   [ -n "$ERRS" ] && PROBLEMS+=("sources failed: $ERRS")
 
-  # 2. the Claude turn
   {
     printf '[SCHEDULED TASK %s]\n\n' "$ID"
     printf 'CLIENT_WORK_RUN=%s\nToday is %s.\n\n' "$RUN" "$(date '+%A, %B %-d, %Y')"
@@ -86,9 +87,8 @@ else
   export ROUTINE_LIMIT="$LIMIT"
   export ROUTINE_DEADLINE_EPOCH=$(( $(date +%s) + LIMIT ))
   export CLIENT_WORK_RUN="$RUN"
-  # A local-model try closes this run on "ok" without re-auditing anything: on Dec 17 it closed the
-  # turn in 270 seconds and the client work met 29 of 45, every miss a request not re-audited. The
-  # re-audits are the run's job, so it goes to Claude straight away.
+  # A local model ends this turn on "ok" without re-auditing the open requests, which is this run's job,
+  # so the turn always goes to Claude.
   export LOCAL_FIRST=off
   say "claude turn"
   # The turn runs with permissions skipped and inherits machine.env: never export a mail or service
@@ -101,23 +101,23 @@ else
   [ "$TURN" -ne 0 ] && PROBLEMS+=("Claude turn exited $TURN")
   case "$TURNLINE" in *attention*) PROBLEMS+=("${TURNLINE#ROUTINE-STATUS: attention }");; "") PROBLEMS+=("Claude turn printed no status line");; esac
 
-  # 3. rules: validate.py corrects what the owner's rules don't allow; Done needs evidence
+  # validate.py corrects what the owner's rules don't allow; Done needs evidence
   say "validate"
-  python3 "$CWD/validate.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("requests.json was broken after the turn and was restored")
+  if ! python3 "$CWD/validate.py" --run "$RUN" >> "$LOG" 2>&1; then
+    PROBLEMS+=("requests.json was broken after the turn and was restored")
+  elif [ "$TURN" -eq 0 ] && [[ "$TURNLINE" == "ROUTINE-STATUS: ok"* ]]; then
+    CURSORS="$RUN/cursors.json"
+  fi
 fi
 
-# 4. what needs the owner, written for the page (sends nothing)
+# needs.json is kept with the run; it sends nothing and the PDF does not show it.
 say "needs"
 printf '%s\n' "${PROBLEMS[@]}" | sed 's/^sources failed: //' > "$RUN/problems.txt"
 python3 "$CWD/needs.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("needs.py failed; the document has no Needs you items")
 
-# 5. the document
 say "report"
-# Three different things end this step, and each says which, because the problem reaches the review
-# only as this line: a build that crashed is read in the traceback above it, a document that cannot be
-# measured in the file, and a page count in the count. One message for all three sent the review after a
-# page count that was never the problem (2026-12-04: build_report.py raised AttributeError on R.HAIR and
-# wrote no document at all, and the cause went unread for eight nights).
+# Each way this step ends says which it was, because the review reads only this line: a build that
+# crashed is in the traceback above it, a document that cannot be measured in the file, a page count here.
 if ! python3 "$CWD/build_report.py" --requests "$CWD/requests.json" --clients "$CWD/clients.json" \
        --needs "$RUN/needs.json" --out "$RUN/$DOC" >> "$LOG" 2>&1; then
   PROBLEMS+=("build_report.py failed and wrote no $DOC; its error is at the end of the run log")
@@ -130,8 +130,8 @@ else
 fi
 
 if [ -s "$RUN/digest.json" ]; then
-  # 6. cursors, saved last: a run that stops before this step reads the same items again next time
-  python3 - "$CWD/state.json" "$RUN/cursors.json" "$STAMP" <<'PY'
+  # Saved last: a run that stops before this step reads the same items again next time
+  python3 - "$CWD/state.json" "$CURSORS" "$STAMP" <<'PY'
 import json, os, sys, time
 sp, cp, stamp = sys.argv[1:]
 st = json.load(open(sp)) if os.path.exists(sp) else {}
@@ -139,9 +139,13 @@ st.setdefault("cursors", {}).update(json.load(open(cp)) if os.path.exists(cp) el
 st["last_run"] = stamp; st["last_run_at"] = time.time()
 tmp = sp + ".tmp"; json.dump(st, open(tmp, "w"), indent=1); os.replace(tmp, sp)
 PY
-  for f in $(python3 -c 'import json,sys; print(" ".join(i["file"] for i in json.load(open(sys.argv[1]))))' "$RUN/instructions.json"); do
-    mv -f "$CWD/instructions/pending/$f" "$CWD/instructions/done/$STAMP-$f" 2>/dev/null
-  done
+  if LEFT=$(python3 /home/sunday/pipeline/pipelib.py instructions "$RUN" "$CWD/requests.json" 2>> "$LOG"); then
+    while IFS= read -r f; do
+      [ -n "$f" ] && PROBLEMS+=("the owner's instruction $f")
+    done <<< "$LEFT"
+  else
+    PROBLEMS+=("the owner's instructions could not be filed; any left in pending are read again next run")
+  fi
   find "$CWD/runs" -mindepth 1 -maxdepth 1 -type d -mtime +45 -exec rm -rf {} + 2>/dev/null
 fi
 

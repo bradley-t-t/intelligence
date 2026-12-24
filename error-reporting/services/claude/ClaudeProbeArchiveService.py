@@ -5,7 +5,7 @@ import re
 import shutil
 import time
 
-from ClaudeProbeMachineService import WINDOWS
+from ClaudeProbeMachineService import WINDOWS, read_bytes
 from ClaudeProbeSetupListService import CLAUDE_DIR
 
 ARCHIVE_DIR = os.path.join(CLAUDE_DIR, "state", "claude-sync-archive")
@@ -58,11 +58,19 @@ def prune_archive(rel):
                 folder = os.path.dirname(folder)
 
 
-def write_bytes(path, data, mode=None):
+def write_bytes(path, data, mode=None, was=None):
+    """Writes a file by rename, keeping its mode when none is given. With was, the bytes it held when read (b"" for
+    no file), writes nothing and returns False if it no longer holds them."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + ".claude-sync.tmp"
     with open(tmp, "wb") as handle:
         handle.write(data)
     if mode and not WINDOWS:
         os.chmod(tmp, mode)
+    elif os.path.exists(path):
+        shutil.copymode(path, tmp)
+    if was is not None and read_bytes(path) != was:
+        os.remove(tmp)
+        return False
     os.replace(tmp, path)
+    return True

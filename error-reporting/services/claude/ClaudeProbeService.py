@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Reads one machine's Claude setup or writes a change to it; claude_sync.py sends it over ssh, with the modules
-it imports packed in front (PROBE_MODULES in ClaudeSyncRemoteService.py). It and those modules are standard library
-only, with no syntax newer than Python 3.9 (the Mac's /usr/bin/python3)."""
+"""Reads one machine's Claude setup or writes a change to it. claude_sync.py sends it over ssh with PROBE_MODULES in
+front, so it and they use only the standard library and nothing newer than Python 3.9 (the Mac's /usr/bin/python3)."""
 
 import base64
 import json
@@ -23,7 +22,9 @@ from ClaudeProbeVersionService import keep_current
 def probe():
     app = app_dir()
     config = read_json(os.path.join(app, "claude_desktop_config.json"))
-    settings = read_json(os.path.join(HOME, ".claude", "settings.json"), {}) or {}
+    settings_path = os.path.join(HOME, ".claude", "settings.json")
+    held = read_json(settings_path)
+    settings = held if isinstance(held, dict) else {}
     toggles = read_json(os.path.join(app, "mcp-user-tool-toggles.json"))
     return {
         "os": "win32" if WINDOWS else sys.platform,
@@ -31,7 +32,9 @@ def probe():
         "app_dir": app,
         "servers": None if config is None else (config.get("mcpServers") or {}),
         "toggles": None if toggles is None else (toggles.get("owners") or {}),
-        "plugins": {k: v for k, v in (settings.get("enabledPlugins") or {}).items() if v is True},
+        # None when the file is there but can't be read, so the merge never takes it for every plugin turned off.
+        "plugins": None if not isinstance(held, dict) and os.path.exists(settings_path) else {
+            k: v for k, v in (settings.get("enabledPlugins") or {}).items() if v is True},
         "marketplaces": settings.get("extraKnownMarketplaces") or {},
         "hooks": check_hooks(settings),
         "connectors": connectors_from_log(),

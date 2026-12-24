@@ -1,11 +1,11 @@
 {
   "src": ["desktop-upkeep", "error-reporting", "supabase-cli-agent"],
   "entry": [],
-  "acronyms": ["PSI", "CLI", "MCP", "OSRS"],
+  "acronyms": ["CI", "PSI", "CLI", "MCP", "OSRS"],
   "names": ["Trenton", "Taylor", "Bradley"],
-  "keep": ["error-reporting/vendor", ".skills"],
+  "keep": ["error-reporting/vendor/ai-writing", ".skills"],
   "keepWhy": {
-    "error-reporting/vendor": "vendored upstream avoid-ai-writing (MIT): replaced wholesale per error-reporting/vendor/ai-writing/VENDOR.txt; installed as ~/bin/ai-writing/ and ~/bin/avoid-ai-writing/",
+    "error-reporting/vendor/ai-writing": "patterns.js and validate.js are byte for byte detector/patterns.js and detector/validate.js of conorbronsdon/avoid-ai-writing v3.23.1 (MIT); replaced whole, never edited",
     ".skills": "generated output: ClaudeSyncSkillsCopyService.py writes it each hour from the skills on the Mac mini, whose files call each other by these names"
   },
   "longWhy": {

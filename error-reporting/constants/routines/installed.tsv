@@ -61,9 +61,10 @@ error-reporting/services/clientwork/ClientWorkMacService.py	/home/sunday/client-
 error-reporting/services/clientwork/ClientWorkNeedsService.py	/home/sunday/client-work/needs.py
 error-reporting/services/clientwork/ClientWorkReportService.py	/home/sunday/client-work/build_report.py
 error-reporting/services/clientwork/client-work-catchup.sh	/home/sunday/bin/client-work-catchup.sh
+error-reporting/services/pipeline/PipelineStoreService.py	/home/sunday/pipeline/pipelib.py
 error-reporting/services/clientwork/client-work-run.sh	/home/sunday/bin/client-work-run.sh
 error-reporting/services/clientwork/ClientWorkValidateService.py	/home/sunday/client-work/validate.py
-error-reporting/utils/clientwork/ClientWorkUtility.py	/home/sunday/client-work/cwlib.py
+error-reporting/services/clientwork/ClientWorkStoreService.py	/home/sunday/client-work/cwlib.py
 error-reporting/services/clients/ClientMonitorSourceService.py	/home/sunday/client-monitor/ClientMonitorSourceService.py
 error-reporting/services/clients/ClientMonitorBillingService.py	/home/sunday/client-monitor/ClientMonitorBillingService.py
 error-reporting/services/clients/ClientMonitorService.py	/home/sunday/client-monitor/client_monitor.py
@@ -97,7 +98,7 @@ error-reporting/services/disks/DiskUpkeepService.py	/home/sunday/disk-upkeep/dis
 error-reporting/services/disks/FilingService.py	/home/sunday/disk-upkeep/filing.py
 error-reporting/services/errors/error-monitor-run.sh	/home/sunday/bin/error-monitor-run.sh
 error-reporting/services/errors/error-monitor-tick.sh	/home/sunday/bin/error-monitor-tick.sh
-error-reporting/services/errors/ErrorReporterConfig.py	/home/sunday/error-reporter/ErrorReporterConfig.py
+error-reporting/constants/errors/ErrorReporterConfig.py	/home/sunday/error-reporter/ErrorReporterConfig.py
 error-reporting/utils/errors/ErrorReporterMessageUtility.py	/home/sunday/error-reporter/ErrorReporterMessageUtility.py
 error-reporting/services/errors/ErrorReporterHistoryService.py	/home/sunday/error-reporter/ErrorReporterHistoryService.py
 error-reporting/services/errors/ErrorReporterVerdictService.py	/home/sunday/error-reporter/ErrorReporterVerdictService.py
@@ -119,7 +120,7 @@ error-reporting/services/jobs/JobWatchGitHubService.py	/home/sunday/job-watch/Jo
 error-reporting/services/jobs/JobWatchSiteService.py	/home/sunday/job-watch/JobWatchSiteService.py
 error-reporting/services/jobs/JobWatchSpeedService.py	/home/sunday/job-watch/JobWatchSpeedService.py
 error-reporting/services/jobs/JobWatchInstallService.py	/home/sunday/job-watch/JobWatchInstallService.py
-error-reporting/services/jobs/JobWatchResultRuleService.py	/home/sunday/job-watch/JobWatchResultRuleService.py
+error-reporting/models/jobs/JobWatchResultRule.py	/home/sunday/job-watch/JobWatchResultRuleService.py
 error-reporting/services/jobs/JobWatchResultLookService.py	/home/sunday/job-watch/JobWatchResultLookService.py
 error-reporting/services/jobs/JobWatchResultTicketService.py	/home/sunday/job-watch/JobWatchResultTicketService.py
 error-reporting/services/jobs/JobWatchResultService.py	/home/sunday/job-watch/JobWatchResultService.py
@@ -154,7 +155,7 @@ error-reporting/services/pipeline/pipeline-run.sh	/home/sunday/bin/pipeline-run.
 error-reporting/services/pipeline/PipelineValidateService.py	/home/sunday/pipeline/validate.py
 error-reporting/services/reports/business-reports-run.sh	/home/sunday/bin/business-reports-run.sh
 error-reporting/services/repos/RepoAutomergeUnblockService.py	/home/sunday/repo-upkeep/automerge-unblock.py
-error-reporting/services/repos/RepoCiSyncService.py	/home/sunday/repo-upkeep/ci-sync.py
+error-reporting/services/repos/RepoCISyncService.py	/home/sunday/repo-upkeep/ci-sync.py
 error-reporting/services/repos/RepoReportedVerifyService.py	/home/sunday/repo-upkeep/verify-reported.py
 error-reporting/services/repos/RepoSnapshotService.py	/home/sunday/repo-upkeep/snapshot.py
 error-reporting/services/repos/RepoUnlandedService.py	/home/sunday/repo-upkeep/unlanded.py
@@ -243,8 +244,7 @@ error-reporting/services/writing/WritingScoreService.py	/home/sunday/bin/Writing
 error-reporting/services/writing/WritingLandingService.py	/home/sunday/bin/WritingLandingService.py
 error-reporting/services/writing/WritingCopyGateService.py	/home/sunday/bin/WritingCopyGateService.py
 error-reporting/services/writing/WritingPassService.py	/home/sunday/bin/writing-pass.py
-error-reporting/utils/pipeline/PipelineUtility.py	/home/sunday/pipeline/pipelib.py
-error-reporting/utils/writing/WritingPassUtility.py	/home/sunday/bin/_lib.py
+error-reporting/services/writing/WritingRepoService.py	/home/sunday/bin/_lib.py
 error-reporting/constants/disks/caps.json	/home/sunday/disk-upkeep/caps.json
 error-reporting/constants/disks/layout.json	/home/sunday/disk-upkeep/layout.json
 error-reporting/constants/claude/skills-reader.txt	/home/sunday/claude-sync/skills-reader.txt
@@ -267,7 +267,7 @@ error-reporting/constants/routines/index-live.prompt.txt	/home/sunday/index-save
 error-reporting/services/writing/WritingScanService.js	/home/sunday/bin/ai-writing/scan.js
 error-reporting/vendor/ai-writing/patterns.js	/home/sunday/bin/ai-writing/patterns.js
 error-reporting/vendor/ai-writing/validate.js	/home/sunday/bin/ai-writing/validate.js
-error-reporting/vendor/avoid-ai-writing/SKILL.txt	/home/sunday/bin/avoid-ai-writing/SKILL.md
+error-reporting/constants/writing/avoid-ai-writing.txt	/home/sunday/bin/avoid-ai-writing/SKILL.md
 error-reporting/services/pipeline/PipelineAnswerService.py	/home/sunday/bin/pipeline-answer.py
 error-reporting/services/devices/RemovedSweepService.py	/home/sunday/device-guard/removed_sweep.py
 error-reporting/constants/devices/removed.tsv	/home/sunday/device-guard/removed.tsv

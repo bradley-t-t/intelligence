@@ -11,6 +11,17 @@ from RoutineResultBusinessReadService import (
 )
 
 
+def applied_files(rdir, before, after, items):
+    """Which instruction files this run applied: it added one more log entry for the file, and validate.py
+    accepted the change."""
+    old, new = [[e.get("source") for e in doc.get("instructions_log") or [] if isinstance(e, dict)] for doc in (before, after)]
+    try:
+        refused = load(rdir + "/validation.json").get("refused", [])
+    except (OSError, ValueError):
+        return set()
+    return {i["file"] for i in items if new.count(i["file"]) > old.count(i["file"]) and i["file"] not in refused}
+
+
 def business_reports(now):
     """Due, for the business-reports run in the 24 hours before `now` (the last one if several):
     Client Work.pdf and Pipeline Report.pdf each built and saved in ~/Documents/Business; every
@@ -105,18 +116,15 @@ def business_reports(now):
                 if "mac" in (d.get("ok") or []) and "mac" not in (d.get("errors") or {}):
                     mac_read = True
 
-        # the document
         pdf = os.path.join(rdir, "Client Work.pdf")
         log = os.path.join(LOGS, "client-work-%s.log" % stamp)
         ok_pdf = os.path.exists(pdf) and 1 <= pages(pdf) <= 3
         unit(ok_pdf and delivered(pdf, "Client Work.pdf", log, end), "client work: Client Work.pdf not built and saved")
         text = pdf_text(pdf) if ok_pdf else ""
 
-        # sources
         for s in ("github", "supabase", "pi_claude", "live_sites"):
             unit(s in (dg.get("ok") or []) and s not in (dg.get("errors") or {}), "client work: source %s not read" % s)
 
-        # every open request shown
         for r in after.get("requests", []):
             if printable(r):
                 unit(bool(text) and todo_line(r) in text, "client work: %s missing from the PDF" % r["id"])
@@ -160,14 +168,13 @@ def business_reports(now):
                 if printable(b) and not printable(a):
                     unit(a.get("client_id") in msgs, "client work: %s newly hidden with no new text" % rid)
 
-        # the owner's instructions
         try:
             items = load(rdir + "/instructions.json")
         except (OSError, ValueError):
             raise RuntimeError("cannot read client work instructions.json for " + stamp)
-        srcs = [str(e.get("source", "")) for e in after.get("instructions_log") or [] if isinstance(e, dict)]
+        applied = applied_files(rdir, before, after, items)
         for i in items:
-            unit(any(i["file"] in s for s in srcs), "client work: instruction %s not applied" % i["file"])
+            unit(i["file"] in applied, "client work: instruction %s not applied" % i["file"])
 
     # the Mac's texts, due whenever the Mac was on in the window
     if not mac_read:
@@ -284,9 +291,9 @@ def business_reports(now):
             items = load(rdir + "/instructions.json")
         except (OSError, ValueError):
             raise RuntimeError("cannot read pipeline instructions.json for " + stamp)
-        srcs = [str(e.get("source", "")) for e in after.get("instructions_log") or [] if isinstance(e, dict)]
+        applied = applied_files(rdir, before, after, items)
         for i in items:
-            ok = any(i["file"] in s for s in srcs) or os.path.exists(os.path.join(PIPE, "instructions/done", "%s-%s" % (stamp, i["file"])))
+            ok = i["file"] in applied or os.path.exists(os.path.join(PIPE, "instructions/done", "%s-%s" % (stamp, i["file"])))
             unit(ok, "pipeline: instruction %s not applied" % i["file"])
 
     won_ids = []

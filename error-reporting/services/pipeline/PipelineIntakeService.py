@@ -173,7 +173,7 @@ def deliver():
 def main():
     now = datetime.datetime.now(CT)
     if "--now" not in sys.argv and now.hour == 6 and now.minute >= 50:
-        return 75  # the 7:00 run takes the lock; exit 75 records a skip, not a clean run
+        return 75  # exit 75 records a skip, not a clean run
     try:
         chats = chat_leads()
     except Exception as e:

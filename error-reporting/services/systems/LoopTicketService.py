@@ -13,26 +13,23 @@ The chart stays the record of what a system lacks. The ticket is what puts that 
 Loop Builder, and its age is what the gap count reads. Only the chart closes a ticket: a builder that
 says it is done changes nothing here until the judge draws the box as a feedback loop.
 
-The receipt is how `gap` learns what `sync` did seconds earlier. A list read right after a write
-can be behind it, and a gap count that read one reported a missing loop as unticketed when its ticket
-already existed. `sync` writes the ticket it found or opened for every missing loop to
-the receipt, and `gap` reads a receipt less than RECEIPT_FRESH old as the open tickets instead of the
-list, naming every key the two disagree on. An older receipt, or none, masks nothing: `gap` falls back
-to the list, so a ticket closed by hand still reads as unticketed the next day.
+The receipt is how `gap` learns what `sync` did seconds earlier. A list read right after a write can be behind
+it. `sync` writes the ticket it found or opened for every missing loop to the receipt, and `gap` reads a
+receipt less than RECEIPT_FRESH old as the open tickets instead of the list, naming every key the two disagree
+on. An older receipt, or none, masks nothing: `gap` falls back to the list, so a ticket closed by hand still
+reads as unticketed the next day.
 
-One ticket per box needs two things of `sync`, because two routines call it from their own checkouts
-under their own locks - the systems judge, which syncs once its turn has ended, and the Loop Builder every ten minutes, which syncs as it starts. Nothing in either lock keeps
-them off each other, and on 2026-12-09 at 01:00 they both read the list before either had written and
-each opened a ticket for all four missing boxes. So `sync` and `gap` hold one machine-wide lock, SYNC_DIR
-/ "lock", for as long as they run; and `sync` records every ticket it opens in SYNC_DIR / "created.json",
-which the next `sync` reads as open alongside the list. An entry older than RECEIPT_FRESH is dropped, so a ticket closed by hand is opened again
-within the hour exactly as before."""
+One ticket per box needs two things of `sync`, because the systems judge and the Loop Builder call it from
+their own checkouts under their own locks. Two syncs that both read the list before either writes would each
+open a ticket for the same box, so `sync` and `gap` hold one machine-wide lock, SYNC_DIR / "lock", for as long
+as they run. `sync` also records every ticket it opens in SYNC_DIR / "created.json", which the next `sync`
+reads as open alongside the list. An entry older than RECEIPT_FRESH is dropped, so a ticket closed by hand is
+opened again within the hour."""
 import contextlib
 import datetime
 import fcntl
 import importlib.util
 import json
-import os
 import pathlib
 import re
 import subprocess
@@ -56,12 +53,9 @@ LABEL_BUILT = "built"
 PACE = 3
 # Seconds a sync receipt may stand in for what GitHub's issue list has not caught up with.
 RECEIPT_FRESH = 3600
-# Where the one lock on this machine lives, with the record of what the last syncs opened beside it.
-# Every caller shares it whatever checkout it runs from. The environment names another only for a test.
-# It is kept under the home folder, not the temp folder: the Pi empties /tmp at boot, and built-seen.json
-# lost there would count every loop the judge sent back from the day it was opened again.
-SYNC_DIR = pathlib.Path(os.environ.get("LOOP_TICKET_SYNC_DIR") or
-                        pathlib.Path.home() / ".local" / "state" / "loop-ticket-sync")
+# The one lock on this machine and the record of what the last syncs opened, shared by every caller. Kept under the
+# home folder: /tmp is emptied at boot, and built-seen.json lost there would restart every wait.
+SYNC_DIR = pathlib.Path.home() / ".local" / "state" / "loop-ticket-sync"
 
 
 @contextlib.contextmanager
@@ -153,8 +147,8 @@ def boxes():
 def requeued(repo, listed):
     """Each open ticket's last day seen labelled `built`, as key -> date, kept in SYNC_DIR / "built-seen.json".
     The judge takes `built` off a loop it finds cannot be proven, which puts it back in the builder's queue
-    that day; counting its wait from the day it was opened reported a loop requeued minutes earlier as one
-    nobody had started for a week. Every sync and gap records what it sees, so the wait runs from the
+    that day; counting its wait from the day it was opened would report a loop requeued minutes earlier as one
+    nobody has started. Every sync and gap records what it sees, so the wait runs from the
     last day anyone saw it built. A ticket never seen built still counts from the day it was opened."""
     path = SYNC_DIR / "built-seen.json"
     try:
@@ -342,11 +336,8 @@ def counted(history, receipt):
           % (len(have), oldest, "%d on %s" % (then[1][0], then[0]) if then else "no earlier day in the history", len(unticketed)))
     for key in unticketed:
         print("unticketed %s" % key)
-    # The level is not the grade. The judge's own pass finds missing loops as it charts systems it
-    # has just taken on, and that inflow is the good half of its job: on 2026-12-09 it closed thirteen
-    # tickets, drew nine new missing loops across eight systems it had added, and the count read as a
-    # rise, which asked the owner to act on work nobody could do. What has to keep happening is the
-    # drain, and what nobody may sit on is a missing loop that has never been started.
+    # The level is not the grade: the judge's own pass can draw new missing loops faster than any are built.
+    # What has to keep happening is the drain, and no missing loop may go unstarted.
     drained = closed_since(repo, then[0]) if have and then else []
     standing = bool(have) and then is not None and not drained
     if drained:
@@ -355,8 +346,7 @@ def counted(history, receipt):
     if standing:
         print("standing: nothing has been built since %s, with %d missing loops open, the oldest %d days"
               % (then[0], len(have), oldest))
-    # The labels come from the list, which carries them. The receipt stands in only for a ticket written
-    # seconds ago, and one that new is younger than UNBUILT_DAYS whatever the receipt says of it.
+    # Labels come from the list; the receipt stands in only for a ticket too new to be past UNBUILT_DAYS.
     # A loop the judge sent back counts from the day it was sent back, not the day it was opened.
     def waited(key):
         return days_old(max(have[key][1], seen.get(key, "")))

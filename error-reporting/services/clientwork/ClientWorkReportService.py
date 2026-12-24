@@ -12,8 +12,7 @@ Pen, F, hexc = R.Pen, R.F, R.hexc
 
 
 def fit(text, width, size, font=None):
-    """One line cut to width with an ellipsis. The Pipeline Report dropped its own
-    fit() when it stopped cutting text off, so this document keeps the copy it uses."""
+    """One line cut to width with an ellipsis."""
     from reportlab.pdfbase.pdfmetrics import stringWidth
     font = font or F["r"]
     text = text or ""
@@ -31,7 +30,6 @@ from reportlab.pdfgen import canvas as rl_canvas
 
 CLIENT_COLORS = [INDIGO, TEAL, CORAL, AMBER, BLUE, PURPLE, TEAL_D, CORAL_D]
 
-# data
 def ctx_from(rdoc, cdoc, needs, asof):
     clients = cdoc.get("clients", [])
     for i, c in enumerate(clients):

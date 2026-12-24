@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 # Fail closed: a missing module must not crash the hook into silence; main() turns it into a block.
 try:
     from WritingScoreService import (_LIB_ERROR, ScannerUnavailable, _lib, blocking_issues, context,
-                                     describe, save_state, scan, survey)
+                                     describe, load_state, save_state, scan, state_path, survey)
     from WritingLandingService import cmd_guard
     from WritingCopyGateService import cmd_guard_stop, cmd_hook_edit, cmd_hook_skill
     _UNLOADED = "_lib.py"
@@ -107,7 +107,7 @@ def cmd_allow(argv):
     if ctx is None:
         print("Not an owned git repo; nothing to record.", file=sys.stderr)
         return 0
-    _, slug, state = ctx
+    _, slug, _ = ctx
     if len(argv) < 3:
         print("usage: writing-pass.py allow <path> <type> <phrase> --reason \"...\"",
               file=sys.stderr)
@@ -125,9 +125,11 @@ def cmd_allow(argv):
 
     path, issue_type, phrase = head[0], head[1], " ".join(head[2:])
     key = f"{issue_type}|{phrase.strip().lower()}"
-    entry = state.setdefault("allows", {}).setdefault(path, {})
-    entry[key] = {"reason": reason, "at": datetime.now(timezone.utc).isoformat()}
-    save_state(slug, state)
+    with _lib.file_lock(state_path(slug)):
+        state = load_state(slug)
+        entry = state.setdefault("allows", {}).setdefault(path, {})
+        entry[key] = {"reason": reason, "at": datetime.now(timezone.utc).isoformat()}
+        save_state(slug, state)
     print(f"Allowed {key} in {path}: {reason}")
     return 0
 

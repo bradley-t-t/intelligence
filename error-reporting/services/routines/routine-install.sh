@@ -142,12 +142,10 @@ for path in sorted(listed):
             continue
         if re.search(r"^\[Install\]", text, re.M) and os.path.basename(path) not in reviewed_units:
             print("unreviewed %s can be enabled at boot; add its name to error-reporting/constants/devices/units.pi" % path)
-# A file with a line cap is refused at the door when a change leaves it over, because the nightly
-# review only ever counted it: ship-watch.py and ship-janitor.py sat 205 and 135 lines over a cap of
-# 250 for weeks while the count reported it every night and nothing acted. The figures are written
-# here as the installed path each cap names, and installed.tsv is what turns that path back into the
-# file in this repository. The nightly review prints the same two figures in its recap and its prompt
-# says they are held here, so a change to one is a change to both.
+# Refused at the door, because the nightly review only counts lines and cannot stop a change. The caps
+# are written as installed paths, which installed.tsv maps to files here. CAPS in
+# RoutineReviewReleaseService.py and the caps line in routine-review.prompt.txt hold the same two
+# figures, so all three change together.
 for installed_path, cap in (("/bin/ship-watch.py", 470), ("/ship/ship-janitor.py", 540)):
     source = next((s for s, t in pairs if t.endswith(installed_path)), None)
     if not source:

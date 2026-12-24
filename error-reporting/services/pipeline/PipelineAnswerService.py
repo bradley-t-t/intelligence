@@ -10,7 +10,7 @@ import sys
 # pipeline-run.sh raises any file the turn did not apply and leaves it pending for the next run.
 PENDING = os.path.expanduser("~/pipeline/instructions/pending")
 DONE = os.path.expanduser("~/pipeline/instructions/done")
-LIMIT = 4000  # pipeline-run.sh hands the turn at most this much of each file
+LIMIT = 4000  # pipeline-run.sh hands the turn no file longer than this
 SPEECH = os.path.expanduser("~/voice-assistant/data/speech.jsonl")
 CURSOR = os.path.expanduser("~/pipeline/speech.cursor")
 FIRST = datetime.datetime(2026, 9, 1).timestamp()  # the first scan reads back as far as the collector's first run
@@ -95,14 +95,15 @@ def main(argv):
     text = " ".join(argv).strip()
     if not text:
         sys.exit("usage: pipeline-answer.py \"<the owner's words, naming the lead>\"")
-    if len(text) > LIMIT:
-        sys.exit("the answer is %d characters; the pipeline reads at most %d" % (len(text), LIMIT))
+    body = "From the owner, said to Sunday at %s:\n%s\n" % (
+        datetime.datetime.now().astimezone().isoformat(timespec="minutes"), text)
+    if len(body) > LIMIT:
+        sys.exit("the answer is %d characters; the pipeline reads at most %d" % (len(body), LIMIT))
     os.makedirs(PENDING, exist_ok=True)
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     slug = "-".join(re.findall(r"[a-z0-9]+", text.lower())[:6])[:48] or "answer"
     name = "%s-%s.txt" % (stamp, slug)
-    write(name, "From the owner, said to Sunday at %s:\n%s\n" % (
-        datetime.datetime.now().astimezone().isoformat(timespec="minutes"), text))
+    write(name, body)
     print("recorded for the next 6 AM pipeline run as %s" % name)
 
 

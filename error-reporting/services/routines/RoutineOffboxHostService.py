@@ -56,8 +56,7 @@ def off_at_its_end(host):
     """True when the tailnet itself says this host is not on it while this machine's own link is
     working, so the host is off or asleep at its end and nothing here can wake it. A Mac asleep with
     its lid shut takes no ssh, holds no address on the home network, and refuses a wake over the
-    network outright, so a repair turn sent after its silence can only hand the words back - which is
-    what the 30-hour silence from 2026-12-20 05:40 UTC cost on 21 December.
+    network outright, so a repair turn sent after its silence can only hand the words back.
     The link is counted as working only when tailscaled is Running and some other machine on the
     tailnet is online, because tailscaled keeps answering from its last netmap after this machine
     loses the network: without that clause a fault on this end would read as the far end sleeping.

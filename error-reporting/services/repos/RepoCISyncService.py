@@ -1,22 +1,12 @@
 #!/usr/bin/env python3
 """Puts each repo's .github/workflows/ci.yml back to TaylorURL/.github ship/caller.yml.
 
-The copies are the one part of the release system a change to the caller does not reach on its
-own: ship/ is used at @main, so its code arrives everywhere at once, but the caller file itself is
-carried byte for byte in every repo, and nothing in a repo changes when the caller moves. So the
-hourly change check sees no work, the copies sit on the old file, and the only sign is repo
-upkeep's goal count falling. On 14 December TaylorURL/.github#29 added `statuses: read` and 36
-copies went without it, which left the live check reading no commit status and calling an
-unproved release done.
+The caller file is carried byte for byte in every repo, and nothing in a repo changes when the caller
+moves, so the hourly change check never sees a stale copy. A copy that differs or is missing gets one
+squash auto-merge pull request, proved by the repo's own `check`. A repo with an attribution.yml is left
+for a turn, since whether it belongs under ship is a judgement.
 
-Matching the caller is a byte test, not a judgement, so this does it: one squash auto-merge pull
-request per repo whose copy differs, and the repo's own `check` run on that pull request is what
-proves the new file before it lands. A repo with no copy is a new one, so it gets the file the same
-way. A repo still carrying an attribution.yml is a question about whether it belongs under ship at
-all, so that is left for a turn to answer.
-
-Prints one line per repo it acted on, and nothing when every copy matches. Exits 1 if gh failed.
-"""
+Prints one line per repo it acted on, and nothing when every copy matches. Exits 1 if gh failed."""
 import base64, json, os, subprocess, sys
 from pathlib import Path
 
@@ -113,11 +103,9 @@ query($owner:String!, $repo:String!, $number:Int!) {
 def land(name, number):
     """Takes a sync pull request the rest of the way, and says why when it cannot.
 
-    GitHub refuses auto-merge on a pull request already clear to merge, which is what a check that
-    has already gone green leaves - 11 of the 36 opened on 15 December came back that way. So a
-    run that cannot set auto-merge merges the pull request itself once the check it carries has
-    passed, and a run that finds one still open from an earlier hour does the same, rather than
-    leaving a pull request nobody finishes and the goal count reading drift either way.
+    GitHub refuses auto-merge on a pull request already clear to merge, so when it cannot be set the
+    pull request is merged here once its check has passed, and one left open by an earlier run is
+    finished the same way.
     """
     owner, repo = name.split("/")
     pr = graphql(STATE, owner=owner, repo=repo, number=number)["repository"]["pullRequest"]

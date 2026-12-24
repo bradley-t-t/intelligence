@@ -81,7 +81,7 @@ def public_line(config, issue):
                 if line.strip().lower().startswith("public:"):
                     text = line.split(":", 1)[1].strip()
     except Exception:
-        pass
+        return ""
     _public_lines[key] = text
     return text
 
@@ -147,7 +147,6 @@ def daily_uptime(url, state_entry, now):
 
 def uptime_percent(url, state_entry, now):
     """Uptime over the window actually watched, so a young check cannot claim 30 days."""
-    """Share of the last 30 days the check was passing, from the monitor's transition log."""
     window_start = now - WINDOW_DAYS * 86400
     transitions = []
     try:

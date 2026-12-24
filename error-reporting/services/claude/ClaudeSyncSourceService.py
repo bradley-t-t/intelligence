@@ -13,9 +13,8 @@ from ClaudeSyncStateService import BASE, load
 SOURCE_DIR = os.path.join(BASE, "source")
 # The Mac mini copy each machine last agreed on, by hash, so a later difference can be read three ways.
 AGREED_DIR = os.path.join(SOURCE_DIR, "agreed")
-# The memory notes, relative to the Mac mini's home; copied to ~/.claude/memory-notes/ on the other machines,
-# whose CLAUDE.md imports their index. A note gone from the Mac mini is archived there. On the Mac mini
-# ~/.claude/memory-notes is a link to this folder, so its CLAUDE.md holds the same section.
+# The memory notes, relative to the Mac mini's home. ~/.claude/memory-notes is a link to them there and a copy of them
+# on every other machine, so every CLAUDE.md imports the same path.
 MAC_NOTES = ".claude/projects/-Users-trentbtaylor-mini/memory"
 NOTES_REL = "memory-notes/"
 NOTES_HEADING = "Memory Notes"

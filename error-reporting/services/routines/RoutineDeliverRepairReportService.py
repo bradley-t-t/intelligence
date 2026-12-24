@@ -8,6 +8,7 @@ from RoutineDeliverComplaintUtility import same_complaint
 from RoutineDeliverConfig import RECIPIENT, TAIL
 from RoutineDeliverMailService import alarm, deliver
 from RoutineDeliverProseUtility import FENCE, items, named, plain, prose, sentence, spelled
+from RoutineDeliverRepairQueueService import release_slot
 from RoutineDeliverRepairRecordService import HANDED_BACK_KEEP, fixes, hand_backs, overdue
 from RoutineDeliverTicketCloseService import await_clean_run
 from RoutineDeliverTicketFilingService import folded_log
@@ -78,7 +79,7 @@ def report(argv):
     routine = open_repair.get("routine", "routine")
     reason = open_repair.get("reason", "")
     repair_log = path.parent / open_repair.get("repair_log", "")
-    text = repair_log.read_text(errors="ignore") if repair_log.exists() else ""
+    text = repair_log.read_text(errors="ignore") if repair_log.is_file() else ""
 
     found = list(REPAIR_LINE.finditer(text))
     # What the note says when the agent never got to write one. Each says why
@@ -173,7 +174,7 @@ def report(argv):
             mends.write_text(json.dumps(standing[-HANDED_BACK_KEEP:]))
         else:
             mends.unlink(missing_ok=True)
-    path.unlink(missing_ok=True)
+    release_slot(path, open_repair)
     if fixed:
         print("quiet: fixed, and the ticket carries it: %s" % line)
     else:
@@ -188,7 +189,7 @@ def sweep(state_dir):
         routine = open_repair.get("routine") or path.name.split(".")[0]
         reason = open_repair.get("reason", "an attention case with no record left")
         repair_log = path.parent / open_repair.get("repair_log", "")
-        text = repair_log.read_text(errors="ignore") if repair_log.exists() else ""
+        text = repair_log.read_text(errors="ignore") if repair_log.is_file() else ""
         ticket = open_repair.get("ticket")
         rest = unrepeated(text, repair_sections(text))
         note_ticket(ticket, "The repair agent was dispatched for this and never "
@@ -205,7 +206,7 @@ def sweep(state_dir):
              "nobody knows what it did or whether the problem is still there."
              % started],
             ["Check whether the problem is still there, and fix it if it is."]))
-        path.unlink(missing_ok=True)
+        release_slot(path, open_repair)
         print("delivered %s to %s: the repair for %s never reported back"
               % (sent, RECIPIENT, routine))
     return 0

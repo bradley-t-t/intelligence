@@ -36,11 +36,12 @@ python3 /home/sunday/bin/pipeline-answer.py --from-speech >> "$LOG" 2>&1 || PROB
 python3 - "$PIPE/instructions/pending" "$RUN/instructions.json" <<'PY'
 import json, os, sys
 d, out = sys.argv[1], sys.argv[2]
-items = [{"file": f, "text": open(os.path.join(d, f), errors="ignore").read()[:4000]} for f in sorted(os.listdir(d)) if not f.startswith(".")]
+items = [{"file": f, "text": open(os.path.join(d, f), errors="ignore").read()} for f in sorted(os.listdir(d)) if not f.startswith(".")]
+for i in items:
+    if len(i["text"]) > 4000: i["text"] = "(This file is longer than 4000 characters, so it was not read. Apply nothing and log nothing for it.)"
 json.dump(items, open(out, "w"), indent=1)
 PY
 
-# 1. collect
 say "collect"
 timeout 2400 "$CRED" supabase-service-role-sunday=SUPABASE_SERVICE_ROLE_KEY stripe-restricted-readonly-taylorurl=STRIPE_API_KEY \
   -- python3 "$PIPE/collect.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("collect exited $?")
@@ -50,7 +51,6 @@ else
   ERRS=$(python3 -c 'import json,sys; e=json.load(open(sys.argv[1])).get("errors",{}); print("; ".join("%s: %s"%(k,str(v)[:160]) for k,v in e.items()))' "$RUN/digest.json")
   [ -n "$ERRS" ] && PROBLEMS+=("sources failed: $ERRS")
 
-  # 2. the Claude turn
   {
     printf '[SCHEDULED TASK %s]\n\n' "$ID"
     printf 'PIPELINE_RUN=%s\nToday is %s.\n\n' "$RUN" "$(date '+%A, %B %-d, %Y')"
@@ -69,24 +69,22 @@ else
   [ "$TURN" -ne 0 ] && PROBLEMS+=("Claude turn exited $TURN")
   case "$TURNLINE" in *attention*) PROBLEMS+=("${TURNLINE#ROUTINE-STATUS: attention }");; "") PROBLEMS+=("Claude turn printed no status line");; esac
 
-  # 3. rules
   say "validate"
   python3 "$PIPE/validate.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("leads.json was broken after the turn and was restored")
 fi
 
-# 3b. stale, by script after the turn and validate, so the turn never grades it.
+# Stale runs by script after the turn and validate, so the turn never grades it.
 #     Its own failure only skips this step.
 say "stale"
 STALE=$(python3 "$PIPE/pipelib.py" stale "$RUN" 2>&1)
 if [ $? -ne 0 ]; then LAST=${STALE##*$'\n'}; PROBLEMS+=("${LAST#stale: }"); fi
 printf '%s\n' "$STALE" >> "$LOG"
 
-# 4. what needs attention, written for the page (sends nothing)
+# What needs attention, written for the page (sends nothing).
 say "needs"
 printf '%s\n' "${PROBLEMS[@]}" | sed 's/^sources failed: //' > "$RUN/problems.txt"
 python3 "$PIPE/needs.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("needs.py failed; the report has no Needs you items")
 
-# 5. report
 say "report"
 SHOWN=0
   if python3 "$PIPE/build_report.py" --leads "$PIPE/leads.json" --needs "$RUN/needs.json" --out "$RUN/Pipeline Report.pdf" >> "$LOG" 2>&1 \
@@ -102,32 +100,26 @@ SHOWN=0
   fi
 
 if [ -s "$RUN/digest.json" ]; then
-  # 6. cursors, and the stale flags' dates once the report that shows them built
+  # The stale flags' dates are saved only once the report that shows them built.
   python3 - "$PIPE/state.json" "$RUN/cursors.json" "$STAMP" "$RUN/stale.json" "$SHOWN" <<'PY'
 import json, os, sys, time
 sp, cp, stamp, stp, shown = sys.argv[1:]
 st = json.load(open(sp)) if os.path.exists(sp) else {}
-st.pop("alerted", None)  # dead since 2026-11-04: nothing reads it
+st.pop("alerted", None)
 st.setdefault("cursors", {}).update(json.load(open(cp)) if os.path.exists(cp) else {})
 st["last_run"] = stamp; st["last_run_at"] = time.time()
 if shown == "1" and os.path.exists(stp):
     st["stale_listed"] = json.load(open(stp)).get("listed", {})
 tmp = sp + ".tmp"; json.dump(st, open(tmp, "w"), indent=1); os.replace(tmp, sp)
 PY
-  # An owner's answer counts as applied only once instructions_log names its file. One the turn
-  # skipped stays pending for the next run and is raised, so an answer is never filed away unread.
-  for f in $(python3 -c 'import json,sys; print(" ".join(i["file"] for i in json.load(open(sys.argv[1]))))' "$RUN/instructions.json"); do
-    if python3 - "$PIPE/leads.json" "$f" <<'PY'
-import json, sys
-log = json.load(open(sys.argv[1])).get("instructions_log") or []
-sys.exit(0 if any(sys.argv[2] in str(e.get("source", "")) for e in log if isinstance(e, dict)) else 1)
-PY
-    then
-      mv -f "$PIPE/instructions/pending/$f" "$PIPE/instructions/done/$STAMP-$f" 2>/dev/null
-    else
-      PROBLEMS+=("the owner's answer $f was not applied, so it stays pending for the next run")
-    fi
-  done
+  # An answer the turn skipped stays pending for the next run and is raised, so none is filed away unread.
+  if LEFT=$(python3 "$PIPE/pipelib.py" instructions "$RUN" "$PIPE/leads.json" 2>> "$LOG"); then
+    while IFS= read -r f; do
+      [ -n "$f" ] && PROBLEMS+=("the owner's answer $f")
+    done <<< "$LEFT"
+  else
+    PROBLEMS+=("the owner's answers could not be filed; any left in pending are read again next run")
+  fi
   find "$PIPE/runs" -mindepth 1 -maxdepth 1 -type d -mtime +45 -exec rm -rf {} + 2>/dev/null
 
 fi

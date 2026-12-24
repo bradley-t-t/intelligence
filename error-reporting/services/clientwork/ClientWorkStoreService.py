@@ -12,8 +12,6 @@ from pipelib import digits, has_money, load, save, MONEY, MAC, mac_up, publish  
 import pipelib as _pl   # noqa: E402
 import subprocess   # noqa: E402
 
-# The pipeline dropped ssh() and nomoney(drop_sentences) on Dec 1 when it stopped
-# using the Mac calendar; this routine still needs both, so they live here now.
 def ssh(cmd, inp=None, timeout=300, check=True):
     r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", MAC, cmd],
                        input=inp, capture_output=True, text=True, timeout=timeout)

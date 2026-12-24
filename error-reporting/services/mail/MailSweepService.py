@@ -5,7 +5,7 @@ and the server says when mail arrives, so junk is gone seconds after it lands.
 Junk goes to Deleted Messages, unread or not: everything in the Junk mailbox, and each new inbox message a
 bare model turn calls junk from its sender and subject. That turn has no tools and saves no session. Once a
 pass, read messages in the inbox move to Archive. iCloud erases Deleted Messages after a while.
-A message the owner puts back in the inbox stays there, and what he moves to Junk or puts back is shown to
+A message the owner puts back in the inbox stays there, and one moved to Junk or put back is shown to
 the model as an example. The server has no MOVE, so each message is copied, and its original is erased only
 once the server has named the copy it made. Only counts are printed, never a sender or a subject.
 Usage: MailSweepService.py [--check]; --check looks once, counts what is waiting and moves nothing.

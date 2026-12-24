@@ -9,9 +9,8 @@ from RoutineDeliverProseUtility import FENCE, named
 # Over the usage limit, `claude -p` prints only a zero-width space and exits 1; the reason is only
 # in its session transcript, so a blank turn's transcript is read for it.
 BLANK = re.compile(r"\A[\s\u200b\u200c\u200d\ufeff]*\Z")
-# Every wording the account's own limits are refused in. The monthly spend limit was missing on
-# 2026-12-10 and five routines read one limit as five broken routines, each with its own repair turn
-# hitting the same wall; a limit is one cause whatever period it is counted over.
+# Every wording the account's own limits are refused in, whatever period they count over: a wording missing here
+# reads one limit as many broken routines, each with its own repair turn.
 LIMIT_MESSAGE = re.compile(
     r"(hit your ((weekly|monthly|daily|session)\s+)?((usage|spend)\s+)?limit"
     r"|(usage|spend) limit reached|out of (usage|spend) limit)", re.I)
@@ -90,9 +89,8 @@ def verdict(routine, status, text, when=None):
         # exit and not only a blank one: the limit can land part-way through a turn that has already
         # printed, and then the exit alone reads as a routine that crashed.
         said = blocked(when if when is not None else time.time())
-        # A run the limit stopped is held by one cause outside the routine, so it is named for that
-        # cause and gets no repair turn: every repair turn would meet the same wall, as nine of them
-        # did on 2026-12-10. `over_limit` downstream reads this line.
+        # A run the limit stopped gets no repair turn, since every one would meet the same wall.
+        # `over_limit` downstream reads this line.
         limit = LIMIT_MESSAGE.search(said or "") or LIMIT_MESSAGE.search(text[-LIMIT_TAIL:])
         if limit:
             return "attention", ("Claude's usage limit is used up, so nothing can run: %s"
@@ -129,9 +127,8 @@ def newest_run_log(state_dir, routine):
 def printed_reason(log, routine):
     """The complaint the given run log printed itself, or "" when it printed none that can be read.
     A `.deliver.json` keeps a complaint as it stood when the sends ran out, which can be days older
-    than the newest run log: on 2026-12-13 offbox-watch's aged turn was handed a Dec 11 reason over
-    a Dec 13 log, and the two named different routines, two of them long past. A repair turn reads
-    the reason as the failure and the log as its evidence, so the two have to be one run."""
+    than the newest run log. A repair turn reads the reason as the failure and the log as its
+    evidence, so the two have to be one run."""
     try:
         text = Path(log).read_text(errors="replace")
     except OSError:

@@ -1,0 +1,1227 @@
+{
+  "ran": "2026-12-24",
+  "rules": {
+    "folders": 1,
+    "names": 1,
+    "migrations": 1,
+    "shared-state": 1,
+    "tests": 1,
+    "comments": 1,
+    "md-files": 1,
+    "what-stays-as-it-is": 1
+  },
+  "files": {
+    ".agents/Deploy.md": "71f65a04066c md-files:d4f4eb319924",
+    ".agents/Project.md": "711c9b1cdc3c md-files:2690ce928b91",
+    ".agents/Services.md": "8ea3ef808a67 md-files:fb0024cf07fb",
+    ".agents/Sites.md": "45b22ad8bbe8 md-files:9a222fc9bb4d",
+    "README.md": "8d22706763a4",
+    "deploy/deploy.sh": "121a0e6327c7 shared-state:901fe481be1b",
+    "deploy/routines-feed-check.py": "a53ff42375c6",
+    "desktop-upkeep/install.sh": "7674d8f1111c shared-state:02a153430cb8",
+    "desktop-upkeep/services/desktop/DesktopUpkeepService.py": "533a752e34c4 shared-state:2c74035eecc9",
+    "error-reporting/constants/clientwork/ClientWorkStyleConstants.py": "b3add1005bae",
+    "error-reporting/constants/errors/ErrorReporterConfig.py": "19448a30b415",
+    "error-reporting/constants/jobs/JobWatchConfig.py": "ca6439667410",
+    "error-reporting/constants/pipeline/PipelineReportStyleConstants.py": "d82d1e431d8a",
+    "error-reporting/constants/profiles/ProfileConfig.py": "b855c7e5ed01",
+    "error-reporting/constants/routines/RoutineDeliverConfig.py": "fbca7fe2e07d",
+    "error-reporting/constants/storage/StorageUpkeepConfig.py": "b16e4607ce1b",
+    "error-reporting/models/jobs/JobWatchCron.py": "09d2551dc53e",
+    "error-reporting/models/jobs/JobWatchResultRule.py": "57fe8475d889",
+    "error-reporting/services/checkouts/work-sync.sh": "0123be63a356",
+    "error-reporting/services/claude/ClaudeProbeApplyService.py": "543a9366f21f shared-state:7cc89f6dc64b",
+    "error-reporting/services/claude/ClaudeProbeArchiveService.py": "764ec7c6facf shared-state:bc868805daf9",
+    "error-reporting/services/claude/ClaudeProbeConnectorService.py": "d78960744819",
+    "error-reporting/services/claude/ClaudeProbeHookService.py": "4f40e77dff49",
+    "error-reporting/services/claude/ClaudeProbeHookWriteService.py": "c15258a5ebf7 shared-state:a6c581715d6f",
+    "error-reporting/services/claude/ClaudeProbeLoginService.py": "3b0d53db6805",
+    "error-reporting/services/claude/ClaudeProbeMachineService.py": "885264d311e5",
+    "error-reporting/services/claude/ClaudeProbeRestartService.py": "51b3ef31cdcc shared-state:793e61168ca5",
+    "error-reporting/services/claude/ClaudeProbeService.py": "f45a145f7bd1",
+    "error-reporting/services/claude/ClaudeProbeSetupListService.py": "60d19f49c056",
+    "error-reporting/services/claude/ClaudeProbeSetupWriteService.py": "9714d0ee492b shared-state:0a167c083f99",
+    "error-reporting/services/claude/ClaudeProbeVersionService.py": "4066cb25b238 shared-state:e9b18386e027",
+    "error-reporting/services/claude/ClaudeSyncAppService.py": "e19a52c91203",
+    "error-reporting/services/claude/ClaudeSyncEditService.py": "03ea76853974 shared-state:adeba6ebe4bf",
+    "error-reporting/services/claude/ClaudeSyncMainService.py": "5d7eebb53693",
+    "error-reporting/services/claude/ClaudeSyncRemoteService.py": "14b570c8c534",
+    "error-reporting/services/claude/ClaudeSyncService.py": "c49cd5d356ee",
+    "error-reporting/services/claude/ClaudeSyncSetupService.py": "40b74b1d0eca",
+    "error-reporting/services/claude/ClaudeSyncSkillListService.py": "b84caa82b898",
+    "error-reporting/services/claude/ClaudeSyncSkillsCopyService.py": "c765a6e4f242",
+    "error-reporting/services/claude/ClaudeSyncSkillsDoorService.py": "674ed24caea1",
+    "error-reporting/services/claude/ClaudeSyncSkipService.py": "a214b28e896c",
+    "error-reporting/services/claude/ClaudeSyncSourceService.py": "32354b723e83 shared-state:71d6d8cdc2c1",
+    "error-reporting/services/claude/ClaudeSyncStateService.py": "1383127279de",
+    "error-reporting/services/claude/ClaudeSyncVersionService.py": "33b601d3b7e1",
+    "error-reporting/services/claude/SessionOverdueService.py": "26e21d439097",
+    "error-reporting/services/claude/SkillListService.py": "487827c05fcf",
+    "error-reporting/services/claude/claude-sync-run.sh": "bdf17fc3fe48 shared-state:3390f47863eb",
+    "error-reporting/services/claude/claude-upkeep-run.sh": "0d12bd8c343c",
+    "error-reporting/services/claude/private-sync.sh": "b30c7ae06e7c",
+    "error-reporting/services/clients/ClientMonitorBillingService.py": "9215d5efb29c",
+    "error-reporting/services/clients/ClientMonitorService.py": "5d199f110f4e",
+    "error-reporting/services/clients/ClientMonitorSourceService.py": "344fb1ad0b2f",
+    "error-reporting/services/clientwork/ClientWorkClientsService.py": "2e1c63db966c",
+    "error-reporting/services/clientwork/ClientWorkCollectService.py": "88616900e46a shared-state:7539a0cd5ac7",
+    "error-reporting/services/clientwork/ClientWorkMacService.py": "f033f33abf9f",
+    "error-reporting/services/clientwork/ClientWorkNeedsService.py": "592aba2c4eae shared-state:4fbd5de40ac3",
+    "error-reporting/services/clientwork/ClientWorkReportService.py": "5439dbde6fc5 shared-state:ea849b617a53",
+    "error-reporting/services/clientwork/ClientWorkStoreService.py": "06087f218d86",
+    "error-reporting/services/clientwork/ClientWorkValidateService.py": "ac640589e171 shared-state:4a61711ebaf8",
+    "error-reporting/services/clientwork/client-work-catchup.sh": "c0b02e656bbf shared-state:8eab310333f3",
+    "error-reporting/services/clientwork/client-work-run.sh": "a921b3facc0f shared-state:4d4737d3ccc0",
+    "error-reporting/services/conventions/ConventionsRecountService.py": "b21974390a7c",
+    "error-reporting/services/conventions/PythonShadowService.py": "58ba10d37760",
+    "error-reporting/services/conventions/StalledRunsService.py": "62e9f9a61b90",
+    "error-reporting/services/credentials/CredentialService.py": "950de57d3ab7",
+    "error-reporting/services/credentials/cryptofort-mcp.sh": "43a4082f2030",
+    "error-reporting/services/devices/DeviceGuardProbeService.py": "0cf205740036",
+    "error-reporting/services/devices/DeviceGuardReviewedService.py": "2dfae5708b9b",
+    "error-reporting/services/devices/DeviceGuardService.py": "6d9c7b0b2808",
+    "error-reporting/services/devices/DeviceGuardTicketService.py": "bb639a313f60",
+    "error-reporting/services/devices/RemovedSweepService.py": "4dff43397ddc",
+    "error-reporting/services/devices/probe_linux.sh": "a1e9e35f72a6",
+    "error-reporting/services/devices/probe_mac.sh": "0adea2713ebb",
+    "error-reporting/services/disks/DiskCapActionService.py": "940d1113ee93 shared-state:25fc205d6402",
+    "error-reporting/services/disks/DiskCapCountService.py": "e01c4ee35411",
+    "error-reporting/services/disks/DiskCapMachineService.py": "b30c74900936 shared-state:732ef854b15e",
+    "error-reporting/services/disks/DiskCapMeasureService.py": "5a07ded6a57c",
+    "error-reporting/services/disks/DiskUpkeepCleanService.py": "11585f81b7d2 shared-state:d7eabbeac207",
+    "error-reporting/services/disks/DiskUpkeepFilingService.py": "4c402f955bad",
+    "error-reporting/services/disks/DiskUpkeepMachineService.py": "0bbc34d27ae0",
+    "error-reporting/services/disks/DiskUpkeepService.py": "9644f89f4ef7",
+    "error-reporting/services/disks/DiskUpkeepUnlistedService.py": "dbb68d1b6ee5",
+    "error-reporting/services/disks/FilingService.py": "2fe89e182762",
+    "error-reporting/services/disks/clean_linux.sh": "cab87246b197 shared-state:11f32112c364",
+    "error-reporting/services/disks/clean_mac.sh": "430c656dc8f0",
+    "error-reporting/services/errors/ErrorReporterFilterService.py": "4688e34b0e76",
+    "error-reporting/services/errors/ErrorReporterHistoryService.py": "f787ad46d721",
+    "error-reporting/services/errors/ErrorReporterService.py": "6fa5ec695fe2",
+    "error-reporting/services/errors/ErrorReporterVerdictService.py": "60a1d415e872",
+    "error-reporting/services/errors/ServerFeedReadingService.py": "15c13e6132a7",
+    "error-reporting/services/errors/ServerFeedRoutineService.py": "acb2cf356590 shared-state:77a65776cd18",
+    "error-reporting/services/errors/ServerFeedService.py": "530eb13d06b2",
+    "error-reporting/services/errors/StatusFeedService.py": "b4694b7e27f5",
+    "error-reporting/services/errors/error-monitor-run.sh": "7cc92c8829eb shared-state:7cf838d11ddf",
+    "error-reporting/services/errors/error-monitor-tick.sh": "41278d1f2ab8 shared-state:d10e677f8ccb",
+    "error-reporting/services/jobs/JobWatchFeedService.py": "4dfef986d8b2",
+    "error-reporting/services/jobs/JobWatchGitHubService.py": "76b24c9dfad3",
+    "error-reporting/services/jobs/JobWatchInstallService.py": "e42870aa57f3",
+    "error-reporting/services/jobs/JobWatchPgCronService.py": "f4b4cdfd2e79",
+    "error-reporting/services/jobs/JobWatchReadService.py": "75d36ef87562 shared-state:41f8449385a4",
+    "error-reporting/services/jobs/JobWatchResultLookService.py": "676139655efb",
+    "error-reporting/services/jobs/JobWatchResultService.py": "6c11247908c7",
+    "error-reporting/services/jobs/JobWatchResultTicketService.py": "81a6622e7bd9 shared-state:84fc49f485aa",
+    "error-reporting/services/jobs/JobWatchService.py": "cc6c95f5e6f8",
+    "error-reporting/services/jobs/JobWatchSiteService.py": "bd30750ec5f6",
+    "error-reporting/services/jobs/JobWatchSpeedService.py": "31c02dfbb4ce",
+    "error-reporting/services/jobs/JobWatchTicketService.py": "26c5d7bac4f5 shared-state:3cb48bf4e4c5",
+    "error-reporting/services/jobs/JobWatchVercelService.py": "dd639970a072 shared-state:217e3b495fbe",
+    "error-reporting/services/live/MacLivePullService.py": "3f699344e768",
+    "error-reporting/services/loops/loop-builder-run.sh": "c9b45f5caaa1 shared-state:979c5867eeda",
+    "error-reporting/services/mail/MailSweepService.py": "a53a45c0dd25",
+    "error-reporting/services/memory/MemoryPruneService.py": "308cd73429d5",
+    "error-reporting/services/memory/memory-prune-run.sh": "506c3978c79d",
+    "error-reporting/services/onetickbot/OneTickBotBuildService.py": "4b62f35e4c39 shared-state:0372271cc338",
+    "error-reporting/services/onetickbot/OneTickBotCopyService.py": "bd6c6e79b661",
+    "error-reporting/services/onetickbot/OneTickBotRemoteService.py": "dfbfd81449cb",
+    "error-reporting/services/onetickbot/OneTickBotStateService.py": "838e6ebc573e shared-state:510e103b0aa6",
+    "error-reporting/services/onetickbot/OneTickBotUpdateService.py": "2f78bdc9e27a shared-state:d725f90285ea",
+    "error-reporting/services/onetickbot/onetickbot-update-run.sh": "772243a88be5 shared-state:88871dac5a2f",
+    "error-reporting/services/onetickbot/onetickbot-update-tick.sh": "f608452b3c8e shared-state:98dacc9dd773",
+    "error-reporting/services/payments/PaymentLinkService.py": "0e8a306cf054",
+    "error-reporting/services/pipeline/PipelineAnswerService.py": "0473d377655e shared-state:1a4c67cf8252",
+    "error-reporting/services/pipeline/PipelineCollectService.py": "f53b79208246 shared-state:a6751e8efbf9",
+    "error-reporting/services/pipeline/PipelineIntakeService.py": "4df4470c7237 shared-state:e4aa95d167b2",
+    "error-reporting/services/pipeline/PipelineNeedsService.py": "8b5ed6fd77bb shared-state:dfc5f464d8ce",
+    "error-reporting/services/pipeline/PipelineReportChartService.py": "d1fce5f8d59a",
+    "error-reporting/services/pipeline/PipelineReportLeadsService.py": "92180debb9db",
+    "error-reporting/services/pipeline/PipelineReportOverviewService.py": "67785d812316",
+    "error-reporting/services/pipeline/PipelineReportPenService.py": "ac6fafb2f9d7",
+    "error-reporting/services/pipeline/PipelineReportService.py": "b1fcf2ad0919 shared-state:7da420798044",
+    "error-reporting/services/pipeline/PipelineStoreService.py": "0cfd391c3ff7 shared-state:945d7af856c9",
+    "error-reporting/services/pipeline/PipelineValidateService.py": "a731c6e38e5d shared-state:71ed73807b1b",
+    "error-reporting/services/pipeline/pipeline-run.sh": "9d39a77d5e74 shared-state:1e722a6d89f1",
+    "error-reporting/services/portfolio/PSISliceService.py": "e470d2281846",
+    "error-reporting/services/portfolio/portfolio-speed-scores-run.sh": "6c716e7c33af shared-state:5a78a4bb4bd0",
+    "error-reporting/services/reports/business-reports-run.sh": "8909194b2883",
+    "error-reporting/services/repos/RepoAutomergeUnblockService.py": "dd13a21fd5c2",
+    "error-reporting/services/repos/RepoCISyncService.py": "8f133f40bc8d",
+    "error-reporting/services/repos/RepoReportedVerifyService.py": "6a71b68984be shared-state:f039053a8517",
+    "error-reporting/services/repos/RepoSnapshotService.py": "bf046a1db026",
+    "error-reporting/services/repos/RepoUnlandedService.py": "e89bdd42d60a shared-state:7e427f063fbe",
+    "error-reporting/services/repos/repo-upkeep-run.sh": "3f93b98d1e9d shared-state:90bbabc76661",
+    "error-reporting/services/routines/RoutineDeliverMailService.py": "85cf4f81cb96",
+    "error-reporting/services/routines/RoutineDeliverRepairQueueService.py": "4ab5ef1a3c2f shared-state:ef36070945c5",
+    "error-reporting/services/routines/RoutineDeliverRepairRecordService.py": "bf8096c3688c",
+    "error-reporting/services/routines/RoutineDeliverRepairReportService.py": "4d5151793735 shared-state:49f3170ed703",
+    "error-reporting/services/routines/RoutineDeliverService.py": "9a9745fa511f shared-state:ed54a6c4352c",
+    "error-reporting/services/routines/RoutineDeliverSharedCauseService.py": "f341e421bfe1",
+    "error-reporting/services/routines/RoutineDeliverTicketCloseService.py": "395958c7c415 shared-state:b73ff3732279",
+    "error-reporting/services/routines/RoutineDeliverTicketFilingService.py": "3f1b6d989afa shared-state:f1c96afdab47",
+    "error-reporting/services/routines/RoutineDeliverTicketQueueService.py": "f8e643189d8a shared-state:d2cd3b190848",
+    "error-reporting/services/routines/RoutineDeliverTicketRecordService.py": "65380c7d4600 shared-state:64602f1367e2",
+    "error-reporting/services/routines/RoutineDeliverTicketSweepService.py": "cbe66f3ffbeb",
+    "error-reporting/services/routines/RoutineDeliverVerdictService.py": "5fd9bdfcf048",
+    "error-reporting/services/routines/RoutineIndexSaveService.py": "dca8bddd4e73",
+    "error-reporting/services/routines/RoutineLedgerService.py": "df129e5da969 shared-state:2c84e1a868e0",
+    "error-reporting/services/routines/RoutineLocalFirstService.py": "b6e3c37093a3",
+    "error-reporting/services/routines/RoutineModelService.py": "5bc6e95d6a1d",
+    "error-reporting/services/routines/RoutineNoteService.py": "c9fd8db29757",
+    "error-reporting/services/routines/RoutineOffboxCheckService.py": "2d776dfadd51",
+    "error-reporting/services/routines/RoutineOffboxHostService.py": "76e7b3ead56c",
+    "error-reporting/services/routines/RoutineOffboxNoteService.py": "f61985b942b1",
+    "error-reporting/services/routines/RoutineOffboxWatchService.py": "fa9bd46f3d1f",
+    "error-reporting/services/routines/RoutinePromptService.py": "1d4ad5b587bf",
+    "error-reporting/services/routines/RoutineRecapService.py": "e1d7d454b6a2",
+    "error-reporting/services/routines/RoutineResultBusinessReadService.py": "e478842c374e",
+    "error-reporting/services/routines/RoutineResultBusinessReportsService.py": "42d29eb345a8",
+    "error-reporting/services/routines/RoutineResultCommandService.py": "97ab75d8f3f6",
+    "error-reporting/services/routines/RoutineResultErrorMonitorService.py": "3a71f91913d6",
+    "error-reporting/services/routines/RoutineResultOneTickBotUpdateService.py": "d134d7f28248",
+    "error-reporting/services/routines/RoutineResultPortfolioSpeedService.py": "e7864d50e725",
+    "error-reporting/services/routines/RoutineResultRepoUpkeepService.py": "1d25a7819055",
+    "error-reporting/services/routines/RoutineResultService.py": "a4f88ce5a319",
+    "error-reporting/services/routines/RoutineResultSystemsDrawingsService.py": "3904abbd899d",
+    "error-reporting/services/routines/RoutineReviewCloudService.py": "7542c25e15b3 shared-state:7e566b361355",
+    "error-reporting/services/routines/RoutineReviewCountService.py": "3f6ba5af29ba",
+    "error-reporting/services/routines/RoutineReviewGuardService.py": "1da5293dbb31 shared-state:5ad951c187ff",
+    "error-reporting/services/routines/RoutineReviewLedgerService.py": "5830c514cdba",
+    "error-reporting/services/routines/RoutineReviewLessonService.py": "6dd845e85d33 shared-state:df118329d548",
+    "error-reporting/services/routines/RoutineReviewOpenService.py": "da5f6601e806",
+    "error-reporting/services/routines/RoutineReviewReleaseService.py": "bc858f354e20 shared-state:fd06d15d3e4a",
+    "error-reporting/services/routines/RoutineReviewService.py": "92db43ac4949 shared-state:a6ba8ac7ceb6",
+    "error-reporting/services/routines/RoutineReviewStateService.py": "1aae954f2703 shared-state:c19ca03fd16d",
+    "error-reporting/services/routines/RoutineReviewUsageService.py": "fef6b29a81c9",
+    "error-reporting/services/routines/RoutineReviewVerdictService.py": "f3c228707adc",
+    "error-reporting/services/routines/RoutineRunOutputService.py": "4d3683ef1d0b",
+    "error-reporting/services/routines/RoutineRunReportService.py": "80d0852ac42a shared-state:0bcbf837e394",
+    "error-reporting/services/routines/RoutineRunService.py": "c980a5ba0150 shared-state:cb5a8bafd76c",
+    "error-reporting/services/routines/RoutineSalvageService.py": "061fc4a3b239",
+    "error-reporting/services/routines/RoutineSharedHoldService.py": "7e7a49e9f0a9",
+    "error-reporting/services/routines/RoutineStatusLineService.py": "4f4b2a726c5c",
+    "error-reporting/services/routines/RoutineWatchdogCoverageService.py": "6711d14e0ae7",
+    "error-reporting/services/routines/RoutineWatchdogDeliverService.py": "9784adbd9fb9 shared-state:622159966939",
+    "error-reporting/services/routines/RoutineWatchdogGarminService.py": "d621c94bff01",
+    "error-reporting/services/routines/RoutineWatchdogLiveService.py": "8836928d6868",
+    "error-reporting/services/routines/RoutineWatchdogMacService.py": "9300e87a5f07",
+    "error-reporting/services/routines/RoutineWatchdogMissedService.py": "827cdc651fbc shared-state:9386a252c48e",
+    "error-reporting/services/routines/RoutineWatchdogRecordService.py": "1ca4db1c2618",
+    "error-reporting/services/routines/RoutineWatchdogService.py": "bc4250753133",
+    "error-reporting/services/routines/RoutineWatchdogSweepService.py": "f454c311ab16",
+    "error-reporting/services/routines/RoutineWatchdogTimerService.py": "f79210cd3019",
+    "error-reporting/services/routines/WaitGuardCountService.py": "640215eac437",
+    "error-reporting/services/routines/repair-git-guard.sh": "27007ed1bfc7",
+    "error-reporting/services/routines/routine-install.sh": "73c20f57bb99 shared-state:210f8d28e2d8",
+    "error-reporting/services/routines/routine-repair-sweep.sh": "f00abf36ac8f shared-state:78f2d32e0474",
+    "error-reporting/services/routines/routine-repair.sh": "0ef849745244 shared-state:68e44d9ab779",
+    "error-reporting/services/routines/routine-review-run.sh": "60ca799063d9 shared-state:180c3a7f3260",
+    "error-reporting/services/routines/tailscale-ensure.sh": "9aff75226a19",
+    "error-reporting/services/ship/ShipBehindService.py": "0b20c477cef2",
+    "error-reporting/services/ship/ShipJanitorGitService.py": "3e9ca33b6de9",
+    "error-reporting/services/ship/ShipJanitorHeadsService.py": "6eeed308aac2",
+    "error-reporting/services/ship/ShipJanitorReportService.py": "3497b5643b39",
+    "error-reporting/services/ship/ShipJanitorRescueService.py": "78342628407f",
+    "error-reporting/services/ship/ShipJanitorService.py": "034e6f73b168",
+    "error-reporting/services/ship/ShipWatchService.py": "f7d6f54c450d",
+    "error-reporting/services/ship/ship-janitor-run.sh": "44589becc03b",
+    "error-reporting/services/storage/StorageUpkeepCodeService.py": "b3f03310ffb9",
+    "error-reporting/services/storage/StorageUpkeepPostgresService.py": "14ef8f46ce4f",
+    "error-reporting/services/storage/StorageUpkeepReadService.py": "f39bf1e0607b",
+    "error-reporting/services/storage/StorageUpkeepSQLiteService.py": "65f197b377d9",
+    "error-reporting/services/storage/StorageUpkeepService.py": "5174374eedec",
+    "error-reporting/services/storage/StorageUpkeepTicketService.py": "0d5baac760b4",
+    "error-reporting/services/systems/CorrectionService.py": "ca9c3850842b shared-state:7e68f5db3daf",
+    "error-reporting/services/systems/ExtensionService.py": "3cfe4346cd2d",
+    "error-reporting/services/systems/LoopTicketService.py": "d35dfd1a709b",
+    "error-reporting/services/systems/RepeatService.py": "8e67eebb05e6",
+    "error-reporting/services/systems/SystemDrawingService.py": "551b0161d875 shared-state:be1a6218dfce",
+    "error-reporting/services/systems/SystemEngineService.py": "d0fdb81b2f4f shared-state:83ddc1f56e95",
+    "error-reporting/services/systems/SystemRegistryService.py": "3caa52e4b656",
+    "error-reporting/services/systems/SystemScheduleService.py": "860dcb417c72",
+    "error-reporting/services/systems/WorkChromeLookbackService.py": "86ab63baa82f",
+    "error-reporting/services/systems/owner-corrections-run.sh": "3d4e7dcfdd15 shared-state:4c0d20540d1a",
+    "error-reporting/services/systems/systems-judge-run.sh": "0c3066788b2d",
+    "error-reporting/services/tickets/StallService.py": "87141aeead8a shared-state:b8c6cc220ba2",
+    "error-reporting/services/tickets/TicketService.py": "d95a7ecdd4e2",
+    "error-reporting/services/uptime/HeartbeatService.py": "9bd36a68cb67",
+    "error-reporting/services/uptime/UptimeMonitorService.py": "62a7d95cdb30 shared-state:ec18c53b013a",
+    "error-reporting/services/usage/UsageCountCloudService.py": "505a013f662b",
+    "error-reporting/services/usage/UsageCountLedgerService.py": "f9f914aa1390",
+    "error-reporting/services/usage/UsageCountLimitService.py": "bd196b11d7c9",
+    "error-reporting/services/usage/UsageCountLocalModelService.py": "14ce25676d28",
+    "error-reporting/services/usage/UsageCountOwnerService.py": "a29d15131316",
+    "error-reporting/services/usage/UsageCountScanService.py": "60a78dd4e16c",
+    "error-reporting/services/usage/UsageCountService.py": "eb820fd091c4",
+    "error-reporting/services/writing/WritingCopyGateService.py": "4d078996cdf6",
+    "error-reporting/services/writing/WritingLandingService.py": "24b21edde1a3",
+    "error-reporting/services/writing/WritingPassService.py": "e90b69aec30f",
+    "error-reporting/services/writing/WritingRepoService.py": "3a92eeb5c1e9",
+    "error-reporting/services/writing/WritingScanService.js": "0ad4b735e4ba",
+    "error-reporting/services/writing/WritingScoreService.py": "00951429f784",
+    "error-reporting/utils/devices/DeviceGuardFindingUtility.py": "f022fe4361d5",
+    "error-reporting/utils/devices/DeviceGuardStatusUtility.py": "87d3267cce01",
+    "error-reporting/utils/errors/ErrorReporterMessageUtility.py": "77970656c22e",
+    "error-reporting/utils/jobs/JobWatchTextUtility.py": "3ac812dc92ed",
+    "error-reporting/utils/pipeline/PipelineReportPhraseUtility.py": "190a6f6b303d",
+    "error-reporting/utils/routines/RoutineDeliverComplaintUtility.py": "ea9f0e65d7db",
+    "error-reporting/utils/routines/RoutineDeliverProseUtility.py": "681272745995",
+    "supabase-cli-agent/install.sh": "632c912cae88",
+    "supabase-cli-agent/services/supabase/SupabaseCLIAgentService.py": "8db5a853b2c6"
+  },
+  "states": {
+    "the owner's private folder ~/.config/owner/intelligence on the Pi and both Macs": {
+      "writers": "error-reporting/services/claude/private-sync.sh",
+      "guard": "one flock for every start, error-reporting/services/claude/private-sync.sh:18; a file changed on both sides is held and that Mac sent nothing, error-reporting/services/claude/private-sync.sh:64; an answer or a copy cut short is refused, error-reporting/services/claude/private-sync.sh:57, error-reporting/services/claude/private-sync.sh:102; the swap is refused when a file or folder changed after it was taken, error-reporting/services/claude/private-sync.sh:103",
+      "verdict": "guarded"
+    },
+    "~/.claude/settings.json on each machine": {
+      "writers": "error-reporting/services/claude/ClaudeProbeApplyService.py, error-reporting/services/claude/ClaudeProbeHookWriteService.py",
+      "guard": "the write refuses when the bytes read have changed, error-reporting/services/claude/ClaudeProbeApplyService.py:58, error-reporting/services/claude/ClaudeProbeArchiveService.py:72",
+      "verdict": "guarded"
+    },
+    "setup files and CLAUDE.md under ~/.claude on each machine": {
+      "writers": "error-reporting/services/claude/ClaudeProbeSetupWriteService.py, error-reporting/services/claude/ClaudeProbeArchiveService.py",
+      "guard": "a file or section is written only over what was listed, error-reporting/services/claude/ClaudeProbeSetupWriteService.py:69, error-reporting/services/claude/ClaudeProbeSetupWriteService.py:96, and only while it still holds what was read, error-reporting/services/claude/ClaudeProbeArchiveService.py:72",
+      "verdict": "guarded"
+    },
+    "~/.claude/.credentials.json on the PC": {
+      "writers": "error-reporting/services/claude/ClaudeProbeLoginService.py",
+      "guard": "the replace is refused and the file read again when its bytes changed, error-reporting/services/claude/ClaudeProbeLoginService.py:80",
+      "verdict": "guarded"
+    },
+    "claude_desktop_config.json and mcp-user-tool-toggles.json": {
+      "writers": "error-reporting/services/claude/ClaudeProbeApplyService.py",
+      "guard": "written only with the app closed, error-reporting/services/claude/ClaudeProbeRestartService.py:169",
+      "verdict": "guarded"
+    },
+    "~/claude-sync/state.json": {
+      "writers": "error-reporting/services/claude/ClaudeSyncStateService.py",
+      "guard": "cron flock on claude-sync.lock, error-reporting/constants/devices/crontab.pi:13; a dry run never saves, error-reporting/services/claude/ClaudeSyncService.py:239",
+      "verdict": "one writer"
+    },
+    "~/claude-sync/source (files, manifest.json, agreed)": {
+      "writers": "error-reporting/services/claude/ClaudeSyncSourceService.py, error-reporting/services/claude/ClaudeSyncEditService.py",
+      "guard": "both write the Mac mini's own bytes, and a pruned agreed copy only makes an edit kept and raised, error-reporting/services/claude/ClaudeSyncEditService.py:97",
+      "verdict": "harmless"
+    },
+    "~/claude-sync/main.git": {
+      "writers": "error-reporting/services/claude/ClaudeSyncMainService.py",
+      "guard": "a refused fetch turns that run into report only, error-reporting/services/claude/ClaudeSyncSetupService.py:192",
+      "verdict": "harmless"
+    },
+    "~/.claude/state/claude-sync-archive and ~/.claude/backups/setup": {
+      "writers": "error-reporting/services/claude/ClaudeProbeArchiveService.py, error-reporting/services/claude/ClaudeProbeApplyService.py",
+      "guard": "cron flock, error-reporting/constants/devices/crontab.pi:13",
+      "verdict": "one writer"
+    },
+    "the Claude app and Claude Code installs": {
+      "writers": "error-reporting/services/claude/ClaudeProbeVersionService.py, error-reporting/services/claude/ClaudeProbeRestartService.py",
+      "guard": "both move to the newest version, and it is read back, error-reporting/services/claude/ClaudeProbeVersionService.py:150",
+      "verdict": "harmless"
+    },
+    "~/.cache/session-overdue notes": {
+      "writers": "error-reporting/services/claude/SessionOverdueService.py",
+      "guard": "the session is told once more to wrap up and nothing is lost, error-reporting/services/claude/SessionOverdueService.py:136",
+      "verdict": "harmless"
+    },
+    "~/routine-logs/session-overdue-latest.log": {
+      "writers": "error-reporting/services/claude/SessionOverdueService.py",
+      "guard": "cron flock, error-reporting/constants/devices/crontab.pi:13",
+      "verdict": "one writer"
+    },
+    "~/routine-logs/claude-sync.status.json, run logs and claude-sync-latest.log": {
+      "writers": "error-reporting/services/claude/claude-sync-run.sh",
+      "guard": "cron flock, error-reporting/constants/devices/crontab.pi:13",
+      "verdict": "one writer"
+    },
+    "~/routine-logs/claude-sync.deliver.json": {
+      "writers": "error-reporting/services/routines/RoutineDeliverTicketCloseService.py, error-reporting/services/routines/RoutineDeliverService.py, error-reporting/services/routines/RoutineDeliverRepairReportService.py",
+      "guard": "both only delete it, and one run ends in either the delete or the deliverer, error-reporting/services/routines/RoutineRunReportService.py:56",
+      "verdict": "harmless"
+    },
+    "the settings cache in owner_config": {
+      "writers": "error-reporting/constants/profiles/ProfileConfig.py",
+      "guard": "that one feed build fails and the next one rebuilds it, error-reporting/services/errors/StatusFeedService.py:466",
+      "verdict": "harmless"
+    },
+    "desktop-upkeep state.json on the Mac mini": {
+      "writers": "desktop-upkeep/services/desktop/DesktopUpkeepService.py",
+      "guard": "desktop-upkeep/install.sh:22",
+      "verdict": "one writer"
+    },
+    "~/Library/Logs/desktop-upkeep.log": {
+      "writers": "desktop-upkeep/services/desktop/DesktopUpkeepService.py, desktop-upkeep/install.sh",
+      "guard": "whole-line appends, desktop-upkeep/services/desktop/DesktopUpkeepService.py:144",
+      "verdict": "harmless"
+    },
+    "the Mac mini's screen saver and crash notice settings": {
+      "writers": "desktop-upkeep/services/desktop/DesktopUpkeepService.py",
+      "guard": "each pass sets the one wanted value, desktop-upkeep/services/desktop/DesktopUpkeepService.py:156",
+      "verdict": "harmless"
+    },
+    "the installed desktop_upkeep.py and its LaunchAgent": {
+      "writers": "desktop-upkeep/install.sh",
+      "guard": "Python has already read the script it runs, desktop-upkeep/install.sh:11",
+      "verdict": "harmless"
+    },
+    "the installed files on the Pi": {
+      "writers": "deploy/deploy.sh, error-reporting/services/routines/routine-install.sh",
+      "guard": "both install origin/main by rename, and the push reads each file back, deploy/deploy.sh:172",
+      "verdict": "harmless"
+    },
+    "the systemd units on the Pi": {
+      "writers": "deploy/deploy.sh, error-reporting/services/routines/routine-install.sh",
+      "guard": "both render the same origin/main, deploy/deploy.sh:231",
+      "verdict": "harmless"
+    },
+    "a ~/work checkout's branch and archive tags": {
+      "writers": "error-reporting/services/checkouts/work-sync.sh",
+      "guard": "only the speed-scores turn runs it, before its own edits and under that job's flock, error-reporting/constants/devices/crontab.pi:7",
+      "verdict": "one writer"
+    },
+    "~/client-monitor/state.json": {
+      "writers": "error-reporting/services/clients/ClientMonitorService.py",
+      "guard": "the cron line holds client-monitor.lock around the whole run, error-reporting/constants/devices/crontab.pi:12",
+      "verdict": "guarded"
+    },
+    "~/client-work/clients.json": {
+      "writers": "error-reporting/services/clientwork/ClientWorkClientsService.py",
+      "guard": "the list is read after every slow source, right before the write, error-reporting/services/clientwork/ClientWorkClientsService.py:242; milliseconds are left, because a text editor takes no lock",
+      "verdict": "guarded"
+    },
+    "~/client-work/requests.json": {
+      "writers": "error-reporting/services/clientwork/client-work-run.sh, error-reporting/services/clientwork/ClientWorkValidateService.py",
+      "guard": "both callers hold client-work.lock, error-reporting/services/reports/business-reports-run.sh:30 and error-reporting/services/clientwork/client-work-catchup.sh:74",
+      "verdict": "guarded"
+    },
+    "~/client-work/state.json cursors": {
+      "writers": "error-reporting/services/clientwork/client-work-run.sh",
+      "guard": "cursors are saved only when the turn exited 0, said ok and validate.py passed, error-reporting/services/clientwork/client-work-run.sh:108",
+      "verdict": "guarded"
+    },
+    "~/client-work/state.json catch-up count and last_delivered": {
+      "writers": "error-reporting/services/clientwork/client-work-run.sh, error-reporting/services/clientwork/client-work-catchup.sh",
+      "guard": "a lost count allows one more catch-up, last_delivered is not read, and a lost cursor only reads the same items again, which the turn dedupes; error-reporting/services/clientwork/client-work-catchup.sh:48 keeps it off the morning run",
+      "verdict": "harmless"
+    },
+    "~/client-work/instructions/pending and done": {
+      "writers": "error-reporting/services/pipeline/PipelineStoreService.py, error-reporting/services/clientwork/client-work-run.sh",
+      "guard": "a file moves to done only when the run added one more log entry with exactly its name as source and validate.py did not undo the change, error-reporting/services/pipeline/PipelineStoreService.py:190, and the whole file is still the text the turn was handed, error-reporting/services/pipeline/PipelineStoreService.py:197; one over 4000 characters is raised, never filed",
+      "verdict": "guarded"
+    },
+    "~/client-work/runs/<stamp> and backups": {
+      "writers": "error-reporting/services/clientwork/client-work-run.sh, error-reporting/services/clientwork/ClientWorkCollectService.py, error-reporting/services/clientwork/ClientWorkNeedsService.py, error-reporting/services/clientwork/ClientWorkValidateService.py, error-reporting/services/clientwork/ClientWorkReportService.py",
+      "guard": "the stamp, error-reporting/services/clientwork/client-work-run.sh:10",
+      "verdict": "one writer"
+    },
+    "~/routine-logs/client-work.status.json, client-work.prompt and client-work-latest.log": {
+      "writers": "error-reporting/services/clientwork/client-work-run.sh",
+      "guard": "client-work.lock, error-reporting/services/clientwork/client-work-catchup.sh:74",
+      "verdict": "guarded"
+    },
+    "~/routine-logs/conventions-recount.json": {
+      "writers": "error-reporting/services/conventions/ConventionsRecountService.py",
+      "guard": "the repo is raised as unread again at once and the message says to take it out, error-reporting/services/conventions/ConventionsRecountService.py:82; two recounts are held apart by error-reporting/constants/devices/crontab.pi:34",
+      "verdict": "harmless"
+    },
+    "~/file-conventions/repos": {
+      "writers": "error-reporting/services/conventions/ConventionsRecountService.py",
+      "guard": "conventions-recount.lock, error-reporting/constants/devices/crontab.pi:34; every copy can be cloned again",
+      "verdict": "guarded"
+    },
+    "conventions tickets": {
+      "writers": "error-reporting/services/conventions/ConventionsRecountService.py",
+      "guard": "conventions-recount.lock, error-reporting/constants/devices/crontab.pi:34",
+      "verdict": "guarded"
+    },
+    "stalled-run tickets": {
+      "writers": "error-reporting/services/conventions/StalledRunsService.py",
+      "guard": "stalled-runs.lock, error-reporting/constants/devices/crontab.pi:35",
+      "verdict": "guarded"
+    },
+    "~/device-guard/state.json": {
+      "writers": "error-reporting/services/devices/DeviceGuardService.py",
+      "guard": "one flock over the read, the change and the write, error-reporting/services/devices/DeviceGuardService.py:232",
+      "verdict": "guarded"
+    },
+    "~/device-guard/removed-state.json and its ticket": {
+      "writers": "error-reporting/services/devices/RemovedSweepService.py",
+      "guard": "the only caller, error-reporting/services/devices/DeviceGuardService.py:169",
+      "verdict": "one writer"
+    },
+    "Device Guard review ticket": {
+      "writers": "error-reporting/services/devices/DeviceGuardTicketService.py",
+      "guard": "called inside the guard's lock, error-reporting/services/devices/DeviceGuardService.py:232",
+      "verdict": "guarded"
+    },
+    "device-guard-probe.ps1 on the PC": {
+      "writers": "error-reporting/services/devices/DeviceGuardProbeService.py",
+      "guard": "run inside the guard's lock, error-reporting/services/devices/DeviceGuardService.py:232",
+      "verdict": "guarded"
+    },
+    "~/pipeline/instructions/pending/": {
+      "writers": "error-reporting/services/pipeline/PipelineAnswerService.py, error-reporting/services/pipeline/PipelineStoreService.py, error-reporting/services/pipeline/pipeline-run.sh",
+      "guard": "a file moves to done only when the run added one more log entry with exactly its name as source and validate.py did not undo the change, error-reporting/services/pipeline/PipelineStoreService.py:190, and the whole file is still the text the turn was handed, error-reporting/services/pipeline/PipelineStoreService.py:197; one over 4000 characters is raised, never filed; each new answer has its own name to the microsecond, error-reporting/services/pipeline/PipelineAnswerService.py:105",
+      "verdict": "guarded"
+    },
+    "one ticket per error fingerprint (tickets table)": {
+      "writers": "error-reporting/services/errors/ErrorReporterService.py",
+      "guard": "FILING, claimed under LOCK before the lookup, error-reporting/services/errors/ErrorReporterService.py:58",
+      "verdict": "guarded"
+    },
+    "report cooldown DEDUPE": {
+      "writers": "error-reporting/services/errors/ErrorReporterService.py",
+      "guard": "LOCK covers the threads, error-reporting/services/errors/ErrorReporterService.py:186, and the mark is made only past the cap check, error-reporting/services/errors/ErrorReporterService.py:212",
+      "verdict": "guarded"
+    },
+    "PER_IP and GLOBAL_SENDS": {
+      "writers": "error-reporting/services/errors/ErrorReporterService.py",
+      "guard": "LOCK, error-reporting/services/errors/ErrorReporterService.py:186",
+      "verdict": "guarded"
+    },
+    "~/error-reporter/history.json": {
+      "writers": "error-reporting/services/errors/ErrorReporterHistoryService.py",
+      "guard": "HISTORY_LOCK over read and write, error-reporting/services/errors/ErrorReporterHistoryService.py:36",
+      "verdict": "guarded"
+    },
+    "~/error-reporter/dismissed.json": {
+      "writers": "error-reporting/services/errors/ErrorReporterVerdictService.py",
+      "guard": "DISMISSED_LOCK over read and write, error-reporting/services/errors/ErrorReporterVerdictService.py:78",
+      "verdict": "guarded"
+    },
+    "status feed _public_lines": {
+      "writers": "error-reporting/services/errors/StatusFeedService.py",
+      "guard": "a failed read returns before the store, error-reporting/services/errors/StatusFeedService.py:84",
+      "verdict": "guarded"
+    },
+    "status feed _cache": {
+      "writers": "error-reporting/services/errors/StatusFeedService.py",
+      "guard": "_lock, error-reporting/services/errors/StatusFeedService.py:431; an older body landing last is replaced within 120 s",
+      "verdict": "guarded"
+    },
+    "~/error-reporter/status-cache.json and its storage mirror": {
+      "writers": "error-reporting/services/errors/StatusFeedService.py",
+      "guard": "rebuilt whole every 120 s, error-reporting/services/errors/StatusFeedService.py:410; the file is read only after a restart",
+      "verdict": "harmless"
+    },
+    "server feed _cache": {
+      "writers": "error-reporting/services/errors/ServerFeedService.py",
+      "guard": "_lock, error-reporting/services/errors/ServerFeedService.py:188; both bodies are fresh readings",
+      "verdict": "guarded"
+    },
+    "PAUSE_CACHE": {
+      "writers": "error-reporting/services/errors/ErrorReporterFilterService.py",
+      "guard": "a repeat probe gives the same answer, error-reporting/services/errors/ErrorReporterFilterService.py:78",
+      "verdict": "harmless"
+    },
+    "~/routine-logs/error-monitor.lock and the other routine locks there": {
+      "writers": "error-reporting/services/errors/error-monitor-tick.sh, error-reporting/services/errors/ServerFeedRoutineService.py, error-reporting/services/disks/clean_linux.sh",
+      "guard": "the clean leaves every *.lock in ~/routine-logs, error-reporting/services/disks/clean_linux.sh:28,error-reporting/services/disks/clean_linux.sh:31",
+      "verdict": "guarded"
+    },
+    "~/routine-logs/error-monitor.tick.json": {
+      "writers": "error-reporting/services/errors/error-monitor-tick.sh",
+      "guard": "the next tick rewrites it whole, error-reporting/services/errors/error-monitor-tick.sh:87",
+      "verdict": "harmless"
+    },
+    "~/routine-logs/error-monitor prompt, log, status and latest link": {
+      "writers": "error-reporting/services/errors/error-monitor-run.sh",
+      "guard": "the tick's flock, error-reporting/services/errors/error-monitor-tick.sh:99, whose file the clean leaves, error-reporting/services/disks/clean_linux.sh:31",
+      "verdict": "guarded"
+    },
+    "~/disk-upkeep/state.json and ~/routine-logs/disk-upkeep.log": {
+      "writers": "error-reporting/services/disks/DiskUpkeepService.py",
+      "guard": "flock over the whole run, error-reporting/services/disks/DiskUpkeepService.py:280; each thread writes only its own machine's entry",
+      "verdict": "guarded"
+    },
+    "a person's folders on the Macs and the PC, filled by filing": {
+      "writers": "error-reporting/services/disks/FilingService.py",
+      "guard": "rename_new refuses a taken name, error-reporting/services/disks/FilingService.py:92",
+      "verdict": "guarded"
+    },
+    "~/.claude/state/filing.log": {
+      "writers": "error-reporting/services/disks/FilingService.py",
+      "guard": "one short appended line per move, error-reporting/services/disks/FilingService.py:113",
+      "verdict": "harmless"
+    },
+    "logs trimmed to their cap": {
+      "writers": "error-reporting/services/disks/DiskCapActionService.py",
+      "guard": "the second open check, error-reporting/services/disks/DiskCapActionService.py:152, leaves a gap that can lose a log line",
+      "verdict": "harmless"
+    },
+    "~/Archives/caps-<date>": {
+      "writers": "error-reporting/services/disks/DiskCapActionService.py",
+      "guard": "a second move finds the item gone, error-reporting/services/disks/DiskCapActionService.py:181",
+      "verdict": "harmless"
+    },
+    "is_open's list _OPEN": {
+      "writers": "error-reporting/services/disks/DiskCapActionService.py",
+      "guard": "error-reporting/services/disks/DiskCapMachineService.py:49",
+      "verdict": "one writer"
+    },
+    "disk-upkeep-clean.ps1 and disk-upkeep-caps.py on the PC": {
+      "writers": "error-reporting/services/disks/DiskUpkeepCleanService.py, error-reporting/services/disks/DiskCapMachineService.py",
+      "guard": "the run's flock, error-reporting/services/disks/DiskUpkeepService.py:280",
+      "verdict": "guarded"
+    },
+    "~/job-watch/results-state.json": {
+      "writers": "error-reporting/services/jobs/JobWatchResultService.py",
+      "guard": "whole pass under job-watch.lock, error-reporting/constants/devices/crontab.pi:31",
+      "verdict": "guarded"
+    },
+    "~/job-watch/readings.json": {
+      "writers": "error-reporting/services/jobs/JobWatchResultService.py",
+      "guard": "whole pass under systems-drawings-check.lock, error-reporting/constants/devices/crontab.pi:27",
+      "verdict": "guarded"
+    },
+    "Job Watch module variables WATCHED, JUDGED_FROM, waited": {
+      "writers": "error-reporting/services/jobs/JobWatchVercelService.py, error-reporting/services/jobs/JobWatchTicketService.py, error-reporting/services/jobs/JobWatchReadService.py",
+      "guard": "error-reporting/services/jobs/JobWatchService.py:44",
+      "verdict": "one writer"
+    },
+    "tickets with a (job:...) title": {
+      "writers": "error-reporting/services/jobs/JobWatchTicketService.py, error-reporting/services/jobs/JobWatchResultTicketService.py, error-reporting/services/tickets/StallService.py",
+      "guard": "only Job Watch opens these titles or writes their body, under job-watch.lock (error-reporting/constants/devices/crontab.pi:31); labels change in one database call (error-reporting/services/tickets/TicketService.py:251); a dropped claim repeats nothing because one Error Monitor turn runs at a time (error-reporting/services/errors/error-monitor-tick.sh:99)",
+      "verdict": "harmless"
+    },
+    "in-progress label on a loop ticket": {
+      "writers": "error-reporting/services/loops/loop-builder-run.sh, error-reporting/constants/loops/loop-builder.prompt.txt",
+      "guard": "whole run under loop-builder.lock, error-reporting/constants/devices/crontab.pi:32; a tooling ticket is left to the Error Monitor, error-reporting/services/loops/loop-builder-run.sh:67",
+      "verdict": "guarded"
+    },
+    "~/loop-builder checkout, idle-since and loop-builder.fetch-failing": {
+      "writers": "error-reporting/services/loops/loop-builder-run.sh",
+      "guard": "whole run under loop-builder.lock, error-reporting/constants/devices/crontab.pi:32",
+      "verdict": "guarded"
+    },
+    "~/voice-assistant/data/live-mac.json": {
+      "writers": "error-reporting/services/live/MacLivePullService.py",
+      "guard": "each side has its own temp file and an older pull is refused, error-reporting/services/live/MacLivePullService.py:263; what still slips through is one picture that the next push replaces a minute later",
+      "verdict": "harmless"
+    },
+    "~/voice-assistant/data/live-mac-reach.json": {
+      "writers": "error-reporting/services/live/MacLivePullService.py",
+      "guard": "whole run under mac-live-pull.lock, error-reporting/constants/devices/crontab.pi:33",
+      "verdict": "guarded"
+    },
+    "~/voice-assistant/data/live-mac-pulls.json": {
+      "writers": "error-reporting/services/live/MacLivePullService.py",
+      "guard": "whole run under mac-live-pull.lock, error-reporting/constants/devices/crontab.pi:33",
+      "verdict": "guarded"
+    },
+    "~/icloud-mail/state.json": {
+      "writers": "error-reporting/services/mail/MailSweepService.py",
+      "guard": "whole pass under icloud-mail-sweep.lock, error-reporting/constants/devices/crontab.pi:40",
+      "verdict": "guarded"
+    },
+    "iCloud mailboxes": {
+      "writers": "error-reporting/services/mail/MailSweepService.py",
+      "guard": "messages are named by UID, and only those the server says it copied are erased, error-reporting/services/mail/MailSweepService.py:126",
+      "verdict": "guarded"
+    },
+    "~/memory-prune/work, pulled.json and last-done": {
+      "writers": "error-reporting/services/memory/MemoryPruneService.py",
+      "guard": "whole run under memory-prune.lock, error-reporting/constants/devices/crontab.pi:28",
+      "verdict": "guarded"
+    },
+    "memory notes on the Mac mini": {
+      "writers": "error-reporting/services/memory/MemoryPruneService.py",
+      "guard": "every file the job touches is checked before the first write, a changed one holds back its whole folder, error-reporting/services/memory/MemoryPruneService.py:102, and the week is marked done only when nothing was left, error-reporting/services/memory/MemoryPruneService.py:246",
+      "verdict": "guarded"
+    },
+    "~/onetickbot-update state.json, repo and dist": {
+      "writers": "error-reporting/services/onetickbot/OneTickBotStateService.py, error-reporting/services/onetickbot/OneTickBotBuildService.py",
+      "guard": "the tick and the pass it starts hold one lock, error-reporting/services/onetickbot/onetickbot-update-tick.sh:7",
+      "verdict": "guarded"
+    },
+    "main in the OneTickBot origin": {
+      "writers": "error-reporting/services/onetickbot/OneTickBotBuildService.py",
+      "guard": "the push is not forced, so git refuses it when main moved, error-reporting/services/onetickbot/OneTickBotBuildService.py:165",
+      "verdict": "guarded"
+    },
+    "OneTickBot.jar on the Mac and the PC": {
+      "writers": "error-reporting/services/onetickbot/OneTickBotCopyService.py",
+      "guard": "the pass holds the update lock, error-reporting/services/onetickbot/onetickbot-update-tick.sh:7",
+      "verdict": "guarded"
+    },
+    "~/routine-logs/onetickbot-update.tick.json, onetickbot-update.status.json and onetickbot-update-latest.log": {
+      "writers": "error-reporting/services/onetickbot/OneTickBotUpdateService.py, error-reporting/services/onetickbot/onetickbot-update-run.sh, error-reporting/services/onetickbot/onetickbot-update-tick.sh",
+      "guard": "the update lock, error-reporting/services/onetickbot/onetickbot-update-tick.sh:7",
+      "verdict": "guarded"
+    },
+    "~/routine-logs/deliver.log": {
+      "writers": "error-reporting/services/onetickbot/onetickbot-update-run.sh, error-reporting/services/routines/routine-repair-sweep.sh, error-reporting/services/routines/RoutineWatchdogDeliverService.py, error-reporting/services/routines/RoutineRunReportService.py, error-reporting/services/routines/routine-review-run.sh, error-reporting/services/repos/repo-upkeep-run.sh, error-reporting/services/errors/error-monitor-run.sh, error-reporting/services/portfolio/portfolio-speed-scores-run.sh, error-reporting/services/claude/claude-sync-run.sh, error-reporting/services/routines/routine-repair.sh",
+      "guard": "every writer appends, so no line replaces another, error-reporting/services/onetickbot/onetickbot-update-run.sh:35",
+      "verdict": "harmless"
+    },
+    "~/.claude/.credentials.json on the Pi": {
+      "writers": "error-reporting/services/claude/ClaudeProbeLoginService.py",
+      "guard": "the hourly run gets its token from the vault and never starts it (error-reporting/constants/devices/crontab.pi:31), and a lost Claude login is filed again within the hour (error-reporting/services/claude/ClaudeProbeLoginService.py:55); no losing order can be written from this repo's code, and the refresher is judged with the sunday repo",
+      "verdict": "harmless"
+    },
+    "Stripe checkout for one prospect": {
+      "writers": "error-reporting/services/payments/PaymentLinkService.py",
+      "guard": "each run is a person asking for a link, and nothing is charged until one is paid, error-reporting/services/payments/PaymentLinkService.py:212",
+      "verdict": "harmless"
+    },
+    "~/routine-logs/<routine>.repair.json (the one repair slot)": {
+      "writers": "error-reporting/services/routines/RoutineDeliverRepairQueueService.py",
+      "guard": "repair_slot, error-reporting/services/routines/RoutineDeliverRepairQueueService.py:47, over the check and the claim in take_slot, error-reporting/services/routines/RoutineDeliverRepairQueueService.py:62, the dispatch write and release_slot, error-reporting/services/routines/RoutineDeliverRepairQueueService.py:78, which drops only the record its caller read",
+      "verdict": "guarded"
+    },
+    "~/routine-logs/<routine>.queued.json": {
+      "writers": "error-reporting/services/routines/RoutineDeliverRepairQueueService.py, error-reporting/services/routines/RoutineDeliverService.py, error-reporting/services/routines/RoutineDeliverTicketCloseService.py",
+      "guard": "repair_slot, error-reporting/services/routines/RoutineDeliverRepairQueueService.py:47, over queue and drain; the last two writers are a clean run's single unlink, which decides nothing from a read",
+      "verdict": "guarded"
+    },
+    "~/routine-logs/shared-hold.json": {
+      "writers": "error-reporting/services/routines/RoutineSharedHoldService.py",
+      "guard": "_held, error-reporting/services/routines/RoutineSharedHoldService.py:56, a flock on shared-hold.json.lock over every read and the write it decides",
+      "verdict": "guarded"
+    },
+    "~/routine-logs/<routine>.deliver.json": {
+      "writers": "error-reporting/services/routines/RoutineDeliverService.py, error-reporting/services/routines/RoutineDeliverRepairReportService.py, error-reporting/services/routines/RoutineDeliverTicketCloseService.py",
+      "guard": "none needed: the fixed record written at error-reporting/services/routines/RoutineDeliverRepairReportService.py:174 holds the same complaint for the day anyway and a clean run ends both, error-reporting/services/routines/RoutineDeliverTicketCloseService.py:283",
+      "verdict": "harmless"
+    },
+    "~/routine-logs/<routine>.tried.json": {
+      "writers": "error-reporting/services/routines/RoutineDeliverRepairReportService.py",
+      "guard": "error-reporting/services/routines/RoutineDeliverRepairReportService.py:147",
+      "verdict": "one writer"
+    },
+    "~/routine-logs/<routine>.fixed.json": {
+      "writers": "error-reporting/services/routines/RoutineDeliverRepairReportService.py, error-reporting/services/routines/RoutineDeliverTicketCloseService.py",
+      "guard": "none needed: an entry put back ages out by error-reporting/services/routines/RoutineDeliverRepairRecordService.py:58 and the next clean run removes it, error-reporting/services/routines/RoutineDeliverTicketCloseService.py:283",
+      "verdict": "harmless"
+    },
+    "~/routine-logs/<routine>.ticket.json": {
+      "writers": "error-reporting/services/routines/RoutineDeliverTicketRecordService.py, error-reporting/services/routines/RoutineDeliverTicketCloseService.py, error-reporting/services/routines/RoutineReviewGuardService.py, error-reporting/services/routines/RoutineDeliverTicketFilingService.py",
+      "guard": "<routine>.records.lock over every read and write (error-reporting/services/routines/RoutineDeliverTicketRecordService.py:76, held at error-reporting/services/routines/RoutineDeliverTicketRecordService.py:106, error-reporting/services/routines/RoutineDeliverTicketRecordService.py:128, error-reporting/services/routines/RoutineDeliverTicketCloseService.py:49 and error-reporting/services/routines/RoutineReviewGuardService.py:156); a reason is widened from the record as it stands under that lock",
+      "verdict": "guarded"
+    },
+    "open repair tickets on GitHub": {
+      "writers": "error-reporting/services/routines/RoutineDeliverTicketFilingService.py, error-reporting/services/routines/RoutineDeliverTicketCloseService.py, error-reporting/services/routines/RoutineDeliverTicketQueueService.py",
+      "guard": "none needed: the older duplicate is closed on the next delivery, error-reporting/services/routines/RoutineDeliverTicketCloseService.py:25",
+      "verdict": "harmless"
+    },
+    "~/routine-logs/repair-runner.log": {
+      "writers": "error-reporting/services/routines/RoutineDeliverRepairQueueService.py",
+      "guard": "none needed: opened for append and nothing reads a count from it",
+      "verdict": "harmless"
+    },
+    "~/pipeline/leads.json": {
+      "writers": "error-reporting/services/pipeline/PipelineIntakeService.py, error-reporting/services/pipeline/PipelineValidateService.py, error-reporting/services/pipeline/pipeline-run.sh, error-reporting/services/pipeline/PipelineStoreService.py",
+      "guard": "one lock over the whole of each: error-reporting/constants/devices/crontab.pi:14 and error-reporting/services/reports/business-reports-run.sh:31 both hold pipeline.lock",
+      "verdict": "guarded"
+    },
+    "~/pipeline/state.json": {
+      "writers": "error-reporting/services/pipeline/PipelineIntakeService.py, error-reporting/services/pipeline/pipeline-run.sh",
+      "guard": "pipeline.lock, error-reporting/constants/devices/crontab.pi:14 and error-reporting/services/reports/business-reports-run.sh:31",
+      "verdict": "guarded"
+    },
+    "~/pipeline/backups/": {
+      "writers": "error-reporting/services/pipeline/PipelineIntakeService.py, error-reporting/services/pipeline/pipeline-run.sh",
+      "guard": "pipeline.lock, error-reporting/constants/devices/crontab.pi:14 and error-reporting/services/reports/business-reports-run.sh:31",
+      "verdict": "guarded"
+    },
+    "~/pipeline/speech.cursor": {
+      "writers": "error-reporting/services/pipeline/PipelineAnswerService.py",
+      "guard": "error-reporting/services/pipeline/pipeline-run.sh:35",
+      "verdict": "one writer"
+    },
+    "~/pipeline/runs/<stamp>/": {
+      "writers": "error-reporting/services/pipeline/PipelineCollectService.py, error-reporting/services/pipeline/PipelineNeedsService.py, error-reporting/services/pipeline/PipelineValidateService.py, error-reporting/services/pipeline/pipeline-run.sh, error-reporting/services/pipeline/PipelineStoreService.py",
+      "guard": "error-reporting/services/pipeline/pipeline-run.sh:12",
+      "verdict": "one writer"
+    },
+    "Pipeline Report.pdf and ~/pipeline/runs/intake-report.pdf": {
+      "writers": "error-reporting/services/pipeline/PipelineReportService.py, error-reporting/services/pipeline/PipelineStoreService.py",
+      "guard": "pipeline.lock, error-reporting/constants/devices/crontab.pi:14 and error-reporting/services/reports/business-reports-run.sh:31",
+      "verdict": "guarded"
+    },
+    "~/routine-logs/pipeline.prompt, pipeline.status.json and pipeline-latest.log": {
+      "writers": "error-reporting/services/pipeline/pipeline-run.sh",
+      "guard": "error-reporting/services/reports/business-reports-run.sh:31",
+      "verdict": "one writer"
+    },
+    "~/work/psi-scratch-<day>.jsonl": {
+      "writers": "error-reporting/services/portfolio/PSISliceService.py",
+      "guard": "write_lock, error-reporting/services/portfolio/PSISliceService.py:180; one routine runs the slices in turn, error-reporting/constants/devices/crontab.pi:7",
+      "verdict": "guarded"
+    },
+    "PSISliceService.py RateLimiter.hits": {
+      "writers": "error-reporting/services/portfolio/PSISliceService.py",
+      "guard": "error-reporting/services/portfolio/PSISliceService.py:140",
+      "verdict": "guarded"
+    },
+    "PSISliceService.py PAUSED and fatal_reason": {
+      "writers": "error-reporting/services/portfolio/PSISliceService.py",
+      "guard": "none needed: one append and one setdefault, each a single step, read after the threads join",
+      "verdict": "harmless"
+    },
+    "~/routine-logs/portfolio-speed-scores.prompt, .status.json and -latest.log": {
+      "writers": "error-reporting/services/portfolio/portfolio-speed-scores-run.sh",
+      "guard": "error-reporting/constants/devices/crontab.pi:7",
+      "verdict": "one writer"
+    },
+    "~/repo-upkeep/state.json": {
+      "writers": "error-reporting/services/repos/RepoSnapshotService.py",
+      "guard": "error-reporting/constants/devices/crontab.pi:11",
+      "verdict": "one writer"
+    },
+    "~/repo-upkeep/changes.json": {
+      "writers": "error-reporting/services/repos/RepoSnapshotService.py",
+      "guard": "error-reporting/constants/devices/crontab.pi:11",
+      "verdict": "one writer"
+    },
+    "~/repo-upkeep/reported-prs.md": {
+      "writers": "error-reporting/services/repos/RepoReportedVerifyService.py, error-reporting/services/repos/repo-upkeep-run.sh",
+      "guard": "error-reporting/services/repos/repo-upkeep-run.sh:174",
+      "verdict": "one writer"
+    },
+    "~/repo-upkeep/reported-branches.md and reported-checks.md": {
+      "writers": "error-reporting/services/repos/RepoUnlandedService.py, error-reporting/services/repos/repo-upkeep-run.sh",
+      "guard": "error-reporting/services/repos/repo-upkeep-run.sh:179",
+      "verdict": "one writer"
+    },
+    "~/repo-upkeep/settled.tsv and unlanded-cache.json": {
+      "writers": "error-reporting/services/repos/RepoUnlandedService.py",
+      "guard": "error-reporting/constants/devices/crontab.pi:11",
+      "verdict": "one writer"
+    },
+    "~/routine-logs/repo-upkeep logs, prompt and status files": {
+      "writers": "error-reporting/services/repos/RepoReportedVerifyService.py, error-reporting/services/repos/repo-upkeep-run.sh",
+      "guard": "error-reporting/constants/devices/crontab.pi:11",
+      "verdict": "one writer"
+    },
+    "a branch on GitHub back under its deleted head": {
+      "writers": "error-reporting/services/repos/RepoUnlandedService.py",
+      "guard": "none needed: the commit is still in the checkout that pushed it and its next push puts the branch back",
+      "verdict": "harmless"
+    },
+    "fix/ci-caller-sync branches and pull requests on GitHub": {
+      "writers": "error-reporting/services/repos/RepoCISyncService.py",
+      "guard": "error-reporting/constants/devices/crontab.pi:11",
+      "verdict": "one writer"
+    },
+    "auto-merge and parked runs on pull requests": {
+      "writers": "error-reporting/services/repos/RepoAutomergeUnblockService.py",
+      "guard": "none needed: the merge waits for the required check on the new head",
+      "verdict": "harmless"
+    },
+    "~/routine-logs/ticket-history.jsonl": {
+      "writers": "error-reporting/services/routines/RoutineDeliverTicketRecordService.py, error-reporting/services/routines/RoutineReviewGuardService.py",
+      "guard": "ticket-history.jsonl.lock held by every writer (error-reporting/services/routines/RoutineDeliverTicketRecordService.py:146, error-reporting/services/routines/RoutineReviewGuardService.py:117)",
+      "verdict": "guarded"
+    },
+    "~/routine-usage/local-first.jsonl": {
+      "writers": "error-reporting/services/routines/RoutineLocalFirstService.py",
+      "guard": "local-first.jsonl.lock over the read and the write (error-reporting/services/routines/RoutineLocalFirstService.py:116)",
+      "verdict": "guarded"
+    },
+    "~/routine-logs/run-ledger.tsv": {
+      "writers": "error-reporting/services/routines/RoutineLedgerService.py, error-reporting/services/routines/RoutineReviewGuardService.py",
+      "guard": "appends hold run-ledger.tsv.lock shared (error-reporting/services/routines/RoutineLedgerService.py:121), the trim and the guard hold it exclusive (error-reporting/services/routines/RoutineLedgerService.py:268, error-reporting/services/routines/RoutineReviewGuardService.py:117), and one trim runs at a time (error-reporting/services/routines/RoutineLedgerService.py:250)",
+      "verdict": "guarded"
+    },
+    "index-save live.json (LIVE)": {
+      "writers": "error-reporting/services/routines/RoutineIndexSaveService.py",
+      "guard": "crontab runs it under flock index-live.lock",
+      "verdict": "one writer"
+    },
+    "~/routine-logs/stalled.json": {
+      "writers": "error-reporting/services/routines/RoutineDeliverTicketSweepService.py",
+      "guard": "none needed: the stamp file lets one pass an hour through (error-reporting/services/routines/RoutineDeliverTicketSweepService.py:194), and a lost stamp costs one repeat repair turn",
+      "verdict": "harmless"
+    },
+    "~/routine-logs/untracked.stamp": {
+      "writers": "error-reporting/services/routines/RoutineDeliverTicketSweepService.py",
+      "guard": "none needed: it holds only a time, and a second pass finds the records already back",
+      "verdict": "harmless"
+    },
+    "~/routine-logs/untracked.unread": {
+      "writers": "error-reporting/services/routines/RoutineDeliverTicketSweepService.py",
+      "guard": "none needed: it holds only the time of the first failed read",
+      "verdict": "harmless"
+    },
+    "the repair tickets on GitHub": {
+      "writers": "error-reporting/services/routines/RoutineDeliverTicketFilingService.py, error-reporting/services/routines/RoutineDeliverTicketCloseService.py",
+      "guard": "none needed: the later run closes the duplicate (error-reporting/services/routines/RoutineDeliverTicketCloseService.py:25), and the sweep closes one no record holds (error-reporting/services/routines/RoutineDeliverTicketSweepService.py:233)",
+      "verdict": "harmless"
+    },
+    "~/offbox-watch/seen.json": {
+      "writers": "error-reporting/services/routines/RoutineOffboxWatchService.py",
+      "guard": "one crontab line runs it once an hour",
+      "verdict": "one writer"
+    },
+    "~/offbox-watch/prompts/<id>.json": {
+      "writers": "error-reporting/services/routines/RoutinePromptService.py",
+      "guard": "each file is a whole copy, and the latest is the right one",
+      "verdict": "one writer"
+    },
+    "~/routine-logs/offbox-ssh-<host> (the shared ssh connection)": {
+      "writers": "error-reporting/services/routines/RoutineOffboxHostService.py",
+      "guard": "none needed: ssh shares or replaces the socket itself, and carried() retries on a fresh connection",
+      "verdict": "harmless"
+    },
+    "~/routine-review/cloud.json": {
+      "writers": "error-reporting/services/routines/RoutineReviewCloudService.py",
+      "guard": "one cloud recap a night, written whole",
+      "verdict": "one writer"
+    },
+    "~/routine-review/today.md (the facts file)": {
+      "writers": "error-reporting/services/routines/RoutineReviewCloudService.py, error-reporting/services/routines/RoutineReviewService.py",
+      "guard": "crontab runs it under flock routine-review.lock",
+      "verdict": "one writer"
+    },
+    "~/routine-review/routine-history.jsonl": {
+      "writers": "error-reporting/services/routines/RoutineReviewCountService.py",
+      "guard": "crontab runs it under flock routine-review.lock",
+      "verdict": "one writer"
+    },
+    "the review guard's folder of copies": {
+      "writers": "error-reporting/services/routines/RoutineReviewGuardService.py",
+      "guard": "crontab runs the review under flock routine-review.lock",
+      "verdict": "one writer"
+    },
+    "~/routine-logs/local-first/<routine>-<stamp>.log": {
+      "writers": "error-reporting/services/routines/RoutineLocalFirstService.py",
+      "guard": "the name carries the routine and the time",
+      "verdict": "one writer"
+    },
+    "~/routine-logs/routine-repair.lock": {
+      "writers": "error-reporting/services/routines/routine-repair.sh",
+      "guard": "flock, error-reporting/services/routines/routine-repair.sh:62",
+      "verdict": "guarded"
+    },
+    "~/routine-logs/run/<routine>.pid": {
+      "writers": "error-reporting/services/routines/RoutineRunService.py, error-reporting/services/routines/RoutineWatchdogMissedService.py",
+      "guard": "a live run's file is never replaced (error-reporting/services/routines/RoutineRunService.py:198); the most lost is a pid file whose run still writes its own ledger row",
+      "verdict": "harmless"
+    },
+    "~/routine-logs/run/watchdog-state.json and watchdog-trim.stamp": {
+      "writers": "error-reporting/services/routines/RoutineWatchdogRecordService.py",
+      "guard": "watchdog.lock held for the whole pass, error-reporting/services/routines/RoutineWatchdogService.py:39",
+      "verdict": "guarded"
+    },
+    "~/routine-logs/<routine>-run-<stamp>.log and <routine>-watchdog-<stamp>.log": {
+      "writers": "error-reporting/services/routines/RoutineRunReportService.py, error-reporting/services/routines/RoutineWatchdogDeliverService.py",
+      "guard": "the stamp in the name, error-reporting/services/routines/RoutineRunReportService.py:99",
+      "verdict": "one writer"
+    },
+    "~/routine-review state (routine-history.jsonl, changes.jsonl, open-ages.json, lessons-waiting.json, routines.json, today.md, history.md, changes-rejected.log, lessons-dropped.jsonl) and ~/ship/history.jsonl": {
+      "writers": "error-reporting/services/routines/RoutineReviewStateService.py, error-reporting/services/routines/RoutineReviewService.py, error-reporting/services/routines/routine-review-run.sh",
+      "guard": "the crontab line's flock on routine-review.lock, error-reporting/constants/devices/crontab.pi:21; a hand collect without --write leaves every state file, error-reporting/services/routines/RoutineReviewStateService.py:72",
+      "verdict": "one writer"
+    },
+    "~/routine-logs/routine-review.status.json, routine-review.prompt and routine-review-latest.log": {
+      "writers": "error-reporting/services/routines/routine-review-run.sh",
+      "guard": "same flock, error-reporting/constants/devices/crontab.pi:21",
+      "verdict": "one writer"
+    },
+    "UNREAD and WRITING in the review": {
+      "writers": "error-reporting/services/routines/RoutineReviewLessonService.py, error-reporting/services/routines/RoutineReviewReleaseService.py, error-reporting/services/routines/RoutineReviewService.py",
+      "guard": "single process",
+      "verdict": "one writer"
+    },
+    "open ship tickets the review closes or labels": {
+      "writers": "error-reporting/services/routines/RoutineReviewReleaseService.py",
+      "guard": "the label is added once and is what stops a second raise, error-reporting/services/routines/RoutineReviewReleaseService.py:190",
+      "verdict": "harmless"
+    },
+    "the worker-reads-cut-short ticket": {
+      "writers": "error-reporting/services/routines/RoutineReviewUsageService.py",
+      "guard": "flock, error-reporting/constants/devices/crontab.pi:21",
+      "verdict": "one writer"
+    },
+    "wait-guard tickets": {
+      "writers": "error-reporting/services/routines/WaitGuardCountService.py",
+      "guard": "flock, error-reporting/constants/devices/crontab.pi:36",
+      "verdict": "one writer"
+    },
+    "~/routine-install checkout, last-fetch, and every installed file and unit": {
+      "writers": "error-reporting/services/routines/routine-install.sh",
+      "guard": "flock on ~/routine-install/lock, error-reporting/services/routines/routine-install.sh:187; each file lands by rename, error-reporting/services/routines/routine-install.sh:301",
+      "verdict": "guarded"
+    },
+    "~/routine-logs/<routine>-repair.prompt, .prompt.body and -repair-latest.log": {
+      "writers": "error-reporting/services/routines/routine-repair.sh",
+      "guard": "written only under the flock at error-reporting/services/routines/routine-repair.sh:62",
+      "verdict": "guarded"
+    },
+    "the tailnet connection": {
+      "writers": "error-reporting/services/routines/tailscale-ensure.sh",
+      "guard": "asking again while it is up changes nothing, error-reporting/services/routines/tailscale-ensure.sh:5",
+      "verdict": "harmless"
+    },
+    "~/ship/watch-state.json": {
+      "writers": "error-reporting/services/ship/ShipWatchService.py",
+      "guard": "flock -n on ship-watch.lock, error-reporting/constants/devices/crontab.pi:22",
+      "verdict": "guarded"
+    },
+    "~/ship/watch.jsonl": {
+      "writers": "error-reporting/services/ship/ShipWatchService.py",
+      "guard": "flock -n on ship-watch.lock, error-reporting/constants/devices/crontab.pi:22",
+      "verdict": "guarded"
+    },
+    "revert-<sha> branch and pull request": {
+      "writers": "error-reporting/services/ship/ShipWatchService.py",
+      "guard": "an existing pull request or branch is looked for first and a second push of the branch is refused by git, error-reporting/services/ship/ShipWatchService.py:163",
+      "verdict": "guarded"
+    },
+    "~/ship/work/<repo> clone": {
+      "writers": "error-reporting/services/ship/ShipWatchService.py",
+      "guard": "flock -n on ship-watch.lock, error-reporting/constants/devices/crontab.pi:22",
+      "verdict": "one writer"
+    },
+    "build repository tickets": {
+      "writers": "error-reporting/services/ship/ShipBehindService.py",
+      "guard": "only Ship Watch calls it, under ship-watch.lock, error-reporting/constants/devices/crontab.pi:22",
+      "verdict": "one writer"
+    },
+    "<checkout>/.git/janitor-origin-heads": {
+      "writers": "error-reporting/services/ship/ShipJanitorHeadsService.py",
+      "guard": "flock -n on ship-janitor.lock, error-reporting/constants/devices/crontab.pi:23",
+      "verdict": "guarded"
+    },
+    "<checkout>/.git/janitor-dropped": {
+      "writers": "error-reporting/services/ship/ShipJanitorRescueService.py",
+      "guard": "flock -n on ship-janitor.lock; a commit is noted only after its push and a repeated push of the same sha changes nothing, error-reporting/constants/devices/crontab.pi:23",
+      "verdict": "guarded"
+    },
+    "<worktree>/.rescued-to-origin": {
+      "writers": "error-reporting/services/ship/ShipJanitorRescueService.py",
+      "guard": "written after origin shows the branch, under ship-janitor.lock, error-reporting/services/ship/ShipJanitorRescueService.py:73",
+      "verdict": "one writer"
+    },
+    "local worktrees and branches": {
+      "writers": "error-reporting/services/ship/ShipJanitorService.py",
+      "guard": "git refuses to remove a tree with changes and to delete a checked out branch, and a tree changed in 24 hours or holding a process is left, error-reporting/services/ship/ShipJanitorService.py:78",
+      "verdict": "harmless"
+    },
+    "~/ship/janitor.json": {
+      "writers": "error-reporting/services/ship/ship-janitor-run.sh",
+      "guard": "flock -n on ship-janitor.lock, error-reporting/constants/devices/crontab.pi:23",
+      "verdict": "one writer"
+    },
+    "~/storage-upkeep/state.json": {
+      "writers": "error-reporting/services/storage/StorageUpkeepService.py",
+      "guard": "flock -n on storage-upkeep.lock, error-reporting/constants/devices/crontab.pi:41",
+      "verdict": "guarded"
+    },
+    "~/storage-upkeep/repos": {
+      "writers": "error-reporting/services/storage/StorageUpkeepCodeService.py",
+      "guard": "each thread owns one repository's folder and the sweep runs after they end, error-reporting/services/storage/StorageUpkeepCodeService.py:46",
+      "verdict": "one writer"
+    },
+    "~/storage-upkeep/saved": {
+      "writers": "error-reporting/services/storage/StorageUpkeepPostgresService.py",
+      "guard": "flock -n on storage-upkeep.lock, error-reporting/constants/devices/crontab.pi:41",
+      "verdict": "one writer"
+    },
+    "retired tables and indexes in the live databases": {
+      "writers": "error-reporting/services/storage/StorageUpkeepPostgresService.py",
+      "guard": "the next count finds the row and puts the table back, and a drop waits 30 days, error-reporting/services/storage/StorageUpkeepPostgresService.py:139",
+      "verdict": "guarded"
+    },
+    "storage tickets": {
+      "writers": "error-reporting/services/storage/StorageUpkeepTicketService.py",
+      "guard": "flock -n on storage-upkeep.lock, error-reporting/constants/devices/crontab.pi:41",
+      "verdict": "one writer"
+    },
+    "loop tickets": {
+      "writers": "error-reporting/services/systems/LoopTicketService.py",
+      "guard": "one machine-wide lock over read and write, error-reporting/services/systems/LoopTicketService.py:225",
+      "verdict": "guarded"
+    },
+    "~/.local/state/loop-ticket-sync/created.json": {
+      "writers": "error-reporting/services/systems/LoopTicketService.py",
+      "guard": "the same lock, error-reporting/services/systems/LoopTicketService.py:225",
+      "verdict": "guarded"
+    },
+    "~/.local/state/loop-ticket-sync/built-seen.json": {
+      "writers": "error-reporting/services/systems/LoopTicketService.py",
+      "guard": "the same lock is held by both, error-reporting/services/systems/LoopTicketService.py:295",
+      "verdict": "guarded"
+    },
+    "~/systems-judge/loop-tickets.json": {
+      "writers": "error-reporting/services/systems/LoopTicketService.py",
+      "guard": "only the judge names a receipt, and it is written and read under the same lock, error-reporting/services/systems/LoopTicketService.py:225",
+      "verdict": "guarded"
+    },
+    "~/systems-judge/gap-history": {
+      "writers": "error-reporting/services/systems/LoopTicketService.py",
+      "guard": "the same lock, error-reporting/services/systems/LoopTicketService.py:295",
+      "verdict": "guarded"
+    },
+    "~/systems-judge/corrections.jsonl": {
+      "writers": "error-reporting/services/systems/CorrectionService.py",
+      "guard": "flock -n on owner-corrections.lock, error-reporting/constants/devices/crontab.pi:26",
+      "verdict": "guarded"
+    },
+    "~/systems-judge/corrections-checkout and corrections-work": {
+      "writers": "error-reporting/services/systems/owner-corrections-run.sh, error-reporting/services/systems/CorrectionService.py",
+      "guard": "flock -n on owner-corrections.lock, error-reporting/constants/devices/crontab.pi:26",
+      "verdict": "one writer"
+    },
+    "hook-repeat tickets": {
+      "writers": "error-reporting/services/systems/RepeatService.py",
+      "guard": "only owner-corrections-run.sh calls it, under owner-corrections.lock, error-reporting/constants/devices/crontab.pi:26",
+      "verdict": "one writer"
+    },
+    "work-chrome-slip ticket": {
+      "writers": "error-reporting/services/systems/WorkChromeLookbackService.py",
+      "guard": "only owner-corrections-run.sh calls it, under owner-corrections.lock, error-reporting/constants/devices/crontab.pi:26",
+      "verdict": "one writer"
+    },
+    "~/systems-judge/result-reading and ~/systems-judge/intelligence": {
+      "writers": "error-reporting/services/systems/systems-judge-run.sh",
+      "guard": "flock -n on ~/systems-judge/run.lock over the whole run, by hand or scheduled, error-reporting/services/systems/systems-judge-run.sh:42",
+      "verdict": "guarded"
+    },
+    "~/.cache/systemizer/<commit>": {
+      "writers": "error-reporting/services/systems/SystemEngineService.py",
+      "guard": "filled aside and renamed in whole; a pruned commit is fetched again by the next run, error-reporting/services/systems/SystemEngineService.py:44",
+      "verdict": "harmless"
+    },
+    "engine.txt, drawings/ and published.txt of a checkout": {
+      "writers": "error-reporting/services/systems/SystemEngineService.py, error-reporting/services/systems/SystemDrawingService.py",
+      "guard": "each checkout has one session, git refuses a conflicting merge, and drawings are rebuilt from the register, error-reporting/services/systems/SystemDrawingService.py:36",
+      "verdict": "one writer"
+    },
+    "~/routine-usage/usage-daily.jsonl": {
+      "writers": "error-reporting/services/usage/UsageCountService.py",
+      "guard": "the cron line holds usage-count.lock, error-reporting/constants/devices/crontab.pi:37",
+      "verdict": "guarded"
+    },
+    "~/routine-usage/cloud-runs.jsonl": {
+      "writers": "error-reporting/services/usage/UsageCountCloudService.py",
+      "guard": "one daily caller",
+      "verdict": "one writer"
+    },
+    "~/routine-usage/cloud-filed.jsonl": {
+      "writers": "error-reporting/services/usage/UsageCountCloudService.py",
+      "guard": "one daily caller",
+      "verdict": "one writer"
+    },
+    "~/Library/Application Support/supabase-cli-agent/jobs": {
+      "writers": "supabase-cli-agent/services/supabase/SupabaseCLIAgentService.py",
+      "guard": "a request is renamed to .running before its command starts, supabase-cli-agent/services/supabase/SupabaseCLIAgentService.py:105; a claim left by a dead agent is only removed when its answer is already there, :165, and is answered at :168 otherwise; an unclaimed request is taken back at :213",
+      "verdict": "guarded"
+    },
+    "~/Library/Application Support/supabase-cli-agent/github.sock": {
+      "writers": "supabase-cli-agent/services/supabase/SupabaseCLIAgentService.py",
+      "guard": "one thread of one agent binds it",
+      "verdict": "one writer"
+    },
+    "<checkout>/supabase/.temp/project-ref": {
+      "writers": "supabase-cli-agent/services/supabase/SupabaseCLIAgentService.py",
+      "guard": "written only when missing, from the checkout's own linked project, supabase-cli-agent/services/supabase/SupabaseCLIAgentService.py:52",
+      "verdict": "harmless"
+    },
+    "~/.zshenv on the Mac mini": {
+      "writers": "supabase-cli-agent/install.sh",
+      "guard": "one writer; every other line is kept, supabase-cli-agent/install.sh:42",
+      "verdict": "one writer"
+    },
+    "~/.local/state/taylorurl/writing-pass/<repo>.json": {
+      "writers": "error-reporting/services/writing/WritingRepoService.py",
+      "guard": "file_lock, error-reporting/services/writing/WritingRepoService.py:122, held over the read and write at error-reporting/services/writing/WritingPassService.py:128",
+      "verdict": "guarded"
+    },
+    "~/.local/state/taylorurl/writing-pass/copy-<session>.json": {
+      "writers": "error-reporting/services/writing/WritingCopyGateService.py",
+      "guard": "none, declined: no machine runs these hooks today, and the guard is changes to five functions, more than a few lines",
+      "verdict": "harmless"
+    },
+    "~/uptime-monitor/state.json": {
+      "writers": "error-reporting/services/uptime/UptimeMonitorService.py",
+      "guard": "error-reporting/services/uptime/uptime-monitor.service",
+      "verdict": "one writer"
+    },
+    "~/uptime-monitor/history.jsonl": {
+      "writers": "error-reporting/services/uptime/UptimeMonitorService.py, error-reporting/services/disks/DiskCapActionService.py",
+      "guard": "the trim acts only past 5000 lines and the file holds 54",
+      "verdict": "harmless"
+    },
+    "~/uptime-monitor/failures.jsonl": {
+      "writers": "error-reporting/services/uptime/UptimeMonitorService.py, error-reporting/services/disks/DiskCapActionService.py",
+      "guard": "a failing site writes more lines while it stays down, error-reporting/services/uptime/UptimeMonitorService.py:273, and its outage is kept in state.json and history.jsonl",
+      "verdict": "harmless"
+    },
+    "ticket state: a close against the owner's Came back comment": {
+      "writers": "error-reporting/services/tickets/TicketService.py",
+      "guard": "close() reads the comments again after closing, error-reporting/services/tickets/TicketService.py:251, and note() reads the state again after commenting, error-reporting/services/tickets/TicketService.py:282",
+      "verdict": "guarded"
+    },
+    "ticket labels": {
+      "writers": "error-reporting/services/tickets/TicketService.py",
+      "guard": "one call adds and drops named labels and never writes the list read before, error-reporting/services/tickets/TicketService.py:264",
+      "verdict": "guarded"
+    },
+    "stall tickets and their labels": {
+      "writers": "error-reporting/services/tickets/StallService.py",
+      "guard": "one ten-minute tick runs sync, in-progress tickets are skipped at error-reporting/services/tickets/StallService.py:208, and exhaust, hand-off and handed refuse a ticket without the label they need",
+      "verdict": "harmless"
+    },
+    "the owner's answer on a ticket": {
+      "writers": "error-reporting/services/tickets/StallService.py",
+      "guard": "the worst is the same comment twice; the relabel gives the same labels, and the answer itself stays on the page",
+      "verdict": "harmless"
+    },
+    "~/Documents/Business reports": {
+      "writers": "error-reporting/services/pipeline/PipelineStoreService.py",
+      "guard": "each report has its own lock, pipeline.lock or client-work.lock, held by every caller",
+      "verdict": "guarded"
+    },
+    "the pipeline run's stale.json": {
+      "writers": "error-reporting/services/pipeline/PipelineStoreService.py",
+      "guard": "one writer",
+      "verdict": "one writer"
+    },
+    "index-save alerts-held.json": {
+      "writers": "error-reporting/services/routines/RoutineIndexSaveService.py",
+      "guard": "none needed: the page keeps the answers and the next pass reads the page again, error-reporting/services/routines/RoutineIndexSaveService.py:154",
+      "verdict": "harmless"
+    },
+    "index-save runs-held.json": {
+      "writers": "error-reporting/services/routines/RoutineIndexSaveService.py",
+      "guard": "both hold alert-answers.lock while they read and write, error-reporting/constants/devices/crontab.pi:38, error-reporting/services/routines/RoutineIndexSaveService.py:291, and the one that finds it taken skips",
+      "verdict": "guarded"
+    },
+    "the owner's fix ticket for a routine's alert": {
+      "writers": "error-reporting/services/tickets/StallService.py",
+      "guard": "none needed: a ticket that names the ask stops a second one, error-reporting/services/tickets/StallService.py:413, and two opened in the same second are worked one at a time by the Error Monitor, which finds the second already fixed",
+      "verdict": "harmless"
+    },
+    "alerts/<id> in the page's store": {
+      "writers": "error-reporting/services/routines/RoutineIndexSaveService.py",
+      "guard": "an alert is written only when its ask differs, error-reporting/services/routines/RoutineIndexSaveService.py:236, and an answer given to an older ask is asked again",
+      "verdict": "harmless"
+    },
+    "~/routine-usage/latest.json": {
+      "writers": "error-reporting/services/usage/UsageCountService.py",
+      "guard": "the cron line holds usage-count.lock, error-reporting/constants/devices/crontab.pi:37",
+      "verdict": "one writer"
+    },
+    ".skills on main and the branch chore/skills-copy": {
+      "writers": "error-reporting/services/claude/ClaudeSyncSkillsCopyService.py",
+      "guard": "cron flock on claude-sync.lock, error-reporting/constants/devices/crontab.pi:13; the merge names the commit that was checked and is refused when the branch has moved, error-reporting/services/claude/ClaudeSyncSkillsCopyService.py:164",
+      "verdict": "guarded"
+    },
+    "the two systems skills on the Mac mini": {
+      "writers": "error-reporting/services/claude/ClaudeSyncSkillsCopyService.py",
+      "guard": "the write is refused when a file is not what was listed, error-reporting/services/claude/ClaudeProbeSetupWriteService.py:69",
+      "verdict": "guarded"
+    }
+  },
+  "kept": {
+    "error-reporting/vendor/ai-writing": "dc59e51c63ac",
+    ".skills": "4cade4f2d64d"
+  },
+  "misses": [],
+  "seal": "01616cef62e6"
+}

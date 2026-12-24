@@ -1,4 +1,6 @@
 """Starts one repair turn at a time and queues the failures that come in meanwhile."""
+import contextlib
+import fcntl
 import json
 import os
 import re
@@ -7,7 +9,6 @@ import sys
 import time
 from pathlib import Path
 
-from RoutineDeliverConfig import LOGS
 from RoutineDeliverRepairRecordService import handed_back, mended, pending_live
 from RoutineDeliverTicketQueueService import note_ticket
 
@@ -42,19 +43,61 @@ def restart_cut_off(reason):
     return bool(RESTART_CUT_OFF.search(str(reason)))
 
 
-def dispatch(routine, reason, status, log, ticket=None):
-    """Start one detached repair turn, so the run script can drop its lock, and return its record.
-    The mail key is withheld from the unattended turn; the runner fetches its own copy after."""
+@contextlib.contextmanager
+def repair_slot(state_dir):
+    """Hold the lock on the one repair slot and the queue behind it. Never held over a ticket call,
+    and never taken twice by one process, which would wait on itself."""
+    with open(state_dir / "repair-slot.lock", "a") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        yield
+
+
+def write_whole(path, item):
+    """Swap the file in whole, so a reader that takes no lock never sees half of one."""
+    spare = path.with_name(path.name + ".tmp")
+    spare.write_text(json.dumps(item))
+    os.replace(spare, path)
+
+
+def take_slot(state_dir, routine, reason, status, log):
+    """Record the claim on the slot and return it, or None when a repair already runs. The caller
+    holds repair_slot. A claim whose holder dies expires at REPAIR_DEADLINE."""
+    if pending_live(state_dir) is not None:
+        return None
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
-    state_dir = LOGS if not log.parent.name else log.parent
     open_repair = {
         "routine": routine, "reason": reason, "exit": status,
         "log": log.name, "repair_log": "%s-repair-%s.log" % (routine, stamp),
         "dispatched": time.time(), "deadline": time.time() + REPAIR_DEADLINE,
-        "limit": REPAIR_LIMIT, "ticket": ticket,
+        "limit": REPAIR_LIMIT, "ticket": None,
     }
-    path = state_dir / ("%s.repair.json" % routine)
-    path.write_text(json.dumps(open_repair))
+    write_whole(state_dir / ("%s.repair.json" % routine), open_repair)
+    return open_repair
+
+
+def release_slot(path, open_repair):
+    """Drop the record of a repair that is over, unless a newer repair of the same routine has
+    written its own there since. An unreadable record is passed, and matched, as {}."""
+    with repair_slot(path.parent):
+        try:
+            standing = json.loads(path.read_text())
+        except (OSError, ValueError):
+            standing = {}
+        if standing == open_repair:
+            path.unlink(missing_ok=True)
+
+
+def dispatch(open_repair, state_dir, ticket=None):
+    """Start the detached repair turn for a claimed slot, so the run script can drop its lock, and
+    return its record. The mail key is withheld from the unattended turn; the runner fetches its
+    own copy after."""
+    open_repair["ticket"] = ticket
+    # Counted from here, not from the claim: filing the ticket can take minutes of the runner's time.
+    open_repair["dispatched"] = time.time()
+    open_repair["deadline"] = time.time() + REPAIR_DEADLINE
+    path = state_dir / ("%s.repair.json" % open_repair["routine"])
+    with repair_slot(state_dir):
+        write_whole(path, open_repair)
 
     env = {k: v for k, v in os.environ.items() if k != "RESEND_API_KEY"}
     runner_log = (state_dir / "repair-runner.log").open("a")
@@ -72,17 +115,25 @@ def queued_path(state_dir, routine):
     return state_dir / ("%s.queued.json" % routine)
 
 
-def queue(routine, reason, status, log, ticket, state_dir):
+def queue(routine, reason, status, log, ticket, state_dir, aged=False):
     """Keep a failure that came in while another repair ran, so --drain repairs it next. One per
-    routine: a later failure of the same routine replaces it, keeping its place in line."""
+    routine: a later failure of the same routine replaces it, keeping its place in line. An `aged`
+    one, from the age sweep, replaces nothing. True when it was written."""
     path = queued_path(state_dir, routine)
-    try:
-        first = float(json.loads(path.read_text()).get("at") or 0)
-    except (OSError, ValueError):
-        first = 0
-    path.write_text(json.dumps({"routine": routine, "reason": reason, "exit": status,
-                                "log": log.name, "ticket": ticket,
-                                "at": first or time.time()}))
+    item = {"routine": routine, "reason": reason, "exit": status, "log": log.name,
+            "ticket": ticket}
+    with repair_slot(state_dir):
+        if aged and path.exists():
+            return False
+        try:
+            first = float(json.loads(path.read_text()).get("at") or 0)
+        except (OSError, ValueError):
+            first = 0
+        item["at"] = first or time.time()
+        if aged:
+            item["aged"] = True
+        write_whole(path, item)
+    return True
 
 
 def reported_clean_since(routine, since):
@@ -111,12 +162,13 @@ def drain(state_dir):
     """`--drain <logs>`: with no repair running, start the oldest queued one, dropping a routine that
     reported itself clean since its complaint was queued and one a repair handed back to the owner."""
     waiting = []
-    for path in state_dir.glob("*.queued.json"):
-        try:
-            waiting.append((float(json.loads(path.read_text()).get("at") or 0), path))
-        except (OSError, ValueError):
-            path.unlink(missing_ok=True)
-            print("queued: dropped unreadable %s" % path.name)
+    with repair_slot(state_dir):
+        for path in state_dir.glob("*.queued.json"):
+            try:
+                waiting.append((float(json.loads(path.read_text()).get("at") or 0), path))
+            except (OSError, ValueError):
+                path.unlink(missing_ok=True)
+                print("queued: dropped unreadable %s" % path.name)
     # Prints how many still wait, so the sweep log shows the queue.
     waiting.sort()
     if not waiting:
@@ -128,39 +180,51 @@ def drain(state_dir):
         print("queued: %d waiting, and repair dispatch is off or not installed" % len(waiting))
         return 0
     for index, (_, path) in enumerate(waiting):
-        item = json.loads(path.read_text())
-        path.unlink(missing_ok=True)
-        routine, reason = item.get("routine") or path.name.split(".")[0], item.get("reason", "")
-        if no_agent(routine) or restart_cut_off(reason):
-            # Queued before this rule existed: its ticket is already filed, and the routine's next
-            # failure emails the owner rather than starting an agent it is not allowed.
-            print("queued: dropped %s, its failures go to the owner, not an agent" % routine)
-            continue
-        tried = handed_back(state_dir / ("%s.tried.json" % routine), reason)
-        if tried and not item.get("aged"):
-            print("queued: dropped %s, a repair already handed it back" % routine)
-            continue
-        if tried:
-            # The age sweep queued this precisely because the hand-back is the stall: the routine
-            # has said the same thing for a day with its sends held, and a hand-back is the one
-            # thing nothing ages out. The repair prompt now tells a turn to decide a reversible
-            # choice rather than give it back, so this one gets another turn under that rule.
-            print("queued: %s was handed back a day or more ago and is still complaining, so the "
-                  "age sweep is asking again" % routine)
-        # Skip one a repair has answered since it was queued: the fix is on the ticket and the
-        # routine's next clean run is what shows it, so a turn here would work a mended cause.
-        if mended(state_dir / ("%s.fixed.json" % routine), reason):
-            print("queued: dropped %s, a repair fixed this and the ticket waits for a clean run"
-                  % routine)
-            continue
-        # Skip a queued complaint the routine stopped making: a turn costs an hour and blocks the
-        # one repair slot, and a complaint that returns is filed again.
-        if reported_clean_since(routine, item.get("at")):
-            print("queued: dropped %s, it has reported itself clean since this was queued"
-                  % routine)
-            continue
-        dispatch(routine, reason, item.get("exit", 1), state_dir / item.get("log", ""),
-                 item.get("ticket"))
+        # One hold from the read to the unlink, so a newer failure is never dropped unread.
+        with repair_slot(state_dir):
+            try:
+                item = json.loads(path.read_text())
+            except (OSError, ValueError):
+                continue
+            routine, reason = item.get("routine") or path.name.split(".")[0], item.get("reason", "")
+            if no_agent(routine) or restart_cut_off(reason):
+                # Its ticket is already filed, and the routine's next failure emails the owner rather than
+                # starting an agent it is not allowed.
+                print("queued: dropped %s, its failures go to the owner, not an agent" % routine)
+                path.unlink(missing_ok=True)
+                continue
+            tried = handed_back(state_dir / ("%s.tried.json" % routine), reason)
+            if tried and not item.get("aged"):
+                print("queued: dropped %s, a repair already handed it back" % routine)
+                path.unlink(missing_ok=True)
+                continue
+            if tried:
+                # The age sweep queued this because the hand-back is the stall: the routine has said the
+                # same thing for a day with its sends held, and a hand-back stands for
+                # REPAIR_RETRY_HOURS.
+                print("queued: %s was handed back a day or more ago and is still complaining, so the "
+                      "age sweep is asking again" % routine)
+            # Skip one a repair has answered since it was queued: the fix is on the ticket and the
+            # routine's next clean run is what shows it, so a turn here would work a mended cause.
+            if mended(state_dir / ("%s.fixed.json" % routine), reason):
+                print("queued: dropped %s, a repair fixed this and the ticket waits for a clean run"
+                      % routine)
+                path.unlink(missing_ok=True)
+                continue
+            # Skip a queued complaint the routine stopped making: a turn costs an hour and blocks the
+            # one repair slot, and a complaint that returns is filed again.
+            if reported_clean_since(routine, item.get("at")):
+                print("queued: dropped %s, it has reported itself clean since this was queued"
+                      % routine)
+                path.unlink(missing_ok=True)
+                continue
+            open_repair = take_slot(state_dir, routine, reason, item.get("exit", 1),
+                                    state_dir / item.get("log", ""))
+            if open_repair is None:
+                print("queued: %d waiting behind a running repair" % (len(waiting) - index))
+                return 0
+            path.unlink(missing_ok=True)
+        dispatch(open_repair, state_dir, item.get("ticket"))
         note_ticket(item.get("ticket"),
                     "This has been open for a day or more with the routine still reporting it and "
                     "its emails held, so the repair agent has started on it again."

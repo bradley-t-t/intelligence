@@ -25,8 +25,8 @@ LIVE_SHOWN = 5
 RECAP_KEPT = 16000
 # How a recap says it was cut on its way to the Pi: the run log Routine Watch reads ends a long message
 # with a bracketed marker saying the text was cut, naming what cut it or not - "[log cut short]",
-# "[cut by the log]" as night 2026-12-14's did, "[message cut off by the harness]", "[truncated]" - or
-# with a count of what it dropped, "… [+437 chars]" as night 2026-12-10's did.
+# "[cut by the log]", "[message cut off by the harness]", "[truncated]" - or with a count of what it dropped,
+# "… [+437 chars]".
 # A line left for a live session past the cut can't be read, so the cut is raised.
 CUT = re.compile(r"[\[(](?:log |message |text |recap )?"
                  r"(?:cut(?:\s+(?:short|off))?|truncated)"

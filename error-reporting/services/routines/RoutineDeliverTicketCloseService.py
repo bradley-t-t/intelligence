@@ -13,8 +13,8 @@ from RoutineDeliverRepairQueueService import queued_path
 from RoutineDeliverRepairRecordService import handed_to_owner
 from RoutineDeliverTicketQueueService import note_ticket, ticket_call
 from RoutineDeliverTicketRecordService import (
-    forget_ticket, merged_records, remember_close, stored_ticket_records, ticket_record,
-    ticket_records, write_ticket_records, write_ticket_state)
+    forget_ticket, merged_records, records_held, remember_close, stored_ticket_records,
+    ticket_record, ticket_records, write_ticket_records, write_ticket_state)
 from RoutineDeliverVerdictService import verdict
 
 # Hours with no failure in the ledger before a clean run closes a handed-back ticket. A day,
@@ -38,17 +38,21 @@ def collapse_ticket_records(state_dir, routine):
         if lock is not None:
             fcntl.flock(lock, fcntl.LOCK_EX)
         records, duplicates = merged_records(stored_ticket_records(state_dir, routine))
-        closed, left = [], dict(records)
-        for key, older, newer in duplicates:
+        closed = []
+        for _, older, newer in duplicates:
             number, live = older.get("ticket"), newer.get("ticket")
             if close_ticket(number, "Closed as a duplicate of #%s, which is this routine's open "
                                     "ticket for the same standing problem." % live):
                 closed.append(number)
                 remember_close(state_dir, routine, number, older)
-            else:
-                left[key] = older
         if closed:
-            write_ticket_records(state_dir, routine, left)
+            with records_held(state_dir, routine) as held:
+                # Read again: another run may have written a record while GitHub was asked.
+                records, duplicates = merged_records(stored_ticket_records(state_dir, routine))
+                left = {key: kept for key, kept in records.items() if kept.get("ticket") not in closed}
+                left.update((key, older) for key, older, _ in duplicates
+                            if older.get("ticket") not in closed)
+                write_ticket_records(state_dir, routine, left, held)
         return closed
     finally:
         if lock is not None:
@@ -70,11 +74,12 @@ def close_ticket(number, text, state_dir=None, routine=None):
     if not (isinstance(done, dict) and done.get("state") == "closed"):
         if kept and (not kept.get("close_failed_at")
                      or noted != bool(kept.get("close_noted"))):
-            kept.setdefault("close_failed_at", datetime.datetime.now(
-                datetime.timezone.utc).isoformat(timespec="seconds"))
+            # Only this close's own fields: the rest was read before GitHub was asked and may be old.
+            mark = {"ticket": number, "close_failed_at": kept.get("close_failed_at")
+                    or datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")}
             if noted:
-                kept["close_noted"] = True
-            write_ticket_state(state_dir, routine, kept)
+                mark["close_noted"] = True
+            write_ticket_state(state_dir, routine, mark)
         print("ticket #%s not closed: the ticket queue did not confirm it" % number)
         return False
     if state_dir is not None and routine:
@@ -103,7 +108,7 @@ def await_clean_run(number, text, state_dir, routine, reason=""):
     kept.pop("close_noted", None)
     kept["fixed_at"] = datetime.datetime.now(
         datetime.timezone.utc).isoformat(timespec="seconds")
-    write_ticket_state(state_dir, routine, kept)
+    write_ticket_state(state_dir, routine, kept, gone=("close_failed_at", "close_noted"))
     print("ticket #%s fixed, waiting for the next clean run" % number)
 
 

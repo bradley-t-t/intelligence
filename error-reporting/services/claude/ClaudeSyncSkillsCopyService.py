@@ -54,7 +54,8 @@ def match_engine(host, source):
     if not behind:
         return []
     done = remote(host, "setup-apply", payload={"files": {
-        rel: {"b64": base64.b64encode(data).decode(), "mode": (held.get(rel) or {}).get("mode")}
+        rel: {"b64": base64.b64encode(data).decode(), "mode": (held.get(rel) or {}).get("mode"),
+              "was": (held.get(rel) or {}).get("sha")}
         for rel, data in behind.items()}})
     if done["refused"]:
         raise RuntimeError("; ".join("%s: %s" % (rel, why) for rel, why in done["refused"]))

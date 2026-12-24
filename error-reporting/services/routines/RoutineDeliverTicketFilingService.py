@@ -159,14 +159,12 @@ def file_ticket(routine, reason, status, log, state_dir=None, tail=None,
             lead = "The repair did not hold. The next run failed"
             kept.pop("fixed_at")
             kept["reopened"] = int(kept.get("reopened") or 0) + 1
-            write_ticket_state(state_dir, routine, kept)
+            write_ticket_state(state_dir, routine, kept, gone=("fixed_at",))
             ticket_call("--method", "DELETE", "/repos/%s/issues/%s/labels/%s"
                % (TICKETS, number, AWAITING_LABEL))
         if state_dir is not None and kept.get("ticket") == number:
-            wider = merged_reason(kept.get("reason"), reason)
-            if wider != kept.get("reason"):
-                kept["reason"] = wider
-                write_ticket_state(state_dir, routine, kept)
+            if merged_reason(kept.get("reason"), reason) != kept.get("reason"):
+                write_ticket_state(state_dir, routine, {"ticket": number}, wider=reason)
         note_ticket(number, "%s: %s\n\nExit status: `%s`\nLog: `%s`%s"
                             % (lead, sentence(reason), status, log,
                                folded_log("The tail of the log", tail)))
@@ -189,9 +187,7 @@ def fold_older_tickets(state_dir, routine, number, reason):
     """When the routine files ticket `number`, end each older ticket it still has open, so a run
     that ends on attention every time keeps one ticket rather than one beside each night's. An
     older ticket a clause of `reason` still names is folded into the new one, its clauses moving
-    onto the new record; one none of them names is closed as gone. Returns the new record."""
-    kept = ticket_record(state_dir, routine, number=number) or {
-        "ticket": number, "at": time.time(), "reason": reason}
+    onto the new record; one none of them names is closed as gone."""
     here = CLAUSE.split(str(reason or ""))
     for older in list(ticket_records(state_dir, routine).values()):
         other = older.get("ticket")
@@ -213,6 +209,5 @@ def fold_older_tickets(state_dir, routine, number, reason):
         if close_ticket(other, text, state_dir, routine):
             print("ticket #%s %s #%s" % (other, "folded into" if folded else "closed beside", number))
             if folded:
-                kept["reason"] = merged_reason(kept.get("reason"), held)
-                write_ticket_state(state_dir, routine, kept)
-    return kept
+                # Added to the reason as it is now: another run may have widened it while GitHub was asked.
+                write_ticket_state(state_dir, routine, {"ticket": number}, wider=held)

@@ -109,9 +109,16 @@ def change_hooks(path, adds, drops, done):
         done["hooks_added"].append(entry["name"])
     if not table:
         settings.pop("hooks", None)
-    write_json(path, settings, time.strftime("%Y%m%d%H%M%S"))
+    written = write_json(path, settings, time.strftime("%Y%m%d%H%M%S"), raw)
+    if written is None:
+        done["refused"].append(["settings.json", "it changed while its hooks were being written, so they wait for "
+                                                 "the next run"])
+        done["hooks_added"], done["hooks_removed"] = [], []
+        return
     problem = settings_problem(path, before, missing_before)
     if problem:
-        write_bytes(path, raw)
-        done["guard"].append("settings.json: %s, so the copy from before the change was put back" % problem)
+        back = write_bytes(path, raw, was=written)
+        done["guard"].append("settings.json: %s, %s" % (
+            problem, "so the copy from before the change was put back" if back
+            else "and it changed again, so nothing was put back"))
         done["hooks_added"], done["hooks_removed"] = [], []

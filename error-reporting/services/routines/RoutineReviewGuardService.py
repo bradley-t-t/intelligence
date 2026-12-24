@@ -17,7 +17,9 @@ TRIM_AGE = 7 * 86400
 
 
 def guard_take(folder):
-    """Copies what the turn must not change into folder, with the time it was taken."""
+    """Copies what the turn must not change into folder, with the time from before the first copy: a delivery that
+    writes while the copies are made then counts as later than them."""
+    at = time.time()
     os.makedirs(folder + "/tickets", exist_ok=True)
     for name in GUARD_ROWS:
         if os.path.exists(LOGS + "/" + name):
@@ -27,7 +29,7 @@ def guard_take(folder):
         with open(path, "rb") as source, open(folder + "/tickets/" + os.path.basename(path), "wb") as copy:
             copy.write(source.read())
     with open(folder + "/at", "w") as handle:
-        handle.write(str(time.time()))
+        handle.write(str(at))
 
 
 def row_start(name, line):
@@ -38,6 +40,15 @@ def row_start(name, line):
         return datetime.datetime.fromisoformat(json.loads(line)["closed_at"]).timestamp()
     except (ValueError, KeyError, TypeError, IndexError):
         return None
+
+
+def file_rows(path):
+    """A file's rows, the last one ended even where it was cut short, as the next append leaves it."""
+    if not os.path.exists(path):
+        return []
+    with open(path, "rb") as handle:
+        rows = handle.read().decode("utf-8", "replace").splitlines(True)
+    return rows[:-1] + [rows[-1].rstrip("\n") + "\n"] if rows else []
 
 
 def kept_rows(name, before, now, at):
@@ -70,6 +81,22 @@ def ticket_open(number):
     return {"OPEN": True, "CLOSED": False}.get(state.stdout.strip()) if state.returncode == 0 else None
 
 
+def copied_tickets(kept):
+    """The ticket numbers in a copied record file, in today's shape or the older single-ticket one."""
+    try:
+        found = json.loads(kept)
+        held = found.get("problems")
+        return [one["ticket"] for one in (held.values() if isinstance(held, dict) else [found]) if one.get("ticket")]
+    except (ValueError, AttributeError):
+        return []
+
+
+def written_since(routine, at):
+    """True when a delivery wrote the routine's records after `at`. Its lines reach deliver.log only
+    after it ends, while the lock file already holds the time of its write."""
+    return float(text_of(LOGS + "/" + routine + ".records.lock") or 0) >= at
+
+
 def guard_check(folder):
     """Puts back every guarded row and ticket record the turn changed, and prints one line saying what,
     or nothing when the turn changed none. A record routine-deliver.py touched during the turn is its own."""
@@ -83,13 +110,13 @@ def guard_check(folder):
     for name in GUARD_ROWS:
         if not os.path.exists(folder + "/" + name):
             continue
-        before = open(folder + "/" + name, "rb").read().decode("utf-8", "replace").splitlines(True)
-        lock = os.open(LOGS + "/run-ledger.tsv.lock", os.O_RDWR | os.O_CREAT, 0o644)
+        before = file_rows(folder + "/" + name)
+        lock = os.open(LOGS + "/" + name + ".lock", os.O_RDWR | os.O_CREAT, 0o644)
         try:
-            # The ledger's appends hold this lock shared, so none lands between the read and the rename.
+            # Every append to the file takes this lock, so none lands between the read and the rename.
             fcntl.flock(lock, fcntl.LOCK_EX)
             path = LOGS + "/" + name
-            now = open(path, "rb").read().decode("utf-8", "replace").splitlines(True) if os.path.exists(path) else []
+            now = file_rows(path)
             rows, back, out = kept_rows(name, before, now, at)
             if rows != now:
                 write_lines(path, rows)
@@ -114,20 +141,26 @@ def guard_check(folder):
             continue
         if any(re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(routine), line) for line in delivered):
             continue
+        if written_since(routine, at):
+            continue
         if not os.path.exists(path):
-            try:
-                number = json.loads(kept).get("ticket")
-            except ValueError:
-                number = None
-            state = ticket_open(number) if number else None
-            if state is False:
+            states = [ticket_open(number) for number in copied_tickets(kept)]
+            if states and all(state is False for state in states):
                 continue
-            if state is None:
+            if True not in states:
                 said.append("%s removed, and whether its ticket is still open could not be read" % name)
                 continue
-        with open(path + ".tmp", "wb") as handle:
-            handle.write(kept)
-        os.replace(path + ".tmp", path)
+        # Asked again under the writer's own lock, since GitHub may have taken a minute to answer.
+        lock = os.open(LOGS + "/" + routine + ".records.lock", os.O_RDWR | os.O_CREAT, 0o644)
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if written_since(routine, at):
+                continue
+            with open(path + ".tmp", "wb") as handle:
+                handle.write(kept)
+            os.replace(path + ".tmp", path)
+        finally:
+            os.close(lock)
         said.append("%s put back" % name)
     if said:
         print("the review changed the files its verdicts are counted from: " + "; ".join(said))

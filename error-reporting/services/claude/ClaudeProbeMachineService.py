@@ -34,6 +34,15 @@ def read_json(path, default=None):
         return default
 
 
+def read_bytes(path):
+    """A file's bytes, or b"" when there is no file."""
+    try:
+        with open(path, "rb") as handle:
+            return handle.read()
+    except FileNotFoundError:
+        return b""
+
+
 MAC_APP = "/Claude.app/Contents/MacOS/Claude"
 
 

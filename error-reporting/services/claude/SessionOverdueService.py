@@ -1,23 +1,6 @@
 #!/usr/bin/env python3
-"""Counts overdue chat sessions on the Pi, the Mac mini and the MacBook.
-
-A session is working when its transcript in ~/.claude/projects holds a message from the last 2 hours
-and its last message is not the reply that ends a turn.
-Its turn started at the owner's last prompt. It is overdue when that turn has run past the
-4-hour budget and no step on its task list was finished in the last hour. Every working session
-older than an hour is listed with how far it has got. The count wanted is 0.
-
-Run with no arguments on the Pi: it reads the Pi itself and the two Macs over ssh, by sending
-this same file to their python3 with --local. A Mac that does not answer is asleep or off, and
-a sleeping machine runs no session, so it is named in the status line but not counted as a
-problem. Writes ~/routine-logs/session-overdue-latest.log and prints the same lines.
-
-Each machine also keeps one note per overdue session in ~/.cache/session-overdue/<session id>,
-reading "pending". The overdue-wrap hook in ~/.claude/hooks, run after every tool call, finds the
-note for its own session, tells that session to wrap up, and rewrites the note as "told <time>".
-A note is written again as pending when its session is still overdue an hour after it was told,
-and removed once the session is no longer overdue, so the folder holds only overdue sessions.
-"""
+"""Counts chat sessions past the 4-hour budget with no step finished in an hour, on the Pi and, over ssh, both Macs.
+Leaves a note per overdue session in NOTES, which the overdue-wrap hook in ~/.claude/hooks answers by telling it."""
 import glob
 import json
 import os

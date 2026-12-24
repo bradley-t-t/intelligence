@@ -1,6 +1,6 @@
 # Deploy
 
-A deploy copies files to the Pi. It is not a checkout on the Pi. `deploy.sh` reads `error-reporting/constants/routines/installed.tsv` for where each file goes, and `push` restarts only what changed.
+A deploy copies files to the Pi. `deploy.sh` reads `error-reporting/constants/routines/installed.tsv` for where each file goes, and `push` restarts only what changed.
 
 ## Commands
 
@@ -13,11 +13,11 @@ deploy/deploy.sh push <subset>  # copy changes over and restart what changed
 deploy/deploy.sh units [push]   # compare or push the systemd units
 ```
 
-- Sources in `installed.tsv` and `push` subsets are relative to `error-reporting/` in a `push` subset.
+- A `push` subset is matched against source paths relative to `error-reporting/`. Sources in `installed.tsv` are relative to the top of the repo.
 - Give `push` a path substring that names only the files to send. A bare `push` sends every mapped file that differs, including ones that differ on the Pi on purpose.
 - `units` renders `services/*/*.service` and `services/*/*.timer` to `/etc/systemd/system/` under the same names.
 - A new file the Pi runs needs a row in `installed.tsv`. A file with no row does not travel. That list is also what the hourly installer reads, so there is one list and not two.
-- `check` also compares the routine list the public feed serves. `ROUTINES` in `ServerFeedService.py` is live only where the host's profile leaves `host.routines_feed` unset; where it is set, the feed replaces the whole list with it. Matching files therefore do not mean a matching feed, so `check` reads both and names every row they disagree on. Rows only the host holds are allowed and reported as extra; anything else is drift, and the fix is to change `ROUTINES` and `owner_config.py set host.routines_feed` together. `deploy/routines-feed-check.py` is what compares them, and it reads `ROUTINES` as source text through `ast`, never by importing the module: the import would pull in the profile reader, which is installed on the Pi and absent from a checkout. It exits 0 when the two agree, 1 when they do not and 2 when it could not compare.
+- `check` also compares the routine list the public feed serves. `host.routines_feed` in the Pi's `~/.config/owner/owner.json`, where set, replaces the whole of `ROUTINES` in `ServerFeedService.py`, so change the two together. A row only the Pi holds is allowed and reported as extra; any other difference is drift.
 
 ## When something looks wrong
 

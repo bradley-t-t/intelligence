@@ -5,11 +5,14 @@
 # the filled-in service configs, which carry the GitHub token; only the
 # .example.json files are tracked
 error-reporting/services/*/config.json
+error-reporting/constants/errors/config.json
 # the ledgers a service writes beside itself when it runs: what a check last
 # saw, what is held back, and what each fingerprint has already cost
 error-reporting/services/*/state.json
 error-reporting/services/*/dismissed.json
 error-reporting/services/*/history.json
+error-reporting/constants/errors/dismissed.json
+error-reporting/constants/errors/history.json
 .DS_Store
 Thumbs.db
 __pycache__/

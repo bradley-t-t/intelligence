@@ -12,15 +12,15 @@ the run. Claude runs the turn instead, as it did before, when:
   - the local try ends with a LOCAL-NEEDS-HELP line, exits non-zero, runs past its time, or, for a prompt
     that asks for a ROUTINE-STATUS line, prints none or ends on anything but `ok` or `nothing`:
     `handed_over`, with the local try's last words handed to Claude so it picks up where the try stopped.
-    `attention` and `decision` are in that set on purpose. They are the verdicts that wake the owner or
-    ask him to choose, and a small model reaching one on its own is how a run fabricated a missing
-    credential and a ticket number on 2026-12-15; so a local try may finish a run only by finding
-    nothing to report.
+    `attention` and `decision` are in that set on purpose: they are the verdicts that wake the owner or ask
+    for a choice, and a small model can invent the reason for one, so a local try may finish a run only by
+    finding nothing to report.
 The local model never decides it is done: this script reads its exit, its time and its status line.
 
 Each turn adds one line to ~/routine-usage/local-first.jsonl, which usage-count.py counts each day. A
 handed-over try's whole output is kept in ~/routine-logs/local-first/, and the job's own log gets one line
 naming it. LOCAL_FIRST=off in a job's environment runs Claude straight away."""
+import fcntl
 import importlib.util
 import json
 import os
@@ -111,14 +111,19 @@ def note(row):
     row["at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     try:
         os.makedirs(os.path.dirname(LEDGER), exist_ok=True)
+        lock = os.open(LEDGER + ".lock", os.O_WRONLY | os.O_CREAT, 0o644)
         try:
-            with open(LEDGER) as handle:
-                kept = handle.readlines()[-(LEDGER_LINES - 1):]
-        except OSError:
-            kept = []
-        with open(LEDGER + ".tmp", "w") as handle:
-            handle.writelines(kept + [json.dumps(row, sort_keys=True) + "\n"])
-        os.replace(LEDGER + ".tmp", LEDGER)
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            try:
+                with open(LEDGER) as handle:
+                    kept = handle.readlines()[-(LEDGER_LINES - 1):]
+            except OSError:
+                kept = []
+            with open(LEDGER + ".tmp", "w") as handle:
+                handle.writelines(kept + [json.dumps(row, sort_keys=True) + "\n"])
+            os.replace(LEDGER + ".tmp", LEDGER)
+        finally:
+            os.close(lock)
     except OSError:
         pass
 
@@ -189,9 +194,8 @@ def main():
             or sys.stdin.isatty():
         os.execv(real, [real] + args)
     prompt = sys.stdin.read()
-    # A repair ends on REPAIR-STATUS, and every verdict it can give (fixed or not) is a claim a ticket and
-    # the owner act on, so no ending of a repair is one a local try may close; on 2026-12-15 one reported
-    # error-monitor's wrapper fixed with no file changed.
+    # A repair ends on REPAIR-STATUS, and a ticket and the owner act on whatever it says, so no repair is one a
+    # local try may close.
     if not prompt.strip() or "REPAIR-STATUS" in prompt:
         return run([real] + args, prompt, dict(os.environ))[0]
     signal.signal(signal.SIGTERM, stop_child)
@@ -218,7 +222,7 @@ def main():
         # The model's server thinks unless told not to, and refuses an effort setting beside that.
         "CLAUDE_CODE_EXTRA_BODY": json.dumps({"thinking": {"type": "disabled"}}),
         # The owner's rules files and memory are written for Claude in a live session; a routine's prompt
-        # carries what the run needs, and the rules pushed a small model off its instructions (2026-12-14).
+        # carries what the run needs, and the rules pushed a small model off its instructions.
         "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1", "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
         "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "DISABLE_AUTOUPDATER": "1", "LOCAL_FIRST_INSIDE": "1"})
     until = time.strftime("%H:%M", time.gmtime(time.time() + seconds - 60))

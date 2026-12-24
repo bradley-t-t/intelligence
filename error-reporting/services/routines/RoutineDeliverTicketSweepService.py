@@ -62,7 +62,7 @@ def stalled(state_dir, found):
     Held is the end of the line otherwise: `run()` returns at the fold before it can dispatch, the
     fold is undone only by an ok run or a new complaint, and nothing else reads an open ticket. So
     a repair that handed the owner a choice left the routine saying the same thing every run, for
-    as long as he did not answer. This gives it back to an agent instead, at most once a day per
+    as long as the owner did not answer. This gives it back to an agent instead, at most once a day per
     ticket. It queues work and nothing else: the send hold, the send count and the hand-back are
     left exactly as they are, so no email comes of it.
     """
@@ -114,11 +114,8 @@ def stalled(state_dir, found):
                              if str(held.get("ticket")) in open_at),
                             key=lambda one: open_at[one])
             number = others[0] if others else ""
-            # The exemptions below belong to the ticket a turn would actually be given, so the
-            # fallback brings that ticket's own record with it. Reading them off the record the key
-            # missed exempted nothing at all: on 2026-12-20 offbox-watch's held complaint had been
-            # reworded since its ticket was filed, `kept` was None, and ticket #3429 - marked an
-            # owner's call that same hour - was handed to a repair turn by age alone.
+            # The exemptions below belong to the ticket a turn would be given, so the fallback brings that
+            # ticket's own record with it.
             kept = next((held for held in records.values()
                          if str(held.get("ticket")) == number), None) if number else None
         # A call the routine left for the owner on `decision` gets no repair turn, however long its
@@ -145,12 +142,10 @@ def stalled(state_dir, found):
         # The reason is taken from that log rather than from the held complaint, so the turn's
         # reason and the log it is sent to read describe one run. The ticket and its record are
         # still the held complaint's, and a log with nothing of its own leaves that complaint whole.
-        queue(routine, printed_reason(log, routine) or reason, 1, log, int(number), state_dir)
         # `aged` is what lets --drain start this past the hand-back that is the stall itself.
-        waiting = queued_path(state_dir, routine)
-        item = json.loads(waiting.read_text())
-        item["aged"] = True
-        waiting.write_text(json.dumps(item))
+        if not queue(routine, printed_reason(log, routine) or reason, 1, log, int(number),
+                     state_dir, aged=True):
+            continue
         # Stamped before anything can start, and on disk: the cost of forgetting is a repair turn
         # every hour on one ticket, which is worse than the stall it is here to end.
         stamps[number] = now

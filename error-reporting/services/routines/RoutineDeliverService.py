@@ -34,7 +34,8 @@ from RoutineDeliverConfig import LOGS, MAX_SENDS, RECIPIENT, SUPPRESS_HOURS, TAI
 from RoutineDeliverMailService import alarm, deliver
 from RoutineDeliverProseUtility import named, sentence, shorten, spelled, title
 from RoutineDeliverRepairQueueService import (
-    NO_AGENT, REPAIR_RUNNER, dispatch, drain, no_agent, queue, queued_path, restart_cut_off)
+    NO_AGENT, REPAIR_RUNNER, dispatch, drain, no_agent, queue, queued_path, release_slot,
+    repair_slot, restart_cut_off, take_slot)
 from RoutineDeliverRepairRecordService import (
     FIXED_WAIT_HOURS, handed_back, mended, overdue, pending_live)
 from RoutineDeliverRepairReportService import report, sweep
@@ -131,12 +132,9 @@ def run(routine, status, log):
 
     working = pending_live(state_dir)
     tried = handed_back(state_dir / ("%s.tried.json" % routine), reason)
-    # A fix the routine has had no chance to show yet is not a new failure. A fixed verdict drops
-    # the send hold, so without this the next run read the same complaint as new: it filed onto the
-    # ticket again, counted it reopened, and started another agent on a cause already mended. One
-    # account change on the Mac was set to cost sixteen of those, an hour each, between the repair
-    # that fixed it and the watcher's next pass. The fix is on the ticket, the ticket stays open,
-    # and the routine's own clean run is what closes it.
+    # A fix the routine has had no chance to show yet is not a new failure. A fixed verdict drops the
+    # send hold, so without this the next run would reopen the ticket and start another agent on a cause
+    # already mended. The ticket stays open, and the routine's own clean run closes it.
     answered = mended(state_dir / ("%s.fixed.json" % routine), reason)
     if answered and not fresh:
         state.write_text(json.dumps({"reason": reason, "folded": folded + 1,
@@ -153,8 +151,8 @@ def run(routine, status, log):
     # out with the reset time instead.
     over_limit = bool(LIMIT_MESSAGE.search(reason))
     # One cause outside the routine must not become one ticket, one repair turn and one email per
-    # routine, which is what it was on 2026-12-10. The first routine to meet it reports it and the
-    # rest are folded onto that report, and while it is held routine-run.py starts no run at all.
+    # routine. The first routine to meet it reports it, the rest are folded onto that report, and while
+    # it is held routine-run.py starts no run at all, except for a Mac that is off.
     shared, first = shared_cause(routine, reason, status, over_limit)
     if shared and not first:
         if shared.get("ticket"):
@@ -170,27 +168,36 @@ def run(routine, status, log):
     # A restart changes who hears about it, the owner and not an agent, and not whether.
     restarted = restart_cut_off(reason)
     # A decision never gets an agent: nothing in it to edit, and it would hold the one repair slot.
-    if (kind != "decision"
-            and not no_agent(routine) and not restarted
-            and os.access(REPAIR_RUNNER, os.X_OK)
-            and working is None and tried is None and not over_limit):
+    repairable = (kind != "decision" and tried is None and not over_limit
+                  and not no_agent(routine) and not restarted
+                  and os.access(REPAIR_RUNNER, os.X_OK))
+    open_repair = None
+    if repairable:
+        # Claimed before the ticket calls: another routine failing in the same minute must find
+        # it taken.
+        with repair_slot(state_dir):
+            open_repair = take_slot(state_dir, routine, reason, status, log)
+            working = pending_live(state_dir) or {}
+    if open_repair:
         # Set the hold before the turn starts: a repair takes up to an hour, and a tick every
         # ten minutes would start more agents on the same failure.
-        state.write_text(json.dumps({"reason": reason, "folded": 0,
-                                     "at": time.time(), "sent": sends}))
-        # The ticket first, so the failure is written down even if the agent
-        # below never comes back to write anything itself.
-        ticket = file_ticket(routine, reason, status, log.name, state_dir,
-                             text[-TAIL:].strip() or None)
-        open_repair = dispatch(routine, reason, status, log, ticket)
+        try:
+            state.write_text(json.dumps({"reason": reason, "folded": 0,
+                                         "at": time.time(), "sent": sends}))
+            # The ticket first, so the failure is written down even if the agent
+            # below never comes back to write anything itself.
+            ticket = file_ticket(routine, reason, status, log.name, state_dir,
+                                 text[-TAIL:].strip() or None)
+        except BaseException:
+            release_slot(state_dir / ("%s.repair.json" % routine), open_repair)
+            raise
+        dispatch(open_repair, state_dir, ticket)
         print("dispatched: a repair turn for %s, reporting by %s"
               % (reason, time.strftime("%-I:%M %p", time.localtime(
                   open_repair["deadline"]))))
         return 0
 
-    if (kind != "decision" and working and tried is None and not over_limit
-            and not no_agent(routine) and not restarted
-            and os.access(REPAIR_RUNNER, os.X_OK)):
+    if repairable:
         # Another repair holds the one slot: queue this one, and the sweep's --drain starts it
         # when that repair ends. Its repair emails the owner if it can't fix it, so none goes now.
         state.write_text(json.dumps({"reason": reason, "folded": 0,
