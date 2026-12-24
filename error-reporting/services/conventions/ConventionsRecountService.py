@@ -21,7 +21,7 @@ RECORD = Path.home() / "routine-logs" / "conventions-recount.json"
 CHECKER = Path.home() / ".claude" / "skills" / "conventions" / "check.mjs"
 OWNERS = ["bradley-t-t", "TaylorURL"]
 # Where a repo keeps its settings, then the old place some still use.
-SETTINGS = ("conventions/conventions.json", ".conventions.json")
+SETTINGS = (".conventions/conventions.json", "conventions/conventions.json", ".conventions.json")
 LABEL = "tooling"
 TAG = "(conventions:%s)"
 # Lines of the checker's output quoted on a ticket; the rest is one command away.
