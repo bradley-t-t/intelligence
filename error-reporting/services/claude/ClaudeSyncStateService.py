@@ -19,9 +19,8 @@ DEFAULTS = {
     "prompt_failures_before_attention": 3,
 }
 SIDES = ("mini", "pc")
-# The setup pass copies the Mac mini's ~/.claude to these. The Pi has no Claude app, so it is not in
-# SIDES, where every app category would read it as "no file". The MacBook is often closed, so it is not in
-# SIDES either: nothing waits on it, and it is brought up to date on the first run that finds it awake.
+# The setup pass copies the Mac mini's ~/.claude to these. The Pi has no Claude app and the MacBook is often closed, so
+# neither is in SIDES, where a missing file or machine holds up the rest.
 SETUP_SIDES = ("pi", "pc", "mac")
 
 
