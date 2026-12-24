@@ -1,0 +1,90 @@
+"""How much of the Error Monitor's goal was due and met: the ticket queue it works."""
+import datetime
+import json
+import os
+import re
+
+from RoutineResultCommandService import gh_json
+
+HOME = os.path.expanduser("~")
+WINDOW = datetime.timedelta(hours=24)
+ERROR_LABELS = "label:auto-report,maintenance,tooling"
+# A claimable ticket the monitor has not picked up this long after it was opened is waiting.
+WAITING_HOURS = 2
+# A claim older than this belongs to no live run (a turn is capped at an hour).
+DEAD_CLAIM_MINUTES = 90
+# How long error-monitor-tick.sh leaves a parked ticket before it wakes a turn to re-check it (RECHECK_BEFORE).
+RECHECK_HOURS = 12
+# A parked ticket's re-check is late once it is this long past the hours above.
+RECHECK_SLACK_HOURS = 2
+# How long a stalled ticket may wait for the turn that tries every route, a hand-off for Routine Watch, and an
+# alert on the Systems Index for its weekly look (StallService.py).
+STALL_HOURS = {"stalled": 24, "handed-off": 52, "exhausted": 7 * 24 + 6}
+
+
+def errors_repo():
+    with open(HOME + "/error-reporter/config.json") as handle:
+        repo = json.load(handle).get("errors_repo", "")
+    if not repo:
+        raise RuntimeError("no errors_repo in ~/error-reporter/config.json")
+    return repo
+
+
+def moment(text):
+    return datetime.datetime.fromisoformat(text.replace("Z", "+00:00"))
+
+
+def error_monitor(now):
+    """Due is every error, maintenance and tooling ticket that is open now or was closed in the last 24 hours.
+    A ticket is not met when it waits: claimable and unclaimed more than 2 hours after it was opened, claimed by
+    a run that died (no update for 90 minutes), parked with its re-check more than 2 hours past the twelve
+    hours the tick waits before it wakes one, or stalled, handed off or exhausted for longer than STALL_HOURS. A ticket closed as not planned without naming the ticket it
+    duplicates is not met
+    either, since closing work unworked is not working it; a `no-defect` close is the error prompt's own ending
+    for a report with no defect to fix, so it is met once the conclusion it asks for is on the ticket. A parked
+    ticket with its blocker written down is met."""
+    repo = errors_repo()
+    since = (now - WINDOW).astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    fields = "number,title,labels,createdAt,updatedAt,stateReason,comments"
+    opened = gh_json("issue", "list", "--repo", repo, "--state", "open", "--search", ERROR_LABELS,
+                     "--limit", "1000", "--json", fields)
+    closed = gh_json("issue", "list", "--repo", repo, "--state", "closed",
+                     "--search", "%s closed:>=%s" % (ERROR_LABELS, since), "--limit", "1000", "--json", fields)
+    misses = []
+    for ticket in opened:
+        labels = {label["name"] for label in ticket["labels"]}
+        hours = (now - moment(ticket["createdAt"])).total_seconds() / 3600
+        quiet = (now - moment(ticket["updatedAt"])).total_seconds() / 60
+        held = next((name for name in STALL_HOURS if name in labels), None)
+        if held:
+            if quiet / 60 >= STALL_HOURS[held]:
+                misses.append("#%d %s for %.0f hours" % (ticket["number"], held, quiet / 60))
+        elif "unresolved" in labels:
+            due_after = RECHECK_HOURS + RECHECK_SLACK_HOURS
+            if quiet / 60 >= due_after:
+                misses.append("#%d re-check %.0f hours late" % (ticket["number"], quiet / 60 - due_after + RECHECK_SLACK_HOURS))
+        elif "in-progress" in labels:
+            if quiet >= DEAD_CLAIM_MINUTES:
+                misses.append("#%d claimed by a run that died" % ticket["number"])
+        elif hours >= WAITING_HOURS:
+            misses.append("#%d waiting %.0f hours" % (ticket["number"], hours))
+    for ticket in closed:
+        if ticket.get("stateReason") != "NOT_PLANNED":
+            continue
+        # `no-defect` is the ending the error prompt gives a report whose error does not reproduce and whose site
+        # verifies healthy, so there is no ticket to name as its duplicate and the close is worked, not unworked.
+        # What it owes is the conclusion the prompt asks for, which is a comment past the one the claim writes;
+        # a second close on one fingerprint is held at the reporter's door, which raises the bar itself.
+        names = {label["name"] for label in ticket["labels"]}
+        if "answered" in names:
+            continue  # The owner chose on the Systems Index to have nothing done.
+        if "Onboarding check for " in (ticket.get("title") or ""):
+            continue  # A new site's error thrown on purpose to prove reporting works: there is nothing to fix.
+        if "no-defect" in names:
+            if len(ticket["comments"]) < 2:
+                misses.append("#%d closed no-defect with no conclusion written" % ticket["number"])
+        elif not any(re.search(r"duplicate|#\d+", comment.get("body") or "", re.I)
+                     for comment in ticket["comments"]):
+            misses.append("#%d closed as not planned with no duplicate named" % ticket["number"])
+    due = len(opened) + len(closed)
+    return due - len(misses), due, misses
