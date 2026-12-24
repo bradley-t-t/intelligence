@@ -147,8 +147,8 @@ def boxes():
 def requeued(repo, listed):
     """Each open ticket's last day seen labelled `built`, as key -> date, kept in SYNC_DIR / "built-seen.json".
     The judge takes `built` off a loop it finds cannot be proven, which puts it back in the builder's queue
-    that day; counting its wait from the day it was opened reported a loop requeued minutes earlier as one
-    nobody had started for a week. Every sync and gap records what it sees, so the wait runs from the
+    that day; counting its wait from the day it was opened would report a loop requeued minutes earlier as one
+    nobody has started. Every sync and gap records what it sees, so the wait runs from the
     last day anyone saw it built. A ticket never seen built still counts from the day it was opened."""
     path = SYNC_DIR / "built-seen.json"
     try:
