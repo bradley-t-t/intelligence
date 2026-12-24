@@ -146,8 +146,8 @@ def dropped(cwd, main):
                 gone.append(name)
         if gone:
             push(cwd, None, tip)
-            # Each file carries the last commit main wrote it under: "main none" is a file main never held, and a sha is the
-            # one commit to read to tell lost work from a design main answered another way.
+            # Each file carries the last commit main wrote it under: "main none" is a file main never held, and a sha is
+            # the one commit to read to tell lost work from a design main answered another way.
             named = ["%s [main %s]" % (name, last_on_main(cwd, base, name, main) or "none") for name in gone[:4]]
             report["dropped"].append("%s: commit %s left by a reset or a deleted branch, changes %s that no "
                                      "branch holds, is on origin as rescue/%s"
