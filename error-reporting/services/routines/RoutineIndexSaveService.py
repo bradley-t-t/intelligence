@@ -50,8 +50,6 @@ LIVE_SESSIONS = 60
 STALLS = HOME + "/bin/stalls.py"
 # The alert documents the page held after the last pass, which says what to take away on the next.
 HELD = BASE + "/alerts-held.json"
-# An answered alert stays on the page, folded, for this long.
-ANSWERED_DAYS = 30
 # Each session gets at most this long to write its document and read it back.
 SECONDS = {"usage-refresh": 600, "index-live": 240, "routine-recap": 1500}
 
@@ -130,11 +128,10 @@ def alerts_wanted():
             held = json.load(handle)
     except (OSError, ValueError):
         held = {}
-    old = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=ANSWERED_DAYS)).date().isoformat()
-    over = [ident for ident, document in held.items() if ident not in want["alerts"]
-            and (not document.get("answer") or str(document.get("answered") or "") < old)]
-    aged = [ident for ident in over if held[ident].get("answer")]
-    return {"put": want["alerts"], "remove": sorted(set(over) - set(aged)), "remove_answered": sorted(aged),
+    over = {ident for ident in held if ident not in want["alerts"]}
+    # An answer is carried before its ticket stops being an alert, so an answered document that is over is done.
+    answered = {ident for ident in over if held[ident].get("answer")}
+    return {"put": want["alerts"], "remove": sorted(over - answered), "remove_answered": sorted(answered),
             "stalls": want["stalls"]}
 
 
