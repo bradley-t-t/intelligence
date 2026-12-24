@@ -145,12 +145,10 @@ def stalled(state_dir, found):
         # The reason is taken from that log rather than from the held complaint, so the turn's
         # reason and the log it is sent to read describe one run. The ticket and its record are
         # still the held complaint's, and a log with nothing of its own leaves that complaint whole.
-        queue(routine, printed_reason(log, routine) or reason, 1, log, int(number), state_dir)
         # `aged` is what lets --drain start this past the hand-back that is the stall itself.
-        waiting = queued_path(state_dir, routine)
-        item = json.loads(waiting.read_text())
-        item["aged"] = True
-        waiting.write_text(json.dumps(item))
+        if not queue(routine, printed_reason(log, routine) or reason, 1, log, int(number),
+                     state_dir, aged=True):
+            continue
         # Stamped before anything can start, and on disk: the cost of forgetting is a repair turn
         # every hour on one ticket, which is worse than the stall it is here to end.
         stamps[number] = now
