@@ -229,7 +229,6 @@ def main():
     ap.add_argument("--out", default=C.CLIENTS)
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
-    prev = C.load(a.out, {}) or {}
     errors = {}
     sites, cus, live, repos, cards, links = [], [], {}, [], [], []
     try: sites = supabase()
@@ -244,6 +243,7 @@ def main():
         m = mac(); cards = m.get("contacts") or []; links = m.get("links") or []
         for k, v in (m.get("errors") or {}).items(): errors["mac." + k] = v
     except Exception as e: errors["mac"] = "%s: %s" % (type(e).__name__, e)
+    prev = C.load(a.out, {}) or {}
     doc = build(prev, sites, cus, live, repos, cards, links, errors)
     if a.dry_run:
         print(json.dumps(doc, indent=1)); return
