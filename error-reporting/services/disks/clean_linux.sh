@@ -81,7 +81,6 @@ else
 fi
 ROOT=""
 
-# Download caches in the home folder.
 drop_over "pip's download cache" "$H/.cache/pip" 300
 drop_over "Go's build cache" "$H/.cache/go-build" 1024
 drop_old "npm's one-off packages" "$H/.npm/_npx" 30
@@ -111,7 +110,6 @@ for kind in "$H"/.cache/puppeteer/*; do
   for d in $(ls -t "$kind" 2>/dev/null | sed 1d); do drop "old test browsers" "$kind/$d"; done
 done
 
-# Routine logs past two months.
 drop_old "routine logs older than two months" "$H/routine-logs" 60
 
 set -- $(volume)
