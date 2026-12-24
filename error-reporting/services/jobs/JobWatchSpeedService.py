@@ -85,10 +85,29 @@ def speed(conf, notes):
         raise Unreadable(error.args[0], house)
 
 
+# Turns whose answer needs a lookup or a command (the agent, or code such as a truck start) are held to
+# `lookup_goal_seconds` for the answer and `waiting_goal_seconds` for their first sound, a waiting line or the
+# answer; every other turn is an answer known at once and is held to `goal_seconds`.
+LOOKUPS = (b"agent", b"code")
+
+
+def judge(rows, now, conf):
+    """The rows to judge, newest last, and the span they cover: the last `window_hours`, or on a quiet day the
+    newest `min_answers` back to `lookback_hours`; None when there are too few."""
+    cutoff = now - datetime.timedelta(hours=conf["window_hours"])
+    recent = [row for row in rows if row[0] >= cutoff]
+    if len(recent) >= conf["min_answers"]:
+        return recent, "the last %d hours" % conf["window_hours"]
+    if len(rows) < conf["min_answers"]:
+        return None, None
+    newest = rows[-conf["min_answers"]:]
+    return newest, "the time back to %s, as the last %d hours held only %d" % (
+        newest[0][0].strftime("%Y-%m-%d %H:%M"), conf["window_hours"], len(recent))
+
+
 def house_speed(conf, notes):
     path = os.path.expanduser(conf["log"])
     now = datetime.datetime.now()
-    cutoff = now - datetime.timedelta(hours=conf["window_hours"])
     # A quiet day has too few answers for a median, so it is judged on the newest `min_answers` answers back to
     # `lookback_hours` instead; otherwise a slow answer on a quiet day is never judged at all.
     reach = now - datetime.timedelta(hours=max(conf["window_hours"], conf.get("lookback_hours", 0)))
@@ -105,36 +124,40 @@ def house_speed(conf, notes):
             chunk *= 4
     except OSError as error:
         raise Unreadable("the voice server's log: %s" % error)
-    timed = [(datetime.datetime.strptime(at.decode(), "%Y-%m-%d %H:%M:%S"), answer_seconds(first, answer, by, waited))
-             for at, first, answer, by, waited in TIMED.findall(text)]
-    timed = [(at, sec) for at, sec in timed if at >= reach]
-    times = [sec for at, sec in timed if at >= cutoff]
-    span = "the last %d hours" % conf["window_hours"]
-    if len(times) < conf["min_answers"]:
-        if len(timed) < conf["min_answers"]:
-            notes.append("speed: %d timed answers in %d h and %d in %d h, too few to judge"
-                         % (len(times), conf["window_hours"], len(timed), conf.get("lookback_hours", 0)))
-            return []
-        newest = timed[-conf["min_answers"]:]
-        span = "the time back to %s, as the last %d hours held only %d" % (
-            newest[0][0].strftime("%Y-%m-%d %H:%M"), conf["window_hours"], len(times))
-        times = [sec for at, sec in newest]
-    median, goal = statistics.median(times), conf["goal_seconds"]
-    notes.append("speed: %d timed answers in %s, median %.1f s" % (len(times), span, median))
-    if median <= goal:
+    timed = [(datetime.datetime.strptime(at.decode(), "%Y-%m-%d %H:%M:%S"), answer_seconds(first, answer, by, waited),
+              int(first) / 1000, by in LOOKUPS) for at, first, answer, by, waited in TIMED.findall(text)]
+    timed = [row for row in timed if row[0] >= reach]
+    lookup_goal = conf.get("lookup_goal_seconds", conf["goal_seconds"])
+    waiting_goal = conf.get("waiting_goal_seconds", conf["goal_seconds"])
+    checks = [("answers known at once", [r for r in timed if not r[3]], 1, conf["goal_seconds"], "to the answer"),
+              ("lookups and commands", [r for r in timed if r[3]], 1, lookup_goal, "to the answer"),
+              ("lookups and commands", [r for r in timed if r[3]], 2, waiting_goal,
+               "to their first sound, a waiting line or the answer")]
+    facts, missed = [], []
+    for name, rows, field, goal, what in checks:
+        rows, span = judge(rows, now, conf)
+        if rows is None:
+            notes.append("speed: too few %s to judge %s" % (name, what))
+            continue
+        times = [row[field] for row in rows]
+        median = statistics.median(times)
+        notes.append("speed: %d %s in %s, median %.1f s %s" % (len(times), name, span, median, what))
+        if median <= goal:
+            continue
+        missed.append((name, median, goal, what))
+        facts.append("%d %s were timed in %s; the median took %.1f seconds %s against a goal of %d. %d took longer "
+                     "than %d seconds; the fastest took %.1f s and the slowest %.1f s."
+                     % (len(times), name, span, median, what, goal, sum(t > goal for t in times), goal,
+                        min(times), max(times)))
+    if not missed:
         return []
-    over = sum(t > goal for t in times)
-    facts = ["%d answers were timed in %s; the median took %.1f seconds against a goal of %d."
-             % (len(times), span, median, goal),
-             "%d of %d took longer than %d seconds; the fastest took %.1f s and the slowest %.1f s."
-             % (over, len(times), goal, min(times), max(times))]
-    if len(times) >= 10:
-        facts.append("Nine in ten took %.1f s or less." % statistics.quantiles(times, n=10)[-1])
-    return [finding("sunday-answer-speed", "Sunday takes %.0f seconds to start answering, over the %d-second goal"
-                    % (median, goal), "Sunday should start a spoken answer within %d seconds of the question ending"
-                    % goal, facts,
+    name, median, goal, what = missed[0]
+    return [finding("sunday-answer-speed", "Sunday takes %.0f seconds on %s %s, over the %d-second goal"
+                    % (median, name, what, goal), "Sunday should start an answer it knows within %d seconds of the "
+                    "question ending, and a lookup or command within %d seconds, with a waiting line within %d"
+                    % (conf["goal_seconds"], lookup_goal, waiting_goal), facts,
                     ["The stopwatch: `stopwatch` in `server/services/outputs/CubeSpeakerService.py` of "
                      "bradley-t-t/sunday, logged as "
-                     "`stopwatch <id>: ... first sound <n> ms, answer <n> ms`; a turn is timed to its answer, "
-                     "not to a waiting line said before it",
+                     "`stopwatch <id>: ... first sound <n> ms, answer <n> ms (<by>)`; `agent` and `code` turns are "
+                     "lookups and commands",
                      "The log: `%s` on the Pi" % conf["log"]])]

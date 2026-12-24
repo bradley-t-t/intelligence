@@ -172,6 +172,8 @@
   "speed": {
     "log": "~/voice-assistant/voice.log",
     "goal_seconds": 3,
+    "lookup_goal_seconds": 15,
+    "waiting_goal_seconds": 3,
     "window_hours": 24,
     "min_answers": 5,
     "lookback_hours": 168,
