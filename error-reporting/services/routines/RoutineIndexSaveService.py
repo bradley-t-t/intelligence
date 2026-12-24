@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Saves a routine's page of the Systems Index from the Pi: `usage` copies the plan's weekly limit to
-usage/latest and carries the owner's answers back; `live` keeps the Alerts view within minutes of the truth;
+usage/latest and carries the owner's answers back, and starts no Claude turn when the figures match what it last
+saved under USAGE_REST_HOURS ago; `live` keeps the Alerts view within minutes of the truth;
 `recap` writes the ended day's Daily Recap to recap/<day>, each routine it names carrying its ledger id.
 
 `live` runs every minute. It works out which routines are failing or raised something, which alerts and stalls
@@ -50,6 +51,11 @@ LIVE_SESSIONS = 60
 STALLS = HOME + "/bin/stalls.py"
 # The alert documents the page held after the last pass, which says what to take away on the next.
 HELD = BASE + "/alerts-held.json"
+# The weekly limit figures usage/latest was last given, and when. A pass whose figures match them (metered_at
+# aside) skips its Claude turn unless the last save is this many hours old, so the owner's answers on the Alerts
+# view are still carried at least that often.
+USAGE_HELD = BASE + "/usage-held.json"
+USAGE_REST_HOURS = 6
 # Each session gets at most this long to write its document and read it back.
 SECONDS = {"usage-refresh": 600, "index-live": 240, "routine-recap": 1500}
 
@@ -159,6 +165,18 @@ def usage():
     printed = facts([HOME + "/bin/usage-count.py", "meter"], 300, any_exit=True)
     error = printed.pop("error", None)
     data = {k: v for k, v in printed.items() if v is not None}
+    figures = {k: v for k, v in data.items() if k != "metered_at"}
+    now = datetime.datetime.now(datetime.timezone.utc)
+    try:
+        with open(USAGE_HELD) as handle:
+            held = json.load(handle)
+        age = now - datetime.datetime.fromisoformat(held["at"])
+    except (OSError, ValueError, KeyError, TypeError):
+        held, age = {}, None
+    if figures and not error and held.get("figures") == figures and age is not None \
+            and age < datetime.timedelta(hours=USAGE_REST_HOURS):
+        print("the weekly limit figures are the ones usage/latest was given %d minutes ago" % (age.total_seconds() // 60))
+        sys.exit(SKIP_EXIT)
     result = session("usage-refresh", {"usage": data})
     # The two halves never hold each other up: what failed is raised once both are done.
     try:
@@ -175,6 +193,7 @@ def usage():
         raise Failed(error)
     if unread:
         raise Failed("the Alerts view: %s" % unread)
+    keep(USAGE_HELD, {"at": now.isoformat(), "figures": figures})
     week = data.get("limit_week") or {}
     return "routines used %s%% of the weekly limit, %s%% used in all; %s" % (week.get("routines"), week.get("used"), carried)
 
