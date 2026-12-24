@@ -172,9 +172,7 @@ def lesson_copies(sources):
     from those files' paths in the repository. `installed.tsv` names the path each installed lessons file is
     copied to, and a skill carries a copy of the lessons file kept in the repository directory of its own name
     at `~/.claude/skills/<name>/lessons.md`. A copy is read as a source nowhere, because nothing on the Pi keeps
-    one current: a lesson main has already deleted as a rule comes back from a copy every night (2026-12-15:
-    three of six lessons seen twice were lines the ship and systems lessons no longer hold, read from the skill
-    copies of both, #3305)."""
+    one current: a lesson main has already deleted as a rule comes back from a copy every night."""
     copies = set()
     installed = sh("git -C %s show 'origin/main:error-reporting/constants/routines/installed.tsv'" % REPO)
     for line in installed.splitlines():
