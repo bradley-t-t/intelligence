@@ -30,10 +30,18 @@ cat > "$PLIST" <<PLIST
 </dict>
 </plist>
 PLIST
-# Every SSH command starts zsh, which reads this file, so git and gh are signed in there.
-SOCK='$HOME/Library/Application Support/supabase-cli-agent/github.sock'
-LINE='[[ -n "$SSH_CONNECTION" && -z "$GH_TOKEN" && -S "'$SOCK'" ]] && export GH_TOKEN="$(/usr/bin/nc -U "'$SOCK'" < /dev/null)"'
-grep -qF "$LINE" "$HOME/.zshenv" 2>/dev/null || printf '%s\n' "$LINE" >> "$HOME/.zshenv"
+# Every SSH command starts zsh, which reads ~/.zshenv, so git and gh are signed in there. The login lasts hours, so each
+# shell takes a new one, even over one it inherited, and an app opened from SSH gets none to keep until it expires.
+cat > "$APP/remote-shell.zsh" <<'REMOTE'
+_lent=$(/usr/bin/nc -U "$HOME/Library/Application Support/supabase-cli-agent/github.sock" < /dev/null 2>/dev/null)
+[[ -n "$_lent" ]] && export GH_TOKEN="$_lent"
+unset _lent
+open() { /usr/bin/env -u GH_TOKEN -u SSH_CONNECTION -u SSH_CLIENT -u SSH_TTY /usr/bin/open "$@" }
+REMOTE
+touch "$HOME/.zshenv"
+KEPT=$(grep -v "supabase-cli-agent/" "$HOME/.zshenv" || true)
+LINE='[[ -n "$SSH_CONNECTION" && -r "$HOME/.local/share/supabase-cli-agent/remote-shell.zsh" ]] && source "$HOME/.local/share/supabase-cli-agent/remote-shell.zsh"'
+printf '%s\n' ${KEPT:+"$KEPT"} "$LINE" > "$HOME/.zshenv"
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
 echo "supabase-cli-agent: installed in $APP, ~/bin/mac-supabase points at it"

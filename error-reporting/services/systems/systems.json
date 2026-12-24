@@ -6084,14 +6084,14 @@
       "goal": "Let jobs that reach the Mac mini over SSH run the Supabase CLI and use the GitHub login, which work only inside the signed-in session, with nobody at the Mac.",
       "stock": "A waiting request is a Supabase command or a GitHub login that a shell reaching the Mac mini over SSH asked the signed-in session for and has not had back. Each one should pass straight through.",
       "keep": "moving",
-      "files": ["~/Library/LaunchAgents/com.taylorurl.supabase-cli-agent.plist", "~/.local/share/supabase-cli-agent/supabase_cli_agent.py", "~/bin/mac-supabase", "the GitHub login line in ~/.zshenv on the Mac mini", "the mac-supabase-cli-agent line in offbox.json"],
+      "files": ["~/Library/LaunchAgents/com.taylorurl.supabase-cli-agent.plist", "~/.local/share/supabase-cli-agent/supabase_cli_agent.py", "~/bin/mac-supabase", "~/.local/share/supabase-cli-agent/remote-shell.zsh", "the line in ~/.zshenv on the Mac mini that reads it", "the mac-supabase-cli-agent line in offbox.json"],
       "checked": "2026-12-23",
       "now": {
         "nodes": [
           ["ask", "SSH Shells\nJobs reaching the Mac mini over SSH\nask for a Supabase command or\nthe GitHub login.", 0, 1, "part"],
           ["wait", "Waiting Requests\nA request the signed-in session\nhas still to answer.", 1, 1, "stock"],
           ["runner", "Session Runner\nA LaunchAgent in the signed-in\nsession runs each command with\nthe keychain's login.", 2, 1, "part"],
-          ["back", "Answers\nOutput goes back to the shell\nthat asked and is never logged.", 3, 1, "part"],
+          ["back", "Answers\nOutput goes back unlogged. Each shell\ntakes a fresh GitHub login, which an\nopened app never keeps.", 3, 1, "part"],
           ["drop", "Job Pruning\nAn answer nobody collected goes after\n10 minutes, an unrun job after 2 hours.", 1, 2, "part"],
           ["limit", "Time Limit\nA command still running past its\nlimit, at most an hour, is ended\nand answered as failed.", 2, 0, "check"],
           ["keep", "Kept Running\nlaunchd starts the runner at login\nand again within seconds if it stops.", 3, 0, "check"],
@@ -6106,7 +6106,32 @@
           ["keep", "runner", "Restarts", "info"],
           ["watch", "runner", "Opens a ticket", "info"]
         ]
-      }
+      },
+      "prior": [
+        {
+          "until": "2026-12-23",
+          "why": "Every remote shell now takes a fresh GitHub login, because an app opened from one kept its login until it expired, so new chats no longer start with GitHub refusing them.",
+          "nodes": [
+            ["ask", "SSH Shells\nJobs reaching the Mac mini over SSH\nask for a Supabase command or\nthe GitHub login.", 0, 1, "part"],
+            ["wait", "Waiting Requests\nA request the signed-in session\nhas still to answer.", 1, 1, "stock"],
+            ["runner", "Session Runner\nA LaunchAgent in the signed-in\nsession runs each command with\nthe keychain's login.", 2, 1, "part"],
+            ["back", "Answers\nOutput goes back to the shell\nthat asked and is never logged.", 3, 1, "part"],
+            ["drop", "Job Pruning\nAn answer nobody collected goes after\n10 minutes, an unrun job after 2 hours.", 1, 2, "part"],
+            ["limit", "Time Limit\nA command still running past its\nlimit, at most an hour, is ended\nand answered as failed.", 2, 0, "check"],
+            ["keep", "Kept Running\nlaunchd starts the runner at login\nand again within seconds if it stops.", 3, 0, "check"],
+            ["watch", "Off-Pi Watch\nEvery hour the Pi checks the runner\nhas a process, and opens a ticket\nwhen it does not.", 2, 2, "check", "routine-failure-door"]
+          ],
+          "edges": [
+            ["ask", "wait", "Queues"],
+            ["wait", "runner", "Is run"],
+            ["runner", "back", "Answers"],
+            ["wait", "drop", "Is dropped"],
+            ["limit", "runner", "Ends", "info"],
+            ["keep", "runner", "Restarts", "info"],
+            ["watch", "runner", "Opens a ticket", "info"]
+          ]
+        }
+      ]
     },
     {
       "slug": "fight-review",
