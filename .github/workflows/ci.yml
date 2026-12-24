@@ -25,6 +25,6 @@ jobs:
       deployments: read
       statuses: read
     steps:
-      - uses: TaylorURL/.github/ship@main
+      - uses: TaylorURL/.github/ship@feature/conventions-gate
         with:
           token: ${{ github.token }}
