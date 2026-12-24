@@ -6,7 +6,7 @@
    server is out of reach, as in a browser or on a phone, Ask opens Claude Code on the web with the question filled in and the
    Mac mini picked (links/mini holds its environment), and the words can go to the ticket as an answer instead. */
 const ROUTES = { 'another-machine': 'Another Computer', 'another-sign-in': 'Another Tool or Sign-In', 'hand-off': 'The Claude App on the Mac Mini', 'different-fix': 'A Different Fix', 'smaller-goal': 'A Different Goal' };
-const HELD_FOR = 24 * 60 * 60 * 1000, inSession = v => !!v.session && v.session.kind === 'fix' && Date.now() - new Date(v.session.at) < HELD_FOR;
+const HELD_FOR = 24 * 60 * 60 * 1000, inSession = v => !!v.session && (v.session.ask === undefined || v.session.ask === String(v.asked || '')) && v.session.kind === 'fix' && Date.now() - new Date(v.session.at) < HELD_FOR;
 // The codes a call to the local server gives where the page has no way to reach one, which no second try changes.
 const NO_SERVER = new Set(['server_not_connected', 'not_granted', 'not_in_manifest', 'bad_request', 'blocked_by_policy', 'capability_disabled', 'capability_removed', 'held_export']);
 const isAnswered = v => !!v.answer && (v.answered_ask === undefined || v.answered_ask === String(v.asked || ''));
@@ -68,7 +68,7 @@ const waits = d => { const v = d.data() || {}; return !isAnswered(v) && !inSessi
       started = res && res.payload;
       if (!started || !started.name) throw new Error('not started');
       written.delete(d.id);
-      await save(d, { session: { kind, words: text, at: new Date().toISOString(), name: String(started.name), url: String(started.url || '') } });
+      await save(d, { session: { kind, ask: String(v.asked || ''), words: text, at: new Date().toISOString(), name: String(started.name), url: String(started.url || '') } });
     }, e => { if (NO_SERVER.has(e.code)) shown = d.id; return unstarted(e); }).then(() => {
       if (started && started.name && wrongs.has(d.id)) { wrongs.set(d.id, 'The session started, but this page could not note it. It is in the Claude app as ' + started.name + '.'); draw(); }
     });
