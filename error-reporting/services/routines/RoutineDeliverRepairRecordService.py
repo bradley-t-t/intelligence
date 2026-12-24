@@ -98,6 +98,9 @@ def overdue(state_dir):
     for path in sorted(state_dir.glob("*.repair.json")):
         try:
             open_repair = json.loads(path.read_text())
+        except FileNotFoundError:
+            # Its report cleared it since the listing, so it is not late.
+            continue
         except (OSError, ValueError):
             # An unreadable record is a repair nobody can account for, so it counts as late.
             late.append((path, {}))

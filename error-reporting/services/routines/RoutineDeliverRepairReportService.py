@@ -79,7 +79,7 @@ def report(argv):
     routine = open_repair.get("routine", "routine")
     reason = open_repair.get("reason", "")
     repair_log = path.parent / open_repair.get("repair_log", "")
-    text = repair_log.read_text(errors="ignore") if repair_log.exists() else ""
+    text = repair_log.read_text(errors="ignore") if repair_log.is_file() else ""
 
     found = list(REPAIR_LINE.finditer(text))
     # What the note says when the agent never got to write one. Each says why
@@ -189,7 +189,7 @@ def sweep(state_dir):
         routine = open_repair.get("routine") or path.name.split(".")[0]
         reason = open_repair.get("reason", "an attention case with no record left")
         repair_log = path.parent / open_repair.get("repair_log", "")
-        text = repair_log.read_text(errors="ignore") if repair_log.exists() else ""
+        text = repair_log.read_text(errors="ignore") if repair_log.is_file() else ""
         ticket = open_repair.get("ticket")
         rest = unrepeated(text, repair_sections(text))
         note_ticket(ticket, "The repair agent was dispatched for this and never "
