@@ -88,28 +88,39 @@ def run_supabase(workdir: str, args: list, timeout: int) -> dict:
         return {"exit": 127, "stdout": "", "stderr": "could not run supabase: %s\n" % e}
 
 
+def finish(running: Path, data: dict) -> None:
+    atomic_write(running.with_suffix(".ok"), data)
+    running.unlink(missing_ok=True)
+
+
 def daemon_once(path: Path) -> None:
     if path.suffix != ".json" or path.name.endswith(".tmp"):
         return
     result = path.with_suffix(".ok")
     if result.exists():
         return
+    running = path.with_suffix(".running")
+    # Claimed before the command starts, so neither a restart nor a request taken back can run it twice.
     try:
-        job = json.loads(path.read_text())
+        os.rename(path, running)
+    except FileNotFoundError:
+        return
+    try:
+        job = json.loads(running.read_text())
     except (OSError, ValueError):
-        atomic_write(result, {"exit": 2, "stdout": "", "stderr": "job file was not valid JSON\n"})
+        finish(running, {"exit": 2, "stdout": "", "stderr": "job file was not valid JSON\n"})
         return
     workdir = str(job.get("workdir") or "")
     args = list(job.get("args") or [])
     if not args:
-        atomic_write(result, {"exit": 2, "stdout": "", "stderr": "job had no supabase arguments\n"})
+        finish(running, {"exit": 2, "stdout": "", "stderr": "job had no supabase arguments\n"})
         return
     try:
         timeout = int(job.get("timeout") or DEFAULT_TIMEOUT)
     except (TypeError, ValueError):
         timeout = DEFAULT_TIMEOUT
     timeout = max(30, min(timeout, 60 * 60))
-    atomic_write(result, run_supabase(workdir, args, timeout))
+    finish(running, run_supabase(workdir, args, timeout))
 
 
 def prune(now: float) -> None:
@@ -150,6 +161,9 @@ def lend_github_login() -> None:
 
 def daemon() -> int:
     jobs_dir()
+    for left in jobs_dir().glob("*.running"):
+        finish(left, {"exit": 1, "stdout": "", "stderr": "the agent restarted while this command ran, so it may have "
+                                                         "finished; check before running it again\n"})
     threading.Thread(target=lend_github_login, daemon=True).start()
     while True:
         now = time.time()
@@ -158,7 +172,7 @@ def daemon() -> int:
                 daemon_once(path)
             except Exception as e:  # noqa: BLE001 — keep the agent up; the client sees a failed job
                 try:
-                    atomic_write(path.with_suffix(".ok"), {
+                    finish(path.with_suffix(".running"), {
                         "exit": 1, "stdout": "", "stderr": "agent failed: %s\n" % type(e).__name__,
                     })
                 except OSError:
@@ -193,6 +207,7 @@ def client(workdir: str, args: list, timeout: int) -> int:
                 pass
             return int(data.get("exit") or 0)
         time.sleep(POLL)
+    req.unlink(missing_ok=True)
     print("mac-supabase: the GUI-session agent did not answer in time. "
           "Is com.taylorurl.supabase-cli-agent loaded?", file=sys.stderr)
     return 1
