@@ -34,7 +34,7 @@ def unrefiled():
     """Print the changes no verdict can judge that tonight's turn has not filed again, in the words the facts raise
     them in, and nothing at all when it filed every one. The facts are collected before the turn, so the item they
     raise is always the state before it; run.sh asks this after the turn instead, because the review is the only
-    thing that can file a change again, and an item it has already put right is not Trenton's to do. A reject whose
+    thing that can file a change again, and an item it has already put right is not the owner's to do. A reject whose
     line cannot be read back as a change counts as still open, so a doubt is raised and never swallowed."""
     nights = sorted({h["night"] for h in records(HISTORY) if isinstance(h.get("night"), str)})
     # The same window judge() reads the rejects over: the recap before tonight's onwards.
