@@ -96,7 +96,7 @@ def run(dry_run=False):
             if outcome.get("filed") and outcome.get("stored_ok"):
                 lines.append("%s: its stored Claude sign-in had run out, so this machine's long-lived "
                              "token was filed in its place" % labels[side])
-            else:
+            elif not outcome.get("stored_ok"):
                 attention.append("the %s's Claude sign-in has run out and filing its long-lived token "
                                  "didn't take: sign in to Claude there again" % labels[side])
         elif action == "file":
