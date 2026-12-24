@@ -196,9 +196,9 @@ def answer(msg):
 
 def main():
     """Reads stdin itself, so no line sits in a buffer, and when this file has changed since the process started, as
-    when a merge reaches the Mac's checkout, lets the calls in flight finish, then runs the new code in this same process
-    with the unread lines handed over, so the Claude app never needs a relaunch to pick up a change."""
-    lock = threading.Condition()
+    when a merge reaches the Mac's checkout, runs the new code in this same process with the unread lines handed over, at
+    the first line that arrives with no call in flight, so the Claude app never needs a relaunch to pick up a change."""
+    lock = threading.Lock()
     busy = [0]
     me = Path(__file__).resolve()
     born = me.stat().st_mtime
@@ -213,7 +213,6 @@ def main():
         finally:
             with lock:
                 busy[0] -= 1
-                lock.notify_all()
 
     def changed():
         try:
@@ -228,10 +227,11 @@ def main():
                 line, rest = rest.split(b"\n", 1)
                 if changed():
                     with lock:
-                        lock.wait_for(lambda: busy[0] == 0, timeout=60)
-                    os.environ[PENDING] = (line + b"\n" + rest).decode("utf-8", "replace")
-                    model.close()
-                    os.execv(sys.executable, [sys.executable, str(me)])
+                        idle = busy[0] == 0
+                    if idle:
+                        os.environ[PENDING] = (line + b"\n" + rest).decode("utf-8", "replace")
+                        model.close()
+                        os.execv(sys.executable, [sys.executable, str(me)])
                 try:
                     msg = json.loads(line)
                 except ValueError:
