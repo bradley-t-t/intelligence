@@ -53,7 +53,8 @@ RULES_READS = (
 PACK = ("cd ~/.claude && COPYFILE_DISABLE=1 tar -cf - %s/memory %s/memory-archive "
         "$(for d in projects/*/memory; do [ \"$d\" != %s/memory ] && [ -n \"$(ls -A \"$d\")\" ] && echo \"$d\"; done)"
         % (MAIN, MAIN, MAIN))
-# Cron window: Sunday 18:10-23:10 and Monday 7:10-21:10, local time. A prune counts as this week's
+# Cron window: Sunday 18:10-23:10 and Monday 7:10-21:10, local time, plus a daily 12:10 run that prunes only
+# when a folder is over its cap. A prune counts as this week's
 # only after the window opens, so a run on an off day never cancels the next scheduled one.
 WINDOW_WEEKDAY, WINDOW_HOUR = 6, 18
 

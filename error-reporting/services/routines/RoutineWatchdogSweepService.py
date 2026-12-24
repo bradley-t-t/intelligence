@@ -90,7 +90,9 @@ class PrivacySweep:
                 asleep.append(name)
                 self.held.append("%s's privacy sweep while it's asleep or in use (last clean day %s)"
                                  % (name, day))
-        # Only the `fail` row reaches the ledger, because the Failure Door needs it to open a ticket.
+        # A `fail` row reaches the ledger every pass that finds the sweep behind, because the Failure Door
+        # needs it to open a ticket; an `ok` row only on the first clean pass after one, so the ledger's
+        # newest privacy-sweep row says it was put right without a row every quarter hour.
         if problems:
             self.append(SWEEP_ID, "fail", "the daily privacy sweep is behind: %s. Check only that the "
                         "machine answers ssh from the Pi and that machine-sweep.timer starts it; never open "
@@ -100,4 +102,8 @@ class PrivacySweep:
             # stays open until the machine wakes and sweeps.
             return
         else:
-            self.clean(SWEEP_ID, "every machine finished a clean privacy sweep yesterday or today")
+            why = "every machine finished a clean privacy sweep yesterday or today"
+            mine = [row for row in self.rows if row["id"] == SWEEP_ID]
+            if mine and max(mine, key=lambda row: row["start"])["outcome"] == "fail":
+                self.append(SWEEP_ID, "ok", why)
+            self.clean(SWEEP_ID, why)

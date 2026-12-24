@@ -25,10 +25,16 @@ attention() { echo "ROUTINE-STATUS: attention $1"; exit 0; }
 LONG=$(python3 "$SERVICE" rules) || attention "CLAUDE.md's lines could not be counted"
 rules_over() { [ -z "$LONG" ] || attention "$(echo "$LONG" | paste -sd ';' - | sed 's/;/; /g')"; }
 DUE=$(python3 "$SERVICE" due) || attention "whether a prune is due could not be read"
-if [ "$DUE" = done ]; then echo "done this week"; rules_over; echo "ROUTINE-STATUS: ok"; exit 0; fi
 if ! python3 "$SERVICE" pull; then
   # The off-Pi watch already raises a Mac mini that stops answering, so it is not raised twice.
   echo "the Mac mini does not answer; the next hour tries again"; rules_over; echo "ROUTINE-STATUS: ok"; exit 0
+fi
+# A done week still prunes when a note added since has put a folder over its cap: the cap holds every day,
+# not only on the weekly window.
+if [ "$DUE" = done ]; then
+  OVER=$(python3 "$SERVICE" over) || attention "whether the notes are under their caps could not be read"
+  if [ -z "$OVER" ]; then echo "done this week, every folder under its cap"; rules_over; echo "ROUTINE-STATUS: ok"; exit 0; fi
+  echo "done this week, but $(echo "$OVER" | paste -sd ';' - | sed 's/;/; /g'), so it prunes again"
 fi
 cd "$HOME_DIR/work" || attention "the copies could not be opened"
 timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions < <(printf '[SCHEDULED TASK memory-prune]\n\n'; cat "$PROMPT") > "$LOG" 2>&1
