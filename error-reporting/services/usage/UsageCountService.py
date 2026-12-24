@@ -27,6 +27,7 @@ from UsageCountLimitService import limit_week, meter, week_share
 from UsageCountLocalModelService import add_local_first, add_local_share, local_model_down, share_falling
 from UsageCountOwnerService import jobs_here, owners, runs_here
 from UsageCountScanService import PRICES, QUICK, gather, print_scan
+from routine_ledger import RENAMED
 
 # Each run recounts this many finished days, so a day a machine was asleep for is filled in later.
 DAYS = 3
@@ -52,7 +53,13 @@ def count():
     since = datetime.datetime.combine(datetime.date.fromisoformat(days[0]), datetime.time(),
                                       ZoneInfo(ZONE)).timestamp()
     sessions, missing = gather(since)
-    runs = ledger_runs(since - 86400)
+    # A renamed routine's older sessions and ledger rows still carry its old id; both count as the new id,
+    # as routine_ledger reads them, so the old id is not called a routine no system names.
+    for s in sessions:
+        if s["routine"]:
+            s["routine"] = RENAMED.get(s["routine"], s["routine"])
+    runs = [(start, end, RENAMED.get(routine, routine), outcome)
+            for start, end, routine, outcome in ledger_runs(since - 86400)]
     owner = owners()
     jobs = jobs_here(since)
     lines = {}
