@@ -27,11 +27,8 @@ STATE_PATH = os.path.join(BASE, "state.json")
 # How many windowed findings a device remembers having raised, newest kept.
 SEEN_CAP = 200
 
-# A device that has not answered for this long is retired rather than kept as a finding nobody can
-# retire: only the owner may run `accept`, so a server that is gone sat unread for 887 hours and
-# counted as attention on every run. A retired device is still probed every run and its return is a
-# finding of its own, so nothing is hidden by retiring one - what stops is a machine that no longer
-# exists taking a line in a list the owner has to read.
+# A device silent for this long is retired, because only the owner may run accept, so no run could ever
+# close its finding. It is still probed every run, and its return is a finding of its own.
 RETIRE_AFTER_HOURS = 21 * 24
 
 # A daily scan, not one every run.
