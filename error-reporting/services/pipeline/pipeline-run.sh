@@ -40,7 +40,6 @@ items = [{"file": f, "text": open(os.path.join(d, f), errors="ignore").read()[:4
 json.dump(items, open(out, "w"), indent=1)
 PY
 
-# 1. collect
 say "collect"
 timeout 2400 "$CRED" supabase-service-role-sunday=SUPABASE_SERVICE_ROLE_KEY stripe-restricted-readonly-taylorurl=STRIPE_API_KEY \
   -- python3 "$PIPE/collect.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("collect exited $?")
@@ -50,7 +49,6 @@ else
   ERRS=$(python3 -c 'import json,sys; e=json.load(open(sys.argv[1])).get("errors",{}); print("; ".join("%s: %s"%(k,str(v)[:160]) for k,v in e.items()))' "$RUN/digest.json")
   [ -n "$ERRS" ] && PROBLEMS+=("sources failed: $ERRS")
 
-  # 2. the Claude turn
   {
     printf '[SCHEDULED TASK %s]\n\n' "$ID"
     printf 'PIPELINE_RUN=%s\nToday is %s.\n\n' "$RUN" "$(date '+%A, %B %-d, %Y')"
@@ -69,24 +67,22 @@ else
   [ "$TURN" -ne 0 ] && PROBLEMS+=("Claude turn exited $TURN")
   case "$TURNLINE" in *attention*) PROBLEMS+=("${TURNLINE#ROUTINE-STATUS: attention }");; "") PROBLEMS+=("Claude turn printed no status line");; esac
 
-  # 3. rules
   say "validate"
   python3 "$PIPE/validate.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("leads.json was broken after the turn and was restored")
 fi
 
-# 3b. stale, by script after the turn and validate, so the turn never grades it.
+# Stale runs by script after the turn and validate, so the turn never grades it.
 #     Its own failure only skips this step.
 say "stale"
 STALE=$(python3 "$PIPE/pipelib.py" stale "$RUN" 2>&1)
 if [ $? -ne 0 ]; then LAST=${STALE##*$'\n'}; PROBLEMS+=("${LAST#stale: }"); fi
 printf '%s\n' "$STALE" >> "$LOG"
 
-# 4. what needs attention, written for the page (sends nothing)
+# What needs attention, written for the page (sends nothing).
 say "needs"
 printf '%s\n' "${PROBLEMS[@]}" | sed 's/^sources failed: //' > "$RUN/problems.txt"
 python3 "$PIPE/needs.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("needs.py failed; the report has no Needs you items")
 
-# 5. report
 say "report"
 SHOWN=0
   if python3 "$PIPE/build_report.py" --leads "$PIPE/leads.json" --needs "$RUN/needs.json" --out "$RUN/Pipeline Report.pdf" >> "$LOG" 2>&1 \
@@ -102,12 +98,12 @@ SHOWN=0
   fi
 
 if [ -s "$RUN/digest.json" ]; then
-  # 6. cursors, and the stale flags' dates once the report that shows them built
+  # The stale flags' dates are saved only once the report that shows them built.
   python3 - "$PIPE/state.json" "$RUN/cursors.json" "$STAMP" "$RUN/stale.json" "$SHOWN" <<'PY'
 import json, os, sys, time
 sp, cp, stamp, stp, shown = sys.argv[1:]
 st = json.load(open(sp)) if os.path.exists(sp) else {}
-st.pop("alerted", None)  # dead since 2026-11-04: nothing reads it
+st.pop("alerted", None)
 st.setdefault("cursors", {}).update(json.load(open(cp)) if os.path.exists(cp) else {})
 st["last_run"] = stamp; st["last_run_at"] = time.time()
 if shown == "1" and os.path.exists(stp):
