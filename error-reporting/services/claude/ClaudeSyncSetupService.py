@@ -292,10 +292,8 @@ def setup_machine(host, label, source, patterns, removable, shared, apply_on, sy
     # there to every machine; only a lessons file changed on both sides is kept and raised below.
     lifted = lift_lessons(host, mini_host, source, kept, synced) if live and mini_host else []
     kept = [rel for rel in kept if rel not in lifted]
-    # An edit made on the machine is never lost or overwritten unseen: both copies stay, and each
-    # run raises it until a person copies it to the Mac mini or puts the Mac mini's copy back. Against the
-    # Pi's last copy of an asleep Mac mini's list, a change made on the Mac mini after that copy and written
-    # to every machine looks the same as one made here, so it is kept and raised once the Mac mini answers.
+    # An edit made here is kept and raised every run until a person settles it. An asleep Mac mini's last listing can't
+    # tell one from a change the Mac mini already sent out, so then it is only printed.
     found = ["%s on %s since it last matched the Mac mini, kept: %s" % (
         "lesson written" if rel.endswith(LESSONS) else "edited", label, rel) for rel in kept]
     if live:
