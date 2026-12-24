@@ -144,7 +144,8 @@ for path in sorted(listed):
             print("unreviewed %s can be enabled at boot; add its name to error-reporting/constants/devices/units.pi" % path)
 # Refused at the door, because the nightly review only counts lines and cannot stop a change. The caps
 # are written as installed paths, which installed.tsv maps to files here. CAPS in
-# RoutineReviewReleaseService.py holds the same two figures, so a change to one is a change to both.
+# RoutineReviewReleaseService.py and the caps line in routine-review.prompt.txt hold the same two
+# figures, so all three change together.
 for installed_path, cap in (("/bin/ship-watch.py", 470), ("/ship/ship-janitor.py", 540)):
     source = next((s for s, t in pairs if t.endswith(installed_path)), None)
     if not source:

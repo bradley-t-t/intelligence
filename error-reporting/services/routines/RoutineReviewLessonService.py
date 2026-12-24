@@ -161,7 +161,7 @@ def lessons_reported(put, lessons):
 
 def seen_twice(line, repeats=()):
     """True when a lesson was seen at least twice: its own line says so, or a run reported it again after it
-    reached main, which lessons_reported records in REPEATS."""
+    reached main, which lessons_reported records in `repeats`."""
     if SEEN_TWICE.search(line):
         return True
     return any(lesson_landed(said, [line]) for said in repeats)

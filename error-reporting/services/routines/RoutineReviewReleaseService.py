@@ -16,7 +16,8 @@ SHIP_WAIT_HOURS = 48
 # A ship issue carrying any of these is already in a queue, or held by the approval gate, so it is not raised.
 SHIP_HELD = {"tooling", "in-progress", "unresolved", "needs-approval"}
 # Read for the recap. The installer's manifest check holds the two release scripts to the same caps and fails
-# a pull request that passes one, so the two figures are written in both places and move together.
+# a pull request that passes one, and the caps line in routine-review.prompt.txt states them too, so the two
+# figures are written in all three places and move together.
 CAPS = [("SHIP.md lines", SHIP + "/SHIP.md", 90), ("lessons.md lessons", SHIP + "/lessons.md", 20),
         ("ship-watch.py lines", HOME + "/bin/ship-watch.py", 470),
         ("ship-janitor.py lines", SHIP + "/ship-janitor.py", 540)]
