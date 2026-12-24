@@ -149,6 +149,31 @@ def boxes():
     return found
 
 
+def requeued(repo, listed):
+    """Each open ticket's last day seen labelled `built`, as key -> date, kept in SYNC_DIR / "built-seen.json".
+    The judge takes `built` off a loop it finds cannot be proven, which puts it back in the builder's queue
+    that day; counting its wait from the day it was opened reported a loop requeued minutes earlier as one
+    nobody had started for a week. Every sync and gap records what it sees, so the wait runs from the
+    last day anyone saw it built. A ticket never seen built still counts from the day it was opened."""
+    path = SYNC_DIR / "built-seen.json"
+    try:
+        rows = json.loads(path.read_text())
+    except (OSError, ValueError):
+        rows = {}
+    rows = rows if isinstance(rows, dict) else {}
+    seen = {key: row["day"] for key, row in rows.items()
+            if isinstance(row, dict) and row.get("repo") == repo and key in listed
+            and row.get("number") == listed[key][0] and isinstance(row.get("day"), str)}
+    today = datetime.date.today().isoformat()
+    for key, (_, _, labels) in listed.items():
+        if LABEL_BUILT in labels:
+            seen[key] = today
+    SYNC_DIR.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({key: {"repo": repo, "number": listed[key][0], "day": day}
+                                for key, day in sorted(seen.items())}, indent=1, sort_keys=True) + "\n")
+    return seen
+
+
 def closed_since(repo, day):
     """The loop tickets closed after `day`: the drain, which is what the gap count grades. GitHub reads
     the date in UTC and the history's days are this machine's, so a ticket closed within the offset of
@@ -211,6 +236,7 @@ def synced(dry, receipt):
     drawn = boxes()
     missing = {key: value for key, value in drawn.items() if value[3] == "miss"}
     have = open_tickets(repo)
+    requeued(repo, have)
     # What a sync opened seconds ago counts as open even where the list does not show it yet, so no box
     # gets a second ticket. Only what the list really shows open is ever closed below.
     known = dict(have)
@@ -279,6 +305,7 @@ def counted(history, receipt):
     repo = tickets_repo()
     missing = {key for key, value in boxes().items() if value[3] == "miss"}
     listed = open_tickets(repo)
+    seen = requeued(repo, listed)
     kept = read_receipt(receipt, repo) if receipt else {}
     # The receipt keeps both sides of the list's lag out of the count: a ticket created seconds ago that
     # the list has not shown, and one closed seconds ago that it still shows.
@@ -329,10 +356,14 @@ def counted(history, receipt):
               % (then[0], len(have), oldest))
     # The labels come from the list, which carries them. The receipt stands in only for a ticket written
     # seconds ago, and one that new is younger than UNBUILT_DAYS whatever the receipt says of it.
-    unstarted = sorted(key for key, (_, created, _) in have.items()
-                       if LABEL_BUILT not in (listed.get(key) or have[key])[2] and days_old(created) > UNBUILT_DAYS)
+    # A loop the judge sent back counts from the day it was sent back, not the day it was opened.
+    def waited(key):
+        return days_old(max(have[key][1], seen.get(key, "")))
+
+    unstarted = sorted(key for key in have
+                       if LABEL_BUILT not in (listed.get(key) or have[key])[2] and waited(key) > UNBUILT_DAYS)
     for key in unstarted:
-        print("standing: nobody has started %s, open %d days" % (key, days_old(have[key][1])))
+        print("standing: nobody has started %s, open %d days, waiting %d" % (key, days_old(have[key][1]), waited(key)))
     return 1 if standing or unstarted or unticketed else 0
 
 
