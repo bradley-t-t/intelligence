@@ -156,6 +156,10 @@
   .card-g { -webkit-line-clamp: 1; }
   .card-f { padding-top: 2px; }
   .ask dl > div { grid-template-columns: minmax(0, 1fr); }
-  .facts > * + * { border-left: 0; border-top: 1px solid var(--line); }
+  .sys .facts > * + * { border-left: 0; border-top: 1px solid var(--line); }
+  .tabset { justify-content: space-between; gap: 10px; }
+  .tab { gap: 5px; padding: 0; font-size: 14px; }
+  .pager .browse, .pager .where { white-space: nowrap; }
+  .pager .browse { padding: 0 10px; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
