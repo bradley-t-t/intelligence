@@ -1,0 +1,193 @@
+"""How Job Watch looks at a system's real result: facts read from outside the system, for the rules to judge."""
+import datetime
+import json
+import os
+import re
+import sqlite3
+import subprocess
+import time
+
+import RoutineOffboxHostService as hosts
+from JobWatchConfig import NOW
+from JobWatchReadService import Unreadable, gh, management_token, sql
+from JobWatchTextUtility import when
+
+MINI, MACBOOK, PC = "trenton-mini", "trenton-mac", "trentons-desktop"
+# The computers that are never meant to be off. The MacBook sleeps, so its silence is left out, not raised.
+ALWAYS_ON = (MINI, PC)
+PYTHON = {MINI: "/opt/homebrew/bin/python3 -", MACBOOK: "/usr/bin/env python3 -", PC: "python -"}
+LEDGER = os.path.expanduser("~/routine-logs/run-ledger.tsv")
+REGISTER = os.path.expanduser("~/routine-install/intelligence/error-reporting/services/systems/systems.json")
+
+SCREEN = r"""
+import json, re, subprocess
+def sh(*a): return subprocess.run(a, capture_output=True, text=True, timeout=30).stdout
+JXA = '''ObjC.import('CoreGraphics');
+JSON.stringify((ObjC.deepUnwrap(ObjC.castRefToObject($.CGWindowListCopyWindowInfo(17, 0))) || []).map(w =>
+  [w.kCGWindowOwnerPID, w.kCGWindowOwnerName, w.kCGWindowLayer, w.kCGWindowBounds.Width, w.kCGWindowBounds.Height]))'''
+seen = json.loads(sh("/usr/bin/osascript", "-l", "JavaScript", "-e", JXA))
+PROMPTS = {"UserNotificationCenter", "SecurityAgent", "CoreLocationAgent", "CoreServicesUIAgent", "universalAccessAuthWarn"}
+WORK = re.compile(r"/\.claude/|/claude-\d|--remote-debugging-port|/Simulator\.app/|--headless")
+def seconds(clock):
+    days, _, rest = clock.rpartition("-"); total = 0
+    for part in rest.split(":"): total = total * 60 + float(part)
+    return total + int(days or 0) * 86400
+windows = {}
+for pid, app, layer, wide, high in seen:
+    if layer == 0 and wide >= 60 and high >= 60 and app not in PROMPTS and pid not in windows:
+        row = sh("/bin/ps", "-p", str(pid), "-o", "etime=,%cpu=,args=").split(None, 2)
+        if len(row) == 3:
+            windows[pid] = {"app": app, "age": seconds(row[0]), "cpu": float(row[1]), "work": bool(WORK.search(row[2]))}
+print(json.dumps({
+    "locked": '"IOConsoleLocked" = Yes' in sh("/usr/sbin/ioreg", "-n", "Root", "-d1"),
+    "idle": int(re.search(r'"HIDIdleTime" = (\d+)', sh("/usr/sbin/ioreg", "-c", "IOHIDSystem", "-d", "4")).group(1)) / 1e9,
+    "prompts": [w[1] for w in seen if w[1] in PROMPTS], "windows": list(windows.values())}))
+"""
+
+SETUP = r"""
+import glob, hashlib, json, os, shutil
+home = os.path.expanduser("~")
+def mark(*patterns):
+    text = ""
+    for path in sorted((p for one in patterns for p in glob.glob(os.path.join(home, ".claude", *one))), key=os.path.basename):
+        text += os.path.basename(path) + open(path, encoding="utf-8").read().replace("\r\n", "\n")
+    return hashlib.sha256(text.encode()).hexdigest()[:12]
+disk = shutil.disk_usage(home)
+print(json.dumps({"the reply style": mark(("output-styles", "*.md")), "the finish check": mark(("hooks", "finish-loop.py")),
+                  "the memory notes": mark(("memory-notes", "*.md")), "free": round(100 * disk.free / disk.total)}))
+"""
+
+
+def on(host, script):
+    """What a script prints when a computer runs it, or None when a computer that may sleep does not answer."""
+    done, why = hosts.carried(host, PYTHON[host], script)
+    if done is None:
+        if host in ALWAYS_ON:
+            raise Unreadable("%s: %s" % (host, why))
+        return None
+    if done.returncode:
+        raise Unreadable("%s: %s" % (host, hosts.said(done)))
+    return json.loads(done.stdout.strip().splitlines()[-1])
+
+
+def screen(_):
+    return on(MINI, SCREEN)
+
+
+def machines():
+    here = subprocess.run(["python3", "-"], input=SETUP, capture_output=True, text=True, timeout=30)
+    held = {"the Pi": json.loads(here.stdout), "the Mac mini": on(MINI, SETUP), "the PC": on(PC, SETUP),
+            "the MacBook": on(MACBOOK, SETUP)}
+    return {name: facts for name, facts in held.items() if facts}
+
+
+def setup(_):
+    held = machines()
+    return {part: {name: facts[part] for name, facts in held.items()} for part in held["the Pi"] if part != "free"}
+
+
+def space(conf):
+    return {"percent free on %s" % name: [facts["free"], conf["least"]] for name, facts in machines().items()}
+
+
+def file_age(conf):
+    """Seconds since a file's own record of when it was made."""
+    with open(os.path.expanduser(conf["file"])) as handle:
+        return {conf["what"]: [int(time.time() - json.load(handle)[conf["field"]]), conf["most"]]}
+
+
+def failed_runs(conf):
+    """Routines whose newest finished run failed and that nothing has put right since."""
+    newest = {}
+    with open(LEDGER) as handle:
+        for line in handle:
+            part = line.rstrip("\n").split("\t")
+            if len(part) > 2 and part[2] in ("ok", "attention", "fail"):
+                newest[part[1]] = part
+    return ["%s has failed since %s with no good run" % (name, part[0]) for name, part in sorted(newest.items())
+            if part[2] == "fail" and hours(part[0]) > conf["hours"]]
+
+
+def hours(stamp):
+    return (NOW - when(stamp)).total_seconds() / 3600
+
+
+def waiting_tickets(conf):
+    """Tickets in the working lanes that nobody has taken up."""
+    held = gh("issue", "list", "--state", "open", "-L", "1000", "--json", "number,title,labels,createdAt")
+    out = []
+    for one in held:
+        names = {label["name"] for label in one["labels"]}
+        if names & set(conf["lanes"]) and not names & set(conf["taken"]) and hours(one["createdAt"]) > conf["hours"]:
+            out.append("#%d has waited %d hours: %s" % (one["number"], hours(one["createdAt"]), one["title"][:90]))
+    return out
+
+
+def pull_requests(conf):
+    """Pull requests that have sat open, a person's or a bot's as asked."""
+    found = json.loads(subprocess.run(
+        ["gh", "search", "prs", "--state", "open", "--limit", "100", "--json", "repository,number,createdAt,author"]
+        + [word for owner in conf["owners"] for word in ("--owner", owner)],
+        capture_output=True, text=True, timeout=60, check=True).stdout)
+    return ["%s#%d has been open %d days" % (one["repository"]["nameWithOwner"], one["number"], hours(one["createdAt"]) // 24)
+            for one in found if ("[bot]" in one["author"]["login"]) == conf["bots"]
+            and hours(one["createdAt"]) > conf["days"] * 24]
+
+
+def deployed(conf):
+    """Hours the newest change to a repo's main has waited without being what runs."""
+    with open(os.path.expanduser(conf["installed"])) as handle:
+        installed = handle.read().strip()
+    ahead = json.loads(subprocess.run(["gh", "api", "repos/%s/compare/%s...main" % (conf["repo"], installed)],
+                                      capture_output=True, text=True, timeout=60, check=True).stdout)
+    oldest = ahead["commits"][0]["commit"]["committer"]["date"] if ahead["commits"] else None
+    return {conf["what"]: [round(hours(oldest), 1) if oldest else 0, conf["most"]]}
+
+
+def chart_dates(conf):
+    """Days since each chart was last compared with the real thing."""
+    with open(REGISTER) as handle:
+        held = json.load(handle)["systems"]
+    oldest = min(held, key=lambda one: one.get("checked") or "")
+    days = (datetime.date.today() - datetime.date.fromisoformat(oldest.get("checked") or "2026-01-01")).days
+    return {"days since the chart of %s was compared with the real files" % oldest["name"]: [days, conf["most"]]}
+
+
+def rules_size(conf):
+    notes = os.path.expanduser("~/.claude/memory-notes")
+    with open(os.path.expanduser("~/.claude/CLAUDE.md")) as handle:
+        lines = len(handle.read().splitlines())
+    return {"lines in the rules": [lines, conf["lines"]],
+            "memory notes": [len([n for n in os.listdir(notes) if n.endswith(".md") and n != "MEMORY.md"]), conf["notes"]]}
+
+
+def reaches(conf):
+    """Whether another computer can open a connection to this one, asked from that computer."""
+    done, why = hosts.carried(MINI, conf["command"])
+    if done is None:
+        raise Unreadable("%s: %s" % (MINI, why))
+    return [] if re.search(conf["expect"], done.stdout) else ["%s: %s" % (conf["what"], hosts.said(done))]
+
+
+def transcripts(conf):
+    """Chats on the Mac mini that went quiet long enough ago to be searchable and are not."""
+    script = ("import glob, json, os, time\n"
+              "print(json.dumps({os.path.basename(p)[:-6]: os.path.getmtime(p) for p in glob.glob(os.path.expanduser("
+              "'~/.claude/projects/*/*.jsonl')) if %d < time.time() - os.path.getmtime(p) < 86400}))" % conf["minutes_ago"])
+    chats = on(MINI, script)
+    index = sqlite3.connect("file:%s?mode=ro" % os.path.expanduser(conf["index"]), uri=True)
+    held = dict(index.execute("select id, mtime from sessions"))
+    index.close()
+    behind = [name for name, at in chats.items() if at - (held.get(name) or 0) > conf["behind"]]
+    return {"chats of the last day on the Mac mini not searchable yet": [len(behind), conf["most"]]}
+
+
+def database(conf):
+    """A count asked of a live database: the query answers one row whose `found` is the measure."""
+    rows = sql(management_token(), conf["project"], conf["query"])
+    return {conf["what"]: [float(rows[0]["found"] or 0), conf["limit"]]}
+
+
+LOOKS = {look.__name__: look for look in (
+    screen, setup, space, file_age, failed_runs, waiting_tickets, pull_requests, deployed, chart_dates, rules_size,
+    reaches, transcripts, database)}

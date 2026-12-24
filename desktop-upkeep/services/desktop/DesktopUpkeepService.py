@@ -20,6 +20,7 @@ IDLE = 600            # seconds with no keyboard or mouse before a pass may touc
 QUIET = 3600          # seconds an app must sit unused before it is quit
 PROMPT_AGE = 600      # seconds a prompt may wait for an answer nobody is there to give
 BUSY_CPU = 0.03       # share of one core above which an app is working, not left over
+WORKED = 7200         # seconds an app remote work opened may stay busy before it counts as left over
 TRIES = 3             # quits an app may refuse before it is raised
 STALE = 1800          # seconds without a pass before status says the job stopped
 REPEAT_DAYS = 3       # different days in the last week a prompt was cancelled before it is raised
@@ -32,6 +33,9 @@ HIDE = {"com.apple.finder", "com.apple.mail", "com.apple.MobileSMS", "com.apple.
         "com.apple.AddressBook", "com.apple.Notes"}
 TERMINALS = {"com.apple.Terminal", "com.googlecode.iterm2"}
 SHELLS = {"login", "zsh", "bash", "sh", "fish"}
+# What marks an app as opened by remote work rather than by a person: a browser profile kept with the Claude files, a
+# browser driven by a script, or a phone simulator. Such an app can stay busy for days with nobody watching it.
+REMOTE = re.compile(r"/\.claude/|/claude-\d|--remote-debugging-port|/Simulator\.app/")
 PROMPTS = {"UserNotificationCenter", "SecurityAgent", "CoreLocationAgent", "CoreServicesUIAgent",
            "universalAccessAuthWarn"}
 
@@ -109,6 +113,13 @@ def runs_a_command(pid, table):
                for p in family(pid, table) if p != pid)
 
 
+def left_by_work(pid, table):
+    """An app remote work opened long enough ago that whatever it was opened for is over, busy or not."""
+    if pid not in table or table[pid]["age"] < WORKED:
+        return False
+    return bool(REMOTE.search(sh("/bin/ps", "-p", str(pid), "-o", "args=").stdout))
+
+
 def started_lately(table):
     """What started just before a prompt was first seen: the lead on who asked for it."""
     system = ("/System/", "/usr/libexec/", "/usr/sbin/", "/bin/ps")
@@ -179,7 +190,8 @@ def sweep(dry=False):
         cpu = sum(table[p]["cpu"] for p in family(pid, table))
         row = dict(old_apps.get(key) or {"name": app["name"], "quiet": now, "tries": 0})
         share = (cpu - row.get("cpu", cpu)) / max(now - row.get("at", now), 1)
-        if away < IDLE or share > BUSY_CPU or (app["id"] in TERMINALS and runs_a_command(pid, table)):
+        remote = left_by_work(pid, table)
+        if away < IDLE or (share > BUSY_CPU and not remote) or (app["id"] in TERMINALS and runs_a_command(pid, table)):
             row.update(quiet=now, tries=0)
         row.update(cpu=cpu, at=now)
         if now - row["quiet"] >= QUIET and row["tries"] < TRIES:
@@ -187,6 +199,10 @@ def sweep(dry=False):
             done.append("asked %s to quit" % app["name"])
             if not dry:
                 tell("quit", pid)
+        elif row["tries"] >= TRIES and remote:
+            done.append("ended %s, which remote work left open" % app["name"])
+            if not dry:
+                os.kill(pid, signal.SIGTERM)
         elif row["tries"] >= TRIES and pid in shown and not app["hidden"]:
             done.append("hid %s, which will not quit" % app["name"])
             if not dry:
