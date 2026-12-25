@@ -75,11 +75,8 @@ if [ "$STATUS" -eq 124 ] && [ ! -s "$LOG" ]; then
     || echo "no transcript recovered" >> "$LOG"
 fi
 
-# Delivers without a terminal and emails the owner only when needed (rules in routine-deliver.py).
-# The send key goes to that process only, never to the unattended turn; its result is logged.
-MAIL_CRED=$(python3 "$HOME/bin/owner_config.py" get notify.mail_credential resend-api-key)
-$HOME/bin/with-credential.py "$MAIL_CRED"=RESEND_API_KEY \
-  -- python3 $HOME/bin/routine-deliver.py "$ID" "$STATUS" "$LOG" 2>&1 \
+# Files a ticket only when needed (rules in routine-deliver.py); its result is logged.
+python3 $HOME/bin/routine-deliver.py "$ID" "$STATUS" "$LOG" 2>&1 \
   | sed "s|^|$(date -u +%Y-%m-%dT%H:%M:%SZ)  $ID  |" >> "$LOGS/deliver.log"
 
 # A status record a health check can read: silence here looks the same as a clean night.

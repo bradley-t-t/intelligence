@@ -5,7 +5,6 @@ set -uo pipefail
 
 ID=claude-sync
 LOGS="$HOME/routine-logs"
-MAIL_CRED=$(python3 "$HOME/bin/owner_config.py" get notify.mail_credential resend-api-key)
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 LOG="$LOGS/$ID-$STAMP.log"
 mkdir -p "$LOGS"
@@ -18,8 +17,7 @@ grep -q '^ROUTINE-STATUS:' "$LOG" || echo "ROUTINE-STATUS: attention the sync ch
 # delivered even if no status line was written. A clean run leaves the repeat hold alone: it may stand for
 # another step of the same run, and routine-run.py ends it once the whole run is clean.
 if [ $STATUS -ne 0 ] || grep -q '^ROUTINE-STATUS: attention' "$LOG"; then
-  "$HOME/bin/with-credential.py" "$MAIL_CRED"=RESEND_API_KEY \
-    -- python3 "$HOME/bin/routine-deliver.py" "$ID" "$STATUS" "$LOG" 2>&1 \
+  python3 "$HOME/bin/routine-deliver.py" "$ID" "$STATUS" "$LOG" 2>&1 \
     | sed "s|^|$(date -u +%Y-%m-%dT%H:%M:%SZ)  $ID  |" >> "$LOGS/deliver.log"
 fi
 

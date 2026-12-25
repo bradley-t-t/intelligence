@@ -58,7 +58,7 @@ ROUTINES = [
         "label": "Routine Repair",
         "kind": "sweep",
         "cadence": "Every 5 minutes",
-        "does": "Answers for a routine that said it needs a person, and mails what broke and whether it is fixed.",
+        "does": "Answers for a routine that said it needs a person, and puts what broke and whether it is fixed on its ticket.",
         # A sweep that finds nothing leaves no record, so only its cron line can be checked.
         "cron": "routine-repair-sweep.sh",
     },

@@ -1,5 +1,5 @@
 """Hands a finished run to routine-deliver.py: a failure the routine did not report, or a clean run
-that ends an open ticket or a send hold."""
+that ends an open ticket or a repeat hold."""
 import json
 import os
 import re
@@ -12,9 +12,9 @@ from RoutineRunOutputService import added, spot
 # A deliver call that hangs must not keep the wrapper alive for ever.
 HELPER_SECONDS = 600
 KEEP_RUN_LOGS = 5
-# Lines routine-deliver.py prints when it handled a run (sent, held, quiet, dispatched, filed).
-# "not sent", gh errors and "no ticket filed" mean it did not.
-HANDLED = re.compile(r"^(delivered |held: |quiet: |dispatched: |filed ticket #)")
+# Lines routine-deliver.py prints when it handled a run (reported, held, quiet, dispatched, filed).
+# "not reported", gh errors and "no ticket filed" mean it did not.
+HANDLED = re.compile(r"^(reported on |held: |quiet: |dispatched: |filed ticket #)")
 
 
 def open_tickets(path):
@@ -90,7 +90,7 @@ class Report:
         return False
 
     def awaiting_clean_run(self):
-        """True when an ok run has something to end: an open ticket or a send hold."""
+        """True when an ok run has something to end: an open ticket or a repeat hold."""
         if os.path.exists(os.path.join(self.logs, self.routine + ".deliver.json")):
             return True
         return bool(open_tickets(os.path.join(self.logs, self.routine + ".ticket.json")))
@@ -128,16 +128,11 @@ class Report:
     def deliver(self, code, tail, found_in):
         """Report a failure the routine did not report itself."""
         log = found_in or self.write_tail(tail)
-        bin_dir = os.path.join(self.home, "bin")
-        credential = subprocess.run(
-            ["python3", os.path.join(bin_dir, "owner_config.py"), "get", "notify.mail_credential",
-             "resend-api-key"], stdin=subprocess.DEVNULL, capture_output=True, text=True,
-            timeout=HELPER_SECONDS).stdout.strip() or "resend-api-key"
-        self.helper([os.path.join(bin_dir, "with-credential.py"), credential + "=RESEND_API_KEY", "--",
-                     "python3", os.path.join(bin_dir, "routine-deliver.py"), self.routine, str(code), log])
+        self.helper(["python3", os.path.join(self.home, "bin", "routine-deliver.py"),
+                     self.routine, str(code), log])
 
     def clean(self, tail):
-        """Close the routine's ticket and end its send hold on a clean run. An older deliver refuses --clean; that is fine."""
+        """Close the routine's ticket and end its repeat hold on a clean run. An older deliver refuses --clean; that is fine."""
         after = self.output.latest_state()
         log = after[0] if after and after != self.output.latest_before else self.write_tail(tail)
         try:

@@ -15,7 +15,6 @@ LOGS=/home/sunday/routine-logs
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 LOG="$LOGS/$ID-$STAMP.log"
 FACTS=$HOME_DIR/today.md
-MAIL_CRED=$(python3 /home/sunday/bin/owner_config.py get notify.mail_credential resend-api-key)
 MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
 # Collecting takes about three minutes. This cap on the Claude turn is the run's only deadline;
 # nothing downstream waits on it finishing by a particular hour.
@@ -305,8 +304,7 @@ NEEDS=${NEEDS:-}
 [ -n "$GUARDED" ] && NEEDS="$GUARDED${NEEDS:+ | $NEEDS}"
 [ -z "$NEEDS" ] || echo "ROUTINE-STATUS: attention $NEEDS" >> "$LOG"
 
-/home/sunday/bin/with-credential.py "$MAIL_CRED"=RESEND_API_KEY \
-  -- python3 /home/sunday/bin/routine-deliver.py "$ID" "$STATUS" "$LOG" 2>&1 \
+python3 /home/sunday/bin/routine-deliver.py "$ID" "$STATUS" "$LOG" 2>&1 \
   | sed "s|^|$(date -u +%Y-%m-%dT%H:%M:%SZ)  $ID  |" >> "$LOGS/deliver.log"
 
 python3 - "$ID" "$STATUS" "$LOG" <<'PY'

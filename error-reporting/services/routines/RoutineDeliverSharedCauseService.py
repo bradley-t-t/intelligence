@@ -84,7 +84,7 @@ def shared_cause(routine, reason, status, over_limit):
 
 
 def hold_reason(kept=None):
-    """The shared cause in the owner's words, for a ticket, an email or a log line."""
+    """The shared cause in the owner's words, for a ticket or a log line."""
     module = shared_hold()
     try:
         return module.reason(kept) if module else "a cause outside the routine"

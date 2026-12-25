@@ -1,18 +1,13 @@
 #!/usr/bin/env bash
-# Repairs the routine that just reported attention, then mails what happened. routine-deliver.py
-# starts it detached so its lock stays free; the EXIT trap mails on every path out, even early ones.
+# Repairs the routine that just reported attention, then reports what happened on its ticket.
+# routine-deliver.py starts it detached so its lock stays free; the EXIT trap reports on every
+# path out, even early ones.
 set -uo pipefail
-
-# The turn runs unattended with permissions skipped, so it must never see the send key;
-# report() gets a fresh copy outside the turn.
-unset RESEND_API_KEY
 
 PENDING=${1:-}
 LOGS=$HOME/routine-logs
 PROMPT=$HOME/routine-repair/routine-repair.prompt.md
 DELIVER=$HOME/bin/routine-deliver.py
-WITH=$HOME/bin/with-credential.py
-MAIL_CRED=$(python3 "$HOME/bin/owner_config.py" get notify.mail_credential resend-api-key)
 
 # 1 until the turn sets its own. Every early exit below is a repair that did not
 # happen, and the report has to read that way rather than as a clean turn.
@@ -20,8 +15,7 @@ STATUS=1
 ROUTINE=repair
 
 report() {
-  "$WITH" "$MAIL_CRED"=RESEND_API_KEY \
-    -- python3 "$DELIVER" --report "$PENDING" "$STATUS" 2>&1 \
+  python3 "$DELIVER" --report "$PENDING" "$STATUS" 2>&1 \
     | sed "s|^|$(date -u +%Y-%m-%dT%H:%M:%SZ)  $ROUTINE-repair  |" \
     >> "$LOGS/deliver.log"
 }
@@ -70,9 +64,8 @@ REPORT_IS_NOT_A_REPLY=$(cat <<'TXT'
 [WHAT YOU PRINT IS A LOG, AND THE REPORT IN IT IS READ BY A SCRIPT. IT IS NOT A
 REPLY TO A PERSON. Nobody is watching a screen at the other end of this turn.
 The runner takes the report off your output exactly as you print it, reads the
-REPAIR-STATUS line as the last line of all, and is the only thing that sends
-anything to anybody. So the draft check a CLAUDE.md asks for does not apply
-here: do not run one. It judges this report as a chat reply and asks for a few
+REPAIR-STATUS line as the last line of all, and posts it on the ticket. So the
+draft check a CLAUDE.md asks for does not apply here: do not run one. It judges this report as a chat reply and asks for a few
 dozen words where the shape below is required, and a turn that holds its report
 for it reports nothing at all. Print the report in the shape this prompt gives,
 and never hold it or its status line back because something judged it

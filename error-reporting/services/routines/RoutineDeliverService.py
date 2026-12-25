@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Files a routine's failure as a ticket, sends one repair turn, and emails the owner only when the
-machine can't fix it. Modes: <routine> <exit> <log>, --report, --clean, --sweep, --overdue, --drain.
+"""Files a routine's failure as a ticket and sends one repair turn.
+Modes: <routine> <exit> <log>, --report, --clean, --sweep, --overdue, --drain.
 
 Its parts, installed beside it from the rows above its own in installed.tsv:
   RoutineDeliverConfig.py
@@ -8,7 +8,6 @@ Its parts, installed beside it from the rows above its own in installed.tsv:
   RoutineDeliverComplaintUtility.py
   RoutineDeliverVerdictService.py
   RoutineDeliverSharedCauseService.py
-  RoutineDeliverMailService.py
   RoutineDeliverTicketQueueService.py
   RoutineDeliverTicketRecordService.py
   RoutineDeliverRepairRecordService.py
@@ -30,9 +29,8 @@ sys.path[:0] = [str(HERE), str(HERE.parents[1] / "utils" / "routines"),
                 str(HERE.parents[1] / "constants" / "routines")]
 
 from RoutineDeliverComplaintUtility import fresh_findings, issue_key, told_already
-from RoutineDeliverConfig import LOGS, MAX_SENDS, RECIPIENT, SUPPRESS_HOURS, TAIL
-from RoutineDeliverMailService import alarm, deliver
-from RoutineDeliverProseUtility import named, sentence, shorten, spelled, title
+from RoutineDeliverConfig import LOGS, MAX_REPORTS, SUPPRESS_HOURS, TAIL, TICKETS
+from RoutineDeliverProseUtility import named
 from RoutineDeliverRepairQueueService import (
     NO_AGENT, REPAIR_RUNNER, dispatch, drain, no_agent, queue, queued_path, release_slot,
     repair_slot, restart_cut_off, take_slot)
@@ -51,7 +49,7 @@ from RoutineDeliverVerdictService import LIMIT_MESSAGE, verdict
 
 def record(state_path, reason):
     """The standing complaint this run repeats, or None when it is new. Only the same reason,
-    counters aside, is the same complaint; a new way of failing is always sent."""
+    counters aside, is the same complaint; a new way of failing is always reported."""
     try:
         last = json.loads(state_path.read_text())
     except (OSError, ValueError):
@@ -65,7 +63,7 @@ def record(state_path, reason):
         # the clauses this run dropped is locked_close_gone's, off the run's own reason, and is
         # already done by the time anything here is read.
         reason = known
-    # A hold written before the count was kept stands for one send.
+    # A hold written before the count was kept stands for one report.
     return {"reason": reason, "folded": int(last.get("folded", 0)),
             "at": float(last.get("at", 0)), "sent": int(last.get("sent", 1))}
 
@@ -84,7 +82,7 @@ def run(routine, status, log):
         print("ticket #%s closed as a duplicate: one standing problem had two" % number)
 
     if kind == "ok":
-        # An ok run sends nothing. It clears the repeat hold so the next failure is new; the
+        # An ok run reports nothing. It clears the repeat hold so the next failure is new; the
         # hand-backs stay, since they are separate decisions that age out on their own.
         state.unlink(missing_ok=True)
         queued_path(state_dir, routine).unlink(missing_ok=True)
@@ -102,18 +100,18 @@ def run(routine, status, log):
     locked_close_gone(routine, log, state_dir, reason)
 
     standing = record(state, reason)
-    # A fresh finding leaves the send count as it was, so the still-open runs after it stay held.
+    # A fresh finding leaves the report count as it was, so the still-open runs after it stay held.
     fresh = standing is not None and fresh_findings(reason)
     if fresh:
-        print("new findings inside a standing complaint: sent past the hold, count left at %s"
+        print("new findings inside a standing complaint: reported past the hold, count left at %s"
               % standing["sent"])
-    if standing is not None and not fresh and standing["sent"] >= MAX_SENDS:
-        # Sent enough times: no email and no repair until the routine reports ok or something
-        # else.
+    if standing is not None and not fresh and standing["sent"] >= MAX_REPORTS:
+        # Reported enough times: no ticket note and no repair until the routine reports ok or
+        # something else.
         standing["folded"] += 1
         state.write_text(json.dumps(standing))
-        print("held: already sent %s times, the cap is %s (%s held since)"
-              % (standing["sent"], MAX_SENDS, standing["folded"]))
+        print("held: already reported %s times, the cap is %s (%s held since)"
+              % (standing["sent"], MAX_REPORTS, standing["folded"]))
         return 0
     if (standing is not None and not fresh
             and time.time() - standing["at"] < SUPPRESS_HOURS * 3600):
@@ -125,15 +123,13 @@ def run(routine, status, log):
               % (SUPPRESS_HOURS, standing["folded"] + 1))
         return 0
 
-    # A hold that has run out still knows how many it swallowed, and the message
-    # that breaks the silence is the right place to say so.
     folded = standing["folded"] if standing else 0
     sends = standing["sent"] if fresh else (standing["sent"] if standing else 0) + 1
 
     working = pending_live(state_dir)
     tried = handed_back(state_dir / ("%s.tried.json" % routine), reason)
     # A fix the routine has had no chance to show yet is not a new failure. A fixed verdict drops the
-    # send hold, so without this the next run would reopen the ticket and start another agent on a cause
+    # repeat hold, so without this the next run would reopen the ticket and start another agent on a cause
     # already mended. The ticket stays open, and the routine's own clean run closes it.
     answered = mended(state_dir / ("%s.fixed.json" % routine), reason)
     if answered and not fresh:
@@ -147,12 +143,11 @@ def run(routine, status, log):
                  time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(
                      float(answered.get("at") or 0) + FIXED_WAIT_HOURS * 3600))))
         return 0
-    # Over the account's usage limit a repair turn can't start either, so the email goes straight
-    # out with the reset time instead.
+    # Over the account's usage limit a repair turn can't start either, so only the ticket is filed.
     over_limit = bool(LIMIT_MESSAGE.search(reason))
-    # One cause outside the routine must not become one ticket, one repair turn and one email per
-    # routine. The first routine to meet it reports it, the rest are folded onto that report, and while
-    # it is held routine-run.py starts no run at all, except for a Mac that is off.
+    # One cause outside the routine must not become one ticket and one repair turn per routine. The
+    # first routine to meet it reports it, the rest are folded onto that report, and while it is held
+    # routine-run.py starts no run at all, except for a Mac that is off.
     shared, first = shared_cause(routine, reason, status, over_limit)
     if shared and not first:
         if shared.get("ticket"):
@@ -165,11 +160,9 @@ def run(routine, status, log):
               % (hold_reason(shared), shared.get("by", "another routine")))
         return 0
     over_limit = over_limit or bool(shared)
-    # A restart changes who hears about it, the owner and not an agent, and not whether.
-    restarted = restart_cut_off(reason)
     # A decision never gets an agent: nothing in it to edit, and it would hold the one repair slot.
     repairable = (kind != "decision" and tried is None and not over_limit
-                  and not no_agent(routine) and not restarted
+                  and not no_agent(routine) and not restart_cut_off(reason)
                   and os.access(REPAIR_RUNNER, os.X_OK))
     open_repair = None
     if repairable:
@@ -199,7 +192,7 @@ def run(routine, status, log):
 
     if repairable:
         # Another repair holds the one slot: queue this one, and the sweep's --drain starts it
-        # when that repair ends. Its repair emails the owner if it can't fix it, so none goes now.
+        # when that repair ends.
         state.write_text(json.dumps({"reason": reason, "folded": 0,
                                      "at": time.time(), "sent": sends}))
         ticket = file_ticket(routine, reason, status, log.name, state_dir,
@@ -211,73 +204,7 @@ def run(routine, status, log):
               % (reason, working.get("routine", "another routine")))
         return 0
 
-    # No repair: none is installed, one is already running, or dispatch is off. The alarm
-    # says why nothing is fixing it.
-    looked = time.strftime("%-d %B", time.localtime(float((tried or {}).get(
-        "at", time.time()))))
-    if kind == "decision":
-        wrong = ["%s finished its own work and left this one for you. It is a "
-                 "decision, so nothing here can make it."
-                 % sentence(named(routine)).rstrip(".")]
-        # The first sentence only: a routine that ends on a decision writes one plain line of its
-        # own and the standing count follows it, and the count is not the thing to act on.
-        todo = [sentence(shorten(reason.split(". ")[0], 160))]
-    elif over_limit and (shared or {}).get("cause") == "together":
-        folded_in = ", ".join(named(name) for name in (shared.get("folded") or []))
-        wrong = ["%s stopped at the same moment, so one thing all of them need is "
-                 "down rather than each of them being broken. Nothing is running "
-                 "automatic fixes for them: every fix would meet the same cause."
-                 % sentence(folded_in).rstrip("."),
-                 "What they share has not been named, only counted, so this is "
-                 "the one thing worth your eye."]
-        todo = ["Look at what they have in common: the account, the network, the "
-                "disk or the machine itself.",
-                "Nothing else is needed. Each of them starts again on its own "
-                "schedule once a run gets through."]
-    elif over_limit and (shared or {}).get("cause") == "mac":
-        wrong = ["The Mac is not answering, so every routine that needs it fails until it is "
-                 "back. Each one that meets it is added to this one ticket rather than filing "
-                 "its own, and no automatic fix is started, since none could reach it."]
-        todo = ["Nothing for the routines: each starts again on its own schedule, and the first "
-                "one that reaches the Mac ends this."]
-    elif over_limit:
-        wrong = ["None of the automatic checks or fixes can run until Claude's "
-                 "usage limit resets."]
-        todo = ["Nothing, unless this is urgent. Everything picks up again on "
-                "its own once the limit resets."]
-    elif restarted:
-        wrong = ["Sunday restarted on its own while %s was part-way through, so that work "
-                 "stopped where it was. Nothing in the work itself went wrong and it starts "
-                 "again on its usual schedule, so there is nothing to put right. The restart is "
-                 "the part worth a look: nobody asked for it, it leaves no record of why, and it "
-                 "stops whatever else happens to be running at the time."
-                 % title(routine).rstrip(".")]
-        todo = ["Check that Sunday is plugged in firmly and that nothing heavy shares its power "
-                "socket, which is the one cause that leaves no trace to read afterwards.",
-                "If it restarts on its own again, tell me, so the two can be compared."]
-    elif working:
-        wrong = ["%s reported this while the automatic fix was busy with "
-                 "another problem, so nothing is working on it."
-                 % sentence(named(routine)).rstrip(".")]
-        todo = ["Look into it when you can."]
-    elif tried:
-        wrong = ["%s keeps reporting this. The automatic fix already looked at "
-                 "it on %s and said it needs you." %
-                 (sentence(named(routine)).rstrip("."), looked)]
-        todo = [sentence(shorten(tried.get("line", "Look into it"), 160))]
-    else:
-        wrong = ["%s reported this, and there's no automatic fix set up for "
-                 "it." % sentence(named(routine)).rstrip(".")]
-        todo = ["Look into it when you can."]
-    footer = []
-    if folded:
-        footer.append(sentence("this has come up %s more time%s in the last %s "
-                               "hours" % (spelled(folded),
-                                          "" if folded == 1 else "s",
-                                          spelled(SUPPRESS_HOURS))))
-
-    # Nothing will fix this on its own, so it is filed: the email says what is wrong, and the
-    # ticket records the work and the log.
+    # Nothing will fix this on its own, so it is filed: the ticket says what is wrong and holds the log.
     tail = text[-TAIL:].strip() if text.strip() else None
     # Nothing was dispatched on this path, whatever the reason, so the ticket never says one was.
     filed = file_ticket(routine, reason, status, log.name, state_dir, tail,
@@ -289,14 +216,15 @@ def run(routine, status, log):
     # The one ticket for a shared cause, so every routine held behind it writes there.
     if shared:
         hold_ticket(filed)
-    sent = deliver(routine, alarm(sentence(reason).rstrip("."), wrong, todo,
-                                  footer=footer))
-    # Written only once the message is away. A send that failed has told nobody
-    # anything, and a hold over it would swallow the retry as a repeat.
+    if TICKETS and not filed:
+        # No hold over a report that reached no ticket: it would swallow the retry as a repeat.
+        print("not reported: no ticket took this, so the next run tries again: %s" % reason)
+        return 1
     state.write_text(json.dumps({"reason": reason, "folded": 0, "at": time.time(),
                                  "sent": sends}))
-    print("delivered %s to %s (send %s of %s)%s: %s"
-          % (sent, RECIPIENT, sends, MAX_SENDS,
+    print("reported on %s (report %s of %s)%s: %s"
+          % ("ticket #%s" % filed if filed else "no ticket, as no tickets repository is set",
+             sends, MAX_REPORTS,
              ", your call, so no repair was sent" if kind == "decision" else "",
              reason))
     return 0

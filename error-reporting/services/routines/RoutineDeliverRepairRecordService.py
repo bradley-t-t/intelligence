@@ -4,14 +4,14 @@ import time
 
 from RoutineDeliverComplaintUtility import alike, covered
 
-# Hours a complaint a repair handed back (not-fixed) stays the owner's: it is still emailed each
-# time, but gets no new repair agent until this passes.
+# Hours a complaint a repair handed back (not-fixed) stays the owner's: it is still reported
+# each time, but gets no new repair agent until this passes.
 REPAIR_RETRY_HOURS = 168
 
 # Hours a complaint a repair fixed gets no second repair agent, when the routine keeps reporting it.
 # A fix often cannot show in the routine's own words until the thing it mended next runs, and a daily
 # task's next run is up to a day out. Past this the fix did not hold, and the complaint is new again
-# with its own sends.
+# with its own reports.
 FIXED_WAIT_HOURS = 24
 
 # The most hand-backs one routine's record keeps. Age removes entries; this only caps a routine

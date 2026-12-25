@@ -23,7 +23,7 @@ TRANSCRIPTS = Path.home() / ".claude" / "projects"
 # turn's. A refused turn writes both inside a couple of seconds.
 BLOCKED_WINDOW = 300
 
-# `decision`: the routine's work is done and only the owner can act. Mailed and ticketed like
+# `decision`: the routine's work is done and only the owner can act. Ticketed like
 # attention but starts no repair agent; anything a repair could act on is attention.
 STATUS_LINE = re.compile(r"^ROUTINE-STATUS:\s*(ok|attention|decision)\b", re.I | re.M)
 REPAIR_LINE = re.compile(r"^REPAIR-STATUS:\s*(fixed|not-fixed)\b", re.I | re.M)

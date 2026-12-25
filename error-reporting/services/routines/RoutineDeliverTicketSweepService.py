@@ -7,7 +7,7 @@ import re
 import time
 
 from RoutineDeliverComplaintUtility import problem_key
-from RoutineDeliverConfig import MAX_SENDS, TICKETS, TICKET_LABEL
+from RoutineDeliverConfig import MAX_REPORTS, TICKETS, TICKET_LABEL
 from RoutineDeliverRepairQueueService import no_agent, queue, queued_path, restart_cut_off
 from RoutineDeliverRepairRecordService import mended
 from RoutineDeliverTicketCloseService import close_ticket
@@ -63,8 +63,8 @@ def stalled(state_dir, found):
     fold is undone only by an ok run or a new complaint, and nothing else reads an open ticket. So
     a repair that handed the owner a choice left the routine saying the same thing every run, for
     as long as the owner did not answer. This gives it back to an agent instead, at most once a day per
-    ticket. It queues work and nothing else: the send hold, the send count and the hand-back are
-    left exactly as they are, so no email comes of it.
+    ticket. It queues work and nothing else: the repeat hold, the report count and the hand-back
+    are left exactly as they are.
     """
     open_at = {}
     for issue in found:
@@ -85,9 +85,9 @@ def stalled(state_dir, found):
             standing = json.loads(path.read_text())
         except (OSError, ValueError):
             continue
-        # Held means the complaint reaches nobody and nothing: the send cap is spent, or a run has
+        # Held means the complaint reaches nobody and nothing: the report cap is spent, or a run has
         # already been folded into it.
-        if (int(standing.get("sent") or 0) < MAX_SENDS
+        if (int(standing.get("sent") or 0) < MAX_REPORTS
                 and int(standing.get("folded") or 0) < 1):
             continue
         reason = standing.get("reason") or ""
@@ -119,7 +119,7 @@ def stalled(state_dir, found):
             kept = next((held for held in records.values()
                          if str(held.get("ticket")) == number), None) if number else None
         # A call the routine left for the owner on `decision` gets no repair turn, however long its
-        # sends have been held: nothing in it is an agent's to edit, and owner_call() is what gives
+        # reports have been held: nothing in it is an agent's to edit, and owner_call() is what gives
         # it a way out, a quiet day and then a clean run.
         if (kept or {}).get("owner_call"):
             continue
@@ -151,14 +151,13 @@ def stalled(state_dir, found):
         stamps[number] = now
         write_stalled_stamps(state_dir, stamps, set(open_at))
         queued += 1
-        print("stalled: ticket #%s of %s has been open %s day(s) with its sends held, so its "
+        print("stalled: ticket #%s of %s has been open %s day(s) with its reports held, so its "
               "complaint is queued for another repair turn"
               % (number, routine, int((now - open_at[number]) // 86400)))
     # A call a routine left for the owner on `decision` is not queued for a repair turn, at any age.
     # No agent may land, open a pull request for or delete unmerged work, so the turn could only
-    # hand the same words back, and a not-fixed hand-back sends a second email carrying a
-    # synthesised exit status and a run log that holds nothing. owner_call() gives such a ticket the
-    # way out instead: it stands a day, and the routine's own clean run closes it.
+    # hand the same words back. owner_call() gives such a ticket the way out instead: it stands a day,
+    # and the routine's own clean run closes it.
     write_stalled_stamps(state_dir, stamps, set(open_at))
     return queued
 

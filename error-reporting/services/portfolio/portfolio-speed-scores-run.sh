@@ -60,10 +60,8 @@ timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions \
   < "$LOGS/$ID.prompt" > "$LOG" 2>&1
 STATUS=$?
 
-# Delivers without a terminal and emails the owner only when needed (rules in routine-deliver.py).
-# The send key goes to that process only, never to the unattended turn; its result is logged.
-/home/sunday/bin/with-credential.py taylorurl-resend-api-key=RESEND_API_KEY \
-  -- python3 /home/sunday/bin/routine-deliver.py "$ID" "$STATUS" "$LOG" 2>&1 \
+# Files a ticket only when needed (rules in routine-deliver.py); its result is logged.
+python3 /home/sunday/bin/routine-deliver.py "$ID" "$STATUS" "$LOG" 2>&1 \
   | sed "s|^|$(date -u +%Y-%m-%dT%H:%M:%SZ)  $ID  |" >> "$LOGS/deliver.log"
 
 # A status record a health check can read: silence here looks the same as a clean night.

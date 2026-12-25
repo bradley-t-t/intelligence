@@ -304,14 +304,14 @@ def close_if_clean(routine, log, state_dir, judged=False, note=None):
             waiting.add(number)
     if records and len(waiting) == len(records):
         # Every ticket the routine has is the owner's for now, which is where a routine with one
-        # standing problem stops: the send hold stays as it was until one of them can close.
+        # standing problem stops: the repeat hold stays as it was until one of them can close.
         return 0
-    # A clean run after a quiet day ends the send hold, so the next failure gets its own
-    # MAX_SENDS. Not sooner: the hold spaces out mail for a routine that keeps failing.
+    # A clean run after a quiet day ends the repeat hold, so the next failure gets its own
+    # MAX_REPORTS. Not sooner: the hold spaces out reports for a routine that keeps failing.
     if (hold.exists() and time.time() - last_failure(state_dir, routine)
             >= QUIET_HOURS * 3600):
         hold.unlink(missing_ok=True)
-        print("quiet: clean run after a quiet day, send hold cleared")
+        print("quiet: clean run after a quiet day, repeat hold cleared")
     if not records:
         return 0
     # A repair still running reports onto its ticket when it ends, so the ticket stays open

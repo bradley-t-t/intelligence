@@ -10,8 +10,8 @@ User=@USER@
 # which outlives the wrapper; the default KillMode would kill it when the unit stops.
 ExecStart=@HOME@/bin/routine-run.py device-guard -- /usr/bin/python3 @HOME@/device-guard/device_guard.py
 KillMode=process
-# Off makes routine-deliver.py email a new way in at once, never hand it to a repair agent that
-# could call it fixed; NO_AGENT in RoutineDeliverRepairQueueService.py holds the rule for runs
+# Off makes routine-deliver.py ticket a new way in for the owner, never hand it to a repair agent
+# that could call it fixed; NO_AGENT in RoutineDeliverRepairQueueService.py holds the rule for runs
 # cron took down.
 Environment=ROUTINE_REPAIR_DISPATCH=off
 # The wrapper reads the run's output back from a regular file to find its

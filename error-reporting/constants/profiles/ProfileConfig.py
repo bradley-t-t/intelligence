@@ -54,7 +54,7 @@ DEFAULTS = {
     # The owner's computer as the host reaches it (ssh alias), its home, and the session id of
     # the chat there that takes voice work.
     "desk": {"ssh": "", "home": "", "session": ""},
-    # The sender of routine mail and the credential name of its key; it only goes to user.email.
+    # The sender of a routine's own mail and the credential name of its key; it only goes to user.email.
     "notify": {"mail_from": "", "mail_credential": "resend-api-key"},
     "secrets": {"backend": "env"},
     # The studio or agency the owner builds sites under, when there is one: its
