@@ -19,12 +19,12 @@ Mac	alert	A launch job runs from a hidden or temporary path: /Users/trentontaylo
 # Off by the owner's choice.
 Mac	alert	The firewall is off
 # Mini
-Mini	launch-jobs	/Users/trentbtaylor-mini/Library/LaunchAgents/com.taylorurl.supabase-cli-agent.plist -> /opt/homebrew/bin/python3 /Users/trentbtaylor-mini/.local/share/supabase-cli-agent/supabase_cli_agent.py
+Mini	launch-jobs	/Users/trentbtaylor-mini/Library/LaunchAgents/com.taylorurl.mac-cli-runner.plist -> /opt/homebrew/bin/python3 /Users/trentbtaylor-mini/.local/share/mac-cli-runner/mac_cli_runner.py
 Mini	launch-jobs	/Users/trentbtaylor-mini/Library/LaunchAgents/com.taylorurl.desktop-upkeep.plist -> /opt/homebrew/bin/python3 /Users/trentbtaylor-mini/.local/share/desktop-upkeep/desktop_upkeep.py
-Mini	user-services	com.taylorurl.supabase-cli-agent
+Mini	user-services	com.taylorurl.mac-cli-runner
 Mini	user-services	com.taylorurl.desktop-upkeep
 Mini	alert	A launch job runs from a hidden or temporary path: /Users/trentbtaylor-mini/Library/LaunchAgents/com.taylorurl.desktop-upkeep.plist -> /Users/trentbtaylor-mini/.local/share/desktop-upkeep/desktop_upkeep.py
-Mini	alert	A launch job runs from a hidden or temporary path: /Users/trentbtaylor-mini/Library/LaunchAgents/com.taylorurl.supabase-cli-agent.plist -> /Users/trentbtaylor-mini/.local/share/supabase-cli-agent/supabase_cli_agent.py
+Mini	alert	A launch job runs from a hidden or temporary path: /Users/trentbtaylor-mini/Library/LaunchAgents/com.taylorurl.mac-cli-runner.plist -> /Users/trentbtaylor-mini/.local/share/mac-cli-runner/mac_cli_runner.py
 # Off by the owner's choice, so the Mini can be run entirely from elsewhere.
 Mini	alert	FileVault is off
 Mini	alert	The firewall is off
