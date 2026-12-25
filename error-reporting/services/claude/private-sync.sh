@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Keeps the owner's private folder (~/.config/owner/intelligence) the same on every computer; the routines use the Pi's.
-# Files edited on a Mac are taken first, with what they replace kept in ~/Archives; a computer that is off waits.
+# Files edited on a Mac are taken first, with what they replace kept in ~/Archives for thirty days; a computer that is off waits.
 # Exits 1 when a computer was missed, 2 when a file changed on both sides is held, and 3 for both.
 set -uo pipefail
 
@@ -68,7 +68,8 @@ take() {
     fi
   done < <(cd "$WORK/$1" && find . -type f -print0)
   if [ ${#names[@]} -gt 0 ]; then
-    keep=$HOME/Archives/private-sync/$(date -u +%Y-%m-%dT%H%M%S)-$1
+    # Under the day's caps-<date> folder, so disk upkeep's expire row clears it at thirty days like every other archive.
+    keep=$HOME/Archives/caps-$(date -u +%Y-%m-%d)/private-sync/$(date -u +%Y-%m-%dT%H%M%S)-$1
     for name in "${names[@]}"; do
       [ -f "$HERE/$name" ] || continue
       mkdir -p "$keep/$(dirname "$name")" && cp -p "$HERE/$name" "$keep/$name" || return 1
