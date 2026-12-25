@@ -32,6 +32,6 @@ This is one of two passes a day, twelve hours apart, and each covers every entry
 - `unowned`: name the job in the `files` of its system as `pi:crontab <job>`, or chart a new system.
 - `unclaimed`: find what uses the folder and name it in that system's `files`. When nothing does, file one ticket for all such folders, asking for them to be moved to `~/Archives/caps-<date>/`.
 - `stale`: a thing was taken out on purpose when a change on `main` removed it, or the Removed things note names it. A job that `error-reporting/constants/devices/crontab.pi` still holds and the Pi's schedule does not has stopped running: leave the entry and file a ticket.
-- `behind`: not yours to fix. File one ticket asking for `SystemDrawingService.py pin`, a build and a landing, unless one is open.
+- `behind`: not yours to fix, whatever update its line names. File one ticket asking for `SystemDrawingService.py pin`, a build and a landing, unless one is open.
 
 **Landing.** Skip `page` and `stamp`: Index Sync publishes the page once your change lands. Follow `error-reporting/services/ship/SHIP.txt` from step 1 to step 9, even when only dates changed. Never push to main directly. End with two or three plain sentences: how many charts and links you compared, which were wrong and what you changed, and any system you added or removed.

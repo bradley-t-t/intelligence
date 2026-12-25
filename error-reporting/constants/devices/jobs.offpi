@@ -27,11 +27,14 @@ Mini	user-services	com.taylorurl.mac-cli-runner
 Mini	user-services	com.taylorurl.desktop-upkeep
 Mini	launch-jobs	/Users/trentbtaylor-mini/Library/LaunchAgents/io.github.bradley-t-t.copyfruit.plist -> /Applications/Copyfruit.app/Contents/MacOS/Copyfruit run
 Mini	launch-jobs	/Users/trentbtaylor-mini/Library/LaunchAgents/systemizer.upkeep.329b5e50.plist -> /opt/homebrew/opt/python@3.15/bin/python3.15 /Users/trentbtaylor-mini/Development/GitHub/AI/intelligence/error-reporting/services/systems/SystemDrawingService.py
+Mini	launch-jobs	/Users/trentbtaylor-mini/Library/LaunchAgents/systemizer.watch.329b5e50.plist -> /bin/sh /Users/trentbtaylor-mini/.local/share/systemizer/329b5e50-watch.sh
 Mini	user-services	io.github.bradley-t-t.copyfruit
 Mini	user-services	systemizer.upkeep.329b5e50
+Mini	user-services	systemizer.watch.329b5e50
 Mini	login-items	Sunday
 Mini	alert	A launch job runs from a hidden or temporary path: /Users/trentbtaylor-mini/Library/LaunchAgents/com.taylorurl.desktop-upkeep.plist -> /Users/trentbtaylor-mini/.local/share/desktop-upkeep/desktop_upkeep.py
 Mini	alert	A launch job runs from a hidden or temporary path: /Users/trentbtaylor-mini/Library/LaunchAgents/com.taylorurl.mac-cli-runner.plist -> /Users/trentbtaylor-mini/.local/share/mac-cli-runner/mac_cli_runner.py
+Mini	alert	A launch job runs from a hidden or temporary path: /Users/trentbtaylor-mini/Library/LaunchAgents/systemizer.watch.329b5e50.plist -> /Users/trentbtaylor-mini/.local/share/systemizer/329b5e50-watch.sh
 # Off by the owner's choice, so the Mini can be run entirely from elsewhere.
 Mini	alert	FileVault is off
 Mini	alert	The firewall is off
