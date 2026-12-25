@@ -70,6 +70,15 @@ def read_part(run, task, model, stop):
         notes, real = settled(notes, text)
         found = denied(notes, text)
         last = attempt == ASK_TRIES - 1 or UNTIL[0] - time.time() < need(text)   # no time for a round of fixes
+        said = thin(notes)
+        if said is not None:      # a bare "no" or "yes" for notes is no answer (2026-12-25, ticket 10112)
+            why = ('Your answer is only "%s". Begin with the answer in one to five plain sentences that name the exact '
+                   'ids, files, numbers and times the text holds, then the evidence lines.' % said)
+            if last:
+                break
+            messages = messages[:1] + [{"role": "assistant", "content": notes or "(nothing)"},
+                                       {"role": "user", "content": why + "\n\nReply with the whole corrected notes and nothing else."}]
+            continue
         if found and not last:
             why = denial_why(found)
             messages = messages[:1] + [{"role": "assistant", "content": notes or "(nothing)"},
@@ -90,6 +99,14 @@ def read_part(run, task, model, stop):
         messages = messages[:1] + [{"role": "assistant", "content": notes or "(nothing)"},
                                    {"role": "user", "content": why + "\n\nReply with the whole corrected notes and nothing else."}]
     run.save(i, status="failed", why=why[-1500:], seconds=round(time.time() - began))
+
+
+def thin(notes):
+    """The answer's own words when they are too few to be notes (under four words outside the quotes), else None."""
+    if notes.strip("*`. ") == NOTHING:
+        return None
+    words = " ".join(x for x in notes.splitlines() if x.strip() and not x.startswith((">", "("))).split()
+    return " ".join(words) if len(words) < 4 else None
 
 
 def parts_of(sources):
