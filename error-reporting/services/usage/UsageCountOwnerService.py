@@ -1,4 +1,5 @@
 """Which routines these machines really run, and which system's entry in the register owns each one."""
+import datetime
 import glob
 import json
 import os
@@ -22,11 +23,34 @@ SYSTEMS = ["gh", "api", "repos/bradley-t-t/intelligence/contents/error-reporting
            "-H", "Accept: application/vnd.github.raw"]
 
 
-def owners():
+def register_before(since):
+    """The register as it stood at the epoch `since`, from GitHub, or [] when it cannot be read. A routine
+    retired since then has lost its entry by the time its day is counted, yet it ran and spent under the
+    system that owned it then, so the register of that time still names it. The install checkout
+    is shallow and holds no history, so this is read from GitHub."""
+    until = datetime.datetime.fromtimestamp(since, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    try:
+        done = subprocess.run(["gh", "api", "repos/bradley-t-t/intelligence/commits?path=%s&until=%s&per_page=1"
+                               % (REGISTER, until), "--jq", ".[0].sha"], capture_output=True, text=True, timeout=60)
+        sha = done.stdout.strip()
+        if done.returncode != 0 or not sha:
+            return []
+        done = subprocess.run(["gh", "api", "repos/bradley-t-t/intelligence/contents/%s?ref=%s" % (REGISTER, sha),
+                               "-H", "Accept: application/vnd.github.raw"], capture_output=True, text=True, timeout=120)
+        if done.returncode != 0:
+            return []
+        return json.loads(owner_config.overlay_text(done.stdout, REGISTER)).get("systems", [])
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return []
+
+
+def owners(since=None):
     """Each routine or task id, mapped to the system whose entry names it: its crontab id, its timer, its
     scheduled task, its slug, or a crontab id it begins (a repair turn names `client-work`, the crontab
     `client-work-catchup`). Read from the install checkout, and from GitHub only when that holds no
-    register, so a routine is never called unowned against a register older than the one on this disk."""
+    register, so a routine is never called unowned against a register older than the one on this disk.
+    With `since`, the register as it stood then fills in what today's no longer names, so a routine retired
+    since keeps the owner it ran under; today's entries win wherever both name one."""
     entries = []
     try:
         with open(SYSTEMS_FILE) as handle:
@@ -39,6 +63,8 @@ def owners():
             raise RuntimeError("systems.json could not be read from %s or from GitHub: %s"
                                % (SYSTEMS_FILE, done.stderr.strip()[:150]))
         entries = json.loads(owner_config.overlay_text(done.stdout, REGISTER)).get("systems", [])
+    if since:
+        entries = entries + register_before(since)
     named = {}
     for entry in entries:
         for item in entry.get("files", []):

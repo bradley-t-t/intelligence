@@ -59,7 +59,10 @@ def count():
             s["routine"] = RENAMED.get(s["routine"], s["routine"])
     runs = [(start, end, RENAMED.get(routine, routine), outcome)
             for start, end, routine, outcome in ledger_runs(since - 86400)]
-    owner = owners()
+    # The day the status line reports is the one a routine retired today or yesterday last spent on, so its
+    # owner is read from the register as that day began.
+    owner = owners(datetime.datetime.combine(datetime.date.fromisoformat(days[-1]), datetime.time(),
+                                             ZoneInfo(ZONE)).timestamp())
     jobs = jobs_here(since)
     lines = {}
     for day in days:

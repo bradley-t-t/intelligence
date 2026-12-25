@@ -18,6 +18,10 @@ TASK = re.compile(r"<scheduled-task name=\"([\w-]+)\"")
 VOICE = ("-home-sunday-voice-assistant-data",)
 # Folders a quick-voice turn runs in; one there that no run explains is the owner speaking.
 QUICK = ("-tmp",)
+# Folders a `claude -p` sent over SSH by one of the owner's chat sessions starts in on a Mac or the PC: the
+# login folder and the Mac's /tmp. No routine there starts in either, since theirs are scheduled tasks that
+# carry a marker or run in folders of their own, so an unmarked turn in one was handed over by hand.
+HANDED = (re.sub(r"[^A-Za-z0-9]", "-", HOME), "-private-tmp")
 REMOTE = {"mac": ["ssh", "-o", "ConnectTimeout=20", "trenton-mac", "python3", "-", "scan"],
           "mini": ["ssh", "-o", "ConnectTimeout=20", "trenton-mini", "python3", "-", "scan"],
           "pc": ["ssh", "-o", "ConnectTimeout=20", "trentons-desktop", "python", "-", "scan"]}
@@ -123,7 +127,8 @@ def scan(since, machine):
             who, routine, repair = "routine", task.group(1), False
         elif mark:
             who, routine, repair = "routine", mark.group(2), mark.group(1) == "ROUTINE REPAIR"
-        elif s["folder"] in VOICE or (s["entry"] or "").startswith(("cli", "claude-desktop", "claude-vscode")):
+        elif s["folder"] in VOICE or (s["entry"] or "").startswith(("cli", "claude-desktop", "claude-vscode")) or (
+                machine != "pi" and s["folder"] in HANDED):
             who, routine, repair = "manual", None, False
         else:
             who, routine, repair = "unmarked", None, False
