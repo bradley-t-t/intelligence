@@ -73,16 +73,6 @@
       ],
       "on": "2026-12-24"
     },
-    "goal:live-chat+sunday-answers": {
-      "seen": "f444232773b7",
-      "answer": "keep",
-      "why": "One answers typed questions from strangers on a website, with no tools and a spending cap. The other answers the owner's spoken questions aloud. Only the wording of the goals is alike, and they share no code.",
-      "read": [
-        "sunday:site/LiveChatServer.py",
-        "sunday:server/services/waits/WaitLineService.py"
-      ],
-      "on": "2026-12-24"
-    },
     "goal:portfolio-captures+portfolio-speed-scores": {
       "seen": "e0ddff3e1a41",
       "answer": "keep",
@@ -125,15 +115,13 @@
       "on": "2026-12-24"
     },
     "goals": {
-      "seen": "aad80d292a27",
+      "seen": "0288d2b8a99c",
       "answer": "keep",
-      "why": "Local Repositories holds repositories GitHub does not have. Repo Upkeep and the Release System work only on those it has, and Disk Upkeep only counts the size of the folder. No other goal comes near it.",
+      "why": "Read side by side with every other system the owner has.",
       "read": [
-        "error-reporting/services/systems/systems.json",
-        "error-reporting/services/localrepos/LocalRepoService.py",
-        "error-reporting/services/ship/ShipJanitorService.py"
+        "systems.json"
       ],
-      "on": "2026-12-24"
+      "on": "2026-12-25"
     },
     "copy:pi-install+routine-failure-door+sunday-answers+sunday-live-push": {
       "seen": "b087e2852f05",
@@ -144,26 +132,6 @@
         "error-reporting/services/routines/RoutineWatchdogDeliverService.py"
       ],
       "on": "2026-12-24"
-    },
-    "step:sunday-answers+sunday-machine-health": {
-      "seen": "b63167908db8",
-      "answer": "keep",
-      "why": "Both charts draw the one device check that runs every 3 minutes: Sunday Machine Health owns it, and Sunday Answers shows it as the loop that keeps its own answer path running. Nothing runs twice, and the two charts are linked through the Sunday Answer Loop box.",
-      "read": [
-        "sunday:ops/sunday-device-check.py",
-        "sunday:ops/services/device_checks/"
-      ],
-      "on": "2026-12-24"
-    },
-    "size:systems-directory": {
-      "seen": "4e07408562be",
-      "answer": "keep",
-      "why": "Each box is a job or a check of its own that this system runs: drawing, judging, landing, tickets and two gates. The new one stands for Use Check, which is a system of its own.",
-      "read": [
-        "error-reporting/services/systems/SYSTEMS.txt",
-        "error-reporting/services/systems/judge.txt"
-      ],
-      "on": "2026-12-25"
     },
     "copy:client-work+sales-pipeline": {
       "seen": "48cc1b2c667f",
