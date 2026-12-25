@@ -113,7 +113,7 @@ query($login:String!, $cursor:String) {
             if not page["pageInfo"]["hasNextPage"]:
                 break
             cursor = page["pageInfo"]["endCursor"]
-    # A repo the standard leaves out (NOT_HIS in personal_repos.py, the conventions skill) is in no unit of this goal.
+    # A repo the standard leaves out (NOT_HIS in PersonalReposService.py, the conventions skill) is in no unit of this goal.
     sys.path.insert(0, HOME)
     from snapshot import not_his
     repos = [r for r in repos if not not_his(r["nameWithOwner"])]

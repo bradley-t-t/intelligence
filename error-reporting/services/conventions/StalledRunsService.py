@@ -194,9 +194,9 @@ def body_for(tag, lines):
     # What its own `status.md` said. Either of these takes the moving exits off this ticket.
     stopped = [l for l in lines if l.startswith(HOLD) and "stopped on purpose" in l]
     unread = [l for l in lines if l.startswith(HOLD) and "not reviewed" in l]
-    gone = ("remove it with `python3 ~/.claude/skills/orchestrate/disk.py --remove %s`" % tree if skill == "tree"
+    gone = ("remove it with `python3 ~/.claude/skills/orchestrate/DiskSpaceService.py --remove %s`" % tree if skill == "tree"
             else "delete the run folder and remove the worktree with "
-                 "`python3 ~/.claude/skills/orchestrate/disk.py --remove <worktree>`")
+                 "`python3 ~/.claude/skills/orchestrate/DiskSpaceService.py --remove <worktree>`")
     mark = ("If it is being held on purpose, write `%s` in the %s with the reason on its first line, and this "
             "check will leave it alone for %d days." % (
                 KEEP, "worktree" if skill == "tree" else "run folder", KEEP_DAYS))

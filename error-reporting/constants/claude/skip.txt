@@ -13,7 +13,7 @@ skills/synced/**                 # the desktop app's own skill sync; never writt
 **/outcomes.jsonl                # skill outcomes stay on the Mac mini (lessons.md files are synced)
 **/memory/**                     # each machine's own memory
 *credentials*                    # sign-ins
-pc:hook:*:finish-loop.py         # the PC's two finish-loop entries, wrapped for Git Bash
+pc:hook:*:FinishLoopService.py         # the PC's two finish-loop entries, wrapped for Git Bash
 pc:skills/domebreak-release/**   # PC-only project skill
 *.[bn][ae][kw]*                  # a .bak or .new copy beside the real file
 **/__pycache__/**                # Python's compiled copies
@@ -22,8 +22,8 @@ skills/conventions/stats.json    # per-machine run state of the skill
 skills/conventions/pending.md    # same
 skills/orchestrate/runs.md       # same
 pi,pc:skills/proposal/**         # Macs only: runs Chrome from /Applications and writes ~/Documents
-pi,pc:hooks/block-computer-use.py   # Macs only: its advice names their tools
-pi,pc:hook:*:block-computer-use.py  # its settings entry
+pi,pc:hooks/BlockComputerUseService.py   # Macs only: its advice names their tools
+pi,pc:hook:*:BlockComputerUseService.py  # its settings entry
 
 # Extras removed in apply mode (moved to ~/.claude/state/claude-sync-archive/<date>/). At most 10
 # lines, each naming exactly one file the sync carries, or one hook entry, with no wildcard.

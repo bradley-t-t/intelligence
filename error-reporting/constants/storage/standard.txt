@@ -1,6 +1,6 @@
 # Storage Standard
 
-One standard for every database the owner runs and the code that reads it. Storage Upkeep counts what breaks it each night, `~/.claude/hooks/storage-door.py` refuses a table change that breaks it, and the shared landing check refuses a new query that reads whole rows. `storage.json` lists every store and every exemption, each with its reason.
+One standard for every database the owner runs and the code that reads it. Storage Upkeep counts what breaks it each night, `~/.claude/hooks/StorageDoorService.py` refuses a table change that breaks it, and the shared landing check refuses a new query that reads whole rows. `storage.json` lists every store and every exemption, each with its reason.
 
 ## Shape
 

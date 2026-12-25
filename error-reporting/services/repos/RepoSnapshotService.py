@@ -11,7 +11,7 @@ OWNERS = [("user", "bradley-t-t"), ("organization", "TaylorURL")]
 # Repositories under those owners that belong to someone else are left out of every list, sweep,
 # count and change this routine makes, by the one personal repos list in the conventions skill.
 sys.path.insert(0, str(Path.home() / ".claude" / "skills" / "conventions"))
-from personal_repos import NOT_HIS, not_his  # noqa: E402,F401
+from PersonalReposService import NOT_HIS, not_his  # noqa: E402,F401
 PROFILES = ["TaylorURL/.github"]
 DRIFT_HOURS = 6
 DEAD_AGE_HOURS = 24

@@ -30,7 +30,7 @@ def refusals():
         return found
     for line in lines:
         parts = line.split("\t")
-        # ~/.claude/hooks/no-timed-waits.py writes one line per refused wait to blocks.log; a refusal
+        # ~/.claude/hooks/NoTimedWaitsService.py writes one line per refused wait to blocks.log; a refusal
         # made under routine-run.py names the routine in a fifth column.
         if len(parts) < 5 or not parts[4].strip():
             continue

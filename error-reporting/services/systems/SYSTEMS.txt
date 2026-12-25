@@ -121,7 +121,7 @@ python3 error-reporting/services/systems/SystemDrawingService.py png <name>
 where the name is a slug, `overview`, or a file name in `drawings/prior`, and send the path it prints with `SendUserFile` (`display` set to `render`), the chart's name as the caption. Do this every time a system is shown, whatever words asked for it, and never send the SVG or put it through the diagram tool.
 
 - A visual the owner's own latest message asks for may be drawn, unless that message names a system with an entry or asks for the Systems Index. Show nothing else beside a chart.
-- The hook `~/.claude/hooks/stored-charts-only.py`, on both Macs, the Pi and the PC, guards the chat's drawing tools. It sends a stored chart back to go in as a PNG, and lets in a visual the owner's latest message asks for. It refuses a drawn one when that message names a system with an entry or asks for the Systems Index, unless the message says it wants something other than the stored chart.
+- The hook `~/.claude/hooks/StoredChartsOnlyService.py`, on both Macs, the Pi and the PC, guards the chat's drawing tools. It sends a stored chart back to go in as a PNG, and lets in a visual the owner's latest message asks for. It refuses a drawn one when that message names a system with an entry or asks for the Systems Index, unless the message says it wants something other than the stored chart.
 
 ## Approval
 

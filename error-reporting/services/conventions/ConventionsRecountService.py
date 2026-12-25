@@ -13,14 +13,14 @@ from pathlib import Path
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.expanduser("~/bin"),
                 os.path.expanduser("~/.claude/skills/conventions")]
 import owner_config  # noqa: E402
-from personal_repos import not_his  # noqa: E402
+from PersonalReposService import not_his  # noqa: E402
 
 HOME = Path(os.environ.get("CONVENTIONS_RECOUNT_HOME", Path.home() / "file-conventions"))
 CLONES = HOME / "repos"
 # Repos with no copy on GitHub live here as <name>.git and are named under the first owner.
 BARE = Path.home() / "repos"
 RECORD = Path.home() / "routine-logs" / "conventions-recount.json"
-CHECKER = Path.home() / ".claude" / "skills" / "conventions" / "check.mjs"
+CHECKER = Path.home() / ".claude" / "skills" / "conventions" / "CheckerRunService.mjs"
 OWNERS = ["bradley-t-t", "TaylorURL"]
 SETTINGS = ".conventions/conventions.json"  # where a repo keeps its settings
 LABEL = "tooling"
@@ -156,7 +156,7 @@ def body_for(repo, lines, out, bare):
             "counted over the whole repo on its default branch, not only what one landing added.\n\n"
             "%s The recount reads it again next week "
             "and closes this ticket once it counts 0.\n\n"
-            "Recount it now with `node ~/.claude/skills/conventions/check.mjs <checkout>`.\n\n"
+            "Recount it now with `node ~/.claude/skills/conventions/CheckerRunService.mjs <checkout>`.\n\n"
             "```\n%s\n```\n" % (len(lines), repo, landing_for(repo, bare), quoted or "\n".join(lines[:QUOTED])))
 
 

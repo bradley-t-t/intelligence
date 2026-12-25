@@ -10,6 +10,7 @@ import time
 
 from ClaudeProbeApplyService import apply
 from ClaudeProbeConnectorService import connectors_from_log, extensions
+from ClaudeProbeFolderService import count, follow, rename
 from ClaudeProbeHookService import check_hooks
 from ClaudeProbeLoginService import file_login, login_state
 from ClaudeProbeMachineService import HOME, WINDOWS, app_dir, app_started, read_json
@@ -71,9 +72,16 @@ def main(argv):
         result = setup_apply(payload_in())
     elif mode == "keep-current":
         result = keep_current(payload_in())
+    elif mode == "folder-count":
+        result = count()
+    elif mode == "folder-follow":
+        result = follow()
+    elif mode == "folder-rename":
+        result = rename(payload_in()["pairs"], payload_in().get("dry", True))
     else:
         sys.stderr.write("usage: probe.py probe | apply <b64json> | apply-app <minutes> <b64json> | "
-                         "quiet [minutes] | file-login | setup-list | setup-pack | setup-apply | keep-current\n")
+                         "quiet [minutes] | file-login | setup-list | setup-pack | setup-apply | keep-current | "
+                         "folder-count | folder-follow | folder-rename\n")
         return 64
     sys.stdout.write("@claude-sync " + json.dumps(result) + "\n")
     return 0

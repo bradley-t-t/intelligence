@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Work Chrome look-back. Reads the past week of Claude chats on every computer for a tool call that ran and
-that the work Chrome hook (`~/.claude/hooks/work-in-work-chrome.py`) should have stopped: a work site opened
+that the work Chrome hook (`~/.claude/hooks/WorkInWorkChromeService.py`) should have stopped: a work site opened
 anywhere but Claude in Chrome on the work desktop, Microsoft Teams opened or searched, or another site opened
 in the work desktop's Chrome. It keeps one `tooling` ticket while any are found, for the Error Monitor to
 find how each got past the hook and close that way.
@@ -33,7 +33,7 @@ import glob, importlib.util, io, json, os, re, sys, time
 from urllib.parse import urlsplit
 since = time.time() - %d * 86400
 floor = time.strftime("%%Y-%%m-%%dT%%H:%%M:%%S", time.gmtime(since))
-path = os.path.join(os.path.expanduser("~"), ".claude", "hooks", "work-in-work-chrome.py")
+path = os.path.join(os.path.expanduser("~"), ".claude", "hooks", "WorkInWorkChromeService.py")
 if not os.path.isfile(path):
     sys.stdout.write(json.dumps({"hook": False, "slips": []}))
     sys.exit(0)
@@ -149,13 +149,13 @@ def tickets(*args):
 def body_for(slips, bare, last):
     lines = ["- %s, %s, session `%s`, `%s`: %s" % (s["at"][:16].replace("T", " ") + " UTC", s["machine"],
                                                    s["session"], s["tool"], s["kind"]) for s in slips[-SHOWN:]]
-    lines += ["- %s: `~/.claude/hooks/work-in-work-chrome.py` is not there, so nothing stops a work site "
+    lines += ["- %s: `~/.claude/hooks/WorkInWorkChromeService.py` is not there, so nothing stops a work site "
               "being opened on it" % label for label in bare]
     held = ("\n\nTicket #%d was closed for the same cause and a slip came back, so that fix did not hold." % last
             ) if last else ""
     return ("A tool call ran that the Work Chrome Door should have stopped, %d time(s):\n\n%s\n\nFor each, read "
             "the call in its session's transcript on that computer, find how it got past "
-            "`~/.claude/hooks/work-in-work-chrome.py` (a tool or form the hook does not read, the hook missing "
+            "`~/.claude/hooks/WorkInWorkChromeService.py` (a tool or form the hook does not read, the hook missing "
             "from that computer or its settings line, or a session started without hooks), and close that way "
             "through `/systems` Change on `work-chrome-door`, with the same hook on every computer.%s\n\nThe check "
             "runs every evening (`error-reporting/services/systems/WorkChromeLookbackService.py`). It closes "
