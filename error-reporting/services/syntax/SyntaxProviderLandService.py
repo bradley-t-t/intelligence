@@ -11,7 +11,7 @@ from SyntaxProviderTurnService import closed
 REPO = ROOT / "repo"
 NAME = "bradley-t-t/syntax"
 BRANCH = "fix/service-settings"
-CONVENTIONS = Path.home() / ".claude/skills/conventions/check.mjs"
+CONVENTIONS = Path.home() / ".claude/skills/conventions/CheckerRunService.mjs"
 CHECKS = 3
 
 

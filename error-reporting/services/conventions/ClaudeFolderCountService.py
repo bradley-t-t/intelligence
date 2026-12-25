@@ -13,11 +13,13 @@ from pathlib import Path
 
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.expanduser("~/bin")]
 import owner_config  # noqa: E402
+from ClaudeProbeFolderService import stand_in, text_files  # noqa: E402
 from ClaudeSyncRemoteService import Offline, remote  # noqa: E402
 from ClaudeSyncStateService import config  # noqa: E402
 
 RECORD = Path.home() / "routine-logs" / "claude-folder-conventions.json"
 SYNC_LOCK = Path.home() / "routine-logs" / "claude-sync.lock"
+CHECKOUTS = {"intelligence": Path.home() / "routine-install" / "intelligence", "sunday": Path.home() / "voice-src" / "Sunday"}
 SOURCE = "mini"  # the sync copies its hooks and skills to the others, so a shared file is fixed there
 LABEL, TAG = "tooling", "(conventions:claude-folder)"
 UNSEEN_DAYS = 7  # a closed laptop is not a fault until it has gone uncounted this long
@@ -52,6 +54,25 @@ def merged(record, machines):
     return out
 
 
+def old_names():
+    """Each line of the code the Pi installs that still starts a renamed file by its old path, which fails on the day the
+    stand-in there ends."""
+    stands = {rel: found[1] for rel, found in ((rel, stand_in(path)) for rel, path in text_files()) if found}
+    out = {}
+    for repo, folder in CHECKOUTS.items() if stands else ():
+        asked = [part for rel in stands for part in ("-e", ".claude/" + rel)]
+        done = subprocess.run(["git", "-C", str(folder), "grep", "-nIF", *asked, "HEAD"], capture_output=True, text=True,
+                              timeout=60)
+        if done.returncode not in (0, 1):  # 1 is git's word for no match
+            raise RuntimeError("%s could not be searched for old names: %s" % (repo, done.stderr.strip()[-200:]))
+        for line in done.stdout.splitlines():
+            _, path, number, text = line.split(":", 3)
+            for rel in stands:
+                if ".claude/" + rel in text:
+                    out[("%s/%s:%s" % (repo, path, number), "old-name", "call it " + stands[rel])] = ["Pi"]
+    return out
+
+
 def body_for(breaks, machines):
     lines = ["%s: %s  ->  %s  [%s]" % (rule, path, fix, ", ".join(sorted(labels)))
              for (path, rule, fix), labels in sorted(breaks.items())]
@@ -62,11 +83,13 @@ def body_for(breaks, machines):
             "Never rename a code file by hand: a session already open runs its hooks by the old path, and a hook whose file "
             "is gone refuses every call. On the Pi run `python3 ~/claude-sync/ClaudeFolderCountService.py rename "
             "<folder>/<old> <folder>/<New>`, which prints what would change, then again with `--apply`. It rewords what "
-            "names the file in `~/.claude`, moves the hook and leaves a stand-in at the old path for 14 days. First change what this repository says by the old "
-            "name, and read each line it prints as left. Renaming back undoes it.\n\n"
+            "names the file in `~/.claude`, moves the hook and leaves a stand-in at the old path for 14 days. Read "
+            "each line it prints as left. Change what a repository says by the old name only after the next sync has put the new file on every "
+            "computer; each place is listed here as `old-name`. Renaming back undoes it.\n\n"
             "A file split for its length keeps its main file's name. Run each hook it touches with a real call on stdin "
             "before and after, and compare the exit code and output. A path that must stay goes in "
-            "`~/.claude/skills/conventions/setup.json` under `keep`, with its proof under `keepWhy`.\n\n"
+            "`~/.claude/skills/conventions/setup.json` under `keep`, with its proof under `keepWhy`, or in "
+            "`~/.claude/config/conventions.json` when only one computer holds it.\n\n"
             "The next hourly count closes this once every computer is at 0.\n\n```\n%s%s\n```\n" % (
                 len(breaks), machines[SOURCE]["label"], "\n".join(lines[:QUOTED]), more))
 
@@ -111,6 +134,10 @@ def count_all(dry):
         elif now - held.get("at", held.get("first", now)) > UNSEEN_DAYS * 86400:
             trouble.append("the %s has not been counted for %d days" % (label, UNSEEN_DAYS))
     breaks = merged(record, machines)
+    try:
+        breaks.update(old_names())
+    except (RuntimeError, subprocess.SubprocessError, OSError) as error:
+        trouble.append(str(error))
     # A machine never counted may hold a break nobody has seen, so nothing is closed on its account.
     seen = all("at" in record.get(side, {}) for side in machines)
     mark = hashlib.sha256(json.dumps(sorted([*key, *labels] for key, labels in breaks.items())).encode()).hexdigest()
