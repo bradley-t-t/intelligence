@@ -18,8 +18,7 @@ SHIP_HELD = {"tooling", "in-progress", "unresolved", "needs-approval"}
 # Read for the recap. The installer's manifest check holds the two release scripts to the same caps and fails
 # a pull request that passes one, and the caps line in routine-review.prompt.txt states them too, so the two
 # figures are written in all three places and move together.
-CAPS = [("SHIP.md lines", SHIP + "/SHIP.md", 90), ("lessons.md lessons", SHIP + "/lessons.md", 20),
-        ("ship-watch.py lines", HOME + "/bin/ship-watch.py", 470),
+CAPS = [("SHIP.md lines", SHIP + "/SHIP.md", 90), ("ship-watch.py lines", HOME + "/bin/ship-watch.py", 470),
         ("ship-janitor.py lines", SHIP + "/ship-janitor.py", 540)]
 # GitHub refuses these as one query ("Resource limits for this query exceeded" or a 502), every
 # time; asked a page at a time they work, so they are paginated and each page retried.
@@ -199,7 +198,7 @@ def release_system(put):
         out = []
         for label, path, cap in CAPS:
             lines = open(path).read().splitlines()
-            out.append((label, sum(1 for l in lines if l.startswith("- ")) if "lessons" in label else len(lines), cap))
+            out.append((label, len(lines), cap))
         tree = gh_graphql(SHARED_TREE)["repository"]["object"]["entries"]
         out.append(("%s ship/ lines" % SHARED, sum((e["object"] or {}).get("text", "").count("\n") for e in tree), 450))
         prompt = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "routine-review.prompt.md")).read()

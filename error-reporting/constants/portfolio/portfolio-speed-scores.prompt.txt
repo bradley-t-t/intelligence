@@ -5,8 +5,8 @@ HOW THIS ENVIRONMENT WORKS (verified, do not rediscover it):
 - The PageSpeed API key is in CryptoFort as `google-pagespeed-api-key`. Every call that needs it goes through `~/bin/with-credential.py google-pagespeed-api-key=GOOGLE_PAGESPEED_API_KEY -- <command>`, so the key reaches the child's environment and is written nowhere. Never print, echo or file the value.
 - gh is installed and authenticated as the owner. Use it for every ticket, PR, review, and merge.
 - The endpoint is https://www.googleapis.com/pagespeedonline/v5/runPagespeed. `category=performance` is what the row quotes; pass `strategy=mobile` for one reading and `strategy=desktop` for the other. The performance score comes back at `lighthouseResult.categories.performance.score` as a fraction; the row stores it as a whole number out of 100.
-- Read /home/sunday/portfolio-speed-scores/lessons.md before step 0. It holds what earlier runs showed, one line each. If it is missing, go on without it.
-- Never edit lessons.md yourself. When this run learns something a later run needs that neither this prompt nor lessons.md says, print it as one line `LESSON: <one sentence>` before the status line; the nightly review moves it into lessons.md.
+- Read /home/sunday/portfolio-speed-scores/lessons.md before step 0. It holds what earlier runs showed. If it is missing, go on without it.
+- Never edit lessons.md yourself. When this run learns something a later run needs that neither this prompt nor lessons.md says, print it as `LESSON: <what happened, what to do about it and the evidence>` before the status line, all on one line, in as many sentences as it needs; the nightly review moves it into lessons.md.
 
 HOW TO RUN WORK THAT OUTLASTS ONE COMMAND. Measuring seventeen sites takes half an hour and no single command may run that long, so the shape of the run decides whether any of it survives.
 

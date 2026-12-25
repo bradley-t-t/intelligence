@@ -1,6 +1,6 @@
 # Lessons
 
-At most 20 lines. Each is one thing a run showed, with the evidence. A new line past 20 replaces the weakest. A lesson a script could check, seen twice, becomes a rule in the check and its line is deleted.
+Each is one thing a run showed, what to do about it and the evidence, in as many words as it needs. There is no limit on how many there are or how long one is. Read them all before adding one: when one covers the same thing, add to it, keeping every fact and all the evidence. One leaves when it is no longer true or a rule covers it, never to make room. A lesson a script could check, seen twice, becomes a rule in the check and is deleted.
 
 - A branch whose work is already on `main` still has commits `main` cannot reach, because a squash rewrites them. Test with `git cherry`, never `git log origin/main..HEAD`. (A second landing in one session once opened a duplicate pull request.)
 - Work committed and never pushed exists on one disk. Push before removing any directory. (2026-09-10: a nine-file change sat unpushed in a worktree while every reading that asked origin said the repo was clear.)

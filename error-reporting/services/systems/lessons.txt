@@ -1,6 +1,6 @@
 # Lessons
 
-At most 20 lines. Each is one thing a run showed, with the evidence. A new line past 20 replaces the weakest. A lesson a script could check, seen twice, becomes a count in `check` and its line is deleted.
+Each is one thing a run showed, what to do about it and the evidence, in as many words as it needs. There is no limit on how many there are or how long one is. Read them all before adding one: when one covers the same thing, add to it, keeping every fact and all the evidence. One leaves when it is no longer true or a rule covers it, never to make room. A lesson a script could check, seen twice, becomes a count in `check` and is deleted.
 
 - A goal says what the owner wants, not what the code does. Write it from the owner's request, and treat anything the code keeps beyond that request as a question, not as part of the goal. (2026-12-03: a goal said "keep only counts" because the script logged counts; the owner wanted no record at all and had to correct it.)
 - Say in a judge's prompt which files it may change, and have its run script check what landed. (2026-12-03: on its first run on the Pi the judge edited `SYSTEMS.md` and `SystemDrawingService.py`, the rules and the checker it is judged by. Both edits were right, and nothing would have caught a wrong one.)
