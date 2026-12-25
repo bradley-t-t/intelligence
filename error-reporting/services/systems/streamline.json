@@ -131,6 +131,16 @@
         "systems.json"
       ],
       "on": "2026-12-24"
+    },
+    "copy:pi-install+routine-failure-door+sunday-answers+sunday-live-push": {
+      "seen": "b087e2852f05",
+      "answer": "keep",
+      "why": "The shared lines are a small reader of the open tickets a routine has. The watchdog is there to notice when the wrapper itself has stopped working, so it loads nothing from the wrapper and keeps its own copy.",
+      "read": [
+        "error-reporting/services/routines/RoutineRunReportService.py",
+        "error-reporting/services/routines/RoutineWatchdogDeliverService.py"
+      ],
+      "on": "2026-12-24"
     }
   }
 }

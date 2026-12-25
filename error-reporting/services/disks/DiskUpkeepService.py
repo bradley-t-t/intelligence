@@ -122,7 +122,7 @@ def run_all(dry, force, only):
             notes += ["%s (%s)" % (note, name) for note in caps.pop("notes")]
             saved[name] = dict(caps, at=now)
     # Never time a clause below: a reworded line reads as a new failure to routine-deliver.py. Its
-    # send hold and MAX_SENDS already limit repeats; never limit them again here.
+    # repeat hold and MAX_REPORTS already limit repeats; never limit them again here.
     attention = list(crashed)
     if not dry:
         for device in machines:

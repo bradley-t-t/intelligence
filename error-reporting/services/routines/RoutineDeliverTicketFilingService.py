@@ -77,18 +77,17 @@ REPAIR_SAID = {
               "this ticket.",
     # The run ended on `decision`: its own work is done.
     "decision": "The routine ended on `decision`: its own work is done and what stands is yours "
-                "to decide, so no repair agent was sent, and none will be. The email has gone "
-                "out. This ticket stands for a day, and then the routine's first clean run closes "
-                "it; for as long as the routine keeps reporting it, it stays open.",
+                "to decide, so no repair agent was sent, and none will be. This ticket "
+                "stands for a day, and then the routine's first clean run closes it; for as long as "
+                "the routine keeps reporting it, it stays open.",
     # A routine in NO_AGENT, whose findings are the owner's to judge and never an agent's.
     "owner": "No repair agent is sent for this routine: its findings are yours to judge, and an "
              "agent calling one of them fine would end the only alarm. Nothing is working this "
              "finding, and it stays open until you accept it or it clears.",
     # Nothing could be started this time: over the usage limit, a restart, a repair that already
-    # handed this back, or no repair runner installed. The email that went out says which.
-    "none": "No repair agent was sent for this. The email that went out says why nothing is "
-            "fixing it, and the ticket stays open until the routine reports a clean run or you "
-            "clear the cause yourself.",
+    # handed this back, or no repair runner installed.
+    "none": "No repair agent was sent for this. The ticket stays open until the routine reports a "
+            "clean run or you clear the cause yourself.",
 }
 
 

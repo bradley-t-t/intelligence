@@ -11,7 +11,6 @@ LOGS=/home/sunday/routine-logs
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 LOG="$LOGS/$ID-$STAMP.log"
 CHECK_LOG="$LOGS/$ID-check.log"
-MAIL_CRED=$(python3 /home/sunday/bin/owner_config.py get notify.mail_credential resend-api-key)
 
 mkdir -p "$LOGS"
 set -a
@@ -32,8 +31,7 @@ PY
 }
 
 deliver() {
-  /home/sunday/bin/with-credential.py "$MAIL_CRED"=RESEND_API_KEY \
-    -- python3 /home/sunday/bin/routine-deliver.py "$ID" "$1" "$2" 2>&1 \
+  python3 /home/sunday/bin/routine-deliver.py "$ID" "$1" "$2" 2>&1 \
     | sed "s|^|$(date -u +%Y-%m-%dT%H:%M:%SZ)  $ID  |" >> "$LOGS/deliver.log"
 }
 
@@ -181,7 +179,7 @@ count_unlanded
 # Last in the log, so it is the status line both deliver and the wrapper read.
 helper_status "$LOG" >> "$LOG"
 
-# Emails the owner only when the turn failed or asked for attention. The change summary goes
+# Files a ticket only when the turn failed or asked for attention. The change summary goes
 # in the status file so a reader need not parse the log.
 deliver "$STATUS" "$LOG"
 SUMMARY=$(python3 - "$LOG" <<'PY'

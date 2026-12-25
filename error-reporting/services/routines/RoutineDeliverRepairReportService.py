@@ -1,13 +1,12 @@
-"""Reports what a repair turn did, on its ticket and, when it could not finish, by email."""
+"""Reports what a repair turn did, on its ticket."""
 import json
 import sys
 import time
 from pathlib import Path
 
 from RoutineDeliverComplaintUtility import same_complaint
-from RoutineDeliverConfig import RECIPIENT, TAIL
-from RoutineDeliverMailService import alarm, deliver
-from RoutineDeliverProseUtility import FENCE, items, named, plain, prose, sentence, spelled
+from RoutineDeliverConfig import TAIL
+from RoutineDeliverProseUtility import FENCE, plain, sentence, spelled
 from RoutineDeliverRepairQueueService import release_slot
 from RoutineDeliverRepairRecordService import HANDED_BACK_KEEP, fixes, hand_backs, overdue
 from RoutineDeliverTicketCloseService import await_clean_run
@@ -17,8 +16,7 @@ from RoutineDeliverVerdictService import REPAIR_HEADS, REPAIR_LINE, continued
 
 
 def ticket_note(sections, reason, line, minutes, open_repair, tail=None):
-    """The repair's report as a ticket comment: the technical record the email leaves out, with
-    the log names and the rest of the log."""
+    """The repair's report as a ticket comment, with the log names and the rest of the log."""
     out = []
     if sections.get("HEADLINE"):
         out.append("**%s**" % plain(" ".join(sections["HEADLINE"].split())))
@@ -108,37 +106,14 @@ def report(argv):
     account = ticket_note(sections, reason, line, minutes, open_repair, rest)
 
     if fixed:
-        # A fixed repair sends no email: the ticket carries the report and stays open until the
-        # next clean run (`--clean`), since the owner has nothing to do.
+        # The ticket carries the report and stays open until the next clean run (`--clean`).
         await_clean_run(ticket, "Fixed by the repair agent. This stays open "
                                 "until the next clean run of the routine "
                                 "closes it.\n\n%s" % account,
                         path.parent, routine, reason)
-        sent = None
     else:
         note_ticket(ticket, "The repair agent could not finish this one.\n\n%s"
                             % account)
-        # The agent's own sections make the alarm when it wrote them; otherwise the alarm names
-        # the routine's problem and why it reached the owner.
-        footer = ["The automatic fix worked on this for %s minute%s but "
-                  "couldn't finish it." % (spelled(minutes),
-                                           "" if minutes == 1 else "s")]
-        if found and status == 0 and sections.get("WHAT TO DO"):
-            message = alarm(
-                plain(" ".join((sections.get("HEADLINE")
-                                or sentence(line)).split())).rstrip("."),
-                prose(sections.get("WHAT IS WRONG") or sentence(reason)),
-                items(sections["WHAT TO DO"]),
-                items(sections.get("WHAT WAS DONE", "")),
-                footer)
-        else:
-            message = alarm(
-                sentence(reason).rstrip("."),
-                ["%s reported this, and %s." % (sentence(named(routine)).rstrip("."),
-                                                line)],
-                ["Look into it when you can. The problem is still there until "
-                 "someone does."])
-        sent = deliver(routine, message)
 
     # A fixed complaint drops only its own hold. Match by `same_complaint`, not `alike`: `alike`
     # scores the whole line, so fixing one clause would drop holds on clauses still with the owner.
@@ -178,16 +153,15 @@ def report(argv):
     if fixed:
         print("quiet: fixed, and the ticket carries it: %s" % line)
     else:
-        print("delivered %s to %s: not fixed: %s" % (sent, RECIPIENT, line))
+        print("quiet: not fixed, and the ticket carries it: %s" % line)
     return 0
 
 
 def sweep(state_dir):
-    """Email about a repair that never reported, and clear it. Reaching this means the runner itself
-    died (a reboot, a kill), so the owner still hears within the hour."""
+    """Say on its ticket that a repair never reported, and clear it. Reaching this means the runner
+    itself died (a reboot, a kill)."""
     for path, open_repair in overdue(state_dir):
         routine = open_repair.get("routine") or path.name.split(".")[0]
-        reason = open_repair.get("reason", "an attention case with no record left")
         repair_log = path.parent / open_repair.get("repair_log", "")
         text = repair_log.read_text(errors="ignore") if repair_log.is_file() else ""
         ticket = open_repair.get("ticket")
@@ -198,15 +172,7 @@ def sweep(state_dir):
                             % (open_repair.get("repair_log", ""),
                                folded_log("What it printed before it went "
                                           "quiet", rest)))
-        started = time.strftime("%-I:%M %p", time.localtime(
-            float(open_repair.get("dispatched", time.time()))))
-        sent = deliver(routine, alarm(
-            sentence(reason).rstrip("."),
-            ["The automatic fix started on this at %s and never finished, so "
-             "nobody knows what it did or whether the problem is still there."
-             % started],
-            ["Check whether the problem is still there, and fix it if it is."]))
         release_slot(path, open_repair)
-        print("delivered %s to %s: the repair for %s never reported back"
-              % (sent, RECIPIENT, routine))
+        print("quiet: the repair for %s never reported back, and ticket #%s says so"
+              % (routine, ticket or "?"))
     return 0

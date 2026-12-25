@@ -2,10 +2,10 @@
 """One hold, shared by every routine, for a cause that is not any one routine's fault.
 
 A routine that judges a shared cause alone reads it as its own breakage, so one cause becomes a
-ticket, a repair turn and an email for each routine. One file, written when a shared cause is
+ticket and a repair turn for each routine. One file, written when a shared cause is
 recognised and read at the door before a run starts, stops that. While it holds, `routine-run.py`
-skips the run (exit 75, a `skip` line in the ledger), so nothing is spent. One ticket is filed and
-one email sent for the cause itself.
+skips the run (exit 75, a `skip` line in the ledger), so nothing is spent. One ticket is filed
+for the cause itself.
 
 Two things trip it, and the second is the one that matters. The first is the account's own limit by
 any wording, which `routine-deliver.py` already recognises. The second reads no wording at all: when
@@ -15,10 +15,10 @@ whatever it is. A cause nobody has worded yet still trips it, which is the point
 A third trips it slowly: a Mac that is off fails each routine that needs it hours apart, too far
 apart for the second to see. A failure that names the Mac, confirmed by the Mac not answering, holds
 cause "mac". That one stops no run at the door; it only folds every such failure onto the first
-one's ticket and email, with no repair turn, until a folded routine runs clean or the Mac answers.
+one's ticket, with no repair turn, until a folded routine runs clean or the Mac answers.
 
 Folding three unrelated failures into one cause is the risk that buys this. It is bounded: the
-owner still hears, once, and the email names every routine folded in, so nothing goes quiet. An
+one ticket names every routine folded in, so nothing goes quiet. An
 unrecognised cause holds for UNKNOWN_SECONDS only, so a wrong fold costs each routine one slot.
 """
 import contextlib
@@ -133,7 +133,7 @@ def together(routine, now=None, ledger=None):
 def hold(cause, routine, said="", now=None, seconds=None):
     """Record the cause, and say whether this routine is the first to report it.
 
-    True means this run is the one that files the ticket and sends the email. False means the cause
+    True means this run is the one that files the ticket. False means the cause
     is already held and this routine is folded into it, which is how one cause stops being N. None
     means another cause took the hold while the Mac was being probed, and it stands: a "mac" hold
     stops no run, so writing it over a limit would start every held routine again."""
@@ -252,7 +252,7 @@ def clear(routine=None, now=None):
 
 
 def reason(kept=None):
-    """The cause in the owner's words, for a ledger line, a ticket or an email."""
+    """The cause in the owner's words, for a ledger line or a ticket."""
     kept = kept or _read() or {}
     if kept.get("cause") == "limit":
         return "Claude's usage limit is used up"

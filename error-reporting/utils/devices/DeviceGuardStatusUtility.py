@@ -41,7 +41,7 @@ def status_line(devices, before, now):
     if counts:
         head = "ROUTINE-STATUS: attention %d new: " % sum(counts.values())
     elif standing:
-        # routine-deliver.py reads this line as the same complaint and holds its repeat emails.
+        # routine-deliver.py reads this line as the same complaint and holds its repeats.
         counts = standing
         head = "ROUTINE-STATUS: attention %d still open, none new, until accepted or cleared: " % sum(
             counts.values())

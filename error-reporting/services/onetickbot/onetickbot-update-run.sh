@@ -30,8 +30,7 @@ if [ -n "$STOPPED" ]; then
   printf '%s  %s  not delivered: stopped by signal %s, resumable, next tick takes it\n' \
     "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$ID" "$STOPPED" >> "$LOGS/deliver.log"
 else
-  /home/sunday/bin/with-credential.py taylorurl-resend-api-key=RESEND_API_KEY \
-    -- python3 /home/sunday/bin/routine-deliver.py "$ID" "$STATUS" "$LOG" 2>&1 \
+  python3 /home/sunday/bin/routine-deliver.py "$ID" "$STATUS" "$LOG" 2>&1 \
     | sed "s|^|$(date -u +%Y-%m-%dT%H:%M:%SZ)  $ID  |" >> "$LOGS/deliver.log"
 fi
 

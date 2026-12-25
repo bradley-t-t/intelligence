@@ -12,7 +12,7 @@ from pathlib import Path
 from RoutineDeliverRepairRecordService import handed_back, mended, pending_live
 from RoutineDeliverTicketQueueService import note_ticket
 
-# Seconds: the runner stops the repair agent at REPAIR_LIMIT and reports; the sweep sends for
+# Seconds: the runner stops the repair agent at REPAIR_LIMIT and reports; the sweep reports for
 # any runner still silent at REPAIR_DEADLINE.
 REPAIR_RUNNER = Path.home() / "bin" / "routine-repair.sh"
 REPAIR_LIMIT = 3000
@@ -89,8 +89,7 @@ def release_slot(path, open_repair):
 
 def dispatch(open_repair, state_dir, ticket=None):
     """Start the detached repair turn for a claimed slot, so the run script can drop its lock, and
-    return its record. The mail key is withheld from the unattended turn; the runner fetches its
-    own copy after."""
+    return its record."""
     open_repair["ticket"] = ticket
     # Counted from here, not from the claim: filing the ticket can take minutes of the runner's time.
     open_repair["dispatched"] = time.time()
@@ -99,11 +98,10 @@ def dispatch(open_repair, state_dir, ticket=None):
     with repair_slot(state_dir):
         write_whole(path, open_repair)
 
-    env = {k: v for k, v in os.environ.items() if k != "RESEND_API_KEY"}
     runner_log = (state_dir / "repair-runner.log").open("a")
     try:
         subprocess.Popen(
-            [str(REPAIR_RUNNER), str(path)], env=env,
+            [str(REPAIR_RUNNER), str(path)],
             stdin=subprocess.DEVNULL, stdout=runner_log, stderr=runner_log,
             start_new_session=True, close_fds=True)
     finally:
@@ -188,8 +186,7 @@ def drain(state_dir):
                 continue
             routine, reason = item.get("routine") or path.name.split(".")[0], item.get("reason", "")
             if no_agent(routine) or restart_cut_off(reason):
-                # Its ticket is already filed, and the routine's next failure emails the owner rather than
-                # starting an agent it is not allowed.
+                # Its ticket is already filed, and an agent is not allowed on it.
                 print("queued: dropped %s, its failures go to the owner, not an agent" % routine)
                 path.unlink(missing_ok=True)
                 continue
@@ -200,7 +197,7 @@ def drain(state_dir):
                 continue
             if tried:
                 # The age sweep queued this because the hand-back is the stall: the routine has said the
-                # same thing for a day with its sends held, and a hand-back stands for
+                # same thing for a day with its reports held, and a hand-back stands for
                 # REPAIR_RETRY_HOURS.
                 print("queued: %s was handed back a day or more ago and is still complaining, so the "
                       "age sweep is asking again" % routine)
@@ -227,7 +224,7 @@ def drain(state_dir):
         dispatch(open_repair, state_dir, item.get("ticket"))
         note_ticket(item.get("ticket"),
                     "This has been open for a day or more with the routine still reporting it and "
-                    "its emails held, so the repair agent has started on it again."
+                    "its repeats held, so the repair agent has started on it again."
                     if item.get("aged") else
                     "The repair that was running has ended, so the repair agent has now started "
                     "on this one.")

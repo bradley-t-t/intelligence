@@ -347,12 +347,12 @@
       "goal": "Make sure no routine on the Pi can fail, die or never start without a ticket being opened and worked until the next run is clean.",
       "stock": "An open problem is a routine run that failed, stopped partway or never started, and has not had a clean run since. A run skipped while one shared cause holds is not a problem of its own; that cause is the one problem. The system tries to keep this at zero.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/routines/RoutineRunService.py", "intelligence:error-reporting/services/routines/RoutineRunOutputService.py", "intelligence:error-reporting/services/routines/RoutineRunReportService.py", "intelligence:error-reporting/services/routines/RoutineSharedHoldService.py", "intelligence:error-reporting/services/routines/RoutineLedgerService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogCoverageService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogDeliverService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogGarminService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogLiveService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogMacService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogMissedService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogRecordService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogSweepService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogTimerService.py", "intelligence:error-reporting/services/routines/RoutineDeliverService.py", "intelligence:error-reporting/constants/routines/RoutineDeliverConfig.py", "intelligence:error-reporting/services/routines/RoutineDeliverMailService.py", "intelligence:error-reporting/services/routines/RoutineDeliverRepairQueueService.py", "intelligence:error-reporting/services/routines/RoutineDeliverRepairRecordService.py", "intelligence:error-reporting/services/routines/RoutineDeliverRepairReportService.py", "intelligence:error-reporting/services/routines/RoutineDeliverSharedCauseService.py", "intelligence:error-reporting/services/routines/RoutineDeliverTicketCloseService.py", "intelligence:error-reporting/services/routines/RoutineDeliverTicketFilingService.py", "intelligence:error-reporting/services/routines/RoutineDeliverTicketQueueService.py", "intelligence:error-reporting/services/routines/RoutineDeliverTicketRecordService.py", "intelligence:error-reporting/services/routines/RoutineDeliverTicketSweepService.py", "intelligence:error-reporting/services/routines/RoutineDeliverVerdictService.py", "intelligence:error-reporting/utils/routines/RoutineDeliverComplaintUtility.py", "intelligence:error-reporting/utils/routines/RoutineDeliverProseUtility.py", "intelligence:error-reporting/services/routines/routine-repair.sh", "intelligence:error-reporting/services/routines/routine-repair-sweep.sh", "intelligence:error-reporting/constants/routines/routine-repair.prompt.txt", "intelligence:error-reporting/services/routines/RoutineNoteService.py", "intelligence:error-reporting/services/routines/RoutinePromptService.py", "pi:~/offbox-watch/prompts/", "intelligence:error-reporting/services/routines/RoutineOffboxWatchService.py", "intelligence:error-reporting/services/routines/RoutineOffboxCheckService.py", "intelligence:error-reporting/services/routines/RoutineOffboxHostService.py", "intelligence:error-reporting/services/routines/RoutineOffboxNoteService.py", "intelligence:error-reporting/constants/routines/offbox.json", "~/.claude/scheduled-tasks/routine-watch/", "intelligence:.github/workflows/pi-heartbeat.yml", "intelligence:error-reporting/services/uptime/HeartbeatService.py", "intelligence:error-reporting/services/errors/StatusFeedService.py", "pi:crontab repair-sweep", "pi:crontab offbox-watch", "pi:crontab routine-watchdog.py", "the claude.ai task Morning Reports", "intelligence:error-reporting/services/routines/RoutineStatusLineService.py", "pi:~/repair-work/ (made by a run)"],
+      "files": ["intelligence:error-reporting/services/routines/RoutineRunService.py", "intelligence:error-reporting/services/routines/RoutineRunOutputService.py", "intelligence:error-reporting/services/routines/RoutineRunReportService.py", "intelligence:error-reporting/services/routines/RoutineSharedHoldService.py", "intelligence:error-reporting/services/routines/RoutineLedgerService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogCoverageService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogDeliverService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogGarminService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogLiveService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogMacService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogMissedService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogRecordService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogSweepService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogTimerService.py", "intelligence:error-reporting/services/routines/RoutineDeliverService.py", "intelligence:error-reporting/constants/routines/RoutineDeliverConfig.py", "intelligence:error-reporting/services/routines/RoutineDeliverRepairQueueService.py", "intelligence:error-reporting/services/routines/RoutineDeliverRepairRecordService.py", "intelligence:error-reporting/services/routines/RoutineDeliverRepairReportService.py", "intelligence:error-reporting/services/routines/RoutineDeliverSharedCauseService.py", "intelligence:error-reporting/services/routines/RoutineDeliverTicketCloseService.py", "intelligence:error-reporting/services/routines/RoutineDeliverTicketFilingService.py", "intelligence:error-reporting/services/routines/RoutineDeliverTicketQueueService.py", "intelligence:error-reporting/services/routines/RoutineDeliverTicketRecordService.py", "intelligence:error-reporting/services/routines/RoutineDeliverTicketSweepService.py", "intelligence:error-reporting/services/routines/RoutineDeliverVerdictService.py", "intelligence:error-reporting/utils/routines/RoutineDeliverComplaintUtility.py", "intelligence:error-reporting/utils/routines/RoutineDeliverProseUtility.py", "intelligence:error-reporting/services/routines/routine-repair.sh", "intelligence:error-reporting/services/routines/routine-repair-sweep.sh", "intelligence:error-reporting/constants/routines/routine-repair.prompt.txt", "intelligence:error-reporting/services/routines/RoutineNoteService.py", "intelligence:error-reporting/services/routines/RoutinePromptService.py", "pi:~/offbox-watch/prompts/", "intelligence:error-reporting/services/routines/RoutineOffboxWatchService.py", "intelligence:error-reporting/services/routines/RoutineOffboxCheckService.py", "intelligence:error-reporting/services/routines/RoutineOffboxHostService.py", "intelligence:error-reporting/services/routines/RoutineOffboxNoteService.py", "intelligence:error-reporting/constants/routines/offbox.json", "~/.claude/scheduled-tasks/routine-watch/", "intelligence:.github/workflows/pi-heartbeat.yml", "intelligence:error-reporting/services/uptime/HeartbeatService.py", "intelligence:error-reporting/services/errors/StatusFeedService.py", "pi:crontab repair-sweep", "pi:crontab offbox-watch", "pi:crontab routine-watchdog.py", "the claude.ai task Morning Reports", "intelligence:error-reporting/services/routines/RoutineStatusLineService.py", "pi:~/repair-work/ (made by a run)"],
       "checked": "2026-12-24",
       "now": {
         "nodes": [
-          ["sweep", "Repair Sweep\nEvery 5 minutes it starts queued\nrepairs and emails the owner\nabout one that never reported.", 1, 0, "check"],
-          ["deliver", "Ticket Delivery\nIt opens one ticket per\nstanding problem or shared\ncause, and emails the\nowner at most 3 times.", 2, 0],
+          ["sweep", "Repair Sweep\nEvery 5 minutes it starts queued\nrepairs and notes on its ticket\none that never reported.", 1, 0, "check"],
+          ["deliver", "Ticket Delivery\nIt opens one ticket per\nstanding problem or shared\ncause, and reports on it\nat most 3 times.", 2, 0],
           ["jobs", "Pi Jobs\nMost cron lines and timers\nstart through the wrapper.", 0, 1],
           ["run", "Routine Wrapper\nIt reads the exit code, the\nstatus line and a cut log.\nIt holds every run while a\nshared cause lasts.", 1, 1],
           ["open", "Open Problems\nThey are runs that failed,\ndied or never started.", 2, 1, "stock"],
@@ -385,6 +385,43 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-24",
+          "why": "Failed routines no longer email you, because you asked for the emails to stop, so a failure or a choice left for you is now only on its ticket.",
+          "nodes": [
+            ["sweep", "Repair Sweep\nEvery 5 minutes it starts queued\nrepairs and emails the owner\nabout one that never reported.", 1, 0, "check"],
+            ["deliver", "Ticket Delivery\nIt opens one ticket per\nstanding problem or shared\ncause, and emails the\nowner at most 3 times.", 2, 0],
+            ["jobs", "Pi Jobs\nMost cron lines and timers\nstart through the wrapper.", 0, 1],
+            ["run", "Routine Wrapper\nIt reads the exit code, the\nstatus line and a cut log.\nIt holds every run while a\nshared cause lasts.", 1, 1],
+            ["open", "Open Problems\nThey are runs that failed,\ndied or never started.", 2, 1, "stock"],
+            ["repair", "Repair Turn\nIt lands its fix by a\nbranch and a pull request.", 3, 1, "part", "ship"],
+            ["offbox", "Off-Pi Watch\nIt reports a Mac, the PC or a\nclaude.ai task that goes quiet\nor runs off its schedule.", 0, 2, "check"],
+            ["dog", "Watchdog\nEvery 15 minutes it finds runs\nthat never started or died, and\njobs that skip the wrapper.", 1, 2, "check"],
+            ["clean", "Next Clean Run\nAn ok run closes the\nroutine's tickets. One a\nrepair handed back, or left\nfor the owner, waits a day.", 3, 2, "check"],
+            ["rw", "Routine Watch\nOnce a day on the Mac, it checks the\nwatchdog's row and copies the claude.ai\ntasks' instructions to the Pi.", 0, 3, "check"],
+            ["beat", "Pi Heartbeat on GitHub\nEvery 2 hours it opens a\nticket when the Pi's status\nfeed or watchdog goes quiet.", 1, 3, "check", "error-tickets"],
+            ["ok", "Status Lines\nA pull request fails when it\nleaves a routine with no\nstatus line, and the watchdog\nlists any without one.", 3, 3, "check"],
+            ["review", "Nightly Review\nIt reads closed and reopened\ntickets, and reviews a routine\nthat keeps failing.", 2, 3, "check", "nightly-review"],
+            ["macoff", "One Machine Off\nOne Mac that is off fails\nevery routine that needs\nit, so the owner gets many\ntickets for one cause.", 2, 2, "miss"]
+          ],
+          "edges": [
+            ["jobs", "run", "Fires"],
+            ["run", "open", "Fails"],
+            ["open", "repair", "Is repaired"],
+            ["repair", "clean", "Fixes"],
+            ["open", "deliver", "Hands off", "info"],
+            ["deliver", "repair", "Starts", "info"],
+            ["sweep", "deliver", "Flags a late repair", "info"],
+            ["dog", "open", "Finds dead runs", "info"],
+            ["offbox", "run", "Reports", "info"],
+            ["rw", "dog", "Checks its row", "info"],
+            ["rw", "offbox", "Notes", "info"],
+            ["beat", "dog", "Checks", "info"],
+            ["ok", "clean", "Lists", "info"],
+            ["clean", "review", "Is read", "info"],
+            ["macoff", "deliver", "Not folded into one cause", "miss"]
+          ]
+        },
         {
           "until": "2026-12-21",
           "why": "A call left for you now closes after a quiet day with no repair turn, because a repair could only hand it back, so no turn is spent on it, though a Mac that is off still opens one ticket per routine.",
@@ -455,41 +492,6 @@
             ["ok", "clean", "Lists", "info"],
             ["clean", "review", "Is read", "info"],
             ["ownercall", "clean", "Not held", "miss"]
-          ]
-        },
-        {
-          "until": "2026-12-12T10:30",
-          "why": "Only a ticket a repair handed back waits a quiet day. Added a missing loop: a call left for the owner closes on the next clean run.",
-          "nodes": [
-            ["sweep", "Repair Sweep\nEvery 5 minutes it starts queued\nrepairs and emails the owner\nabout one that never reported.", 1, 0, "check"],
-            ["deliver", "Ticket Delivery\nIt opens one ticket for each of a\nroutine's standing problems, and mails\none complaint 3 times at most until a\nclean run. One cause outside the\nroutines gets one ticket and one email,\nhowever many routines it stops. A call\nleft for the owner waits a day for the\nsweep, and a run a restart cut off, the\nusage limit held or Device Guard made\nstarts no repair.", 2, 0],
-            ["jobs", "Pi Jobs\nMost cron lines and timers\nstart through the wrapper.", 0, 1],
-            ["run", "Routine Wrapper\nIt reads the exit code, the\nstatus line and a cut log.\nIt holds every run while a\nshared cause lasts.", 1, 1],
-            ["open", "Open Problems\nThey are runs that failed,\ndied or never started.", 2, 1, "stock"],
-            ["repair", "Repair Turn\nIt lands its fix by a\nbranch and a pull request.", 3, 1, "part", "ship"],
-            ["offbox", "Off-Pi Watch\nIt covers the Mac, the PC and\nclaude.ai. A Mac silent for 30 hours\nis reported, and within the hour so is\na Mac app task not on under the\naccount the app is signed in to.", 0, 2, "check"],
-            ["dog", "Watchdog\nEvery 15 minutes it finds runs\nthat never started or died, and\njobs that skip the wrapper.", 1, 2, "check"],
-            ["clean", "Next Clean Run\nAn ok line ends the problem and\ncloses every ticket the routine\nholds. One left for the owner waits\nfor a quiet day first. Each hour the\nsweep gives a ticket no record holds\nits record back, or closes it onto\nthe ticket for the same problem.", 3, 2, "check"],
-            ["rw", "Routine Watch\nOnce a day on the Mac, it checks the\nwatchdog's row and copies the claude.ai\ntasks' instructions to the Pi.", 0, 3, "check"],
-            ["beat", "Pi Heartbeat on GitHub\nEvery 2 hours it opens a\nticket when the Pi's status\nfeed or watchdog goes quiet.", 1, 3, "check", "error-tickets"],
-            ["ok", "Status Lines\nThe watchdog lists each routine\nwhose clean runs print no ok line,\nand its ticket gets them fixed.", 3, 3, "check"],
-            ["review", "Nightly Review\nIt reads closed and reopened\ntickets, and reviews a routine\nthat keeps failing.", 2, 3, "check", "nightly-review"]
-          ],
-          "edges": [
-            ["jobs", "run", "Fires"],
-            ["run", "open", "Fails"],
-            ["open", "repair", "Is repaired"],
-            ["repair", "clean", "Fixes"],
-            ["open", "deliver", "Hands off", "info"],
-            ["deliver", "repair", "Starts", "info"],
-            ["sweep", "deliver", "Flags a late repair", "info"],
-            ["dog", "open", "Finds dead runs", "info"],
-            ["offbox", "run", "Reports", "info"],
-            ["rw", "dog", "Checks its row", "info"],
-            ["rw", "offbox", "Notes", "info"],
-            ["beat", "dog", "Checks", "info"],
-            ["ok", "clean", "Lists", "info"],
-            ["clean", "review", "Is read", "info"]
           ]
         }
       ]
@@ -3596,7 +3598,7 @@
           ["closed", "Closed Findings\nThe condition cleared, or\nthe owner accepted it.", 2, 1],
           ["run", "Device Guard Run\nEvery 6 hours it checks every\ndevice in its list. Once a day it\nalso updates Defender on the PC.", 0, 0, "check"],
           ["status", "Status Line\nAny open finding ends every\nrun in attention until it\nis accepted or clears.", 1, 0, "check"],
-          ["mail", "Owner Email\nThe owner gets an email and a\nticket. A finding still open counts\nas the same complaint.", 2, 0, "check", "routine-failure-door"],
+          ["mail", "Owner Ticket\nA new finding goes on a ticket\nfor the owner. One still open\ncounts as the same complaint.", 2, 0, "check", "routine-failure-door"],
           ["accept", "Accept Command\nOnly the owner should run\nit. It takes a device's\nlast reading as normal.", 3, 1, "part"],
           ["away", "Unread Device\nA device unread for a\nday or more becomes a\nfinding. One unread for\nthree weeks is retired.", 1, 2, "check", ["disk-upkeep", "error-tickets"]],
           ["cron", "Owner's Own Jobs and Settings\nReviewed lists and the Sunday\nrepository pass the owner's jobs\nand settings. A listed one gone\nis a finding.", 0, 2, "check", ["loop-builder", "nightly-review", "pi-install", "routine-failure-door", "sunday-deploy"]],
@@ -3620,6 +3622,38 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-24",
+          "why": "New findings no longer email you, because failed routines stopped sending mail, so you now see them only as tickets.",
+          "nodes": [
+            ["changes", "Device Changes\nA startup job, account or key is\nnew, or a protection was\nswitched off.", 0, 1],
+            ["open", "Open Findings\nThey are kept in\nstate.json on the Pi.", 1, 1, "stock"],
+            ["closed", "Closed Findings\nThe condition cleared, or\nthe owner accepted it.", 2, 1],
+            ["run", "Device Guard Run\nEvery 6 hours it checks every\ndevice in its list. Once a day it\nalso updates Defender on the PC.", 0, 0, "check"],
+            ["status", "Status Line\nAny open finding ends every\nrun in attention until it\nis accepted or clears.", 1, 0, "check"],
+            ["mail", "Owner Email\nThe owner gets an email and a\nticket. A finding still open counts\nas the same complaint.", 2, 0, "check", "routine-failure-door"],
+            ["accept", "Accept Command\nOnly the owner should run\nit. It takes a device's\nlast reading as normal.", 3, 1, "part"],
+            ["away", "Unread Device\nA device unread for a\nday or more becomes a\nfinding. One unread for\nthree weeks is retired.", 1, 2, "check", ["disk-upkeep", "error-tickets"]],
+            ["cron", "Owner's Own Jobs and Settings\nReviewed lists and the Sunday\nrepository pass the owner's jobs\nand settings. A listed one gone\nis a finding.", 0, 2, "check", ["loop-builder", "nightly-review", "pi-install", "routine-failure-door", "sunday-deploy"]],
+            ["standing", "Known-Safe List\nA finding a reviewer named as\nsafe is kept out, and every one\nkept out is printed.", 2, 2, "gate"],
+            ["review", "Reviewer Ticket\nA finding of a passable kind that\nstands a week goes to one ticket,\nwhich adds its safe lines.", 3, 0, "check", ["error-tickets"]],
+            ["removed", "Removed Things Sweep\nAfter each pass it looks for a\nremoved thing come back, and hands\neach new one to a ticket.", 3, 2, "check", ["error-tickets"]]
+          ],
+          "edges": [
+            ["changes", "open", "Adds"],
+            ["open", "closed", "Closes"],
+            ["run", "open", "Finds", "info"],
+            ["open", "status", "Are counted", "info"],
+            ["status", "mail", "Warns", "info"],
+            ["mail", "accept", "Asks the owner", "info"],
+            ["accept", "closed", "Accepts", "info"],
+            ["away", "open", "Adds"],
+            ["cron", "changes", "Tells apart", "info"],
+            ["standing", "changes>open", "Refuses", "info"],
+            ["review", "standing", "Proposes lines", "info"],
+            ["removed", "changes", "Opens a ticket", "info"]
+          ]
+        },
         {
           "until": "2026-12-22",
           "why": "Your Sunday installs now pass on their own and findings standing a week go to a reviewer, because both loops now run, so a real new way in stands out, and a removed thing that returns gets a ticket.",
@@ -3671,38 +3705,6 @@
             ["cron", "Reviewed Crontab and Units\nA startup job on its reviewed\nlist is not a finding, and\none the Pi lost is.", 0, 2, "check", ["loop-builder", "nightly-review", "pi-install"]],
             ["cap", "Repeat Email Cap\nNew and still open findings\ncount as one complaint, so the\nthree emails do not start over.", 3, 2, "check"],
             ["ownoff", "Own Jobs Off the Pi\nA reviewed list passes the\nowner's own jobs on the Mac\nand the PC. A listed job\nthat is gone is a finding.", 0, 3, "check", "routine-failure-door"],
-            ["standing", "Known-Safe List\nA reviewed list passes\nthe findings it names as\nsafe, and every pass is\nprinted on every run.", 2, 2, "check"]
-          ],
-          "edges": [
-            ["changes", "open", "Adds"],
-            ["open", "closed", "Closes"],
-            ["run", "open", "Finds", "info"],
-            ["open", "status", "Are counted", "info"],
-            ["status", "mail", "Warns", "info"],
-            ["mail", "accept", "Asks the owner", "info"],
-            ["accept", "closed", "Accepts", "info"],
-            ["away", "open", "Adds"],
-            ["cron", "changes", "Tells apart", "info"],
-            ["cap", "mail", "Holds repeats", "info"],
-            ["ownoff", "changes", "Tells apart", "info"],
-            ["standing", "open", "Passes known-safe ones", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-11",
-          "why": "A job watched off the Pi must now be on the reviewed list before it lands, because it could be watched without review, so nothing runs on the Mac or the PC unchecked.",
-          "nodes": [
-            ["changes", "Device Changes\nA startup job, account or key is\nnew, or a protection was\nswitched off.", 0, 1],
-            ["open", "Open Findings\nThey are kept in\nstate.json on the Pi.", 1, 1, "stock"],
-            ["closed", "Closed Findings\nThe condition cleared, or\nthe owner accepted it.", 2, 1],
-            ["run", "Device Guard Run\nEvery 6 hours it checks every\ndevice in its list. Once a day it\nalso updates Defender on the PC.", 0, 0, "check"],
-            ["status", "Status Line\nAny open finding ends every\nrun in attention until it\nis accepted or clears.", 1, 0, "check"],
-            ["mail", "Owner Email\nThe owner gets an email\nand a ticket. No repair\nturn is sent.", 2, 0, "check", "routine-failure-door"],
-            ["accept", "Accept Command\nOnly the owner should run\nit. It takes a device's\nlast reading as normal.", 3, 1, "part"],
-            ["away", "Unread Device\nOne unread for a day, or longer for\nthe Mac and the PC, becomes a finding.\nOne unread for three weeks is retired,\nand its return is a finding. Disk\nUpkeep and the Error Monitor read it.", 1, 2, "check", ["disk-upkeep", "error-tickets"]],
-            ["cron", "Reviewed Crontab and Units\nA startup job on its reviewed\nlist is not a finding, and\none the Pi lost is.", 0, 2, "check", ["loop-builder", "nightly-review", "pi-install"]],
-            ["cap", "Repeat Email Cap\nNew and still open findings\ncount as one complaint, so the\nthree emails do not start over.", 3, 2, "check"],
-            ["ownoff", "Own Jobs Off the Pi\nA reviewed list passes the jobs the\nowner's own systems put on the Mac\nor the PC, and a listed job that is\ngone is a finding. A watched job a\npull request adds must be on it.", 0, 3, "check"],
             ["standing", "Known-Safe List\nA reviewed list passes\nthe findings it names as\nsafe, and every pass is\nprinted on every run.", 2, 2, "check"]
           ],
           "edges": [

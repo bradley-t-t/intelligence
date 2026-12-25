@@ -3,7 +3,7 @@
 A host in SILENT_HOURS that stays quiet longer than that is reported. A problem with the run itself
 ends the run on `attention`, which starts a repair turn; a noted routine's own word about its work,
 a noted routine whose host is not answering, and a host the tailnet says is off at its own end, end
-it on `decision`, which is mailed and ticketed without one. So does a task prompt that carries rules
+it on `decision`, which is ticketed without one. So does a task prompt that carries rules
 of its own beside the doc it should only point to."""
 import json
 import os

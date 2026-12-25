@@ -21,13 +21,8 @@ def send(item):
         handle.write("routine-watchdog found %s %s.\n\nROUTINE-STATUS: attention %s\n"
                      % (item["id"], item["outcome"], item["reason"]))
     prune_logs(item["id"])
-    credential = subprocess.run(
-        ["python3", os.path.join(BIN, "owner_config.py"), "get", "notify.mail_credential",
-         "resend-api-key"], stdin=subprocess.DEVNULL, capture_output=True, text=True,
-        timeout=HELPER_SECONDS).stdout.strip() or "resend-api-key"
     done = subprocess.run(
-        [os.path.join(BIN, "with-credential.py"), credential + "=RESEND_API_KEY", "--",
-         "python3", os.path.join(BIN, "routine-deliver.py"), item["id"], "0", log],
+        ["python3", os.path.join(BIN, "routine-deliver.py"), item["id"], "0", log],
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
         timeout=HELPER_SECONDS)
     return logged(item["id"], done)
@@ -51,7 +46,7 @@ def open_tickets(path):
 
 
 def waiting_on_clean(id):
-    """True when id has an open ticket or a send hold, as routine-run.py's awaiting_clean_run reads it."""
+    """True when id has an open ticket or a repeat hold, as routine-run.py's awaiting_clean_run reads it."""
     if os.path.exists(os.path.join(LOGS, id + ".deliver.json")):
         return True
     return bool(open_tickets(os.path.join(LOGS, id + ".ticket.json")))
@@ -138,7 +133,7 @@ class Deliveries:
         self.state["sent"] = sent_now
 
     def clean(self, id, why, gone=False):
-        """Ask routine-deliver.py to close id's ticket, if it has one or a send hold. With `gone`,
+        """Ask routine-deliver.py to close id's ticket, if it has one or a repeat hold. With `gone`,
         `why` is the closing comment, so a removed routine's ticket doesn't say it ran clean."""
         if not waiting_on_clean(id):
             return
