@@ -162,5 +162,77 @@
       ],
       "on": "2026-12-25"
     }
+  },
+  "use": {
+    "ship": {
+      "finding": "bypassed",
+      "why": "Four times from December 16 to 18 a routine on the local model pushed straight to main, once with force and once on a live site. The required check does not bind the login routines use, and no hook refuses it. The fix is in a guard, so it has a ticket and no change was made.",
+      "starts": "The ship skill, its procedure file, and two jobs on the Pi. All still point at it, and every session on the Mac mini that merged in the last week had the procedure open.",
+      "saw": "Ship Watch ran about 288 times a day and the janitor 9 of 9 nights. Of 7 days of commits on main, those without a pull request were new or rebuilt repositories, and one push to a live site.",
+      "on": "2026-12-24"
+    },
+    "routine-failure-door": {
+      "finding": "used",
+      "why": "Every failed run looked at got a ticket within minutes, and most tickets closed after a clean run.",
+      "starts": "The wrapper on every line of the Pi's schedule, with a watchdog every 15 minutes and a repair sweep every 5. All are on the schedule now.",
+      "saw": "Failed runs on December 24 of the repo upkeep, a new routine and the Claude sync each have a ticket and a repair. The repair sweep ran 288 times a day.",
+      "on": "2026-12-24"
+    },
+    "pi-install": {
+      "finding": "used",
+      "why": "It ran at the start of each routine and brought changed files in line within minutes of a merge.",
+      "starts": "The wrapper starts it before every routine, and a pull request check guards its list. Both still point at it.",
+      "saw": "It installed 21 files on December 24 right after a merge, and the hourly count found 0 files out of step with main.",
+      "on": "2026-12-24"
+    },
+    "nightly-review": {
+      "finding": "used",
+      "why": "It ran every night it was due, and it landed fixes and judged its earlier ones.",
+      "starts": "A line on the Pi's schedule at 8:05 PM, still there.",
+      "saw": "9 runs in 9 nights. The newest landed one pull request and gave 3 verdicts on earlier changes from the run ledger.",
+      "on": "2026-12-24"
+    },
+    "error-tickets": {
+      "finding": "used",
+      "why": "Site errors became tickets the same hour, and the queue was worked every 10 minutes.",
+      "starts": "The error reporter service, the uptime timer and lines on the Pi's schedule. All are running.",
+      "saw": "About 144 looks at the queue a day. 12 browser errors from December 23 and 24 were ticketed and closed, most within an hour.",
+      "on": "2026-12-24"
+    },
+    "repo-upkeep": {
+      "finding": "used",
+      "why": "It ran every hour and worked the repositories that had changed.",
+      "starts": "A line on the Pi's schedule at half past each hour, still there.",
+      "saw": "24 runs a day. On December 24 it landed a correction to the profile page. Its newest run failed on a file still being renamed, and a ticket and repair were opened at once.",
+      "on": "2026-12-24"
+    },
+    "disk-upkeep": {
+      "finding": "used",
+      "why": "It ran every hour of its day, trimmed what grew and named what had no cap.",
+      "starts": "A systemd timer on the Pi, active now.",
+      "saw": "22 runs a day or more. The newest cleared or trimmed files on four computers and named one folder with no cap, which got a ticket and a repair within minutes.",
+      "on": "2026-12-24"
+    },
+    "claude-setup-sync": {
+      "finding": "used",
+      "why": "It ran every hour and carried changed skills and hooks between the computers.",
+      "starts": "A line on the Pi's schedule at 50 past each hour, still there.",
+      "saw": "24 runs a day or more. On December 24 it published changed skills and noticed a hook rename that had not reached three computers yet.",
+      "on": "2026-12-24"
+    },
+    "sales-pipeline": {
+      "finding": "used",
+      "why": "Both jobs ran on time. Little came in to file, which is not a fault.",
+      "starts": "Two lines on the Pi's schedule: intake five times an hour and the report at 6 AM. Both are still there.",
+      "saw": "120 intake runs and one report a day. The site chat had no conversations in 7 days, and the site's form brought only sales pitches and a test since December 9.",
+      "on": "2026-12-24"
+    },
+    "finish-loop": {
+      "finding": "used",
+      "why": "The hook runs in sessions on all four computers and sends back turns that end with work open. The misses it still has are on a ticket of their own.",
+      "starts": "Five hook lines in the Claude settings on both Macs, the Pi and the PC, each pointing at a file that is there.",
+      "saw": "Its log on December 24 holds turns sent back on the Mac mini and the Pi, and it last ran that evening on all four computers.",
+      "on": "2026-12-24"
+    }
   }
 }
