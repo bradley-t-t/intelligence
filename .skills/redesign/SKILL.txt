@@ -145,7 +145,7 @@ Report the live address, what I chose, the calls you made that I would want to k
 
 Any visual made for me (a mockup, a sheet, a screen, a page, a board) passes this before I see it, inside a redesign run or on its own:
 
-1. Render it at full size, at 1440 wide and at 390 wide for anything that runs in a browser, and screenshot it (`node ~/.claude/skills/redesign/RedesignCheckService.mjs shoot` for a site; headless Chrome `--screenshot` for one file).
+1. Render it at full size, at 1440 wide and at 390 wide for anything that runs in a browser, and screenshot it (`node ~/.claude/skills/redesign/RedesignCheckService.mjs shoot` for a site; headless Chrome `--screenshot` for one file). The screenshots go in `~/.claude/state/redesign/<repo>/` inside a redesign run, and in `~/.claude/state/redesign/review-<name>/` for a review on its own, and stay there: disk upkeep keeps the newest five folders in `~/.claude/state/redesign/` and reports any other folder in `~/.claude/state/`.
 2. A fresh agent that did not make it gets the screenshots and this bar, and scores each line pass or fail with the place it saw:
    - High fidelity: finished type, spacing and alignment, nothing that reads as a wireframe or placeholder.
    - Real components and one real icon library, no hand-drawn stand-ins and no emoji.
