@@ -72,7 +72,8 @@ def wait_for_checks(sha, event):
 
 def land(services):
     version = raise_version()
-    title = f"Match what {' and '.join(services) if len(services) < 3 else 'the AI services'} accept now"
+    named = " and ".join(services) if len(services) < 3 else "the AI services"
+    title = f"Match what {named} {'accepts' if len(services) == 1 else 'accept'} now"
     body = ("The settings Syntax offers for a model, and how it sends them, follow what the services document now: "
             f"{', '.join(services)}.\n\nRaises the version to {version}.")
     run("git", "add", "-A")
