@@ -11,6 +11,8 @@ from RoutineReviewStateService import HOME, USAGE_DAILY, records, sh, text_of
 
 # One line a run of the local model's workers, kept by LocustService.py: questions about long text, and lists of edits.
 LOCUST_RUNS = [HOME + "/Locust/asks.jsonl", HOME + "/Locust/history.jsonl"]
+# Mac mini tasks run their own workers and keep the same two files there.
+MAC_LOCUST_RUNS = "~/Locust/asks.jsonl ~/Locust/history.jsonl"
 CUT_TITLE = "Local Model Swarm: worker reads cut short"
 CUT_MAX, CUT_CLEAN_RUNS = 1, 5      # one cut read a day is a blip; a clean day needs this many reads to count
 # The review's past recaps, one "## <night>" entry each. A routine given a HANDOVER verdict in the last
@@ -47,6 +49,21 @@ def mac_prompt(name):
     return MAC_PROMPT_COPY
 
 
+def mac_locust_rows():
+    """The Mac mini's runs of the local model's workers; none when it does not answer."""
+    found = sh("ssh -o BatchMode=yes -o ConnectTimeout=10 trenton-mini 'cat %s' 2>/dev/null" % MAC_LOCUST_RUNS,
+               timeout=30)
+    rows = []
+    for line in found.splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row, dict):
+            rows.append(row)
+    return rows
+
+
 def usage_spent(put):
     """The newest day Routine Usage counted: what routines spent, and the most costly first."""
     rows = records(USAGE_DAILY)
@@ -74,16 +91,15 @@ def locust_use(put):
     """What each routine handed to the local model's workers in the last 7 days, beside what it spent on Claude."""
     since = (datetime.datetime.now() - datetime.timedelta(days=7)).strftime("%Y-%m-%d %H:%M")
     used = {}
-    for path in LOCUST_RUNS:
-        for row in records(path):
-            if row.get("for") and row.get("at", "") >= since:
-                found = used.setdefault(row["for"], {"runs": 0, "off": 0, "tasks": 0, "through": 0, "back": 0, "chars": 0})
-                found["runs"] += 1
-                found["off"] += not row.get("tries") and not row.get("failed")
-                found["tasks"] += row["tasks"] if row.get("tries") else 0
-                found["through"] += row["through"]
-                found["back"] += row["sent_back"]
-                found["chars"] += row.get("chars") or 0
+    for row in [r for path in LOCUST_RUNS for r in records(path)] + mac_locust_rows():
+        if row.get("for") and row.get("at", "") >= since:
+            found = used.setdefault(row["for"], {"runs": 0, "off": 0, "tasks": 0, "through": 0, "back": 0, "chars": 0})
+            found["runs"] += 1
+            found["off"] += not row.get("tries") and not row.get("failed")
+            found["tasks"] += row["tasks"] if row.get("tries") else 0
+            found["through"] += row["through"]
+            found["back"] += row["sent_back"]
+            found["chars"] += row.get("chars") or 0
     spent = {}
     for day in records(USAGE_DAILY)[-7:]:
         for name, cost in day["routines"].items():
