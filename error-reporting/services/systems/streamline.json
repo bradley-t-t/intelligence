@@ -151,6 +151,16 @@
         "sunday:ops/services/device_checks/"
       ],
       "on": "2026-12-24"
+    },
+    "size:systems-directory": {
+      "seen": "4e07408562be",
+      "answer": "keep",
+      "why": "Each box is a job or a check of its own that this system runs: drawing, judging, landing, tickets and two gates. The new one stands for Use Check, which is a system of its own.",
+      "read": [
+        "error-reporting/services/systems/SYSTEMS.txt",
+        "error-reporting/services/systems/systems-judge-run.sh"
+      ],
+      "on": "2026-12-25"
     }
   }
 }

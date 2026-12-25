@@ -13,17 +13,24 @@ It comes from Systemizer (https://github.com/bradley-t-t/systemizer), the public
 ## What lives where
 
 - **Systemizer** holds what any setup could use: the drawing, the counts, the page, the method, the second reader's prompt and the cleanup's. Nothing from this register, no name and no machine ever goes in it.
-- **This folder** holds what is only this setup's: the register, the drawings, `ExtensionService.py` with its own counts, `judge.txt` and `streamline.txt`, which Systemizer prints after its own two prompts, and this file. It has no `page/` folder and never gets one: the Systems Index is the page Systemizer makes by default, filled with this register.
+- **This folder** holds what is only this setup's: the register, the drawings, `ExtensionService.py` with its own counts, `judge.txt`, `streamline.txt` and `use.txt`, which Systemizer prints after its own prompts, and this file. It has no `page/` folder and never gets one: the Systems Index is the page Systemizer makes by default, filled with this register.
 - **The private folder** holds the systems this public repository must not name (Private systems).
 - **The skills** `/systems` and `/system` are Systemizer's, kept in its `.skills` folder and never edited on a computer. This setup adds one file, `~/.claude/skills/systems/SETUP.md`, which fetches the method at the pin, this file and the lessons.
 
-`engine.txt` names the one Systemizer commit every machine and pull request uses. Each machine fetches it once into `~/.cache/systemizer` and keeps the newest 3. Every change to how a chart or the page looks or works, however small, is made in Systemizer and reaches the index only when this pin moves. Nothing here adds to the page, restyles it or edits the published copy. To make one, land the change in Systemizer with `/ship`, trying it here first with `SYSTEMIZER_ENGINE=<its checkout>`. Then run `SystemDrawingService.py pin` here, and `SystemDrawingService.py install` on the Mac mini, from which the Claude sync carries the skills to every computer, and go to After every edit. `behind` counts a pin older than Systemizer's main.
+`engine.txt` names the one Systemizer commit every machine and pull request uses. Each machine fetches it once into `~/.cache/systemizer` and keeps the newest 3. Every change to how a chart or the page looks or works, however small, is made in Systemizer and reaches the index only when this pin moves. Nothing here adds to the page, restyles it or edits the published copy, and only Index Sync publishes it. To make one, land the change in Systemizer with `/ship`, trying it here first with `SYSTEMIZER_ENGINE=<its checkout>`. Then run `SystemDrawingService.py pin` here, and `SystemDrawingService.py install` on the Mac mini, from which the Claude sync carries the skills to every computer, and go to After every edit. `behind` counts a pin older than Systemizer's main.
 
 ## The Systems Index
 
 The Systems Index is the page Systemizer builds from those entries, with nothing added. What the page does and how it looks is Systemizer's, and its own docs explain it. What each reader has seen is kept in the page's own store, so the artifact declares `db` and `user` and no local server.
 
 It is the artifact "Systemizer Index", https://claude.ai/artifact/LEh2guHjbyqHLQJ7dzb9vz (slug `9bc6f8ec-a3d2-4791-8134-e86e1a2a7ebb`).
+
+**Index Sync publishes it.** This is one of the default systems Systemizer comes with. A timer on the Mac mini, the computer `defaults` in `systems.json` names, looks at `main` every 10 minutes and publishes what changed, private systems included, within minutes of a landing. No session publishes the page by hand, whatever it changed. An edit to the private folder alone is picked up the same way, once the Claude sync has brought it to the Mac mini.
+
+- See how it goes: `python3 error-reporting/services/systems/SystemDrawingService.py check` on the Mac mini, or its record in `~/.local/share/systemizer/upkeep.json` there.
+- Publish at once: `python3 error-reporting/services/systems/SystemDrawingService.py upkeep index-sync` on the Mac mini, in the repository's own folder.
+- Set the timer again: `python3 error-reporting/services/systems/SystemDrawingService.py install`, in the same place. A worktree gets no timer.
+- **Use Check**, another default, runs there too and looks into systems that show no sign of use (Streamline). The other two defaults stay `off`, because the systems judge and the systems cleanup do that work on the Pi.
 
 ## Reading an entry's files
 
@@ -127,6 +134,7 @@ A new system, or a change to one, that would contact anyone in any way it did no
 The method's Streamline section, and for this setup:
 
 - **One run settles the hints:** the systems cleanup, `systems-streamline-run.sh` on the Pi at 10:30 every night. It runs Systemizer's own `streamline` prompt with `streamline.txt` after it, and starts no turn when nothing waits. The session hook is left out so that only one run ever joins systems: most sessions in this repository are routines with work of their own.
+- **Use Check** looks into systems that show no sign of use, once a day on the Mac mini. It fixes a setup that lets work go around a system, and puts a "Not in Use" note on the index for one nothing needs. It retires nothing.
 - **A session with the owner in it** may settle one the owner asks about, with the same tools.
 - **The Nightly Routine Review** keeps the routines healthy: failures, timing, usage and leftovers. It joins no systems, and it leaves alone one that is proving a change.
 - **A pull request** that adds a system, or edits the entry of one with an open hint, answers it in the same pull request: `SystemDrawingService.py connector answer_hint '<json>'`. The door counts it as `unanswered`.
@@ -161,17 +169,10 @@ From the repo root, in a worktree on a branch of its own:
 ```bash
 S=error-reporting/services/systems
 python3 $S/SystemDrawingService.py build
-P=$(mktemp -d)/index.html && python3 $S/SystemDrawingService.py page "$P" && echo "$P"
-```
-
-Publish that page to the Systems Index artifact as `index.html` (the artifact tool, slug above, the live version as the base). Keep its title, Systemizer Index: the built page still says Systems Index. Never make a second artifact. Then:
-
-```bash
-python3 $S/SystemDrawingService.py stamp <the page file>
 python3 $S/SystemDrawingService.py check
 ```
 
-Every count `check` prints but `untested` must be 0. The pull request runs the counts a change can break (`SystemDrawingService.py door`, in `.github/workflows/systems.yml`) and goes red above 0. Land the branch with `/ship`. Show the stored chart of how the system is now (Showing a chart), printed after `build`. On a machine with no artifact tool (the Pi, the PC, a routine), skip the publish and the stamp and land anyway. `check` then prints `unpublished: 1` on `main` until the next `/systems` run on the Mac publishes and stamps the page; the judge reports a page more than 3 days behind. Say that the index is one step behind.
+Every count `check` prints but `untested` must be 0. The pull request runs the counts a change can break (`SystemDrawingService.py door`, in `.github/workflows/systems.yml`) and goes red above 0. Land the branch with `/ship`. Show the stored chart of how the system is now (Showing a chart), printed after `build`. Index Sync puts the change on the page once it has landed; the judge reports a sync that has stopped.
 
 ## The counts
 
@@ -181,10 +182,10 @@ The method explains the counts Systemizer makes. `ExtensionService.py` adds thes
 - `unowned`: a job on the Pi's schedule that no entry names, whether it runs from a crontab line or from a systemd timer the owner installed. A timer the distribution ships is left out, which is read from the unit file being kept under `/lib` rather than in `/etc/systemd/system`.
 - `unclaimed`: a folder no entry's `files` names, by its own path or by something in it. It reads the Pi's home folder as it is now, and the folders in `~/.claude` and `~/.claude/state` that `caps.json` lists under `ours`, where Disk Upkeep raises any other name within the hour on every computer. Name the folder in the entry of the system that uses it, or have it archived when nothing does.
 - `misplaced`: a `pi:` path that is not on the Pi. The Pi is asked for its own files, so this is what prints when an entry names a file for one computer that is really kept on another - a Mac checkout written in for code the Pi runs. Name the checkout the job really runs from. The Pi being unreachable leaves those paths in `untested` instead.
-- `behind`: `engine.txt` names an older commit than the newest one on Systemizer's main. Run `pin`, then build, publish and land it as after any edit. GitHub not answering leaves it in `untested`.
+- `behind`: `engine.txt` names an older commit than the newest one on Systemizer's main. Run `pin`, then build and land it as after any edit. GitHub not answering leaves it in `untested`.
 - `stale` also counts a `pi:crontab` job that is no longer on the schedule. `untested` also counts `pi:` paths, which `misplaced` asks the Pi for instead, and the Pi's schedule or timers when they cannot be reached.
 - `unlinked` also counts a system with a job on the Pi and no link to the Routine Failure Door.
 
 The judge's run also keeps the loop tickets in step, and keeps the gap count: the open `loop` tickets and the age of the oldest, written each day on the Pi. The count itself is not the grade, because the judge's own pass finds missing loops as it charts systems it has just taken on, so a day of good work can raise it. What the run reports is a drain that has stopped, no ticket closed in a week, and a missing loop nobody has started that is more than three days old. A ticket labelled `built` is waiting on the judge's proof, which is the system working, so its age is not reported.
 
-The second reader is the Pi routine `systems-drawings-check` (`systems-judge-run.sh`), at 6 AM and 6 PM. It runs Systemizer's own `judge` prompt at the pinned version, with `judge.txt` after it for what only this setup needs. When a Mac does not answer, the pass goes on without it. It also reads every `built` and `declined` loop ticket. It cannot publish the page. No check of a system runs less often than weekly.
+The second reader is the Pi routine `systems-drawings-check` (`systems-judge-run.sh`), at 6 AM and 6 PM. It runs Systemizer's own `judge` prompt at the pinned version, with `judge.txt` after it for what only this setup needs. When a Mac does not answer, the pass goes on without it. It also reads every `built` and `declined` loop ticket. No check of a system runs less often than weekly.

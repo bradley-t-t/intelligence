@@ -1,4 +1,5 @@
 {
+  "defaults": {"index-sync": "on", "chart-review": "off", "streamlining": "off", "use-check": "on", "computer": "ee929013"},
   "_comment": "The register of systems. `SystemDrawingService.py method` explains every field and cap, and SYSTEMS.txt beside this file what only this setup adds.",
   "private": "~/.config/owner/intelligence/error-reporting/services/systems",
   "kept": "~/Archives/systems",
@@ -9,7 +10,8 @@
     ["Claude Code", ["Claude Setup", "All Repos"]],
     ["Machines and Routines", ["Routines", "The Machines", "Sunday"]],
     ["Company and Clients", ["TaylorURL"]],
-    ["Personal", ["OneTickBot", "iCloud Mail"]]
+    ["Personal", ["OneTickBot", "iCloud Mail"]],
+    ["Systemizer", ["Upkeep"]]
   ],
   "overview": {
     "name": "How Every System Is Watched and Corrected",
@@ -3295,15 +3297,16 @@
           ["judge", "Systems Judge\nAt 6 AM and 6 PM it reads results\nno script can judge, and checks\neach chart and job against\nthe real files.", 2, 1, "check", "ship"],
           ["scope", "Judge Scope Guard\nThe run script reports a change\nthe judge makes to its own rules,\nand any pair newly set apart.", 3, 1, "check"],
           ["gate", "Landing Check\nIt fails a pull request whose\nchart is missing or badly drawn,\nor whose system's result\nnothing looks at.", 0, 2, "gate"],
-          ["index", "Systems Index\nIt is the page Systemizer makes\nby default, with every chart and\neach alert and approval.", 1, 2, "part", ["error-tickets", "routine-alerts"]],
+          ["index", "Systems Index\nIt is the page Systemizer makes\nby default, and Index Sync puts\neach landed change on it.", 1, 2, "part", ["error-tickets", "routine-alerts", "index-sync"]],
           ["count", "Check Count\nIts counts, such as unlinked\nsystems and a Systemizer left\nbehind, should all be 0.", 2, 2, "part"],
-          ["verdict", "Verdict From Main\nThe run script reports a\npage 3 days behind, a week\nno loop ticket closes and\na loop nobody started.", 3, 2, "check", "routine-failure-door"],
+          ["verdict", "Verdict From Main\nThe run script reports an\nIndex Sync that stopped, a week\nno loop ticket closes and\na loop nobody started.", 3, 2, "check", "routine-failure-door"],
           ["proof", "Proof of a Comparison\nThe next pass reads each\nchart the judge edited\nbefore it is dated.", 3, 3, "check"],
           ["loops", "Loop Tickets\nEvery missing loop on a chart\nhas one open ticket, closed once\nits box is no longer missing.", 2, 3, "part", "loop-builder"],
           ["door", "Chat Chart Door\nA hook lets a drawn visual\ninto the chat only when\nthe owner asks, never in\nplace of a stored chart.", 1, 3, "check"],
           ["corrections", "Owner Corrections\nA criticism in any chat becomes\na ticket each evening, so the\nsystem behind it is changed.", 0, 4, "check", "owner-corrections"],
           ["approve", "Approvals Page\nA change that would\ncontact anyone waits here\nfor the owner's yes.", 0, 3, "gate", "routine-failure-door"],
-          ["cleanup", "Systems Cleanup\nEach night Systemizer finds systems that do one job twice, joins them and undoes a bad join.", 0, 5]
+          ["cleanup", "Systems Cleanup\nEach night Systemizer finds systems that do one job twice, joins them and undoes a bad join.", 0, 5],
+          ["use", "Use Check\nEach day Systemizer looks into\nsystems that show no sign of use.", 1, 4, "part", "use-check"]
         ],
         "edges": [
           ["change", "drawings", "Redraws"],
@@ -3322,10 +3325,55 @@
           ["approve", "change>drawings", "Holds", "info"],
           ["corrections", "change", "Opens a ticket", "info"],
           ["cleanup", "change", "Simplifies", "info"],
+          ["use", "drawings", "Looks into", "info"],
           ["gate", "change>drawings", "Refuses", "info"]
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-24T21:00",
+          "why": "Systemizer now publishes the Systems Index itself and looks into unused systems, because pages published by hand fell behind, so the index follows every change on its own.",
+          "cards": [["approvals", "approve"]],
+          "nodes": [
+            ["change", "A System Changes\nIt is built, changed\nor retired.", 0, 0],
+            ["drawings", "Charts and Links\nA box can point to the\nsystem it stands for.", 1, 0, "stock"],
+            ["gone", "Retired System\nIts entry, links, cap and\nwatch line are removed.", 2, 0, "part", "disk-upkeep"],
+            ["lessons", "Lessons\nThey are read before every run.\nThe judge takes out what is no\nlonger true.", 3, 0, "check"],
+            ["skill", "The /systems Skill\nA rule in CLAUDE.md makes it\nthe one door for every change.", 0, 1, "check", "rules-and-memory"],
+            ["builder", "Chart Builder\nSystemizer, at one fixed public\nversion, draws every chart and\nthe network from systems.json.", 1, 1],
+            ["judge", "Systems Judge\nAt 6 AM and 6 PM it reads results\nno script can judge, and checks\neach chart and job against\nthe real files.", 2, 1, "check", "ship"],
+            ["scope", "Judge Scope Guard\nThe run script reports a change\nthe judge makes to its own rules,\nand any pair newly set apart.", 3, 1, "check"],
+            ["gate", "Landing Check\nIt fails a pull request whose\nchart is missing or badly drawn,\nor whose system's result\nnothing looks at.", 0, 2, "gate"],
+            ["index", "Systems Index\nIt is the page Systemizer makes\nby default, with every chart and\neach alert and approval.", 1, 2, "part", ["error-tickets", "routine-alerts"]],
+            ["count", "Check Count\nIts counts, such as unlinked\nsystems and a Systemizer left\nbehind, should all be 0.", 2, 2, "part"],
+            ["verdict", "Verdict From Main\nThe run script reports a\npage 3 days behind, a week\nno loop ticket closes and\na loop nobody started.", 3, 2, "check", "routine-failure-door"],
+            ["proof", "Proof of a Comparison\nThe next pass reads each\nchart the judge edited\nbefore it is dated.", 3, 3, "check"],
+            ["loops", "Loop Tickets\nEvery missing loop on a chart\nhas one open ticket, closed once\nits box is no longer missing.", 2, 3, "part", "loop-builder"],
+            ["door", "Chat Chart Door\nA hook lets a drawn visual\ninto the chat only when\nthe owner asks, never in\nplace of a stored chart.", 1, 3, "check"],
+            ["corrections", "Owner Corrections\nA criticism in any chat becomes\na ticket each evening, so the\nsystem behind it is changed.", 0, 4, "check", "owner-corrections"],
+            ["approve", "Approvals Page\nA change that would\ncontact anyone waits here\nfor the owner's yes.", 0, 3, "gate", "routine-failure-door"],
+            ["cleanup", "Systems Cleanup\nEach night Systemizer finds systems that do one job twice, joins them and undoes a bad join.", 0, 5]
+          ],
+          "edges": [
+            ["change", "drawings", "Redraws"],
+            ["drawings", "gone", "Is removed"],
+            ["skill", "change", "Runs it", "info"],
+            ["drawings", "builder", "Is read", "info"],
+            ["builder", "index", "Builds", "info"],
+            ["judge", "drawings", "Compares", "info"],
+            ["count", "judge", "Is read", "info"],
+            ["count", "verdict", "Is read", "info"],
+            ["scope", "judge", "Limits", "info"],
+            ["lessons", "judge", "Is read first", "info"],
+            ["proof", "verdict", "Holds back dates", "info"],
+            ["verdict", "loops", "Keeps in step", "info"],
+            ["door", "index", "Matches it", "info"],
+            ["approve", "change>drawings", "Holds", "info"],
+            ["corrections", "change", "Opens a ticket", "info"],
+            ["cleanup", "change", "Simplifies", "info"],
+            ["gate", "change>drawings", "Refuses", "info"]
+          ]
+        },
         {
           "until": "2026-12-24T19:30",
           "why": "Its lessons have no limit now, because a full list pushed out ones that still held, so the judge reads all of them and folds repeats together instead.",
@@ -3385,47 +3433,6 @@
             ["scope", "Judge Scope Guard\nThe run script reports a change\nthe judge makes to its own rules,\nand any pair newly set apart.", 3, 1, "check"],
             ["gate", "Landing Check\nIt fails a pull request whose\nchart is missing or badly drawn,\nor whose system's result\nnothing looks at.", 0, 2, "gate"],
             ["index", "Systems Index\nIt is the page Systemizer makes\nby default, with every chart and\neach alert and approval.", 1, 2, "part", ["error-tickets", "routine-alerts"]],
-            ["count", "Check Count\nIts counts, such as unlinked\nsystems and a Systemizer left\nbehind, should all be 0.", 2, 2, "part"],
-            ["verdict", "Verdict From Main\nThe run script reports a\npage 3 days behind, a week\nno loop ticket closes and\na loop nobody started.", 3, 2, "check", "routine-failure-door"],
-            ["proof", "Proof of a Comparison\nThe next pass reads each\nchart the judge edited\nbefore it is dated.", 3, 3, "check"],
-            ["loops", "Loop Tickets\nEvery missing loop on a chart\nhas one open ticket, closed once\nits box is no longer missing.", 2, 3, "part", "loop-builder"],
-            ["door", "Chat Chart Door\nA hook lets a drawn visual\ninto the chat only when\nthe owner asks, never in\nplace of a stored chart.", 1, 3, "check"],
-            ["corrections", "Owner Corrections\nA criticism in any chat becomes\na ticket each evening, so the\nsystem behind it is changed.", 0, 4, "check", "owner-corrections"],
-            ["approve", "Approvals Page\nA change that would\ncontact anyone waits here\nfor the owner's yes.", 0, 3, "gate", "routine-failure-door"]
-          ],
-          "edges": [
-            ["change", "drawings", "Redraws"],
-            ["drawings", "gone", "Is removed"],
-            ["skill", "change", "Runs it", "info"],
-            ["drawings", "builder", "Is read", "info"],
-            ["builder", "index", "Builds", "info"],
-            ["judge", "drawings", "Compares", "info"],
-            ["count", "judge", "Is read", "info"],
-            ["count", "verdict", "Is read", "info"],
-            ["scope", "judge", "Limits", "info"],
-            ["lessons", "judge", "Is read first", "info"],
-            ["proof", "verdict", "Holds back dates", "info"],
-            ["verdict", "loops", "Keeps in step", "info"],
-            ["door", "index", "Matches it", "info"],
-            ["approve", "change>drawings", "Holds", "info"],
-            ["corrections", "change", "Opens a ticket", "info"],
-            ["gate", "change>drawings", "Refuses", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-24T13:15",
-          "why": "The page is now exactly what Systemizer makes, because your copy had grown its own pages and look, so a change made there reaches you and nothing here can drift from it.",
-          "nodes": [
-            ["change", "A System Changes\nIt is built, changed\nor retired.", 0, 0],
-            ["drawings", "Charts and Links\nA box can point to the\nsystem it stands for.", 1, 0, "stock"],
-            ["gone", "Retired System\nIts entry, links, cap and\nwatch line are removed.", 2, 0, "part", "disk-upkeep"],
-            ["lessons", "Lessons\nThey are read before every\nrun. Past 20 lines, a new\none replaces the weakest.", 3, 0, "check"],
-            ["skill", "The /systems Skill\nA rule in CLAUDE.md makes it\nthe one door for every change.", 0, 1, "check", "rules-and-memory"],
-            ["builder", "Chart Builder\nSystemizer, at one fixed public\nversion, draws every chart and\nthe network from systems.json.", 1, 1],
-            ["judge", "Systems Judge\nAt 6 AM and 6 PM it reads results\nno script can judge, and checks\neach chart and job against\nthe real files.", 2, 1, "check", "ship"],
-            ["scope", "Judge Scope Guard\nThe run script reports a change\nthe judge makes to its own rules,\nand any pair newly set apart.", 3, 1, "check"],
-            ["gate", "Landing Check\nIt fails a pull request whose\nchart is missing or badly drawn,\nor whose system's result\nnothing looks at.", 0, 2, "gate"],
-            ["index", "Systems Index\nIt shows every chart, each problem\nthat needs the owner and each\nroutine not working, and can\nstart a fix.", 1, 2, "part", "error-tickets"],
             ["count", "Check Count\nIts counts, such as unlinked\nsystems and a Systemizer left\nbehind, should all be 0.", 2, 2, "part"],
             ["verdict", "Verdict From Main\nThe run script reports a\npage 3 days behind, a week\nno loop ticket closes and\na loop nobody started.", 3, 2, "check", "routine-failure-door"],
             ["proof", "Proof of a Comparison\nThe next pass reads each\nchart the judge edited\nbefore it is dated.", 3, 3, "check"],
@@ -6622,6 +6629,63 @@
         ]
       },
       "prior": []
+    },
+    {
+      "slug": "index-sync",
+      "name": "Index Sync",
+      "project": "Upkeep",
+      "goal": "Make sure the published index shows every system as it is now, with nobody having to publish it.",
+      "stock": "An unpublished change is an edit to the systems that has landed and that the published index does not show yet. The system wants none.",
+      "keep": "low",
+      "files": ["systemizer:systemizer/services/upkeep/", "systemizer:systemizer/services/pages/PagePieceService.py", "systemizer:systemizer/constants/methods/publish.prompt.txt", "~/.local/share/systemizer/ (made by a run)"],
+      "checked": "2026-12-25",
+      "now": {
+        "nodes": [
+          ["edit", "Landed Edit\nA system is added, changed or\nremoved on the main branch.", 0, 0],
+          ["behind", "Unpublished Changes\nThey are edits the published\nindex does not show yet.", 1, 0, "stock"],
+          ["publish", "Publish\nThe new page replaces the old one\nat the address the owner chose.", 2, 0],
+          ["compare", "Page Check\nEvery ten minutes it looks for an\nedit since the last page went out.", 0, 1, "check"],
+          ["right", "Right Page Gate\nA page with its private systems missing, or\nfor an address nobody chose, stays here.", 1, 1, "gate"],
+          ["receipt", "Receipt\nA page counts as published only once its\naddress and version come back.", 2, 1, "check"],
+          ["limit", "Retry Limit\nAfter three failures in a row it tries once\na day, and the check reports it.", 3, 1, "check"]
+        ],
+        "edges": [
+          ["edit", "behind", "Lands"],
+          ["behind", "publish", "Goes out"],
+          ["compare", "behind", "Counts", "info"],
+          ["right", "behind>publish", "Holds", "info"],
+          ["receipt", "publish", "Repeats", "info"],
+          ["limit", "publish", "Slows", "info"]
+        ]
+      }
+    },
+    {
+      "slug": "use-check",
+      "name": "Use Check",
+      "project": "Upkeep",
+      "goal": "Make sure every system really runs when it should. One the work goes around is fixed, and one nothing needs is shown to the owner.",
+      "stock": "A silent system is one that nobody has looked into for signs of use. Being rarely called is not a fault, so what counts is whether it ran when it should have.",
+      "keep": "low",
+      "files": ["systemizer:systemizer/services/hints/UseService.py", "systemizer:systemizer/constants/methods/use.prompt.txt"],
+      "checked": "2026-12-25",
+      "now": {
+        "nodes": [
+          ["quiet", "Weeks Go By\nA system may stop running,\nor work may go around it.", 0, 0],
+          ["silent", "Silent Systems\nThey are systems nobody has\nlooked into for signs of use.", 1, 0, "stock"],
+          ["look", "Investigation\nAn agent compares when each one should have\nrun with what it left behind.", 2, 0],
+          ["due", "Look Dates\nEach finding stands for a set number\nof days, then it is looked at again.", 0, 1, "check"],
+          ["repair", "Bypass Repair\nWhere work went around a system, the\ncause is fixed and watched for a week.", 2, 1, "check"],
+          ["flag", "Not in Use Note\nThe index tells the owner when nothing\nneeds a system. It is never removed.", 3, 1]
+        ],
+        "edges": [
+          ["quiet", "silent", "Goes quiet"],
+          ["silent", "look", "Is examined"],
+          ["due", "silent", "Counts", "info"],
+          ["look", "repair", "Finds a gap", "info"],
+          ["repair", "quiet", "Corrects", "info"],
+          ["look", "flag", "Flags", "info"]
+        ]
+      }
     }
   ]
 }

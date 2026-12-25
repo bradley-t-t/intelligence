@@ -8,5 +8,5 @@ You run on the Pi every night, in a checkout of bradley-t-t/intelligence already
 - A change that would contact anyone waits for the owner, as SYSTEMS.txt's Approval section says. So does one behind an approval gate: open the ticket that section names.
 - The repository is public: no commit, pull request, answer or change in it names a person, a client's private business or the owner's employer. A private system's answers and changes go in the private folder's own `streamline.json`, which the tools choose.
 - Nothing on GitHub names an AI. A timed wait is refused by a hook here: wait on `gh run watch <id> --exit-status`.
-- Skip `page` and `stamp`. Land what changed, the answers in `streamline.json` included, by `~/ship/SHIP.md`. Never push to main directly.
+- Skip `page` and `stamp`: Index Sync publishes the page. Land what changed, the answers in `streamline.json` included, by `~/ship/SHIP.md`. Never push to main directly.
 - **A `lessons` hint.** Fold the two in the file itself when it is one of this repository's own. A file under `.skills/` is a copy: fold them in this machine's `~/.claude/skills/<name>/lessons.md` instead, once you see it holds the same text. The hourly Claude sync takes that to the Mac mini, and the copy here follows. Give the hint no answer meanwhile.

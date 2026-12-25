@@ -16,8 +16,6 @@ READING_LIMIT=2400
 # Seconds a full pass waits for a run started by hand: its reading and ten minutes more. All of a pass's limits
 # together still end hours before the next pass, 12 hours on.
 LOCK_WAIT=3000
-# Days the page on claude.ai may stay behind main before it is reported.
-BEHIND_DAYS=3
 # Days a Mac-only entry may stay behind before it is reported: the MacBook can sleep through a week of passes.
 MAC_DAYS=8
 # Hours another session's pushed branch may cover a count before it is reported anyway.
@@ -233,14 +231,23 @@ now = apart(open("error-reporting/services/systems/systems.json").read())
 print(" ".join(sorted("%s/%s" % pair for pair in now - apart(open(sys.argv[1]).read()))))
 PY
 )
-# Lag is read from the page itself, not a file this run keeps: a kept file misses pages published
-# between two passes.
-if grep -q "unpublished: 1" <<<"$LINE"; then
-  PUBLISHED=$(git log -1 --format=%ct -- error-reporting/services/systems/published.txt)
-  AGE=$(( ($(date +%s) - ${PUBLISHED:-$(date +%s)}) / 86400 ))
-else
-  AGE=0
-fi
+# Index Sync runs on the Mac mini and keeps the page in step with main, and its own record there says how it goes. A Mac mini
+# that does not answer is ssh's silence, not a fault of the sync, and the machine watch raises it.
+SYNC_STATE=$(ssh -o BatchMode=yes -o ConnectTimeout=15 trenton-mini 'cat ~/.local/share/systemizer/upkeep.json || echo "{\"folders\": {}}"' 2>/dev/null | python3 -c '
+import json, sys, time
+try:
+    folders = json.load(sys.stdin)["folders"].values()
+except (ValueError, KeyError):
+    sys.exit()
+kept = next((f for f in folders if "tick" in f and "index" in f), None)
+job = (kept or {}).get("jobs", {}).get("index-sync", {})
+if kept is None:
+    print("no timer is set for it")
+elif time.time() - kept["tick"] > 86400:
+    print("its timer has not run for a day")
+elif job.get("fails", 0) >= 3:
+    print(str(job.get("said", "it keeps failing"))[:200])
+')
 # One function, so a branch tip is graded by the same rule as main.
 bad_from_check() {
   grep -oE "(undrawn|unchecked|overcap|unworded|undefined|crossed|unlinked|unlooked|unowned|stale): [1-9][0-9]*" \
@@ -293,5 +300,5 @@ if [ "$GAP_RC" -ne 0 ]; then
   # attention with nothing in it, so its last line stands in for what it would have said.
   fault "${SAW:-the gap count ended with $GAP_RC: $(tail -1 <<<"$GAP")}"
 fi
-[ "$AGE" -lt "$BEHIND_DAYS" ] || fault "the Systems Index page has been behind main for $AGE days; a /systems run on the Mac publishes it"
+[ -z "$SYNC_STATE" ] || fault "Index Sync on the Mac mini no longer keeps the Systems Index in step: $SYNC_STATE"
 report
