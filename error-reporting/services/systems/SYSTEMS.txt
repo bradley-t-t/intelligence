@@ -2,18 +2,18 @@
 
 What this setup adds to the method every system follows, and how the Systems Index is kept true. Anyone who touches a system follows both: a session on any machine and every routine on the Pi.
 
-Read the method first. It holds the ten tests, Choosing the fix, the chart's rules and wording, and the steps for Understand, Evaluate, Create, Change and Delete:
+Read the method first. It holds every rule, and this file repeats none of them:
 
 ```bash
 python3 error-reporting/services/systems/SystemDrawingService.py method
 ```
 
-It comes from Systemizer (https://github.com/bradley-t-t/systemizer), the public engine that draws, checks and lays out everything here. Where this file and the method differ, this file wins. Where the method says `systemizer <command>`, run `SystemDrawingService.py <command>` from the repo root.
+It comes from Systemizer (https://github.com/bradley-t-t/systemizer), the public engine that draws, checks and lays out everything here. This file adds what is true only here: names, machines, jobs and where things land. It never loosens or replaces a rule of the method, so where the two seem to differ on a rule, follow the method and correct this file. Where the method says `systemizer <command>`, run `SystemDrawingService.py <command>` from the repo root.
 
 ## What lives where
 
-- **Systemizer** holds what any setup could use: the drawing, the counts, the page's shell, the method. Nothing from this register, no name and no machine ever goes in it.
-- **This folder** holds what is only this setup's: the register, the drawings, `ExtensionService.py` with its own counts, and this file. It has no `page/` folder and never gets one: the Systems Index is the page Systemizer makes by default, filled with this register.
+- **Systemizer** holds what any setup could use: the drawing, the counts, the page, the method, the second reader's prompt and the cleanup's. Nothing from this register, no name and no machine ever goes in it.
+- **This folder** holds what is only this setup's: the register, the drawings, `ExtensionService.py` with its own counts, `judge.txt` and `streamline.txt`, which Systemizer prints after its own two prompts, and this file. It has no `page/` folder and never gets one: the Systems Index is the page Systemizer makes by default, filled with this register.
 - **The private folder** holds the systems this public repository must not name (Private systems).
 - **The skills** `/systems` and `/system` are Systemizer's, kept in its `.skills` folder and never edited on a computer. This setup adds one file, `~/.claude/skills/systems/SETUP.md`, which fetches the method at the pin, this file and the lessons.
 
@@ -27,7 +27,7 @@ It is the artifact "Systemizer Index", https://claude.ai/artifact/LEh2guHjbyqHLQ
 
 ## Reading an entry's files
 
-An entry's `files` say where to look: `intelligence:` is this repo, `sunday:` is the Sunday repo, `systemizer:` is the public engine, `pi:` is on the Pi through `ssh sunday`, `~` is on the Mac mini, or on the MacBook when the Mini does not hold it. `pi:crontab <job>` names a job on the Pi's schedule: the id after `routine-run.py`, or the script's name where the line skips the wrapper. A job the Pi runs on a systemd timer instead of a crontab line is named by the unit file itself (`pi:/etc/systemd/system/<unit>.timer`), by the service that unit starts, or by a drop-in folder for that service, wherever the file is kept. Every job on the schedule, on a crontab line or on a timer, is named by one entry.
+An entry's `files` say where to look: `intelligence:` is this repo, `sunday:` is the Sunday repo, `systemizer:` is the public engine (`repositories` in `systems.json` says where each is checked out), `pi:` is on the Pi through `ssh sunday`, `~` is on the Mac mini, or on the MacBook when the Mini does not hold it. `pi:crontab <job>` names a job on the Pi's schedule: the id after `routine-run.py`, or the script's name where the line skips the wrapper. A job the Pi runs on a systemd timer instead of a crontab line is named by the unit file itself (`pi:/etc/systemd/system/<unit>.timer`), by the service that unit starts, or by a drop-in folder for that service, wherever the file is kept. Every job on the schedule, on a crontab line or on a timer, is named by one entry.
 
 ## Private systems
 
@@ -41,9 +41,8 @@ The method's ten tests, and for this setup:
 - **4, closed loops.** The Nightly Routine Review keeps the waiting lessons in `lessons-waiting.json`: each is listed every night until its words are in its file or a reader drops it with a reason.
 - **5, a check at the door.** Job Watch's `sites` source is the pattern: it compares every live site with each check's site list, and a site on one side only is a ticket.
 - **6, a way to shrink.** A file or folder a system writes on the Pi, either Mac or the PC (a log, a history, a saved copy, a build it keeps) gets its row in Disk Upkeep's `caps.json` in the same pull request that first writes it, and an `archive` row frees its space only because the `expire` rows empty `~/Archives/caps-<date>/` after 30 days.
-- **8, a watcher.** It is a ledger row, an off-Pi watch line or a ticket. What a run finds wrong, a step that fails inside it included, goes in its `ROUTINE-STATUS: attention` line or a ticket on every run until it is fixed, never only into a recap or a file that only the next run reads. A pg_cron job that calls an edge function through pg_net is watched on the answer, the way Job Watch reads `net._http_response`. A job that gives something up while the rest goes well says so in that answer or run row, as a top-level `error` or `ok` false. (2026-12-10: Baytown Go Carts' email sweep, the console's speed refresh and Root & Rise's sweep all kept quiet; Routine Watch read only the summaries of two tasks, and only the last run of an hourly one.)
-- **9, data that stays true.** (2026-12-09: a records sync opened six truck issues in a week and closed none, so trucks back on the road still showed as broken until the owner noticed.)
-- **10, repeats that end.** Past the limit, the work goes to Stalls and alerts. (2026-12-22: nine tickets had been checked 3 to 23 times each with the same answer, and four were a wording change another computer could make in a minute.)
+- **8, a watcher.** It is a ledger row, an off-Pi watch line or a ticket. What a run finds wrong goes in its `ROUTINE-STATUS: attention` line or a ticket, never only into a recap. A pg_cron job that calls an edge function through pg_net is watched the way Job Watch reads `net._http_response`, and says what it gave up as a top-level `error` or `ok` false in its answer or run row.
+- **10, repeats that end.** Past the limit, the work goes to Stalls and alerts.
 
 ## The result check
 
@@ -70,10 +69,6 @@ The method's rules, and for this setup:
 - Things of one kind sit in one folder with one name on every computer: hooks in `hooks`, helper programs in `tools`.
 - A new folder in `~/.claude`, or at the top of the Pi's home, is named in an entry's `files` in the pull request that first makes it, and one in `~/.claude` goes under `ours` in `caps.json` too. Work for one run goes in `~/work`, `~/scratch` or `~/runs`, never in a folder of its own beside them.
 - A rename reaches every computer in the same pull request. The Rules and Memory system keeping its notes in `memory-notes` is the pattern for a good name.
-
-## Choosing the fix
-
-The method's order, cheapest first, with the choice said in one line. (2026-12-07: a missed 3:47 AM Morning Reports start was answered with a second full run on the Mac, when keeping the Work Desktop awake fixes it at the cause and the On-Time Check already reports a miss.)
 
 ## Stalls and alerts
 
@@ -103,75 +98,60 @@ No email or message is sent for a stall or an alert. An alert left unanswered is
 
 The method's rules, and for this setup:
 
-- The proof a feedback loop needs is read in what a run leaves behind: its ledger row, its log, its ticket. The run counts whether the schedule started it or the Loop Builder started it right after the loop went live, because either way the job ran on its own machine with its installed code and real data. A replay of a real past event counts only when it runs the job's own entry point unchanged, with that event as an input the job already takes; a wrapper, a skipped check or a dry run is a test the builder wrote, not a run. A loop a run has carried that way is a `check` even when it found nothing to put right, because its moment has not come, with nothing red to undo or too few nights to judge. Its box does not say so. A loop no real run has carried yet is a `miss`, however finished its code looks and whatever a `built` ticket says, and so is a loop that had its moment and did nothing. That one question, whether a real run has carried the code, decides every box's kind, and the judge prompt in `error-reporting/constants/systems/` asks it in the same words.
-- Every feedback loop the system has is a `check` box, and every loop it lacks is a `miss` box. The chart is the record. Each `miss` box also has one open `loop` ticket in the queue, so a missing loop is work rather than a drawing: `LoopTicketService.py sync` opens the ticket and closes it once the box is no longer a `miss`. The Loop Builder (a Pi routine) builds the worst ones for as long as any wait, two to a run, and builds a group of gaps with one cause once, with a check at the door so no new system starts with that gap. It starts the job's proof run itself as soon as the loop is live, unless the job would send something to somebody or do twice what must happen once, and labels the ticket `built` with a `PROOF-RUN:` line saying which run it started or why it could not, and the time that run can be read. When nothing is left to build it starts the proof runs of built loops that have none. No loop may wait on the owner: the builder never asks the owner anything, builds a loop that works without them, and declines one only they could stop, for the judge to take out or redraw. It never draws its own box as a `check`; only a separate turn that has seen a run prove the loop does that. A ledger of ok runs is not that proof for a loop whose job is to put something right: read the code that acts on what a run found - the line that closes the ticket, clears the flag or sends the word - and where something that loop was meant to clear is still open, the box stays a `miss` and the fault is the close rather than the routine. A loop whose cost outweighs its harm, because another system already catches it or the harm is too rare or too small for the code, the builder labels `declined` with its reason instead of building, and only the judge rules on it: it takes the box out or sends the ticket back.
-- The page's theme is Systemizer's own. The Work Index keeps its own theme, and the two no longer have to match.
+- The proof a loop needs is in its ledger row, its log or its ticket, whether the schedule or the Loop Builder started the run. A loop with no such run stays a `miss`, whatever a `built` ticket says.
+- Each `miss` box has one open `loop` ticket: `LoopTicketService.py sync` opens it, and closes it once the box is no longer a `miss`. The Loop Builder (a Pi routine) builds the worst ones for as long as any wait, two to a run, and builds a group of gaps with one cause once, with a check at the door so no new system starts with that gap. It starts the job's proof run itself as soon as the loop is live, unless the job would send something to somebody or do twice what must happen once, and labels the ticket `built` with a `PROOF-RUN:` line saying which run it started or why it could not, and the time that run can be read. When nothing is left to build it starts the proof runs of built loops that have none. No loop may wait on the owner: the builder never asks the owner anything, and builds a loop that works without them. One that only they could stop, or whose cost outweighs its harm, it labels `declined` with its reason, and only the judge rules on it. It never draws its own box as a `check`: only a separate turn that has seen a run prove the loop does that.
 - An arrow into the box headed `Failure Door` says "Fails" and one back from it says "Repairs", set by `labels` in `systems.json`.
 - A system with a job on the Pi has a box linked to `routine-failure-door`. A system whose files name another system's files, or that lists a file another system lists, is linked to it.
-- The judge takes out an `apart` line that is not true and never adds one.
 
 ## Showing a chart
 
-Only a stored chart goes in the chat: the file in `drawings/` that `build` wrote from `systems.json`. It goes in as a PNG, so the owner sees it in the conversation itself. Make the PNG from the repo root with
+A stored chart goes in the chat as a PNG, so the owner sees it in the conversation itself. Make it from the repo root with
 
 ```bash
 python3 error-reporting/services/systems/SystemDrawingService.py png <name>
 ```
 
-where the name is a slug, `overview`, or a file name in `drawings/prior`, and send the path it prints with `SendUserFile` (`display` set to `render`), the chart's name as the caption. Do this every time a system is shown, whatever words asked for it, and never send the SVG or put it through the diagram tool. `png` refuses a file that is not what `systems.json` gives, so run `build` first after an edit.
+where the name is a slug, `overview`, or a file name in `drawings/prior`, and send the path it prints with `SendUserFile` (`display` set to `render`), the chart's name as the caption. Do this every time a system is shown, whatever words asked for it, and never send the SVG or put it through the diagram tool.
 
-- Never draw a system's chart by hand, unasked: not a design, a proposal, a part of a system or a system with no entry. Say those in words. A chart is shown only once the entry it comes from exists. A visual the owner's own latest message asks for may be drawn, unless that message names a system with an entry or asks for the Systems Index, and then only the stored chart goes in.
-- Show nothing beside it that no system holds and the owner did not ask for: no extra diagram, graph or picture.
-- The chart comes out of `SystemDrawingService.py` already worded and colored by this file, and it reads the same in the chat as on the page.
+- A visual the owner's own latest message asks for may be drawn, unless that message names a system with an entry or asks for the Systems Index. Show nothing else beside a chart.
 - The hook `~/.claude/hooks/StoredChartsOnlyService.py`, on both Macs, the Pi and the PC, guards the chat's drawing tools. It sends a stored chart back to go in as a PNG, and lets in a visual the owner's latest message asks for. It refuses a drawn one when that message names a system with an entry or asks for the Systems Index, unless the message says it wants something other than the stored chart.
-
-## Understand
-
-"What is the X system", "show me X", "how does X work", `/systems X`. With no name, list the systems and their goals and give the Systems Index link.
-
-## Evaluate
-
-"Evaluate X", "is X a good system", "does X have feedback loops", `/systems evaluate X`, or `all`. When the evaluation changed the chart, show it after the last section.
 
 ## Approval
 
-A new system, or a change to one, that would contact anyone in any way it did not before (an email, a text, a call, a post, a message, an invite or a notification, to the owner or anyone else) is built only once the owner approves it. The owner asking for it in his own words in a live session is the approval. Anything else that would build one (the judge, the Loop Builder, the Error Monitor, the nightly review or a session working on its own) builds nothing: it files or relabels one ticket in `bradley-t-t/intelligence` labelled `needs-approval` and nothing else, with `CONTACTS: <who, how and when>` and `WHY: <one plain sentence>` on lines of their own, and goes on with its other work. No routine works a `needs-approval` ticket. Routine Watch, each day at 12:30 PM on the Mac, copies every open one to the Approvals page of the Systems Index (`approvals/<ticket number>` in the page's store) and carries the owner's answer back: on Approve it removes `needs-approval` and adds `approved` and `tooling`, so the Error Monitor builds it; on Decline it closes the ticket. A ticket labelled `approved` has passed this gate and is never sent back to it.
+A new system, or a change to one, that would contact anyone in any way it did not before (an email, a text, a call, a post, a message, an invite or a notification, to the owner or anyone else) is built only once the owner approves it. The owner asking for it in their own words in a live session is the approval. Anything else that would build one (the judge, the Loop Builder, the Error Monitor, the nightly review or a session working on its own) builds nothing: it files or relabels one ticket in `bradley-t-t/intelligence` labelled `needs-approval` and nothing else, with `CONTACTS: <who, how and when>` and `WHY: <one plain sentence>` on lines of their own, and goes on with its other work. No routine works a `needs-approval` ticket. Routine Watch, each day at 12:30 PM on the Mac, copies every open one to the Approvals page of the Systems Index (`approvals/<ticket number>` in the page's store) and carries the owner's answer back: on Approve it removes `needs-approval` and adds `approved` and `tooling`, so the Error Monitor builds it; on Decline it closes the ticket. A ticket labelled `approved` has passed this gate and is never sent back to it.
 
-**An approval gate on a system** is something else: the owner's word that a system is not to be changed without asking. The method's Approval gates section holds for every session and every routine here: the judge, the Loop Builder, the Error Monitor and the nightly review read `ask_first` in the entry before they change anything the system runs. A routine asks by opening one `needs-approval` ticket with `CONTACTS: nobody` and a `WHY:` line, and Routine Watch carries it to the Approvals page and the answer back. A ticket labelled `approved` is the yes: give its number to `start_change` as `approval`. The answer is on the ticket and the index, not in a file here, so check the label before you use it.
+**An approval gate on a system** is something else: the owner's word that a system is not to be changed without asking. The method's Approval gates section holds for every session and every routine here: the judge, the systems cleanup, the Loop Builder, the Error Monitor and the nightly review read `ask_first` in the entry before they change anything the system runs. A routine asks by opening one `needs-approval` ticket with `CONTACTS: nobody` and a `WHY:` line, and Routine Watch carries it to the Approvals page and the answer back. A ticket labelled `approved` is the yes: give its number to `start_change` as `approval`. The answer is on the ticket and the index, not in a file here, so check the label before you use it.
 
 ## Streamline
 
 The method's Streamline section, and for this setup:
 
-- **One run settles the hints:** the Nightly Routine Review on the Pi, every night, under its section 1b. It is already the run that changes routines, judges its own changes and undoes them, so nothing else here answers hints or joins systems on its own. The session hook is left out on purpose: most sessions in this repository are routines with work of their own.
-- **A session with the owner in it** may settle one the owner asks about, with the same tools. It leaves alone any system that is still proving a change (`SystemDrawingService.py streamline` lists them).
-- **The judge** still folds two entries that manage one stock when only the register is wrong. Where two systems really run, it leaves them to the review, and it answers a hint only when the door refuses its own edit for one.
+- **One run settles the hints:** the systems cleanup, `systems-streamline-run.sh` on the Pi at 10:30 every night. It runs Systemizer's own `streamline` prompt with `streamline.txt` after it, and starts no turn when nothing waits. The session hook is left out so that only one run ever joins systems: most sessions in this repository are routines with work of their own.
+- **A session with the owner in it** may settle one the owner asks about, with the same tools.
+- **The Nightly Routine Review** keeps the routines healthy: failures, timing, usage and leftovers. It joins no systems, and it leaves alone one that is proving a change.
 - **A pull request** that adds a system, or edits the entry of one with an open hint, answers it in the same pull request: `SystemDrawingService.py connector answer_hint '<json>'`. The door counts it as `unanswered`.
 - **Copies** go to `~/Archives/systems` on the computer that made the change, named by `kept` in `systems.json`.
 - `streamline.json` here holds only public systems. The private folder's own holds the rest, and the Claude sync carries it.
 
 ## Create
 
-"Build a system for X", "make this a routine", `/systems create X`. The method's steps, and:
+The method's steps, and:
 
 - Build it. A routine on the Pi runs through the routine wrapper so it writes the run ledger. Something off the Pi gets a line in `offbox.json`. A rule, a skill or a hook goes on the MacBook, the Mac mini, the Pi and the PC. A job that needs a Mac runs on the Mac mini, which is always on, never on the MacBook.
 - Give it its line in `results.json` (The result check), run `python3 ~/job-watch/job_watch.py look <slug>` on the Pi, and prove the count reads what you expect on a real run. The door refuses a system with no line, and a line that lets its own planted failure through.
-- There is no limit on how many systems there are. A recurring thing with a stock of its own gets an entry of its own, even when a wider system's `files` already name it, because a job listed only in another system's files has no chart, no goal and no missing loops anyone can see.
 
 ## Change
 
-Any edit to a system that exists, whoever asked and in whatever words. The method's steps, and:
+The method's steps, and:
 
-- A prior is what tags a system Updated on the page and dates its Last Changed, and its `why` is the note the owner reads there. Write it for the owner in everyday English, as in "Retired machines are no longer cleaned or counted, because Device Guard has taken them out of use, so space alerts only come from computers you still have." It has no ticket or pull request numbers, file names, commit ids, UTC times or code words, and no dashes. Put it through the humanizer skill before it goes in.
-- Where another prior already carries today's date, give both an `until` of `YYYY-MM-DDTHH:MM`.
+- A prior's `why` is the note the owner reads on the page. Write it for them in everyday English, with no UTC times, code words or dashes, as in "Retired machines are no longer cleaned or counted, because Device Guard has taken them out of use, so space alerts only come from computers you still have." Put it through the humanizer skill before it goes in.
 - A change to how every chart is written or drawn is a change to the Systems Directory, whose entry records it once.
 
 ## Delete
 
-"Remove X", "retire X", "we don't need X". The method's steps, and:
+The method's steps, and:
 
-- What runs a system or reads from it is a cron line, a timer, a LaunchAgent, a scheduled task, a hook, a skill, a line in `offbox.json`, `caps.json` or `results.json`, or a box on another chart. `unlinked` prints any box that still points to a removed system, and `stale` prints any job that is gone.
-- A file is moved to the trash or an archive, not hard-deleted, unless the owner said otherwise.
+- What runs a system or reads from it is a cron line, a timer, a LaunchAgent, a scheduled task, a hook, a skill, or a line in `offbox.json`, `caps.json` or `results.json`.
 - Add one line to the owner's "Removed things" memory note so it is never rebuilt by accident.
 
 ## After every edit to an entry
@@ -202,13 +182,9 @@ The method explains the counts Systemizer makes. `ExtensionService.py` adds thes
 - `unclaimed`: a folder no entry's `files` names, by its own path or by something in it. It reads the Pi's home folder as it is now, and the folders in `~/.claude` and `~/.claude/state` that `caps.json` lists under `ours`, where Disk Upkeep raises any other name within the hour on every computer. Name the folder in the entry of the system that uses it, or have it archived when nothing does.
 - `misplaced`: a `pi:` path that is not on the Pi. The Pi is asked for its own files, so this is what prints when an entry names a file for one computer that is really kept on another - a Mac checkout written in for code the Pi runs. Name the checkout the job really runs from. The Pi being unreachable leaves those paths in `untested` instead.
 - `behind`: `engine.txt` names an older commit than the newest one on Systemizer's main. Run `pin`, then build, publish and land it as after any edit. GitHub not answering leaves it in `untested`.
-- `stale`: a path in an entry's `files` that no longer exists in its repo, or a `pi:crontab` job that is no longer on the schedule. Fix the path in the entry and in any box label that names it. `checked` stays the same, because a new label does not change the chart. `untested` counts every path this machine cannot test: `pi:` paths, which `misplaced` asks the Pi for instead, `~` paths outside a git checkout (such as `~/.claude`), another owner's repo (such as `TaylorURL/.github:`), a repo with no checkout here, things named in words, the Pi's schedule or its timers when they cannot be reached, and paths marked ` (made by a run)` because a run writes them. It does not fail the check.
+- `stale` also counts a `pi:crontab` job that is no longer on the schedule. `untested` also counts `pi:` paths, which `misplaced` asks the Pi for instead, and the Pi's schedule or timers when they cannot be reached.
 - `unlinked` also counts a system with a job on the Pi and no link to the Routine Failure Door.
 
 The judge's run also keeps the loop tickets in step, and keeps the gap count: the open `loop` tickets and the age of the oldest, written each day on the Pi. The count itself is not the grade, because the judge's own pass finds missing loops as it charts systems it has just taken on, so a day of good work can raise it. What the run reports is a drain that has stopped, no ticket closed in a week, and a missing loop nobody has started that is more than three days old. A ticket labelled `built` is waiting on the judge's proof, which is the system working, so its age is not reported.
 
-These counts say the index is in step with `systems.json`. They do not say a chart is true. That is the judge's job: the Pi routine `systems-drawings-check` (`systems-judge-run.sh`, prompt in `error-reporting/constants/systems/`) compares every chart and every link with the files twice a day, at 6 AM and 6 PM. When a Mac does not answer, the pass goes on without it and leaves the dates of the entries whose files are there. It reads every `built` and `declined` loop ticket in the same pass. It also reads every entry's stock side by side and keeps the register lean without a cap: two entries that manage the same stock are folded into one, and a system whose jobs no longer run, or whose feedback loops all stop no harm, gets a `tooling` ticket to retire it, which a Delete then carries out. It is the only one that sets `checked`, and never on a chart the same pass edited: a chart it edits waits for its next pass, which reads it again as a second reader. An entry it adds is different, because there is no earlier date to keep: it dates that one the day it draws it, and the next pass reads it as its second reader. It compares the overview chart too. It cannot publish the page. No check of a system runs less often than weekly.
-
-## What this run learned
-
-Something the next run should know goes in `error-reporting/services/systems/lessons.txt`, in the same pull request. At most 20 lines, each one thing a run showed with the evidence. Past 20 a new line replaces the weakest. A lesson a script could check, seen twice, becomes a count in `check` and its line is deleted. The judge deletes a lesson that no longer holds.
+The second reader is the Pi routine `systems-drawings-check` (`systems-judge-run.sh`), at 6 AM and 6 PM. It runs Systemizer's own `judge` prompt at the pinned version, with `judge.txt` after it for what only this setup needs. When a Mac does not answer, the pass goes on without it. It also reads every `built` and `declined` loop ticket. It cannot publish the page. No check of a system runs less often than weekly.
