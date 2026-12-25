@@ -2,7 +2,6 @@
 import datetime
 import json
 import os
-import subprocess
 import sys
 
 from RoutineResultCommandService import run
@@ -27,14 +26,18 @@ def systems_drawings_check(now):
     day = (now.astimezone() - datetime.timedelta(days=1)).date()
 
     def at(moment_text):
-        sha = run("git", "-C", REPO, "rev-list", "-1", "--before=" + moment_text, "origin/main").strip()
-        if not sha:
-            raise RuntimeError("main has no commit before %s" % moment_text)
+        # Only the commits that changed the register: main also holds commits stamped years in the past (the
+        # README rewording of Dec 24, 2026 is dated 2013 to 2019), and a plain --before walk stops at the first
+        # of those, which carries a newer register than the moment asked for.
+        sha = run("git", "-C", REPO, "rev-list", "-1", "--first-parent", "--before=" + moment_text, "origin/main",
+                  "--", SYSTEMS).strip()
         # The register entered main's history only at the rewrite of Dec 22, 2026, so a moment before that
         # reads the first register main holds, which carries the dates the passes before it wrote.
-        if subprocess.run(["git", "-C", REPO, "cat-file", "-e", "%s:%s" % (sha, SYSTEMS)],
-                          capture_output=True).returncode:
-            sha = (run("git", "-C", REPO, "rev-list", "--reverse", "origin/main", "--", SYSTEMS).split() or [sha])[0]
+        if not sha:
+            sha = (run("git", "-C", REPO, "rev-list", "--first-parent", "--reverse", "origin/main", "--",
+                       SYSTEMS).split() or [""])[0]
+        if not sha:
+            raise RuntimeError("main holds no %s" % SYSTEMS)
         return json.loads(run("git", "-C", REPO, "show", "%s:%s" % (sha, SYSTEMS)))
 
     start, end = at("%s 00:00" % day), at("%s 23:59:59" % day)
