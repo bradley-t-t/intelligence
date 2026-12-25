@@ -13,6 +13,8 @@ Mac	user-services	com.sunday.live
 Mac	user-services	com.taylorurl.claude-bypass-guard
 Mac	user-services	com.taylorurl.fight-review
 Mac	login-items	Sunday
+Mac	launch-jobs	/Users/trentontaylor/Library/LaunchAgents/io.github.bradley-t-t.copyfruit.plist -> /Applications/Copyfruit.app/Contents/MacOS/Copyfruit run
+Mac	user-services	io.github.bradley-t-t.copyfruit
 Mac	alert	A launch job runs from a hidden or temporary path: /Users/trentontaylor/Library/LaunchAgents/com.sunday.live.plist -> /Users/trentontaylor/.sunday/live/clients/MacLive.py
 Mac	alert	A launch job runs from a hidden or temporary path: /Users/trentontaylor/Library/LaunchAgents/com.taylorurl.claude-bypass-guard.plist -> /Users/trentontaylor/.claude/tools/bypass-guard.py
 Mac	alert	A launch job runs from a hidden or temporary path: /Users/trentontaylor/Library/LaunchAgents/com.taylorurl.fight-review.plist -> /Users/trentontaylor/.runelite/combat-hotkeys/fight-review/server.py
@@ -23,12 +25,18 @@ Mini	launch-jobs	/Users/trentbtaylor-mini/Library/LaunchAgents/com.taylorurl.mac
 Mini	launch-jobs	/Users/trentbtaylor-mini/Library/LaunchAgents/com.taylorurl.desktop-upkeep.plist -> /opt/homebrew/bin/python3 /Users/trentbtaylor-mini/.local/share/desktop-upkeep/desktop_upkeep.py
 Mini	user-services	com.taylorurl.mac-cli-runner
 Mini	user-services	com.taylorurl.desktop-upkeep
+Mini	launch-jobs	/Users/trentbtaylor-mini/Library/LaunchAgents/io.github.bradley-t-t.copyfruit.plist -> /Applications/Copyfruit.app/Contents/MacOS/Copyfruit run
+Mini	launch-jobs	/Users/trentbtaylor-mini/Library/LaunchAgents/systemizer.upkeep.329b5e50.plist -> /opt/homebrew/opt/python@3.15/bin/python3.15 /Users/trentbtaylor-mini/Development/GitHub/AI/intelligence/error-reporting/services/systems/SystemDrawingService.py
+Mini	user-services	io.github.bradley-t-t.copyfruit
+Mini	user-services	systemizer.upkeep.329b5e50
+Mini	login-items	Sunday
 Mini	alert	A launch job runs from a hidden or temporary path: /Users/trentbtaylor-mini/Library/LaunchAgents/com.taylorurl.desktop-upkeep.plist -> /Users/trentbtaylor-mini/.local/share/desktop-upkeep/desktop_upkeep.py
 Mini	alert	A launch job runs from a hidden or temporary path: /Users/trentbtaylor-mini/Library/LaunchAgents/com.taylorurl.mac-cli-runner.plist -> /Users/trentbtaylor-mini/.local/share/mac-cli-runner/mac_cli_runner.py
 # Off by the owner's choice, so the Mini can be run entirely from elsewhere.
 Mini	alert	FileVault is off
 Mini	alert	The firewall is off
 # Desktop
+Desktop	run-keys	Copyfruit -> "C:\Program Files\Eclipse Adoptium\jdk-25.0.4.7-hotspot\bin\javaw.exe" "-jar" "C:\Users\trent\AppData\Local\Copyfruit\copyfruit.jar" "run"
 Desktop	run-keys	electron.app.Sunday -> "C:\Users\trent\AppData\Local\Programs\Sunday\Sunday.exe"
 Desktop	scheduled-tasks	\Claude Bypass Guard -> C:\Users\trent\AppData\Local\Programs\Python\Python312\pythonw.exe
 Desktop	scheduled-tasks	\Sunday -> C:\Users\trent\AppData\Local\Programs\Sunday\Sunday.exe

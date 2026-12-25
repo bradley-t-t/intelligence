@@ -3,15 +3,48 @@ import collections
 import datetime
 import json
 import os
+import re
 import subprocess
 
 import RoutineReviewStateService as review_state
-from RoutineReviewStateService import HOME, USAGE_DAILY, records, sh
+from RoutineReviewStateService import HOME, USAGE_DAILY, records, sh, text_of
 
 # One line a run of the local model's workers, kept by LocustService.py: questions about long text, and lists of edits.
 LOCUST_RUNS = [HOME + "/Locust/asks.jsonl", HOME + "/Locust/history.jsonl"]
 CUT_TITLE = "Local Model Swarm: worker reads cut short"
 CUT_MAX, CUT_CLEAN_RUNS = 1, 5      # one cut read a day is a blip; a clean day needs this many reads to count
+# The review's past recaps, one "## <night>" entry each. A routine given a HANDOVER verdict in the last
+# VERDICT_NIGHTS nights is left out of tonight's ask, so the ask moves on to the next costliest.
+RECAPS = HOME + "/routine-review/history.md"
+VERDICT_NIGHTS = 7
+# A Mac task keeps its prompt on the Mac mini; the review reads it from there into this file.
+MAC_PROMPT = "~/.claude/scheduled-tasks/%s/SKILL.md"
+MAC_PROMPT_COPY = HOME + "/routine-review/handover-prompt.md"
+
+
+def recent_verdicts():
+    """The routines a recap gave a HANDOVER verdict in the last VERDICT_NIGHTS nights, with the newest night."""
+    since = (datetime.date.today() - datetime.timedelta(days=VERDICT_NIGHTS)).isoformat()
+    given = {}
+    for night, body in re.findall(r"(?m)^## (\d{4}-\d{2}-\d{2})[^\n]*\n(.*?)(?=^## \d{4}-\d{2}-\d{2}|\Z)",
+                                  text_of(RECAPS), re.S):
+        if night >= since:
+            for name in re.findall(r"(?m)^[\s>*_-]*HANDOVER:[*_]*\s*([\w.-]+)", body):
+                given[name] = max(night, given.get(name, ""))
+    return given
+
+
+def mac_prompt(name):
+    """Copies a Mac task's prompt from the Mac mini into MAC_PROMPT_COPY; the copy's path, or None."""
+    if not re.fullmatch(r"[\w.-]+", name):
+        return None
+    found = sh("ssh -o BatchMode=yes -o ConnectTimeout=10 trenton-mini 'cat %s' 2>/dev/null" % (MAC_PROMPT % name),
+               timeout=30)
+    if not found:
+        return None
+    with open(MAC_PROMPT_COPY, "w") as handle:
+        handle.write(found + "\n")
+    return MAC_PROMPT_COPY
 
 
 def usage_spent(put):
@@ -57,12 +90,23 @@ def locust_use(put):
             if not cost.get("cloud"):
                 spent[name] = spent.get(name, 0) + cost["usd"]
     put("\n## Work handed to the local model, last 7 days (ROUTINES.md of the locust skill)\n")
+    given, asked = recent_verdicts(), None
     for name in sorted(set(used) | set(spent), key=lambda n: -spent.get(n, 0)):
         found = used.get(name)
-        put("- %s: %s; $%.2f on Claude" % (name, "nothing handed over" if not found else
-            "%d runs, %d of %d tasks passed, %d sent back, %dk characters read for it, %d runs found the PC off" % (
-                found["runs"], found["through"], found["tasks"], found["back"], found["chars"] // 1000, found["off"]),
-            spent.get(name, 0)))
+        if found:
+            said = "%d runs, %d of %d tasks passed, %d sent back, %dk characters read for it, %d runs found the PC off" % (
+                found["runs"], found["through"], found["tasks"], found["back"], found["chars"] // 1000, found["off"])
+        elif name in given:
+            said = "handed over none of it, and was given a verdict on %s" % given[name]
+        else:
+            said = "nothing handed over"
+            if asked is None and spent.get(name, 0) > 0:
+                asked = name
+        put("- %s: %s; $%.2f on Claude" % (name, said, spent.get(name, 0)))
+    if asked:
+        copy = mac_prompt(asked)
+        if copy:
+            put("  - %s is a Mac task; its prompt, read from the Mac mini: %s" % (asked, copy))
 
 
 def cut_reads(put):

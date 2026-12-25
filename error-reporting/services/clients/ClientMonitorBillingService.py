@@ -17,7 +17,7 @@ EVENTS_WITHIN = timedelta(days=30)
 LIVE = {"active", "trialing", "past_due", "unpaid", "incomplete", "paused"}
 OPEN_DISPUTE = {"needs_response", "under_review", "warning_needs_response", "warning_under_review"}
 PLAN_TROUBLE = {
-    "past_due": "the plan is past due: its latest bill hasn't been paid and Stripe is retrying it",
+    "past_due": "the plan is past due: its latest bill hasn't been paid",
     "unpaid": "the plan is marked unpaid: Stripe has stopped retrying its bills",
     "incomplete": "the plan's first payment hasn't gone through",
     "incomplete_expired": "the plan's first payment never went through, so Stripe let it expire",
@@ -184,8 +184,14 @@ def read_billing(roster, now):
                     status == "incomplete_expired" and ended_recently):
                 bill = bill_by_id.get(plan.get("latest_invoice")) or {}
                 when = bill.get("due_date") or bill.get("created") or plan.get("created")
+                problem = PLAN_TROUBLE[status]
+                if status == "past_due":
+                    # Stripe retries only a bill it charges; an emailed invoice waits for the client to pay it.
+                    problem += (" and Stripe is retrying it"
+                                if plan.get("collection_method") == "charge_automatically"
+                                else " and it was sent as an invoice, so nothing retries it")
                 flags["plan:%s:%s" % (plan["id"], status)] = flag(
-                    client, PLAN_TROUBLE[status], plan_amount(plan),
+                    client, problem, plan_amount(plan),
                     "latest bill %s" % day(when), link)
             reason = (plan.get("cancellation_details") or {}).get("reason")
             if status == "canceled" and reason in CANCELED_FOR and ended_recently:

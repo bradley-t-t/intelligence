@@ -24,6 +24,7 @@ LOG_PATH = os.path.join(HOME, "routine-logs", "disk-upkeep.log")
 UNREACHED_DAYS = 3      # missed this long in a row, a machine is raised every run
 UNCOUNTED_HOURS = 6     # a machine that answers but whose caps fail this long is raised every run
 UNFILED_DAYS = 3        # a machine that answers but whose files fail to be filed this long is raised
+STANDING_DAYS = 1       # any other alert a cleaner reports that still stands this long is raised every run
 
 
 def save_state(state):
@@ -140,6 +141,15 @@ def run_all(dry, force, only):
             findings = entries[device["name"]].get("findings")
             if isinstance(findings, dict) and "low-space" in findings:
                 attention.append("%s is low on space" % device["name"])
+        # Any other alert a cleaner reports is raised once it has stood a day, so one that nothing
+        # clears by itself reaches someone instead of only the log and the state file.
+        for device in machines:
+            findings = entries[device["name"]].get("findings")
+            for key, finding in sorted(findings.items() if isinstance(findings, dict) else []):
+                since = finding.get("since") if isinstance(finding, dict) else None
+                if key not in ("low-space", "upkeep-error") and isinstance(since, (int, float)) \
+                        and now - since >= STANDING_DAYS * 86400:
+                    attention.append("%s: %s" % (device["name"], finding.get("text") or key))
         # A machine that answered the clean but whose caps could not be counted keeps its last
         # count. Past UNCOUNTED_HOURS in a row it is raised every run until it is counted again.
         uncounted = state.get("uncounted") if isinstance(state.get("uncounted"), dict) else {}
