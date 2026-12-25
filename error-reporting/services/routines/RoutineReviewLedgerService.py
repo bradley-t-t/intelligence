@@ -135,7 +135,7 @@ def ledger_said(rows, start):
 def runs(every=False):
     """Every stamped run log of the last day (every one kept, with every): start, minutes, last status line. Also
     each LESSON: and STOP-LINE: line in them. A run script that prints its status line to its own stdout rather
-    than into the turn log leaves that log without one (loop-builder and result-reading do, and a quiet
+    than into the turn log leaves that log without one (result-reading does, and a quiet
     error-monitor tick exits before there is a turn at all), so the outcome it actually delivered is read from
     the run ledger instead of being reported as a missing status line."""
     found, lessons = collections.defaultdict(list), []

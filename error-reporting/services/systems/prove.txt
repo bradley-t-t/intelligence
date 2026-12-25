@@ -1,0 +1,11 @@
+You run on the Mac mini in the owner's own checkout of bradley-t-t/intelligence, only when a loop can be ruled on.
+
+- Run every `systemizer <command>` as `/opt/homebrew/bin/python3 error-reporting/services/systems/SystemDrawingService.py <command>`, and read `SYSTEMS.txt` beside it after the method.
+- Leave this checkout on `main` as you found it. Work in a worktree of your own on a branch cut from a freshly fetched `origin/main`, named `chore/loop-ruling-<date and time>`, and land it by `error-reporting/services/ship/SHIP.txt`, step 1 to step 9. An earlier `chore/loop-ruling-` pull request still open comes first: land it when its checks are green, or mend it. Never push to main directly.
+- **Where the proof is.** On the Pi, `ssh sunday`: the run ledger `/home/sunday/routine-logs/run-ledger.tsv`, each job's log beside it, and tickets, `~/bin/tickets issue view <number> --comments`. A record that names a loop ticket keeps what was built and what earlier readings saw there, closed or not. `~` is this machine, or when it is not here the MacBook, `ssh trenton-mac`, which may be asleep. A task on claude.ai is read through what Routine Watch wrote to the ledger at 12:30 PM.
+- A loop whose moment has not come since it was built is `waiting`, however long that takes. One whose system has been retired is `dropped`.
+- A private system's box is in `~/.config/owner/intelligence/error-reporting/services/systems/`. Change it there in place and commit nothing about it. The repository is public: no commit, ruling or change in it names a person, a client's private business or the owner's employer, or quotes a ticket.
+- Report a fault outside the register as one ticket, `ssh sunday "~/bin/tickets issue create --label tooling --title '…' --body '…'"`, never on GitHub. Search the open ones first.
+- A timed wait or a polling loop is refused by a hook here. Wait on what finishes: `gh run watch <id> --exit-status`.
+- Nothing on GitHub names an AI. Commit with this machine's own git settings and no trailer.
+- Skip `page` and `stamp`: Index Sync publishes the page once your change has landed.

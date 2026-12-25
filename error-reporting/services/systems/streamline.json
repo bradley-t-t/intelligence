@@ -197,16 +197,34 @@
       "does": "Chart Review and Streamlining, two default systems of Systemizer, do the chart review and the nightly cleanup. The two jobs that did them on the Pi are retired. Reading the results no script can judge becomes a Pi job of its own.",
       "results": [
         "Every chart is compared with its files by a second reader twice a day, and dated",
-        "Built and declined loop tickets are ruled on within a day",
+        "A built loop whose proof can be read, and a declined one, are ruled on within a day",
         "Hints of overlap are settled within a day",
         "Ten results no script can judge are read at 6 AM and at 6 PM, and their verdicts reach Job Watch",
-        "A week with no loop ticket closed, and a loop nobody has started for 3 days, are reported",
+        "A loop nothing was done about for 14 days, and one built three times that never worked, are reported",
         "An Index Sync that has stopped is reported within a day",
         "A review that changes the rules it is judged by is refused"
       ],
       "undo": "On the Pi, put back the two schedule lines that crontab.pi held before this change and take out result-reading. Rename the folder owner-corrections back to systems-judge. On the Mac mini, run install without chart-review and streamlining.",
       "began": "2026-12-25",
       "until": "2027-01-01",
+      "state": "proving"
+    },
+    "loop-builder-to-systemizer": {
+      "systems": [
+        "loop-builder"
+      ],
+      "does": "Systemizer's default Loop Builder builds the missing loops and a second agent rules on them. The Pi job that built them, and the ticket kept for each loop, are retired.",
+      "results": [
+        "A missing loop is started within a day of being drawn",
+        "No run that builds a loop rules on it",
+        "A loop whose proof can be read is ruled on within a day",
+        "The owner's checkout stays clean and on main after a run",
+        "A builder that has stopped, or a loop nothing was done about for 14 days, is reported",
+        "No loop waits on the owner to act, apart from a question of whether somebody may be contacted"
+      ],
+      "undo": "Revert the pull request. On the Pi, install the routines again and put the schedule line of the Loop Builder back as it was. On the Mac mini, run install with that default left out.",
+      "began": "2026-12-25",
+      "until": "2027-01-08",
       "state": "proving"
     }
   },
@@ -280,6 +298,48 @@
       "starts": "Five hook lines in the Claude settings on both Macs, the Pi and the PC, each pointing at a file that is there.",
       "saw": "Its log on December 24 holds turns sent back on the Mac mini and the Pi, and it last ran that evening on all four computers.",
       "on": "2026-12-24"
+    }
+  },
+  "loops": {
+    "claude-setup-sync/noacct": {
+      "state": "built",
+      "box": "Account Read-Back. No proven read of the account's skills, so an old or missing one can reach a Project unseen.",
+      "why": "A sync now reads the skills the account really holds back and compares them, so an old or missing one is seen. Built before this record, in ticket 10134.",
+      "on": "2026-12-25",
+      "shows": "The result look for this system in Job Watch names what the Claude account holds, read back by the sync, and not only what the machines hold.",
+      "ready": "2026-12-24"
+    },
+    "routine-alerts/own": {
+      "state": "built",
+      "box": "Own Run Report. A routine run by Claude posts its result as it ends. Without it, a failure shows up to a day late.",
+      "why": "A routine run by an agent posts its own result as it ends, and the page is read again when that report is due. Built before this record, in ticket 10125.",
+      "on": "2026-12-25",
+      "shows": "A line in the index-live log that says a run report was due, so the reports were read, and the page showing a failed or missing run within minutes.",
+      "ready": "2026-12-26"
+    },
+    "onetickbot-update/blindnet": {
+      "state": "built",
+      "box": "Long Internet Outage. Six hours without the internet is never raised, so a game update goes unseen and the bot falls behind.",
+      "why": "The update check keeps the time it lost the internet and raises it after six hours. Built before this record, in ticket 10067.",
+      "on": "2026-12-25",
+      "shows": "A 'blind for' line in the tick log, then a tick that clears it, or an attention row after a longer outage. A short outage is enough.",
+      "ready": "2026-12-24"
+    },
+    "routine-failure-door/macoff": {
+      "state": "built",
+      "box": "One Machine Off. One Mac that is off fails every routine that needs it, so the owner gets many tickets for one cause.",
+      "why": "Failures that come from one Mac being off fold onto the first ticket about it. Built before this record, in ticket 3502.",
+      "on": "2026-12-25",
+      "shows": "The shared hold naming the Mac as the cause, and a second routine's failure logged as held under the first one's ticket.",
+      "ready": "2026-12-24"
+    },
+    "locust/nightly": {
+      "state": "built",
+      "box": "Handover Fix. The review counts what each routine hands over but changes none, so Claude reads what the PC could.",
+      "why": "The nightly review takes a costly routine that hands nothing to the local model and changes its prompt, or says why not. Built before this record, in ticket 3265.",
+      "on": "2026-12-25",
+      "shows": "A review recap or a line in its list of changes that takes one routine marked as handing nothing over and changes it, files a ticket, or gives the reason.",
+      "ready": "2026-12-24"
     }
   }
 }
