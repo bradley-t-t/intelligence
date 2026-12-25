@@ -370,6 +370,50 @@ if [ -d "$UNIT_DIR" ] && command -v systemctl >/dev/null 2>&1; then
   fi
 fi
 
+# Files a landed change took off the list. $BASE/installed-targets holds the paths the last install
+# laid down; one no longer on the list but still here moves under ~/Archives/routine-install/<date>/
+# dropped/ at its path below $HOME, so a removal leaves nothing behind. `check` and `show` count it.
+# A list that shrank by more than DROP_LIMIT at once is reported and left alone, since that is more
+# likely a broken list than a cleanup.
+TARGETS=$BASE/installed-targets
+DROP_LIMIT=${ROUTINE_INSTALL_DROP_LIMIT:-25}
+hold=0
+stuck=
+current=$(awk -F'\t' '$1 !~ /^#/ && $1 != "" && $2 != "" {print $2}' "$LIST" | sort -u)
+if [ -n "$current" ]; then
+  if [ -f "$TARGETS" ]; then
+    dropped=$(comm -23 <(sort -u "$TARGETS") <(printf '%s\n' "$current"))
+    gone=0
+    [ -n "$dropped" ] && gone=$(printf '%s\n' "$dropped" | wc -l)
+    if [ "$gone" -gt "$DROP_LIMIT" ]; then
+      note "$gone file(s) left the list at once, more than $DROP_LIMIT, so none was moved; check installed.tsv"
+      dropped=
+      hold=1
+    fi
+    while IFS= read -r old; do
+      [ -n "$old" ] && [ -f "$old" ] || continue
+      differ=$((differ + 1))
+      case $MODE in
+        check|show) printf 'dropped   %s is no longer on the list but is still here\n' "$old" ;;
+        install)
+          keep=$ARCHIVE/$(date -u '+%Y-%m-%d')/dropped/${old#"$HOME"/}
+          if mkdir -p "$(dirname "$keep")" 2>>"$LOG" && mv "$old" "$keep" 2>>"$LOG"; then
+            note "moved $old to $keep, since the list no longer installs it"
+            changed=$((changed + 1))
+            differ=$((differ - 1))
+          else
+            note "could not move $old, which the list no longer installs"
+            stuck="$stuck$old
+"
+          fi
+          ;;
+      esac
+    done <<< "$dropped"
+  fi
+  # Kept for the next run: a list held back, or a file that would not move, is tried again.
+  [ "$MODE" = install ] && [ "$hold" = 0 ] && printf '%s\n%s' "$current" "$stuck" | grep -v '^$' | sort -u > "$TARGETS"
+fi
+
 # Renamed folders, old:new under $HOME. Once every file the list puts in the new folder is there,
 # what only the old folder holds (a routine's clones, say) moves across and the old folder goes,
 # so a rename leaves no second copy.

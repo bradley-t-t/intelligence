@@ -3,6 +3,7 @@
 The account follows the marketplace file on main, which names one exact commit of this repository, held by a tag. That commit
 is the public copy under the names Claude loads, so the account only ever gets files the door has passed."""
 
+import base64
 import json
 import tempfile
 
@@ -12,6 +13,8 @@ from ClaudeSyncRunService import REPO, public_path, run, write_files
 MARKET = ".claude-plugin/marketplace.json"
 PLUGIN = "sunday"
 TAG = "account-skills"
+# Sunday's own app icon, read from its repository so a new one reaches the plugin by itself.
+LOGO = "repos/bradley-t-t/sunday/contents/clients/ios/app/Assets.xcassets/AppIcon.appiconset/icon.png"
 MANIFEST = {"name": PLUGIN, "description": "The skills used in every session, from .skills in %s." % REPO,
             "author": {"name": "Trenton Taylor"}}
 
@@ -26,6 +29,7 @@ def plugin_files(source, public):
         raise RuntimeError("no skill is public yet, so the account was given nothing")
     # No version is set: Claude then takes each new commit as an update.
     files[".claude-plugin/plugin.json"] = ((json.dumps(MANIFEST, indent=2) + "\n").encode(), None)
+    files[".claude-plugin/icon.png"] = (base64.b64decode(run("gh", "api", LOGO, "--jq", ".content")), None)
     return files
 
 
