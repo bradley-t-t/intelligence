@@ -91,6 +91,7 @@ One file per task, from this shape:
 ```
 # <task>
 Folder: <worktree, full path>   Branch: <branch>   Scratch: <run folder>/scratch/<task>/
+Return by: <the time RunClockService.py task printed>
 You own ONLY: <files>
 Must stay the same: <behavior, spoken or visible text, defaults, errors>
 Read first: <files>
@@ -112,14 +113,14 @@ Write `rules.md` once and have every worker read it:
 - Door check: when you replace something or remove a use of it, remove what that leaves unused in your files too, and report any in other files. Before removing a name, search for everything that reads it, scripts, tests, configs and other repos included, with escaped separators (`\/`) allowed. Add nothing without a caller, and no new use of a name in `retired.md`.
 - Nobody reads your chat. Decide, and write the decision under the item.
 - A measurer that proposes a fix writes its runtime limits beside it (shared pools, timeouts, what it leaves off), since it goes into a brief unreviewed.
-- Keep going until every box is ticked. Then reply in at most five lines: ticked of total, what's blocked, what you couldn't verify, last commit. Details go in the brief.
+- Keep going until every box is ticked, or until the brief's `Return by:` time, whichever comes first: check `date -u` before each item and never start one you can't finish by then. Then reply in at most five lines: ticked of total, what's blocked, what you couldn't verify, last commit. Details go in the brief.
 
 ## 6. Run it
 
 Set up a branch off fresh `origin/main` for each piece that will land on its own, and a git worktree off that branch for each task, made when the task starts and not before. With no repo, give each task its own folder. A worktree lives only as long as its work is unlanded: the lander removes a task's worktree and scratch folder as soon as its branch is merged into its piece.
 
 Then, all the time:
-1. **Start every ready task in one message.** Ready means its dependencies are merged and nothing running owns its files. Before each task, reviews and the landing included, run `RunClockService.py task <run folder> <id> <kind> "<title>"` with kind `work`, `review`, `delivery` (install, land or open the result for me), `test`, `rehearsal`, `polish` or `extra-review`. A refusal (exit 1) means the task doesn't start: a test, rehearsal, polish or extra review my words in `request.md` don't ask for, or anything but delivery once the limit is spent. Never rename a task or change its kind to get it through; go straight to delivery. When the result is in my hands, run `RunClockService.py deliver <run folder>`.
+1. **Start every ready task in one message.** Ready means its dependencies are merged and nothing running owns its files. Before each task, reviews and the landing included, run `RunClockService.py task <run folder> <id> <kind> "<title>"` with kind `work`, `review`, `delivery` (install, land or open the result for me), `test`, `rehearsal`, `polish` or `extra-review`. A refusal (exit 1) means the task doesn't start: a test, rehearsal, polish or extra review my words in `request.md` don't ask for, or anything but delivery from the cut, three quarters of the limit, on. A task taken prints its return-by time (the cut, or the limit for delivery): put it in the brief's `Return by:` line and the agent's prompt. Never rename a task or change its kind to get it through; go straight to delivery. When the result is in my hands, run `RunClockService.py deliver <run folder>`.
 2. **When a worker reports,** in one message start its reviewer and whatever just became ready. Never by waves.
 3. **When a reviewer passes it,** give the branch to the lander to merge into its piece. Once it's merged, start what that unblocks.
 4. **When it fails,** send it back as Roles says.
@@ -135,7 +136,7 @@ Never end a turn with ready work and a free slot. If a worker stops with boxes u
 
 Don't stack a second change on the same problem without a result from the first; keep everything else going. Never change a check to make it pass.
 
-Every update to me, and `status.md`, opens with the line `RunClockService.py status <run folder>` prints ("Xh Ym of <limit> to delivery"). A "Status?" from me is answered with that line and what is left before delivery, in one or two plain sentences.
+Every update to me, and `status.md`, opens with the line `RunClockService.py status <run folder>` prints ("Xh Ym of <limit> to delivery"). Run it each time an agent reports. Past the cut, start nothing but delivery, and deliver what has landed. At the limit, stop every running agent that isn't delivering with TaskStop, and deliver. A "Status?" from me is answered with that line and what is left before delivery, in one or two plain sentences.
 
 Before each turn ends, update `status.md`: each task as not started (what it needs), running (which agent or session), in review, merged or dropped (why), the landing queue, and decisions and exceptions.
 
