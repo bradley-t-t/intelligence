@@ -2,7 +2,7 @@
 
 What this setup adds to the skill beside this file. Never edit SKILL.md here: it is Systemizer's.
 
-Do not use the `systemizer` command or look for a `systems/` folder. Fetch all three files fresh on every run, then do exactly what they say. `method.md` is the general method, at the Systemizer commit this setup is pinned to. `SYSTEMS.md` is what this setup adds, and wins where the two differ. `lessons.md` holds the lessons.
+Do not use the `systemizer` command or look for a `systems/` folder. Fetch all three files fresh on every run, then do exactly what they say. `method.md` is the general method, at the Systemizer commit this setup is pinned to. `SYSTEMS.md` is what this setup adds; on a rule, the method wins. `lessons.md` holds the lessons.
 
 ```bash
 D="$HOME/.claude/skills/systems"; mkdir -p "$D"; I=repos/bradley-t-t/intelligence/contents/error-reporting/services/systems
