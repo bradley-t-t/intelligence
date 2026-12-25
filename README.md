@@ -1,3 +1,5 @@
+![Intelligence logo](https://raw.githubusercontent.com/bradley-t-t/intelligence/main/.github/logo.svg)
+
 # Intelligence
 
 Intelligence is a set of services that look after a group of websites, the repositories behind them and the computers they are built on. It is used to spot site faults and outages, work them as tickets through scheduled routines, and keep the repositories and computers in order.
