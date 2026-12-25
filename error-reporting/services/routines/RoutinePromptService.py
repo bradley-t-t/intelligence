@@ -16,10 +16,6 @@ PROMPTS = os.path.expanduser("~/offbox-watch/prompts")
 # than stored, so a change at the other end cannot grow this file by itself.
 FIELDS = ("id", "trigger_id", "cron", "prompt", "read_at")
 NEEDED = ("id", "prompt", "read_at")
-# A prompt and a doc tab are both written by hand and neither has ever been long. The cap is what
-# stops one pasted document from filling this disk, and a cut is said in the file rather than hidden.
-CAP = 20000
-CUT = "\n[cut by routine-prompt.py at %d characters]"
 # A routine follows a handful of tabs at most; more than this is a document pasted in by mistake.
 MOST_TABS = 12
 WHEN = re.compile(r"\A\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:?\d{2})?\Z")
@@ -28,7 +24,7 @@ WHEN = re.compile(r"\A\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d
 def text(value, name):
     if not isinstance(value, str):
         sys.exit("routine-prompt: %s must be text, not %s" % (name, type(value).__name__))
-    return value[:CAP] + CUT % CAP if len(value) > CAP else value
+    return value
 
 
 def time_text(value, name):
