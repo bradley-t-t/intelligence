@@ -9,14 +9,12 @@
     "tools/extensions",
     "tools/bypass-guard.py",
     "tools/ask.py",
-    "smyrna-sync/smyrna.py",
     "skills/design"
   ],
   "keepWhy": {
     "tools/extensions": "Desktop extensions written by Anthropic: each manifest.json names Anthropic as its author. An update replaces the whole folder.",
     "tools/bypass-guard.py": "Started by its path from outside the folder: a scheduled task on Windows and a LaunchAgent on the MacBook.",
     "tools/ask.py": "Started by its path from outside the folder: the ask alias in ~/.zshrc on the MacBook.",
-    "smyrna-sync/smyrna.py": "Started by its path from outside the folder: the smyrna-tools MCP server entry in ~/.claude.json on the Mac mini.",
     "skills/design": "Third-party, MIT: all 25 scripts are byte for byte those of github.com/nextlevelbuilder/ui-ux-pro-max-skill."
   }
 }
