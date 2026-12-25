@@ -6654,7 +6654,7 @@
       "name": "Sunday Machine Health",
       "project": "Sunday",
       "goal": "Keep Sunday running and up to date on every computer in the house, so it can answer wherever the owner talks to it.",
-      "stock": "A broken Sunday piece is a Sunday app, service or agent on the Pi, the PC, the Mac or the cube that is down or behind main. A machine that is asleep counts as offline, not broken. The system wants none.",
+      "stock": "A broken Sunday piece is a Sunday app, service or agent on the Pi, the PC, either Mac or the cube that is down or behind main. A machine that is asleep counts as offline, not broken. The system wants none.",
       "keep": "low",
       "files": ["sunday:ops/sunday-device-check.py", "sunday:ops/services/device_checks/", "pi:crontab sunday-device-check", "pi:~/bin/sunday-device-check.py", "pi:~/sunday-device-check/ (made by a run)", "pi:~/routine-logs/sunday-device-check.log (made by a run)"],
       "checked": "2026-12-24",
@@ -6662,8 +6662,8 @@
         "nodes": [
           ["break", "Sunday Pieces Break\nAn app stops, a service dies or a\nmachine's app falls behind main.", 0, 1],
           ["broken", "Broken Sunday Pieces\nEach is a Sunday app, service or\nagent that is down or behind main.", 1, 1, "stock"],
-          ["check", "Device Check\nEvery 3 minutes it checks the Pi,\nthe PC, the Mac and the cube.", 2, 1],
-          ["fixed", "Repaired\nIt restarts what is down and puts\nmain's app on the PC and the Mac.", 3, 1],
+          ["check", "Device Check\nEvery 3 minutes it checks the Pi,\nthe PC, both Macs and the cube.", 2, 1],
+          ["fixed", "Repaired\nIt restarts what is down and puts\nmain's app on the PC and both Macs.", 3, 1],
           ["deploy", "Sunday Deploy\nIt installs the check and main's\nrelease on the Pi when main moves.", 2, 0, "part", "sunday-deploy"],
           ["tools", "Tools Entry Check\nIt puts back a computer's devices\ntools when they go missing.", 1, 2, "check", "sunday-devices"],
           ["door", "Failure Door\nA fault unrepaired for 15 minutes\nopens a ticket until it clears.", 2, 2, "check", "routine-failure-door"],
@@ -6680,7 +6680,32 @@
           ["fixed", "answers", "Keeps it running", "info"]
         ]
       },
-      "prior": []
+      "prior": [
+        {
+          "until": "2026-12-25",
+          "why": "The Mac mini is checked like the MacBook now, because nothing there installed Sunday or kept it up to date, so the app runs and stays current on both Macs.",
+          "nodes": [
+            ["break", "Sunday Pieces Break\nAn app stops, a service dies or a\nmachine's app falls behind main.", 0, 1],
+            ["broken", "Broken Sunday Pieces\nEach is a Sunday app, service or\nagent that is down or behind main.", 1, 1, "stock"],
+            ["check", "Device Check\nEvery 3 minutes it checks the Pi,\nthe PC, the Mac and the cube.", 2, 1],
+            ["fixed", "Repaired\nIt restarts what is down and puts\nmain's app on the PC and the Mac.", 3, 1],
+            ["deploy", "Sunday Deploy\nIt installs the check and main's\nrelease on the Pi when main moves.", 2, 0, "part", "sunday-deploy"],
+            ["tools", "Tools Entry Check\nIt puts back a computer's devices\ntools when they go missing.", 1, 2, "check", "sunday-devices"],
+            ["door", "Failure Door\nA fault unrepaired for 15 minutes\nopens a ticket until it clears.", 2, 2, "check", "routine-failure-door"],
+            ["answers", "Sunday Answer Loop\nIt answers the owner through the\npieces this check keeps running.", 3, 0, "part", "sunday-answers"]
+          ],
+          "edges": [
+            ["break", "broken", "Adds"],
+            ["broken", "check", "Is checked"],
+            ["check", "fixed", "Repairs"],
+            ["deploy", "check", "Installs", "info"],
+            ["broken", "tools", "Are put back"],
+            ["check", "door", "Fails", "info"],
+            ["door", "check", "Opens a ticket", "info"],
+            ["fixed", "answers", "Keeps it running", "info"]
+          ]
+        }
+      ]
     },
     {
       "slug": "index-sync",
