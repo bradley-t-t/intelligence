@@ -4,8 +4,9 @@ Cron starts a pass on the Pi every 15 minutes. A pass holds the line to the serv
 and the server says when mail arrives, so junk is gone seconds after it lands.
 Junk goes to Deleted Messages, unread or not: everything in the Junk mailbox, and each new inbox message a
 bare model turn calls junk from its sender and subject. That turn has no tools and saves no session. A new
-message from a sender in the profile's mail.always_delete goes first, without asking the model. Once a
-pass, read messages in the inbox move to Archive. iCloud erases Deleted Messages after a while.
+message from a sender in the profile's mail.always_delete goes first, without asking the model, and once a
+pass every message from such a sender still in the inbox goes too, however long ago it arrived or was
+sorted, unless the owner put it back. Once a pass, read messages in the inbox move to Archive. iCloud erases Deleted Messages after a while.
 A message the owner puts back in the inbox stays there, and one moved to Junk or put back is shown to
 the model as an example. The server has no MOVE, so each message is copied, and its original is erased only
 once the server has named the copy it made. Only counts are printed, never a sender or a subject.
@@ -47,8 +48,8 @@ SIGN_INS = 5
 # One refused or dropped pass is retried by the next. A fault that lasts this long is reported.
 FAULT_SECONDS = 3600
 BATCH = 100
-# How many deleted message ids and how many of the owner's corrections are kept.
-DELETED_KEPT, EXAMPLES_KEPT = 1000, 40
+# How many deleted message ids, put-back message ids and of the owner's corrections are kept.
+DELETED_KEPT, KEPT_KEPT, EXAMPLES_KEPT = 1000, 1000, 40
 TRASH = '"Deleted Messages"'
 FIELDS = "(UID BODY.PEEK[HEADER.FIELDS (FROM SUBJECT MESSAGE-ID LIST-UNSUBSCRIBE X-APPLE-MOVETOFOLDER)])"
 SCHEMA = {"type": "object", "required": ["junk"], "additionalProperties": False,
@@ -209,12 +210,14 @@ def load():
     except (OSError, ValueError):
         found = {}
     # judged is the newest inbox message already sorted, in the numbering named by validity.
-    return dict({"judged": 0, "validity": "", "deleted": [], "called_junk": [], "put_back": [],
+    # kept holds the ids of messages the owner put back, which no later look deletes again.
+    return dict({"judged": 0, "validity": "", "deleted": [], "kept": [], "called_junk": [], "put_back": [],
                  "fault": None}, **found)
 
 
 def save(state):
     state["deleted"] = state["deleted"][-DELETED_KEPT:]
+    state["kept"] = state["kept"][-KEPT_KEPT:]
     for name in ("called_junk", "put_back"):
         state[name] = state[name][-EXAMPLES_KEPT:]
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
@@ -310,11 +313,21 @@ class Pass:
             state["put_back"] += [said(found[uid]) for uid in back]
             returned = {found[uid]["key"] for uid in back}
             state["deleted"] = [key for key in state["deleted"] if key not in returned]
+            state["kept"] += sorted(returned - set(state["kept"]))
             if junk:
                 left += self.discard(mail, junk, found)
             if not left:
                 state["judged"] = max(new)
             save(state)
+        if not self.filed:
+            # A sender listed after its mail was sorted, or mail the model kept once, is still swept.
+            sorted_before = [uid for uid in waiting(mail, "UNDELETED") if uid <= state["judged"]]
+            found = headers(mail, sorted_before) if sorted_before else {}
+            listed = [uid for uid in found if blocked(found[uid]) and found[uid]["key"] not in state["kept"]]
+            if self.check:
+                return left + len(listed)
+            if listed:
+                left += self.discard(mail, listed, found)
         if not self.filed and not self.check:
             read = [uid for uid in waiting(mail, "SEEN UNDELETED") if uid <= state["judged"]]
             if read:
