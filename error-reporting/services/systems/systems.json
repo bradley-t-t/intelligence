@@ -1103,6 +1103,50 @@
       ]
     },
     {
+      "slug": "local-repos",
+      "name": "Local Repositories",
+      "project": "All Repos",
+      "goal": "Keep every repository that is not on GitHub in one folder on the Pi and nowhere else, and delete each one the owner has retired.",
+      "stock": "A local repository is one on the MacBook, the Mac mini or the Windows PC that GitHub does not hold, outside the Trash and the hidden folders tools keep. The system tries to have none that has sat for three days.",
+      "keep": "low",
+      "files": [
+        "intelligence:error-reporting/services/localrepos/",
+        "pi:~/repos/",
+        "pi:~/repos/gone.txt",
+        "pi:~/repos/state.json (made by a run)",
+        "pi:crontab local-repos"
+      ],
+      "checked": "2026-12-24",
+      "now": {
+        "nodes": [
+          ["new", "New Local Repositories\nOne is started on a computer and never put on GitHub, or its GitHub copy is deleted.", 0, 1],
+          ["local", "Local Repositories\nThey are on a Mac or the PC and nowhere on GitHub.", 1, 1, "stock"],
+          ["pass", "Daily Pass\nIt copies each one to the Pi, and takes it off the computer after three days untouched.", 2, 1, "part"],
+          ["store", "Stored Repositories\nThey sit in one folder on the Pi, with the files git did not hold.", 3, 1, "part", "onetickbot-update"],
+          ["gone", "Deleted Repositories\nThey are deleted from every computer and from the Pi.", 2, 2],
+          ["list", "Retired List\nIt names each repository the owner wants gone.", 1, 2],
+          ["burst", "Sudden Losses\nWhen GitHub loses more than three at once, nothing is moved, because the sign-in may be broken.", 1, 0, "gate"],
+          ["whole", "Copy Check\nThe Pi must hold every commit, and nothing may have changed since, or it stays where it is.", 2, 0, "gate"],
+          ["unseen", "Unseen Computer\nA computer that has not answered for 14 days is raised on every run.", 0, 2, "check"],
+          ["door", "Failure Door\nA failed run, or a repository that cannot be moved, opens a ticket.", 3, 2, "check", "routine-failure-door"]
+        ],
+        "edges": [
+          ["new", "local", "Adds"],
+          ["local", "pass", "Is copied"],
+          ["pass", "store", "Moves"],
+          ["local", "gone", "Is deleted"],
+          ["list", "gone", "Names", "info"],
+          ["burst", "local>pass", "Holds", "info"],
+          ["whole", "pass>store", "Holds", "info"],
+          ["pass", "unseen", "Is checked", "info"],
+          ["unseen", "door", "Fails", "info"],
+          ["pass", "door", "Fails", "info"],
+          ["door", "pass", "Repairs", "info"]
+        ]
+      },
+      "prior": []
+    },
+    {
       "slug": "disk-upkeep",
       "name": "Disk and Machine Upkeep",
       "project": "The Machines",

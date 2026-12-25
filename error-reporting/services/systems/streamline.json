@@ -124,11 +124,13 @@
       "on": "2026-12-24"
     },
     "goals": {
-      "seen": "6ca230d06424",
+      "seen": "aad80d292a27",
       "answer": "keep",
-      "why": "Read side by side with every other system the owner has.",
+      "why": "Local Repositories holds repositories GitHub does not have. Repo Upkeep and the Release System work only on those it has, and Disk Upkeep only counts the size of the folder. No other goal comes near it.",
       "read": [
-        "systems.json"
+        "error-reporting/services/systems/systems.json",
+        "error-reporting/services/localrepos/LocalRepoService.py",
+        "error-reporting/services/ship/ShipJanitorService.py"
       ],
       "on": "2026-12-24"
     },
