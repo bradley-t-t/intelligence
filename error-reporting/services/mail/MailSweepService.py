@@ -3,7 +3,8 @@
 Cron starts a pass on the Pi every 15 minutes. A pass holds the line to the server until the next is due,
 and the server says when mail arrives, so junk is gone seconds after it lands.
 Junk goes to Deleted Messages, unread or not: everything in the Junk mailbox, and each new inbox message a
-bare model turn calls junk from its sender and subject. That turn has no tools and saves no session. Once a
+bare model turn calls junk from its sender and subject. That turn has no tools and saves no session. A new
+message from a sender in the profile's mail.always_delete goes first, without asking the model. Once a
 pass, read messages in the inbox move to Archive. iCloud erases Deleted Messages after a while.
 A message the owner puts back in the inbox stays there, and one moved to Junk or put back is shown to
 the model as an example. The server has no MOVE, so each message is copied, and its original is erased only
@@ -156,10 +157,17 @@ def headers(mail, uids):
             name, address = email.utils.parseaddr(plain(found["From"]))
             key = str(found["Message-ID"] or "").strip().encode("utf-8", "replace") or part[1]
             out[int(words[words.index("UID") + 1])] = {
+                "sender": "%s <%s>" % (name, address),
                 "from": ("%s <%s>" % (name, address))[:120], "subject": plain(found["Subject"])[:200],
                 "bulk": bool(found["List-Unsubscribe"]), "delivered": plain(found["X-Apple-MoveToFolder"]),
                 "key": hashlib.sha256(key).hexdigest()[:20]}
     return out
+
+
+def blocked(row):
+    """Whether the sender's name or address holds a word the owner always wants deleted, in any case."""
+    words = [str(word).strip().casefold() for word in owner_config.get("mail.always_delete", [])]
+    return any(word and word in row["sender"].casefold() for word in words)
 
 
 def said(row):
@@ -272,6 +280,13 @@ class Pass:
         save(self.state)
         return len(set(due) & set(waiting(mail, "UNDELETED")))
 
+    def discard(self, mail, uids, found):
+        """Delete these inbox messages, remember them, and return how many are still there."""
+        self.promoted += move(mail, uids, TRASH)
+        self.state["deleted"] += [found[uid]["key"] for uid in uids]
+        save(self.state)
+        return len(set(uids) & set(waiting(mail, "UNDELETED")))
+
     def inbox(self, mail):
         """Sort what arrived since the last look, then, once a pass, archive what has been read."""
         self.opened(mail, "INBOX")
@@ -283,18 +298,20 @@ class Pass:
         if new:
             found = headers(mail, new)
             back = [uid for uid in found if found[uid]["key"] in state["deleted"]]
-            asking = [uid for uid in found if uid not in back]
+            unwanted = [uid for uid in found if uid not in back and blocked(found[uid])]
+            # These go before the model is asked, so they go even when it gives no verdict.
+            if unwanted and not self.check:
+                left += self.discard(mail, unwanted, found)
+            asking = [uid for uid in found if uid not in back and uid not in unwanted]
             verdict = judge([found[uid] for uid in asking], state)
             junk = [asking[at] for at in sorted(verdict)]
             if self.check:
-                return len(junk)
+                return len(junk) + len(unwanted)
             state["put_back"] += [said(found[uid]) for uid in back]
             returned = {found[uid]["key"] for uid in back}
             state["deleted"] = [key for key in state["deleted"] if key not in returned]
             if junk:
-                self.promoted += move(mail, junk, TRASH)
-                state["deleted"] += [found[uid]["key"] for uid in junk]
-                left = len(set(junk) & set(waiting(mail, "UNDELETED")))
+                left += self.discard(mail, junk, found)
             if not left:
                 state["judged"] = max(new)
             save(state)
