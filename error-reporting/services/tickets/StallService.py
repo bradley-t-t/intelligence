@@ -25,7 +25,9 @@ import sys
 from zoneinfo import ZoneInfo
 
 HOME = os.path.expanduser("~")
-sys.path[:0] = [HOME + "/error-reporter", os.path.dirname(os.path.abspath(__file__))]
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HOME + "/error-reporter", HERE, HERE + "/../writing"]
+import OwnerWordsService as owner_words
 try:
     import tickets
 except ImportError:
@@ -64,6 +66,9 @@ ROUTES = {
     "different-fix": "a change that reaches the goal without the thing that is blocked",
     "smaller-goal": "whether the goal, the check or the part that is stuck should change or go",
 }
+# What the Alerts page calls each route.
+SHOWN = {"another-machine": "Another Computer", "another-sign-in": "Another Sign-In", "hand-off": "Changing a Cloud Task",
+         "different-fix": "A Different Fix", "smaller-goal": "Checking the Goal"}
 EMPTY = re.compile(r"^\W*(n/?a|none|not tried|untried|skipped|same as above|unknown|did not try|not applicable)\b", re.I)
 CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.\w+|\+?\d[\d ().-]{8,}\d")
 SECRET = re.compile(r"[A-Za-z0-9_\-+=]{28,}")
@@ -232,14 +237,6 @@ def plain(value, name, most, least=1):
     return text
 
 
-def for_owner(value, name, most):
-    """Words the owner reads: no code, paths, links or ticket numbers."""
-    text = plain(value, name, most, 12)
-    if re.search(r"`|https?://|~/|#\d|\w/\w+/\w|\w\.(py|sh|json|md|js)\b", text):
-        raise Refused("%s is read by the owner, so it holds no code, path, link or ticket number" % name)
-    return text
-
-
 def block(body, name):
     match = re.search(r"```json %s\n(.*?)\n```" % name, body, re.S)
     try:
@@ -274,17 +271,21 @@ def exhaust(number, given):
         raise Refused("choices has to hold 1 to 4 answers the owner can pick")
     alert = {
         "system": plain(given.get("system"), "system, the slug it belongs to", 60),
-        "problem": for_owner(given.get("problem"), "problem", 60),
-        "harm": for_owner(given.get("harm"), "harm", 140),
-        "needs": for_owner(given.get("needs"), "needs", 260),
+        "problem": plain(given.get("problem"), "problem", 60, 12),
+        "harm": plain(given.get("harm"), "harm", 140, 12),
+        "needs": plain(given.get("needs"), "needs", 260, 12),
         "choices": [{"label": plain(c.get("label"), "a choice's label", 20, 2),
-                     "does": for_owner(c.get("does"), "what a choice does", 200)} for c in choices],
-        "tried": [{"route": name, "tried": plain(routes[name]["tried"], name, 700),
-                   "got": plain(routes[name]["got"], name, 700)} for name in ROUTES],
+                     "does": plain(c.get("does"), "what a choice does", 200, 12)} for c in choices],
+        "tried": [{"route": SHOWN[name], "tried": plain(routes[name].get("plain"), "plain, %s in the owner's words" % name, 160, 12)} for name in ROUTES],
         "asked": now().strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
+    unplain = owner_words.faults(alert)
+    if unplain:
+        raise Refused("the owner reads this with nothing else in front of them, so reword it: " + "; ".join(unplain))
+    evidence = "\n".join("- `%s`: %s Answer: %s" % (name, plain(routes[name]["tried"], name, 700), plain(routes[name]["got"], name, 700))
+                         for name in ROUTES)
     tickets.note(row["number"], "Every route has been tried, so this one is the owner's. It is on the Alerts view of the "
-                 "Systems Index.\n\nSecond reader: %s\n\n```json alert\n%s\n```" % (second, json.dumps(alert, indent=1)))
+                 "Systems Index.\n\n%s\n\nSecond reader: %s\n\n```json alert\n%s\n```" % (evidence, second, json.dumps(alert, indent=1)))
     tickets.relabel(row["number"], add=["exhausted", "unresolved"], drop=["stalled", "in-progress", "handed-off"])
     print("#%d is an alert" % row["number"])
 

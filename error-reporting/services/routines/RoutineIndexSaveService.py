@@ -4,8 +4,9 @@ and `answers` carries what the owner answered back to the tickets.
 
 `live` runs every minute. It works out which routines are not working and which tickets are alerts, and compares that
 with what the page was last read back to hold. When nothing differs it ends there, with no Claude turn. When something
-does, a session writes only the difference. The session's verdict on each finding is kept in live.json, so one is
-judged once.
+does, a session writes only the difference, in words that pass the check in OwnerWordsService.py. The session's verdict
+on each finding is kept in live.json, so one is judged once. A routine that stays stuck is worded again once a day, so
+its alert says what is wrong now.
 
 Everything on the page is an alerts/<id> document in Systemizer's own shape. A problem only the owner can settle
 (StallService.py) is alerts/<ticket>, and a routine that is not working is alerts/routine-<id>, taken away once it works.
@@ -38,6 +39,9 @@ import sys
 import tempfile
 from zoneinfo import ZoneInfo
 
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.path.abspath(__file__)) + "/../writing"]
+import OwnerWordsService as owner_words
+
 HOME = os.path.expanduser("~")
 BASE = HOME + "/index-save"
 CLAUDE = "/usr/bin/claude"
@@ -64,9 +68,9 @@ RUNS_GAP = datetime.timedelta(minutes=15)
 ROUTINE = "routine-"
 # A routine still not working this long after the owner answered its alert is put to them again.
 ASK_AGAIN_HOURS = 24
-FIX = {"label": "Fix It", "does": "A session finds the cause, fixes it and proves it with a clean run."}
+FIX = {"label": "Fix It", "does": "An agent finds the cause, fixes it and checks that the next run works."}
 # Each session gets at most this long to write its document and read it back.
-SECONDS = {"alert-answers": 600, "index-live": 240}
+SECONDS = {"alert-answers": 600, "index-live": 420}
 
 
 class Failed(Exception):
@@ -183,27 +187,30 @@ def moment(text):
 
 
 def told(routines, reports, now):
-    """(routines whose own newer clean run clears them, {id: entry} their own run says are not working). A run's own
-    word is newer than the ledger, which hears of a run off this machine once a day."""
+    """(routines whose own newer clean run clears them, {id: alert} for each that has gone silent, {finding: routine} for
+    each whose own run says it failed). A run's own word is newer than the ledger, which hears of a run off this machine
+    once a day."""
     last = {routine["id"]: moment(routine["last_at"]) for routine in routines}
-    clear, wrong = set(), {}
+    clear, silent, failed = set(), {}, {}
     for ident, run in reports.items():
         at, by = moment(run.get("at")), moment(run.get("by"))
         if not at:
             continue
-        name = str(run.get("name") or ident.replace("-", " ").title())
+        name = str(run.get("name") or ident.replace("-", " ").title().replace("Srm", "SRM"))
         if by and now > by:
             if not last.get(ident) or last[ident] < by:
-                wrong[ident] = {"title": name + " has not run", "issue": "Its last run ended %s, and the next one has not reported."
-                                % at.astimezone(CENTRAL).strftime("%a %b %-d, %-I:%M %p")}
+                silent[ident] = {"title": name + " has not run", "issue": "Nothing has come in from it since its last run, which "
+                                 "ended at %s." % at.astimezone(CENTRAL).strftime("%-I:%M %p on %A, %B %-d")}
         elif last.get(ident) and last[ident] > at:
             continue
         elif run.get("ok") is False:
-            wrong[ident] = {"title": str(run.get("title") or name + " did not work"),
-                            "issue": str(run.get("issue") or "Its last run did not work.")}
+            said = [str(run.get(key) or "").strip() for key in ("title", "issue")]
+            failed["said|%s|%s" % (ident, run["at"])] = {
+                "id": ident, "name": name, "status": "broken", "last_at": run["at"],
+                "reason": ". ".join(text for text in said if text) or "Its last run did not work."}
         elif run.get("ok") is True:
             clear.add(ident)
-    return clear, wrong
+    return clear, silent, failed
 
 
 def routine_alert(ident, entry, held, now):
@@ -214,7 +221,7 @@ def routine_alert(ident, entry, held, now):
     if not asked_at or answer and answer != "Do Nothing" and now - asked_at > datetime.timedelta(hours=ASK_AGAIN_HOURS):
         asked = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     return {"system": ident, "by": "routine-alerts", "routine": ident, "problem": entry["title"], "harm": entry["issue"],
-            "needs": "Say whether it should be fixed. Add words if you want it done a certain way.",
+            "needs": "Choose Fix It, or say how you want it handled.",
             "choices": [FIX], "asked": asked}
 
 
@@ -224,21 +231,26 @@ def live_pass(state, now):
     if not given["door"]["read"]:
         raise Failed("the Failure Door tickets could not be read")
     held, verdicts = read(HELD), state.get("verdicts") or {}
-    clear, wrong = told(given["routines"], read(RUNS), now)
-    found = {finding(routine): routine for routine in given["routines"]
-             if routine["status"] != "good" and routine["id"] not in clear and routine["id"] not in wrong}
+    clear, silent, found = told(given["routines"], read(RUNS), now)
+    over = clear | set(silent) | {routine["id"] for routine in found.values()}
     stalls = facts([STALLS, "facts"], 120)
     want = dict(stalls["alerts"])
-    # A routine with an open stall ticket has gone days without a clean run, so no verdict takes it off the page.
+    # A routine with an open stall ticket has gone days without a clean run, so it is on the page whatever its newest run
+    # says, and is worded again each day.
     stuck = {item["routine"]: item for item in stalls["stalls"]["items"]
              if item.get("routine") and str(item["number"]) not in want}
-    judge = {routine["id"]: routine for name, routine in found.items() if name not in verdicts and routine["id"] not in stuck}
+    today = now.astimezone(CENTRAL).date().isoformat()
+    for routine in given["routines"]:
+        if routine["status"] == "good" or routine["id"] in over:
+            continue
+        if routine["id"] in stuck:
+            since = stuck[routine["id"]]["since"]
+            found["stuck|%s|%s|%s" % (routine["id"], since, today)] = {**routine, "status": "broken", "no_clean_run_since": since}
+        else:
+            found[finding(routine)] = routine
+    judge = {routine["id"]: routine for name, routine in found.items() if name not in verdicts}
     named = {routine["id"]: verdicts[name] for name, routine in found.items() if verdicts.get(name)}
-    named.update({routine["id"]: {"title": "%s has had no clean run since %s" % (routine["id"].replace("-", " ").title(),
-                                                                               stuck[routine["id"]]["since"]),
-                                  "issue": "Every run since then has asked for attention."}
-                  for routine in found.values() if routine["id"] in stuck and routine["id"] not in named})
-    named.update(wrong)
+    named.update(silent)
     want.update({ROUTINE + ident: routine_alert(ident, entry, held.get(ROUTINE + ident) or {}, now)
                  for ident, entry in named.items()})
     put = {ident: alert for ident, alert in want.items() if (held.get(ident) or {}).get("asked") != alert["asked"]}
@@ -258,6 +270,9 @@ def live_pass(state, now):
     for ident, entry in judged.items():
         if entry is None and judge[ident]["status"] == "broken" or entry is not None and not (entry.get("title") and entry.get("issue")):
             raise Failed("the session leaves out what is wrong with %s" % ident)
+        unplain = owner_words.faults(entry or {})
+        if unplain:
+            raise Failed("the alert for %s is not in plain words: %s" % (ident, unplain[0]))
         if entry is not None:
             put[ROUTINE + ident] = {"problem": entry["title"], "harm": entry["issue"]}
     lost = [ident for ident, alert in put.items() if any((page.get(ident) or {}).get(key) != alert[key]

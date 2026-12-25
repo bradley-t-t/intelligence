@@ -61,7 +61,7 @@ Times are America/Chicago. Each service reads a `config.json` beside its install
 | `routine-repair` | A routine failure, filed for the repair agent. Kept off the public page. |
 | `in-progress` | Being worked on. |
 | `unresolved` | A real problem the routine could not fix. Browser-error and tooling tickets are re-checked every 12 hours, until three checks in a row change nothing. |
-| `stalled` | Added by `StallService.py` beside `unresolved`: three checks, or a routine's three days of attention, with nothing changed. The Error Monitor tries every route on it once. |
+| `stalled` | Added by `StallService.py` beside `unresolved`: three checks, or a routine's three days of attention, with nothing changed. The Error Monitor tries every route on it once, and says what came of each in plain words. |
 | `handed-off` | A wording change in a cloud task, waiting for Routine Watch at 12:30 PM. Beside `unresolved`. |
 | `exhausted` | Every route was tried. It is an alert on the Systems Index and waits for the owner. Beside `unresolved`. |
 | `answered` | The owner answered its alert. The answer is the last comment, and it is back in the queue. |
