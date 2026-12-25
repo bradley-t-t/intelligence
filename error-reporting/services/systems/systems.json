@@ -6148,7 +6148,7 @@
           ["recheck", "Lander Recheck\nAfter each piece lands the\nlander runs its checks again,\nand a miss becomes new tasks.", 3, 2, "check", "ship"],
           ["stalled", "Stalled Runs\nEach morning the Pi opens a ticket\nfor a run idle half a day and the\nworktrees it left.", 1, 2, "check", "file-conventions"],
           ["disk", "Disk Gate\nNo worktree starts with under 5 GB free, and each run sweeps what earlier runs left.", 1, 0, "gate"],
-          ["clock", "Delivery Clock\nPast 2 hours only delivery is taken, and a test,\npolish or extra review not asked for is refused.", 0, 2, "gate"]
+          ["clock", "Delivery Clock\nPast 3/4 of the limit only delivery\nstarts, and work stops at the limit.\nUnasked tests and polish are refused.", 0, 2, "gate"]
         ],
         "edges": [
           ["goal", "open", "Adds"],
