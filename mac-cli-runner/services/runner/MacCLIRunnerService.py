@@ -20,6 +20,7 @@ HOME = Path.home()
 APP_SUPPORT = HOME / "Library/Application Support/mac-cli-runner"
 JOBS = APP_SUPPORT / "jobs"
 GITHUB_SOCKET = APP_SUPPORT / "github.sock"
+ENTRY = HOME / "bin/mac-supabase"
 SUPABASE = os.environ.get("SUPABASE_BIN") or (
     "/opt/homebrew/bin/supabase" if os.path.exists("/opt/homebrew/bin/supabase") else shutil.which("supabase")
 )
@@ -142,6 +143,18 @@ def prune(now: float) -> None:
                 pass
 
 
+def keep_entry_point() -> None:
+    """Puts ~/bin/mac-supabase back when it is gone, since every SSH caller reaches the runner through it."""
+    if ENTRY.is_symlink() or ENTRY.exists():
+        return
+    try:
+        ENTRY.parent.mkdir(parents=True, exist_ok=True)
+        ENTRY.symlink_to(Path(__file__).resolve())
+        print("put back %s" % ENTRY, file=sys.stderr, flush=True)
+    except OSError as e:
+        print("could not put back %s: %s" % (ENTRY, type(e).__name__), file=sys.stderr, flush=True)
+
+
 def lend_github_login() -> None:
     """Answers each connection with the login gh keeps in the keychain, or nothing when gh has none."""
     GITHUB_SOCKET.unlink(missing_ok=True)
@@ -181,6 +194,7 @@ def daemon() -> int:
                 except OSError:
                     pass
         prune(now)
+        keep_entry_point()
         time.sleep(POLL)
 
 
