@@ -33,11 +33,13 @@ It is the artifact "Systemizer Index", https://claude.ai/artifact/LEh2guHjbyqHLQ
 
 ## The other default systems
 
-Systemizer's other three defaults run on the same timer on the Mac mini, and no routine here does their work beside them. What each needs to know of this setup is in the file named after it, which Systemizer prints after its own prompt. Each reports to a file in `~/.local/share/systemizer/` there, and works in a worktree of its own.
+Three more of Systemizer's defaults run on the same timer on the Mac mini, and no routine here does their work beside them. What each needs to know of this setup is in the file named after it, which Systemizer prints after its own prompt. Each reports to a file in `~/.local/share/systemizer/` there, and works in a worktree of its own.
 
 - **Chart Review** (`judge.txt`) is the second reader, called the judge in this file. It compares every chart with its files every twelve hours, the pace `hours` under `defaults` in `systems.json` sets, and rules on the `built` and `declined` loop tickets. When the MacBook does not answer, the pass goes on without it. No check of a system runs less often than weekly.
 - **Streamlining** (`streamline.txt`) settles the hints once a day, when any waits (Streamline).
 - **Use Check** (`use.txt`) looks once a day into systems that show no sign of use (Streamline).
+
+Routine Failure Door, Owner Corrections and Skill Lessons are off under `defaults`, because this setup has its own under the same names. Systemizer's read one computer and keep their own list, and the ones here cover every machine and file tickets.
 
 A run of one can be started by hand, as Index Sync's can: `SystemDrawingService.py upkeep <name>`, in the repository's own folder on the Mac mini. The result reading on the Pi reports a default system that has stopped or failed three times in a row, because none of them is the one that says it works.
 
