@@ -51,6 +51,8 @@ Pi	authorized-keys	sunday: ssh-ed25519 \.\.\.9KgK5iHDMBCM sunday@pi	The Pi's own
 Pi	ssh-logins	sunday from 100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.0/24	A login to the Pi's own account over the tailnet, which only the owner's devices are on.
 Pi	ssh-logins	sunday from ::1:::/64	A login from the Pi to itself.
 Pi	ssh-logins	sunday from 192\.168\.1\.0/24	A login to the Pi's own account from the home network.
+Pi	funnel	https:443 /(|agent|car) -> http://127\.0\.0\.1:879[135]	The Pi's own web services published on its Funnel address at /, /agent and /car.
+Pi	funnel	(https:443 /wst -> http://127\.0\.0\.1:8792|tcp:10000 -> 127\.0\.0\.1:22)	The owner's two ways to SSH into the Pi from off the tailnet: wstunnel.service (limited to 127.0.0.1:22) at /wst, and a TLS-terminated TCP forward on 10000.
 Pi	authorized-keys	sunday: ssh-ed25519 \.\.\.5XBm2OiUhiD9 trenton-mini	The Mac mini's own key, for reaching this device.
 
 # Cube

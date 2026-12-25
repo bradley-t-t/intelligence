@@ -15,6 +15,7 @@ LABELS = {
     "ssh-logins": "SSH login source", "temp-executables": "program in a temp folder",
     "run-keys": "startup entry", "startup-folder": "Startup folder item", "scheduled-tasks": "scheduled task",
     "auto-services": "service", "defender-exclusions": "Defender exclusion", "threats": "Defender detection",
+    "funnel": "Tailscale Funnel route",
 }
 
 # Lists where Windows names one entry with a fresh {GUID} each time it recreates it: the SoftLanding and

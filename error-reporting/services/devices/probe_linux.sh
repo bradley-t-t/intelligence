@@ -55,6 +55,26 @@ else
     | sort -u | while read -r p; do item listening "port $p"; done
 fi
 
+# What Tailscale Funnel publishes to the whole internet: each route on a port Funnel is on, and where it
+# leads. A route is a way in that no listening program shows, since tailscaled answers it for the target.
+if has tailscale && has python3; then
+  $S tailscale serve status --json 2>/dev/null | python3 -c '
+import json, sys
+try:
+    d = json.load(sys.stdin)
+except ValueError:
+    sys.exit(0)
+on = {k.rsplit(":", 1)[-1] for k, v in (d.get("AllowFunnel") or {}).items() if v}
+for port, tcp in sorted((d.get("TCP") or {}).items()):
+    if port in on and tcp.get("TCPForward"):
+        print("tcp:%s -> %s" % (port, tcp["TCPForward"]))
+for hostport, web in sorted((d.get("Web") or {}).items()):
+    if hostport.rsplit(":", 1)[-1] in on:
+        for path, h in sorted((web.get("Handlers") or {}).items()):
+            print("https:%s %s -> %s" % (hostport.rsplit(":", 1)[-1], path, h.get("Proxy") or h.get("Path") or h.get("Text") and "text" or "?"))
+' | while read -r r; do item funnel "$r"; done
+fi
+
 # Where SSH logins came from in the last week, by network: a /24 or a /64.
 # Tailscale SSH logs to tailscaled rather than sshd, and the Pi is reached that way.
 if [ -d /run/systemd/system ]; then
