@@ -6268,7 +6268,7 @@
           ["recount", "Recount\nA pass is clean only when\nnothing is left out of place.\nThe next pass takes the rest.", 0, 0, "check"],
           ["quiet", "Silence Alarm\nAn hour with no clean sweep raises\nattention, so the Failure Door opens\na ticket.", 0, 0, "check"],
           ["door", "Failure Door\nA pass that fails or raises\nattention opens a ticket.", 0, 0, "check", "routine-failure-door"],
-          ["always", "Always-Delete List\nMail from a sender the owner listed is deleted first, and once a pass from anywhere in the inbox unless he put it back.", 0, 4, "part"]
+          ["always", "Always-Delete List\nMail from a listed sender is deleted first, and once a pass from anywhere in the inbox unless put back.", 0, 4, "part"]
         ],
         "edges": [
           ["read", "stock", "Adds"],
@@ -6286,7 +6286,7 @@
       "prior": [
         {
           "until": "2026-12-25T13:15",
-          "why": "Mail from a sender you listed is now deleted wherever it sits in the inbox, because mail that arrived before the sender was listed stayed there unread.",
+          "why": "Mail from a sender you listed is now deleted wherever it sits in the inbox, because mail that came before the listing stayed there unread, so you no longer open the inbox to it.",
           "nodes": [
             ["read", "Mail the Owner Has Read\nA message opened on any device\nstays in the inbox.", 1, 3],
             ["junk", "Junk Mail\nA company or a scammer sends\nit to the inbox or Junk.", 0, 2],
@@ -6365,29 +6365,6 @@
             ["quiet", "sweep", "Not run yet", "miss"],
             ["sweep", "door", "Fails", "info"],
             ["landed", "stock>sweep", "Holds", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-22T18:17",
-          "why": "Junk is now deleted the moment it arrives, because some of it reached your inbox and sat there until you read it, so you no longer have to see it.",
-          "nodes": [
-            ["read", "Mail the Owner Has Read\nA message opened on any device\nstays in the inbox.", 0, 0],
-            ["junk", "Junk Mail\niCloud's own filter, or the owner,\nputs a message in Junk.", 0, 1],
-            ["stock", "Mail Out of Place\nA read message is in the inbox,\nor any message is in Junk.", 1, 0, "stock"],
-            ["sweep", "Sweep Pass\nEvery 15 minutes the Pi moves\nread mail to Archive and Junk\nto Deleted Messages.", 2, 0],
-            ["landed", "Copy Receipt\nAn original is erased\nonly once the server has\nnamed the copy it made.", 2, 1, "check"],
-            ["recount", "Recount\nA pass is clean only when\nnothing is left out of place.\nThe next pass takes the rest.", 1, 1, "check"],
-            ["quiet", "Silence Alarm\nAn alarm for an hour of failed\nsweeps is not proven, so mail\ncould pile up unnoticed.", 3, 0, "miss"],
-            ["door", "Failure Door\nA pass that fails or raises\nattention opens a ticket.", 3, 1, "check", "routine-failure-door"]
-          ],
-          "edges": [
-            ["read", "stock", "Adds"],
-            ["junk", "stock", "Adds"],
-            ["stock", "sweep", "Is moved"],
-            ["landed", "sweep", "Checks", "info"],
-            ["recount", "stock", "Counts", "info"],
-            ["quiet", "sweep", "Not run yet", "miss"],
-            ["sweep", "door", "Fails", "info"]
           ]
         }
       ]
