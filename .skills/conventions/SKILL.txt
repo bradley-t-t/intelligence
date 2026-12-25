@@ -8,7 +8,7 @@ argument-hint: "[check only]"
 
 One standard for every repo I own, in any language. This skill moves a repo onto it and keeps going until nothing is left.
 
-A run over more than the repo in hand ("my repos", "my personal repos", "all repos") takes its set from `python3 ~/.claude/skills/conventions/personal_repos.py` beside this file (`python` on the PC), which reads `gh repo list bradley-t-t` live less every repo its `NOT_HIS` holds (`tiretracker` is IssacMoreno14's), never from the folders on disk, and prints that set before its first edit. Before the first edit in each repo, `personal_repos.py check <owner/repo>` must pass; it refuses a repo outside the set, and only a repo I named myself goes through, as `check --named <owner/repo>`. A repo that lives only on a machine and an org repo are not mine: an org repo is worked only after I approve it, a local-only repo only when I name it.
+A run over more than the repo in hand ("my repos", "my personal repos", "all repos") takes its set from `python3 ~/.claude/skills/conventions/PersonalReposService.py` beside this file (`python` on the PC), which reads `gh repo list bradley-t-t` live less every repo its `NOT_HIS` holds (`tiretracker` belongs to someone else), never from the folders on disk, and prints that set before its first edit. Before the first edit in each repo, `PersonalReposService.py check <owner/repo>` must pass; it refuses a repo outside the set, and only a repo I named myself goes through, as `check --named <owner/repo>`. A repo that lives only on a machine and an org repo are not mine: an org repo is worked only after I approve it, a local-only repo only when I name it.
 
 The session I ran this in does the run, and everything the run makes lives on the Pi. Read `~/.claude/skills/orchestrate/pi.md` first: it says how to work on the Pi from here and where things go. Reading "The standard" needs no run. Running this skill is my request to use helper agents and Ralph loops in this session. Don't ask again. If I said "check only", do steps 1 and 2 without logging, show me the counts and the list, and stop.
 
@@ -23,14 +23,14 @@ The session I ran this in does the run, and everything the run makes lives on th
 ## Never wait on a clock
 
 - **No timers, ever.** Never run `sleep`, `time.sleep`, a countdown, a scheduled wake-up or any command whose job is to pass time, for any length, in any language. Never guess how long a worker will take.
-- **Wait on the worker itself.** Every worker's last act is to write its report to a done file. After starting workers, run `wait.mjs` on their done files in the foreground with the longest timeout a command allows. It returns the second the last file appears.
+- **Wait on the worker itself.** Every worker's last act is to write its report to a done file. After starting workers, run `DoneFileWaitService.mjs` on their done files in the foreground with the longest timeout a command allows. It returns the second the last file appears.
 
 ```bash
-node ~/.claude/skills/conventions/wait.mjs <run folder>/done/<round>-1.md <run folder>/done/<round>-2.md
+node ~/.claude/skills/conventions/DoneFileWaitService.mjs <run folder>/done/<round>-1.md <run folder>/done/<round>-2.md
 ```
 
-- **Use the time first,** and don't end your turn to wait: inside a Ralph loop that starts the next round on top of workers still running. Before calling `wait.mjs`, do what doesn't touch the workers' files: write the next batch's briefs, search for what names the next paths.
-- **If `wait.mjs` says NOT DONE,** look at that worker. Still working: run `wait.mjs` again. Stopped without its file: start a new worker with the same brief.
+- **Use the time first,** and don't end your turn to wait: inside a Ralph loop that starts the next round on top of workers still running. Before calling `DoneFileWaitService.mjs`, do what doesn't touch the workers' files: write the next batch's briefs, search for what names the next paths.
+- **If `DoneFileWaitService.mjs` says NOT DONE,** look at that worker. Still working: run `DoneFileWaitService.mjs` again. Stopped without its file: start a new worker with the same brief.
 
 ## Roles
 
@@ -42,7 +42,7 @@ This session reads the repo, makes the plan, decides, runs the checks and commit
 
 ### Folders
 
-- **Layers at the top of each source folder:** `components/`, `hooks/`, `models/`, `services/`, `utils/`, `views/`, `constants/`, `context/`. Nothing else at that level except `styles/` and the entry files; `.agents/` is never inside a source folder. A source folder uses the layers it has files for: a server with no screens has no `views/`. Every code file sits under a layer and a domain folder.
+- **Layers at the top of each source folder:** `components/`, `hooks/`, `models/`, `services/`, `utils/`, `views/`, `constants/`, `context/`. Nothing else at that level except `styles/` and the entry files; `.agents/` is never inside a source folder. A source folder uses the layers it has files for: a server with no screens has no `views/`. Every code file sits under a layer and a domain folder. The code in a `.claude` folder is held to Names, Comments and the 500 lines, on every computer and in every repo. The folders Claude Code looks in stand for the layers, and its settings, its own files and the Markdown it reads keep their names. Rename a file there only with `ClaudeFolderCountService.py rename`, which also changes what names it and leaves a stand-in at the old name.
 - **At most 500 lines, in every code file and every class,** tests and scripts included. Code is modular: one file does one job, named for that job, and says what it needs through its imports and arguments. Split by what the parts do, never by line count: no `Part2`, no numbered pieces. A class spread over mixins, extensions, partial files or a parent made only to hold its overflow is still one class; its parts become classes of their own that it calls. What callers use keeps its name and behavior. Joining lines, dropping blank lines or packing code to get under the limit is a break.
 - **Domain folders inside each layer:** plural, named for the business thing (`services/<domain>/`, `models/<domain>/`). Kebab-case, or snake_case where the folder name is part of an import (Python, Go, Java, Kotlin, Rust, Dart). One word, like `answers/`, unless it would be unclear.
 - **What goes in which layer:**
@@ -166,7 +166,7 @@ Everything else moves. A deploy script, an install script, a service file, CI, h
 
 ## 1. Get set up
 
-Check the disk first: `python3 ~/.claude/skills/orchestrate/disk.py` prints free space and ends with `leftovers: N`, the worktrees, scratch and run folders earlier runs left that can lose nothing. If N isn't 0, run it with `--sweep`. Never make a worktree with under 5 GB free; on `LOW DISK`, free space first and say so in the report. Then work on a new branch off fresh `origin/main` in its own worktree, named `chore/conventions`. If this session already made one for this run, keep using it.
+Check the disk first: `python3 ~/.claude/skills/orchestrate/DiskSpaceService.py` prints free space and ends with `leftovers: N`, the worktrees, scratch and run folders earlier runs left that can lose nothing. If N isn't 0, run it with `--sweep`. Never make a worktree with under 5 GB free; on `LOW DISK`, free space first and say so in the report. Then work on a new branch off fresh `origin/main` in its own worktree, named `chore/conventions`. If this session already made one for this run, keep using it.
 
 The run folder is `~/runs/conventions/<project>/`, and the clone and worktree go where `pi.md` says. If it already holds a `checklist.md` with open boxes, this is a resume: read it and `decisions.md`, reopen every box marked "held", and go on from step 2 for whatever the checklist doesn't cover. Read `lessons.md` beside this file and apply every line. Then read `pending.md` beside it: a line that carries a release result is news from an earlier run. A failure becomes a lesson, and the line is deleted either way.
 
@@ -190,12 +190,12 @@ Write `.conventions/conventions.json`, or bring the one that's there up to date.
 Run the counter and keep the number as the starting count. `--record run` is for this first count only; every later count leaves it off:
 
 ```bash
-node ~/.claude/skills/conventions/check.mjs <worktree> --record run
+node ~/.claude/skills/conventions/CheckerRunService.mjs <worktree> --record run
 ```
 
 It counts the hard breaks: a code file, a page's own script, or a class counted with its Swift extensions and any parent only it uses, over 500 lines, a code folder missing from `src`, a repository name with a capital in it, a site address that redirects or differs between files, a live home page with no working icon, migrations, code files under no layer, any code file not in PascalCase, acronyms not in all caps, helper files not ending in `Utility`, catch-all names, folder case, misplaced or misnamed tests, hooks outside `hooks/`, files whose suffix names a layer they aren't in, comment lines that name a person or the writer, tell the story of a change, give an order with no reason, or draw a divider, and MD files outside the top `.agents/` folder (an `.agents/` folder anywhere else counts at every landing), misnamed, over 150 lines, or holding a line with a person, history, filler or decoration in it, and a README that is missing, isn't the shape above, has no logo in a personal repo, or has a badge whose version is gone. If it prints `NO SOURCE FOLDER CHECKED`, its count means nothing: fix `src`. It can't judge which layer or domain a file belongs to, whether files about the same thing share the same words, whether a comment only restates the code, whether a test is worth keeping, or whether an MD line is true, needed and said once. You do that in the plan.
 
-**Then ask what is left to read.** Before anything changes, `check.mjs <worktree> --todo --run <run folder>` compares the repo with `.conventions/log.json`, which holds what the last run read and what each verdict rested on, and lists each file to read with the rules to judge it by. It keeps the list as `todo.json` in the run folder, and a resumed run prints that list again.
+**Then ask what is left to read.** Before anything changes, `CheckerRunService.mjs <worktree> --todo --run <run folder>` compares the repo with `.conventions/log.json`, which holds what the last run read and what each verdict rested on, and lists each file to read with the rules to judge it by. It keeps the list as `todo.json` in the run folder, and a resumed run prints that list again.
 
 - **Nothing to read and `violations: 0`:** delete the run folder and the worktree, say so in one line, and stop. The run is over.
 - **Something to read:** the run covers those files, the counter's breaks and nothing else. A file the list leaves out was read and hasn't changed, so never open it to judge it again. The standing choices are under `decisions` in `.conventions/logbook.json`; don't reopen one unless its file is on the list.
@@ -252,7 +252,7 @@ Each round:
    - A shared-state box is proved by a throwaway script in your scratch folder that runs the repo's own code on made-up data and forces the overlap: it shows the loss before the guard and none after. It never touches live state, a device or a service.
    - Helper scripts go in the scratch folder this brief names for you, `<run folder>/tmp/<ID>/`, which is yours alone and is never shared with another worker, at most 1 GB, never a copy of the repo or of installed packages, and you delete that folder before writing your done file.
    - Last of all, write your report to the done file named in the brief, at most five lines: done of total, what's blocked and why. Write it even when something is blocked. Nothing else tells the session you've finished.
-4. Wait for the workers with `wait.mjs`, as "Never wait on a clock" says, and read their done files. Search for each old name yourself, then run the round check. A small miss goes back to the same worker with `SendMessage`; a second miss goes to a new worker with the findings. Don't make the edits yourself.
+4. Wait for the workers with `DoneFileWaitService.mjs`, as "Never wait on a clock" says, and read their done files. Search for each old name yourself, then run the round check. A small miss goes back to the same worker with `SendMessage`; a second miss goes to a new worker with the findings. Don't make the edits yourself.
 5. Never write or run tests here. A comment or MD box goes to a worker with its section of the standard word for word and the checker's lines for that file. Boxes on different files go to several workers at once. Afterward, check a comment diff touches comment lines only, and that an MD merge dropped no instruction the plan kept.
 6. Commit with a plain subject and tick the boxes, one line each on what was done. After a folder rename, rewrite the paths in the boxes still open.
 7. When no box is open, run the checker. Anything it still prints becomes new boxes, and the loop goes on.
@@ -261,7 +261,7 @@ A box is never left "held". If a worker reports one blocked, read why and decide
 
 ## 4. One review
 
-After the loop, start one reviewer (`Agent`, `model: opus`, `effort: medium`). Give it the worktree's path, this file's path, the branch's diff against `origin/main` and a done file to write its findings to, not your opinion. It changes nothing in the repo. Wait for it with `wait.mjs`. It reads the diff, the files under `due` and `sample` in `todo.json`, writes at most ten lines with file and line, and looks for:
+After the loop, start one reviewer (`Agent`, `model: opus`, `effort: medium`). Give it the worktree's path, this file's path, the branch's diff against `origin/main` and a done file to write its findings to, not your opinion. It changes nothing in the repo. Wait for it with `DoneFileWaitService.mjs`. It reads the diff, the files under `due` and `sample` in `todo.json`, writes at most ten lines with file and line, and looks for:
 
 - anything that still names an old path, in code, scripts, config or docs;
 - an import, a deploy step or an install step the moves would break;
@@ -274,17 +274,17 @@ After the loop, start one reviewer (`Agent`, `model: opus`, `effort: medium`). G
 - every path this run added to `keep`: does its proof hold?
 - the spot-check files, by every rule: the log says they pass, so a break in one is a mistake in the log.
 
-Answer each finding once. Something broken is a new box. A finding about where a file belongs or what it's called is yours to accept or turn down by the standard's words; write the decision in `decisions.md`. A break in a spot-check file is also taken back with `check.mjs <worktree> --miss <rule> <path> "<what was missed>"`, whoever finds it and whenever: one miss puts the file back on the list, a second for the same rule puts every file back for that rule. Every accepted finding becomes a box: a worker fixes it, and the counter and the round check prove it. There is no second review and no second opinion on a decision.
+Answer each finding once. Something broken is a new box. A finding about where a file belongs or what it's called is yours to accept or turn down by the standard's words; write the decision in `decisions.md`. A break in a spot-check file is also taken back with `CheckerRunService.mjs <worktree> --miss <rule> <path> "<what was missed>"`, whoever finds it and whenever: one miss puts the file back on the list, a second for the same rule puts every file back for that rule. Every accepted finding becomes a box: a worker fixes it, and the counter and the round check prove it. There is no second review and no second opinion on a decision.
 
 ## 5. Land and report
 
 If the app has a preview, load it before landing and confirm the main screens open with a clean console, since a missed lazy import only fails in the browser.
 
-Record the run last, before landing: `check.mjs <worktree> --log <run folder>`, and commit `.conventions/`. It takes the log from `todo.json`, `judged.txt`, `shared-state.md` and `decisions.md`, whose lines read `<path or subject>: <reason>`, and refuses while a break is counted. Whatever it prints as `not read` is read now and added to `judged.txt`, which it empties, then it runs again. Never edit `log.json` by hand; the check refuses it.
+Record the run last, before landing: `CheckerRunService.mjs <worktree> --log <run folder>`, and commit `.conventions/`. It takes the log from `todo.json`, `judged.txt`, `shared-state.md` and `decisions.md`, whose lines read `<path or subject>: <reason>`, and refuses while a break is counted. Whatever it prints as `not read` is read now and added to `judged.txt`, which it empties, then it runs again. Never edit `log.json` by hand; the check refuses it.
 
 Run `/ship` to land the branch on `main`. That is the release: where the repo serves a site, it goes live.
 
-If moves changed what a deploy installs, say so in the report, and add a line to `pending.md` beside this file: the repo, the date, the pull request, and what changed. After `/ship` reports, write whether it went live clean on that line. The next run reads it. Once the branch has landed, delete the run folder, then from the clone run `python3 ~/.claude/skills/orchestrate/disk.py --remove <worktree>`: `/ship` leaves the worktree it stood in, and this removes it and its local branch once the work is on `origin/main`. The run isn't over until `python3 ~/.claude/skills/orchestrate/disk.py` ends with `leftovers: 0`.
+If moves changed what a deploy installs, say so in the report, and add a line to `pending.md` beside this file: the repo, the date, the pull request, and what changed. After `/ship` reports, write whether it went live clean on that line. The next run reads it. Once the branch has landed, delete the run folder, then from the clone run `python3 ~/.claude/skills/orchestrate/DiskSpaceService.py --remove <worktree>`: `/ship` leaves the worktree it stood in, and this removes it and its local branch once the work is on `origin/main`. The run isn't over until `python3 ~/.claude/skills/orchestrate/DiskSpaceService.py` ends with `leftovers: 0`.
 
 Give the report as `pi.md` says, last of all, in plain words, with nothing left for me to choose: the checker count before and after, files moved, renamed and deleted, shared state listed and guarded with what each overlap would have lost, tests deleted and tests kept with the reason each one stayed, migrations deleted, comments rewritten and deleted, MD files before and after with lines cut, what's pinned with its proof, what the reviewer found and what you did about each, the decisions you made, how many loop rounds it took, what couldn't be verified, free disk space before and after, and the skill's sizes from step 6.
 
@@ -293,7 +293,7 @@ Give the report as `pi.md` says, last of all, in plain words, with nothing left 
 Every run ends by tending the skill itself, so it learns without growing.
 
 - **Lessons.** `lessons.md` beside this file holds one thing a run showed in each lesson, with what to do about it and the evidence, in as many words as it needs and with no limit on how many there are. Add what this run showed: a miss workers repeated, a finding the reviewer made, a failed release from `pending.md`. Read them all first: when one covers the same thing, add to it, keeping every fact and all the evidence. Delete one this run showed to be wrong or a rule now covers, never one to make room.
-- **Lessons graduate.** A lesson the counter could check, seen in two runs, becomes a rule in the checker, which lives in `TaylorURL/.github` under `ship/services/conventions/` and which `check.mjs` here fetches: land it there with `/ship`, in its `RULES` list, once it counts 0 on every repo. Then delete the lesson, and cut from this file any sentence the rule now enforces. Add a rule only here, at the end of a run, and never one that makes a count easier to pass.
-- **The log is corrected.** `--miss` counts per rule across repos. When it says a rule was missed in two repos, make that rule plainer here and mark it "meaning", so every repo is read for it again. Any other edit to the standard is marked the same day with `check.mjs --rule <rule> wording|meaning`.
+- **Lessons graduate.** A lesson the counter could check, seen in two runs, becomes a rule in the checker, which lives in `TaylorURL/.github` under `ship/services/conventions/` and which `CheckerRunService.mjs` here fetches: land it there with `/ship`, in its `RULES` list, once it counts 0 on every repo. Then delete the lesson, and cut from this file any sentence the rule now enforces. Add a rule only here, at the end of a run, and never one that makes a count easier to pass.
+- **The log is corrected.** `--miss` counts per rule across repos. When it says a rule was missed in two repos, make that rule plainer here and mark it "meaning", so every repo is read for it again. Any other edit to the standard is marked the same day with `CheckerRunService.mjs --rule <rule> wording|meaning`.
 - **Rules retire.** The counter prints `quiet for N records` for a rule that hasn't fired in ten counts. Remove it only when what it guards can no longer happen, or another rule covers it. A rule that is quiet because the standard is being followed stays.
 - **This file stays under 300 lines.** A line added means a weaker line merged or cut. Read it once for rules that repeat each other, orders with no reason, and stories of how a rule came about, and fix what you find. Report the sizes the first count printed, and what you added, graduated, retired and cut.
