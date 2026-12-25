@@ -21,8 +21,12 @@ FETCH_SECONDS, ASK_SECONDS = 60, 10
 QUIET = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
 
 
-def pinned():
+def pinned(from_main=False):
+    """The commit engine.txt names here, or on main as last fetched, for a run that must not wait for this checkout to move."""
     commit = PIN.read_text(encoding="utf-8").strip()
+    if from_main:
+        said = subprocess.run(["git", "-C", str(HERE), "show", f"origin/main:./{PIN.name}"], capture_output=True, text=True, timeout=ASK_SECONDS).stdout
+        commit = said.strip() or commit
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         sys.exit(f"{PIN.name} holds no full commit id")
     return commit
@@ -54,13 +58,13 @@ def fetch(commit):
         shutil.rmtree(left, ignore_errors=True)
 
 
-def load():
+def load(from_main=False):
     """The folder the engine is imported from, first on the path."""
     own = os.environ.get("SYSTEMIZER_ENGINE")
     if own:
         folder = pathlib.Path(own).expanduser().resolve()
     else:
-        folder = CACHE / pinned()
+        folder = CACHE / pinned(from_main)
         if not folder.is_dir():
             fetch(folder.name)
     if str(folder) not in sys.path:
