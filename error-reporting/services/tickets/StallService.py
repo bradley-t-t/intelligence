@@ -312,8 +312,11 @@ def hand_off(number, given):
     answer = owner_answer(said)
     for comment in said:
         before = block(comment["body"], "hand-off") if comment["body"].startswith("HAND-OFF") else None
-        # The same change may go once more only to carry an owner's answer the earlier one did not hold.
-        if before and before["task"] == task and [e["find"] for e in before["edits"]] == [e["find"] for e in edits] \
+        # The same change (the same words found and put in) may go once more only to carry an owner's answer the
+        # earlier one did not hold. New words at the same place answer why it came back, so they are a new change.
+        if before and before["task"] == task \
+                and [(e["find"], e.get("replace") or "") for e in before["edits"]] \
+                == [(e["find"], e.get("replace") or "") for e in edits] \
                 and (before.get("answer") or not answer):
             raise Refused("this change was handed over before and came back, so read why on the ticket and take another route")
     what = {"task": task, "edits": [{"find": e["find"], "replace": e.get("replace") or ""} for e in edits],
