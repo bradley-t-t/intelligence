@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Result reading: at 6 AM and 6 PM a Claude turn reads the results no script can judge, for Job Watch's result check.
-# After it a script reads whether Systemizer's default systems still run on the Mac mini, so none of them is the one that says it works.
 set -uo pipefail
 
 ID=result-reading
@@ -41,25 +40,6 @@ TAKEN=$(python3 "$WATCH" take "$READING/verdicts.json" "$READING/asked.json") \
 echo "$TAKEN"
 # What the turn copied to look at, such as mail and chats, goes with the turn. Its verdicts are kept.
 find "$READING" -mindepth 1 -maxdepth 1 ! -name asked.json ! -name verdicts.json -exec rm -rf {} +
-
-# The Mac mini's own record of the default systems. A Mac mini that does not answer is for the machine watch to raise.
-UPKEEP=$(ssh -o BatchMode=yes -o ConnectTimeout=15 trenton-mini \
-  'cat ~/.local/share/systemizer/upkeep.json || echo "{\"folders\": {}}"' 2>/dev/null | python3 -c '
-import json, sys, time
-try:
-    folders = json.load(sys.stdin)["folders"].values()
-except (ValueError, KeyError):
-    sys.exit()
-kept = next((f for f in folders if "tick" in f and "index" in f), None)
-if kept is None:
-    print("no timer is set for them")
-elif time.time() - kept["tick"] > 86400:
-    print("their timer has not run for a day")
-else:
-    print("; ".join("%s: %s" % (name, str(job.get("said", "it keeps failing"))[:160])
-                    for name, job in sorted(kept.get("jobs", {}).items()) if job.get("fails", 0) >= 3))
-')
-[ -z "$UPKEEP" ] || fault "Systemizer's default systems no longer run well on the Mac mini: $UPKEEP"
 
 if [ "${#FAULTS[@]}" -gt 0 ]; then
   SAID=$(printf '%s; ' "${FAULTS[@]}")

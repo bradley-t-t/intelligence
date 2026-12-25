@@ -17,7 +17,7 @@ It comes from Systemizer (https://github.com/bradley-t-t/systemizer), the public
 - **The private folder** holds the systems this public repository must not name (Private systems).
 - **The skills** `/systems` and `/system` are Systemizer's, kept in its `.skills` folder and never edited on a computer. This setup adds one file, `~/.claude/skills/systems/SETUP.md`, which fetches the method at the pin, this file and the lessons.
 
-`engine.txt` names the one Systemizer commit every machine and pull request uses. Each machine fetches it once into `~/.cache/systemizer` and keeps the 3 used last, and any used in the last 3 days, because a run may still be reading it. Every change to how a chart or the page looks or works, however small, is made in Systemizer and reaches the index only when this pin moves. Nothing here adds to the page, restyles it or edits the published copy, and only Index Sync publishes it. To make one, land the change in Systemizer with `/ship`, trying it here first with `SYSTEMIZER_ENGINE=<its checkout>`. Then run `SystemDrawingService.py pin` here, and `SystemDrawingService.py install` on the Mac mini, from which the Claude sync carries the skills to every computer, and go to After every edit. `behind` counts a pin older than Systemizer's main.
+`engine.txt` names the one Systemizer commit every machine and pull request uses. Each machine fetches it once into `~/.cache/systemizer` and keeps the 3 used last, and any used in the last 3 days, because a run may still be reading it. Every change to how a chart or the page looks or works, however small, is made in Systemizer and reaches the index only when this pin moves. Nothing here adds to the page, restyles it or edits the published copy, and only Index Sync publishes it. To make one, land the change in Systemizer with `/ship`, trying it here first with `SYSTEMIZER_ENGINE=<its checkout>`. Then run `SystemDrawingService.py pin` here, and `SystemDrawingService.py install` on the Mac mini, from which the Claude sync carries the skills to every computer, and go to After every edit. `behind` counts a release newer than the pin.
 
 ## The Systems Index
 
@@ -40,9 +40,11 @@ Four more of Systemizer's defaults run on the same timer on the Mac mini, and no
 - **Use Check** (`use.txt`) looks once a day into systems that show no sign of use (Streamline).
 - **Loop Builder** (`loops.txt`) builds the loops the charts say are missing, worst first, at most two in a run and one run an hour. A second agent (`prove.txt`) that built none of them rules on each. What was done about a loop is under `loops` in `streamline.json` until it has ruled.
 
-Routine Failure Door, Owner Corrections and Skill Lessons are off under `defaults`, because this setup has its own under the same names. Systemizer's read one computer and keep their own list, and the ones here cover every machine and file tickets.
+Routine Failure Door, Owner Corrections, Skill Lessons and Result Check are off under `defaults`, because this setup has its own. Systemizer's read one computer and keep their own list, and the ones here cover every machine and file tickets (The result check).
 
-A run of one can be started by hand, as Index Sync's can: `SystemDrawingService.py upkeep <name>`, in the repository's own folder on the Mac mini. The result reading on the Pi reports a default system that has stopped or failed three times in a row, because none of them is the one that says it works.
+Systemizer's own watch, a script on an hourly timer of its own on the Mac mini, starts the upkeep again when it has been silent for two hours.
+
+A run of one can be started by hand, as Index Sync's can: `SystemDrawingService.py upkeep <name>`, in the repository's own folder on the Mac mini. The `mac-systemizer-upkeep` look on the Pi, once an hour, opens a ticket for a default system that has stopped or failed three times in a row, so a Mac mini that cannot start it again is noticed too.
 
 ## Reading an entry's files
 
@@ -186,7 +188,7 @@ python3 $S/SystemDrawingService.py build
 python3 $S/SystemDrawingService.py check
 ```
 
-Every count `check` prints but `untested` must be 0. The pull request runs the counts a change can break (`SystemDrawingService.py door`, in `.github/workflows/systems.yml`) and goes red above 0. Land the branch with `/ship`. Show the stored chart of how the system is now (Showing a chart), printed after `build`. Index Sync puts the change on the page once it has landed; the result reading reports a sync that has stopped.
+Every count `check` prints but `untested` must be 0. The pull request runs the counts a change can break (`SystemDrawingService.py door`, in `.github/workflows/systems.yml`) and goes red above 0. Land the branch with `/ship`. Show the stored chart of how the system is now (Showing a chart), printed after `build`. Index Sync puts the change on the page once it has landed; the Pi's hourly look reports a sync that has stopped.
 
 ## The counts
 
@@ -196,9 +198,9 @@ The method explains the counts Systemizer makes. `ExtensionService.py` adds thes
 - `unowned`: a job on the Pi's schedule that no entry names, whether it runs from a crontab line or from a systemd timer the owner installed. A timer the distribution ships is left out, which is read from the unit file being kept under `/lib` rather than in `/etc/systemd/system`.
 - `unclaimed`: a folder no entry's `files` names, by its own path or by something in it. It reads the Pi's home folder as it is now, and the folders in `~/.claude` and `~/.claude/state` that `caps.json` lists under `ours`, where Disk Upkeep raises any other name within the hour on every computer. Name the folder in the entry of the system that uses it, or have it archived when nothing does.
 - `misplaced`: a `pi:` path that is not on the Pi. The Pi is asked for its own files, so this is what prints when an entry names a file for one computer that is really kept on another - a Mac checkout written in for code the Pi runs. Name the checkout the job really runs from. The Pi being unreachable leaves those paths in `untested` instead.
-- `behind`: `engine.txt` names an older commit than the newest one on Systemizer's main. Run `pin`, then build and land it as after any edit. GitHub not answering leaves it in `untested`.
-- `overreach`: a Chart Review branch, `chore/chart-review-`, that changes the rules or the checks it is judged by, or sets two systems apart. The door counts it too.
+- `behind` is Systemizer's own count. Here its line is settled with `pin`, never with the update it names: run `pin`, then build and land it as after any edit.
+- `overreach` is Systemizer's own count too. `judged_by` adds `error-reporting/constants/systems` to what a review of the charts may not change.
 - `stale` also counts a `pi:crontab` job that is no longer on the schedule. `untested` also counts `pi:` paths, which `misplaced` asks the Pi for instead, and the Pi's schedule or timers when they cannot be reached.
 - `unlinked` also counts a system with a job on the Pi and no link to the Routine Failure Door.
 
-The number of missing loops is not a grade, because the judge finds more as it charts systems it has just taken on. `check` reports, under `upkeep`, a loop that was built three times and never worked and one nothing was done about for 14 days. The result reading reports a Loop Builder that has stopped or keeps failing.
+The number of missing loops is not a grade, because the judge finds more as it charts systems it has just taken on. `check` reports, under `upkeep`, a loop that was built three times and never worked and one nothing was done about for 14 days. The Pi's hourly look reports a Loop Builder that has stopped or keeps failing.

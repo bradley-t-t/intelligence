@@ -1,5 +1,5 @@
 {
-  "defaults": {"index-sync": "on", "chart-review": "on", "streamlining": "on", "use-check": "on", "loop-builder": "on", "routine-failure-door": "off", "owner-corrections": "off", "skill-lessons": "off", "computer": "ee929013", "hours": {"chart-review": 12, "loop-builder": 1}},
+  "defaults": {"index-sync": "on", "chart-review": "on", "streamlining": "on", "use-check": "on", "loop-builder": "on", "routine-failure-door": "off", "owner-corrections": "off", "skill-lessons": "off", "result-check": "off", "computer": "ee929013", "hours": {"chart-review": 12, "loop-builder": 1}},
   "_comment": "The register of systems. `SystemDrawingService.py method` explains every field and cap, and SYSTEMS.txt beside this file what only this setup adds.",
   "private": "~/.config/owner/intelligence/error-reporting/services/systems",
   "kept": "~/Archives/systems",
@@ -3367,7 +3367,7 @@
           ["gate", "Landing Check\nIt fails a pull request whose\nchart is missing or badly drawn,\nor whose system's result\nnothing looks at.", 0, 2, "gate"],
           ["index", "Systems Index\nIt is the page Systemizer makes\nby default, and Index Sync puts\neach landed change on it.", 1, 2, "part", ["error-tickets", "routine-alerts", "index-sync"]],
           ["count", "Check Count\nIts counts, such as unlinked\nsystems and a Systemizer left\nbehind, should all be 0.", 2, 2, "part"],
-          ["verdict", "Outside Watch\nTwice a day a Pi job reports a\ndefault system that stopped\nor that keeps failing.", 3, 2, "check", ["error-tickets", "routine-failure-door"]],
+          ["verdict", "Outside Watch\nEvery hour a Pi job reports a\ndefault system that stopped\nor that keeps failing.", 3, 2, "check", ["error-tickets", "routine-failure-door"]],
           ["proof", "Proof of a Comparison\nThe next pass reads each\nchart the last one edited\nbefore it is dated.", 3, 3, "check"],
           ["loops", "Loop Builder\nIt builds each loop a chart\nlacks, and a second reader\nrules on what it built.", 2, 3, "part", "loop-builder"],
           ["door", "Chat Chart Door\nA hook lets a drawn visual\ninto the chat only when\nthe owner asks, never in\nplace of a stored chart.", 1, 3, "check"],
@@ -6869,7 +6869,8 @@
           ["right", "Right Page Gate\nA page with its private systems missing, or\nfor an address nobody chose, stays here.", 1, 1, "gate"],
           ["receipt", "Receipt\nA page counts as published only once its\naddress and version come back.", 2, 1, "check"],
           ["limit", "Retry Limit\nAfter three failures in a row it tries once\na day, and the check reports it.", 3, 1, "check"],
-          ["watch", "Off-Pi Watch\nEvery hour the Pi reads the timer's record.\nA silent timer or a job that keeps failing\nopens a ticket.", 3, 2, "check", "routine-failure-door"]
+          ["watch", "Off-Pi Watch\nEvery hour the Pi reads the timer's record.\nA silent timer or a job that keeps failing\nopens a ticket.", 3, 2, "check", "routine-failure-door"],
+          ["again", "Hourly Watch\nA script on a timer of its own starts\nthis one again after two silent hours.", 2, 2, "check"]
         ],
         "edges": [
           ["edit", "behind", "Lands"],
@@ -6878,10 +6879,34 @@
           ["right", "behind>publish", "Holds", "info"],
           ["receipt", "publish", "Repeats", "info"],
           ["limit", "publish", "Slows", "info"],
-          ["watch", "compare", "Opens a ticket", "info"]
+          ["watch", "compare", "Opens a ticket", "info"],
+          ["again", "compare", "Restarts", "info"]
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-25T07:45",
+          "why": "A script on a second timer now starts the first one again when it goes silent, because a stopped timer waited for a ticket to be worked, so the index is back in step within hours.",
+          "nodes": [
+            ["edit", "Landed Edit\nA system is added, changed or\nremoved on the main branch.", 0, 0],
+            ["behind", "Unpublished Changes\nThey are edits the published\nindex does not show yet.", 1, 0, "stock"],
+            ["publish", "Publish\nThe new page replaces the old one\nat the address the owner chose.", 2, 0],
+            ["compare", "Page Check\nEvery ten minutes it looks for an\nedit since the last page went out.", 0, 1, "check"],
+            ["right", "Right Page Gate\nA page with its private systems missing, or\nfor an address nobody chose, stays here.", 1, 1, "gate"],
+            ["receipt", "Receipt\nA page counts as published only once its\naddress and version come back.", 2, 1, "check"],
+            ["limit", "Retry Limit\nAfter three failures in a row it tries once\na day, and the check reports it.", 3, 1, "check"],
+            ["watch", "Off-Pi Watch\nEvery hour the Pi reads the timer's record.\nA silent timer or a job that keeps failing\nopens a ticket.", 3, 2, "check", "routine-failure-door"]
+          ],
+          "edges": [
+            ["edit", "behind", "Lands"],
+            ["behind", "publish", "Goes out"],
+            ["compare", "behind", "Counts", "info"],
+            ["right", "behind>publish", "Holds", "info"],
+            ["receipt", "publish", "Repeats", "info"],
+            ["limit", "publish", "Slows", "info"],
+            ["watch", "compare", "Opens a ticket", "info"]
+          ]
+        },
         {
           "until": "2026-12-25",
           "why": "The Pi reads this timer's record every hour, because a stopped timer would leave the index out of date with nobody told, so a stop now opens a ticket.",
