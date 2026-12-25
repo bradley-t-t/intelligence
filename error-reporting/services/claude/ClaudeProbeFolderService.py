@@ -16,13 +16,15 @@ from ClaudeProbeMachineService import HOME, read_bytes, read_json
 from ClaudeProbeSetupListService import CLAUDE_DIR, inside
 
 CHECKER = os.path.join(CLAUDE_DIR, "skills", "conventions", "check.mjs")
-CHECKER_RENAMED = os.path.join(CLAUDE_DIR, "skills", "conventions", "ConventionsCheckService.mjs")
+CHECKER_RENAMED = os.path.join(CLAUDE_DIR, "skills", "conventions", "CheckerRunService.mjs")
 FOLDERS = ("hooks", "tools", "skills", "commands", "agents", "output-styles", "scheduled-tasks", "memory-notes")
 # Text elsewhere that starts a file in ~/.claude. A rename there would outlive the stand-in, so it is refused.
 OUTSIDE = ("Library/LaunchAgents", "bin", ".config/git", ".claude.json")
 # The checker reads the same line to leave a stand-in out of its count until the date passes.
 STAND_IN = re.compile(r"^(?:#|//) stand-in until (\d{4}-\d{2}-\d{2}): (\S+)", re.M)
 STAND_IN_LINES = 12
+# Read off the command itself: the PC wraps a hook in Git Bash, where hook_entry finds no path once arguments follow it.
+HOOK_PATH = re.compile(r"\.claude[\\/]((?:hooks|tools|skills)[\\/][^\s\"']+?\.(?:py|mjs))(?=[\s\"']|$)")
 # Longer than any session stays open: one started before a rename holds the old hook path until it ends.
 STAND_IN_DAYS = 14
 # Python exits 2 for a file that isn't there, which Claude Code reads as a refusal, so a missing target is passed over.
@@ -30,10 +32,11 @@ STAND_IN_TEXT = {
     ".py": """#!/usr/bin/env python3
 # stand-in until %(until)s: %(rel)s
 import os
-import runpy
 TARGET = os.path.join(os.path.dirname(os.path.abspath(__file__)), "%(name)s")
 if os.path.isfile(TARGET):
-    globals().update(runpy.run_path(TARGET, run_name=__name__))
+    __file__ = TARGET
+    with open(TARGET, encoding="utf-8") as code:
+        exec(compile(code.read(), TARGET, "exec"), globals())
 """,
     ".mjs": """#!/usr/bin/env node
 // stand-in until %(until)s: %(rel)s
@@ -82,6 +85,12 @@ def text_files():
     return sorted(out) + [("CLAUDE.md", os.path.join(CLAUDE_DIR, "CLAUDE.md"))]
 
 
+def hook_path(hook):
+    """The code file under ~/.claude a hook runs, or None."""
+    found = HOOK_PATH.search(hook.get("command", ""))
+    return found.group(1).replace("\\", "/") if found else None
+
+
 def follow_hooks():
     """Points each hook that runs a stand-in at the file it stands for, or drops it where the sync already added one that
     does. Returns the hooks it moved."""
@@ -90,17 +99,16 @@ def follow_hooks():
     settings, before = read_json(path), read_json(path)
     if not isinstance(settings, dict):
         return []
-    rows = [(event, group, hook, hook_entry(event, group.get("matcher"), hook))
-            for event, groups in (settings.get("hooks") or {}).items()
+    rows = [(event, group, hook, hook_path(hook)) for event, groups in (settings.get("hooks") or {}).items()
             for group in groups or [] for hook in group.get("hooks") or []]
-    stands = {entry["rel"]: stand_in(inside(entry["rel"]) or "") for _, _, _, entry in rows if entry["rel"]}
+    stands = {rel: stand_in(inside(rel) or "") for _, _, _, rel in rows if rel}
     stands = {rel: found[1] for rel, found in stands.items() if found and os.path.isfile(inside(found[1]) or "")}
     if not stands:
         return []
-    held = {entry["name"] for _, _, _, entry in rows if entry["rel"] not in stands}
+    held = {hook_entry(event, group.get("matcher"), hook)["name"] for event, group, hook, rel in rows if rel not in stands}
     moved = []
-    for event, group, hook, entry in rows:
-        rel, new = entry["rel"], stands.get(entry["rel"])
+    for event, group, hook, rel in rows:
+        new = stands.get(rel)
         if not new:
             continue
         hook["command"] = hook["command"].replace(rel, new).replace(rel.replace("/", "\\"), new.replace("/", "\\"))
@@ -122,11 +130,14 @@ def follow_hooks():
 
 
 def follow():
-    """Moves the hooks a rename left behind, then archives each stand-in whose date has passed."""
+    """Moves the hooks a rename left behind, then archives each stand-in whose date has passed and no hook runs."""
     moved, ended = follow_hooks(), []
+    held = read_json(os.path.join(CLAUDE_DIR, "settings.json"), {}) or {}
+    run = {hook_path(hook) for groups in (held.get("hooks") or {}).values()
+           for group in groups or [] for hook in group.get("hooks") or []}
     for rel, path in text_files():
         stands = stand_in(path) if rel.endswith(tuple(STAND_IN_TEXT)) else None
-        if stands and stands[0] < time.strftime("%Y-%m-%d"):
+        if stands and rel not in run and stands[0] < time.strftime("%Y-%m-%d"):
             archive(path, rel, time.strftime("%Y%m%d"))
             ended.append(rel)
     return {"moved": moved, "ended": ended}
@@ -142,8 +153,10 @@ def reworded(rel, text, pairs):
         text = re.sub(r"(?<![\w.-])(%s[/\\]+)%s(?![\w-])" % (tail, re.escape(name)), lambda m: m.group(1) + fresh, text)
         alone = re.compile(r"(?<![\w./\\-])((?:\./)?)%s(?![\w-])" % re.escape(name))
         skill = "/".join(folder.split("/")[:2]) + "/"
-        if re.search(r"[-_]", name) or (folder.startswith("skills/") and rel.startswith(skill)):
+        if re.search(r"[-_]|[a-z][A-Z]", name) or (folder.startswith("skills/") and rel.startswith(skill)):
             text = alone.sub(lambda m: m.group(1) + fresh, text)
+    for old, _ in pairs:
+        name = old.rsplit("/", 1)[1]
         still = re.compile(r"(?<![\w-])%s(?![\w-])" % re.escape(name))
         left += ["%s:%d names %s" % (rel, n, name) for n, line in enumerate(text.splitlines(), 1) if still.search(line)]
     return text, left
