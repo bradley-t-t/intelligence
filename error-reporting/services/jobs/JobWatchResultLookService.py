@@ -65,7 +65,8 @@ SYNCED_WITHIN = 4500
 
 SKILLS = r"""
 import glob, hashlib, json, os
-print(json.dumps({os.path.basename(os.path.dirname(path)): [text.count(b"\n"), hashlib.sha256(text).hexdigest()[:12]]
+print(json.dumps({os.path.basename(os.path.dirname(path)): [text.count(b"\n"), hashlib.sha256(text).hexdigest()[:12],
+                                                              os.path.getmtime(path)]
                   for path in glob.glob(os.path.expanduser("~/.claude/skills/*/SKILL.md")) for text in [open(path, "rb").read()]}))
 """
 # What the Claude account hands the Mac mini. The copy is switched off there and still kept up to date. The app keeps
@@ -76,9 +77,15 @@ held = glob.glob(os.path.expanduser("~/.claude/plugins/synced/*/sunday")) + \
     glob.glob(os.path.expanduser("~/.claude/plugins/synced/*/sunday~*"))
 held = [path for path in held if os.path.isdir(path)]
 newest = max(held, key=os.path.getmtime) if held else "missing"
-print(json.dumps({os.path.basename(os.path.dirname(path)): [text.count(b"\n"), hashlib.sha256(text).hexdigest()[:12]]
-                  for path in glob.glob(os.path.join(newest, "skills", "*", "SKILL.md")) for text in [open(path, "rb").read()]}))
+done = os.path.join(os.path.dirname(newest), ".last-complete-round")
+print(json.dumps({"round": os.path.getmtime(done) if os.path.exists(done) else 0,
+                  "skills": {os.path.basename(os.path.dirname(path)): [text.count(b"\n"), hashlib.sha256(text).hexdigest()[:12]]
+                             for path in glob.glob(os.path.join(newest, "skills", "*", "SKILL.md"))
+                             for text in [open(path, "rb").read()]}}))
 """
+# The app fetches the account's copy in rounds of its own, which have come anywhere from minutes to three hours after a
+# new commit was named. Until a round has finished since then, the account copy is not judged, for up to this long.
+ROUND_WITHIN = 21600
 CHECKOUT = os.path.expanduser("~/routine-install/intelligence")
 
 
@@ -128,10 +135,14 @@ def skills():
     mini, public = on(MINI, SKILLS), {}
     for path in glob.glob(os.path.join(CHECKOUT, ".skills", "*", "SKILL.txt")):
         with open(path, "rb") as handle:
-            public[os.path.basename(os.path.dirname(path))] = handle.read().count(b"\n")
-    held = {"the Mac mini": mini, "the Claude account": on(MINI, ACCOUNT)}
-    copies = {name: " ".join("%s:%d" % (skill, facts[0]) for skill, facts in sorted(had.items())) for name, had in held.items()}
-    out = {"the copies of the skills": dict(copies, GitHub=" ".join("%s:%d" % one for one in sorted(public.items())))}
+            public[os.path.basename(os.path.dirname(path))] = [handle.read().count(b"\n")]
+    held = {"the Mac mini": mini, "GitHub": public}
+    if account_judged(account := on(MINI, ACCOUNT)):
+        held["the Claude account"] = account["skills"]
+    # A skill the Mac mini changed since the hourly copy has not reached GitHub or the account yet.
+    leave = {skill for skill, facts in mini.items() if time.time() - facts[2] < SYNCED_WITHIN}
+    out = {"the copies of the skills": {name: " ".join("%s:%d" % (skill, facts[0]) for skill, facts in sorted(had.items())
+                                                       if skill not in leave) for name, had in held.items()}}
     with open(os.path.join(CHECKOUT, "error-reporting/services/systems/engine.txt")) as handle:
         pin = handle.read().strip()
     for name in ("system", "systems"):
@@ -142,6 +153,15 @@ def skills():
         out["the /%s skill" % name] = {"the Mac mini": (mini.get(name) or [0, "missing"])[1],
                                        "Systemizer": hashlib.sha256(done.stdout).hexdigest()[:12]}
     return out
+
+
+def account_judged(account):
+    """Whether the app has finished a round since main named the commit the account loads, or should have by now."""
+    with open(os.path.join(CHECKOUT, ".claude-plugin/marketplace.json")) as handle:
+        pinned = json.load(handle)["plugins"][0]["source"]["sha"]
+    date = gh("api", "repos/bradley-t-t/intelligence/commits/%s" % pinned)["commit"]["committer"]["date"]
+    named = datetime.datetime.fromisoformat(date.replace("Z", "+00:00")).timestamp()
+    return account["round"] > named or time.time() - named > ROUND_WITHIN
 
 
 def space(conf):
