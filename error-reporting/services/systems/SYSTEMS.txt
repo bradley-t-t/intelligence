@@ -123,7 +123,7 @@ where the name is a slug, `overview`, or a file name in `drawings/prior`, and se
 - Never draw a system's chart by hand, unasked: not a design, a proposal, a part of a system or a system with no entry. Say those in words. A chart is shown only once the entry it comes from exists. A visual the owner's own latest message asks for may be drawn, unless that message names a system with an entry or asks for the Systems Index, and then only the stored chart goes in.
 - Show nothing beside it that no system holds and the owner did not ask for: no extra diagram, graph or picture.
 - The chart comes out of `SystemDrawingService.py` already worded and colored by this file, and it reads the same in the chat as on the page.
-- The hook `~/.claude/hooks/stored-charts-only.py`, on both Macs, the Pi and the PC, guards the chat's drawing tools. It sends a stored chart back to go in as a PNG, and lets in a visual the owner's latest message asks for. It refuses a drawn one when that message names a system with an entry or asks for the Systems Index, unless the message says it wants something other than the stored chart.
+- The hook `~/.claude/hooks/StoredChartsOnlyService.py`, on both Macs, the Pi and the PC, guards the chat's drawing tools. It sends a stored chart back to go in as a PNG, and lets in a visual the owner's latest message asks for. It refuses a drawn one when that message names a system with an entry or asks for the Systems Index, unless the message says it wants something other than the stored chart.
 
 ## Understand
 

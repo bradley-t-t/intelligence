@@ -55,7 +55,7 @@ def mark(*patterns):
         text += os.path.basename(path) + open(path, encoding="utf-8").read().replace("\r\n", "\n")
     return hashlib.sha256(text.encode()).hexdigest()[:12]
 disk = shutil.disk_usage(home)
-print(json.dumps({"the reply style": mark(("output-styles", "*.md")), "the finish check": mark(("hooks", "finish-loop.py")),
+print(json.dumps({"the reply style": mark(("output-styles", "*.md")), "the finish check": mark(("hooks", "FinishLoopService.py")),
                   "the memory notes": mark(("memory-notes", "*.md")), "free": round(100 * disk.free / disk.total)}))
 """
 

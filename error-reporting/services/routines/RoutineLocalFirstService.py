@@ -36,7 +36,7 @@ LEDGER = HOME + "/routine-usage/local-first.jsonl"
 # The ledger keeps this many turns, about a month of every routine.
 LEDGER_LINES = 6000
 TRIES = HOME + "/routine-logs/local-first"
-LOCUST = HOME + "/.claude/skills/locust/locust.py"
+LOCUST = HOME + "/.claude/skills/locust/LocustService.py"
 # A local try gets this long, or this share of the time left before ROUTINE_DEADLINE_EPOCH, so Claude still
 # has most of the run's time when it takes over.
 LOCAL_SECONDS = int(os.environ.get("LOCAL_FIRST_SECONDS", "900"))

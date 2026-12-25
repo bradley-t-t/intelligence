@@ -8,7 +8,7 @@ import subprocess
 import RoutineReviewStateService as review_state
 from RoutineReviewStateService import HOME, USAGE_DAILY, records, sh
 
-# One line a run of the local model's workers, kept by locust.py: questions about long text, and lists of edits.
+# One line a run of the local model's workers, kept by LocustService.py: questions about long text, and lists of edits.
 LOCUST_RUNS = [HOME + "/Locust/asks.jsonl", HOME + "/Locust/history.jsonl"]
 CUT_TITLE = "Local Model Swarm: worker reads cut short"
 CUT_MAX, CUT_CLEAN_RUNS = 1, 5      # one cut read a day is a blip; a clean day needs this many reads to count

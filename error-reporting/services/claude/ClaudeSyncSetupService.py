@@ -25,9 +25,9 @@ from ClaudeSyncStateService import SETUP_SIDES, SIDES, load
 LIST_LINES = 40
 # The Finish Loop hook's settings lines. Raised when missing anywhere: a line lost on the Mac mini would
 # otherwise be copied out as the truth.
-REQUIRED_HOOKS = ("hook:Stop::finish-loop.py", "hook:SessionStart::finish-loop.py",
-                  "hook:PreToolUse:mcp__ccd_turn__wrap_up:finish-loop.py",
-                  "hook:MessageDisplay::finish-loop.py", "hook:UserPromptSubmit::finish-loop.py")
+REQUIRED_HOOKS = ("hook:Stop::FinishLoopService.py", "hook:SessionStart::FinishLoopService.py",
+                  "hook:PreToolUse:mcp__ccd_turn__wrap_up:FinishLoopService.py",
+                  "hook:MessageDisplay::FinishLoopService.py", "hook:UserPromptSubmit::FinishLoopService.py")
 
 
 def units(listing, shared):

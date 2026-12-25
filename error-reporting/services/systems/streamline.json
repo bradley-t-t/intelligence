@@ -25,7 +25,7 @@
       "answer": "keep",
       "why": "The shared files belong to the setup sync, which copies the Finish Loop's hook to each computer and restores its settings lines when one goes missing. Only the hook itself does the Finish Loop's job, so nothing runs twice.",
       "read": [
-        "~/.claude/hooks/finish-loop.py",
+        "~/.claude/hooks/FinishLoopService.py",
         "intelligence:error-reporting/services/claude/ClaudeSyncSetupService.py",
         "intelligence:error-reporting/services/claude/ClaudeProbeHookService.py"
       ],
@@ -57,7 +57,7 @@
       "why": "One system does small tasks on the local model, the other counts what every routine used, the local model included. The shared files are that one counter, which runs once for both.",
       "read": [
         "intelligence:error-reporting/services/usage/UsageCountLocalModelService.py",
-        "~/.claude/hooks/routine-locust.py"
+        "~/.claude/hooks/RoutineLocustService.py"
       ],
       "on": "2026-12-24"
     },

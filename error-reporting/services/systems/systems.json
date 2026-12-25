@@ -1677,7 +1677,7 @@
       "goal": "Make every turn where the owner asked for work end with nothing left open, so the owner never has to ask twice, never push a turn into work the owner did not ask for, and never give the owner the same reply twice.",
       "stock": "Open work is every unfinished step of work the owner asked for in a turn, and any words in that turn's closing message that leave the work for later. A turn where the owner only asked a question has none. The system tries to have none when a turn ends.",
       "keep": "low",
-      "files": ["~/.claude/hooks/finish-loop.py", "~/.claude/settings.json", "~/.claude/state/finish-loop/", "intelligence:error-reporting/services/claude/ClaudeSyncService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSkillListService.py", "intelligence:error-reporting/services/claude/ClaudeSyncAppService.py", "intelligence:error-reporting/services/claude/ClaudeSyncEditService.py", "intelligence:error-reporting/services/claude/ClaudeSyncMainService.py", "intelligence:error-reporting/services/claude/ClaudeSyncRemoteService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSetupService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSkipService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSourceService.py", "intelligence:error-reporting/services/claude/ClaudeSyncStateService.py", "intelligence:error-reporting/services/claude/ClaudeProbeApplyService.py", "intelligence:error-reporting/services/claude/ClaudeProbeArchiveService.py", "intelligence:error-reporting/services/claude/ClaudeProbeConnectorService.py", "intelligence:error-reporting/services/claude/ClaudeProbeHookService.py", "intelligence:error-reporting/services/claude/ClaudeProbeHookWriteService.py", "intelligence:error-reporting/services/claude/ClaudeProbeLoginService.py", "intelligence:error-reporting/services/claude/ClaudeProbeMachineService.py", "intelligence:error-reporting/services/claude/ClaudeProbeRestartService.py", "intelligence:error-reporting/services/claude/ClaudeProbeSetupListService.py", "intelligence:error-reporting/services/claude/ClaudeProbeSetupWriteService.py", "intelligence:error-reporting/constants/claude/skip.txt", "intelligence:error-reporting/services/systems/RepeatService.py"],
+      "files": ["~/.claude/hooks/FinishLoopService.py", "~/.claude/settings.json", "~/.claude/state/finish-loop/", "intelligence:error-reporting/services/claude/ClaudeSyncService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSkillListService.py", "intelligence:error-reporting/services/claude/ClaudeSyncAppService.py", "intelligence:error-reporting/services/claude/ClaudeSyncEditService.py", "intelligence:error-reporting/services/claude/ClaudeSyncMainService.py", "intelligence:error-reporting/services/claude/ClaudeSyncRemoteService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSetupService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSkipService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSourceService.py", "intelligence:error-reporting/services/claude/ClaudeSyncStateService.py", "intelligence:error-reporting/services/claude/ClaudeProbeApplyService.py", "intelligence:error-reporting/services/claude/ClaudeProbeArchiveService.py", "intelligence:error-reporting/services/claude/ClaudeProbeConnectorService.py", "intelligence:error-reporting/services/claude/ClaudeProbeHookService.py", "intelligence:error-reporting/services/claude/ClaudeProbeHookWriteService.py", "intelligence:error-reporting/services/claude/ClaudeProbeLoginService.py", "intelligence:error-reporting/services/claude/ClaudeProbeMachineService.py", "intelligence:error-reporting/services/claude/ClaudeProbeRestartService.py", "intelligence:error-reporting/services/claude/ClaudeProbeSetupListService.py", "intelligence:error-reporting/services/claude/ClaudeProbeSetupWriteService.py", "intelligence:error-reporting/constants/claude/skip.txt", "intelligence:error-reporting/services/systems/RepeatService.py"],
       "apart": [
         ["systems-directory", "The repeat count sits in the same folder as the index and never reads or changes it."]
       ],
@@ -1836,7 +1836,7 @@
       "goal": "Keep every chat in the Claude app named in the owner's style for what it is about now, so the owner can find any chat by its name.",
       "stock": "A wrong name is a chat the owner uses in the Claude app whose name breaks the owner's style or no longer says what the chat is about. A name the owner typed and a scheduled run's name are never counted. The system wants none.",
       "keep": "low",
-      "files": ["~/.claude/hooks/session-names.py", "~/.claude/state/session-names/ (made by a run)", "~/.claude/CLAUDE.md", "the four session-names lines in ~/.claude/settings.json", "intelligence:error-reporting/constants/claude/skip.txt"],
+      "files": ["~/.claude/hooks/SessionNamesService.py", "~/.claude/state/session-names/ (made by a run)", "~/.claude/CLAUDE.md", "the four session-names lines in ~/.claude/settings.json", "intelligence:error-reporting/constants/claude/skip.txt"],
       "checked": "2026-12-24",
       "now": {
         "nodes": [
@@ -2010,7 +2010,7 @@
       "goal": "Keep every repo, and the Claude folder on every computer, to the same standard, so a file is always where the owner expects it, is named for what it is, and holds nothing the standard rules out.",
       "stock": "A break is a file, a name, a comment, a line of an MD file or a piece of shared state that the standard in the skill does not allow, such as a file in the wrong folder, code over 500 lines, a site address that redirects or a saved value that two things can overwrite at once. The system tries to have none in any of the owner's repos, or in the Claude folder on either Mac, the Pi or the PC.",
       "keep": "low",
-      "files": ["~/.claude/skills/conventions/", "TaylorURL/.github:ship/services/conventions/", "TaylorURL/.github:ship/utils/conventions/", "~/.claude/skills/orchestrate/pi.md", "intelligence:error-reporting/services/ship/SHIP.txt", "intelligence:error-reporting/services/conventions/ConventionsRecountService.py", "pi:crontab conventions-recount", "intelligence:error-reporting/services/conventions/ClaudeFolderCountService.py", "intelligence:error-reporting/services/conventions/claude-folder-conventions-run.sh", "intelligence:error-reporting/services/claude/ClaudeProbeFolderService.py", "~/.claude/skills/conventions/setup.json", "pi:~/routine-logs/claude-folder-conventions.json (made by a run)", "intelligence:error-reporting/services/conventions/StalledRunsService.py", "pi:crontab stalled-runs", "pi:~/routine-logs/conventions-recount.json (made by a run)", "the .conventions folder at the top of every repo under the standard: its settings, run log and logbook"],
+      "files": ["~/.claude/skills/conventions/", "TaylorURL/.github:ship/services/conventions/", "TaylorURL/.github:ship/utils/conventions/", "~/.claude/skills/orchestrate/pi.md", "intelligence:error-reporting/services/ship/SHIP.txt", "intelligence:error-reporting/services/conventions/ConventionsRecountService.py", "pi:crontab conventions-recount", "intelligence:error-reporting/services/conventions/ClaudeFolderCountService.py", "intelligence:error-reporting/services/conventions/claude-folder-conventions-run.sh", "intelligence:error-reporting/services/claude/ClaudeProbeFolderService.py", "~/.claude/skills/conventions/setup.json", "~/.claude/hooks/ClaudeFolderDoorService.py", "pi:~/routine-logs/claude-folder-conventions.json (made by a run)", "intelligence:error-reporting/services/conventions/StalledRunsService.py", "pi:crontab stalled-runs", "pi:~/routine-logs/conventions-recount.json (made by a run)", "the .conventions folder at the top of every repo under the standard: its settings, run log and logbook"],
       "checked": "2026-12-24",
       "now": {
         "nodes": [
@@ -2029,6 +2029,7 @@
           ["kept", "Runs Kept on Purpose\nA keep.md holds a run off the\nstalled check for 14 days,\nthen it is ticketed again.", 0, 0, "check"],
           ["log", "The Run Log\nEach repo keeps what its last\nrun read, so the next one\nreads only what changed.", 2, 3],
           ["folders", "Claude Folder Count\nEach hour it counts the Claude\nfolder on both Macs, the Pi and\nthe PC, and tickets any break.", 0, 3, "check", ["claude-setup-sync", "routine-failure-door", "error-tickets"]],
+          ["guard", "The Write Door\nOn every computer a hook refuses\na new code file in a Claude\nfolder that breaks the standard.", 1, 4, "gate"],
           ["fixlog", "Log Spot-Check\nEach run rereads files the log passed\nbefore it may be logged, and a break\nfound puts the file back.", 3, 3, "check"]
         ],
         "edges": [
@@ -2047,6 +2048,7 @@
           ["stalled", "run", "Opens a ticket", "info"],
           ["kept", "stalled", "Holds a run back", "info"],
           ["door", "new>out", "Refuses", "info"],
+          ["guard", "new>out", "Refuses", "info"],
           ["rev", "run>zero", "Sends back", "info"],
           ["log", "run", "Is read first", "info"],
           ["run", "log", "Records", "info"],
@@ -2181,7 +2183,7 @@
       "goal": "Turn an existing website into a better one in the direction the owner picks from working examples, asking the owner only once and losing nothing the site already does.",
       "stock": "A page still to redesign is a page of a site the owner started a redesign on that does not yet match the version the owner chose and is not live. Each one should pass through.",
       "keep": "moving",
-      "files": ["~/.claude/skills/redesign/", "~/.claude/state/redesign/ (made by a run)", "~/.claude/hooks/redesign-lessons.py", "the redesign-lessons line in ~/.claude/settings.json"],
+      "files": ["~/.claude/skills/redesign/", "~/.claude/state/redesign/ (made by a run)", "~/.claude/hooks/RedesignLessonsService.py", "the redesign-lessons line in ~/.claude/settings.json"],
       "checked": "2026-12-24",
       "now": {
         "nodes": [
@@ -2407,7 +2409,7 @@
       "goal": "Get small tasks and long reading done on the owner's own computer instead of on Claude usage, for every routine that can use it and every session the owner asks to, with whoever started the work reading each result before it counts.",
       "stock": "An open task is one small piece of work given to the swarm whose result the session has not taken yet. Each one should pass through, either taken, replaced by a smaller task or reported as not done.",
       "keep": "moving",
-      "files": ["~/.claude/skills/locust/", "~/Locust/ (made by a run)", "intelligence:error-reporting/constants/disks/caps.json", "llama.cpp on the PC, which serves Muse Glimmer at 127.0.0.1:10100", "~/.claude/hooks/routine-locust.py", "intelligence:error-reporting/services/usage/UsageCountService.py", "intelligence:error-reporting/services/usage/UsageCountCloudService.py", "intelligence:error-reporting/services/usage/UsageCountLedgerService.py", "intelligence:error-reporting/services/usage/UsageCountLimitService.py", "intelligence:error-reporting/services/usage/UsageCountLocalModelService.py", "intelligence:error-reporting/services/usage/UsageCountOwnerService.py", "intelligence:error-reporting/services/usage/UsageCountScanService.py"],
+      "files": ["~/.claude/skills/locust/", "~/Locust/ (made by a run)", "intelligence:error-reporting/constants/disks/caps.json", "llama.cpp on the PC, which serves Muse Glimmer at 127.0.0.1:10100", "~/.claude/hooks/RoutineLocustService.py", "intelligence:error-reporting/services/usage/UsageCountService.py", "intelligence:error-reporting/services/usage/UsageCountCloudService.py", "intelligence:error-reporting/services/usage/UsageCountLedgerService.py", "intelligence:error-reporting/services/usage/UsageCountLimitService.py", "intelligence:error-reporting/services/usage/UsageCountLocalModelService.py", "intelligence:error-reporting/services/usage/UsageCountOwnerService.py", "intelligence:error-reporting/services/usage/UsageCountScanService.py"],
       "checked": "2026-12-24",
       "now": {
         "nodes": [
@@ -2565,7 +2567,7 @@
       "goal": "Let several agents work at the same time without two of them changing the same file unaware of each other.",
       "stock": "An agent at work is a Claude session or helper that is running now, counted with the files it is changing. Many may run at once, but never two on the same file.",
       "keep": "moving",
-      "files": ["~/.claude/CLAUDE.md", "~/.claude/hooks/block-computer-use.py", "~/.claude/hooks/no-timed-waits.py", "~/.claude/state/no-timed-waits/ (made by a run)", "pi:~/.claude/state/no-timed-waits/blocks.log (made by a run)", "intelligence:error-reporting/services/routines/WaitGuardCountService.py", "pi:crontab wait-guard-count", "~/.claude/skills/orchestrate/", "intelligence:error-reporting/services/ship/", "TaylorURL/.github:ship/undone.sh", "~/.claude/skills/conventions/", "~/.claude/projects/-Users-trentbtaylor-mini/memory/twenty-four-agents-at-once.md", "~/.claude/projects/-Users-trentbtaylor-mini/memory/no-timed-waits.md"],
+      "files": ["~/.claude/CLAUDE.md", "~/.claude/hooks/BlockComputerUseService.py", "~/.claude/hooks/NoTimedWaitsService.py", "~/.claude/state/no-timed-waits/ (made by a run)", "pi:~/.claude/state/no-timed-waits/blocks.log (made by a run)", "intelligence:error-reporting/services/routines/WaitGuardCountService.py", "pi:crontab wait-guard-count", "~/.claude/skills/orchestrate/", "intelligence:error-reporting/services/ship/", "TaylorURL/.github:ship/undone.sh", "~/.claude/skills/conventions/", "~/.claude/projects/-Users-trentbtaylor-mini/memory/twenty-four-agents-at-once.md", "~/.claude/projects/-Users-trentbtaylor-mini/memory/no-timed-waits.md"],
       "checked": "2026-12-24",
       "now": {
         "nodes": [
@@ -3280,7 +3282,7 @@
       "goal": "Keep one true chart and one plain goal for every system that runs more than once, show only those charts in the chat, show how the systems connect, and keep the Systems Index page showing all of it.",
       "stock": "The charts and links are one stored chart for each system and every link between two of them, all kept in systems.json and drawn into drawings/. Each one should match the real files.",
       "keep": "moving",
-      "files": ["intelligence:error-reporting/services/systems/", "systemizer:systemizer/", "~/.cache/systemizer/ (made by a run)", "intelligence:error-reporting/constants/systems/systems-judge.prompt.txt", "~/.claude/skills/systems/SKILL.md", "~/.claude/skills/systems/SETUP.md", "~/.claude/skills/system/SKILL.md", "~/.claude/CLAUDE.md", "~/.claude/hooks/stored-charts-only.py", "pi:crontab systems-drawings-check", "intelligence:.github/workflows/systems.yml",
+      "files": ["intelligence:error-reporting/services/systems/", "systemizer:systemizer/", "~/.cache/systemizer/ (made by a run)", "intelligence:error-reporting/constants/systems/systems-judge.prompt.txt", "~/.claude/skills/systems/SKILL.md", "~/.claude/skills/systems/SETUP.md", "~/.claude/skills/system/SKILL.md", "~/.claude/CLAUDE.md", "~/.claude/hooks/StoredChartsOnlyService.py", "pi:crontab systems-drawings-check", "intelligence:.github/workflows/systems.yml",
         "intelligence:error-reporting/constants/systems/result-reader.prompt.txt"
       ],
       "checked": "2026-12-24",
@@ -5298,7 +5300,7 @@
       "goal": "Keep every database you own quick, built to one standard, and free of tables, indexes and rows nobody uses.",
       "stock": "A storage fault is one thing in a database, or in code that reads it, that breaks the storage standard: a foreign key with no index, a slow query, a query for whole rows, a wrong name or column, a table or index unused for 90 days, or a row kept past its time. The system wants none.",
       "keep": "low",
-      "files": ["the TaylorURL Supabase project's pg_cron jobs analytics-presence-prune, analytics-sample-live and prune-cron-job-run-details", "the Smyrna Tools Supabase project's pg_cron jobs prune-cron-run-log, vacuum-maintenance-logs and vacuum-http-response-log", "the Speedway 146 Supabase project's pg_cron job prune-cron-job-run-details", "intelligence:error-reporting/services/storage/", "intelligence:error-reporting/constants/storage/", "pi:crontab storage-upkeep", "pi:~/storage-upkeep/state.json", "~/.claude/hooks/storage-door.py", "TaylorURL/.github:ship/rows.mjs"],
+      "files": ["the TaylorURL Supabase project's pg_cron jobs analytics-presence-prune, analytics-sample-live and prune-cron-job-run-details", "the Smyrna Tools Supabase project's pg_cron jobs prune-cron-run-log, vacuum-maintenance-logs and vacuum-http-response-log", "the Speedway 146 Supabase project's pg_cron job prune-cron-job-run-details", "intelligence:error-reporting/services/storage/", "intelligence:error-reporting/constants/storage/", "pi:crontab storage-upkeep", "pi:~/storage-upkeep/state.json", "~/.claude/hooks/StorageDoorService.py", "TaylorURL/.github:ship/rows.mjs"],
       "checked": "2026-12-24",
       "now": {
         "nodes": [
@@ -6192,7 +6194,7 @@
       "goal": "Open work email and work websites only in Claude in Chrome on the work desktop, open nothing else in that desktop's Chrome, and never touch Microsoft Teams.",
       "stock": "A stray work visit is a work site opened somewhere other than Claude in Chrome on the work desktop, any other site opened in that desktop's Chrome, or Microsoft Teams opened or searched anywhere. The system wants none.",
       "keep": "low",
-      "files": ["~/.claude/hooks/work-in-work-chrome.py", "the work Chrome look-back script in the systems folder, which the owner corrections job runs each night", "the work-in-work-chrome line in ~/.claude/settings.json", "~/.claude/CLAUDE.md"],
+      "files": ["~/.claude/hooks/WorkInWorkChromeService.py", "the work Chrome look-back script in the systems folder, which the owner corrections job runs each night", "the work-in-work-chrome line in ~/.claude/settings.json", "~/.claude/CLAUDE.md"],
       "checked": "2026-12-24",
       "now": {
         "nodes": [
@@ -6444,7 +6446,7 @@
       "goal": "Show how far each long chat session has got and raise one that runs past its time budget without finishing a step, so the owner never has to ask a session whether it is done.",
       "stock": "An overdue session is a chat session on the Pi, the Mac mini or the MacBook still working in a turn that started more than 4 hours ago, with no step on its task list finished in the last hour. The system wants none.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/claude/SessionOverdueService.py", "pi:~/bin/session-overdue.py", "the Overdue sessions step in the Claude sync job's run script", "pi:~/routine-logs/session-overdue-latest.log (made by a run)", "~/.claude/hooks/overdue-wrap.py", "the overdue-wrap line in ~/.claude/settings.json", "~/.cache/session-overdue/ (made by a run)"],
+      "files": ["intelligence:error-reporting/services/claude/SessionOverdueService.py", "pi:~/bin/session-overdue.py", "the Overdue sessions step in the Claude sync job's run script", "pi:~/routine-logs/session-overdue-latest.log (made by a run)", "~/.claude/hooks/OverdueWrapService.py", "the overdue-wrap line in ~/.claude/settings.json", "~/.cache/session-overdue/ (made by a run)"],
       "checked": "2026-12-24",
       "now": {
         "nodes": [
