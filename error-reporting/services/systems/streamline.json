@@ -163,6 +163,29 @@
         "error-reporting/services/systems/systems-judge-run.sh"
       ],
       "on": "2026-12-25"
+    },
+    "copy:client-work+sales-pipeline": {
+      "seen": "bfdc96467888",
+      "answer": "keep",
+      "why": "The two run scripts come from one routine template and the two collectors share one transcript-reading loop, but they manage different stocks (open client requests and leads), run on different machines (the Mac collector is standard-library only) and read different sources. Nothing is done twice.",
+      "read": [
+        "error-reporting/services/clientwork/client-work-run.sh",
+        "error-reporting/services/pipeline/pipeline-run.sh",
+        "error-reporting/services/clientwork/ClientWorkMacService.py",
+        "error-reporting/services/pipeline/PipelineCollectService.py"
+      ],
+      "on": "2026-12-24"
+    },
+    "goal:repo-upkeep+ship": {
+      "seen": "714088c9037f",
+      "answer": "keep",
+      "why": "Ship lands finished work on main and proves it live; Repo Upkeep keeps each repo on the standard (dead branches, ci.yml drift, About boxes, profile README). They meet at stranded branches from two sides and are linked box to box. Repo Upkeep is also running now.",
+      "read": [
+        "error-reporting/services/systems/systems.json",
+        "error-reporting/services/ship/",
+        "error-reporting/services/repos/"
+      ],
+      "on": "2026-12-24"
     }
   },
   "use": {
