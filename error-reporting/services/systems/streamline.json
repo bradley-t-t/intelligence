@@ -166,16 +166,16 @@
       "on": "2026-12-25"
     },
     "copy:client-work+sales-pipeline": {
-      "seen": "bfdc96467888",
+      "seen": "48cc1b2c667f",
       "answer": "keep",
-      "why": "The two run scripts come from one routine template and the two collectors share one transcript-reading loop, but they manage different stocks (open client requests and leads), run on different machines (the Mac collector is standard-library only) and read different sources. Nothing is done twice.",
+      "why": "The two run scripts share one routine template, and the two collectors share one transcript-reading loop. They manage different stocks, open client requests and leads. They run on different machines and read different sources. Nothing is done twice.",
       "read": [
         "error-reporting/services/clientwork/client-work-run.sh",
         "error-reporting/services/pipeline/pipeline-run.sh",
         "error-reporting/services/clientwork/ClientWorkMacService.py",
         "error-reporting/services/pipeline/PipelineCollectService.py"
       ],
-      "on": "2026-12-24"
+      "on": "2026-12-25"
     },
     "goal:repo-upkeep+ship": {
       "seen": "714088c9037f",
