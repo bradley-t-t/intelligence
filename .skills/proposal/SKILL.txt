@@ -95,7 +95,7 @@ Before every build, read the earlier sheets through the same connection (skip
 this without it): `select status, paid_at, good_until, items, addons,
 paid_addons from public.proposals;`. `addons` is what a sheet offered and
 `paid_addons` the add-ons the client ticked and paid for. Write the answer to
-the scratchpad as it came and run `python3 -B scripts/build.py --past <file>`.
+the scratchpad as it came and run `python3 -B scripts/ProposalBuildService.py --past <file>`.
 It prints a few lines: how many are paid, open and expired unpaid (open past
 `good_until`), the services on paid sheets, each add-on offered and paid, and
 those never paid. Pass them on. It only reads; no price comes from it. A failed
@@ -216,7 +216,7 @@ shape.
 1. Print the statement that saves the sheet as the client's profile:
 
    ```bash
-   ~/.claude/skills/proposal/scripts/build.py <spec.json> --save-sql
+   ~/.claude/skills/proposal/scripts/ProposalBuildService.py <spec.json> --save-sql
    ```
 
 2. Run exactly what it printed through the Supabase connection's SQL tool on
@@ -227,7 +227,7 @@ shape.
 3. Build the sheet with the key:
 
    ```bash
-   ~/.claude/skills/proposal/scripts/build.py <spec.json> --key <key>
+   ~/.claude/skills/proposal/scripts/ProposalBuildService.py <spec.json> --key <key>
    ```
 
    It asks the live site for the profile first. The QR code and the clickable
