@@ -10,7 +10,7 @@
     ["Claude Code", ["Claude Setup", "All Repos"]],
     ["Machines and Routines", ["Routines", "The Machines", "Sunday"]],
     ["Company and Clients", ["TaylorURL"]],
-    ["Personal", ["OneTickBot", "iCloud Mail"]],
+    ["Personal", ["OneTickBot", "Syntax", "iCloud Mail"]],
     ["Systemizer", ["Upkeep"]]
   ],
   "overview": {
@@ -3773,6 +3773,49 @@
           ]
         }
       ]
+    },
+    {
+      "slug": "syntax-providers",
+      "name": "Syntax Compatibility",
+      "project": "Syntax",
+      "goal": "Keep every AI setting Syntax offers one the service takes today, and release a fix by itself when a service changes.",
+      "stock": "A setting is out of step when Syntax offers it and the service refuses it, or the service takes it and Syntax does not offer it. The system tries to have none.",
+      "keep": "low",
+      "files": ["intelligence:error-reporting/services/syntax/", "intelligence:error-reporting/constants/syntax/", "pi:~/syntax-providers/accepted.json", "pi:~/syntax-providers/seen", "pi:~/syntax-providers/state.json", "pi:crontab syntax-providers"],
+      "checked": "2026-12-24",
+      "now": {
+        "nodes": [
+          ["pages", "What the Services Say\nThe pages, model lists and\ncommands of every service\nSyntax can talk to.", 0, 1],
+          ["out", "Settings Out of Step\nSyntax offers what a service\nrefuses, or lacks what it takes.", 1, 1, "stock"],
+          ["fix", "Repair Turn\nA Claude turn changes the settings\nin Syntax and nothing else. It\ncannot touch the list.", 2, 1],
+          ["live", "Released Syntax\nA new version is on GitHub, and\nevery copy updates itself.", 3, 1],
+          ["read", "Nightly Reading\nIt compares every page with the\nlast one dealt with. No change\nmeans no Claude turn.", 0, 0],
+          ["list", "Accepted List\nA separate Claude turn writes down\nwhat each service takes, from the\npages alone.", 1, 0, "check"],
+          ["trial", "Trial\nThe built app tries every setting on\na stand-in that refuses what the\nlist rules out.", 2, 0, "gate"],
+          ["used", "Refused in Use\nSyntax notes each setting a real\nservice refused on the owner's\nMacs, and it is read nightly.", 3, 0, "check"],
+          ["dark", "Unreadable Page\nA page that is gone or has lost half\nits lines for three days is raised.", 0, 2, "check"],
+          ["proof", "Page Proof\nA third turn must quote the line that\nproves each disagreement, and the\nscript finds it on the page.", 3, 2, "gate"],
+          ["bounds", "Closed Files\nA change outside the settings files,\nor one that adds an address or a\nprogram, is not released.", 2, 2, "gate"],
+          ["door", "Failure Door\nA change that three nights could not\nsettle, or one beyond the settings,\nopens a ticket.", 1, 2, "check", "routine-failure-door"]
+        ],
+        "edges": [
+          ["pages", "out", "Adds"],
+          ["out", "fix", "Is settled"],
+          ["fix", "live", "Releases"],
+          ["pages", "read", "Is read", "info"],
+          ["read", "list", "Starts", "info"],
+          ["list", "out", "Counts", "info"],
+          ["list", "trial", "Sets the rules", "info"],
+          ["trial", "fix>live", "Refuses", "info"],
+          ["bounds", "fix>live", "Refuses", "info"],
+          ["proof", "out>fix", "Holds", "info"],
+          ["live", "used", "Is refused", "info"],
+          ["used", "out", "Adds back", "info"],
+          ["dark", "pages", "Raises", "info"],
+          ["out", "door", "Fails", "info"],
+          ["door", "fix", "Repairs", "info"]
+        ]
+      }
     },
     {
       "slug": "onetickbot-update",
