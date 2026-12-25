@@ -5,7 +5,7 @@ turn can rule on each message, and checks the turn's rulings against GitHub.
   collect <dir>   writes messages.json, the messages no run has ruled on, and prints "waiting: N"
   check <dir>     reads rulings.json beside it, keeps the good rulings and prints "unruled: N"
   try <dir>       the same count, keeping nothing
-  recent          prints the rulings that opened a ticket, for the systems judge
+  recent          prints the rulings that opened a ticket, for Chart Review
 
 A message is read until a ruling is kept for it, so a computer that was asleep is caught up on the next
 run. The turn's word is not taken for anything: a ruling that names a ticket counts only if the ticket
@@ -21,7 +21,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import SystemRegistryService as register  # noqa: E402
-STATE = os.environ.get("CORRECTIONS_STATE", os.path.expanduser("~/systems-judge/corrections.jsonl"))
+STATE = os.environ.get("CORRECTIONS_STATE", os.path.expanduser("~/owner-corrections/corrections.jsonl"))
 REPO = "bradley-t-t/intelligence"
 LOOKBACK = 7    # days of chats read each run
 KEEP = 21       # days a ruling is kept; longer than LOOKBACK, or a message would be ruled on twice

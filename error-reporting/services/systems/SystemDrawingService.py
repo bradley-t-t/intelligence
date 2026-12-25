@@ -29,12 +29,10 @@ import SystemEngineService as engine
 engine.load(from_main=sys.argv[1:2] == ["upkeep"])
 
 from systemizer.__main__ import main  # noqa: E402
-# RoutineResultService.py and systems-judge-run.sh import charts_and_dates from this file.
-from systemizer.services.registers.SystemChangeService import charts_and_dates  # noqa: E402, F401
 
 # What this command calls them -> what the engine does.
 COMMANDS = {"chat": "svg", **{name: name for name in ("method", "judge", "build", "check", "door", "png", "page", "list", "hints", "streamline", "connector", "upkeep", "use")},
-            # systems-streamline-run.sh settles the hints here, so no chat session is ever told to.
+            # Streamlining settles the hints here, so no chat session is ever told to.
             "install": f"install --no-hook --command {shlex.quote(shlex.join([sys.executable, __file__]))}"}
 
 if __name__ == "__main__":

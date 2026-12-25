@@ -11,6 +11,7 @@ error-reporting/services/storage/StorageUpkeepService.py	/home/sunday/storage-up
 error-reporting/constants/storage/storage.json	/home/sunday/storage-upkeep/storage.json
 error-reporting/constants/jobs/jobs.json	/home/sunday/job-watch/jobs.json
 error-reporting/constants/jobs/results.json	/home/sunday/job-watch/results.json
+error-reporting/constants/jobs/result-reader.prompt.txt	/home/sunday/job-watch/result-reader.prompt.md
 error-reporting/constants/portfolio/portfolio-speed-scores.prompt.txt	/home/sunday/portfolio-speed-scores/portfolio-speed-scores.prompt.md
 error-reporting/constants/loops/loop-builder.prompt.txt	/home/sunday/loop-builder/loop-builder.prompt.md
 error-reporting/constants/memory/memory-prune.prompt.txt	/home/sunday/memory-prune/memory-prune.prompt.md
@@ -21,8 +22,7 @@ error-reporting/constants/profiles/ProfileConfig.py	/home/sunday/lib/owner_confi
 error-reporting/constants/repos/repo-upkeep.prompt.txt	/home/sunday/repo-upkeep/repo-upkeep.prompt.md
 error-reporting/constants/routines/routine-repair.prompt.txt	/home/sunday/routine-repair/routine-repair.prompt.md
 error-reporting/constants/routines/routine-review.prompt.txt	/home/sunday/routine-review/routine-review.prompt.md
-error-reporting/constants/systems/owner-corrections.prompt.txt	/home/sunday/systems-judge/owner-corrections.prompt.md
-error-reporting/constants/systems/result-reader.prompt.txt	/home/sunday/systems-judge/result-reader.prompt.md
+error-reporting/constants/systems/owner-corrections.prompt.txt	/home/sunday/owner-corrections/owner-corrections.prompt.md
 error-reporting/services/checkouts/work-sync.sh	/home/sunday/bin/work-sync.sh
 error-reporting/services/claude/claude-sync-run.sh	/home/sunday/bin/claude-sync-run.sh
 error-reporting/services/claude/ClaudeProbeMachineService.py	/home/sunday/claude-sync/ClaudeProbeMachineService.py
@@ -131,6 +131,7 @@ error-reporting/services/jobs/JobWatchResultService.py	/home/sunday/job-watch/Jo
 error-reporting/services/routines/RoutineOffboxHostService.py	/home/sunday/job-watch/RoutineOffboxHostService.py
 error-reporting/services/tickets/TicketService.py	/home/sunday/job-watch/TicketService.py
 error-reporting/services/jobs/JobWatchService.py	/home/sunday/job-watch/job_watch.py
+error-reporting/services/jobs/result-reading-run.sh	/home/sunday/bin/result-reading-run.sh
 error-reporting/services/live/MacLivePullService.py	/home/sunday/bin/mac-live-pull.py
 error-reporting/services/loops/loop-builder-run.sh	/home/sunday/bin/loop-builder-run.sh
 error-reporting/services/mail/MailSweepService.py	/home/sunday/icloud-mail/mail-sweep.py
@@ -204,7 +205,6 @@ error-reporting/services/routines/RoutineResultPortfolioSpeedService.py	/home/su
 error-reporting/services/routines/RoutineResultErrorMonitorService.py	/home/sunday/routine-review/RoutineResultErrorMonitorService.py
 error-reporting/services/routines/RoutineResultOneTickBotUpdateService.py	/home/sunday/routine-review/RoutineResultOneTickBotUpdateService.py
 error-reporting/services/routines/RoutineResultRepoUpkeepService.py	/home/sunday/routine-review/RoutineResultRepoUpkeepService.py
-error-reporting/services/routines/RoutineResultSystemsDrawingsService.py	/home/sunday/routine-review/RoutineResultSystemsDrawingsService.py
 error-reporting/services/routines/RoutineResultService.py	/home/sunday/routine-review/routine_result.py
 error-reporting/services/routines/RoutineReviewStateService.py	/home/sunday/routine-review/RoutineReviewStateService.py
 error-reporting/services/routines/RoutineReviewCloudService.py	/home/sunday/routine-review/RoutineReviewCloudService.py
@@ -243,8 +243,6 @@ error-reporting/services/ship/ShipJanitorService.py	/home/sunday/ship/ship-janit
 error-reporting/services/ship/ShipBehindService.py	/home/sunday/bin/ship_behind.py
 error-reporting/services/ship/ShipWatchService.py	/home/sunday/bin/ship-watch.py
 error-reporting/services/systems/owner-corrections-run.sh	/home/sunday/bin/owner-corrections-run.sh
-error-reporting/services/systems/systems-judge-run.sh	/home/sunday/bin/systems-judge-run.sh
-error-reporting/services/systems/systems-streamline-run.sh	/home/sunday/bin/systems-streamline-run.sh
 error-reporting/services/uptime/UptimeMonitorService.py	/home/sunday/uptime-monitor/monitor.py
 error-reporting/services/writing/OwnerWordsService.py	/home/sunday/bin/OwnerWordsService.py
 error-reporting/services/writing/WritingScoreService.py	/home/sunday/bin/WritingScoreService.py

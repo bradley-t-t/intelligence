@@ -30,7 +30,16 @@ It is the artifact "Systemizer Index", https://claude.ai/artifact/LEh2guHjbyqHLQ
 - See how it goes: `python3 error-reporting/services/systems/SystemDrawingService.py check` on the Mac mini, or its record in `~/.local/share/systemizer/upkeep.json` there.
 - Publish at once: `python3 error-reporting/services/systems/SystemDrawingService.py upkeep index-sync` on the Mac mini, in the repository's own folder.
 - Set the timer again: `python3 error-reporting/services/systems/SystemDrawingService.py install`, in the same place. A worktree gets no timer.
-- **Use Check**, another default, runs there too and looks into systems that show no sign of use (Streamline). The other two defaults stay `off`, because the systems judge and the systems cleanup do that work on the Pi.
+
+## The other default systems
+
+Systemizer's other three defaults run on the same timer on the Mac mini, and no routine here does their work beside them. What each needs to know of this setup is in the file named after it, which Systemizer prints after its own prompt. Each reports to a file in `~/.local/share/systemizer/` there, and works in a worktree of its own.
+
+- **Chart Review** (`judge.txt`) is the second reader, called the judge in this file. It compares every chart with its files every twelve hours, the pace `hours` under `defaults` in `systems.json` sets, and rules on the `built` and `declined` loop tickets. When the MacBook does not answer, the pass goes on without it. No check of a system runs less often than weekly.
+- **Streamlining** (`streamline.txt`) settles the hints once a day, when any waits (Streamline).
+- **Use Check** (`use.txt`) looks once a day into systems that show no sign of use (Streamline).
+
+A run of one can be started by hand, as Index Sync's can: `SystemDrawingService.py upkeep <name>`, in the repository's own folder on the Mac mini. The result reading on the Pi reports a default system that has stopped or failed three times in a row, because none of them is the one that says it works.
 
 ## Reading an entry's files
 
@@ -57,7 +66,7 @@ A system can run on time, pass every check of its own and still leave the wrong 
 
 - `shows`: what a person would see when it worked, said without naming the system's own steps.
 - A script's look, `look` with its `rule`, wherever a script can see the result. It reads the screen, the disk, the database or the ticket queue itself, never the system's status line, log or ledger row. `planted` is a failure the rule has to catch: use the real one that got through when there is one.
-- `read` when no script can judge it: where the systems judge's reading turn looks. It reads 10 at a time, so each is read again within three days.
+- `read` when no script can judge it: where the result reading looks. That is a Pi routine (`result-reading`, `result-reading-run.sh`) at 6 AM and 6 PM, whose turn sees only this line and no chart. It reads 10 at a time, so each is read again within three days.
 
 Five things follow with nobody asking:
 
@@ -129,13 +138,13 @@ where the name is a slug, `overview`, or a file name in `drawings/prior`, and se
 
 A new system, or a change to one, that would contact anyone in any way it did not before (an email, a text, a call, a post, a message, an invite or a notification, to the owner or anyone else) is built only once the owner approves it. The owner asking for it in their own words in a live session is the approval. Anything else that would build one (the judge, the Loop Builder, the Error Monitor, the nightly review or a session working on its own) builds nothing: it files or relabels one ticket in `bradley-t-t/intelligence` labelled `needs-approval` and nothing else, with `CONTACTS: <who, how and when>` and `WHY: <one plain sentence>` on lines of their own, and goes on with its other work. No routine works a `needs-approval` ticket. Routine Watch, each day at 12:30 PM on the Mac, puts every open one, reworded for the owner, on the Approvals page of the Systems Index (`approvals/<ticket number>` in the page's store) and carries the owner's answer back: on Approve it removes `needs-approval` and adds `approved` and `tooling`, so the Error Monitor builds it; on Decline it closes the ticket. A ticket labelled `approved` has passed this gate and is never sent back to it.
 
-**An approval gate on a system** is something else: the owner's word that a system is not to be changed without asking. The method's Approval gates section holds for every session and every routine here: the judge, the systems cleanup, the Loop Builder, the Error Monitor and the nightly review read `ask_first` in the entry before they change anything the system runs. A routine asks by opening one `needs-approval` ticket with `CONTACTS: nobody` and a `WHY:` line, and Routine Watch carries it to the Approvals page and the answer back. A ticket labelled `approved` is the yes: give its number to `start_change` as `approval`. The answer is on the ticket and the index, not in a file here, so check the label before you use it.
+**An approval gate on a system** is something else: the owner's word that a system is not to be changed without asking. The method's Approval gates section holds for every session and every routine here: Chart Review, Streamlining, the Loop Builder, the Error Monitor and the nightly review read `ask_first` in the entry before they change anything the system runs. A routine asks by opening one `needs-approval` ticket with `CONTACTS: nobody` and a `WHY:` line, and Routine Watch carries it to the Approvals page and the answer back. A ticket labelled `approved` is the yes: give its number to `start_change` as `approval`. The answer is on the ticket and the index, not in a file here, so check the label before you use it.
 
 ## Streamline
 
 The method's Streamline section, and for this setup:
 
-- **One run settles the hints:** the systems cleanup, `systems-streamline-run.sh` on the Pi at 10:30 every night. It runs Systemizer's own `streamline` prompt with `streamline.txt` after it, and starts no turn when nothing waits. The session hook is left out so that only one run ever joins systems: most sessions in this repository are routines with work of their own.
+- **One run settles the hints:** Streamlining, on the Mac mini once a day. It starts no turn when nothing waits. The session hook is left out so that only one run ever joins systems: most sessions in this repository are routines with work of their own.
 - **Use Check** looks into systems that show no sign of use, once a day on the Mac mini. It fixes a setup that lets work go around a system, and puts a "Not in Use" note on the index for one nothing needs. It retires nothing.
 - **A session with the owner in it** may settle one the owner asks about, with the same tools.
 - **The Nightly Routine Review** keeps the routines healthy: failures, timing, usage and leftovers. It joins no systems, and it leaves alone one that is proving a change.
@@ -174,7 +183,7 @@ python3 $S/SystemDrawingService.py build
 python3 $S/SystemDrawingService.py check
 ```
 
-Every count `check` prints but `untested` must be 0. The pull request runs the counts a change can break (`SystemDrawingService.py door`, in `.github/workflows/systems.yml`) and goes red above 0. Land the branch with `/ship`. Show the stored chart of how the system is now (Showing a chart), printed after `build`. Index Sync puts the change on the page once it has landed; the judge reports a sync that has stopped.
+Every count `check` prints but `untested` must be 0. The pull request runs the counts a change can break (`SystemDrawingService.py door`, in `.github/workflows/systems.yml`) and goes red above 0. Land the branch with `/ship`. Show the stored chart of how the system is now (Showing a chart), printed after `build`. Index Sync puts the change on the page once it has landed; the result reading reports a sync that has stopped.
 
 ## The counts
 
@@ -185,9 +194,8 @@ The method explains the counts Systemizer makes. `ExtensionService.py` adds thes
 - `unclaimed`: a folder no entry's `files` names, by its own path or by something in it. It reads the Pi's home folder as it is now, and the folders in `~/.claude` and `~/.claude/state` that `caps.json` lists under `ours`, where Disk Upkeep raises any other name within the hour on every computer. Name the folder in the entry of the system that uses it, or have it archived when nothing does.
 - `misplaced`: a `pi:` path that is not on the Pi. The Pi is asked for its own files, so this is what prints when an entry names a file for one computer that is really kept on another - a Mac checkout written in for code the Pi runs. Name the checkout the job really runs from. The Pi being unreachable leaves those paths in `untested` instead.
 - `behind`: `engine.txt` names an older commit than the newest one on Systemizer's main. Run `pin`, then build and land it as after any edit. GitHub not answering leaves it in `untested`.
+- `overreach`: a Chart Review branch, `chore/chart-review-`, that changes the rules or the checks it is judged by, or sets two systems apart. The door counts it too.
 - `stale` also counts a `pi:crontab` job that is no longer on the schedule. `untested` also counts `pi:` paths, which `misplaced` asks the Pi for instead, and the Pi's schedule or timers when they cannot be reached.
 - `unlinked` also counts a system with a job on the Pi and no link to the Routine Failure Door.
 
-The judge's run also keeps the loop tickets in step, and keeps the gap count: the open `loop` tickets and the age of the oldest, written each day on the Pi. The count itself is not the grade, because the judge's own pass finds missing loops as it charts systems it has just taken on, so a day of good work can raise it. What the run reports is a drain that has stopped, no ticket closed in a week, and a missing loop nobody has started that is more than three days old. A ticket labelled `built` is waiting on the judge's proof, which is the system working, so its age is not reported.
-
-The second reader is the Pi routine `systems-drawings-check` (`systems-judge-run.sh`), at 6 AM and 6 PM. It runs Systemizer's own `judge` prompt at the pinned version, with `judge.txt` after it for what only this setup needs. When a Mac does not answer, the pass goes on without it. It also reads every `built` and `declined` loop ticket. No check of a system runs less often than weekly.
+The result reading also keeps the gap count: the open `loop` tickets and the age of the oldest, written each day on the Pi. The count itself is not the grade, because the judge finds missing loops as it charts systems it has just taken on, so a day of good work can raise it. What the run reports is a drain that has stopped, no ticket closed in a week, and a missing loop nobody has started that is more than three days old. A ticket labelled `built` is waiting on the judge's proof, which is the system working, so its age is not reported.

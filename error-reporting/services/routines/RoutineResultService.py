@@ -24,7 +24,6 @@ from RoutineResultPortfolioSpeedService import portfolio_speed_scores
 from RoutineResultErrorMonitorService import error_monitor
 from RoutineResultOneTickBotUpdateService import onetickbot_update
 from RoutineResultRepoUpkeepService import repo_upkeep
-from RoutineResultSystemsDrawingsService import systems_drawings_check
 
 # The counts, by the routine name the run ledger keeps.
 COUNTS = {
@@ -33,7 +32,6 @@ COUNTS = {
     "error-monitor": error_monitor,
     "onetickbot-update": onetickbot_update,
     "repo-upkeep": repo_upkeep,
-    "systems-drawings-check": systems_drawings_check,
 }
 
 

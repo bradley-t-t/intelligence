@@ -1,5 +1,5 @@
 {
-  "defaults": {"index-sync": "on", "chart-review": "off", "streamlining": "off", "use-check": "on", "computer": "ee929013"},
+  "defaults": {"index-sync": "on", "chart-review": "on", "streamlining": "on", "use-check": "on", "computer": "ee929013", "hours": {"chart-review": 12}},
   "_comment": "The register of systems. `SystemDrawingService.py method` explains every field and cap, and SYSTEMS.txt beside this file what only this setup adds.",
   "private": "~/.config/owner/intelligence/error-reporting/services/systems",
   "kept": "~/Archives/systems",
@@ -26,7 +26,7 @@
       ["watcher", "The Watcher\nSeparate jobs on the Pi and the Mac read every run's last word since their last look.", 1, 1, "check", ["routine-failure-door", "error-tickets"]],
       ["lessons", "Lessons\nEach run writes down\nwhat it learned.", 2, 1],
       ["rule", "A Rule\nA lesson seen twice binds\nevery later run.", 3, 1, "check", "skill-lessons"],
-      ["judge", "The Judge\nAt 6 AM and 6 PM it compares\nevery chart with the real\nfiles, and charts any job\nthat no entry holds.", 1, 2, "check", "systems-directory"],
+      ["judge", "Chart Review\nTwice a day it compares\nevery chart with the real\nfiles, and charts any job\nthat no entry holds.", 1, 2, "check", "chart-review"],
       ["index", "The Systems Index\nIt holds one chart and one goal\nfor every system, and each alert\nthat needs the owner.", 2, 2, "part", "routine-alerts"],
       ["loops", "A Missing Loop\nThe Loop Builder builds the loop\nits ticket asks for, and a real\nrun proves it.", 0, 2, "part", "loop-builder"],
       ["review", "The Nightly Review\nEach night it changes a\nfew routines, and undoes a\nchange that did not hold.", 3, 2, "check", "nightly-review"],
@@ -71,7 +71,7 @@
           ["watcher", "The Watcher\nSeparate jobs on the Pi, the\nMac and GitHub read the\ncount, not the system itself.", 1, 1, "check", ["routine-failure-door", "error-tickets"]],
           ["lessons", "Lessons\nEach run writes down\nwhat it learned.", 2, 1],
           ["rule", "A Rule\nA lesson seen twice binds\nevery later run.", 3, 1, "check", "skill-lessons"],
-          ["judge", "The Judge\nAt 6 AM and 6 PM it compares\nevery chart with the real\nfiles, and charts any job\nthat no entry holds.", 1, 2, "check", "systems-directory"],
+          ["judge", "Chart Review\nTwice a day it compares\nevery chart with the real\nfiles, and charts any job\nthat no entry holds.", 1, 2, "check", "chart-review"],
           ["index", "The Systems Index\nIt holds one chart and one goal\nfor every system, and each alert\nthat needs the owner.", 2, 2],
           ["loops", "A Missing Loop\nThe Loop Builder builds the loop\nits ticket asks for, and a real\nrun proves it.", 0, 2, "part", "loop-builder"],
           ["review", "The Nightly Review\nEach night it changes a\nfew routines, and undoes a\nchange that did not hold.", 3, 2, "check", "nightly-review"],
@@ -618,7 +618,7 @@
       "goal": "Improve the routines a little every night, with at most five changes, and undo any of its own changes that the run ledger shows did not hold.",
       "stock": "A finding is something wrong with a routine: a defect, or a routine that has drifted from what it should do. The review wants none left and fixes at most five a night.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/routines/RoutineReviewService.py", "intelligence:error-reporting/services/routines/RoutineReviewCloudService.py", "intelligence:error-reporting/services/routines/RoutineReviewCountService.py", "intelligence:error-reporting/services/routines/RoutineReviewGuardService.py", "intelligence:error-reporting/services/routines/RoutineReviewLedgerService.py", "intelligence:error-reporting/services/routines/RoutineReviewLessonService.py", "intelligence:error-reporting/services/routines/RoutineReviewOpenService.py", "intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py", "intelligence:error-reporting/services/routines/RoutineReviewStateService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/services/routines/RoutineReviewVerdictService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReadService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReportsService.py", "intelligence:error-reporting/services/routines/RoutineResultCommandService.py", "intelligence:error-reporting/services/routines/RoutineResultPortfolioSpeedService.py", "intelligence:error-reporting/services/routines/RoutineResultErrorMonitorService.py", "intelligence:error-reporting/services/routines/RoutineResultOneTickBotUpdateService.py", "intelligence:error-reporting/services/routines/RoutineResultRepoUpkeepService.py", "intelligence:error-reporting/services/routines/RoutineResultSystemsDrawingsService.py", "intelligence:error-reporting/services/routines/routine-review-run.sh", "the replaced models check that runs on every intelligence pull request", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt", "~/.claude/scheduled-tasks/routine-watch/", "pi:crontab routine-review"],
+      "files": ["intelligence:error-reporting/services/routines/RoutineReviewService.py", "intelligence:error-reporting/services/routines/RoutineReviewCloudService.py", "intelligence:error-reporting/services/routines/RoutineReviewCountService.py", "intelligence:error-reporting/services/routines/RoutineReviewGuardService.py", "intelligence:error-reporting/services/routines/RoutineReviewLedgerService.py", "intelligence:error-reporting/services/routines/RoutineReviewLessonService.py", "intelligence:error-reporting/services/routines/RoutineReviewOpenService.py", "intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py", "intelligence:error-reporting/services/routines/RoutineReviewStateService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/services/routines/RoutineReviewVerdictService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReadService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReportsService.py", "intelligence:error-reporting/services/routines/RoutineResultCommandService.py", "intelligence:error-reporting/services/routines/RoutineResultPortfolioSpeedService.py", "intelligence:error-reporting/services/routines/RoutineResultErrorMonitorService.py", "intelligence:error-reporting/services/routines/RoutineResultOneTickBotUpdateService.py", "intelligence:error-reporting/services/routines/RoutineResultRepoUpkeepService.py", "intelligence:error-reporting/services/routines/routine-review-run.sh", "the replaced models check that runs on every intelligence pull request", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt", "~/.claude/scheduled-tasks/routine-watch/", "pi:crontab routine-review"],
       "checked": "2026-12-24",
       "now": {
         "nodes": [
@@ -770,7 +770,7 @@
       "goal": "Turn every site error, slow page and broken routine script into a ticket, and work the queue until nothing is waiting.",
       "stock": "An open ticket is a browser error, a site scoring under 95 on PageSpeed, a site down too long, a timed job that keeps failing, or a fault another routine found and could not fix itself, reported and not fixed yet. The system tries to keep the list empty.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/tickets/TicketService.py", "intelligence:error-reporting/services/tickets/StallService.py", "intelligence:error-reporting/services/errors/", "intelligence:error-reporting/utils/errors/ErrorReporterMessageUtility.py", "intelligence:error-reporting/services/routines/RoutineSalvageService.py", "intelligence:error-reporting/constants/errors/", "intelligence:error-reporting/services/uptime/", "intelligence:error-reporting/services/jobs/", "intelligence:error-reporting/constants/jobs/", "intelligence:error-reporting/models/jobs/", "intelligence:error-reporting/utils/jobs/", "pi:/etc/systemd/system/uptime-monitor.timer", "pi:crontab error-monitor", "pi:crontab job-watch", "TaylorURL/taylorurl-com:vercel.json", "TaylorURL/taylorurl-com:api/billing-reminders.js", "TaylorURL/taylorurl-com:.github/workflows/portfolio-captures.yml", "the timed jobs Job Watch reads: pg_cron in the TaylorURL, Speedway 146 and Smyrna Tools Supabase projects, and the Vercel crons of Tire Tracker and Root & Rise", "TaylorURL/tiretracker:.github/workflows/security-scan.yml", "~/.claude/scheduled-tasks/routine-watch/SKILL.md", "pi:~/work/ (made by a run)", "pi:/etc/systemd/system/error-reporter.service", "pi:/etc/systemd/system/error-reporter.service.d/", "pi:~/error-reporter/"],
+      "files": ["intelligence:error-reporting/services/tickets/TicketService.py", "intelligence:error-reporting/services/tickets/StallService.py", "intelligence:error-reporting/services/errors/", "intelligence:error-reporting/utils/errors/ErrorReporterMessageUtility.py", "intelligence:error-reporting/services/routines/RoutineSalvageService.py", "intelligence:error-reporting/constants/errors/", "intelligence:error-reporting/services/uptime/", "intelligence:error-reporting/services/jobs/", "intelligence:error-reporting/constants/jobs/", "intelligence:error-reporting/models/jobs/", "intelligence:error-reporting/utils/jobs/", "pi:/etc/systemd/system/uptime-monitor.timer", "pi:crontab error-monitor", "pi:crontab job-watch", "pi:crontab result-reading", "TaylorURL/taylorurl-com:vercel.json", "TaylorURL/taylorurl-com:api/billing-reminders.js", "TaylorURL/taylorurl-com:.github/workflows/portfolio-captures.yml", "the timed jobs Job Watch reads: pg_cron in the TaylorURL, Speedway 146 and Smyrna Tools Supabase projects, and the Vercel crons of Tire Tracker and Root & Rise", "TaylorURL/tiretracker:.github/workflows/security-scan.yml", "~/.claude/scheduled-tasks/routine-watch/SKILL.md", "pi:~/work/ (made by a run)", "pi:/etc/systemd/system/error-reporter.service", "pi:/etc/systemd/system/error-reporter.service.d/", "pi:~/error-reporter/"],
       "checked": "2026-12-24",
       "now": {
         "cards": [["alerts", "stall"], ["approvals", "approve"]],
@@ -789,7 +789,7 @@
           ["verdicts", "Verdict Memory\nAn error ruled out is\nfiled again if it returns\n10 times in a day.", 0, 2, "gate"],
           ["sites", "Site Lists\nJob Watch tickets a live site\nmissing from a check's list, and\nthe Error Monitor adds it there.", 1, 2, "check"],
           ["records", "Reporter Records\nDisk Upkeep trims the outage\nlogs, and the reporter drops\na verdict on an error unseen\nfor 90 days.", 0, 0, "check", "disk-upkeep"],
-          ["watch", "Job Watch\nEvery hour it tickets a failing\ntimed job, a down site and any\nsystem whose real result is wrong.", 2, 0, "check", ["sunday-answers", "routine-failure-door"]],
+          ["watch", "Job Watch\nEvery hour it tickets a failing job,\na down site and any wrong result.\nTwice a day a turn reads the rest.", 2, 0, "check", ["sunday-answers", "routine-failure-door"]],
           ["approve", "Approval Hold\nA fix that would contact anyone\nwaits for the owner's yes on the\nApprovals page before it is built.", 3, 1, "gate", "systems-directory"],
           ["stall", "Stall Check\nThree checks with no change send\na ticket through every way to fix it.\nOnly then is it an alert.", 0, 0, "check", ["systems-directory", "routine-alerts"]],
           ["proof", "Result Proof\nA wrong result's ticket\ncannot close until the look\nthat opened it passes.", 3, 1, "gate"]
@@ -817,6 +817,52 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-25",
+          "why": "Results that need a person's eye are now read by a job of their own, because the job that used to read them first has been retired, so they are still read twice a day.",
+          "cards": [["alerts", "stall"], ["approvals", "approve"]],
+          "nodes": [
+            ["rep", "Error Reporter\nIt files each new browser\nerror once, and holds back\none a ticket ruled out.", 0, 3],
+            ["maint", "Portfolio Speed Scores\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 2, 3],
+            ["tool", "Tooling Tickets\nOther systems file their\nfaults and failing jobs here.", 1, 0, "part", ["systems-directory", "ship", "file-conventions", "agent-coordination", "nightly-review"]],
+            ["q", "Open Tickets", 2, 1, "stock"],
+            ["turn", "Error Monitor Turn\nIt runs every 10 minutes when\na ticket waits, and lands each\nfix through Ship.", 3, 2, "part", "ship"],
+            ["closed", "Closed Tickets\nA ticket is closed once its fix\nis proved live, or once no\ndefect is found.", 3, 0],
+            ["stale", "Stale Claim Check\nA claim is stale after 90\nminutes. A ticket that times\nout 3 times is parked.", 0, 0, "check"],
+            ["recheck", "Parked Ticket Recheck\nA parked ticket is tried again after\n12 hours, up to three times. The 3 AM\nrun closes a site back at 95.", 0, 0, "check"],
+            ["door", "Failure Door\nA failed run opens a ticket. When\nthe reporter crashes, systemd\nrestarts it.", 3, 3, "check", "routine-failure-door"],
+            ["lessons", "Lessons File\nA lesson waits on the nightly\nreview's list until it reaches\nthe file or is dropped.", 0, 0, "check", "nightly-review"],
+            ["client", "Client Billing\nAt 8 AM the owner is emailed a\nStripe problem. On Mondays the\nsite writes to late payers.", 0, 1, "part", "client-billing-monitor"],
+            ["verdicts", "Verdict Memory\nAn error ruled out is\nfiled again if it returns\n10 times in a day.", 0, 2, "gate"],
+            ["sites", "Site Lists\nJob Watch tickets a live site\nmissing from a check's list, and\nthe Error Monitor adds it there.", 1, 2, "check"],
+            ["records", "Reporter Records\nDisk Upkeep trims the outage\nlogs, and the reporter drops\na verdict on an error unseen\nfor 90 days.", 0, 0, "check", "disk-upkeep"],
+            ["watch", "Job Watch\nEvery hour it tickets a failing\ntimed job, a down site and any\nsystem whose real result is wrong.", 2, 0, "check", ["sunday-answers", "routine-failure-door"]],
+            ["approve", "Approval Hold\nA fix that would contact anyone\nwaits for the owner's yes on the\nApprovals page before it is built.", 3, 1, "gate", "systems-directory"],
+            ["stall", "Stall Check\nThree checks with no change send\na ticket through every way to fix it.\nOnly then is it an alert.", 0, 0, "check", ["systems-directory", "routine-alerts"]],
+            ["proof", "Result Proof\nA wrong result's ticket\ncannot close until the look\nthat opened it passes.", 3, 1, "gate"]
+          ],
+          "edges": [
+            ["rep", "q", "Opens a ticket"],
+            ["maint", "q", "Opens a ticket"],
+            ["tool", "q", "Opens a ticket"],
+            ["q", "turn", "Is claimed"],
+            ["turn", "closed", "Fixes"],
+            ["stale", "turn", "Restarts", "info"],
+            ["recheck", "closed", "Closes", "info"],
+            ["lessons", "turn", "Is read first", "info"],
+            ["turn", "door", "Fails", "info"],
+            ["sites", "rep", "Checks its list", "info"],
+            ["q", "verdicts", "Leaves a verdict", "info"],
+            ["records", "verdicts", "Caps the records", "info"],
+            ["watch", "q", "Opens a ticket"],
+            ["sites", "maint", "Checks its list", "info"],
+            ["watch", "client", "Reads its runs", "info"],
+            ["verdicts", "rep>q", "Holds", "info"],
+            ["approve", "q>turn", "Holds", "info"],
+            ["stall", "turn", "Asks for every route", "info"],
+            ["proof", "turn>closed", "Refuses", "info"]
+          ]
+        },
         {
           "until": "2026-12-24",
           "why": "Every system's real result is looked at from outside now, because systems could call a wrong result fine, so a miss is ticketed and stays open until the same look passes.",
@@ -899,47 +945,6 @@
             ["watch", "client", "Reads its runs", "info"],
             ["verdicts", "rep>q", "Holds", "info"],
             ["approve", "q>turn", "Holds", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-21",
-          "why": "Landing lessons left open past two nights now join the queue, because the nightly review hands them over, so they get fixed instead of waiting on nobody.",
-          "nodes": [
-            ["rep", "Error Reporter\nIt files each new browser\nerror once, and holds back\none a ticket ruled out.", 0, 2],
-            ["maint", "Portfolio Speed Scores\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 0, 0],
-            ["tool", "Tooling Tickets\nOther systems file their\nfaults and failing jobs here.", 0, 1, "part", ["systems-directory", "ship", "file-conventions", "agent-coordination"]],
-            ["q", "Open Tickets", 1, 1, "stock"],
-            ["turn", "Error Monitor Turn\nIt runs every 10 minutes when\na ticket waits, and lands each\nfix through Ship.", 2, 1, "part", "ship"],
-            ["closed", "Closed Tickets\nA ticket is closed once its fix\nis proved live, or once no\ndefect is found.", 3, 1],
-            ["stale", "Stale Claim Check\nA claim is stale after 90\nminutes. A ticket that times\nout 3 times is parked.", 3, 2, "check"],
-            ["recheck", "Parked Ticket Recheck\nA parked ticket is tried again\nonce it has sat 12 hours. The\n3 AM run closes a site back at 95.", 3, 0, "check"],
-            ["door", "Failure Door\nA failed run opens a ticket. When\nthe reporter crashes, systemd\nrestarts it.", 2, 2, "check", "routine-failure-door"],
-            ["lessons", "Lessons File\nA lesson waits on the nightly\nreview's list until it reaches\nthe file or is dropped.", 2, 3, "check", "nightly-review"],
-            ["client", "Client Billing\nAt 8 AM the owner is emailed a\nStripe problem. On Mondays the\nsite writes to late payers.", 2, 0, "part", "client-billing-monitor"],
-            ["verdicts", "Verdict Memory\nAn error ruled out is\nfiled again if it returns\n10 times in a day.", 1, 2, "check"],
-            ["sites", "Site Lists\nJob Watch tickets a live site\nmissing from a check's list, and\nthe Error Monitor adds it there.", 0, 3, "check"],
-            ["records", "Reporter Records\nDisk Upkeep trims the outage\nlogs, and the reporter drops\na verdict on an error unseen\nfor 90 days.", 1, 3, "check", "disk-upkeep"],
-            ["watch", "Job Watch\nEvery hour it tickets a\nfailing timed job, slow\nanswers and a site that\nhas been down too long.", 1, 0, "check", ["sunday-answers", "routine-failure-door"]],
-            ["approve", "Approval Hold\nA fix that would contact anyone\nwaits for the owner's yes on the\nApprovals page before it is built.", 3, 3, "part", "systems-directory"]
-          ],
-          "edges": [
-            ["rep", "q", "Opens a ticket"],
-            ["maint", "q", "Opens a ticket"],
-            ["tool", "q", "Opens a ticket"],
-            ["q", "turn", "Is claimed"],
-            ["turn", "closed", "Fixes"],
-            ["stale", "turn", "Restarts", "info"],
-            ["recheck", "closed", "Closes", "info"],
-            ["lessons", "turn", "Is read first", "info"],
-            ["turn", "door", "Fails", "info"],
-            ["verdicts", "rep", "Holds back", "info"],
-            ["sites", "rep", "Checks its list", "info"],
-            ["q", "verdicts", "Leaves a verdict", "info"],
-            ["records", "verdicts", "Caps the records", "info"],
-            ["watch", "q", "Opens a ticket"],
-            ["sites", "maint", "Checks its list", "info"],
-            ["approve", "turn", "Holds", "info"],
-            ["watch", "client", "Reads its runs", "info"]
           ]
         }
       ]
@@ -1351,7 +1356,7 @@
       "goal": "Keep the Claude setup the same on the MacBook, the Mac mini, the Pi, the PC, the public skills copy and the Claude account, so a rule, a skill, a hook or a reply style changed on one works everywhere and every machine's CLAUDE.md says what each skill is for. Claude Code and the Claude app stay on the newest version, and an app that needs a restart gets one when nobody is using it.",
       "stock": "A setup difference is a rule, a skill, a hook, a reply style, a shared setting, a memory note, a plugin or a connector that is not the same on the machines that share it, a skills list that does not match the skills on its machine, a public copy of a skill that is behind the Mini, a skill on the Claude account that is behind the public copy, a systems skill that does not match Systemizer, an expired sign-in on the PC, an old version of Claude Code or the Claude app, an open app that needs a restart, or a Mac or PC that has left bypass mode. The system tries to have none.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/claude/private-sync.sh", "intelligence:error-reporting/services/claude/ClaudeSyncService.py", "intelligence:error-reporting/services/claude/ClaudeSyncAppService.py", "intelligence:error-reporting/services/claude/ClaudeSyncEditService.py", "intelligence:error-reporting/services/claude/ClaudeSyncMainService.py", "intelligence:error-reporting/services/claude/ClaudeSyncRemoteService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSetupService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSkillListService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSkillsCopyService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSkillsDoorService.py", "intelligence:error-reporting/services/claude/ClaudeSyncAccountService.py", "intelligence:error-reporting/services/jobs/JobWatchResultLookService.py (reads the account's skills back on the Mac mini)", "intelligence:error-reporting/services/claude/ClaudeSyncRunService.py", "intelligence:.claude-plugin/marketplace.json (made by a run)", "intelligence:error-reporting/constants/claude/skills-reader.txt", "intelligence:.skills/ (made by a run)", "~/.config/owner/intelligence/error-reporting/constants/claude/private-names.txt", "intelligence:error-reporting/services/claude/ClaudeSyncSkipService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSourceService.py", "intelligence:error-reporting/services/claude/ClaudeSyncStateService.py", "intelligence:error-reporting/services/claude/ClaudeSyncVersionService.py", "intelligence:error-reporting/services/claude/ClaudeProbeService.py", "intelligence:error-reporting/services/claude/ClaudeProbeApplyService.py", "intelligence:error-reporting/services/claude/ClaudeProbeArchiveService.py", "intelligence:error-reporting/services/claude/ClaudeProbeConnectorService.py", "intelligence:error-reporting/services/claude/ClaudeProbeHookService.py", "intelligence:error-reporting/services/claude/ClaudeProbeHookWriteService.py", "intelligence:error-reporting/services/claude/ClaudeProbeLoginService.py", "intelligence:error-reporting/services/claude/ClaudeProbeMachineService.py", "intelligence:error-reporting/services/claude/ClaudeProbeRestartService.py", "intelligence:error-reporting/services/claude/ClaudeProbeSetupListService.py", "intelligence:error-reporting/services/claude/ClaudeProbeSetupWriteService.py", "intelligence:error-reporting/services/claude/ClaudeProbeVersionService.py", "intelligence:error-reporting/services/claude/SkillListService.py", "intelligence:error-reporting/services/claude/claude-sync-run.sh", "intelligence:error-reporting/constants/claude/skip.txt", "intelligence:error-reporting/services/claude/claude-upkeep-run.sh", "intelligence:error-reporting/services/claude/ClaudeBypassGuardTaskSetup.ps1", "~/.claude/tools/bypass-guard.py", "pi:crontab claude-sync", "the PC's own hooks the Mac lacks: prune-worktrees.sh, GithubNoAttributionService.py, mc-write-guard.sh and CommentPassService.py, in the PC's .claude hooks and tools folders", "the PC's own skills the Mac lacks: avoid-ai-writing, clean, design, english, markdowner, open, prompt, rethink, ssh and writing-comments, in the PC's .claude skills folder", "~/Library/LaunchAgents/com.taylorurl.claude-bypass-guard.plist", "the PC's scheduled task Claude Bypass Guard", "pi:~/.claude/config/machine.env", "~/.claude/output-styles/", "pi:~/.claude/state/claude-sync-archive/ (made by a run)", "~/.claude/docs/ (kept on the PC)", "~/.claude/state/comment-pass/ (kept on the PC)"],
+      "files": ["intelligence:error-reporting/services/claude/private-sync.sh", "intelligence:error-reporting/services/claude/ClaudeSyncService.py", "intelligence:error-reporting/services/claude/ClaudeSyncAppService.py", "intelligence:error-reporting/services/claude/ClaudeSyncEditService.py", "intelligence:error-reporting/services/claude/ClaudeSyncMainService.py", "intelligence:error-reporting/services/claude/ClaudeSyncRemoteService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSetupService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSkillListService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSkillsCopyService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSkillsDoorService.py", "intelligence:error-reporting/services/claude/ClaudeSyncAccountService.py", "intelligence:error-reporting/services/jobs/JobWatchResultLookService.py", "intelligence:error-reporting/services/claude/ClaudeSyncRunService.py", "intelligence:.claude-plugin/marketplace.json (made by a run)", "intelligence:error-reporting/constants/claude/skills-reader.txt", "intelligence:.skills/ (made by a run)", "~/.config/owner/intelligence/error-reporting/constants/claude/private-names.txt", "intelligence:error-reporting/services/claude/ClaudeSyncSkipService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSourceService.py", "intelligence:error-reporting/services/claude/ClaudeSyncStateService.py", "intelligence:error-reporting/services/claude/ClaudeSyncVersionService.py", "intelligence:error-reporting/services/claude/ClaudeProbeService.py", "intelligence:error-reporting/services/claude/ClaudeProbeApplyService.py", "intelligence:error-reporting/services/claude/ClaudeProbeArchiveService.py", "intelligence:error-reporting/services/claude/ClaudeProbeConnectorService.py", "intelligence:error-reporting/services/claude/ClaudeProbeHookService.py", "intelligence:error-reporting/services/claude/ClaudeProbeHookWriteService.py", "intelligence:error-reporting/services/claude/ClaudeProbeLoginService.py", "intelligence:error-reporting/services/claude/ClaudeProbeMachineService.py", "intelligence:error-reporting/services/claude/ClaudeProbeRestartService.py", "intelligence:error-reporting/services/claude/ClaudeProbeSetupListService.py", "intelligence:error-reporting/services/claude/ClaudeProbeSetupWriteService.py", "intelligence:error-reporting/services/claude/ClaudeProbeVersionService.py", "intelligence:error-reporting/services/claude/SkillListService.py", "intelligence:error-reporting/services/claude/claude-sync-run.sh", "intelligence:error-reporting/constants/claude/skip.txt", "intelligence:error-reporting/services/claude/claude-upkeep-run.sh", "intelligence:error-reporting/services/claude/ClaudeBypassGuardTaskSetup.ps1", "~/.claude/tools/bypass-guard.py", "pi:crontab claude-sync", "the PC's own hooks the Mac lacks: prune-worktrees.sh, GithubNoAttributionService.py, mc-write-guard.sh and CommentPassService.py, in the PC's .claude hooks and tools folders", "the PC's own skills the Mac lacks: avoid-ai-writing, clean, design, english, markdowner, open, prompt, rethink, ssh and writing-comments, in the PC's .claude skills folder", "~/Library/LaunchAgents/com.taylorurl.claude-bypass-guard.plist", "the PC's scheduled task Claude Bypass Guard", "pi:~/.claude/config/machine.env", "~/.claude/output-styles/", "pi:~/.claude/state/claude-sync-archive/ (made by a run)", "~/.claude/docs/ (kept on the PC)", "~/.claude/state/comment-pass/ (kept on the PC)"],
       "checked": "2026-12-21",
       "now": {
         "nodes": [
@@ -3251,7 +3256,7 @@
       "goal": "Make a criticism the owner gives once in any chat change the system it was about for every later use, so he never has to give it twice.",
       "stock": "An unlearned correction is a criticism the owner typed in a Claude chat on one of his computers that a system could meet again on another job, and that no change to that system has answered yet. The system wants none.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/systems/CorrectionService.py", "intelligence:error-reporting/services/systems/owner-corrections-run.sh", "intelligence:error-reporting/constants/systems/owner-corrections.prompt.txt", "pi:crontab owner-corrections", "pi:~/systems-judge/corrections.jsonl (made by a run)"],
+      "files": ["intelligence:error-reporting/services/systems/CorrectionService.py", "intelligence:error-reporting/services/systems/owner-corrections-run.sh", "intelligence:error-reporting/constants/systems/owner-corrections.prompt.txt", "pi:crontab owner-corrections", "pi:~/owner-corrections/corrections.jsonl (made by a run)"],
       "checked": "2026-12-24",
       "now": {
         "cards": [["approvals", "approve"]],
@@ -3262,7 +3267,7 @@
           ["read", "Daily Read\nEach evening one turn rules on every\nnew message the owner typed and\nopens at most 5 tickets.", 0, 1, "check"],
           ["count", "Ruling Count\nA message with no ruling is\nread again, and a ticket\nthat is not real is refused.", 1, 1, "check"],
           ["again", "Repeat Check\nA fix waits a day of real use\nbefore it can close, and a repeat\nsends it back for a stronger fix.", 2, 1, "check"],
-          ["second", "Second Look\nEach judge pass rereads every closed\nfix and reopens one that misses a\nuse of the system.", 0, 2, "check", "systems-directory"],
+          ["second", "Second Look\nEach Chart Review pass rereads\nevery closed fix and reopens one\nthat misses a use of the system.", 0, 2, "check", "chart-review"],
           ["door", "Failure Door\nA run that fails or leaves a message\nwith no ruling opens a ticket.", 1, 2, "check", "routine-failure-door"],
           ["approve", "Approval Hold\nA fix that would contact anyone\nwaits for the owner's yes.", 2, 2, "gate", "systems-directory"]
         ],
@@ -3286,7 +3291,7 @@
             ["read", "Daily Read\nEach evening one turn rules on every\nnew message the owner typed and\nopens at most 5 tickets.", 0, 1, "check"],
             ["count", "Ruling Count\nA message with no ruling is\nread again, and a ticket\nthat is not real is refused.", 1, 1, "check"],
             ["again", "Repeat Check\nA criticism made again after\nits ticket closed reopens it\nand asks for a stronger fix.", 2, 1, "check"],
-            ["second", "Second Look\nEach judge pass rereads every closed\nfix and reopens one that misses a\nuse of the system.", 0, 2, "check", "systems-directory"],
+            ["second", "Second Look\nEach Chart Review pass rereads\nevery closed fix and reopens one\nthat misses a use of the system.", 0, 2, "check", "chart-review"],
             ["door", "Failure Door\nA run that fails or leaves a message\nwith no ruling opens a ticket.", 1, 2, "check", "routine-failure-door"],
             ["approve", "Approval Hold\nA fix that would contact anyone\nwaits for the owner's yes.", 2, 2, "gate", "systems-directory"]
           ],
@@ -3337,9 +3342,7 @@
       "goal": "Keep one true chart and one plain goal for every system that runs more than once, show only those charts in the chat, show how the systems connect, and keep the Systems Index page showing all of it.",
       "stock": "The charts and links are one stored chart for each system and every link between two of them, all kept in systems.json and drawn into drawings/. Each one should match the real files.",
       "keep": "moving",
-      "files": ["intelligence:error-reporting/services/systems/", "systemizer:systemizer/", "~/.cache/systemizer/ (made by a run)", "~/.claude/skills/systems/SKILL.md", "~/.claude/skills/systems/SETUP.md", "~/.claude/skills/system/SKILL.md", "~/.claude/CLAUDE.md", "~/.claude/hooks/StoredChartsOnlyService.py", "pi:crontab systems-drawings-check", "pi:crontab systems-streamline", "intelligence:.github/workflows/systems.yml",
-        "intelligence:error-reporting/constants/systems/result-reader.prompt.txt"
-      ],
+      "files": ["intelligence:error-reporting/services/systems/", "systemizer:systemizer/", "~/.cache/systemizer/ (made by a run)", "~/.claude/skills/systems/SKILL.md", "~/.claude/skills/systems/SETUP.md", "~/.claude/skills/system/SKILL.md", "~/.claude/CLAUDE.md", "~/.claude/hooks/StoredChartsOnlyService.py", "intelligence:.github/workflows/systems.yml"],
       "checked": "2026-12-24",
       "now": {
         "cards": [["approvals", "approve"]],
@@ -3347,21 +3350,21 @@
           ["change", "A System Changes\nIt is built, changed\nor retired.", 0, 0],
           ["drawings", "Charts and Links\nA box can point to the\nsystem it stands for.", 1, 0, "stock"],
           ["gone", "Retired System\nIts entry, links, cap and\nwatch line are removed.", 2, 0, "part", "disk-upkeep"],
-          ["lessons", "Lessons\nThey are read before every run.\nThe judge takes out what is no\nlonger true.", 3, 0, "check"],
+          ["lessons", "Lessons\nThey are read before every run.\nChart Review takes out what\nis no longer true.", 3, 0, "check"],
           ["skill", "The /systems Skill\nA rule in CLAUDE.md makes it\nthe one door for every change.", 0, 1, "check", "rules-and-memory"],
           ["builder", "Chart Builder\nSystemizer, at one fixed public\nversion, draws every chart and\nthe network from systems.json.", 1, 1],
-          ["judge", "Systems Judge\nAt 6 AM and 6 PM it reads results\nno script can judge, and checks\neach chart and job against\nthe real files.", 2, 1, "check", "ship"],
-          ["scope", "Judge Scope Guard\nThe run script reports a change\nthe judge makes to its own rules,\nand any pair newly set apart.", 3, 1, "check"],
+          ["judge", "Chart Review\nTwice a day Systemizer has a second\nreader check each chart and job\nagainst the real files.", 2, 1, "check", ["chart-review", "ship"]],
+          ["scope", "Review Scope Guard\nThe landing check refuses a review\nthat changes its own rules or sets\ntwo systems apart.", 3, 1, "check"],
           ["gate", "Landing Check\nIt fails a pull request whose\nchart is missing or badly drawn,\nor whose system's result\nnothing looks at.", 0, 2, "gate"],
           ["index", "Systems Index\nIt is the page Systemizer makes\nby default, and Index Sync puts\neach landed change on it.", 1, 2, "part", ["error-tickets", "routine-alerts", "index-sync"]],
           ["count", "Check Count\nIts counts, such as unlinked\nsystems and a Systemizer left\nbehind, should all be 0.", 2, 2, "part"],
-          ["verdict", "Verdict From Main\nThe run script reports an\nIndex Sync that stopped, a week\nno loop ticket closes and\na loop nobody started.", 3, 2, "check", "routine-failure-door"],
-          ["proof", "Proof of a Comparison\nThe next pass reads each\nchart the judge edited\nbefore it is dated.", 3, 3, "check"],
+          ["verdict", "Outside Watch\nTwice a day a Pi job reports a\ndefault system that stopped,\nand missing loops that\nnobody is building.", 3, 2, "check", ["error-tickets", "routine-failure-door"]],
+          ["proof", "Proof of a Comparison\nThe next pass reads each\nchart the last one edited\nbefore it is dated.", 3, 3, "check"],
           ["loops", "Loop Tickets\nEvery missing loop on a chart\nhas one open ticket, closed once\nits box is no longer missing.", 2, 3, "part", "loop-builder"],
           ["door", "Chat Chart Door\nA hook lets a drawn visual\ninto the chat only when\nthe owner asks, never in\nplace of a stored chart.", 1, 3, "check"],
           ["corrections", "Owner Corrections\nA criticism in any chat becomes\na ticket each evening, so the\nsystem behind it is changed.", 0, 4, "check", "owner-corrections"],
           ["approve", "Approvals Page\nA change that would\ncontact anyone waits here\nfor the owner's yes.", 0, 3, "gate", "routine-failure-door"],
-          ["cleanup", "Systems Cleanup\nEach night Systemizer finds systems that do one job twice, joins them and undoes a bad join.", 0, 5],
+          ["cleanup", "Streamlining\nEach day Systemizer finds systems\nthat do one job twice, joins them\nand undoes a bad join.", 0, 5, "part", "streamlining"],
           ["use", "Use Check\nEach day Systemizer looks into\nsystems that show no sign of use.", 1, 4, "part", "use-check"]
         ],
         "edges": [
@@ -3372,10 +3375,10 @@
           ["builder", "index", "Builds", "info"],
           ["judge", "drawings", "Compares", "info"],
           ["count", "judge", "Is read", "info"],
-          ["count", "verdict", "Is read", "info"],
+          ["verdict", "judge", "Watches", "info"],
           ["scope", "judge", "Limits", "info"],
           ["lessons", "judge", "Is read first", "info"],
-          ["proof", "verdict", "Holds back dates", "info"],
+          ["proof", "judge", "Holds back dates", "info"],
           ["verdict", "loops", "Keeps in step", "info"],
           ["door", "index", "Matches it", "info"],
           ["approve", "change>drawings", "Holds", "info"],
@@ -3386,6 +3389,52 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-25",
+          "why": "Systemizer's own Chart Review and Streamlining now do the reading and joining here, because two jobs of your own did the same work, so each job is done once and improves with Systemizer.",
+          "cards": [["approvals", "approve"]],
+          "nodes": [
+            ["change", "A System Changes\nIt is built, changed\nor retired.", 0, 0],
+            ["drawings", "Charts and Links\nA box can point to the\nsystem it stands for.", 1, 0, "stock"],
+            ["gone", "Retired System\nIts entry, links, cap and\nwatch line are removed.", 2, 0, "part", "disk-upkeep"],
+            ["lessons", "Lessons\nThey are read before every run.\nThe judge takes out what is no\nlonger true.", 3, 0, "check"],
+            ["skill", "The /systems Skill\nA rule in CLAUDE.md makes it\nthe one door for every change.", 0, 1, "check", "rules-and-memory"],
+            ["builder", "Chart Builder\nSystemizer, at one fixed public\nversion, draws every chart and\nthe network from systems.json.", 1, 1],
+            ["judge", "Systems Judge\nAt 6 AM and 6 PM it reads results\nno script can judge, and checks\neach chart and job against\nthe real files.", 2, 1, "check", "ship"],
+            ["scope", "Judge Scope Guard\nThe run script reports a change\nthe judge makes to its own rules,\nand any pair newly set apart.", 3, 1, "check"],
+            ["gate", "Landing Check\nIt fails a pull request whose\nchart is missing or badly drawn,\nor whose system's result\nnothing looks at.", 0, 2, "gate"],
+            ["index", "Systems Index\nIt is the page Systemizer makes\nby default, and Index Sync puts\neach landed change on it.", 1, 2, "part", ["error-tickets", "routine-alerts", "index-sync"]],
+            ["count", "Check Count\nIts counts, such as unlinked\nsystems and a Systemizer left\nbehind, should all be 0.", 2, 2, "part"],
+            ["verdict", "Verdict From Main\nThe run script reports an\nIndex Sync that stopped, a week\nno loop ticket closes and\na loop nobody started.", 3, 2, "check", "routine-failure-door"],
+            ["proof", "Proof of a Comparison\nThe next pass reads each\nchart the judge edited\nbefore it is dated.", 3, 3, "check"],
+            ["loops", "Loop Tickets\nEvery missing loop on a chart\nhas one open ticket, closed once\nits box is no longer missing.", 2, 3, "part", "loop-builder"],
+            ["door", "Chat Chart Door\nA hook lets a drawn visual\ninto the chat only when\nthe owner asks, never in\nplace of a stored chart.", 1, 3, "check"],
+            ["corrections", "Owner Corrections\nA criticism in any chat becomes\na ticket each evening, so the\nsystem behind it is changed.", 0, 4, "check", "owner-corrections"],
+            ["approve", "Approvals Page\nA change that would\ncontact anyone waits here\nfor the owner's yes.", 0, 3, "gate", "routine-failure-door"],
+            ["cleanup", "Systems Cleanup\nEach night Systemizer finds systems that do one job twice, joins them and undoes a bad join.", 0, 5],
+            ["use", "Use Check\nEach day Systemizer looks into\nsystems that show no sign of use.", 1, 4, "part", "use-check"]
+          ],
+          "edges": [
+            ["change", "drawings", "Redraws"],
+            ["drawings", "gone", "Is removed"],
+            ["skill", "change", "Runs it", "info"],
+            ["drawings", "builder", "Is read", "info"],
+            ["builder", "index", "Builds", "info"],
+            ["judge", "drawings", "Compares", "info"],
+            ["count", "judge", "Is read", "info"],
+            ["count", "verdict", "Is read", "info"],
+            ["scope", "judge", "Limits", "info"],
+            ["lessons", "judge", "Is read first", "info"],
+            ["proof", "verdict", "Holds back dates", "info"],
+            ["verdict", "loops", "Keeps in step", "info"],
+            ["door", "index", "Matches it", "info"],
+            ["approve", "change>drawings", "Holds", "info"],
+            ["corrections", "change", "Opens a ticket", "info"],
+            ["cleanup", "change", "Simplifies", "info"],
+            ["use", "drawings", "Looks into", "info"],
+            ["gate", "change>drawings", "Refuses", "info"]
+          ]
+        },
         {
           "until": "2026-12-24T21:00",
           "why": "Systemizer now publishes the Systems Index itself and looks into unused systems, because pages published by hand fell behind, so the index follows every change on its own.",
@@ -3473,48 +3522,6 @@
             ["cleanup", "change", "Simplifies", "info"],
             ["gate", "change>drawings", "Refuses", "info"]
           ]
-        },
-        {
-          "until": "2026-12-24T19:00",
-          "why": "The judge and a new nightly cleanup now run the steps that come with Systemizer, because your own copies said the same things, so its improvements reach you too.",
-          "cards": [["approvals", "approve"]],
-          "nodes": [
-            ["change", "A System Changes\nIt is built, changed\nor retired.", 0, 0],
-            ["drawings", "Charts and Links\nA box can point to the\nsystem it stands for.", 1, 0, "stock"],
-            ["gone", "Retired System\nIts entry, links, cap and\nwatch line are removed.", 2, 0, "part", "disk-upkeep"],
-            ["lessons", "Lessons\nThey are read before every\nrun. Past 20 lines, a new\none replaces the weakest.", 3, 0, "check"],
-            ["skill", "The /systems Skill\nA rule in CLAUDE.md makes it\nthe one door for every change.", 0, 1, "check", "rules-and-memory"],
-            ["builder", "Chart Builder\nSystemizer, at one fixed public\nversion, draws every chart and\nthe network from systems.json.", 1, 1],
-            ["judge", "Systems Judge\nAt 6 AM and 6 PM it reads results\nno script can judge, and checks\neach chart and job against\nthe real files.", 2, 1, "check", "ship"],
-            ["scope", "Judge Scope Guard\nThe run script reports a change\nthe judge makes to its own rules,\nand any pair newly set apart.", 3, 1, "check"],
-            ["gate", "Landing Check\nIt fails a pull request whose\nchart is missing or badly drawn,\nor whose system's result\nnothing looks at.", 0, 2, "gate"],
-            ["index", "Systems Index\nIt is the page Systemizer makes\nby default, with every chart and\neach alert and approval.", 1, 2, "part", ["error-tickets", "routine-alerts"]],
-            ["count", "Check Count\nIts counts, such as unlinked\nsystems and a Systemizer left\nbehind, should all be 0.", 2, 2, "part"],
-            ["verdict", "Verdict From Main\nThe run script reports a\npage 3 days behind, a week\nno loop ticket closes and\na loop nobody started.", 3, 2, "check", "routine-failure-door"],
-            ["proof", "Proof of a Comparison\nThe next pass reads each\nchart the judge edited\nbefore it is dated.", 3, 3, "check"],
-            ["loops", "Loop Tickets\nEvery missing loop on a chart\nhas one open ticket, closed once\nits box is no longer missing.", 2, 3, "part", "loop-builder"],
-            ["door", "Chat Chart Door\nA hook lets a drawn visual\ninto the chat only when\nthe owner asks, never in\nplace of a stored chart.", 1, 3, "check"],
-            ["corrections", "Owner Corrections\nA criticism in any chat becomes\na ticket each evening, so the\nsystem behind it is changed.", 0, 4, "check", "owner-corrections"],
-            ["approve", "Approvals Page\nA change that would\ncontact anyone waits here\nfor the owner's yes.", 0, 3, "gate", "routine-failure-door"]
-          ],
-          "edges": [
-            ["change", "drawings", "Redraws"],
-            ["drawings", "gone", "Is removed"],
-            ["skill", "change", "Runs it", "info"],
-            ["drawings", "builder", "Is read", "info"],
-            ["builder", "index", "Builds", "info"],
-            ["judge", "drawings", "Compares", "info"],
-            ["count", "judge", "Is read", "info"],
-            ["count", "verdict", "Is read", "info"],
-            ["scope", "judge", "Limits", "info"],
-            ["lessons", "judge", "Is read first", "info"],
-            ["proof", "verdict", "Holds back dates", "info"],
-            ["verdict", "loops", "Keeps in step", "info"],
-            ["door", "index", "Matches it", "info"],
-            ["approve", "change>drawings", "Holds", "info"],
-            ["corrections", "change", "Opens a ticket", "info"],
-            ["gate", "change>drawings", "Refuses", "info"]
-          ]
         }
       ]
     },
@@ -3530,19 +3537,19 @@
       "now": {
         "cards": [["approvals", "approve"]],
         "nodes": [
-          ["charts", "System Charts\nThe judge draws each loop a\nsystem lacks as a dashed box.", 0, 3, "part", "systems-directory"],
-          ["gap", "Gap Count\nThe judge raises a week\nno loop ticket closes, a\nbox with no ticket and a\nloop unbuilt for 3 days.", 2, 0, "check", "systems-directory"],
+          ["charts", "System Charts\nChart Review draws each loop a\nsystem lacks as a dashed box.", 0, 3, "part", "systems-directory"],
+          ["gap", "Gap Count\nTwice a day a Pi job reports\na week no loop ticket closes,\na box with no ticket and a\nloop unbuilt for 3 days.", 2, 0, "check", "error-tickets"],
           ["guard", "Builder Guard\nThe run script reports a\nmissing loop's box that\na loop branch changed.", 0, 0, "check"],
           ["shared", "Shared Fixes\nGaps with one cause are built\nonce, with a check at the door.", 0, 0, "check"],
           ["sync", "Ticket Sync\nEach dashed box gets one open\nloop ticket before the build.", 1, 2],
           ["stock", "Missing Loops", 2, 1, "stock"],
           ["build", "Continuous Build\nWhile a loop waits, a turn\nbuilds the worst two and\nlands them through /ship.", 3, 0, "part", ["ship", "pi-install", "routine-failure-door"]],
-          ["proof", "Judge's Proof\nTwice a day the judge\ndraws a built loop as a\ncheck once a run proves it.", 2, 3, "check"],
+          ["proof", "Proof by Chart Review\nTwice a day it draws a\nbuilt loop as a check once\na run proves it.", 2, 3, "check", "chart-review"],
           ["idle", "Idle Skip\nNo turn starts when no loop\nwaits, or when nothing changed\nsince a run that built nothing.", 0, 0, "check"],
           ["owner", "Owner Never Asked\nA question the builder writes goes\nback to the queue, so no loop\never waits on the owner.", 1, 0, "part"],
           ["early", "Proof Run\nOnce a loop is live, the\nbuilder starts its job's\nreal run, unless that would\ncontact or repeat something.", 0, 0, "check"],
-          ["harm", "Harm Test\nThe judge draws a missing loop\nonly when it can name its harm.", 1, 1, "gate", "systems-directory"],
-          ["decline", "Not Worth Building\nThe builder declines a loop not worth its\ncost or one that brings back a removed\nthing. The judge rules on it.", 3, 1, "check"],
+          ["harm", "Harm Test\nChart Review draws a missing loop\nonly when it can name its harm.", 1, 1, "gate", "systems-directory"],
+          ["decline", "Not Worth Building\nThe builder declines a loop not worth its\ncost or one that brings back a removed\nthing. Chart Review rules.", 3, 1, "check"],
           ["approve", "Approval Hold\nA loop that would contact\nanyone waits for the owner's\nyes on the Approvals page.", 2, 2, "gate", "systems-directory"],
           ["claims", "Released Claims\nEach run frees a ticket that a turn\nclaimed and died on, so the next\nturn builds it.", 0, 0, "check"]
         ],
@@ -3570,19 +3577,19 @@
           "until": "2026-12-23",
           "why": "A builder turn that dies no longer leaves its loop stuck, because each run frees the claim it left, so every missing loop still gets built.",
           "nodes": [
-            ["charts", "System Charts\nThe judge draws each loop a\nsystem lacks as a dashed box.", 0, 3, "part", "systems-directory"],
-            ["gap", "Gap Count\nThe judge raises a week\nno loop ticket closes, a\nbox with no ticket and a\nloop unbuilt for 3 days.", 2, 0, "check", "systems-directory"],
+            ["charts", "System Charts\nChart Review draws each loop a\nsystem lacks as a dashed box.", 0, 3, "part", "systems-directory"],
+            ["gap", "Gap Count\nTwice a day a Pi job reports\na week no loop ticket closes,\na box with no ticket and a\nloop unbuilt for 3 days.", 2, 0, "check", "error-tickets"],
             ["guard", "Builder Guard\nThe run script reports a\nmissing loop's box that\na loop branch changed.", 0, 0, "check"],
             ["shared", "Shared Fixes\nGaps with one cause are built\nonce, with a check at the door.", 0, 0, "check"],
             ["sync", "Ticket Sync\nEach dashed box gets one open\nloop ticket before the build.", 1, 2],
             ["stock", "Missing Loops", 2, 1, "stock"],
             ["build", "Continuous Build\nWhile a loop waits, a turn\nbuilds the worst two and\nlands them through /ship.", 3, 0, "part", ["ship", "pi-install", "routine-failure-door"]],
-            ["proof", "Judge's Proof\nTwice a day the judge\ndraws a built loop as a\ncheck once a run proves it.", 2, 3, "check"],
+            ["proof", "Proof by Chart Review\nTwice a day it draws a\nbuilt loop as a check once\na run proves it.", 2, 3, "check", "chart-review"],
             ["idle", "Idle Skip\nNo turn starts when no loop\nwaits, or when nothing changed\nsince a run that built nothing.", 0, 0, "check"],
             ["owner", "Owner Never Asked\nA question the builder writes goes\nback to the queue, so no loop\never waits on the owner.", 1, 0, "part"],
             ["early", "Proof Run\nOnce a loop is live, the\nbuilder starts its job's\nreal run, unless that would\ncontact or repeat something.", 0, 0, "check"],
-            ["harm", "Harm Test\nThe judge draws a missing loop\nonly when it can name its harm.", 1, 1, "gate", "systems-directory"],
-            ["decline", "Not Worth Building\nThe builder declines a loop not worth its\ncost or one that brings back a removed\nthing. The judge rules on it.", 3, 1, "check"],
+            ["harm", "Harm Test\nChart Review draws a missing loop\nonly when it can name its harm.", 1, 1, "gate", "systems-directory"],
+            ["decline", "Not Worth Building\nThe builder declines a loop not worth its\ncost or one that brings back a removed\nthing. Chart Review rules.", 3, 1, "check"],
             ["approve", "Approval Hold\nA loop that would contact\nanyone waits for the owner's\nyes on the Approvals page.", 2, 2, "gate", "systems-directory"]
           ],
           "edges": [
@@ -5726,7 +5733,7 @@
       "goal": "Routines give the same results for less Claude usage.",
       "stock": "Usage that buys nothing is the Claude usage routines spend beyond what their results need: turns a script could do, turns started when nothing changed, and turns on runs that fail or need repair. The system wants as little as it can get without losing a result.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/usage/UsageCountService.py", "intelligence:error-reporting/services/usage/UsageCountCloudService.py", "intelligence:error-reporting/services/usage/UsageCountLedgerService.py", "intelligence:error-reporting/services/usage/UsageCountLimitService.py", "intelligence:error-reporting/services/usage/UsageCountLocalModelService.py", "intelligence:error-reporting/services/usage/UsageCountOwnerService.py", "intelligence:error-reporting/services/usage/UsageCountScanService.py", "intelligence:error-reporting/constants/usage/prices.json", "pi:crontab usage-count", "pi:~/routine-usage/usage-daily.jsonl (made by a run)", "pi:~/routine-usage/latest.json (made by a run)", "pi:~/routine-usage/cloud-runs.jsonl (made by a run)", "intelligence:error-reporting/services/routines/RoutineReviewService.py", "intelligence:error-reporting/services/routines/RoutineReviewCloudService.py", "intelligence:error-reporting/services/routines/RoutineReviewCountService.py", "intelligence:error-reporting/services/routines/RoutineReviewGuardService.py", "intelligence:error-reporting/services/routines/RoutineReviewLedgerService.py", "intelligence:error-reporting/services/routines/RoutineReviewLessonService.py", "intelligence:error-reporting/services/routines/RoutineReviewOpenService.py", "intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py", "intelligence:error-reporting/services/routines/RoutineReviewStateService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/services/routines/RoutineReviewVerdictService.py", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt", "~/.claude/scheduled-tasks/routine-watch/SKILL.md", "intelligence:error-reporting/services/routines/RoutineResultService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReadService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReportsService.py", "intelligence:error-reporting/services/routines/RoutineResultCommandService.py", "intelligence:error-reporting/services/routines/RoutineResultPortfolioSpeedService.py", "intelligence:error-reporting/services/routines/RoutineResultErrorMonitorService.py", "intelligence:error-reporting/services/routines/RoutineResultOneTickBotUpdateService.py", "intelligence:error-reporting/services/routines/RoutineResultRepoUpkeepService.py", "intelligence:error-reporting/services/routines/RoutineResultSystemsDrawingsService.py", "intelligence:error-reporting/services/routines/routine-review-run.sh", "intelligence:error-reporting/services/routines/RoutineLocalFirstService.py", "pi:~/routine-usage/local-first.jsonl (made by a run)", "pi:~/routine-logs/local-first/ (made by a run)"],
+      "files": ["intelligence:error-reporting/services/usage/UsageCountService.py", "intelligence:error-reporting/services/usage/UsageCountCloudService.py", "intelligence:error-reporting/services/usage/UsageCountLedgerService.py", "intelligence:error-reporting/services/usage/UsageCountLimitService.py", "intelligence:error-reporting/services/usage/UsageCountLocalModelService.py", "intelligence:error-reporting/services/usage/UsageCountOwnerService.py", "intelligence:error-reporting/services/usage/UsageCountScanService.py", "intelligence:error-reporting/constants/usage/prices.json", "pi:crontab usage-count", "pi:~/routine-usage/usage-daily.jsonl (made by a run)", "pi:~/routine-usage/latest.json (made by a run)", "pi:~/routine-usage/cloud-runs.jsonl (made by a run)", "intelligence:error-reporting/services/routines/RoutineReviewService.py", "intelligence:error-reporting/services/routines/RoutineReviewCloudService.py", "intelligence:error-reporting/services/routines/RoutineReviewCountService.py", "intelligence:error-reporting/services/routines/RoutineReviewGuardService.py", "intelligence:error-reporting/services/routines/RoutineReviewLedgerService.py", "intelligence:error-reporting/services/routines/RoutineReviewLessonService.py", "intelligence:error-reporting/services/routines/RoutineReviewOpenService.py", "intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py", "intelligence:error-reporting/services/routines/RoutineReviewStateService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/services/routines/RoutineReviewVerdictService.py", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt", "~/.claude/scheduled-tasks/routine-watch/SKILL.md", "intelligence:error-reporting/services/routines/RoutineResultService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReadService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReportsService.py", "intelligence:error-reporting/services/routines/RoutineResultCommandService.py", "intelligence:error-reporting/services/routines/RoutineResultPortfolioSpeedService.py", "intelligence:error-reporting/services/routines/RoutineResultErrorMonitorService.py", "intelligence:error-reporting/services/routines/RoutineResultOneTickBotUpdateService.py", "intelligence:error-reporting/services/routines/RoutineResultRepoUpkeepService.py", "intelligence:error-reporting/services/routines/routine-review-run.sh", "intelligence:error-reporting/services/routines/RoutineLocalFirstService.py", "pi:~/routine-usage/local-first.jsonl (made by a run)", "pi:~/routine-logs/local-first/ (made by a run)"],
       "checked": "2026-12-24",
       "now": {
         "nodes": [
@@ -6837,6 +6844,61 @@
           ["look", "repair", "Finds a gap", "info"],
           ["repair", "quiet", "Corrects", "info"],
           ["look", "flag", "Flags", "info"]
+        ]
+      }
+    },
+    {
+      "slug": "chart-review",
+      "name": "Chart Review",
+      "project": "Upkeep",
+      "goal": "Make sure every chart says what its system really does.",
+      "stock": "An unread chart is one that no second reader has compared with its files for a week. The system wants none.",
+      "keep": "low",
+      "files": ["systemizer:systemizer/constants/methods/judge.prompt.txt", "intelligence:error-reporting/services/systems/judge.txt"],
+      "checked": "2026-12-25",
+      "now": {
+        "nodes": [
+          ["age", "Time Passes\nThe files move on while\nthe chart stays as it was.", 0, 0],
+          ["unread", "Unread Charts\nThey are charts nobody has compared\nwith their files for a week.", 1, 0, "stock"],
+          ["reader", "Second Reader\nAn agent that made none of the edits\ncompares each chart with its files.", 2, 0],
+          ["dates", "Reading Dates\nEach chart carries the day\nit was last compared.", 0, 1, "check"],
+          ["clear", "Clean Checkout Gate\nNo run starts while the owner has\nunfinished work in the repository.", 1, 1, "gate"],
+          ["lessons", "Lessons\nWhat one reading learned is\nkept for the next.", 2, 1, "check"]
+        ],
+        "edges": [
+          ["age", "unread", "Goes stale"],
+          ["unread", "reader", "Is read"],
+          ["dates", "unread", "Counts", "info"],
+          ["clear", "unread>reader", "Holds", "info"],
+          ["reader", "lessons", "Leaves lessons", "info"],
+          ["lessons", "reader", "Is read first", "info"]
+        ]
+      }
+    },
+    {
+      "slug": "streamlining",
+      "name": "Streamlining",
+      "project": "Upkeep",
+      "goal": "Keep the setup as small as it can be: no two systems do one job, and no part stays that stops no harm.",
+      "stock": "An open hint is a sign of overlap or waste that no agent has looked into yet. The system wants none.",
+      "keep": "low",
+      "files": ["systemizer:systemizer/constants/methods/streamline.prompt.txt", "intelligence:error-reporting/services/systems/streamline.txt"],
+      "checked": "2026-12-25",
+      "now": {
+        "nodes": [
+          ["grow", "The Setup Grows\nA new or edited system starts to\noverlap with another.", 0, 0],
+          ["open", "Open Hints\nThey are signs of overlap or waste\nnobody has looked into.", 1, 0, "stock"],
+          ["settle", "Settling\nAn agent reads the files, then simplifies\nor says why nothing should change.", 2, 0],
+          ["search", "Hint Search\nOnce a day a script looks through every\nchart and file for signs.", 0, 1, "check"],
+          ["ask", "Approval Gate\nA system the owner protected is not\nchanged before their yes.", 1, 1, "gate"],
+          ["proof", "Proof Week\nEach change is watched for 7 days and put\nback when a result is gone.", 2, 1, "check"]
+        ],
+        "edges": [
+          ["grow", "open", "Overlaps"],
+          ["open", "settle", "Is settled"],
+          ["search", "open", "Counts", "info"],
+          ["ask", "open>settle", "Holds", "info"],
+          ["proof", "settle", "Puts back", "info"]
         ]
       }
     }

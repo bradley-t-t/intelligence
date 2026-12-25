@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
-# The Systems Judge's daily ear: one turn rules on each new message the owner typed in a Claude chat and
+# Owner Corrections: each evening one turn rules on each new message the owner typed in a Claude chat and
 # opens tickets for what a system should learn from it. This script, not the turn, counts the rulings.
 # First a script reads the same chats for a reply that was said twice and tickets the hook behind it, and
 # another for a tool call that opened a work site the Work Chrome Door should have stopped.
 set -uo pipefail
 
 ID=owner-corrections
-HOME_DIR=/home/sunday/systems-judge
+HOME_DIR=/home/sunday/owner-corrections
 PROMPT=$HOME_DIR/$ID.prompt.md
-# Its own checkout, so it never moves the judge's branch.
 REPO=$HOME_DIR/corrections-checkout
 WORK=$HOME_DIR/corrections-work
 SERVICE=error-reporting/services/systems/CorrectionService.py

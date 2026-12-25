@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Loop Builder: cron every 10 minutes, under flock. This script, not the Claude turn, decides whether
-# the run is ok; only the systems judge may mark a missing loop's box as checked.
+# the run is ok; only Chart Review may mark a missing loop's box as checked.
 set -uo pipefail
 
 ID=loop-builder
@@ -127,7 +127,7 @@ PY
 done
 
 [ "$TURN" -eq 0 ] || attention "the Loop Builder's turn ended with exit $TURN"
-[ -z "$GRADED" ] || attention "the Loop Builder changed a missing loop's box itself, which only the systems judge may do:$GRADED"
+[ -z "$GRADED" ] || attention "the Loop Builder changed a missing loop's box itself, which only Chart Review may do:$GRADED"
 # A question the turn writes goes back to the queue as a SENT-BACK: line and is built without an answer.
 # Only a ticket the queue would not take, because GitHub could not be written, is a fault.
 UNSENT=
