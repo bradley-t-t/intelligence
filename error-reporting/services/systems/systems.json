@@ -2472,7 +2472,7 @@
           ["door", "Task Door\nIt refuses a task with no check,\na shared file, or a check that\npasses before any work is done.", 0, 0, "gate"],
           ["limits", "Worker Limits\nA worker runs only its\nlisted commands in its own\ncopy, with no web. Changes\nto other files are undone.", 2, 0, "check"],
           ["stuck", "Stuck Worker Stop\nA worker that repeats\nitself or runs past\nfifteen minutes is ended.", 2, 2, "check"],
-          ["tries", "Check and Retry\nThe runner runs the check and shows\nwhat failed to the next try. A word\nclaimed absent or a bare no is sent back.", 3, 0, "gate"],
+          ["tries", "Check and Retry\nThe runner runs the check and shows\nwhat failed to the next try. A false\nabsence or a bare no is sent back.", 3, 0, "gate"],
           ["review", "Manager's Review\nThe session or routine reads\nevery result that passed and\nsends a thin one back.", 3, 2, "gate"],
           ["guide", "Who Does What\nA hook hands each routine turn's long\noutput to the workers. A session uses\nthem only when asked.", 0, 3, "check"],
           ["past", "Past Runs\nEach run first reads the\nlessons, the last five\nruns and later commits\nthat touched their work.", 0, 2, "check", "skill-lessons"],
