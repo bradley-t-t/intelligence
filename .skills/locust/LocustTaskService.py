@@ -93,11 +93,12 @@ def finish(run, task, work, files, last):
 
 
 @contextlib.contextmanager
-def a_place():
+def a_place(until=None):
     """One of the card's WIDTH places. Every run on one machine shares them, so two routines at once queue here
-    and not inside a try that is being timed."""
+    and not inside a try that is being timed. Given a time to start by, it waits only until then and yields
+    False when no place came free, so a read with a deadline gives its text back instead of being cut midway."""
     if WINDOWS:
-        yield
+        yield True
         return
     import fcntl
     with contextlib.ExitStack() as held:
@@ -109,8 +110,25 @@ def a_place():
             except BlockingIOError:
                 continue
         else:
+            if until is not None:
+                yield free_place_by(files, until)
+                return
             fcntl.flock(random.choice(files), fcntl.LOCK_EX)
-        yield
+        yield True
+
+
+def free_place_by(files, until):
+    """Whether one of the places came free before the time given; the place stays held while its file is open."""
+    import fcntl
+    while time.time() < until:
+        time.sleep(1)
+        for f in files:
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return True
+            except BlockingIOError:
+                continue
+    return False
 
 
 def do_task(run, task, model, stop):

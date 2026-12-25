@@ -8,8 +8,9 @@
     LocustService.py status [<run>]               the tasks of one run, or every run on this machine
     LocustService.py guard                        the hook SKILL.md carries: keeps the session that runs the swarm from doing its work
     LocustService.py quotes <file> <least>        a check for notes: every line starting "> " is in what the commands printed
-    LocustService.py ask [--for <routine>] "<question>" [<file>...]   read long text (the files, or what is piped in) and
-                                           print short notes with checked quotes
+    LocustService.py ask [--for <routine>] [--within <seconds>] "<question>" [<file>...]   read long text (the files,
+                                           or what is piped in) and print short notes with checked quotes; a part that
+                                           cannot be read in the seconds given (570 if not said) is handed back unread
     LocustService.py ask --again <run> "<what was missing>" [<part>...]   the same question once more, with that added,
                                            on the parts named or on all of them
 
@@ -49,7 +50,7 @@ from LocustHistoryService import HISTORY, after, remember
 from LocustModelService import CONTEXT, Model
 from LocustPlanService import problems
 from LocustQuoteService import NOTHING, cmd_quotes
-from LocustReadService import PARTS_MAX, parts_of, read_part
+from LocustReadService import PARTS_MAX, parts_of, read_part, within
 from LocustRunService import ROOT, Run, alive, die, find, git
 from LocustTaskService import WIDTH, WIDTH_MAX, do_task
 from LocustWorkerService import running
@@ -149,8 +150,12 @@ def cmd_run(target):
 def cmd_ask(*given):
     """One question about long text, one worker a part. The session reads the notes instead of the text."""
     given, routine, only = list(given), None, []
-    if given[:1] == ["--for"]:
-        routine, given = given[1], given[2:]
+    while given[:1] in (["--for"], ["--within"]):
+        if given[0] == "--for":
+            routine = given[1]
+        else:
+            within(given[1])
+        given = given[2:]
     if given[:1] == ["--again"]:
         name, why, only = given[1], given[2], [p.replace(".txt", "") for p in given[3:]]
         run = find(name)

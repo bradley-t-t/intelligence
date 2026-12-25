@@ -7,6 +7,19 @@ from LocustQuoteService import ASK_TRIES, NOTHING, denial_why, denied, settled
 from LocustTaskService import a_place
 
 PART_CHARS, PART_LINES, LINE_MAX, PARTS_MAX = 24000, 1500, 1800, 12      # the model reads one in about two minutes
+ASK_S = 570          # an ask ends inside the Bash call's 600 seconds; the read hook gives it --within to end inside its own
+UNTIL = [time.time() + ASK_S]
+
+
+def within(seconds):
+    """The caller's time: every part that cannot finish by then gives its text back instead of being cut midway."""
+    UNTIL[0] = time.time() + max(60, float(seconds) - 15)
+
+
+def need(text):
+    """Seconds one try of this text takes at most: reading at about 60 tokens a second, then up to 900 notes tokens
+    at about 5 a second."""
+    return 180 + len(text) / 200
 ASK = """Above is %s. Answer this question from it:
 
 %s
@@ -29,11 +42,17 @@ def read_part(run, task, model, stop):
         brief += "\n\nAn earlier answer missed something. What to look for:\n" + run.state[i]["note"]
     messages, halved = [{"role": "user", "content": text + "\n\n----\n" + brief}], False
     for attempt in range(ASK_TRIES):
+        if attempt and UNTIL[0] - time.time() < need(text):
+            why = "stopped before another try: the caller's time was nearly up. " + why
+            break
         try:
-            with a_place():
+            with a_place(UNTIL[0] - need(text)) as got:
                 if stop.is_set():
                     return
-                notes, read, wrote = ask_model(model, messages)
+                if not got:
+                    why = "not started: the model was reading other text until too late to finish this in the caller's time"
+                    break
+                notes, read, wrote = ask_model(model, messages, UNTIL[0] - time.time())
         except (OSError, ValueError) as e:
             why = "the model did not answer: %s" % e
             if stop.is_set():
@@ -50,7 +69,8 @@ def read_part(run, task, model, stop):
         run.save(i, tries=was["tries"] + 1, tokens_in=was.get("tokens_in", 0) + read, tokens_out=was.get("tokens_out", 0) + wrote)
         notes, real = settled(notes, text)
         found = denied(notes, text)
-        if found and attempt < ASK_TRIES - 1:
+        last = attempt == ASK_TRIES - 1 or UNTIL[0] - time.time() < need(text)   # no time for a round of fixes
+        if found and not last:
             why = denial_why(found)
             messages = messages[:1] + [{"role": "assistant", "content": notes or "(nothing)"},
                                        {"role": "user", "content": why + "\n\nReply with the whole corrected notes and nothing else."}]
@@ -65,6 +85,8 @@ def read_part(run, task, model, stop):
             run.save(i, status="passed", files=[], seconds=round(time.time() - began), why="")
             return
         why = 'It gave no evidence that is in the text. Add lines starting with "> ", each copied exactly from the text.'
+        if last:
+            break
         messages = messages[:1] + [{"role": "assistant", "content": notes or "(nothing)"},
                                    {"role": "user", "content": why + "\n\nReply with the whole corrected notes and nothing else."}]
     run.save(i, status="failed", why=why[-1500:], seconds=round(time.time() - began))
