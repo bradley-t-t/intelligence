@@ -86,6 +86,8 @@
     {"machine": "pc",  "path": "~/Documents/Unsorted", "count": 20, "action": "report"},
     {"machine": "mac", "path": "~/Archives/caps-*", "days": 30, "action": "expire"},
     {"machine": "mac", "path": "~/Archives", "bytes": 2147483648, "action": "report"},
+    {"machine": "mac", "path": "~/.local/share/systemizer", "bytes": 10485760, "action": "report"},
+    {"machine": "mac", "path": "~/.cache/systemizer", "bytes": 104857600, "action": "report"},
     {"machine": "pc",  "path": "~/Locust/*/", "count": 10, "action": "archive"},
     {"machine": "pc",  "path": "~/.claude/state/*.log", "lines": 200, "each": true, "action": "trim"},
     {"machine": "pc",  "path": "~/.claude/state/session-names/log.jsonl", "lines": 300, "action": "trim"},
