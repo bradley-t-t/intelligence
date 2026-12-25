@@ -15,6 +15,8 @@ SKILL_FILE = re.compile(r"^skills/([^/]+)/SKILL\.md$")
 PURPOSE_CAP = 200
 WHEN_CAP = 420
 SKILLS_CAP = 30
+# The Claude account leaves out a skill whose description is longer than this or holds an angle bracket.
+ACCOUNT_CAP = 1024
 
 
 def description(text):
@@ -60,6 +62,10 @@ def section(skills):
         said = [part + "." for part in purpose_and_when(description(skills[name])) if part]
         if len(said) < 2:
             wrong.append("the description of the skill %s doesn't say what it is for and when to use it" % name)
+        whole = description(skills[name])
+        if len(whole) > ACCOUNT_CAP or re.search("[<>]", whole):
+            wrong.append("the Claude account leaves out the skill %s until its description has no angle brackets and at most "
+                         "%d characters" % (name, ACCOUNT_CAP))
         lines.append("- `/%s`: %s" % (name, " ".join(said) or "Its description is missing."))
     return "# %s\n\n%s\n\n%s" % (HEADING, INTRO, "\n".join(lines)), wrong
 
