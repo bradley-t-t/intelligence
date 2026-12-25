@@ -17,7 +17,7 @@ import uuid
 from pathlib import Path
 
 HOME = Path.home()
-APP_SUPPORT = HOME / "Library/Application Support/supabase-cli-agent"
+APP_SUPPORT = HOME / "Library/Application Support/mac-cli-runner"
 JOBS = APP_SUPPORT / "jobs"
 GITHUB_SOCKET = APP_SUPPORT / "github.sock"
 SUPABASE = os.environ.get("SUPABASE_BIN") or (
@@ -212,7 +212,7 @@ def client(workdir: str, args: list, timeout: int) -> int:
         time.sleep(POLL)
     req.unlink(missing_ok=True)
     print("mac-supabase: the GUI-session agent did not answer in time. "
-          "Is com.taylorurl.supabase-cli-agent loaded?", file=sys.stderr)
+          "Is com.taylorurl.mac-cli-runner loaded?", file=sys.stderr)
     return 1
 
 
