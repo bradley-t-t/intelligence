@@ -6185,7 +6185,7 @@
       "goal": "Let jobs that reach the Mac mini over SSH run the Supabase CLI and use the GitHub login, which work only inside the signed-in session, with nobody at the Mac.",
       "stock": "A waiting request is a Supabase command or a GitHub login that a shell reaching the Mac mini over SSH asked the signed-in session for and has not had back. Each one should pass straight through.",
       "keep": "moving",
-      "files": ["~/Library/LaunchAgents/com.taylorurl.supabase-cli-agent.plist", "~/.local/share/supabase-cli-agent/supabase_cli_agent.py", "~/bin/mac-supabase", "~/.local/share/supabase-cli-agent/remote-shell.zsh", "the line in ~/.zshenv on the Mac mini that reads it", "the mac-supabase-cli-agent line in offbox.json"],
+      "files": ["~/Library/LaunchAgents/com.taylorurl.mac-cli-runner.plist", "~/.local/share/mac-cli-runner/mac_cli_runner.py", "~/bin/mac-supabase", "~/.local/share/mac-cli-runner/remote-shell.zsh", "the line in ~/.zshenv on the Mac mini that reads it", "the mac-cli-runner line in offbox.json"],
       "checked": "2026-12-24",
       "now": {
         "nodes": [
