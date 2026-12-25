@@ -417,7 +417,7 @@ fi
 # Renamed folders, old:new under $HOME. Once every file the list puts in the new folder is there,
 # what only the old folder holds (a routine's clones, say) moves across and the old folder goes,
 # so a rename leaves no second copy.
-RENAMED="conventions-recount:file-conventions"
+RENAMED="systems-judge:owner-corrections"
 if [ "$MODE" = install ]; then
   for pair in $RENAMED; do
     old=$HOME/${pair%%:*} new=$HOME/${pair#*:}

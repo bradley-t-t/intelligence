@@ -20,10 +20,10 @@ error-reporting/services/routines/tailscale-ensure.service	a systemd unit, rende
 error-reporting/services/systems/CorrectionService.py	run by owner-corrections-run.sh from its own checkout of main
 error-reporting/services/systems/RepeatService.py	run by owner-corrections-run.sh from its own checkout of main
 error-reporting/services/systems/WorkChromeLookbackService.py	run by owner-corrections-run.sh from its own checkout of main
-error-reporting/services/systems/LoopTicketService.py	the systems judge runs it from its own checkout
+error-reporting/services/systems/LoopTicketService.py	the Loop Builder and the result reading run it from a checkout
 error-reporting/services/systems/SYSTEMS.txt	read from a checkout
-error-reporting/services/systems/SystemDrawingService.py	the systems judge runs it from its own checkout
-error-reporting/services/systems/SystemRegistryService.py	the systems judge runs it from its own checkout
+error-reporting/services/systems/SystemDrawingService.py	run from a checkout
+error-reporting/services/systems/SystemRegistryService.py	LoopTicketService.py and ExtensionService.py load it from the same checkout
 error-reporting/services/systems/SystemEngineService.py	SystemDrawingService.py loads it from the same checkout
 error-reporting/services/systems/SystemScheduleService.py	ExtensionService.py loads it from the same checkout
 error-reporting/services/systems/ExtensionService.py	the check loads it from the same checkout

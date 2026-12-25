@@ -3,7 +3,7 @@
 
   sync [--dry-run] [--receipt <path>]
                      open a ticket for each `miss` box that has none, and close each ticket whose box
-                     is no longer a `miss` (the systems judge drew it as a feedback loop, or it left the chart)
+                     is no longer a `miss` (Chart Review drew it as a feedback loop, or it left the chart)
   gap <history> [--receipt <path>]
                      add today's count to the history file and say whether any missing loop has been
                      built since the count before; exits 1 when none has, when one nobody has started is
@@ -11,7 +11,7 @@
 
 The chart stays the record of what a system lacks. The ticket is what puts that lack in front of the
 Loop Builder, and its age is what the gap count reads. Only the chart closes a ticket: a builder that
-says it is done changes nothing here until the judge draws the box as a feedback loop.
+says it is done changes nothing here until Chart Review, called the judge below, draws the box as a feedback loop.
 
 The receipt is how `gap` learns what `sync` did seconds earlier. A list read right after a write can be behind
 it. `sync` writes the ticket it found or opened for every missing loop to the receipt, and `gap` reads a
@@ -19,7 +19,7 @@ receipt less than RECEIPT_FRESH old as the open tickets instead of the list, nam
 on. An older receipt, or none, masks nothing: `gap` falls back to the list, so a ticket closed by hand still
 reads as unticketed the next day.
 
-One ticket per box needs two things of `sync`, because the systems judge and the Loop Builder call it from
+One ticket per box needs two things of `sync`, because the result reading and the Loop Builder call it from
 their own checkouts under their own locks. Two syncs that both read the list before either writes would each
 open a ticket for the same box, so `sync` and `gap` hold one machine-wide lock, SYNC_DIR / "lock", for as long
 as they run. `sync` also records every ticket it opens in SYNC_DIR / "created.json", which the next `sync`
@@ -203,8 +203,8 @@ def body(system, label):
         "Chart: %s" % (CHART_URL % system["slug"] if (HERE / "drawings" / (system["slug"] + ".svg")).exists()
                        else "`SystemDrawingService.py chat %s`" % system["slug"]),
         "",
-        "The Loop Builder builds missing loops each night, worst first. This ticket closes on its own once the "
-        "systems judge draws this box as a feedback loop, which it does only after a real run has carried the loop's own code. "
+        "The Loop Builder builds missing loops each night, worst first. This ticket closes on its own once "
+        "Chart Review draws this box as a feedback loop, which it does only after a real run has carried the loop's own code. "
         "A builder saying it is done does not close it.",
     ])
 

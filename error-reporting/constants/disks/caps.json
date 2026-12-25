@@ -69,7 +69,7 @@
     {"machine": "pi",  "path": "~/sunday-devices/devices.log", "lines": 5000, "action": "trim"},
     {"machine": "pi",  "path": "~/voice-assistant/data/drift", "days": 30, "action": "archive"},
     {"machine": "pi",  "path": "~/voice-assistant/data/transcripts.sqlite3", "bytes": 1073741824, "action": "report"},
-    {"machine": "pi",  "path": "~/systems-judge/corrections.jsonl", "lines": 5000, "action": "report"},
+    {"machine": "pi",  "path": "~/owner-corrections/corrections.jsonl", "lines": 5000, "action": "report"},
     {"machine": "pi",  "path": "~/.claude/memory-notes/*.md", "count": 40, "action": "report", "skip": ["MEMORY.md"]},
     {"machine": "pi",  "path": "~/Archives/caps-*", "days": 30, "action": "expire"},
     {"machine": "pi",  "path": "~/Archives", "bytes": 6442450944, "action": "report"},

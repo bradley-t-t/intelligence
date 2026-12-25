@@ -1,14 +1,15 @@
 {
   "answers": {
     "files:nightly-review+routine-usage": {
-      "seen": "32b0fc92f559",
+      "seen": "75c1a31fe058",
       "answer": "keep",
-      "why": "The shared files are the review itself. Routine Usage counts and judges what each routine spends, and the nightly review is the one that applies the trims, so the two read the same files for different ends and one counter feeds both.",
+      "why": "The shared files are the review itself. One counter of what each routine spends feeds both: Routine Usage judges the spending, and the nightly review is the one that applies the trims. One retired count left the list, and nothing else changed.",
       "read": [
         "error-reporting/services/routines/RoutineReviewUsageService.py",
+        "error-reporting/services/routines/RoutineResultService.py",
         "error-reporting/services/usage/UsageCountService.py"
       ],
-      "on": "2026-12-24"
+      "on": "2026-12-25"
     },
     "copy:error-tickets+routine-failure-door": {
       "seen": "40dd66b781f9",
@@ -160,7 +161,7 @@
       "why": "Each box is a job or a check of its own that this system runs: drawing, judging, landing, tickets and two gates. The new one stands for Use Check, which is a system of its own.",
       "read": [
         "error-reporting/services/systems/SYSTEMS.txt",
-        "error-reporting/services/systems/systems-judge-run.sh"
+        "error-reporting/services/systems/judge.txt"
       ],
       "on": "2026-12-25"
     },
@@ -186,6 +187,27 @@
         "error-reporting/services/repos/"
       ],
       "on": "2026-12-24"
+    }
+  },
+  "changes": {
+    "hand-review-to-systemizer": {
+      "systems": [
+        "systems-directory"
+      ],
+      "does": "Chart Review and Streamlining, two default systems of Systemizer, do the chart review and the nightly cleanup. The two jobs that did them on the Pi are retired. Reading the results no script can judge becomes a Pi job of its own.",
+      "results": [
+        "Every chart is compared with its files by a second reader twice a day, and dated",
+        "Built and declined loop tickets are ruled on within a day",
+        "Hints of overlap are settled within a day",
+        "Ten results no script can judge are read at 6 AM and at 6 PM, and their verdicts reach Job Watch",
+        "A week with no loop ticket closed, and a loop nobody has started for 3 days, are reported",
+        "An Index Sync that has stopped is reported within a day",
+        "A review that changes the rules it is judged by is refused"
+      ],
+      "undo": "On the Pi, put back the two schedule lines that crontab.pi held before this change and take out result-reading. Rename the folder owner-corrections back to systems-judge. On the Mac mini, run install without chart-review and streamlining.",
+      "began": "2026-12-25",
+      "until": "2027-01-01",
+      "state": "proving"
     }
   },
   "use": {
