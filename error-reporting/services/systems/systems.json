@@ -6268,7 +6268,7 @@
           ["recount", "Recount\nA pass is clean only when\nnothing is left out of place.\nThe next pass takes the rest.", 0, 0, "check"],
           ["quiet", "Silence Alarm\nAn hour with no clean sweep raises\nattention, so the Failure Door opens\na ticket.", 0, 0, "check"],
           ["door", "Failure Door\nA pass that fails or raises\nattention opens a ticket.", 0, 0, "check", "routine-failure-door"],
-          ["always", "Always-Delete List\nNew mail from a sender the owner listed is deleted first, without asking Claude.", 0, 4, "part"]
+          ["always", "Always-Delete List\nMail from a sender the owner listed is deleted first, and once a pass from anywhere in the inbox unless he put it back.", 0, 4, "part"]
         ],
         "edges": [
           ["read", "stock", "Adds"],
@@ -6284,6 +6284,35 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-25T13:15",
+          "why": "Mail from a sender you listed is now deleted wherever it sits in the inbox, because mail that arrived before the sender was listed stayed there unread.",
+          "nodes": [
+            ["read", "Mail the Owner Has Read\nA message opened on any device\nstays in the inbox.", 1, 3],
+            ["junk", "Junk Mail\nA company or a scammer sends\nit to the inbox or Junk.", 0, 2],
+            ["stock", "Mail Out of Place\nJunk is in the inbox or in Junk,\nor a read message is in the inbox.", 1, 2, "stock"],
+            ["sweep", "Sweep Pass\nThe Pi moves junk to\nDeleted Messages within\nseconds, and read mail\nto Archive once a pass.", 1, 0],
+            ["call", "Junk Call\nClaude says which new mail is\njunk from its sender and\nsubject. Unclear mail is kept.", 0, 0, "check"],
+            ["taught", "Owner's Corrections\nMail the owner puts back\nor moves to Junk is an\nexample for the next call.", 0, 0, "check"],
+            ["landed", "Copy Receipt\nAn original is erased\nonly once the server has\nnamed the copy it made.", 1, 1, "gate"],
+            ["recount", "Recount\nA pass is clean only when\nnothing is left out of place.\nThe next pass takes the rest.", 0, 0, "check"],
+            ["quiet", "Silence Alarm\nAn hour with no clean sweep raises\nattention, so the Failure Door opens\na ticket.", 0, 0, "check"],
+            ["door", "Failure Door\nA pass that fails or raises\nattention opens a ticket.", 0, 0, "check", "routine-failure-door"],
+            ["always", "Always-Delete List\nNew mail from a sender the owner listed is deleted first, without asking Claude.", 0, 4, "part"]
+          ],
+          "edges": [
+            ["read", "stock", "Adds"],
+            ["junk", "stock", "Adds"],
+            ["stock", "sweep", "Is moved"],
+            ["call", "sweep", "Sorts", "info"],
+            ["taught", "sweep", "Teaches", "info"],
+            ["recount", "stock", "Counts", "info"],
+            ["quiet", "door", "Fails", "info"],
+            ["sweep", "door", "Fails", "info"],
+            ["landed", "stock>sweep", "Holds", "info"],
+            ["always", "sweep", "Sorts first", "info"]
+          ]
+        },
         {
           "until": "2026-12-25",
           "why": "Mail from senders you listed is now deleted before the junk call, because that call keeps bills and account mail, so a listed sender no longer gets through.",
