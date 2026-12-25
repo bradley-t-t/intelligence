@@ -9,16 +9,20 @@
       Run before a task's brief goes to an agent. Kinds: work, review,
       delivery, test, rehearsal, polish, extra-review. Exit 1 refuses it:
       a test, rehearsal, polish or extra-review task that request.md does not
-      ask for, or any task but delivery once the limit is spent.
+      ask for, or any task but delivery from the cut (three quarters of the
+      limit) on. A task taken prints the time it must return by, finished or
+      not: the cut for every kind but delivery, the limit for delivery.
   RunClockService.py status <run folder>
-      "Xh Ym of <limit> to delivery", with tasks taken and refused.
+      "Xh Ym of <limit> to delivery", with tasks taken and refused. From the
+      cut it says to deliver what has landed; at the limit, to stop every
+      running task that is not delivery.
   RunClockService.py deliver <run folder>
       Records the moment the asked result is in his hands.
 """
 import json
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 KINDS = ("work", "review", "delivery", "test", "rehearsal", "polish", "extra-review")
@@ -29,6 +33,7 @@ GATED = {
     "extra-review": r"\b(full|whole|entire|extra|second|another|final)\b[\w -]{0,20}review|review (of )?(the )?(whole|full|entire)|re-?review|audit",
 }
 DEFAULT_LIMIT = 120
+CUT = 0.75
 
 
 def now():
@@ -63,13 +68,23 @@ def elapsed(data):
     return (end - datetime.fromisoformat(data["requested"])).total_seconds() / 60
 
 
+def cut_minutes(data):
+    return data["limitMinutes"] * CUT
+
+
+def at(data, minutes):
+    return (datetime.fromisoformat(data["requested"]) + timedelta(minutes=minutes)).strftime("%H:%M UTC")
+
+
 def line(data):
     spent = elapsed(data)
     text = f"{hm(spent)} of {hm(data['limitMinutes'])} to delivery"
     if data.get("deliveredAt"):
         return f"delivered {hm(spent)} after the request (limit {hm(data['limitMinutes'])})"
     if spent >= data["limitMinutes"]:
-        text += ", limit spent: only delivery tasks are taken"
+        text += ", limit spent: stop every running task that is not delivery, and deliver what has landed"
+    elif spent >= cut_minutes(data):
+        text += f", past the cut at {at(data, cut_minutes(data))}: only delivery tasks are taken, deliver what has landed"
     return text
 
 
@@ -110,6 +125,7 @@ def start(folder, args):
     }
     save(path, data)
     print(line(data))
+    print(f"cut at {at(data, cut_minutes(data))}, limit at {at(data, limit)}")
     print("asked for: " + (", ".join(asked) if asked else "none of test, rehearsal, polish, extra-review"))
     return 0
 
@@ -122,8 +138,8 @@ def task(folder, task_id, kind, title):
     reason = None
     if real in GATED and real not in data["asked"]:
         reason = f"{real} was not asked for in request.md"
-    elif elapsed(data) >= data["limitMinutes"] and real != "delivery":
-        reason = f"limit spent ({hm(elapsed(data))} of {hm(data['limitMinutes'])}), only delivery tasks are taken"
+    elif elapsed(data) >= cut_minutes(data) and real != "delivery":
+        reason = f"past the cut ({hm(elapsed(data))} of {hm(data['limitMinutes'])}, cut at {hm(cut_minutes(data))}), only delivery tasks are taken"
     entry = {"id": task_id, "kind": real, "title": title, "at": now().isoformat()}
     if reason:
         entry["reason"] = reason
@@ -132,9 +148,10 @@ def task(folder, task_id, kind, title):
         print(f"refused {task_id} ({real}): {reason}. Put the asked result in his hands: install, land or open it.")
         print(line(data))
         return 1
+    entry["returnBy"] = at(data, data["limitMinutes"] if real == "delivery" else cut_minutes(data))
     data["tasks"].append(entry)
     save(path, data)
-    print(f"taken {task_id} ({real})")
+    print(f"taken {task_id} ({real}), return by {entry['returnBy']}, finished or not")
     print(line(data))
     return 0
 
