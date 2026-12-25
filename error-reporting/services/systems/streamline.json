@@ -141,6 +141,16 @@
         "error-reporting/services/routines/RoutineWatchdogDeliverService.py"
       ],
       "on": "2026-12-24"
+    },
+    "step:sunday-answers+sunday-machine-health": {
+      "seen": "b63167908db8",
+      "answer": "keep",
+      "why": "Both charts draw the one device check that runs every 3 minutes: Sunday Machine Health owns it, and Sunday Answers shows it as the loop that keeps its own answer path running. Nothing runs twice, and the two charts are linked through the Sunday Answer Loop box.",
+      "read": [
+        "sunday:ops/sunday-device-check.py",
+        "sunday:ops/services/device_checks/"
+      ],
+      "on": "2026-12-24"
     }
   }
 }
