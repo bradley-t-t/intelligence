@@ -301,14 +301,6 @@
     }
   },
   "loops": {
-    "claude-setup-sync/noacct": {
-      "state": "built",
-      "box": "Account Read-Back. No proven read of the account's skills, so an old or missing one can reach a Project unseen.",
-      "why": "A sync now reads the skills the account really holds back and compares them, so an old or missing one is seen. Built before this record, in ticket 10134.",
-      "on": "2026-12-25",
-      "shows": "The result look for this system in Job Watch names what the Claude account holds, read back by the sync, and not only what the machines hold.",
-      "ready": "2026-12-24"
-    },
     "routine-alerts/own": {
       "state": "built",
       "box": "Own Run Report. A routine run by Claude posts its result as it ends. Without it, a failure shows up to a day late.",
@@ -320,26 +312,27 @@
     "onetickbot-update/blindnet": {
       "state": "built",
       "box": "Long Internet Outage. Six hours without the internet is never raised, so a game update goes unseen and the bot falls behind.",
-      "why": "The update check keeps the time it lost the internet and raises it after six hours. Built before this record, in ticket 10067.",
+      "why": "No outage has reached the new code yet. A short one is enough.",
       "on": "2026-12-25",
       "shows": "A 'blind for' line in the tick log, then a tick that clears it, or an attention row after a longer outage. A short outage is enough.",
-      "ready": "2026-12-24"
+      "ready": "2026-12-28",
+      "waits": 1
     },
     "routine-failure-door/macoff": {
       "state": "built",
       "box": "One Machine Off. One Mac that is off fails every routine that needs it, so the owner gets many tickets for one cause.",
-      "why": "Failures that come from one Mac being off fold onto the first ticket about it. Built before this record, in ticket 3502.",
+      "why": "The always-on Mac has answered since the wording check was widened, so no failure could be folded.",
       "on": "2026-12-25",
       "shows": "The shared hold naming the Mac as the cause, and a second routine's failure logged as held under the first one's ticket.",
-      "ready": "2026-12-24"
+      "ready": "2026-12-28",
+      "waits": 1
     },
     "locust/nightly": {
-      "state": "built",
+      "state": "returned",
       "box": "Handover Fix. The review counts what each routine hands over but changes none, so Claude reads what the PC could.",
-      "why": "The nightly review takes a costly routine that hands nothing to the local model and changes its prompt, or says why not. Built before this record, in ticket 3265.",
+      "why": "The one verdict given changed nothing, and its reason was wrong: that task's prompt is on the always-on Mac and its chats are in the Pi's index. Only the costliest routine is ever asked about. To settle it, skip ones ruled on lately, read app tasks from the Mac, and change one prompt.",
       "on": "2026-12-25",
-      "shows": "A review recap or a line in its list of changes that takes one routine marked as handing nothing over and changes it, files a ticket, or gives the reason.",
-      "ready": "2026-12-24"
+      "tries": 1
     }
   }
 }
