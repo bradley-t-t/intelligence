@@ -227,10 +227,18 @@ def live_pass(state, now):
     clear, wrong = told(given["routines"], read(RUNS), now)
     found = {finding(routine): routine for routine in given["routines"]
              if routine["status"] != "good" and routine["id"] not in clear and routine["id"] not in wrong}
-    judge = {routine["id"]: routine for name, routine in found.items() if name not in verdicts}
+    stalls = facts([STALLS, "facts"], 120)
+    want = dict(stalls["alerts"])
+    # A routine with an open stall ticket has gone days without a clean run, so no verdict takes it off the page.
+    stuck = {item["routine"]: item for item in stalls["stalls"]["items"]
+             if item.get("routine") and str(item["number"]) not in want}
+    judge = {routine["id"]: routine for name, routine in found.items() if name not in verdicts and routine["id"] not in stuck}
     named = {routine["id"]: verdicts[name] for name, routine in found.items() if verdicts.get(name)}
+    named.update({routine["id"]: {"title": "%s has had no clean run since %s" % (routine["id"].replace("-", " ").title(),
+                                                                               stuck[routine["id"]]["since"]),
+                                  "issue": "Every run since then has asked for attention."}
+                  for routine in found.values() if routine["id"] in stuck and routine["id"] not in named})
     named.update(wrong)
-    want = dict(facts([STALLS, "facts"], 120)["alerts"])
     want.update({ROUTINE + ident: routine_alert(ident, entry, held.get(ROUTINE + ident) or {}, now)
                  for ident, entry in named.items()})
     put = {ident: alert for ident, alert in want.items() if (held.get(ident) or {}).get("asked") != alert["asked"]}
