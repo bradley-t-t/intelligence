@@ -16,7 +16,8 @@ LIST_SECONDS = 3600
 MACS = [("Mac mini", "trenton-mini"), ("MacBook", "trenton-mac")]
 NOTES = os.path.expanduser("~/.cache/session-overdue")
 RETELL_SECONDS = 3600
-TASK_TOOLS = ("TodoWrite", "TaskCreate", "TaskUpdate")
+PLAN = "mcp__ccd_turn__update_plan"  # the Claude app's task list
+TASK_TOOLS = ("TodoWrite", "TaskCreate", "TaskUpdate", PLAN)
 NOT_PROMPTS = ("<local-command", "<task-notification", "<bash-", "Caveat:")
 
 
@@ -37,6 +38,24 @@ def is_prompt(entry):
         kinds = {part.get("type") for part in content if isinstance(part, dict)}
         return "text" in kinds and "tool_result" not in kinds
     return False
+
+
+def plan_statuses(statuses, args):
+    """The step statuses after one update_plan call: a new list, an advance, steps done or started."""
+    steps = list(statuses)
+    if isinstance(args.get("items"), list):
+        steps = [item.get("status", "pending") for item in args["items"] if isinstance(item, dict)]
+    if args.get("advance"):
+        steps = ["completed" if status == "in_progress" else status for status in steps]
+        if "pending" in steps:
+            steps[steps.index("pending")] = "in_progress"
+    for n in args.get("done") or []:
+        if isinstance(n, (int, float)) and 1 <= int(n) <= len(steps):
+            steps[int(n) - 1] = "completed"
+    n = args.get("start")
+    if isinstance(n, (int, float)) and 1 <= int(n) <= len(steps):
+        steps[int(n) - 1] = "in_progress"
+    return steps
 
 
 def read_session(path, now):
@@ -67,8 +86,9 @@ def read_session(path, now):
                 if not isinstance(part, dict) or part.get("type") != "tool_use":
                     continue
                 name, args = part.get("name"), part.get("input") or {}
-                if name == "TodoWrite":
-                    new = [item.get("status") for item in args.get("todos") or []]
+                if name in ("TodoWrite", PLAN):
+                    new = (plan_statuses(todos, args) if name == PLAN
+                           else [item.get("status") for item in args.get("todos") or []])
                     if new.count("completed") > todos.count("completed"):
                         last_step = when
                     todos = new

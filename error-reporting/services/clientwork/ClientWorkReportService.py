@@ -30,7 +30,7 @@ from reportlab.pdfgen import canvas as rl_canvas
 
 CLIENT_COLORS = [INDIGO, TEAL, CORAL, AMBER, BLUE, PURPLE, TEAL_D, CORAL_D]
 
-def ctx_from(rdoc, cdoc, needs, asof):
+def ctx_from(rdoc, cdoc, asof):
     clients = cdoc.get("clients", [])
     for i, c in enumerate(clients):
         c["_color"] = CLIENT_COLORS[i % len(CLIENT_COLORS)]
@@ -56,7 +56,7 @@ def ctx_from(rdoc, cdoc, needs, asof):
     return dict(asof=asof, clients=clients, by=by, requests=allr, opens=opens, recent=recent,
                 open_only=[r for r in opens if r["status"] == "Open"],
                 partly=[r for r in opens if r["status"] == "Partly done"],
-                done30=recent, waiting=waiting, counts=counts, oldest=oldest, needs=needs or {})
+                done30=recent, waiting=waiting, counts=counts, oldest=oldest)
 
 OVERRIDES = os.path.join(HERE, "overrides.json")
 
@@ -150,10 +150,10 @@ def page_num(p, page, total):
 
 # Page 1 is the hero with the open count and date, then one card with the to-do list by client;
 # later pages continue the card. No stats, ages, evidence or sources.
-def build(requests_path, clients_path, out, asof, needs_path=None):
+def build(requests_path, clients_path, out, asof):
     rdoc = apply_overrides(json.load(open(requests_path)), load_overrides())
     cdoc = json.load(open(clients_path))
-    ctx = ctx_from(rdoc, cdoc, {}, asof)
+    ctx = ctx_from(rdoc, cdoc, asof)
     groups = todo_groups(ctx)
     n = sum(len(rs) for _, rs in groups)
     hero_bottom = PH - M - 112
@@ -183,13 +183,12 @@ def build(requests_path, clients_path, out, asof, needs_path=None):
 
 if __name__ == "__main__":
     # Usage: build_report.py [--requests requests.json] [--clients clients.json]
-    #        [--needs needs.json] [--out "Client Work.pdf"] [--asof YYYY-MM-DD]
+    #        [--out "Client Work.pdf"] [--asof YYYY-MM-DD]
     a = argparse.ArgumentParser()
     a.add_argument("--requests", default=C.REQUESTS)
     a.add_argument("--clients", default=C.CLIENTS)
-    a.add_argument("--needs", help="needs.json from needs.py: the Needs you panel")
     a.add_argument("--out", default=os.path.join(C.CW, "Client Work.pdf"))
     a.add_argument("--asof")
     args = a.parse_args()
     asof = datetime.date.fromisoformat(args.asof) if args.asof else datetime.date.today()
-    print(json.dumps(build(args.requests, args.clients, args.out, asof, args.needs), indent=1))
+    print(json.dumps(build(args.requests, args.clients, args.out, asof), indent=1))

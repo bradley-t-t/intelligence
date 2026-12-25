@@ -28,6 +28,14 @@ ROTATING_ID = re.compile(r"\{[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-
 # Lists the probe reads over a window, not as they stand: a login source quiet
 # for the 7 days the probe looks back is not gone, so it never leaves the baseline.
 WINDOWED = {"ssh-logins"}
+# The probe and the reviewed copy each cut a crontab line at 160 characters before its spaces are folded,
+# so a line spaced differently is cut at a different place: compare the folded lines short of that cut.
+CRON_FOLDED_CHARS = 150
+
+
+def cron_key(line):
+    """A crontab line with its runs of spaces folded to one, so spacing alone never makes a line new."""
+    return " ".join(line.split())[:CRON_FOLDED_CHARS]
 
 
 def digest(text):
@@ -110,7 +118,8 @@ def assess(entry, lists, facts, alerts, reviewed=None, units=None, jobs=None, sa
         # A line in crontab.reviewed (installed from main) landed through a pull request, so it is not a
         # finding; a live line missing from it is one.
         if list_name == "cron" and reviewed is not None:
-            known |= reviewed
+            folded = {cron_key(line) for line in reviewed}
+            known |= {item for item in items if cron_key(item) in folded}
         # The same for a systemd service or timer enabled at boot that units.reviewed lists.
         if list_name == "startup" and units is not None:
             known |= units
@@ -148,8 +157,8 @@ def assess(entry, lists, facts, alerts, reviewed=None, units=None, jobs=None, sa
     # A copy line the crontab no longer has is a finding too, so the copy is kept to what really runs.
     if reviewed is not None and "cron" in lists:
         # Only this account's lines: the copy is its crontab, not root's or /etc/cron.d.
-        own = {item for item in lists["cron"] if item.startswith(getpass.getuser() + ": ")}
-        for item in sorted(reviewed - own):
+        own = {cron_key(item) for item in lists["cron"] if item.startswith(getpass.getuser() + ": ")}
+        for item in sorted(line for line in reviewed if cron_key(line) not in own):
             findings["cron-gone:%s" % digest(item)] = (
                 "The reviewed crontab copy lists a line the crontab no longer has: %s" % item)
     # So is a unit units.reviewed lists that is no longer enabled.

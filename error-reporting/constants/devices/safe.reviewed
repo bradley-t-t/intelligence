@@ -30,9 +30,8 @@ Mac	apps	Applications/Grok Bot\.app \(DCNK4UB866\)	xAI, signed with its team id.
 Mac	apps	Applications/IntelliJ IDEA\.app \(2ZEFAR8TH3\)	JetBrains, signed with its team id.
 Mac	apps	Applications/ExpressVPN\.app \(TC292Y5427\)	ExpressVPN, signed with its team id.
 Mac	apps	Applications/Jagex Launcher\.app \(UG2BR73SV5\)	Jagex, signed with its team id.
-Mac	apps	Applications/Sunday\.app \(4M6Q8K6369\)	The owner's own Sunday app, signed with his team id.
+Mac	apps	Applications/(Sunday|Syntax|Copyfruit)\.app \(4M6Q8K6369\)	The owner's own Sunday, Syntax and Copyfruit apps, signed with his team id.
 Mac	apps	Applications/Steam\.app \(MXGJJ98X76\)	Steam, signed with Valve's team id.
-Mac	apps	Applications/Syntax\.app \(4M6Q8K6369\)	The owner's own Syntax app, signed with his team id.
 Mac	authorized-keys	ssh-ed25519 \.\.\.5XBm2OiUhiD9 trenton-mini	The Mac mini's own key, for reaching this device.
 Mac	launch-jobs	/Users/trentontaylor/Library/LaunchAgents/com\.google\.keystone\.(agent|xpcservice)\.plist -> 	The empty job Google's updater leaves over its old one; it names no program, and one that did would be raised.
 Mac	launch-jobs	/Users/trentontaylor/Library/LaunchAgents/com\.google\.GoogleUpdater\.wake\.plist -> /Users/trentontaylor/Library/Application Support/Google/GoogleUpdater/Current/GoogleUpdater\.app/Contents/MacOS/GoogleUpdater --wake-all \(EQHXZ8M8AV\)	Chrome's updater, signed with Google's team id.
@@ -41,6 +40,7 @@ Mac	launch-jobs	/Users/trentontaylor/Library/LaunchAgents/com\.valvesoftware\.st
 Mac	user-services	com\.valvesoftware\.steamclean \(MXGJJ98X76\)	Steam's cleanup job as launchd holds it, signed with Valve's team id.
 
 # Mini
+Mini	apps	Applications/(Sunday|Copyfruit)\.app \(4M6Q8K6369\)	The owner's own Sunday and Copyfruit apps, signed with his team id.
 Mini	launch-jobs	/Users/trentbtaylor-mini/Library/LaunchAgents/com\.google\.keystone\.(agent|xpcservice)\.plist -> 	The empty job Google's updater leaves over its old one; it names no program, and one that did would be raised.
 Mini	launch-jobs	/Users/trentbtaylor-mini/Library/LaunchAgents/com\.google\.GoogleUpdater\.wake\.plist -> /Users/trentbtaylor-mini/Library/Application Support/Google/GoogleUpdater/Current/GoogleUpdater\.app/Contents/MacOS/GoogleUpdater --wake-all \(EQHXZ8M8AV\)	Chrome's updater, signed with Google's team id.
 Mini	user-services	com\.google\.GoogleUpdater\.wake \(EQHXZ8M8AV\)	Chrome's updater as launchd holds it, signed with Google's team id.

@@ -110,16 +110,11 @@ else
   fi
 fi
 
-# needs.json is kept with the run; it sends nothing and the PDF does not show it.
-say "needs"
-printf '%s\n' "${PROBLEMS[@]}" | sed 's/^sources failed: //' > "$RUN/problems.txt"
-python3 "$CWD/needs.py" --run "$RUN" >> "$LOG" 2>&1 || PROBLEMS+=("needs.py failed; the document has no Needs you items")
-
 say "report"
 # Each way this step ends says which it was, because the review reads only this line: a build that
 # crashed is in the traceback above it, a document that cannot be measured in the file, a page count here.
 if ! python3 "$CWD/build_report.py" --requests "$CWD/requests.json" --clients "$CWD/clients.json" \
-       --needs "$RUN/needs.json" --out "$RUN/$DOC" >> "$LOG" 2>&1; then
+       --out "$RUN/$DOC" >> "$LOG" 2>&1; then
   PROBLEMS+=("build_report.py failed and wrote no $DOC; its error is at the end of the run log")
 elif ! PAGES=$(pdfinfo "$RUN/$DOC" 2>>"$LOG" | awk '/^Pages:/{print $2}') || [ -z "$PAGES" ]; then
   PROBLEMS+=("$DOC was built but its page count could not be read")
@@ -153,7 +148,7 @@ fi
 if [ ${#PROBLEMS[@]} -eq 0 ]; then
   echo "ROUTINE-STATUS: ok" >> "$LOG"
 else
-  echo "ROUTINE-STATUS: attention $(IFS='; '; echo "${PROBLEMS[*]}" | cut -c1-600) (shown in the PDF; no email)" >> "$LOG"
+  echo "ROUTINE-STATUS: attention $(IFS='; '; echo "${PROBLEMS[*]}" | cut -c1-600)" >> "$LOG"
 fi
 STATUS=0
 
