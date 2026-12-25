@@ -25,6 +25,7 @@
 35 * * * *  /home/sunday/bin/routine-run.py offbox-watch -- python3 /home/sunday/offbox-watch/offbox_watch.py >> /home/sunday/routine-logs/offbox-watch.log 2>&1
 20 21 * * *  /home/sunday/bin/routine-run.py owner-corrections -- flock -n -E 75 /home/sunday/routine-logs/owner-corrections.lock /home/sunday/bin/owner-corrections-run.sh >> /home/sunday/routine-logs/owner-corrections.log 2>&1
 0 6,18 * * *  /home/sunday/bin/routine-run.py systems-drawings-check -- flock -n -E 75 /home/sunday/routine-logs/systems-drawings-check.lock /home/sunday/bin/systems-judge-run.sh >> /home/sunday/routine-logs/systems-drawings-check.log 2>&1
+30 22 * * *  /home/sunday/bin/routine-run.py systems-streamline -- flock -n -E 75 /home/sunday/routine-logs/systems-streamline.lock /home/sunday/bin/systems-streamline-run.sh >> /home/sunday/routine-logs/systems-streamline.log 2>&1
 10 18-23 * * 0  /home/sunday/bin/routine-run.py memory-prune -- flock -n -E 75 /home/sunday/routine-logs/memory-prune.lock /home/sunday/bin/memory-prune-run.sh >> /home/sunday/routine-logs/memory-prune.log 2>&1
 10 7-21 * * 1  /home/sunday/bin/routine-run.py memory-prune -- flock -n -E 75 /home/sunday/routine-logs/memory-prune.lock /home/sunday/bin/memory-prune-run.sh >> /home/sunday/routine-logs/memory-prune.log 2>&1
 10 12 * * 2-6 /home/sunday/bin/routine-run.py memory-prune -- flock -n -E 75 /home/sunday/routine-logs/memory-prune.lock /home/sunday/bin/memory-prune-run.sh >> /home/sunday/routine-logs/memory-prune.log 2>&1

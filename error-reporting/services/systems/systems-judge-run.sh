@@ -5,7 +5,6 @@ set -uo pipefail
 
 ID=systems-drawings-check
 HOME_DIR=/home/sunday/systems-judge
-PROMPT=$HOME_DIR/systems-judge.prompt.md
 REPO=$HOME_DIR/intelligence
 LOGS=/home/sunday/routine-logs
 LOG="$LOGS/$ID-$(date -u +%Y%m%dT%H%M%SZ).log"
@@ -58,7 +57,6 @@ report() {
   exit 0
 }
 
-[ -f "$PROMPT" ] || attention "no prompt at $PROMPT"
 [ -d "$REPO/.git" ] || gh repo clone bradley-t-t/intelligence "$REPO" -- -q || attention "the repo could not be cloned"
 cd "$REPO" || attention "$REPO could not be opened"
 git fetch -q origin || attention "the repo could not be fetched"
@@ -142,9 +140,9 @@ git clean -fdq
 BASE=$(git rev-parse HEAD)
 
 TURN_PROMPT="$LOGS/$ID.prompt"
-echo "This is a full pass: every step, for every entry." > "$TURN_PROMPT"
-echo >> "$TURN_PROMPT"
-cat "$PROMPT" >> "$TURN_PROMPT"
+# Systemizer's own second reader at the pinned version, with judge.txt from this checkout after it.
+python3 error-reporting/services/systems/SystemDrawingService.py judge > "$TURN_PROMPT" \
+  && grep -qx "# What this setup adds" "$TURN_PROMPT" || attention "the judge's prompt could not be read from Systemizer"
 
 setpriv --pdeathsig TERM timeout "$LIMIT" "$CLAUDE" -p --model "$MODEL" --dangerously-skip-permissions < <(printf '[SCHEDULED TASK systems-drawings-check]\n\n'; cat "$TURN_PROMPT") > "$LOG" 2>&1 9>&-
 TURN=$?
