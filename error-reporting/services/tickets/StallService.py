@@ -391,7 +391,7 @@ def facts():
             # The system whose chart carries the card, when the alert is about another one.
             raised = {} if alert.get("system") == RAISED_BY else {"by": RAISED_BY}
             alerts[str(row["number"])] = {"number": row["number"], **alert, **raised}
-        elif labels & {"stalled", "handed-off", "exhausted"}:
+        elif labels & {"stalled", "handed-off", "exhausted"} or KEY.search(row["title"]):
             system = re.search(r"^Systems?:\s*([\w-]+)", row["body"], re.M)
             key = KEY.search(row["title"])
             first = re.search(r"^Every run since (\S+) asked for attention", row["body"], re.M)
