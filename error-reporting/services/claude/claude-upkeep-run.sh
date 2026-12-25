@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the sync, which also keeps Claude Code and the Claude app current, and counts chat sessions on the Pi and both Macs running past their time budget.
+# Runs the sync, which also keeps Claude Code and the Claude app current, holds ~/.claude to the file conventions, and counts chat sessions on the Pi and both Macs running past their time budget.
 # Cron runs this under the id claude-sync, the id the sync reports under, so a problem shows once.
 set -uo pipefail
 
@@ -27,6 +27,8 @@ step() {
 }
 
 step "Claude sync" claude-sync "$BIN/claude-sync-run.sh"
+# After the sync, so a file renamed on the Mac mini is already on a machine before its hooks move to the new name.
+step "Claude folder conventions" claude-folder-conventions "$BIN/claude-folder-conventions-run.sh"
 step "Overdue sessions" session-overdue /usr/bin/python3 "$BIN/session-overdue.py" > /dev/null
 "$BIN/private-sync.sh"
 PRIVATE=$?
