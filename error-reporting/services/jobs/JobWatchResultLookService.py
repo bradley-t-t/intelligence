@@ -64,6 +64,8 @@ import glob, hashlib, json, os
 print(json.dumps({os.path.basename(os.path.dirname(path)): [text.count(b"\n"), hashlib.sha256(text).hexdigest()[:12]]
                   for path in glob.glob(os.path.expanduser("~/.claude/skills/*/SKILL.md")) for text in [open(path, "rb").read()]}))
 """
+# What the Claude account hands the Mac mini. The copy is switched off there and still kept up to date.
+ACCOUNT = SKILLS.replace("~/.claude/skills/", "~/.claude/plugins/synced/*/sunday/skills/")
 CHECKOUT = os.path.expanduser("~/routine-install/intelligence")
 
 
@@ -97,15 +99,15 @@ def setup(_):
 
 
 def skills():
-    """The skills as the Mac mini, this repository's public copy and Systemizer hold them. The copy leaves out clients'
-    names, which never changes how many lines a skill has, so it is compared by that."""
+    """The skills as the Mac mini, this repository's public copy, the Claude account and Systemizer hold them. The two copies
+    leave out clients' names, which never changes how many lines a skill has, so they are compared by that."""
     mini, public = on(MINI, SKILLS), {}
     for path in glob.glob(os.path.join(CHECKOUT, ".skills", "*", "SKILL.txt")):
         with open(path, "rb") as handle:
             public[os.path.basename(os.path.dirname(path))] = handle.read().count(b"\n")
-    out = {"the public copy of the skills": {
-        "the Mac mini": " ".join("%s:%d" % (name, facts[0]) for name, facts in sorted(mini.items())),
-        "GitHub": " ".join("%s:%d" % one for one in sorted(public.items()))}}
+    held = {"the Mac mini": mini, "the Claude account": on(MINI, ACCOUNT)}
+    copies = {name: " ".join("%s:%d" % (skill, facts[0]) for skill, facts in sorted(had.items())) for name, had in held.items()}
+    out = {"the copies of the skills": dict(copies, GitHub=" ".join("%s:%d" % one for one in sorted(public.items())))}
     with open(os.path.join(CHECKOUT, "error-reporting/services/systems/engine.txt")) as handle:
         pin = handle.read().strip()
     for name in ("system", "systems"):
