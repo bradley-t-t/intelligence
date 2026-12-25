@@ -9,7 +9,6 @@ import threading
 import time
 import urllib.request
 
-                          # the hook's 450 seconds, and is cut when the hook gives up on it (2026-12-24)
 WINDOWS = os.name == "nt"
 PC_SSH, MODEL_PORT = "trentons-desktop", 10100
 TRY_S, CHECK_S = 900, 300  # the model reads about 60 tokens a second and writes about 5
@@ -88,13 +87,13 @@ class Model:
             self.tunnel.kill()
 
 
-def ask_model(model, messages):
+def ask_model(model, messages, within=TRY_S):
     """One answer from the model, with no tools: (the words, tokens read, tokens written)."""
     body = {"model": model.id, "max_tokens": 900, "temperature": 0.2, "thinking": {"type": "disabled"}, "messages": messages}
     r = urllib.request.Request("http://127.0.0.1:%d/inference/v1/messages" % model.port, json.dumps(body).encode(),
                                {"Content-Type": "application/json", "Authorization": "Bearer local",
                                 "anthropic-version": "2023-06-01"})
-    with urllib.request.urlopen(r, timeout=TRY_S) as f:
+    with urllib.request.urlopen(r, timeout=max(30, min(TRY_S, within))) as f:
         said = json.load(f)
     used = said.get("usage") or {}
     return ("".join(b.get("text", "") for b in said.get("content") or []).strip(),
