@@ -6038,7 +6038,7 @@
       "goal": "Every routine that is not working, and every problem only the owner can settle, is on the Alerts page within minutes and leaves it once it is settled.",
       "stock": "A wrong alert is a problem that needs the owner and is not on the Alerts page, or one still there after it was settled. The system wants none.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/routines/RoutineRecapService.py", "pi:crontab index-live", "pi:crontab alert-answers", "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py", "intelligence:error-reporting/constants/routines/index-live.prompt.txt", "intelligence:error-reporting/constants/routines/alert-answers.prompt.txt", "pi:~/index-save/live.json (made by a run)", "the run reports the claude.ai and Claude app routines write to the page's store", "the Run Reports rule on Tab 1 of the work routines' standards doc, which the nightly cloud review adds when it is missing", "pi:~/offbox-watch/prompts/nightly-routine-review.json (the nightly cloud review's Run Report step, filed by Routine Watch)"],
+      "files": ["intelligence:error-reporting/services/routines/RoutineRecapService.py", "pi:crontab index-live", "pi:crontab alert-answers", "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py", "intelligence:error-reporting/services/writing/OwnerWordsService.py", "intelligence:error-reporting/constants/routines/index-live.prompt.txt", "intelligence:error-reporting/constants/routines/alert-answers.prompt.txt", "pi:~/index-save/live.json (made by a run)", "the run reports the claude.ai and Claude app routines write to the page's store", "the Run Reports rule on Tab 1 of the work routines' standards doc, which the nightly cloud review adds when it is missing", "pi:~/offbox-watch/prompts/nightly-routine-review.json (the nightly cloud review's Run Report step, filed by Routine Watch)"],
       "checked": "2026-12-24",
       "now": {
         "cards": [["alerts", "write"]],
@@ -6051,7 +6051,8 @@
           ["readback", "Read Back\nThe page is read again and\ncompared before a run\ncounts as done.", 2, 1, "check"],
           ["answers", "Answer Carrier\nEvery 3 hours it takes each\nanswer to its ticket, or opens\none for a routine.", 3, 1, "part", "error-tickets"],
           ["door", "Failure Door\nA pass that fails three times\nin a row opens a ticket.", 2, 2, "check", "routine-failure-door"],
-          ["own", "Own Run Report\nA routine run by Claude posts its\nresult as it ends. Without it, a\nfailure shows up to a day late.", 0, 1, "miss"]
+          ["own", "Own Run Report\nA routine run by Claude posts its\nresult as it ends. Without it, a\nfailure shows up to a day late.", 0, 1, "miss"],
+          ["words", "Plain Words Check\nAn alert that holds code or a\nlong sentence is reworded\nbefore it goes up.", 3, 2, "gate"]
         ],
         "edges": [
           ["change", "stock", "Adds"],
@@ -6061,10 +6062,38 @@
           ["readback", "page", "Confirms", "info"],
           ["page", "answers", "Is answered", "info"],
           ["write", "door", "Fails", "info"],
-          ["own", "rule", "Not yet posted", "miss"]
+          ["own", "rule", "Not yet posted", "miss"],
+          ["words", "write>page", "Refuses", "info"]
         ]
       },
-      "prior": []
+      "prior": [
+        {
+          "until": "2026-12-25",
+          "why": "Every alert is now checked for plain words before it goes up, because some were written in code terms you could not follow, so each one says what is wrong at a glance.",
+          "cards": [["alerts", "write"]],
+          "nodes": [
+            ["change", "Something Changes\nA routine breaks or recovers, or\na problem turns out to need\nthe owner.", 0, 0],
+            ["stock", "Wrong Alerts\nThe page misses a problem, or\nshows one that is settled.", 1, 0, "stock"],
+            ["write", "Alert Writer\nA session puts up what is new\nand takes down what is settled.", 2, 0],
+            ["page", "Alerts Page\nEach alert says what is wrong\nand offers answers to pick.", 3, 0, "part", "systems-directory"],
+            ["rule", "Minute Check\nEvery minute a script compares\nthe page with every routine\nand every ticket.", 1, 1, "check", "error-tickets"],
+            ["readback", "Read Back\nThe page is read again and\ncompared before a run\ncounts as done.", 2, 1, "check"],
+            ["answers", "Answer Carrier\nEvery 3 hours it takes each\nanswer to its ticket, or opens\none for a routine.", 3, 1, "part", "error-tickets"],
+            ["door", "Failure Door\nA pass that fails three times\nin a row opens a ticket.", 2, 2, "check", "routine-failure-door"],
+            ["own", "Own Run Report\nA routine run by Claude posts its\nresult as it ends. Without it, a\nfailure shows up to a day late.", 0, 1, "miss"]
+          ],
+          "edges": [
+            ["change", "stock", "Adds"],
+            ["stock", "write", "Is corrected"],
+            ["write", "page", "Updates"],
+            ["rule", "write", "Starts it", "info"],
+            ["readback", "page", "Confirms", "info"],
+            ["page", "answers", "Is answered", "info"],
+            ["write", "door", "Fails", "info"],
+            ["own", "rule", "Not yet posted", "miss"]
+          ]
+        }
+      ]
     },
     {
       "slug": "orchestrated-goals",
