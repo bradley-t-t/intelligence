@@ -10,13 +10,15 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 SOURCE = "https://github.com/bradley-t-t/systemizer"
 HERE = pathlib.Path(__file__).resolve().parent
 PIN = HERE / "engine.txt"
 CACHE = pathlib.Path.home() / ".cache" / "systemizer"
-# Versions kept, so a checkout on an older commit does not fetch on every run.
-KEEP = 3
+# Versions kept, so a checkout on an older commit does not fetch on every run. One loaded in the last few days stays whatever its
+# place, since an upkeep run lasts for hours and imports from its folder until it ends.
+KEEP, IN_USE = 3, 3 * 86400
 FETCH_SECONDS, ASK_SECONDS = 60, 10
 QUIET = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
 
@@ -55,7 +57,8 @@ def fetch(commit):
         shutil.rmtree(made, ignore_errors=True)
     old = sorted((p for p in CACHE.iterdir() if p.name != commit and len(p.name) == 40), key=lambda p: p.stat().st_mtime, reverse=True)
     for left in old[KEEP - 1:]:
-        shutil.rmtree(left, ignore_errors=True)
+        if time.time() - left.stat().st_mtime > IN_USE:
+            shutil.rmtree(left, ignore_errors=True)
 
 
 def load(from_main=False):
@@ -67,6 +70,7 @@ def load(from_main=False):
         folder = CACHE / pinned(from_main)
         if not folder.is_dir():
             fetch(folder.name)
+        os.utime(folder)
     if str(folder) not in sys.path:
         sys.path.insert(0, str(folder))
     return folder
