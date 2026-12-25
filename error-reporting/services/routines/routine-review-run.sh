@@ -52,8 +52,6 @@ else
     tail -c 6000 "$HOME_DIR/history.md" 2>/dev/null || echo "None yet."
     printf '\n\n# Left open\n\n'
     cat "$HOME_DIR/open.md" 2>/dev/null || echo "Nothing."
-    printf '\n\n# Systems to streamline\n\n'
-    python3 "$ROUTINE_REVIEW_REPO/error-reporting/services/systems/SystemDrawingService.py" streamline 2>> "$LOG" || echo "Nothing waits."
     printf '\n\n'
     cat "$FACTS"
   } > "$LOGS/$ID.prompt"

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Prints, as JSON, where every routine in the run ledger stands, for the Daily Recap view of the
-Systems Index. Reads only; writes nothing.
+"""Prints, as JSON, where every routine in the run ledger stands. index-save.py reads it to find
+the routines that need an alert on the Systems Index. Reads only; writes nothing.
 
 A routine is broken when its own runs are failing and have not had a clean run since: its newest
 run failed, died or never started (twice in a row for one that runs more than twice a day, so a
