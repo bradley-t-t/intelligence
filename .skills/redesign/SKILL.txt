@@ -8,7 +8,7 @@ argument-hint: "[repo or site] [what I already know I want] [just pick | check w
 
 Keep what the site does and says that matters. Question everything about how it is arranged. Justify each change by what the visitor came to do.
 
-You stop once, at step 4. The board reaches me within 1h 30m of my request: `check.mjs start` sets that clock in step 1, and once it is spent `check.mjs` refuses more shooting and says to build the board from what is already shot. Everything after it is yours to decide.
+You stop once, at step 4. The board reaches me within 1h 30m of my request: `RedesignCheckService.mjs start` sets that clock in step 1, and once it is spent `RedesignCheckService.mjs` refuses more shooting and says to build the board from what is already shot. Everything after it is yours to decide.
 
 - **"just pick"**: skip the stop. Choose the version you would have recommended and go on.
 - **"check with me on every page"**: stop again after each page. Any other extra stop has to be one I asked for.
@@ -22,7 +22,7 @@ Every update I get during a run leads with "N of M pages done", counted against 
 Start with what I changed on the sites already redesigned:
 
 ```bash
-python3 ~/.claude/hooks/redesign-lessons.py left      # must end "unsorted: 0"
+python3 ~/.claude/hooks/RedesignLessonsService.py left      # must end "unsorted: 0"
 ```
 
 Sort each ask it lists, the way "What it learns" below says, until it reads 0. Then take the newest line in `runs.md` beside this file and read the git history of that site since its commit: a fix or revert to a redesigned page that no ask explains is a lesson too. If `~/.claude/state/redesign/hook-error.txt` exists, the hook that collects my changes failed; fix it and delete the file.
@@ -36,7 +36,7 @@ Work in a worktree on a branch of its own off fresh `main`. Check that no other 
 Start the site locally. Photograph the local site, not the live one, so the visits stay out of its analytics:
 
 ```bash
-C=~/.claude/skills/redesign/check.mjs
+C=~/.claude/skills/redesign/RedesignCheckService.mjs
 node $C start <run folder>                      # right after pages.md: the clock to the board
 node $C links <run folder> http://localhost:<port>
 node $C shoot <run folder> before --base http://localhost:<port> --routes /,/about,...
@@ -145,7 +145,7 @@ Report the live address, what I chose, the calls you made that I would want to k
 
 Any visual made for me (a mockup, a sheet, a screen, a page, a board) passes this before I see it, inside a redesign run or on its own:
 
-1. Render it at full size, at 1440 wide and at 390 wide for anything that runs in a browser, and screenshot it (`node ~/.claude/skills/redesign/check.mjs shoot` for a site; headless Chrome `--screenshot` for one file).
+1. Render it at full size, at 1440 wide and at 390 wide for anything that runs in a browser, and screenshot it (`node ~/.claude/skills/redesign/RedesignCheckService.mjs shoot` for a site; headless Chrome `--screenshot` for one file).
 2. A fresh agent that did not make it gets the screenshots and this bar, and scores each line pass or fail with the place it saw:
    - High fidelity: finished type, spacing and alignment, nothing that reads as a wireframe or placeholder.
    - Real components and one real icon library, no hand-drawn stand-ins and no emoji.
@@ -164,12 +164,12 @@ Each lesson in `lessons.md` is one thing that would hold on any site, with the d
 They come from two places:
 
 - **What I pick and turn down at the stop.** Write down the taste behind it, so the next site's first versions start closer.
-- **What I change afterward, in any session.** The hook `~/.claude/hooks/redesign-lessons.py` watches every site with a run folder or a line in `runs.md`. When a turn changes files on one, it saves what I asked for and sends the turn back once to be sorted:
+- **What I change afterward, in any session.** The hook `~/.claude/hooks/RedesignLessonsService.py` watches every site with a run folder or a line in `runs.md`. When a turn changes files on one, it saves what I asked for and sends the turn back once to be sorted:
 
 ```bash
-python3 ~/.claude/hooks/redesign-lessons.py sort <id> every "<lesson>"   # any site: into lessons.md
-python3 ~/.claude/hooks/redesign-lessons.py sort <id> site "<rule>"      # this site only: into its rules.md
-python3 ~/.claude/hooks/redesign-lessons.py sort <id> no                 # not about the design
+python3 ~/.claude/hooks/RedesignLessonsService.py sort <id> every "<lesson>"   # any site: into lessons.md
+python3 ~/.claude/hooks/RedesignLessonsService.py sort <id> site "<rule>"      # this site only: into its rules.md
+python3 ~/.claude/hooks/RedesignLessonsService.py sort <id> no                 # not about the design
 ```
 
 Sort by what was wrong underneath, not by the one element. "Make this button bigger" on one page may mean "main actions come out too small on phones", which holds everywhere. The test is whether I would want it on a different business's site. A client's own brand, facts or preference is never `every`. When you can't tell, sort it `site`: a second site that needs the same thing settles it.
