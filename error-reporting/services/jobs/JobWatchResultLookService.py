@@ -49,23 +49,36 @@ print(json.dumps({
 SETUP = r"""
 import glob, hashlib, json, os, shutil
 home = os.path.expanduser("~")
-def mark(*patterns):
-    text = ""
-    for path in sorted((p for one in patterns for p in glob.glob(os.path.join(home, ".claude", *one))), key=os.path.basename):
-        text += os.path.basename(path) + open(path, encoding="utf-8").read().replace("\r\n", "\n")
-    return hashlib.sha256(text.encode()).hexdigest()[:12]
+def files(*patterns):
+    held = {}
+    for path in glob.glob(os.path.join(home, ".claude", *patterns)):
+        text = open(path, encoding="utf-8").read().replace("\r\n", "\n")
+        held[os.path.basename(path)] = [hashlib.sha256(text.encode()).hexdigest()[:12], os.path.getmtime(path)]
+    return held
 disk = shutil.disk_usage(home)
-print(json.dumps({"the reply style": mark(("output-styles", "*.md")), "the finish check": mark(("hooks", "FinishLoop*.py")),
-                  "the memory notes": mark(("memory-notes", "*.md")), "free": round(100 * disk.free / disk.total)}))
+print(json.dumps({"the reply style": files("output-styles", "*.md"), "the finish check": files("hooks", "FinishLoop*.py"),
+                  "the memory notes": files("memory-notes", "*.md"), "free": round(100 * disk.free / disk.total)}))
 """
+# The Mac mini is where these files are edited, and the hourly sync carries an edit to the others at ten to the hour.
+# A file the Mac mini changed since that sync has not reached them yet, so it is left out of every machine's mark.
+SYNCED_WITHIN = 4500
 
 SKILLS = r"""
 import glob, hashlib, json, os
 print(json.dumps({os.path.basename(os.path.dirname(path)): [text.count(b"\n"), hashlib.sha256(text).hexdigest()[:12]]
                   for path in glob.glob(os.path.expanduser("~/.claude/skills/*/SKILL.md")) for text in [open(path, "rb").read()]}))
 """
-# What the Claude account hands the Mac mini. The copy is switched off there and still kept up to date.
-ACCOUNT = SKILLS.replace("~/.claude/skills/", "~/.claude/plugins/synced/*/sunday/skills/")
+# What the Claude account hands the Mac mini. The copy is switched off there and still kept up to date. The app keeps
+# it in a folder named sunday, or sunday~g2 and so on after it moves it, so the newest of those is read.
+ACCOUNT = r"""
+import glob, hashlib, json, os
+held = glob.glob(os.path.expanduser("~/.claude/plugins/synced/*/sunday")) + \
+    glob.glob(os.path.expanduser("~/.claude/plugins/synced/*/sunday~*"))
+held = [path for path in held if os.path.isdir(path)]
+newest = max(held, key=os.path.getmtime) if held else "missing"
+print(json.dumps({os.path.basename(os.path.dirname(path)): [text.count(b"\n"), hashlib.sha256(text).hexdigest()[:12]]
+                  for path in glob.glob(os.path.join(newest, "skills", "*", "SKILL.md")) for text in [open(path, "rb").read()]}))
+"""
 CHECKOUT = os.path.expanduser("~/routine-install/intelligence")
 
 
@@ -92,9 +105,20 @@ def machines():
     return {name: facts for name, facts in held.items() if facts}
 
 
+def mark(held, leave):
+    """One fingerprint of a machine's files in a part, leaving out the files named in leave."""
+    text = "".join(name + held[name][0] for name in sorted(held) if name not in leave)
+    return hashlib.sha256(text.encode()).hexdigest()[:12]
+
+
 def setup(_):
     held = machines()
-    alike = {part: {name: facts[part] for name, facts in held.items()} for part in held["the Pi"] if part != "free"}
+    alike = {}
+    for part in held["the Pi"]:
+        if part == "free":
+            continue
+        leave = {name for name, (_, edited) in held["the Mac mini"][part].items() if time.time() - edited < SYNCED_WITHIN}
+        alike[part] = {name: mark(facts[part], leave) for name, facts in held.items()}
     return dict(alike, **skills())
 
 
