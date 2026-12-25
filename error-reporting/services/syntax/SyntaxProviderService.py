@@ -74,7 +74,7 @@ def settle(changes):
         raise RuntimeError(f"Syntax still differs from the services after {ROUNDS} rounds: {faults[0]['text']}")
     if not run("git", "status", "--porcelain"):
         return None, accepted, verdict
-    return land(sorted({SOURCES[name][0] for name in changes} - {"Syntax"}) or ["the AI services"]), accepted, verdict
+    return land(sorted({SOURCES[name][0] for name in changes} - {"Syntax"}) or ["AI services", "commands"]), accepted, verdict
 
 
 def answer(changes, now, state):
