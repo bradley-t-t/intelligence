@@ -338,8 +338,19 @@ def setup_machine(host, label, source, patterns, removable, shared, apply_on, sy
     kept = [rel for rel in kept if rel not in lifted]
     # An edit made here is kept and raised every run until a person settles it. An asleep Mac mini's last listing can't
     # tell one from a change the Mac mini already sent out, so then it is only printed.
+    # One written there in the last QUIET_SECONDS is most often a change on its way to every machine, caught between
+    # two of them; it is kept and printed, and raised next run if the Mac mini has not caught up by then.
+    machine_files, claude_md = target.get("files") or {}, (target.get("mtimes") or {}).get("CLAUDE.md")
+    now = target.get("at") or time.time()
+
+    def recent(rel):
+        changed = claude_md if rel.startswith(SECTION) else (machine_files.get(rel) or {}).get("mtime")
+        return changed is not None and now - changed < QUIET_SECONDS
+
     found = ["%s on %s since it last matched the Mac mini, kept: %s" % (
-        "lesson written" if rel.endswith(LESSONS) else "edited", label, rel) for rel in kept]
+        "lesson written" if rel.endswith(LESSONS) else "edited", label, rel) for rel in kept if not recent(rel)]
+    out += ["  edited on %s in the last %d min, kept; raised if it still differs next run: %s" % (
+        label, QUIET_SECONDS // 60, rel) for rel in kept if recent(rel)]
     if live:
         attention += found
     else:
