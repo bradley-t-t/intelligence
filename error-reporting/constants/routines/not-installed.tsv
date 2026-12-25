@@ -20,10 +20,9 @@ error-reporting/services/routines/tailscale-ensure.service	a systemd unit, rende
 error-reporting/services/systems/CorrectionService.py	run by owner-corrections-run.sh from its own checkout of main
 error-reporting/services/systems/RepeatService.py	run by owner-corrections-run.sh from its own checkout of main
 error-reporting/services/systems/WorkChromeLookbackService.py	run by owner-corrections-run.sh from its own checkout of main
-error-reporting/services/systems/LoopTicketService.py	the Loop Builder and the result reading run it from a checkout
 error-reporting/services/systems/SYSTEMS.txt	read from a checkout
 error-reporting/services/systems/SystemDrawingService.py	run from a checkout
-error-reporting/services/systems/SystemRegistryService.py	LoopTicketService.py and ExtensionService.py load it from the same checkout
+error-reporting/services/systems/SystemRegistryService.py	CorrectionService.py and ExtensionService.py load it from the same checkout
 error-reporting/services/systems/SystemEngineService.py	SystemDrawingService.py loads it from the same checkout
 error-reporting/services/systems/SystemScheduleService.py	ExtensionService.py loads it from the same checkout
 error-reporting/services/systems/ExtensionService.py	the check loads it from the same checkout
@@ -32,6 +31,8 @@ error-reporting/services/systems/lessons.txt	read from a checkout
 error-reporting/services/systems/judge.txt	read from a checkout
 error-reporting/services/systems/streamline.txt	read from a checkout
 error-reporting/services/systems/use.txt	read from a checkout
+error-reporting/services/systems/loops.txt	read from a checkout
+error-reporting/services/systems/prove.txt	read from a checkout
 error-reporting/services/systems/streamline.json	read from a checkout
 error-reporting/services/systems/systems.json	read from a checkout
 error-reporting/services/uptime/HeartbeatService.py	runs on GitHub, off the Pi

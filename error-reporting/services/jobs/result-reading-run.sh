@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Result reading: at 6 AM and 6 PM a Claude turn reads the results no script can judge, for Job Watch's result check.
-# Around it a script counts whether missing loops still get built, and whether Systemizer's default systems still run on the
-# Mac mini, so none of them is the one that says it works.
+# After it a script reads whether Systemizer's default systems still run on the Mac mini, so none of them is the one that says it works.
 set -uo pipefail
 
 ID=result-reading
@@ -9,8 +8,6 @@ HOME_DIR=/home/sunday/job-watch
 READING=$HOME_DIR/$ID
 PROMPT=$HOME_DIR/result-reader.prompt.md
 WATCH=$HOME_DIR/job_watch.py
-# routine-run.py brings this checkout to main before every run.
-LOOPS=/home/sunday/routine-install/intelligence/error-reporting/services/systems/LoopTicketService.py
 LOGS=/home/sunday/routine-logs
 LOG="$LOGS/$ID-$(date -u +%Y%m%dT%H%M%SZ).log"
 MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
@@ -44,18 +41,6 @@ TAKEN=$(python3 "$WATCH" take "$READING/verdicts.json" "$READING/asked.json") \
 echo "$TAKEN"
 # What the turn copied to look at, such as mail and chats, goes with the turn. Its verdicts are kept.
 find "$READING" -mindepth 1 -maxdepth 1 ! -name asked.json ! -name verdicts.json -exec rm -rf {} +
-
-# The sync's receipt is read, not the ticket list, which can lag the write and miss a ticket just opened.
-RECEIPT=$READING/loop-tickets.json
-SYNC=$(python3 "$LOOPS" sync --receipt "$RECEIPT" 2>&1) \
-  || fault "the loop tickets could not be kept in step with the charts: $(tail -1 <<<"$SYNC")"
-tail -1 <<<"$SYNC"
-if ! GAP=$(python3 "$LOOPS" gap "$HOME_DIR/loop-gap-history" --receipt "$RECEIPT" 2>&1); then
-  SAW=$(grep -E '^(standing|unticketed)' <<<"$GAP" | head -3 | paste -sd';' -)
-  # The count can also end on an error without printing either line, so its last line stands in.
-  fault "${SAW:-the gap count failed: $(tail -1 <<<"$GAP")}"
-fi
-echo "$GAP"
 
 # The Mac mini's own record of the default systems. A Mac mini that does not answer is for the machine watch to raise.
 UPKEEP=$(ssh -o BatchMode=yes -o ConnectTimeout=15 trenton-mini \
