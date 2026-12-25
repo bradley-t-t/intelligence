@@ -194,9 +194,17 @@ EOF
   done
 fi
 
-# The Trash empties itself only while Finder is set to.
-[ "$(defaults read com.apple.finder FXRemoveOldTrashItems 2>/dev/null)" = 1 ] || \
-  echo "@alert The Trash no longer empties itself after 30 days, so what goes there stays until someone empties it"
+# The Trash empties itself only while Finder is set to, so a clean turns the setting back on when
+# something has turned it off, and raises it only when it will not stay on.
+trash_empties() { [ "$(defaults read com.apple.finder FXRemoveOldTrashItems 2>/dev/null)" = 1 ]; }
+if ! trash_empties; then
+  [ "$DRY" = 1 ] || defaults write com.apple.finder FXRemoveOldTrashItems -bool true 2>/dev/null
+  if trash_empties; then
+    echo "@note set the Trash to empty itself after 30 days again"
+  else
+    echo "@alert The Trash no longer empties itself after 30 days, so what goes there stays until someone empties it"
+  fi
+fi
 
 read -r free total <<EOF
 $(volume)
