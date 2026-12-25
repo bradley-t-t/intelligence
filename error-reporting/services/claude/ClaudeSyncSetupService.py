@@ -8,6 +8,7 @@ import time
 
 import skill_list
 
+from ClaudeProbeFolderService import stand_in
 from ClaudeProbeSetupWriteService import CHANGED
 from ClaudeSyncEditService import LESSONS, lift_lessons, prune_agreed, record_synced, superseded, written_here
 from ClaudeSyncMainService import fetch_main, install_now, installed_differs, skip_change_seen
@@ -113,10 +114,27 @@ def setup_payload(source, target, diff, removable, synced, replace=frozenset()):
     return payload, waiting, refused, kept
 
 
+def renamed_hooks():
+    """Old script name -> new, for each hook stand-in in the Pi's copy of the Mac mini's files whose date
+    hasn't passed and whose file it stands for is there too."""
+    out, today = {}, time.strftime("%Y-%m-%d")
+    folder = source_file("hooks")
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        found = stand_in(os.path.join(folder, name))
+        if found and found[0] >= today and os.path.isfile(source_file(found[1])):
+            out[name] = os.path.basename(found[1])
+    return out
+
+
 def lost_hooks(listing, label):
     """One attention line when a machine's settings no longer hold every REQUIRED_HOOKS line. Reads
     hook_names, every hook in its settings.json, not the compared list, which skip lines have thinned."""
     have = set(listing.get("hook_names") or [entry["name"] for entry in listing.get("hooks") or []])
+    # A hook still on a file the Mac mini renamed runs the same code until the sync copies the stand-in
+    # and the folder pass moves the hook, so it holds the line under its new name.
+    renamed = renamed_hooks()
+    have |= {name.rsplit(":", 1)[0] + ":" + renamed[name.rsplit(":", 1)[1]] for name in have
+             if name.rsplit(":", 1)[1] in renamed}
     lost = [name for name in REQUIRED_HOOKS if name not in have]
     if not lost:
         return []
