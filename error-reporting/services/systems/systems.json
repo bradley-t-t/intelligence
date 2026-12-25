@@ -1120,7 +1120,7 @@
           ["placed", "Filed Files\nEach move is logged and\ncan be undone.", 3, 1],
           ["low", "Low Space Alarm\nA disk short of room is\nraised on every run until\na clean finds room.", 0, 2, "check"],
           ["sweep", "Machine Sweep\nIt runs each hour from 2 AM\nto 11 PM, and starts the Privacy\nSweep after the cleaning.", 1, 2, "part"],
-          ["caps", "Caps List\nEach run measures the listed\npaths, and names a large Pi folder\nor a .claude file with no row.", 2, 2, "check", ["rules-and-memory", "skill-lessons", "repo-upkeep", "file-conventions", "claude-setup-sync", "error-tickets", "ship", "sunday-live-push", "live-chat", "sunday-answers", "routine-usage"]],
+          ["caps", "Caps List\nEach run measures the listed\npaths, and names a large Pi folder\nor a .claude file with no row.", 2, 2, "check", ["rules-and-memory", "repo-upkeep", "file-conventions", "claude-setup-sync", "error-tickets", "ship", "sunday-live-push", "live-chat", "sunday-answers", "routine-usage"]],
           ["trim", "Cap Trims and Archives\nA trim cuts a log, and an archive\nmoves old files into ~/Archives.\nA prune removes empty folders.", 3, 2],
           ["far", "Unreached Machine\nIt is tried again every hour,\nand opens a ticket after 3 days.", 0, 3, "check", "device-guard"],
           ["report", "Report-Only Rows\nA row over its cap is raised\non every run until it is under.", 1, 3, "check"],
@@ -1305,7 +1305,7 @@
       "goal": "Keep the Claude setup the same on the MacBook, the Mac mini, the Pi, the PC, the public skills copy and the Claude account, so a rule, a skill, a hook or a reply style changed on one works everywhere and every machine's CLAUDE.md says what each skill is for. Claude Code and the Claude app stay on the newest version, and an app that needs a restart gets one when nobody is using it.",
       "stock": "A setup difference is a rule, a skill, a hook, a reply style, a shared setting, a memory note, a plugin or a connector that is not the same on the machines that share it, a skills list that does not match the skills on its machine, a public copy of a skill that is behind the Mini, a skill on the Claude account that is behind the public copy, a systems skill that does not match Systemizer, an expired sign-in on the PC, an old version of Claude Code or the Claude app, an open app that needs a restart, or a Mac or PC that has left bypass mode. The system tries to have none.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/claude/private-sync.sh", "intelligence:error-reporting/services/claude/ClaudeSyncService.py", "intelligence:error-reporting/services/claude/ClaudeSyncAppService.py", "intelligence:error-reporting/services/claude/ClaudeSyncEditService.py", "intelligence:error-reporting/services/claude/ClaudeSyncMainService.py", "intelligence:error-reporting/services/claude/ClaudeSyncRemoteService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSetupService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSkillListService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSkillsCopyService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSkillsDoorService.py", "intelligence:error-reporting/services/claude/ClaudeSyncAccountService.py", "intelligence:error-reporting/services/claude/ClaudeSyncRunService.py", "intelligence:.claude-plugin/marketplace.json (made by a run)", "intelligence:error-reporting/constants/claude/skills-reader.txt", "intelligence:.skills/ (made by a run)", "~/.config/owner/intelligence/error-reporting/constants/claude/private-names.txt", "intelligence:error-reporting/services/claude/ClaudeSyncSkipService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSourceService.py", "intelligence:error-reporting/services/claude/ClaudeSyncStateService.py", "intelligence:error-reporting/services/claude/ClaudeSyncVersionService.py", "intelligence:error-reporting/services/claude/ClaudeProbeService.py", "intelligence:error-reporting/services/claude/ClaudeProbeApplyService.py", "intelligence:error-reporting/services/claude/ClaudeProbeArchiveService.py", "intelligence:error-reporting/services/claude/ClaudeProbeConnectorService.py", "intelligence:error-reporting/services/claude/ClaudeProbeHookService.py", "intelligence:error-reporting/services/claude/ClaudeProbeHookWriteService.py", "intelligence:error-reporting/services/claude/ClaudeProbeLoginService.py", "intelligence:error-reporting/services/claude/ClaudeProbeMachineService.py", "intelligence:error-reporting/services/claude/ClaudeProbeRestartService.py", "intelligence:error-reporting/services/claude/ClaudeProbeSetupListService.py", "intelligence:error-reporting/services/claude/ClaudeProbeSetupWriteService.py", "intelligence:error-reporting/services/claude/ClaudeProbeVersionService.py", "intelligence:error-reporting/services/claude/SkillListService.py", "intelligence:error-reporting/services/claude/claude-sync-run.sh", "intelligence:error-reporting/constants/claude/skip.txt", "intelligence:error-reporting/services/claude/claude-upkeep-run.sh", "intelligence:error-reporting/services/claude/ClaudeBypassGuardTaskSetup.ps1", "~/.claude/tools/bypass-guard.py", "pi:crontab claude-sync", "the PC's own hooks the Mac lacks: prune-worktrees.sh, github-no-attribution.py, mc-write-guard.sh and comment-pass.py, in the PC's .claude hooks and tools folders", "the PC's own skills the Mac lacks: avoid-ai-writing, clean, design, english, markdowner, open, prompt, rethink, ssh and writing-comments, in the PC's .claude skills folder", "~/Library/LaunchAgents/com.taylorurl.claude-bypass-guard.plist", "the PC's scheduled task Claude Bypass Guard", "pi:~/.claude/config/machine.env", "~/.claude/output-styles/", "pi:~/.claude/state/claude-sync-archive/ (made by a run)", "~/.claude/docs/ (kept on the PC)", "~/.claude/state/comment-pass/ (kept on the PC)"],
+      "files": ["intelligence:error-reporting/services/claude/private-sync.sh", "intelligence:error-reporting/services/claude/ClaudeSyncService.py", "intelligence:error-reporting/services/claude/ClaudeSyncAppService.py", "intelligence:error-reporting/services/claude/ClaudeSyncEditService.py", "intelligence:error-reporting/services/claude/ClaudeSyncMainService.py", "intelligence:error-reporting/services/claude/ClaudeSyncRemoteService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSetupService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSkillListService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSkillsCopyService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSkillsDoorService.py", "intelligence:error-reporting/services/claude/ClaudeSyncAccountService.py", "intelligence:error-reporting/services/jobs/JobWatchResultLookService.py (reads the account's skills back on the Mac mini)", "intelligence:error-reporting/services/claude/ClaudeSyncRunService.py", "intelligence:.claude-plugin/marketplace.json (made by a run)", "intelligence:error-reporting/constants/claude/skills-reader.txt", "intelligence:.skills/ (made by a run)", "~/.config/owner/intelligence/error-reporting/constants/claude/private-names.txt", "intelligence:error-reporting/services/claude/ClaudeSyncSkipService.py", "intelligence:error-reporting/services/claude/ClaudeSyncSourceService.py", "intelligence:error-reporting/services/claude/ClaudeSyncStateService.py", "intelligence:error-reporting/services/claude/ClaudeSyncVersionService.py", "intelligence:error-reporting/services/claude/ClaudeProbeService.py", "intelligence:error-reporting/services/claude/ClaudeProbeApplyService.py", "intelligence:error-reporting/services/claude/ClaudeProbeArchiveService.py", "intelligence:error-reporting/services/claude/ClaudeProbeConnectorService.py", "intelligence:error-reporting/services/claude/ClaudeProbeHookService.py", "intelligence:error-reporting/services/claude/ClaudeProbeHookWriteService.py", "intelligence:error-reporting/services/claude/ClaudeProbeLoginService.py", "intelligence:error-reporting/services/claude/ClaudeProbeMachineService.py", "intelligence:error-reporting/services/claude/ClaudeProbeRestartService.py", "intelligence:error-reporting/services/claude/ClaudeProbeSetupListService.py", "intelligence:error-reporting/services/claude/ClaudeProbeSetupWriteService.py", "intelligence:error-reporting/services/claude/ClaudeProbeVersionService.py", "intelligence:error-reporting/services/claude/SkillListService.py", "intelligence:error-reporting/services/claude/claude-sync-run.sh", "intelligence:error-reporting/constants/claude/skip.txt", "intelligence:error-reporting/services/claude/claude-upkeep-run.sh", "intelligence:error-reporting/services/claude/ClaudeBypassGuardTaskSetup.ps1", "~/.claude/tools/bypass-guard.py", "pi:crontab claude-sync", "the PC's own hooks the Mac lacks: prune-worktrees.sh, github-no-attribution.py, mc-write-guard.sh and comment-pass.py, in the PC's .claude hooks and tools folders", "the PC's own skills the Mac lacks: avoid-ai-writing, clean, design, english, markdowner, open, prompt, rethink, ssh and writing-comments, in the PC's .claude skills folder", "~/Library/LaunchAgents/com.taylorurl.claude-bypass-guard.plist", "the PC's scheduled task Claude Bypass Guard", "pi:~/.claude/config/machine.env", "~/.claude/output-styles/", "pi:~/.claude/state/claude-sync-archive/ (made by a run)", "~/.claude/docs/ (kept on the PC)", "~/.claude/state/comment-pass/ (kept on the PC)"],
       "checked": "2026-12-21",
       "now": {
         "nodes": [
@@ -2023,7 +2023,7 @@
           ["zero", "A Count of Zero\nThe branch lands on main.", 3, 1],
           ["door", "The Ship Gate\nThe shared check counts what\neach pull request adds, and\nany break stops the landing.", 0, 2, "gate", "ship"],
           ["count", "The Counter\nIt counts breaks, code over\n500 lines, unlisted code\nfolders and wrong site\naddresses.", 1, 2, "check"],
-          ["less", "Lessons\nThere are at most 20. One\na script could check, seen\ntwice, becomes a rule.", 2, 2, "check", "skill-lessons"],
+          ["less", "Lessons\nEach stays while it holds. One a\nscript could check, seen twice,\nbecomes a rule.", 2, 2, "check", "skill-lessons"],
           ["results", "Release Results\nWhen a deploy installs\nnew paths, the next\nrun reads how it went.", 3, 2, "check"],
           ["std", "The Standard\nSKILL.md says where files go,\nwhat may be in them and how\nshared state is guarded.", 1, 3],
           ["stalled", "Stalled Runs\nEach day the Pi tickets a\nrun that stopped partway\nand the worktree it left.", 3, 0, "check", ["routine-failure-door", "error-tickets"]],
@@ -2069,6 +2069,47 @@
             ["zero", "A Count of Zero\nThe branch lands on main.", 3, 1],
             ["door", "The Ship Gate\nThe shared check counts what\neach pull request adds, and\nany break stops the landing.", 0, 2, "gate", "ship"],
             ["count", "The Counter\nIt counts breaks, code over\n500 lines, unlisted code\nfolders and wrong site\naddresses.", 1, 2, "check"],
+            ["less", "Lessons\nEach stays while it holds. One a\nscript could check, seen twice,\nbecomes a rule.", 2, 2, "check", "skill-lessons"],
+            ["results", "Release Results\nWhen a deploy installs\nnew paths, the next\nrun reads how it went.", 3, 2, "check"],
+            ["std", "The Standard\nSKILL.md says where files go,\nwhat may be in them and how\nshared state is guarded.", 1, 3],
+            ["stalled", "Stalled Runs\nEach day the Pi tickets a\nrun that stopped partway\nand the worktree it left.", 3, 0, "check", ["routine-failure-door", "error-tickets"]],
+            ["kept", "Runs Kept on Purpose\nA keep.md holds a run off the\nstalled check for 14 days,\nthen it is ticketed again.", 0, 0, "check"],
+            ["log", "The Run Log\nEach repo keeps what its last\nrun read, so the next one\nreads only what changed.", 2, 3],
+            ["fixlog", "Log Spot-Check\nEach run rereads files the log passed\nbefore it may be logged, and a break\nfound puts the file back.", 3, 3, "check"]
+          ],
+          "edges": [
+            ["new", "out", "Drifts"],
+            ["out", "run", "Is fixed"],
+            ["run", "zero", "Lands"],
+            ["recount", "out", "Counts", "info"],
+            ["count", "out", "Counts", "info"],
+            ["run", "less", "Teaches", "info"],
+            ["less", "run", "Guides", "info"],
+            ["less", "count", "Graduates", "info"],
+            ["zero", "results", "Goes live", "info"],
+            ["results", "less", "Teaches", "info"],
+            ["std", "count", "Defines", "info"],
+            ["stalled", "run", "Opens a ticket", "info"],
+            ["kept", "stalled", "Holds a run back", "info"],
+            ["door", "new>out", "Refuses", "info"],
+            ["rev", "run>zero", "Sends back", "info"],
+            ["log", "run", "Is read first", "info"],
+            ["run", "log", "Records", "info"],
+            ["fixlog", "log", "Puts files back", "info"]
+          ]
+        },
+        {
+          "until": "2026-12-24T19:40",
+          "why": "Its lessons have no limit now, because a full list pushed out ones that still held, so a run no longer repeats a mistake it had already learned from.",
+          "nodes": [
+            ["recount", "Weekly Recount\nEach Saturday the Pi counts\nevery repo already set up, and\ntickets each one with breaks.", 1, 0, "check", ["routine-failure-door", "error-tickets"]],
+            ["rev", "The Reviewer\nIt made none of\nthe changes.", 2, 0, "gate"],
+            ["new", "New Files and Lines\nSessions and routines\nadd and change them.", 0, 1],
+            ["out", "Breaks of the Standard\nThey are in any of\nthe owner's repos.", 1, 1, "stock"],
+            ["run", "A Conventions Run\nHelpers move and merge\nfiles, and guard what two\nthings can change at once.", 2, 1],
+            ["zero", "A Count of Zero\nThe branch lands on main.", 3, 1],
+            ["door", "The Ship Gate\nThe shared check counts what\neach pull request adds, and\nany break stops the landing.", 0, 2, "gate", "ship"],
+            ["count", "The Counter\nIt counts breaks, code over\n500 lines, unlisted code\nfolders and wrong site\naddresses.", 1, 2, "check"],
             ["less", "Lessons\nThere are at most 20. One\na script could check, seen\ntwice, becomes a rule.", 2, 2, "check", "skill-lessons"],
             ["results", "Release Results\nWhen a deploy installs\nnew paths, the next\nrun reads how it went.", 3, 2, "check"],
             ["std", "The Standard\nSKILL.md says where files go,\nwhat may be in them and how\nshared state is guarded.", 1, 3],
@@ -2099,7 +2140,7 @@
           ]
         },
         {
-          "until": "2026-12-24",
+          "until": "2026-12-24T19:15",
           "why": "Each run now rereads a few files the log already passed before the run is logged, because a file passed wrongly was never read again, so a hidden break gets caught.",
           "nodes": [
             ["recount", "Weekly Recount\nEach Saturday the Pi counts\nevery repo already set up, and\ntickets each one with breaks.", 1, 0, "check", ["routine-failure-door", "error-tickets"]],
@@ -2137,42 +2178,6 @@
             ["log", "run", "Is read first", "info"],
             ["run", "log", "Records", "info"],
             ["fixlog", "log", "Not corrected", "miss"]
-          ]
-        },
-        {
-          "until": "2026-12-23T22:50",
-          "why": "Each run now reads only what changed since the last one, because every run used to read whole repos again, so it finishes sooner and costs you less.",
-          "nodes": [
-            ["recount", "Weekly Recount\nEach Saturday the Pi counts\nevery repo already set up, and\ntickets each one with breaks.", 1, 0, "check", ["routine-failure-door", "error-tickets"]],
-            ["rev", "The Reviewer\nIt made none of\nthe changes.", 2, 0, "gate"],
-            ["new", "New Files and Lines\nSessions and routines\nadd and change them.", 0, 1],
-            ["out", "Breaks of the Standard\nThey are in any of\nthe owner's repos.", 1, 1, "stock"],
-            ["run", "A Conventions Run\nHelpers move and merge\nfiles, and guard what two\nthings can change at once.", 2, 1],
-            ["zero", "A Count of Zero\nThe branch lands on main.", 3, 1],
-            ["door", "The Ship Gate\nThe shared check counts what\neach pull request adds, and\nany break stops the landing.", 0, 2, "gate", "ship"],
-            ["count", "The Counter\nIt counts breaks, code over\n500 lines, unlisted code\nfolders and wrong site\naddresses.", 1, 2, "check"],
-            ["less", "Lessons\nThere are at most 20. One\na script could check, seen\ntwice, becomes a rule.", 2, 2, "check", "skill-lessons"],
-            ["results", "Release Results\nWhen a deploy installs\nnew paths, the next\nrun reads how it went.", 3, 2, "check"],
-            ["std", "The Standard\nSKILL.md says where files go,\nwhat may be in them and how\nshared state is guarded.", 1, 3],
-            ["stalled", "Stalled Runs\nEach day the Pi tickets a\nrun that stopped partway\nand the worktree it left.", 3, 0, "check", ["routine-failure-door", "error-tickets"]],
-            ["kept", "Runs Kept on Purpose\nA keep.md holds a run off the\nstalled check for 14 days,\nthen it is ticketed again.", 0, 0, "check"]
-          ],
-          "edges": [
-            ["new", "out", "Drifts"],
-            ["out", "run", "Is fixed"],
-            ["run", "zero", "Lands"],
-            ["recount", "out", "Counts", "info"],
-            ["count", "out", "Counts", "info"],
-            ["run", "less", "Teaches", "info"],
-            ["less", "run", "Guides", "info"],
-            ["less", "count", "Graduates", "info"],
-            ["zero", "results", "Goes live", "info"],
-            ["results", "less", "Teaches", "info"],
-            ["std", "count", "Defines", "info"],
-            ["stalled", "run", "Opens a ticket", "info"],
-            ["kept", "stalled", "Holds a run back", "info"],
-            ["door", "new>out", "Refuses", "info"],
-            ["rev", "run>zero", "Sends back", "info"]
           ]
         }
       ]
@@ -2298,7 +2303,7 @@
       "name": "Skill Lessons",
       "project": "Claude Setup",
       "goal": "Make each skill better with use: a run reads what its last output really led to, and a lesson seen twice becomes a rule.",
-      "stock": "A lesson is one line a skill wrote down after a run, so the next run does better. Each skill keeps at most 20.",
+      "stock": "A lesson is one thing a skill wrote down after a run, with the evidence, so the next run does better. Each one should be used until it becomes a rule or stops being true.",
       "keep": "moving",
       "files": ["~/.claude/skills/conventions/", "~/.claude/skills/draft/", "~/.claude/skills/locust/", "~/.claude/skills/orchestrate/", "~/.claude/skills/proposal/", "~/.claude/skills/redesign/", "~/.claude/skills/systems/", "intelligence:error-reporting/services/systems/lessons.txt", "intelligence:error-reporting/services/ship/lessons.txt"],
       "checked": "2026-12-24",
@@ -2306,26 +2311,51 @@
         "nodes": [
           ["guard", "Lesson Guard\nThe hourly sync keeps a\nlesson written off the Mac\nmini and raises it until\nthe Mac mini has it.", 1, 0, "check", "claude-setup-sync"],
           ["run", "A Skill Run\nIt is conventions, draft, locust,\nproposal, orchestrate, redesign,\nsystems or ship.", 0, 1, "part", ["file-conventions", "systems-directory", "ship", "locust", "website-redesigns"]],
-          ["less", "Lessons\nEach skill keeps at most 20.", 1, 1, "stock"],
+          ["less", "Lessons\nEach says one thing a run\nshowed, in as many words\nas it needs.", 1, 1, "stock"],
           ["rule", "Graduation\nA lesson seen twice\nbecomes a rule.", 2, 1],
           ["out", "Outcome Read-Back\nEvery skill run but systems and ship\nfirst reads what its last output\nled to.", 0, 2, "check"],
           ["rev", "Reviewer and Lander\nNeither one did the work.", 1, 2, "check"],
-          ["weak", "The Cap\nThe weakest line is\nreplaced at 20 lines.", 2, 2],
+          ["weak", "No Longer True\nA lesson goes once it stops\nbeing true, never to make room.", 2, 2],
           ["grad", "A Graduation Check\nThe Nightly Routine Review\nraises a lesson seen twice until\nit becomes a rule or is dropped.", 3, 1, "check", "nightly-review"],
-          ["caps", "Caps List\nDisk Upkeep counts each skill's\nlessons file against 24 lines.", 0, 0, "check", "disk-upkeep"]
+          ["repeats", "Repeat Finder\nSystemizer lists two that say the same, and the nightly cleanup folds them into one.", 0, 0, "part", "systems-directory"]
         ],
         "edges": [
           ["run", "less", "Learns"],
           ["less", "rule", "Graduates"],
-          ["less", "weak", "Is replaced"],
+          ["less", "weak", "Is retired"],
           ["guard", "less", "Keeps", "info"],
           ["out", "run", "Is read first", "info"],
           ["rev", "less", "Sends findings", "info"],
           ["grad", "rule", "Raises", "info"],
-          ["caps", "less", "Counts", "info"]
+          ["repeats", "less", "Finds repeats", "info"]
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-24",
+          "why": "Lessons have no limit now and repeats are folded together, because a full list pushed out ones that still held, so your skills keep all they have learned.",
+          "nodes": [
+            ["guard", "Lesson Guard\nThe hourly sync keeps a\nlesson written off the Mac\nmini and raises it until\nthe Mac mini has it.", 1, 0, "check", "claude-setup-sync"],
+            ["run", "A Skill Run\nIt is conventions, draft, locust,\nproposal, orchestrate, redesign,\nsystems or ship.", 0, 1, "part", ["file-conventions", "systems-directory", "ship", "locust", "website-redesigns"]],
+            ["less", "Lessons\nEach skill keeps at most 20.", 1, 1, "stock"],
+            ["rule", "Graduation\nA lesson seen twice\nbecomes a rule.", 2, 1],
+            ["out", "Outcome Read-Back\nEvery skill run but systems and ship\nfirst reads what its last output\nled to.", 0, 2, "check"],
+            ["rev", "Reviewer and Lander\nNeither one did the work.", 1, 2, "check"],
+            ["weak", "The Cap\nThe weakest line is\nreplaced at 20 lines.", 2, 2],
+            ["grad", "A Graduation Check\nThe Nightly Routine Review\nraises a lesson seen twice until\nit becomes a rule or is dropped.", 3, 1, "check", "nightly-review"],
+            ["caps", "Caps List\nDisk Upkeep counts each skill's\nlessons file against 24 lines.", 0, 0, "check", "disk-upkeep"]
+          ],
+          "edges": [
+            ["run", "less", "Learns"],
+            ["less", "rule", "Graduates"],
+            ["less", "weak", "Is replaced"],
+            ["guard", "less", "Keeps", "info"],
+            ["out", "run", "Is read first", "info"],
+            ["rev", "less", "Sends findings", "info"],
+            ["grad", "rule", "Raises", "info"],
+            ["caps", "less", "Counts", "info"]
+          ]
+        },
         {
           "nodes": [
             ["guard", "Lesson Guard\nThe hourly sync keeps a\nlesson written off the Mac\nmini and raises it until\nthe Mac mini has it.", 1, 0, "check", "claude-setup-sync"],
@@ -2356,31 +2386,6 @@
           "why": "Drafts now count among the skills that check what came of their last output, because each draft is saved to compare with what you sent, so your edits become lessons.",
           "nodes": [
             ["guard", "Lesson Guard\nThe hourly sync keeps a\nlesson written off the Mac\nmini and raises it until\nthe Mac mini has it.", 1, 0, "check", "claude-setup-sync"],
-            ["run", "A Skill Run\nIt is conventions, draft, locust,\nproposal, orchestrate, redesign,\nsystems or ship.", 0, 1, "part", ["file-conventions", "systems-directory", "ship", "locust", "website-redesigns"]],
-            ["less", "Lessons\nEach skill keeps at most 20.", 1, 1, "stock"],
-            ["rule", "Graduation\nA lesson seen twice\nbecomes a rule.", 2, 1],
-            ["out", "Outcome Read-Back\nA conventions, orchestrate or locust\nrun reads what the last one led to.", 0, 2, "check"],
-            ["rev", "Reviewer and Lander\nNeither one did the work.", 1, 2, "check"],
-            ["weak", "The Cap\nThe weakest line is\nreplaced at 20 lines.", 2, 2],
-            ["grad", "A Graduation Check\nThe Nightly Routine Review\nraises a lesson seen twice until\nit becomes a rule or is dropped.", 3, 1, "check", "nightly-review"],
-            ["caps", "Caps List\nDisk Upkeep counts each skill's\nlessons file against 24 lines.", 0, 0, "check", "disk-upkeep"]
-          ],
-          "edges": [
-            ["run", "less", "Learns"],
-            ["less", "rule", "Graduates"],
-            ["less", "weak", "Is replaced"],
-            ["guard", "less", "Keeps", "info"],
-            ["out", "run", "Is read first", "info"],
-            ["rev", "less", "Sends findings", "info"],
-            ["grad", "rule", "Raises", "info"],
-            ["caps", "less", "Counts", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-22T18:30",
-          "why": "A lesson now counts as home once it reaches the Mac mini, because the MacBook no longer holds the main copy, so no lesson waits for the MacBook to open.",
-          "nodes": [
-            ["guard", "Lesson Guard\nThe hourly sync keeps a\nlesson written off the\nMacBook and raises it\nuntil the MacBook has it.", 1, 0, "check", "claude-setup-sync"],
             ["run", "A Skill Run\nIt is conventions, draft, locust,\nproposal, orchestrate, redesign,\nsystems or ship.", 0, 1, "part", ["file-conventions", "systems-directory", "ship", "locust", "website-redesigns"]],
             ["less", "Lessons\nEach skill keeps at most 20.", 1, 1, "stock"],
             ["rule", "Graduation\nA lesson seen twice\nbecomes a rule.", 2, 1],
@@ -3293,7 +3298,7 @@
           ["change", "A System Changes\nIt is built, changed\nor retired.", 0, 0],
           ["drawings", "Charts and Links\nA box can point to the\nsystem it stands for.", 1, 0, "stock"],
           ["gone", "Retired System\nIts entry, links, cap and\nwatch line are removed.", 2, 0, "part", "disk-upkeep"],
-          ["lessons", "Lessons\nThey are read before every\nrun. Past 20 lines, a new\none replaces the weakest.", 3, 0, "check"],
+          ["lessons", "Lessons\nThey are read before every run.\nThe judge takes out what is no\nlonger true.", 3, 0, "check"],
           ["skill", "The /systems Skill\nA rule in CLAUDE.md makes it\nthe one door for every change.", 0, 1, "check", "rules-and-memory"],
           ["builder", "Chart Builder\nSystemizer, at one fixed public\nversion, draws every chart and\nthe network from systems.json.", 1, 1],
           ["judge", "Systems Judge\nAt 6 AM and 6 PM it reads results\nno script can judge, and checks\neach chart and job against\nthe real files.", 2, 1, "check", "ship"],
@@ -3330,6 +3335,50 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-24T19:30",
+          "why": "Its lessons have no limit now, because a full list pushed out ones that still held, so the judge reads all of them and folds repeats together instead.",
+          "cards": [["approvals", "approve"]],
+          "nodes": [
+            ["change", "A System Changes\nIt is built, changed\nor retired.", 0, 0],
+            ["drawings", "Charts and Links\nA box can point to the\nsystem it stands for.", 1, 0, "stock"],
+            ["gone", "Retired System\nIts entry, links, cap and\nwatch line are removed.", 2, 0, "part", "disk-upkeep"],
+            ["lessons", "Lessons\nThey are read before every\nrun. Past 20 lines, a new\none replaces the weakest.", 3, 0, "check"],
+            ["skill", "The /systems Skill\nA rule in CLAUDE.md makes it\nthe one door for every change.", 0, 1, "check", "rules-and-memory"],
+            ["builder", "Chart Builder\nSystemizer, at one fixed public\nversion, draws every chart and\nthe network from systems.json.", 1, 1],
+            ["judge", "Systems Judge\nAt 6 AM and 6 PM it reads results\nno script can judge, and checks\neach chart and job against\nthe real files.", 2, 1, "check", "ship"],
+            ["scope", "Judge Scope Guard\nThe run script reports a change\nthe judge makes to its own rules,\nand any pair newly set apart.", 3, 1, "check"],
+            ["gate", "Landing Check\nIt fails a pull request whose\nchart is missing or badly drawn,\nor whose system's result\nnothing looks at.", 0, 2, "gate"],
+            ["index", "Systems Index\nIt is the page Systemizer makes\nby default, with every chart and\neach alert and approval.", 1, 2, "part", ["error-tickets", "routine-alerts"]],
+            ["count", "Check Count\nIts counts, such as unlinked\nsystems and a Systemizer left\nbehind, should all be 0.", 2, 2, "part"],
+            ["verdict", "Verdict From Main\nThe run script reports a\npage 3 days behind, a week\nno loop ticket closes and\na loop nobody started.", 3, 2, "check", "routine-failure-door"],
+            ["proof", "Proof of a Comparison\nThe next pass reads each\nchart the judge edited\nbefore it is dated.", 3, 3, "check"],
+            ["loops", "Loop Tickets\nEvery missing loop on a chart\nhas one open ticket, closed once\nits box is no longer missing.", 2, 3, "part", "loop-builder"],
+            ["door", "Chat Chart Door\nA hook lets a drawn visual\ninto the chat only when\nthe owner asks, never in\nplace of a stored chart.", 1, 3, "check"],
+            ["corrections", "Owner Corrections\nA criticism in any chat becomes\na ticket each evening, so the\nsystem behind it is changed.", 0, 4, "check", "owner-corrections"],
+            ["approve", "Approvals Page\nA change that would\ncontact anyone waits here\nfor the owner's yes.", 0, 3, "gate", "routine-failure-door"],
+            ["cleanup", "Systems Cleanup\nEach night Systemizer finds systems that do one job twice, joins them and undoes a bad join.", 0, 5]
+          ],
+          "edges": [
+            ["change", "drawings", "Redraws"],
+            ["drawings", "gone", "Is removed"],
+            ["skill", "change", "Runs it", "info"],
+            ["drawings", "builder", "Is read", "info"],
+            ["builder", "index", "Builds", "info"],
+            ["judge", "drawings", "Compares", "info"],
+            ["count", "judge", "Is read", "info"],
+            ["count", "verdict", "Is read", "info"],
+            ["scope", "judge", "Limits", "info"],
+            ["lessons", "judge", "Is read first", "info"],
+            ["proof", "verdict", "Holds back dates", "info"],
+            ["verdict", "loops", "Keeps in step", "info"],
+            ["door", "index", "Matches it", "info"],
+            ["approve", "change>drawings", "Holds", "info"],
+            ["corrections", "change", "Opens a ticket", "info"],
+            ["cleanup", "change", "Simplifies", "info"],
+            ["gate", "change>drawings", "Refuses", "info"]
+          ]
+        },
         {
           "until": "2026-12-24T19:00",
           "why": "The judge and a new nightly cleanup now run the steps that come with Systemizer, because your own copies said the same things, so its improvements reach you too.",
@@ -3387,47 +3436,6 @@
             ["gate", "Landing Check\nIt fails a pull request whose\nchart is missing or badly drawn,\nor whose system's result\nnothing looks at.", 0, 2, "gate"],
             ["index", "Systems Index\nIt shows every chart, each problem\nthat needs the owner and each\nroutine not working, and can\nstart a fix.", 1, 2, "part", "error-tickets"],
             ["count", "Check Count\nIts counts, such as unlinked\nsystems and a Systemizer left\nbehind, should all be 0.", 2, 2, "part"],
-            ["verdict", "Verdict From Main\nThe run script reports a\npage 3 days behind, a week\nno loop ticket closes and\na loop nobody started.", 3, 2, "check", "routine-failure-door"],
-            ["proof", "Proof of a Comparison\nThe next pass reads each\nchart the judge edited\nbefore it is dated.", 3, 3, "check"],
-            ["loops", "Loop Tickets\nEvery missing loop on a chart\nhas one open ticket, closed once\nits box is no longer missing.", 2, 3, "part", "loop-builder"],
-            ["door", "Chat Chart Door\nA hook lets a drawn visual\ninto the chat only when\nthe owner asks, never in\nplace of a stored chart.", 1, 3, "check"],
-            ["corrections", "Owner Corrections\nA criticism in any chat becomes\na ticket each evening, so the\nsystem behind it is changed.", 0, 4, "check", "owner-corrections"],
-            ["approve", "Approvals Page\nA change that would\ncontact anyone waits here\nfor the owner's yes.", 0, 3, "gate", "routine-failure-door"]
-          ],
-          "edges": [
-            ["change", "drawings", "Redraws"],
-            ["drawings", "gone", "Is removed"],
-            ["skill", "change", "Runs it", "info"],
-            ["drawings", "builder", "Is read", "info"],
-            ["builder", "index", "Builds", "info"],
-            ["judge", "drawings", "Compares", "info"],
-            ["count", "judge", "Is read", "info"],
-            ["count", "verdict", "Is read", "info"],
-            ["scope", "judge", "Limits", "info"],
-            ["lessons", "judge", "Is read first", "info"],
-            ["proof", "verdict", "Holds back dates", "info"],
-            ["verdict", "loops", "Keeps in step", "info"],
-            ["door", "index", "Matches it", "info"],
-            ["approve", "change>drawings", "Holds", "info"],
-            ["corrections", "change", "Opens a ticket", "info"],
-            ["gate", "change>drawings", "Refuses", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-24T13:00",
-          "why": "The charts are now drawn by the public Systemizer engine at one fixed version, because its copy here had drifted from the public one, so anyone can use it while your systems stay yours.",
-          "nodes": [
-            ["change", "A System Changes\nIt is built, changed\nor retired.", 0, 0],
-            ["drawings", "Charts and Links\nA box can point to the\nsystem it stands for.", 1, 0, "stock"],
-            ["gone", "Retired System\nIts entry, links, cap and\nwatch line are removed.", 2, 0, "part", "disk-upkeep"],
-            ["lessons", "Lessons\nThey are read before every\nrun. Past 20 lines, a new\none replaces the weakest.", 3, 0, "check"],
-            ["skill", "The /systems Skill\nA rule in CLAUDE.md makes it\nthe one door for every change.", 0, 1, "check", "rules-and-memory"],
-            ["builder", "Chart Builder\nIt builds the network and every\nchart from systems.json, and\ncloses each feedback loop.", 1, 1],
-            ["judge", "Systems Judge\nAt 6 AM and 6 PM it reads results\nno script can judge, and checks\neach chart and job against\nthe real files.", 2, 1, "check", "ship"],
-            ["scope", "Judge Scope Guard\nThe run script reports a change\nthe judge makes to its own rules,\nand any pair newly set apart.", 3, 1, "check"],
-            ["gate", "Landing Check\nIt fails a pull request whose\nchart is missing or badly drawn,\nor whose system's result\nnothing looks at.", 0, 2, "gate"],
-            ["index", "Systems Index\nIt shows every chart, each problem\nthat needs the owner and each\nroutine not working, and can\nstart a fix.", 1, 2, "part", "error-tickets"],
-            ["count", "Check Count\nIts counts, such as unlinked\nsystems and folders no system\nholds, should all be 0.", 2, 2, "part"],
             ["verdict", "Verdict From Main\nThe run script reports a\npage 3 days behind, a week\nno loop ticket closes and\na loop nobody started.", 3, 2, "check", "routine-failure-door"],
             ["proof", "Proof of a Comparison\nThe next pass reads each\nchart the judge edited\nbefore it is dated.", 3, 3, "check"],
             ["loops", "Loop Tickets\nEvery missing loop on a chart\nhas one open ticket, closed once\nits box is no longer missing.", 2, 3, "part", "loop-builder"],

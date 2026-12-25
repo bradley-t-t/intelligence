@@ -78,6 +78,6 @@ When the swarm has ended, `locust.py run <run>` works everything sent back. A ta
 
 Done when `locust.py status <run>` shows nothing open, passed or failed that you have not taken or replaced with another task, and the project's own check passes on the whole. Repo work then lands with `/ship`, as always.
 
-Add to `lessons.md` only what this run showed, with the evidence: a kind of task the model cannot do, a wording that fixed one. At most 20 lines, a new one replacing the weakest. A lesson seen in a second run becomes a line in this file and leaves that one.
+Add to `lessons.md` only what this run showed, with the evidence: a kind of task the model cannot do, a wording that fixed one. There is no limit on how many there are or how long one is. Read them all first: when one covers the same thing, add to it, keeping every fact and all the evidence. Delete one that is no longer true, never one to make room. A lesson seen in a second run becomes a line in this file and leaves that one.
 
 Report in a few plain sentences: how many tasks the swarm did, how many you sent back, any piece the workers could not do, how long it took, and what changed. Remove the scratchpad's `tasks.json`. Disk Upkeep clears old runs.

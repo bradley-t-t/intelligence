@@ -19,7 +19,7 @@ CHECKER = os.path.join(CLAUDE_DIR, "skills", "conventions", "check.mjs")
 CHECKER_RENAMED = os.path.join(CLAUDE_DIR, "skills", "conventions", "CheckerRunService.mjs")
 FOLDERS = ("hooks", "tools", "skills", "commands", "agents", "output-styles", "scheduled-tasks", "memory-notes")
 # Text elsewhere that starts a file in ~/.claude. A rename there would outlive the stand-in, so it is refused.
-OUTSIDE = ("Library/LaunchAgents", "bin", ".config/git", ".claude.json")
+OUTSIDE = ("Library/LaunchAgents", "bin", ".config/git", ".claude.json", ".zshrc", ".zprofile", ".bashrc", ".profile")
 # The checker reads the same line to leave a stand-in out of its count until the date passes.
 STAND_IN = re.compile(r"^(?:#|//) stand-in until (\d{4}-\d{2}-\d{2}): (\S+)", re.M)
 STAND_IN_LINES = 12

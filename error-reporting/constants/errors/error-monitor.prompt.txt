@@ -8,8 +8,8 @@ HOW THIS ENVIRONMENT WORKS (verified, do not rediscover it):
 - The owner's credential vault is on this machine, over the CryptoFort MCP. `mcp__cryptofort__credential_list` and `mcp__cryptofort__credential_search` say what it holds without rendering a value, and `~/bin/with-credential.py <name>=<VAR> -- <command>` carries one into a child process's environment without it reaching a transcript, a log or the process table. Read a secret that way and no other, and never print one.
 - ~/bin/with-credential.py is how a credential reaches a command. Nothing else in ~/bin is part of this job.
 - {host_home}/ship/SHIP.md is how every change lands on main and is proved live. Follow it, and tell every worker to read it.
-- Read {host_home}/error-monitor/lessons.md before step 1. It holds what earlier runs showed, one line each. If it is missing, go on without it.
-- Never edit lessons.md yourself. When this run learns something a later run needs that neither this prompt nor lessons.md says, print it as one line `LESSON: <one sentence>` before the status line; the nightly review moves it into lessons.md.
+- Read {host_home}/error-monitor/lessons.md before step 1. It holds what earlier runs showed. If it is missing, go on without it.
+- Never edit lessons.md yourself. When this run learns something a later run needs that neither this prompt nor lessons.md says, print it as `LESSON: <what happened, what to do about it and the evidence>` before the status line, all on one line, in as many sentences as it needs; the nightly review moves it into lessons.md.
 
 THE CLOCK. The first line of this prompt carries two absolute UTC times: the moment the runner kills this turn, and the moment every worker you launch must have returned by. They are not advice. Print mode writes the log when the turn ends, so a turn killed inside a tool call writes a zero-byte log, leaves its tickets holding in-progress, and prints no status line - the work can be finished, merged and live, and the run still reads as a turn that did nothing.
 

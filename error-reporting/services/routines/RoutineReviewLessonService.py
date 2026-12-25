@@ -111,11 +111,11 @@ def lessons_reported(put, lessons):
             # the second sighting lessons_seen_twice raises until the line becomes a rule or a check. A lesson
             # the review dropped stays dropped: dropping it was the judgement that no rule could hold it.
             if done[key].get("how") == "landed" and start.isoformat() > done[key].get("night", ""):
-                again = repeats.setdefault(key, {"line": line[:400], "count": 1, "seen": done[key].get("night", "")})
+                again = repeats.setdefault(key, {"line": line, "count": 1, "seen": done[key].get("night", "")})
                 if start.isoformat() > again["seen"]:
                     again["count"], again["seen"] = again["count"] + 1, start.isoformat()
             continue
-        entry = waiting.setdefault(key, {"routine": name, "line": line[:400], "first": tonight, "count": 0, "seen": ""})
+        entry = waiting.setdefault(key, {"routine": name, "line": line, "first": tonight, "count": 0, "seen": ""})
         if start.isoformat() > entry["seen"]:
             entry["count"], entry["seen"] = entry["count"] + 1, start.isoformat()
     dropped = {row.get("key"): row for row in records(DROPPED)}
@@ -144,7 +144,7 @@ def lessons_reported(put, lessons):
     late = waiting_late(waiting)
     for key, entry in rows[:LESSON_SHOWN]:
         nights = (datetime.date.today() - datetime.date.fromisoformat(entry["first"])).days
-        put("- %s, %d nights, %s: %s%s" % (key, nights, entry["routine"], entry["line"][:200],
+        put("- %s, %d nights, %s: %s%s" % (key, nights, entry["routine"], entry["line"],
                                            " (%d times)" % entry["count"] if entry["count"] > 1 else ""))
     if len(rows) > LESSON_SHOWN:
         put("- and %d more, newer" % (len(rows) - LESSON_SHOWN))
