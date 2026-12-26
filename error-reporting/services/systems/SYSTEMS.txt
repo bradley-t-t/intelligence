@@ -13,7 +13,7 @@ It comes from Systemizer (https://github.com/bradley-t-t/systemizer), the public
 ## What lives where
 
 - **Systemizer** holds what any setup could use: the drawing, the counts, the page, the method, the second reader's prompt and the cleanup's. Nothing from this register, no name and no machine ever goes in it.
-- **This folder** holds what is only this setup's: the register, the drawings, `ExtensionService.py` with its own counts, `judge.txt`, `streamline.txt` and `use.txt`, which Systemizer prints after its own prompts, and this file. It has no `page/` folder and never gets one: the Systems Index is the page Systemizer makes by default, filled with this register.
+- **This folder** holds what is only this setup's: the register, the drawings, `proof.json` with the proof of each box, `ExtensionService.py` with its own counts, `judge.txt`, `recheck.txt`, `streamline.txt` and `use.txt`, which Systemizer prints after its own prompts, and this file. It has no `page/` folder and never gets one: the Systems Index is the page Systemizer makes by default, filled with this register.
 - **The private folder** holds the systems this public repository must not name (Private systems).
 - **The skills** `/systems` and `/system` are Systemizer's, kept in its `.skills` folder and never edited on a computer. This setup adds one file, `~/.claude/skills/systems/SETUP.md`, which fetches the method at the pin, this file and the lessons.
 
@@ -35,7 +35,7 @@ It is the artifact "Systemizer Index", https://claude.ai/artifact/LEh2guHjbyqHLQ
 
 Four more of Systemizer's defaults run on the same timer on the Mac mini, and no routine here does their work beside them. What each needs to know of this setup is in the file named after it, which Systemizer prints after its own prompt. Each reports to a file in `~/.local/share/systemizer/` there, and works in a worktree of its own.
 
-- **Chart Review** (`judge.txt`) is the second reader, called the judge in this file. It compares every chart with its files every twelve hours, the pace `hours` under `defaults` in `systems.json` sets. When the MacBook does not answer, the pass goes on without it. No check of a system runs less often than weekly.
+- **Chart Review** (`judge.txt`, `recheck.txt`) is the second reader, called the judge in this file. It compares every chart with its files once every three days. In between, a script looks every twelve hours for a line that proved a box and has changed, and only those boxes are read again, with every chart that is new or drawn again. `SystemProofSourceService.py` reads the lines kept on the Pi and on GitHub for it. When the MacBook does not answer, the pass goes on without it. No check of a system runs less often than weekly. Its reading is done by Claude alone: `RoutineLocustService.py` hands nothing from it, or from a helper it starts, to the local model, and neither does any other route.
 - **Streamlining** (`streamline.txt`) settles the hints once a day, when any waits (Streamline).
 - **Use Check** (`use.txt`) looks once a day into systems that show no sign of use (Streamline).
 - **Loop Builder** (`loops.txt`) builds the loops the charts say are missing, worst first, at most two in a run and one run an hour. A second agent (`prove.txt`) that built none of them rules on each. What was done about a loop is under `loops` in `streamline.json` until it has ruled.
