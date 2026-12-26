@@ -56,7 +56,7 @@ Install by rename, never in place: write the new file beside the old one and `mv
 
 Prove each change without setting anything off: `bash -n`, `python3 -m py_compile`, a `--dry-run` or read-only mode, the file on the Pi matching the repository. If a change can't be proved, put the old file back.
 
-Nothing on GitHub names an AI. Use `owner_config.py get user.git_name` and `user.git_email` for commits, plain messages, no trailers. Don't write or run test suites.
+Nothing on GitHub names an AI. Use `owner_config.py get user.git_name` and `user.git_email` for commits, and write each one as `~/ship/SHIP.md` step 2 says, with no trailer but the two Systemizer lines the git hook adds. Don't write or run test suites.
 
 When `date +%s` is within 600 seconds of `$ROUTINE_DEADLINE_EPOCH`, start no new change. Finish or put back the one you are on, and write the recap. Keep everything in the foreground.
 
