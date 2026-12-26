@@ -23,8 +23,8 @@ def item(slug, one, wrong):
     made["body"] += (
         "\n\nThis was seen from outside the system, whatever the system says of itself. Fix what let it through, not only "
         "what is on show now, through `/systems` Change. This ticket closes when the same look passes and cannot be "
-        "closed before: once the fix is live and the look has yet to pass, conclude it `Waits for its proof:`. A look "
-        "that is wrong about the result is itself the fault: correct it in results.json with a planted failure.")
+        "closed before: once the fix is live and the look has yet to pass, conclude it `Waits for its proof:` with its "
+        "`Check back:` line. A look that is wrong about the result is itself the fault: correct it in results.json with a planted failure.")
     return made
 
 

@@ -786,7 +786,7 @@
           ["turn", "Error Monitor Turn\nIt runs every 10 minutes when\na ticket waits, and lands each\nfix through Ship.", 3, 2, "part", "ship"],
           ["closed", "Closed Tickets\nA ticket is closed once its fix\nis proved live, or once no\ndefect is found.", 3, 0],
           ["stale", "Stale Claim Check\nA claim is stale after 90\nminutes. A ticket that times\nout 3 times is parked.", 0, 0, "check"],
-          ["recheck", "Parked Ticket Recheck\nA parked ticket is tried again after\n12 hours, up to three times. The 3 AM\nrun closes a site back at 95.", 0, 0, "check"],
+          ["recheck", "Parked Ticket Recheck\nA parked ticket is tried after 12\nhours, or when its proof is ready.\nThe 3 AM run closes a site back at 95.", 0, 0, "check"],
           ["door", "Failure Door\nA failed run opens a ticket. When\nthe reporter crashes, systemd\nrestarts it.", 3, 3, "check", "routine-failure-door"],
           ["lessons", "Lessons File\nA lesson waits on the nightly\nreview's list until it reaches\nthe file or is dropped.", 0, 0, "check", "nightly-review"],
           ["client", "Client Billing\nAt 8 AM the owner is emailed a\nStripe problem. On Mondays the\nsite writes to late payers.", 0, 1, "part", "client-billing-monitor"],
@@ -821,6 +821,52 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-25T22:00",
+          "why": "Tickets waiting for proof now say when it will be ready, because they used to be tried every 12 hours before there was anything to see, so nothing is spent on them until that time.",
+          "cards": [["alerts", "stall"], ["approvals", "approve"]],
+          "nodes": [
+            ["rep", "Error Reporter\nIt files each new browser\nerror once, and holds back\none a ticket ruled out.", 0, 3],
+            ["maint", "Portfolio Speed Scores\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 2, 3],
+            ["tool", "Tooling Tickets\nOther systems file their\nfaults and failing jobs here.", 1, 0, "part", ["systems-directory", "ship", "file-conventions", "agent-coordination", "nightly-review"]],
+            ["q", "Open Tickets", 2, 1, "stock"],
+            ["turn", "Error Monitor Turn\nIt runs every 10 minutes when\na ticket waits, and lands each\nfix through Ship.", 3, 2, "part", "ship"],
+            ["closed", "Closed Tickets\nA ticket is closed once its fix\nis proved live, or once no\ndefect is found.", 3, 0],
+            ["stale", "Stale Claim Check\nA claim is stale after 90\nminutes. A ticket that times\nout 3 times is parked.", 0, 0, "check"],
+            ["recheck", "Parked Ticket Recheck\nA parked ticket is tried again after\n12 hours, up to three times. The 3 AM\nrun closes a site back at 95.", 0, 0, "check"],
+            ["door", "Failure Door\nA failed run opens a ticket. When\nthe reporter crashes, systemd\nrestarts it.", 3, 3, "check", "routine-failure-door"],
+            ["lessons", "Lessons File\nA lesson waits on the nightly\nreview's list until it reaches\nthe file or is dropped.", 0, 0, "check", "nightly-review"],
+            ["client", "Client Billing\nAt 8 AM the owner is emailed a\nStripe problem. On Mondays the\nsite writes to late payers.", 0, 1, "part", "client-billing-monitor"],
+            ["verdicts", "Verdict Memory\nAn error ruled out is\nfiled again if it returns\n10 times in a day.", 0, 2, "gate"],
+            ["sites", "Site Lists\nJob Watch tickets a live site\nmissing from a check's list, and\nthe Error Monitor adds it there.", 1, 2, "check"],
+            ["records", "Reporter Records\nDisk Upkeep trims the outage\nlogs, and the reporter drops\na verdict on an error unseen\nfor 90 days.", 0, 0, "check", "disk-upkeep"],
+            ["watch", "Job Watch\nEvery hour it tickets a failing job,\na down site and any wrong result.\nTwice a day a turn reads the rest.", 2, 0, "check", ["sunday-answers", "routine-failure-door"]],
+            ["approve", "Approval Hold\nA fix that would contact anyone\nwaits for the owner's yes on the\nApprovals page before it is built.", 3, 1, "gate", "systems-directory"],
+            ["stall", "Stall Check\nThree checks with no change send\na ticket through every way to fix it.\nOnly then is it an alert.", 0, 0, "check", ["systems-directory", "routine-alerts"]],
+            ["proof", "Result Proof\nA wrong result's ticket\ncannot close until the look\nthat opened it passes.", 3, 1, "gate"]
+          ],
+          "edges": [
+            ["rep", "q", "Opens a ticket"],
+            ["maint", "q", "Opens a ticket"],
+            ["tool", "q", "Opens a ticket"],
+            ["q", "turn", "Is claimed"],
+            ["turn", "closed", "Fixes"],
+            ["stale", "turn", "Restarts", "info"],
+            ["recheck", "closed", "Closes", "info"],
+            ["lessons", "turn", "Is read first", "info"],
+            ["turn", "door", "Fails", "info"],
+            ["sites", "rep", "Checks its list", "info"],
+            ["q", "verdicts", "Leaves a verdict", "info"],
+            ["records", "verdicts", "Caps the records", "info"],
+            ["watch", "q", "Opens a ticket"],
+            ["sites", "maint", "Checks its list", "info"],
+            ["watch", "client", "Reads its runs", "info"],
+            ["verdicts", "rep>q", "Holds", "info"],
+            ["approve", "q>turn", "Holds", "info"],
+            ["stall", "turn", "Asks for every route", "info"],
+            ["proof", "turn>closed", "Refuses", "info"]
+          ]
+        },
         {
           "until": "2026-12-25",
           "why": "Results that need a person's eye are now read by a job of their own, because the job that used to read them first has been retired, so they are still read twice a day.",
@@ -908,47 +954,6 @@
             ["verdicts", "rep>q", "Holds", "info"],
             ["approve", "q>turn", "Holds", "info"],
             ["stall", "turn", "Asks for every route", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-22",
-          "why": "Work that keeps being checked and never moves now gets every way of fixing it tried, because it used to be checked again forever, so only what truly needs you reaches you.",
-          "nodes": [
-            ["rep", "Error Reporter\nIt files each new browser\nerror once, and holds back\none a ticket ruled out.", 0, 3],
-            ["maint", "Portfolio Speed Scores\nAt 3 AM it measures every site\non its list. A score under 95,\nor none, becomes a ticket.", 2, 3],
-            ["tool", "Tooling Tickets\nOther systems file their\nfaults and failing jobs here.", 1, 0, "part", ["systems-directory", "ship", "file-conventions", "agent-coordination", "nightly-review"]],
-            ["q", "Open Tickets", 2, 1, "stock"],
-            ["turn", "Error Monitor Turn\nIt runs every 10 minutes when\na ticket waits, and lands each\nfix through Ship.", 3, 2, "part", "ship"],
-            ["closed", "Closed Tickets\nA ticket is closed once its fix\nis proved live, or once no\ndefect is found.", 3, 0],
-            ["stale", "Stale Claim Check\nA claim is stale after 90\nminutes. A ticket that times\nout 3 times is parked.", 0, 0, "check"],
-            ["recheck", "Parked Ticket Recheck\nA parked ticket is tried again\nonce it has sat 12 hours. The\n3 AM run closes a site back at 95.", 0, 0, "check"],
-            ["door", "Failure Door\nA failed run opens a ticket. When\nthe reporter crashes, systemd\nrestarts it.", 3, 3, "check", "routine-failure-door"],
-            ["lessons", "Lessons File\nA lesson waits on the nightly\nreview's list until it reaches\nthe file or is dropped.", 0, 0, "check", "nightly-review"],
-            ["client", "Client Billing\nAt 8 AM the owner is emailed a\nStripe problem. On Mondays the\nsite writes to late payers.", 0, 1, "part", "client-billing-monitor"],
-            ["verdicts", "Verdict Memory\nAn error ruled out is\nfiled again if it returns\n10 times in a day.", 0, 2, "gate"],
-            ["sites", "Site Lists\nJob Watch tickets a live site\nmissing from a check's list, and\nthe Error Monitor adds it there.", 1, 2, "check"],
-            ["records", "Reporter Records\nDisk Upkeep trims the outage\nlogs, and the reporter drops\na verdict on an error unseen\nfor 90 days.", 0, 0, "check", "disk-upkeep"],
-            ["watch", "Job Watch\nEvery hour it tickets a\nfailing timed job, slow\nanswers and a site that\nhas been down too long.", 2, 0, "check", ["sunday-answers", "routine-failure-door"]],
-            ["approve", "Approval Hold\nA fix that would contact anyone\nwaits for the owner's yes on the\nApprovals page before it is built.", 3, 1, "gate", "systems-directory"]
-          ],
-          "edges": [
-            ["rep", "q", "Opens a ticket"],
-            ["maint", "q", "Opens a ticket"],
-            ["tool", "q", "Opens a ticket"],
-            ["q", "turn", "Is claimed"],
-            ["turn", "closed", "Fixes"],
-            ["stale", "turn", "Restarts", "info"],
-            ["recheck", "closed", "Closes", "info"],
-            ["lessons", "turn", "Is read first", "info"],
-            ["turn", "door", "Fails", "info"],
-            ["sites", "rep", "Checks its list", "info"],
-            ["q", "verdicts", "Leaves a verdict", "info"],
-            ["records", "verdicts", "Caps the records", "info"],
-            ["watch", "q", "Opens a ticket"],
-            ["sites", "maint", "Checks its list", "info"],
-            ["watch", "client", "Reads its runs", "info"],
-            ["verdicts", "rep>q", "Holds", "info"],
-            ["approve", "q>turn", "Holds", "info"]
           ]
         }
       ]

@@ -127,6 +127,7 @@ error-reporting/services/jobs/JobWatchResultLookService.py	/home/sunday/job-watc
 error-reporting/services/jobs/JobWatchResultTicketService.py	/home/sunday/job-watch/JobWatchResultTicketService.py
 error-reporting/services/jobs/JobWatchResultService.py	/home/sunday/job-watch/JobWatchResultService.py
 error-reporting/services/routines/RoutineOffboxHostService.py	/home/sunday/job-watch/RoutineOffboxHostService.py
+error-reporting/services/tickets/TicketRecheckService.py	/home/sunday/job-watch/TicketRecheckService.py
 error-reporting/services/tickets/TicketService.py	/home/sunday/job-watch/TicketService.py
 error-reporting/services/jobs/JobWatchService.py	/home/sunday/job-watch/job_watch.py
 error-reporting/services/jobs/result-reading-run.sh	/home/sunday/bin/result-reading-run.sh
@@ -200,6 +201,7 @@ error-reporting/services/routines/RoutineResultBusinessReadService.py	/home/sund
 error-reporting/services/routines/RoutineResultBusinessReportsService.py	/home/sunday/routine-review/RoutineResultBusinessReportsService.py
 error-reporting/services/routines/RoutineResultPortfolioSpeedService.py	/home/sunday/routine-review/RoutineResultPortfolioSpeedService.py
 error-reporting/services/routines/RoutineResultErrorMonitorService.py	/home/sunday/routine-review/RoutineResultErrorMonitorService.py
+error-reporting/services/tickets/TicketRecheckService.py	/home/sunday/routine-review/TicketRecheckService.py
 error-reporting/services/routines/RoutineResultOneTickBotUpdateService.py	/home/sunday/routine-review/RoutineResultOneTickBotUpdateService.py
 error-reporting/services/routines/RoutineResultRepoUpkeepService.py	/home/sunday/routine-review/RoutineResultRepoUpkeepService.py
 error-reporting/services/routines/RoutineResultService.py	/home/sunday/routine-review/routine_result.py
@@ -281,8 +283,10 @@ error-reporting/services/usage/UsageCountOwnerService.py	/home/sunday/bin/UsageC
 error-reporting/services/usage/UsageCountScanService.py	/home/sunday/bin/UsageCountScanService.py
 error-reporting/services/usage/UsageCountService.py	/home/sunday/bin/usage-count.py
 error-reporting/constants/usage/prices.json	/home/sunday/routine-usage/prices.json
+error-reporting/services/tickets/TicketRecheckService.py	/home/sunday/bin/TicketRecheckService.py
 error-reporting/services/tickets/TicketService.py	/home/sunday/bin/tickets
 error-reporting/services/tickets/StallService.py	/home/sunday/bin/stalls.py
+error-reporting/services/tickets/TicketRecheckService.py	/home/sunday/error-reporter/TicketRecheckService.py
 error-reporting/services/tickets/TicketService.py	/home/sunday/error-reporter/tickets.py
 error-reporting/services/claude/private-sync.sh	/home/sunday/bin/private-sync.sh
 error-reporting/services/claude/SessionOverdueService.py	/home/sunday/bin/session-overdue.py
