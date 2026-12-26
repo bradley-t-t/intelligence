@@ -9,6 +9,15 @@ mkdir -p $HOME/routine-logs
 REPO=$(python3 -c "import json,os;print(json.load(open(os.path.expanduser('~/error-reporter/config.json'))).get('errors_repo',''))" 2>/dev/null)
 [ -n "$REPO" ] || exit 0
 
+# A ticket ruled no defect is meant to be closed by the turn that ruled it. One left open with
+# no-defect as its only label is read by no search below, and the verdict service keeps a ruling
+# only from a closed ticket, so it is closed here.
+for NUMBER in $(tickets issue list --repo "$REPO" --state open --search 'label:no-defect' --limit 50 \
+    --json number,labels --jq '.[] | select([.labels[].name] == ["no-defect"]) | .number' 2>/dev/null); do
+  tickets issue close "$NUMBER" --repo "$REPO" --reason "not planned" \
+    --comment "Ruled no defect; closed." >/dev/null 2>>"$HOME/routine-logs/stalls.log"
+done
+
 # Wakes a turn for claimable tickets and, separately, for claims left by a run that died. Labels:
 # auto-report, maintenance and tooling (a comma means OR); an unlabeled ticket is never seen here.
 OPEN=$(tickets issue list --repo "$REPO" --state open \
