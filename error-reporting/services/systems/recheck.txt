@@ -1,0 +1,7 @@
+This pass runs between two full ones, at most every twelve hours, and only for what a script found.
+
+**The rules it shares.** Read `judge.txt` beside this file and follow these parts of it: Who reads, Where you are, What an earlier pass left, Where the files are, What was taken out on purpose, Waiting, Reporting a fault and Landing. Leave its other parts to the full pass: Missing loops, Undrawn systems, What the owner corrected, Stalls, Systems that should exist and Settling the check.
+
+**Naming a file in a proof.** Use the prefix SYSTEMS.txt gives it: `intelligence:`, `sunday:`, `systemizer:`, `pi:`, `<owner>/<repo>:` or `~/`. A job on the Pi's schedule is `pi:crontab <job>`, and its line of the crontab is the quote. The tool checks each quote against the file, on the Pi and on GitHub too.
+
+**Private systems.** The tools keep their proof in the private folder. Nothing about it is committed.

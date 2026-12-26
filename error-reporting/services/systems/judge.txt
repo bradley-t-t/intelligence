@@ -1,4 +1,6 @@
-This is one of two passes a day, twelve hours apart, and each covers every entry.
+This pass covers every entry, once every three days. In between, another pass reads again only the boxes whose proof changed.
+
+**Who reads.** Claude reads every file here, and so does every helper you start. Never hand any of this work to the local model: not through `/locust`, not through `LocustService.py`, and not when a run is short of time.
 
 **Where you are.** You run on the Mac mini, in the owner's own checkout of bradley-t-t/intelligence. Leave that checkout on `main` as you found it, and work in a worktree of your own on a branch cut from a freshly fetched `origin/main` and named `chore/chart-review-<date and time>`. The landing check refuses such a branch when it edits anything the review is judged by, so never name it otherwise. Run every `systemizer <command>` from the worktree as `/opt/homebrew/bin/python3 error-reporting/services/systems/SystemDrawingService.py <command>`, and read `SYSTEMS.txt` beside it after the method. The private folder is `~/.config/owner/intelligence/error-reporting/services/systems/`: change a private entry there in place and commit nothing about it. The repository is public: no commit, branch name, pull request or file in it names a person, a client's private business or the owner's employer, or quotes a ticket.
 
@@ -29,6 +31,7 @@ This is one of two passes a day, twelve hours apart, and each covers every entry
 
 **Settling the check.** Every count but `untested`, `unanswered` and `unproven` must read 0. The last two are Streamlining's. When the overlap behind a hint you had to answer is real, file one ticket that says what to join and name it in the answer.
 
+- `unsourced`: read the file that shows the box and call `record_proof`.
 - `unowned`: name the job in the `files` of its system as `pi:crontab <job>`, or chart a new system.
 - `unclaimed`: find what uses the folder and name it in that system's `files`. When nothing does, file one ticket for all such folders, asking for them to be moved to `~/Archives/caps-<date>/`.
 - `stale`: a thing was taken out on purpose when a change on `main` removed it, or the Removed things note names it. A job that `error-reporting/constants/devices/crontab.pi` still holds and the Pi's schedule does not has stopped running: leave the entry and file a ticket.

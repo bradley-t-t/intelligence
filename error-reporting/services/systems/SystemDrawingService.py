@@ -3,6 +3,8 @@
 
   SystemDrawingService.py method           print the method every system follows; SYSTEMS.txt adds what this setup needs
   SystemDrawingService.py judge            print the second reader's prompt, with what judge.txt adds for this setup
+  SystemDrawingService.py recheck          print the prompt for the few boxes whose proof changed, with what recheck.txt adds; exit 1 when none waits
+  SystemDrawingService.py proof [slug]     list what waits for that, or each box and arrow of one chart with the lines that prove it
   SystemDrawingService.py build            write every chart in drawings/, a private system's in the private folder
   SystemDrawingService.py chat <name>      print one stored chart (a slug, overview, or a prior's file name) exactly as its file
                                            holds it; exit 1 when the file is not what systems.json gives, and print what `main`
@@ -31,7 +33,7 @@ engine.load(from_main=sys.argv[1:2] == ["upkeep"])
 from systemizer.__main__ import main  # noqa: E402
 
 # What this command calls them -> what the engine does.
-COMMANDS = {"chat": "svg", **{name: name for name in ("method", "judge", "build", "check", "door", "png", "page", "list", "hints", "streamline", "connector", "upkeep", "use")},
+COMMANDS = {"chat": "svg", **{name: name for name in ("method", "judge", "recheck", "proof", "build", "check", "door", "png", "page", "list", "hints", "streamline", "connector", "upkeep", "use")},
             # Streamlining settles the hints here, so no chat session is ever told to.
             "install": f"install --no-hook --command {shlex.quote(shlex.join([sys.executable, __file__]))}"}
 

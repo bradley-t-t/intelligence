@@ -1,5 +1,5 @@
 {
-  "defaults": {"index-sync": "on", "chart-review": "on", "streamlining": "on", "use-check": "on", "loop-builder": "on", "routine-failure-door": "off", "owner-corrections": "off", "skill-lessons": "off", "result-check": "off", "computer": "ee929013", "hours": {"chart-review": 12, "loop-builder": 1}},
+  "defaults": {"index-sync": "on", "chart-review": "on", "streamlining": "on", "use-check": "on", "loop-builder": "on", "routine-failure-door": "off", "owner-corrections": "off", "skill-lessons": "off", "result-check": "off", "computer": "ee929013", "hours": {"loop-builder": 1}},
   "_comment": "The register of systems. `SystemDrawingService.py method` explains every field and cap, and SYSTEMS.txt beside this file what only this setup adds.",
   "private": "~/.config/owner/intelligence/error-reporting/services/systems",
   "kept": "~/Archives/systems",
@@ -26,7 +26,7 @@
       ["watcher", "The Watcher\nSeparate jobs on the Pi and the Mac read every run's last word since their last look.", 1, 1, "check", ["routine-failure-door", "error-tickets"]],
       ["lessons", "Lessons\nEach run writes down\nwhat it learned.", 2, 1],
       ["rule", "A Rule\nA lesson seen twice binds\nevery later run.", 3, 1, "check", "skill-lessons"],
-      ["judge", "Chart Review\nTwice a day it compares\nevery chart with the real\nfiles, and charts any job\nthat no entry holds.", 1, 2, "check", "chart-review"],
+      ["judge", "Chart Review\nIt reads every chart each three days\nand a changed box within twelve hours,\nand charts any job no entry holds.", 1, 2, "check", "chart-review"],
       ["index", "The Systems Index\nIt holds one chart and one goal\nfor every system, and each alert\nthat needs the owner.", 2, 2, "part", "routine-alerts"],
       ["loops", "A Missing Loop\nThe Loop Builder builds each loop\na chart lacks, and a real\nrun proves it.", 0, 2, "part", "loop-builder"],
       ["review", "The Nightly Review\nEach night it changes a\nfew routines, and undoes a\nchange that did not hold.", 3, 2, "check", "nightly-review"],
@@ -2503,7 +2503,7 @@
           ["stuck", "Stuck Worker Stop\nA worker that repeats\nitself or runs past\nfifteen minutes is ended.", 2, 2, "check"],
           ["tries", "Check and Retry\nThe runner runs the check and shows\nwhat failed to the next try. A false\nabsence or a bare no is sent back.", 3, 0, "gate"],
           ["review", "Manager's Review\nThe session or routine reads\nevery result that passed and\nsends a thin one back.", 3, 2, "gate"],
-          ["guide", "Who Does What\nA hook hands each routine turn's long\noutput to the workers. A session uses\nthem only when asked.", 0, 3, "check"],
+          ["guide", "Who Does What\nA hook hands workers long output from\nroutines, never Chart Review's. A session\nuses them only when asked.", 0, 3, "check"],
           ["past", "Past Runs\nEach run first reads the\nlessons, the last five\nruns and later commits\nthat touched their work.", 0, 2, "check", "skill-lessons"],
           ["caps", "Run Folders Capped\nDisk Upkeep keeps the newest run\nfolders on each machine and archives\nthe rest.", 1, 0, "check", "disk-upkeep"],
           ["nightly", "Handover Fix\nThe review counts what each\nroutine hands over but changes\nnone, so Claude reads what the PC could.", 1, 3, "miss", "nightly-review"],
@@ -2580,7 +2580,7 @@
             ["stuck", "Stuck Worker Stop\nA worker that repeats\nitself or runs past\nfifteen minutes is ended.", 2, 2, "check"],
             ["tries", "Check and Retry\nThe runner runs the check and shows\nwhat failed to the next try. A claim\nthat a word is absent is checked.", 3, 0, "gate"],
             ["review", "Manager's Review\nThe session or routine reads\nevery result that passed and\nsends a thin one back.", 3, 2, "gate"],
-            ["guide", "Who Does What\nA hook hands each routine turn's long\noutput to the workers. A session uses\nthem only when asked.", 0, 3, "check"],
+            ["guide", "Who Does What\nA hook hands workers long output from\nroutines, never Chart Review's. A session\nuses them only when asked.", 0, 3, "check"],
             ["past", "Past Runs\nEach run first reads the\nlessons, the last five\nruns and later commits\nthat touched their work.", 0, 2, "check", "skill-lessons"],
             ["caps", "Run Folders Capped\nDisk Upkeep keeps the newest run\nfolders on each machine and archives\nthe rest.", 1, 0, "check", "disk-upkeep"],
             ["nightly", "Handover Fix\nThe review counts what each\nroutine hands over but changes\nnone, so Claude reads what the PC could.", 1, 3, "miss", "nightly-review"],
@@ -7064,16 +7064,17 @@
       "name": "Chart Review",
       "project": "Upkeep",
       "goal": "Make sure every chart says what its system really does.",
-      "stock": "An unread chart is one that no second reader has compared with its files for a week. The system wants none.",
+      "stock": "An unread chart is one that is new, that no second reader has compared with its files for three days, or that has a box whose proof changed. The system wants none.",
       "keep": "low",
-      "files": ["systemizer:systemizer/constants/methods/judge.prompt.txt", "intelligence:error-reporting/services/systems/judge.txt"],
+      "files": ["systemizer:systemizer/constants/methods/judge.prompt.txt", "systemizer:systemizer/constants/methods/recheck.prompt.txt", "systemizer:systemizer/services/proofs/", "systemizer:systemizer/services/upkeep/UpkeepService.py", "intelligence:error-reporting/services/systems/judge.txt", "intelligence:error-reporting/services/systems/recheck.txt", "intelligence:error-reporting/services/systems/SystemProofSourceService.py"],
       "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["age", "Time Passes\nThe files move on while\nthe chart stays as it was.", 0, 0],
-          ["unread", "Unread Charts\nThey are charts nobody has compared\nwith their files for a week.", 1, 0, "stock"],
-          ["reader", "Second Reader\nAn agent that made none of the edits\ncompares each chart with its files.", 2, 0],
-          ["dates", "Reading Dates\nEach chart carries the day\nit was last compared.", 0, 1, "check"],
+          ["unread", "Unread Charts\nThey are new, went three days unread\nor have a box whose proof changed.", 1, 0, "stock"],
+          ["reader", "Second Reader\nAn agent that made none of the edits\ncompares the words with the files.", 2, 0],
+          ["watch", "Proof Watch\nEvery twelve hours a script looks for\nchanged lines under each box.", 0, 1, "check"],
+          ["dates", "Reading Dates\nEach chart carries the day a\nreader last found it right.", 0, 2, "check"],
           ["clear", "Clean Checkout Gate\nNo run starts while the owner has\nunfinished work in the repository.", 1, 1, "gate"],
           ["lessons", "Lessons\nWhat one reading learned is\nkept for the next.", 2, 1, "check"],
           ["faults", "Fault Ticket\nA fault outside the charts becomes a\nticket the Error Monitor works.", 3, 0, "part", "error-tickets"]
@@ -7081,6 +7082,7 @@
         "edges": [
           ["age", "unread", "Goes stale"],
           ["unread", "reader", "Is read"],
+          ["watch", "unread", "Finds changes", "info"],
           ["dates", "unread", "Counts", "info"],
           ["clear", "unread>reader", "Holds", "info"],
           ["reader", "lessons", "Leaves lessons", "info"],
@@ -7089,6 +7091,28 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-26",
+          "why": "A script now watches the files between two full readings, because most of them stay the same for days, so a mistake is found sooner and at less cost.",
+          "nodes": [
+            ["age", "Time Passes\nThe files move on while\nthe chart stays as it was.", 0, 0],
+            ["unread", "Unread Charts\nThey are charts nobody has compared\nwith their files for a week.", 1, 0, "stock"],
+            ["reader", "Second Reader\nAn agent that made none of the edits\ncompares each chart with its files.", 2, 0],
+            ["dates", "Reading Dates\nEach chart carries the day\nit was last compared.", 0, 1, "check"],
+            ["clear", "Clean Checkout Gate\nNo run starts while the owner has\nunfinished work in the repository.", 1, 1, "gate"],
+            ["lessons", "Lessons\nWhat one reading learned is\nkept for the next.", 2, 1, "check"],
+            ["faults", "Fault Ticket\nA fault outside the charts becomes a\nticket the Error Monitor works.", 3, 0, "part", "error-tickets"]
+          ],
+          "edges": [
+            ["age", "unread", "Goes stale"],
+            ["unread", "reader", "Is read"],
+            ["dates", "unread", "Counts", "info"],
+            ["clear", "unread>reader", "Holds", "info"],
+            ["reader", "lessons", "Leaves lessons", "info"],
+            ["lessons", "reader", "Is read first", "info"],
+            ["reader", "faults", "Opens a ticket", "info"]
+          ]
+        },
         {
           "until": "2026-12-25T19:20",
           "why": "A fault found outside the charts now becomes a ticket, because the reader may change only the charts, so another system puts it right.",

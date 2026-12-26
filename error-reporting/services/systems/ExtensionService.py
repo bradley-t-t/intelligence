@@ -1,9 +1,10 @@
 """What this setup adds to Systemizer's check: the files and the schedule on the Pi, and the result
-check. Systemizer loads this file and calls the functions below."""
+check. Systemizer loads this file and calls the functions below, and `texts`, which reads what a chart's proof rests on."""
 import re
 
 import SystemRegistryService as register
 import SystemScheduleService as schedule
+from SystemProofSourceService import texts  # noqa: F401
 from JobWatchResultRule import faults
 
 # Every job on the Pi's schedule runs through this system's wrapper, or is one it lists as left unwrapped.
