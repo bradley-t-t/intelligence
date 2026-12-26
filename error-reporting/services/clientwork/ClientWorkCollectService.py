@@ -4,6 +4,7 @@ client-work-run.sh under with-credential.py, so SUPABASE_SERVICE_ROLE_KEY exists
 import argparse, datetime, json, os, re, shutil, subprocess, sys, time, traceback, urllib.parse, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cwlib as C
+import build_clients as B
 
 FIRST = 1793899827.6      # 2026-11-05 11:30 CT, the baseline: nothing older is ever read
 SB = "https://gujgtjqqurildqurpffh.supabase.co/rest/v1/"
@@ -37,6 +38,21 @@ def tag(text, keys):
         if any(re.search(r"(?<![a-z0-9])" + re.escape(w.lower()) + r"(?![a-z0-9])", t) for w in k["words"]):
             hits.append(cid)
     return hits
+
+def check_clients(doc, now):
+    """Holds the client list against the sites the studio runs and the people paying for a plan, before any text is
+    matched to it. A new client goes on the list; one that cannot be placed is named on every run until it is."""
+    rows, payments = supabase(doc, {}, {})["client_sites"], B.plan_payments()
+    found = B.newcomers(doc, rows, payments)
+    out = {"sites": len(rows), "plan_payments": len(payments), "new": len(found), "added": [], "unplaced": []}
+    if found and not C.mac_up():
+        return out | {"waits": "the Mac is off, so its Contacts are read on the next run"}
+    if found:
+        m = B.mac()
+        if (m.get("errors") or {}).get("contacts"): raise RuntimeError("Contacts on the Mac: " + m["errors"]["contacts"])
+        out["added"], out["unplaced"] = B.place(doc, found, m.get("contacts") or [], m.get("links") or [], now)
+        if out["added"]: C.save(C.CLIENTS, doc)
+    return out
 
 def mac(doc, keys, since):
     # Clients' texts from chat.db, Claude Code sessions and `git log` in the checkouts under ~/Development/TaylorURL.
@@ -234,13 +250,24 @@ def main():
     cur = state.get("cursors", {}); now = time.time()
     # Each source has its own cursor in state.json; nothing before the 2026-11-05 baseline is read.
     since = {s: max(FIRST, cur.get(s, FIRST) - 600) for s in SOURCES}
+    listed, list_error = None, None
+    try:
+        listed = check_clients(doc, now)
+        if listed["unplaced"]:
+            list_error = "not on clients.json, so no texts are read, and no one contact card fits: " + ", ".join(listed["unplaced"])
+    except Exception as e:
+        list_error = why(e)[:600]
+        doc = C.load(C.CLIENTS, {}) or {}
     keys = C.all_keys(doc)
+    # A client listed since the last good read of the texts is read from its own start, not from that read.
+    for c in doc.get("clients", []):
+        if c.get("listed_at", 0) > cur.get("mac_texts", FIRST): keys[c["id"]]["texts_since"] = max(FIRST, c["texts_since"])
     # Two halves: what clients asked for (instructions/pending, clients' texts) and evidence it was done.
     D = {"run": stamp, "now": C.now(), "first_run": not cur,
          "since": {k: datetime.datetime.fromtimestamp(v).strftime("%Y-%m-%d %H:%M") for k, v in since.items()},
          "clients": [{"id": c["id"], "label": C.client_label(c), "name": c.get("name"),
                       "phones": c.get("phones"), "confidence": c.get("confidence")} for c in doc.get("clients", [])],
-         "errors": {}, "ok": []}
+         "client_list": listed, "errors": {"client_list": list_error} if list_error else {}, "ok": []}
     # A failed source keeps its old cursor: the wrapper commits cursors.json only after the run works.
     new_cur = {}
 
@@ -299,7 +326,7 @@ def main():
     C.save(os.path.join(a.run, "digest.json"), D)
     C.save(os.path.join(a.run, "cursors.json"), new_cur)
     msgs = len(msgs or [])
-    print(json.dumps({"ok": D["ok"], "errors": D["errors"], "skipped": D["skipped"], "messages": msgs,
+    print(json.dumps({"ok": D["ok"], "errors": D["errors"], "skipped": D["skipped"], "client_list": listed, "messages": msgs,
                       "bytes": os.path.getsize(os.path.join(a.run, "digest.json"))}))
 
 if __name__ == "__main__":

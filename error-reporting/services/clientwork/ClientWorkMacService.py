@@ -84,7 +84,10 @@ def messages():
     """Every text to or from a client since the Mac cursor, oldest first."""
     # So a request a client texts reaches the list without the owner writing it down.
     db = ro(H + "/Library/Messages/chat.db")
-    since_ns = int((REQ.get("since_messages", time.time() - 86400 * 2) - APPLE) * 1e9)
+    since = REQ.get("since_messages", time.time() - 86400 * 2)
+    # A client new to the list has a start of its own, before the last read.
+    late = {cid: k["texts_since"] for cid, k in KEYS.items() if k.get("texts_since")}
+    since_ns = int((min([since, *late.values()]) - APPLE) * 1e9)
     cap = int(REQ.get("per_client_cap", 4000))
     parts = {}
     for cid, hid in db.execute("select chj.chat_id, h.id from chat_handle_join chj join handle h on h.ROWID=chj.handle_id"):
@@ -98,7 +101,7 @@ def messages():
     out, per = [], {}
     for rid, dt, me, text, ab, hid, chat, att in rows:
         ps = parts.get(chat, [])
-        hits = handle_hits([hid] + ps)
+        hits = [c for c in handle_hits([hid] + ps) if dt / 1e9 + APPLE > late.get(c, since)]
         if not hits: continue
         body = (text or decode_ab(ab) or ("[attachment]" if att else "")).replace("\ufffc", "[attachment]").strip()
         if not body: continue

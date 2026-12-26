@@ -149,7 +149,7 @@ Each item:
 - Don't touch `rules`. Edit only `requests.json`; leave clients.json, the scripts, this prompt
   and cron alone. If one of them looks wrong, say so in your summary.
 - If a text names someone who looks like a client but isn't in clients.json, do not add them.
-  Write it in your summary instead and the next build of the client list will pick them up.
+  Write it in your summary instead. A new site or a new paid plan puts its client on the list at the start of the next run.
 
 ## Two states only
 

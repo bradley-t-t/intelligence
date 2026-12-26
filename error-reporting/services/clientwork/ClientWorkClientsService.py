@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build ~/client-work/clients.json, the paying clients, from sources none trusted on its own and
 never from the pipeline's leads.json. Usage: build_clients.py [--out clients.json] [--dry-run]"""
-import argparse, datetime, json, os, re, subprocess, sys, urllib.parse, urllib.request
+import argparse, datetime, glob, json, os, re, subprocess, sys, urllib.parse, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cwlib as C
 sys.path.insert(0, os.path.expanduser("~/lib"))
@@ -91,6 +91,75 @@ def find_contact(cards, name, emails, phones):
         if best and score >= 2 or (best and score == 1 and len(want) == 1):
             return best, "name"
     return None, None
+
+def plan_payments():
+    """Every paid plan charge the pipeline's kept runs hold, oldest first. It reads Stripe each morning, so this needs no key."""
+    found, read = {}, 0
+    for f in sorted(glob.glob(os.path.join(C.PIPE, "runs", "*", "digest.json"))):
+        d = C.load(f, {}) or {}
+        read += "stripe" in d
+        for c in d.get("stripe") or []:
+            # Only a plan makes a payer a client; a one-off payment does not.
+            if c.get("paid") and (c.get("description") or "").startswith("Subscription"): found[c["id"]] = c
+    if not read:
+        raise RuntimeError("no kept pipeline run holds a Stripe reading, so new payers cannot be seen")
+    return sorted(found.values(), key=lambda c: c["at"])
+
+def newcomers(doc, sites, payments):
+    """The sites and plan payers that no client on the list covers, each with the time its texts are read from."""
+    on = doc.get("clients") or []
+    domains = {d.lower() for c in on for d in c.get("sites") or []}
+    emails = {e.lower() for c in on for e in c.get("emails") or []} | {e.lower() for e in MINE}
+    names = {norm(n) for c in on for n in (c.get("name"), c.get("company")) if n}
+    out = []
+    for s in sites:
+        dom = (s.get("domain") or "").strip().lower()
+        if not dom or dom in domains: continue
+        since = datetime.datetime.fromisoformat(s["updated_at"].replace("Z", "+00:00")).timestamp()
+        out.append({"label": (s.get("note") or "").split(",")[0].strip() or dom, "site": dom, "email": "", "since": since,
+                    "source": "Supabase client_sites (%s)" % dom})
+    for p in payments:
+        email, name = (p.get("email") or "").lower(), (p.get("name") or "").strip()
+        if email in emails or norm(name) in names or not (email or name): continue
+        emails.add(email); names.add(norm(name))
+        out.append({"label": name or email, "site": "", "email": email, "source": "a paid plan (%s)" % p["at"][:10],
+                    "since": datetime.datetime.strptime(p["at"], "%Y-%m-%d %H:%M").timestamp()})
+    return out
+
+def sure_card(cards, new):
+    """The one contact card a newcomer must be, by its email or by every word of a name of two words or more. A guess
+    would put a stranger's texts in a client's file, so two people who fit, or a card with no number, is no match."""
+    hits = [c for c in cards if new["email"] and new["email"] in c["emails"]]
+    if not hits:
+        want = words(new["label"])
+        hits = [c for c in cards if len(want) > 1 and want <= (words(c["name"]) | words(c["company"]))]
+    return hits[0] if len(hits) == 1 and hits[0]["phones"] else None
+
+def place(doc, found, cards, links, now):
+    """Puts each newcomer whose card is certain on the list. Returns the ids added or extended, and the labels nobody could place."""
+    added, unplaced = [], []
+    for new in found:
+        card = sure_card(cards, new)
+        if not card:
+            unplaced.append(new["label"]); continue
+        numbers = {C.digits(p) for p in card["phones"]}
+        c = next((c for c in doc["clients"] if numbers & {C.digits(p) for p in c.get("phones") or []}), None)
+        if not c:
+            cid = slug(new["site"].rsplit(".", 1)[0] or new["label"])[:40]
+            if any(o["id"] == cid for o in doc["clients"]):
+                unplaced.append(new["label"]); continue
+            c = {"id": cid, "name": card["name"] or new["label"], "company": card["company"] or new["label"], "phones": list(card["phones"]),
+                 "emails": [], "sites": [], "repos": [], "vercel_projects": [], "keywords": [], "sources": [], "confidence": "medium",
+                 "confirmed_by_trenton": False, "first_seen": str(C.today()), "texts_since": new["since"], "listed_at": now,
+                 "note": "Added by the daily check of the client list, from %s." % new["source"]}
+            doc["clients"].append(c)
+        repo, vproj, _ = pick_repo([], links, new["site"], "") if new["site"] else (None, None, None)
+        for field, value in (("sites", new["site"]), ("emails", new["email"]), ("repos", repo), ("vercel_projects", vproj)):
+            if value and value not in c.setdefault(field, []): c[field].append(value)
+        c.setdefault("sources", []).append(new["source"])
+        added.append(c["id"])
+    doc["clients"].sort(key=lambda c: (C.client_label(c) or "").lower())
+    return added, unplaced
 
 def pick_repo(repos, links, domain, company):
     """The repo and Vercel project for a domain, from the Mac's checkouts first."""
