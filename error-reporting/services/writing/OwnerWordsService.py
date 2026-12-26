@@ -25,6 +25,10 @@ RULES = (
     (re.compile(r"[\u2013\u2014]|\s--?\s"), "joins its parts with a dash, so write two sentences"),
     (re.compile(r"\b(?:stall|ledger|artifact|cron|crontab|exit \d+|stdin|stderr|API|CLI|JSON)\b"),
      "uses a word from the code, so say what it means for the owner"),
+    # A score against a goal ("met 83 of 84 of its goal") says nothing about what went wrong; the owner answered one
+    # with "What?" on December 25.
+    (re.compile(r"\bmet \d+ of (?:its )?\d+|\b\d+ of \d+ of (?:its|the|their) goals?\b", re.I),
+     "scores a goal instead of saying what went wrong, so name the thing that failed"),
 )
 SENTENCE_WORDS = 28
 

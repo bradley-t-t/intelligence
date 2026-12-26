@@ -4167,7 +4167,7 @@
       "goal": "Tell the owner about a client's billing problem the morning it shows up, before it costs him a payment or a client.",
       "stock": "A billing problem is a client's Stripe billing that needs a look: a plan behind on payment, a bill unpaid after its due date, a declined payment, a card that expires before the next charge, a dispute or a refund. A morning the monitor could not read Stripe or the client list counts as one too. The system wants none.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/clients/", "pi:crontab client-monitor", "pi:~/client-monitor/state.json (made by a run)", "pi:~/routine-logs/client-monitor.log (made by a run)", "TaylorURL/taylorurl-com:api/billing-reminders.js"],
+      "files": ["intelligence:error-reporting/services/clients/", "pi:crontab client-monitor", "pi:~/client-monitor/state.json (made by a run)", "pi:~/routine-logs/client-monitor.log (made by a run)", "TaylorURL/taylorurl-com:api/billing-reminders.js", "the billing_left_alone and billing_letters_spent views in the TaylorURL Supabase project"],
       "checked": "2026-12-26",
       "now": {
         "nodes": [
@@ -4177,7 +4177,7 @@
           ["read", "Morning Read\nAt 8 AM it reads every client's\nplans, bills, charges, disputes\nand refunds in Stripe.", 1, 0, "check"],
           ["email", "Morning Email\nIt emails the owner what is due,\nat most once a day and three times\nfor each problem.", 2, 0, "check"],
           ["fallback", "Stale List Fallback\nWhen Supabase cannot be read, it\nuses the last client list and reports\nitself as a problem.", 0, 0, "check"],
-          ["letters", "Late Payer Letters\nOn Mondays the site writes to\nclients with a bill a week overdue.", 3, 1, "part"],
+          ["letters", "Late Payer Letters\nOn Mondays the site writes to\nclients a week overdue, at most\nthree times for one bill.", 3, 1, "part"],
           ["door", "Failure Door\nA run that fails, cannot read the\nbilling or asks for the owner's\ncall opens a ticket.", 1, 2, "check", "routine-failure-door"],
           ["silent", "After Three Emails\nA problem open after its third email\nends each morning's run asking for\nthe owner's call until it clears.", 0, 2, "check"],
           ["watch", "Job Watch\nEvery hour it opens a ticket for\nthe letters job after 3 failed\nor missed runs.", 3, 2, "check", "error-tickets"]
@@ -4189,6 +4189,7 @@
           ["email", "settled", "Emails the owner", "info"],
           ["fallback", "read", "Stands in", "info"],
           ["letters", "settled", "Writes", "info"],
+          ["letters", "problems", "Hands on a bill after three letters", "info"],
           ["read", "door", "Fails", "info"],
           ["watch", "letters", "Watches", "info"],
           ["problems", "silent", "Is checked", "info"],
@@ -4196,6 +4197,34 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-26",
+          "why": "The Monday letters now skip the clients the monitor skips and stop after three for one bill, because an exempt client got a demand every week, so a bill past its letters comes to you.",
+          "nodes": [
+            ["wrong", "A Bill Goes Wrong\nA payment fails, a plan falls behind,\na card nears its end or a payment\nis disputed or refunded.", 0, 1],
+            ["problems", "Billing Problems\nEach is a client's Stripe billing\nthat needs a look.", 1, 1, "stock"],
+            ["settled", "Problem Settled\nThe bill is paid or the card is\nreplaced, and the next morning's\nread no longer finds it.", 2, 1],
+            ["read", "Morning Read\nAt 8 AM it reads every client's\nplans, bills, charges, disputes\nand refunds in Stripe.", 1, 0, "check"],
+            ["email", "Morning Email\nIt emails the owner what is due,\nat most once a day and three times\nfor each problem.", 2, 0, "check"],
+            ["fallback", "Stale List Fallback\nWhen Supabase cannot be read, it\nuses the last client list and reports\nitself as a problem.", 0, 0, "check"],
+            ["letters", "Late Payer Letters\nOn Mondays the site writes to\nclients with a bill a week overdue.", 3, 1, "part"],
+            ["door", "Failure Door\nA run that fails, cannot read the\nbilling or asks for the owner's\ncall opens a ticket.", 1, 2, "check", "routine-failure-door"],
+            ["silent", "After Three Emails\nA problem open after its third email\nends each morning's run asking for\nthe owner's call until it clears.", 0, 2, "check"],
+            ["watch", "Job Watch\nEvery hour it opens a ticket for\nthe letters job after 3 failed\nor missed runs.", 3, 2, "check", "error-tickets"]
+          ],
+          "edges": [
+            ["wrong", "problems", "Adds"],
+            ["problems", "settled", "Clears"],
+            ["read", "problems", "Counts", "info"],
+            ["email", "settled", "Emails the owner", "info"],
+            ["fallback", "read", "Stands in", "info"],
+            ["letters", "settled", "Writes", "info"],
+            ["read", "door", "Fails", "info"],
+            ["watch", "letters", "Watches", "info"],
+            ["problems", "silent", "Is checked", "info"],
+            ["silent", "problems", "Keeps it raised", "info"]
+          ]
+        },
         {
           "until": "2026-12-23",
           "why": "A bill still unpaid after its third email now keeps each morning's run asking for your call, because it used to go quiet, so a late client stays raised until it is settled.",
@@ -4234,29 +4263,6 @@
             ["email", "Morning Email\nIt emails the owner what is due,\nat most once a day and three times\nfor each problem.", 2, 0, "check"],
             ["fallback", "Stale List Fallback\nWhen Supabase cannot be read, it\nuses the last client list and reports\nitself as a problem.", 0, 0, "check"],
             ["letters", "Late Payer Letters\nOn Mondays the site writes to\nclients with a bill a week overdue.", 3, 1, "part"],
-            ["door", "Failure Door\nA run that fails or cannot read\nthe billing opens a ticket.", 1, 2, "check", "routine-failure-door"]
-          ],
-          "edges": [
-            ["wrong", "problems", "Adds"],
-            ["problems", "settled", "Clears"],
-            ["read", "problems", "Counts", "info"],
-            ["email", "settled", "Emails the owner", "info"],
-            ["fallback", "read", "Stands in", "info"],
-            ["letters", "settled", "Writes", "info"],
-            ["read", "door", "Fails", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-04",
-          "why": "Late payer letters now go to clients with a bill a week overdue, because the old rule just said behind, so you know who gets one. Error Tickets never watched them and is unlinked.",
-          "nodes": [
-            ["wrong", "A Bill Goes Wrong\nA payment fails, a plan falls behind,\na card nears its end or a payment\nis disputed or refunded.", 0, 1],
-            ["problems", "Billing Problems\nEach is a client's Stripe billing\nthat needs a look.", 1, 1, "stock"],
-            ["settled", "Problem Settled\nThe bill is paid or the card is\nreplaced, and the next morning's\nread no longer finds it.", 2, 1],
-            ["read", "Morning Read\nAt 8 AM it reads every client's\nplans, bills, charges, disputes\nand refunds in Stripe.", 1, 0, "check"],
-            ["email", "Morning Email\nIt emails the owner what is due,\nat most once a day and three times\nfor each problem.", 2, 0, "check"],
-            ["fallback", "Stale List Fallback\nWhen Supabase cannot be read, it\nuses the last client list and reports\nitself as a problem.", 0, 0, "check"],
-            ["letters", "Late Payer Letters\nOn Mondays the site writes to\nclients who are behind.", 3, 1, "part", "error-tickets"],
             ["door", "Failure Door\nA run that fails or cannot read\nthe billing opens a ticket.", 1, 2, "check", "routine-failure-door"]
           ],
           "edges": [
@@ -6115,10 +6121,10 @@
           ["page", "Alerts Page\nEach alert says what is wrong\nand offers answers to pick.", 3, 0, "part", "systems-directory"],
           ["rule", "Minute Check\nEvery minute a script compares\nthe page with every routine\nand every ticket.", 1, 1, "check", "error-tickets"],
           ["readback", "Read Back\nThe page is read again and\ncompared before a run\ncounts as done.", 2, 1, "check"],
-          ["answers", "Answer Carrier\nEvery 3 hours it takes each\nanswer to its ticket, or opens\none for a routine.", 3, 1, "part", "error-tickets"],
+          ["answers", "Answer Carrier\nEvery 3 hours it takes each answer\nto its ticket. A bare question gets\nthe alert worded and asked again.", 3, 1, "part", "error-tickets"],
           ["door", "Failure Door\nA pass that fails three times\nin a row opens a ticket.", 2, 2, "check", "routine-failure-door"],
           ["own", "Own Run Report\nA routine run by Claude posts its\nresult as it ends. Without it, a\nfailure shows up to a day late.", 0, 1, "miss"],
-          ["words", "Plain Words Check\nAn alert that holds code or a\nlong sentence is reworded\nbefore it goes up.", 3, 2, "gate"]
+          ["words", "Plain Words Check\nAn alert that holds code, a goal\nscore or a long sentence is\nreworded before it goes up.", 3, 2, "gate"]
         ],
         "edges": [
           ["change", "stock", "Adds"],
@@ -6133,6 +6139,34 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-26",
+          "why": "An answer that is only a question now gets the alert worded and asked again, because a bare question opened a fix ticket, so you get plain words instead of a guessed fix.",
+          "cards": [["alerts", "write"]],
+          "nodes": [
+            ["change", "Something Changes\nA routine breaks or recovers, or\na problem turns out to need\nthe owner.", 0, 0],
+            ["stock", "Wrong Alerts\nThe page misses a problem, or\nshows one that is settled.", 1, 0, "stock"],
+            ["write", "Alert Writer\nA session puts up what is new\nand takes down what is settled.", 2, 0],
+            ["page", "Alerts Page\nEach alert says what is wrong\nand offers answers to pick.", 3, 0, "part", "systems-directory"],
+            ["rule", "Minute Check\nEvery minute a script compares\nthe page with every routine\nand every ticket.", 1, 1, "check", "error-tickets"],
+            ["readback", "Read Back\nThe page is read again and\ncompared before a run\ncounts as done.", 2, 1, "check"],
+            ["answers", "Answer Carrier\nEvery 3 hours it takes each\nanswer to its ticket, or opens\none for a routine.", 3, 1, "part", "error-tickets"],
+            ["door", "Failure Door\nA pass that fails three times\nin a row opens a ticket.", 2, 2, "check", "routine-failure-door"],
+            ["own", "Own Run Report\nA routine run by Claude posts its\nresult as it ends. Without it, a\nfailure shows up to a day late.", 0, 1, "miss"],
+            ["words", "Plain Words Check\nAn alert that holds code or a\nlong sentence is reworded\nbefore it goes up.", 3, 2, "gate"]
+          ],
+          "edges": [
+            ["change", "stock", "Adds"],
+            ["stock", "write", "Is corrected"],
+            ["write", "page", "Updates"],
+            ["rule", "write", "Starts it", "info"],
+            ["readback", "page", "Confirms", "info"],
+            ["page", "answers", "Is answered", "info"],
+            ["write", "door", "Fails", "info"],
+            ["own", "rule", "Not yet posted", "miss"],
+            ["words", "write>page", "Refuses", "info"]
+          ]
+        },
         {
           "until": "2026-12-25",
           "why": "Every alert is now checked for plain words before it goes up, because some were written in code terms you could not follow, so each one says what is wrong at a glance.",

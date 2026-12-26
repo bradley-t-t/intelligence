@@ -405,11 +405,11 @@ def facts():
 
 
 def answer_routine(routine, document):
-    """Opens the ticket for a fix the owner asked for on a routine's alert. The ticket names the ask it answers, so one
-    answer opens one ticket however often it is read."""
+    """Opens the ticket for a fix the owner asked for on a routine's alert, never for words that only ask a question.
+    The ticket names the ask it answers, so one answer opens one ticket however often it is read."""
     answer, words = (" ".join(str(document.get(key) or "").split())[:most] for key, most in (("answer", 60), ("words", 1000)))
     asked = str(document.get("asked") or "")
-    if not asked or not answer or answer == "Do Nothing" or answer != "Fix It" and not words:
+    if not asked or not answer or answer == "Do Nothing" or answer != "Fix It" and (not words or words.endswith("?")):
         return False
     line, key = "Answers the alert of %s." % asked, "(alert:%s)" % routine
     if any(row["title"].endswith(key) and line in row["body"] for row in tickets.rows([("title", "ilike.*(alert:*")], 1000)):
