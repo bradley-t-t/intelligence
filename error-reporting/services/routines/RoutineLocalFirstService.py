@@ -15,6 +15,8 @@ the run. Claude runs the turn instead, as it did before, when:
     `attention` and `decision` are in that set on purpose: they are the verdicts that wake the owner or ask
     for a choice, and a small model can invent the reason for one, so a local try may finish a run only by
     finding nothing to report.
+Only one run's try is on the model at a time: the next waits its turn, up to LOCAL_FIRST_SECONDS, and goes to Claude
+when its turn has not come by then (`handed_over`, waited).
 The local model never decides it is done: this script reads its exit, its time and its status line.
 
 Each turn adds one line to ~/routine-usage/local-first.jsonl, which usage-count.py counts each day. A
@@ -37,10 +39,14 @@ LEDGER = HOME + "/routine-usage/local-first.jsonl"
 LEDGER_LINES = 6000
 TRIES = HOME + "/routine-logs/local-first"
 LOCUST = HOME + "/.claude/skills/locust/LocustService.py"
-# A local try gets this long, which routine-run.py sets and each run script adds to its own limit. A run with a
-# ROUTINE_DEADLINE_EPOCH keeps at least CLAUDE_SECONDS of what is left for Claude to take over in.
+# A local try gets this long, and so does the wait for its turn. routine-run.py sets it, and each run script adds
+# room for both to its own limit. Tries that share the model share its speed, so side by side they all run out.
 LOCAL_SECONDS = int(os.environ.get("LOCAL_FIRST_SECONDS", "3600"))
-CLAUDE_SECONDS = 1800
+TURN_LOCK = HOME + "/routine-usage/local-first.turn"
+# How long Claude may take once it has the run, which the run script sets. A run with a ROUTINE_DEADLINE_EPOCH keeps
+# this much of what is left for Claude, or half an hour where the script says nothing.
+CLAUDE_SECONDS = int(os.environ.get("ROUTINE_CLAUDE_SECONDS") or 0)
+CLAUDE_FLOOR = 1800
 LOCAL_FLOOR = 120
 # Loading the model on a PC that is on takes about two and a half minutes; one that is off fails its SSH in seconds.
 READY_SECONDS = 300
@@ -83,6 +89,11 @@ the state (such as `git status`) before you redo anything, then finish the run e
 above ask. Its last words:
 
 %s"""
+
+CLOCK = """
+
+[YOUR TIME]
+You have until %s UTC, whatever an earlier line says."""
 
 child = None
 
@@ -186,6 +197,37 @@ def run(command, prompt, env, seconds=None, capture=False):
         return 124, out or "", True
 
 
+def turn():
+    """The held lock once no other run's try is on the model, or None when the wait ran out."""
+    def out(number, frame):
+        raise TimeoutError
+    os.makedirs(os.path.dirname(TURN_LOCK), exist_ok=True)
+    held = os.open(TURN_LOCK, os.O_WRONLY | os.O_CREAT, 0o644)
+    signal.signal(signal.SIGALRM, out)
+    signal.alarm(max(1, LOCAL_SECONDS))
+    try:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        return held
+    except TimeoutError:
+        os.close(held)
+        return None
+    finally:
+        signal.alarm(0)
+
+
+def claude(real, args, prompt):
+    """Claude's turn, held to its own limit and not to the room the run script left for the local try."""
+    env = dict(os.environ)
+    if not CLAUDE_SECONDS:
+        return run([real] + args, prompt, env)[0]
+    end = time.time() + CLAUDE_SECONDS
+    if env.get("ROUTINE_DEADLINE_EPOCH", "").isdigit():
+        end = min(end, int(env["ROUTINE_DEADLINE_EPOCH"]))
+    env["ROUTINE_DEADLINE_EPOCH"] = str(int(end))
+    until = time.strftime("%Y-%m-%d %H:%M", time.gmtime(end))
+    return run([real] + args, prompt + CLOCK % until, env, max(1, end - time.time()))[0]
+
+
 def main():
     args = sys.argv[1:]
     real = real_claude()
@@ -197,21 +239,29 @@ def main():
     # A repair ends on REPAIR-STATUS, and a ticket and the owner act on whatever it says, so no repair is one a
     # local try may close.
     if not prompt.strip() or "REPAIR-STATUS" in prompt:
-        return run([real] + args, prompt, dict(os.environ))[0]
+        return claude(real, args, prompt)
     signal.signal(signal.SIGTERM, stop_child)
     signal.signal(signal.SIGINT, stop_child)
     stamp = STAMP.search(prompt[:600])
     routine = (stamp.group(1) or stamp.group(2)) if stamp else os.environ.get("ROUTINE_ID", "unknown")
+    queued = time.time()
+    held = turn()
     began = time.time()
+    waited = round(began - queued)
+    if held is None:
+        note({"routine": routine, "outcome": "handed_over", "why": "waited too long for its turn", "waited": waited,
+              "seconds": 0})
+        return claude(real, args, prompt)
     found, why = local_model()
     if not found:
-        note({"routine": routine, "outcome": "unavailable", "why": why})
-        return run([real] + args, prompt, dict(os.environ))[0]
+        os.close(held)
+        note({"routine": routine, "outcome": "unavailable", "why": why, "waited": waited})
+        return claude(real, args, prompt)
     model, locust = found
     deadline = os.environ.get("ROUTINE_DEADLINE_EPOCH")
     seconds = LOCAL_SECONDS
     if deadline and deadline.isdigit():
-        seconds = max(LOCAL_FLOOR, min(LOCAL_SECONDS, int(int(deadline) - time.time() - CLAUDE_SECONDS)))
+        seconds = max(LOCAL_FLOOR, min(LOCAL_SECONDS, int(int(deadline) - time.time() - (CLAUDE_SECONDS or CLAUDE_FLOOR))))
     env = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY")}
     env.update({
         "ANTHROPIC_BASE_URL": "http://127.0.0.1:%d/inference" % model.port,
@@ -225,11 +275,13 @@ def main():
         # carries what the run needs, and the rules pushed a small model off its instructions.
         "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1", "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
         "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "DISABLE_AUTOUPDATER": "1", "LOCAL_FIRST_INSIDE": "1"})
+    env["ROUTINE_DEADLINE_EPOCH"] = str(int(time.time() + seconds))
     until = time.strftime("%H:%M", time.gmtime(time.time() + seconds - 60))
     try:
         code, out, late = run([real] + with_model(args, model.id), prompt + ENDING % until, env, seconds, True)
     finally:
         model.close()
+        os.close(held)
     out = DRESSED.sub(r"\1", out)
     need = NEED.findall(out)
     statuses = STATUS.findall(out) if "ROUTINE-STATUS" in prompt else None
@@ -246,7 +298,8 @@ def main():
     else:
         sys.stdout.write(out)
         sys.stdout.flush()
-        note({"routine": routine, "outcome": "local", "model": model.id, "seconds": round(time.time() - began)})
+        note({"routine": routine, "outcome": "local", "model": model.id, "waited": waited,
+              "seconds": round(time.time() - began)})
         return 0
     kept = ""
     try:
@@ -259,11 +312,11 @@ def main():
     sys.stderr.write("local-first: the local model %s, so Claude ran this turn%s\n"
                      % (why, "; the local try's output is in " + kept if kept else ""))
     sys.stderr.flush()
-    note({"routine": routine, "outcome": "handed_over", "why": why, "model": model.id,
+    note({"routine": routine, "outcome": "handed_over", "why": why, "model": model.id, "waited": waited,
           "seconds": round(time.time() - began)})
     handed = out.strip()[-HANDED_CHARS:] or "(it printed nothing)"
     handed = STATUS.sub(lambda m: "(local) " + m.group(0), handed)
-    return run([real] + args, prompt + HANDOVER % (why, handed), dict(os.environ))[0]
+    return claude(real, args, prompt + HANDOVER % (why, handed))
 
 
 if __name__ == "__main__":
