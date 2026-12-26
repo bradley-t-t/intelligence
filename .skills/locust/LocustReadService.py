@@ -50,6 +50,12 @@ def read_part(run, task, model, stop):
             with a_place(UNTIL[0] - need(text), holds=need(text)) as got:
                 if stop.is_set():
                     return
+                if not got and not attempt:
+                    # never handed to the model, so the part stays open like a read the busy model turns away,
+                    # and it is not counted as a read cut short
+                    run.save(i, status="open", seconds=round(time.time() - began),
+                             why="not started: the model was reading other text until too late to finish this in the caller's time")
+                    return
                 if not got:
                     why = "not started: the model was reading other text until too late to finish this in the caller's time"
                     break
