@@ -18,8 +18,10 @@ BRANCH = "fix/ci-caller-sync"
 CI_PATH = ".github/workflows/ci.yml"
 CALLER = "TaylorURL/.github"
 CALLER_PATH = "ship/caller.yml"
-MESSAGE = "Match .github/workflows/ci.yml to the shared ship caller"
-BODY = ("The shared caller at %s %s is not what this repository carries, because the\n"
+MESSAGE = "Bring the shared check in line with the other repositories"
+BODY = ("Why: This repository started its check from an old or missing copy, so a change here could land without the\n"
+        "checks every other repository runs.\n\n"
+        "The shared caller at %s %s is not what this repository carries, because the\n"
         "caller moved or the repository is new. This makes the copy byte-identical, so the `check` the release runs on\n"
         "is the one every other repository runs.\n" % (CALLER, CALLER_PATH))
 
@@ -47,6 +49,13 @@ def gh(*args, parse=False, check=True):
             return None
         raise RuntimeError("gh %s: %s" % (" ".join(args[:3]), out.stderr.strip()[:300]))
     return json.loads(out.stdout) if parse else out.stdout
+
+
+def system_line():
+    """The line a system's commit ends with. A commit made through GitHub never meets the git hook that adds it."""
+    done = subprocess.run(["sh", str(Path.home() / ".claude/hooks/git-commit-guard.sh"), "system-line"],
+                          capture_output=True, text=True)
+    return "\n" + done.stdout if done.stdout else ""
 
 
 def graphql(query, **variables):
@@ -141,7 +150,7 @@ def put(name, text, head_sha):
     current = gh("api", "repos/%s/contents/%s?ref=%s" % (name, CI_PATH, BRANCH),
                  parse=True, check=False)
     args = ["api", "--method", "PUT", "repos/%s/contents/%s" % (name, CI_PATH),
-            "-f", "message=" + MESSAGE, "-f", "branch=" + BRANCH,
+            "-f", "message=" + MESSAGE + "\n\n" + BODY + system_line(), "-f", "branch=" + BRANCH,
             "-f", "content=" + base64.b64encode(text.encode()).decode()]
     if current and current.get("sha"):
         args += ["-f", "sha=" + current["sha"]]
@@ -149,7 +158,7 @@ def put(name, text, head_sha):
     # A pull request already open on this head makes create fail, and that is the state it was
     # asked for, so the listing below is what decides whether this worked.
     gh("pr", "create", "--repo", name, "--base", "main", "--head", BRANCH,
-       "--title", MESSAGE, "--body", BODY, check=False)
+       "--title", MESSAGE, "--body", BODY + system_line(), check=False)
     opened = gh("pr", "list", "--repo", name, "--head", BRANCH, "--state", "open",
                 "--json", "number", parse=True)
     if not opened:

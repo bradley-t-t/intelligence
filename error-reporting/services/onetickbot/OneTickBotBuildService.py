@@ -160,7 +160,7 @@ def land(old, new, revision, state):
         claude_turn("build", f"The client no longer passes its checks after the RuneLite {new} update. "
                     f"Gradle printed:\n\n{out}")
     git("add", "-A")
-    git("commit", "-q", "-m", title)
+    git("commit", "-q", "-m", title, "-m", f"Why: RuneLite released version {new}, and OneTickBot is kept on the same one.")
     # Not forced: if main moved during the checks the push is refused and the next pass starts from it.
     git("push", "-q", "origin", "HEAD:refs/heads/main")
     git("fetch", "-q", "origin")

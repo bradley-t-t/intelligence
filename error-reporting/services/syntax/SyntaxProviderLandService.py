@@ -74,10 +74,13 @@ def land(services):
     version = raise_version()
     named = " and ".join(services) if len(services) < 3 else "the AI services"
     title = f"Match what {named} {'accepts' if len(services) == 1 else 'accept'} now"
-    body = ("The settings Syntax offers for a model, and how it sends them, follow what the services document now: "
+    body = ("Why: A service changed what it accepts, and a setting it no longer takes would stop a chat from being answered.\n\n"
+            "The settings Syntax offers for a model, and how it sends them, follow what the services document now: "
             f"{', '.join(services)}.\n\nRaises the version to {version}.")
     run("git", "add", "-A")
-    run("git", "commit", "-q", "-m", title)
+    run("git", "commit", "-q", "-m", title, "-m", body)
+    # The git hook ends the commit with the line that says a system made it, and the pull request carries it too.
+    body = run("git", "log", "-1", "--format=%b")
     sha = run("git", "rev-parse", "HEAD")
     run("git", "push", "-q", "--force", "origin", BRANCH)
     if not json.loads(run("gh", "pr", "list", "--head", BRANCH, "--state", "open", "--json", "number")):

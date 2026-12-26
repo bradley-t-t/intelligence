@@ -120,7 +120,8 @@ def land(files, gone, plugin):
     happened, or raises with why it did not land."""
     skills = ", ".join(sorted({path.split("/")[1] for path in list(files) + gone}))
     title = "Copy the skills as they are now: " + skills if skills else "Give the Claude account the skills as they are now"
-    body = ("`.skills` holds a copy of every skill, written each hour by the setup sync, and `%s` names the commit the Claude "
+    body = ("Why: The public copy of the skills had fallen behind the ones in use, so anyone reading it saw old instructions.\n\n"
+            "`.skills` holds a copy of every skill, written each hour by the setup sync, and `%s` names the commit the Claude "
             "account loads them from. This brings them up to date.\n" % MARKET)
     with tempfile.TemporaryDirectory(prefix="skills-copy-") as folder:
         run("git", "clone", "--quiet", "--depth=1", "--single-branch", "--branch=main", MAIN_URL, folder, timeout=300)
@@ -128,7 +129,9 @@ def land(files, gone, plugin):
             os.remove(os.path.join(folder, path))
         write_files(folder, files)
         run("git", "add", "--all", "--", FOLDER, cwd=folder)
-        run("git", "commit", "--quiet", "--allow-empty", "-m", title, cwd=folder)
+        run("git", "commit", "--quiet", "--allow-empty", "-m", title, "-m", body, cwd=folder)
+        # The git hook ends the commit with the line that says a system made it, and the pull request carries it too.
+        body = run("git", "log", "-1", "--format=%b", cwd=folder)
         # Read before the push, because a pushed branch is already public.
         leaks = secret_lines(folder)
         if leaks:

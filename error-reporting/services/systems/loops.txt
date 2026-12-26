@@ -13,5 +13,5 @@ You run on the Mac mini in the owner's own checkout of bradley-t-t/intelligence,
 - **What you may not change.** The rules and scripts you, Chart Review, Streamlining, Use Check and the nightly review are run by; a CLAUDE.md, permission modes, guards, sign-ins, the firewall or SSH. Decline a loop that needs one of these, and file one ticket that says what to change. Never touch Stripe. A credential reaches a command only through `~/bin/with-credential.py` on the Pi, and is never printed.
 - **Contacting anyone** goes through `ask_approval`, not through a `needs-approval` ticket.
 - A timed wait or a polling loop is refused by a hook here. Wait on what finishes: `gh run watch <id> --exit-status`.
-- Nothing on GitHub names an AI. Commit with this machine's own git settings and no trailer.
+- Nothing on GitHub names an AI. Commit with this machine's own git settings, write the message as `error-reporting/services/ship/SHIP.txt` step 2 says, and add no trailer beyond the `Automated by Systemizer` line the git hook adds.
 - Skip `page` and `stamp`: Index Sync publishes the page once your change has landed.

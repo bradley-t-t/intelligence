@@ -62,7 +62,7 @@ git config --global user.name '{git_name}'
 git config --global user.email '{git_email}'
 ```
 
-Commit with plain `git commit -m` messages, in the voice of the person who wrote the file. No `Co-Authored-By`, no `Claude-Session`, no attribution trailer of any kind, and no emoji anywhere near one. After every commit run `git log -1 --format='%an <%ae>%n%B'` and amend away anything that got added.
+Commit with `git commit -m`, in the voice of the person who wrote the file and as `~/ship/SHIP.md` step 2 says: a plain English title, then a `Why:` line. The machine's git hook ends the commit with the line `Automated by Systemizer`; keep it, and carry it into the pull request's body. No other `Co-Authored-By`, no `Claude-Session`, no other attribution trailer of any kind, and no emoji anywhere near one. After every commit run `git log -1 --format='%an <%ae>%n%B'` and amend away anything that got added.
 
 ## How to work it
 
