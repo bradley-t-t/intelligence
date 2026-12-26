@@ -32,6 +32,7 @@ import subprocess
 import sys
 import threading
 import time
+import uuid
 
 HOME = os.path.expanduser("~")
 LEDGER = HOME + "/routine-usage/local-first.jsonl"
@@ -313,7 +314,36 @@ def main():
           "seconds": round(time.time() - began)})
     handed = out.strip()[-HANDED_CHARS:] or "(it printed nothing)"
     handed = STATUS.sub(lambda m: "(local) " + m.group(0), handed)
+    free_session(args)
     return claude(real, args, prompt + HANDOVER % (why, handed))
+
+
+def free_session(args):
+    """A caller that names the session with --session-id resumes it later by that id, so Claude's turn has to
+    run under it. The local try already made a session by that id, and Claude Code refuses an id in use, so
+    the try's transcript is moved to an id of its own and kept where it was."""
+    session = ""
+    for i, arg in enumerate(args):
+        if arg == "--session-id" and i + 1 < len(args):
+            session = args[i + 1]
+        elif arg.startswith("--session-id="):
+            session = arg.split("=", 1)[1]
+    if not re.fullmatch(r"[0-9a-fA-F-]{36}", session):
+        return
+    projects = os.path.join(os.environ.get("CLAUDE_CONFIG_DIR") or HOME + "/.claude", "projects")
+    moved_to = str(uuid.uuid4())
+    try:
+        folders = os.listdir(projects)
+    except OSError:
+        return
+    for folder in folders:
+        for name in (session + ".jsonl", session):
+            path = os.path.join(projects, folder, name)
+            if os.path.exists(path):
+                try:
+                    os.replace(path, os.path.join(projects, folder, name.replace(session, moved_to)))
+                except OSError as error:
+                    sys.stderr.write("local-first: the local try's session could not be moved aside: %s\n" % error)
 
 
 if __name__ == "__main__":
