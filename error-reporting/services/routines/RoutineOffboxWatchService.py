@@ -7,6 +7,7 @@ it on `decision`, which is ticketed without one. So does a task prompt that carr
 of its own beside the doc it should only point to."""
 import json
 import os
+import re
 import sys
 import time
 
@@ -22,6 +23,11 @@ SEEN = os.path.join(HERE, "seen.json")
 # Mac answers over a userspace tailnet, where one connection in a run stalls now and then; a stall
 # that outlasts three runs is the link, not a blip.
 UNMADE_RUNS = 3
+# Routine Watch files each tab copy every day; one read longer ago than this, or one that is a cut copy,
+# leaves the chart review and the result reading judging a routine by instructions it no longer follows.
+TAB_DAYS = 2
+# The mark routine-prompt.py once left on a tab it cut, which it now refuses to file.
+CUT_MARK = re.compile(r"\[cut by [\w.-]+ at \d+ characters\]")
 # The ways that need the host awake, because each one asks it something now. A "note" reads this
 # machine's own ledger instead and is checked whether the host is up or not.
 LIVE_WAYS = ("probe", "account")
@@ -72,6 +78,30 @@ def own_rules(entry):
     return ("%s: Needs you: its task prompt holds more than %d characters of its own rules, which can overrule its"
             " instructions doc and make a run skip a step. Replace the prompt with one that only points"
             " to the doc, in the Claude app on the computer it runs on" % (entry["id"], limit))
+
+
+def stale_tabs(now):
+    """One line for each filed tab copy that is cut or was read more than TAB_DAYS ago."""
+    found = {}
+    for name in sorted(os.listdir(os.path.join(HERE, "prompts"))) if os.path.isdir(os.path.join(HERE, "prompts")) else []:
+        if not name.endswith(".json"):
+            continue
+        try:
+            with open(os.path.join(HERE, "prompts", name)) as handle:
+                tabs = json.load(handle).get("tabs") or []
+        except (OSError, ValueError, AttributeError):
+            continue
+        for tab in tabs:
+            try:
+                read = time.mktime(time.strptime(tab["read_at"][:16], "%Y-%m-%dT%H:%M")) - time.timezone
+            except (KeyError, TypeError, ValueError):
+                read = 0
+            why = [w for w, bad in (("a cut copy", CUT_MARK.search(tab.get("text") or "")),
+                                    ("read %s" % tab.get("read_at"), now - read > TAB_DAYS * 86400)) if bad]
+            if why:
+                found.setdefault(tab.get("name"), set()).update(why)
+    return ["Routine Watch's copy of the %s tab is %s; its next pass should read the tab in full and file it"
+            % (tab, " and ".join(sorted(why))) for tab, why in sorted(found.items())]
 
 
 def main():
@@ -181,7 +211,7 @@ def main():
     # Asked first, so the 600 characters of the status line never cut it off.
     calls = [said_so for said_so in map(own_rules, entries) if said_so] + calls
     quiet_problems, quiet_calls = silent(up, now, state)
-    problems += quiet_problems
+    problems += quiet_problems + stale_tabs(now)
     calls += quiet_calls
     if not dry:
         save_state(state)

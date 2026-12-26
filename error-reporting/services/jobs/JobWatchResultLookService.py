@@ -7,12 +7,21 @@ import os
 import re
 import sqlite3
 import subprocess
+import sys
 import time
 
 import RoutineOffboxHostService as hosts
 from JobWatchConfig import NOW
 from JobWatchReadService import Unreadable, gh, management_token, sql
 from JobWatchTextUtility import when
+
+# Repositories under the owner's organisations that belong to someone else, by the one personal repos list in the
+# conventions skill, which Repo Upkeep reads too. The old name is read where the hourly sync has not brought the new one.
+sys.path.insert(0, os.path.join(os.path.expanduser("~"), ".claude", "skills", "conventions"))
+try:
+    from PersonalReposService import not_his  # noqa: E402
+except ModuleNotFoundError:
+    from personal_repos import not_his  # noqa: E402
 
 MINI, MACBOOK, PC = "trenton-mini", "trenton-mac", "trentons-desktop"
 # The computers that are never meant to be off. The MacBook sleeps, so its silence is left out, not raised.
@@ -209,7 +218,7 @@ def pull_requests(conf):
         capture_output=True, text=True, timeout=60, check=True).stdout)
     return ["%s#%d has been open %d days" % (one["repository"]["nameWithOwner"], one["number"], hours(one["createdAt"]) // 24)
             for one in found if ("[bot]" in one["author"]["login"]) == conf["bots"]
-            and hours(one["createdAt"]) > conf["days"] * 24]
+            and hours(one["createdAt"]) > conf["days"] * 24 and not not_his(one["repository"]["nameWithOwner"])]
 
 
 def deployed(conf):

@@ -57,12 +57,14 @@ def free():
 
 
 def changed_since(path, hours, skip=()):
-    since = time.time() - hours * 3600
+    now = time.time()
+    since = now - hours * 3600
     for top, dirs, files in os.walk(path):
         dirs[:] = [d for d in dirs if d not in skip]
         for name in [f for f in files if f not in THROWAWAY] + dirs:
             try:
-                if os.lstat(os.path.join(top, name)).st_mtime > since:
+                # A time later than now is a test's date or a wrong clock, never recent work.
+                if since < os.lstat(os.path.join(top, name)).st_mtime <= now:
                     return True
             except OSError:
                 pass
@@ -88,16 +90,18 @@ def plans():
 
 
 def idle_days(folder):
-    newest = 0
+    now, newest = time.time(), 0
     for top, dirs, files in os.walk(folder):
         dirs[:] = [d for d in dirs if d != "scratch"]
         for name in files:
             if name not in THROWAWAY:
                 try:
-                    newest = max(newest, min(os.lstat(os.path.join(top, name)).st_mtime, time.time()))
+                    when = os.lstat(os.path.join(top, name)).st_mtime
                 except OSError:
-                    pass
-    return (time.time() - newest) / 86400 if newest else 0
+                    continue
+                if newest < when <= now:   # a future time says nothing about when it was last worked
+                    newest = when
+    return (now - newest) / 86400 if newest else 0
 
 
 def busy_dirs():
