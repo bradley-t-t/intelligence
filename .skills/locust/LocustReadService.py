@@ -47,7 +47,7 @@ def read_part(run, task, model, stop):
             why = "stopped before another try: the caller's time was nearly up. " + why
             break
         try:
-            with a_place(UNTIL[0] - need(text)) as got:
+            with a_place(UNTIL[0] - need(text), holds=need(text)) as got:
                 if stop.is_set():
                     return
                 if not got:
