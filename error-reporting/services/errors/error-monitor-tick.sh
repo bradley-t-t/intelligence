@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Cron runs this every ten minutes. It starts an error-routine turn only when a ticket needs work,
-# and the lock stops a new turn from starting while an hour-long one is still running.
+# and the lock stops a new turn from starting while one is still running.
 set -uo pipefail
 
 LOCK=$HOME/routine-logs/error-monitor.lock
@@ -15,7 +15,7 @@ OPEN=$(tickets issue list --repo "$REPO" --state open \
   --search 'label:auto-report,maintenance,tooling -label:unresolved -label:in-progress' \
   --limit 1 --json number --jq length 2>/dev/null)
 
-# A turn is capped at an hour, so a claim older than 90 minutes belongs to no
+# The lock lets one turn run at a time, so a claim older than 90 minutes belongs to no
 # live run. Anything younger is left alone: a run mid-flight is not a dead one.
 STALE_BEFORE=$(date -u -d '90 minutes ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null)
 if [ -n "$STALE_BEFORE" ]; then

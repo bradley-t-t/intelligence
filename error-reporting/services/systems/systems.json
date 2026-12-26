@@ -5757,7 +5757,7 @@
           ["price", "Price Check\nIt raises a price over a\nquarter off what Claude\nCode records, and a routine\non a replaced model.", 1, 2, "check"],
           ["fail", "Failure Door\nA count that fails or cannot read\na machine opens a ticket.", 2, 2, "check", "routine-failure-door"],
           ["results", "Results Count\nEach night a script counts\nhow much of each routine's\ngoal was met. A trim with\nno count is not kept.", 3, 2, "check", ["client-work", "sales-pipeline", "portfolio-speed-scores", "error-tickets", "onetickbot-update", "repo-upkeep"]],
-          ["local", "Local Model First\nRoutine turns run first on\nthe PC's local model.\nClaude takes one when that\ntry fails or asks for help.", 3, 0, "check", "locust"]
+          ["local", "Local Model First\nThe PC's local model tries each\nturn first, for up to an hour.\nClaude takes over when it can't.", 3, 0, "check", "locust"]
         ],
         "edges": [
           ["turns", "waste", "Adds"],
@@ -5773,6 +5773,35 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-26",
+          "why": "The local model now gets an hour for each try, because most tries were cut off at 15 minutes, so more routine work can finish without using Claude.",
+          "nodes": [
+            ["count", "Daily Usage Count\nAt 12:10 PM the Pi prices every\nturn on every machine and splits\nroutines from manual use.", 1, 0, "check", "pi-install"],
+            ["guard", "Usage Verdict\nA trim holds only when usage per\nrun fell, failures did not rise\nand the routine met its goal.", 2, 0, "check"],
+            ["turns", "Routine Turns\nPi routines, Mac tasks and their\nrepair turns start Claude turns\nthat spend usage.", 0, 1],
+            ["waste", "Usage That Buys Nothing\nTurns a script could do, turns\nstarted when nothing changed, and\nturns on failed or repaired runs.", 1, 1, "stock"],
+            ["trims", "Usage Trims\nThe Nightly Routine Review cuts the\ncostliest routine's usage and\nkeeps every result it gives.", 2, 1, "part", "nightly-review"],
+            ["cloud", "Cloud Run Count\nRoutine Watch files each\nclaude.ai run with the\nPi, and the daily count\nadds it to routine usage.", 3, 1, "check"],
+            ["door", "Unmarked Prompt Check\nIt raises a folder that spent\n$5 with no routine named, and a\nroutine that no system names.", 0, 2, "check"],
+            ["price", "Price Check\nIt raises a price over a\nquarter off what Claude\nCode records, and a routine\non a replaced model.", 1, 2, "check"],
+            ["fail", "Failure Door\nA count that fails or cannot read\na machine opens a ticket.", 2, 2, "check", "routine-failure-door"],
+            ["results", "Results Count\nEach night a script counts\nhow much of each routine's\ngoal was met. A trim with\nno count is not kept.", 3, 2, "check", ["client-work", "sales-pipeline", "portfolio-speed-scores", "error-tickets", "onetickbot-update", "repo-upkeep"]],
+            ["local", "Local Model First\nRoutine turns run first on\nthe PC's local model.\nClaude takes one when that\ntry fails or asks for help.", 3, 0, "check", "locust"]
+          ],
+          "edges": [
+            ["turns", "waste", "Adds"],
+            ["waste", "trims", "Is cut"],
+            ["count", "waste", "Counts", "info"],
+            ["count", "fail", "Fails", "info"],
+            ["door", "turns", "Flags", "info"],
+            ["price", "count", "Corrects", "info"],
+            ["guard", "trims", "Judges each trim", "info"],
+            ["cloud", "waste", "Counts cloud runs", "info"],
+            ["results", "guard", "Feeds the verdict", "info"],
+            ["local", "turns", "Tries locally first", "info"]
+          ]
+        },
         {
           "until": "2026-12-25",
           "why": "The chart comparison is no longer counted here, because a system on the Mac mini does it now, so only the five routines on Sunday can have their usage trimmed.",
@@ -5807,37 +5836,6 @@
           "why": "The Systems Index no longer shows the weekly limit, because you asked for the plain page there, so the count stays on Sunday and nothing copies it out.",
           "nodes": [
             ["index", "Weekly Limit on the Systems Index\nEvery 3 hours a job copies the\nroutines' part of the limit, and\ncarries alert answers to tickets.", 0, 0, "part", ["systems-directory", "error-tickets"]],
-            ["count", "Daily Usage Count\nAt 12:10 PM the Pi prices every\nturn on every machine and splits\nroutines from manual use.", 1, 0, "check", "pi-install"],
-            ["guard", "Usage Verdict\nA trim holds only when usage per\nrun fell, failures did not rise\nand the routine met its goal.", 2, 0, "check"],
-            ["turns", "Routine Turns\nPi routines, Mac tasks and their\nrepair turns start Claude turns\nthat spend usage.", 0, 1],
-            ["waste", "Usage That Buys Nothing\nTurns a script could do, turns\nstarted when nothing changed, and\nturns on failed or repaired runs.", 1, 1, "stock"],
-            ["trims", "Usage Trims\nThe Nightly Routine Review cuts the\ncostliest routine's usage and\nkeeps every result it gives.", 2, 1, "part", "nightly-review"],
-            ["cloud", "Cloud Run Count\nRoutine Watch files each\nclaude.ai run with the\nPi, and the daily count\nadds it to routine usage.", 3, 1, "check"],
-            ["door", "Unmarked Prompt Check\nIt raises a folder that spent\n$5 with no routine named, and a\nroutine that no system names.", 0, 2, "check"],
-            ["price", "Price Check\nIt raises a price over a\nquarter off what Claude\nCode records, and a routine\non a replaced model.", 1, 2, "check"],
-            ["fail", "Failure Door\nA count that fails or cannot read\na machine opens a ticket.", 2, 2, "check", "routine-failure-door"],
-            ["results", "Results Count\nEach night a script counts\nhow much of each routine's\ngoal was met. A trim with\nno count is not kept.", 3, 2, "check", ["client-work", "sales-pipeline", "portfolio-speed-scores", "error-tickets", "onetickbot-update", "repo-upkeep", "systems-directory"]],
-            ["local", "Local Model First\nRoutine turns run first on\nthe PC's local model.\nClaude takes one when that\ntry fails or asks for help.", 3, 0, "check", "locust"]
-          ],
-          "edges": [
-            ["turns", "waste", "Adds"],
-            ["waste", "trims", "Is cut"],
-            ["count", "waste", "Counts", "info"],
-            ["count", "index", "Is copied", "info"],
-            ["count", "fail", "Fails", "info"],
-            ["door", "turns", "Flags", "info"],
-            ["price", "count", "Corrects", "info"],
-            ["guard", "trims", "Judges each trim", "info"],
-            ["cloud", "waste", "Adds cloud runs", "info"],
-            ["results", "guard", "Feeds the verdict", "info"],
-            ["local", "turns", "Tries locally first", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-24",
-          "why": "The job that updates the weekly limit no longer writes alerts, because a check every minute now does, so alerts stay current and this job only copies the limit and your answers.",
-          "nodes": [
-            ["index", "Weekly Limit on the Systems Index\nEvery 3 hours a job copies the\nroutines' part of the weekly limit,\nand any alerts, to the page.", 0, 0, "part", ["systems-directory", "error-tickets"]],
             ["count", "Daily Usage Count\nAt 12:10 PM the Pi prices every\nturn on every machine and splits\nroutines from manual use.", 1, 0, "check", "pi-install"],
             ["guard", "Usage Verdict\nA trim holds only when usage per\nrun fell, failures did not rise\nand the routine met its goal.", 2, 0, "check"],
             ["turns", "Routine Turns\nPi routines, Mac tasks and their\nrepair turns start Claude turns\nthat spend usage.", 0, 1],

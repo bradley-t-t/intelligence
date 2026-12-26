@@ -11,6 +11,8 @@ LOGS=/home/sunday/routine-logs
 LOG="$LOGS/$ID-$(date -u +%Y%m%dT%H%M%SZ).log"
 MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
 LIMIT=${ROUTINE_LIMIT:-2700}
+# The local model's try comes first and has its own time (routine-run.py), so Claude's share stays whole.
+[ "${LOCAL_FIRST:-}" = off ] || LIMIT=$((LIMIT + ${LOCAL_FIRST_SECONDS:-0}))
 
 mkdir -p "$LOGS" "$HOME_DIR"
 set -a

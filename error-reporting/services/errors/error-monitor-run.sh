@@ -23,6 +23,8 @@ fi
 # The turn cannot see its own clock, so both deadlines go in as UTC times it can check with date -u.
 # The last ten minutes are kept back for reading claimed tickets back and printing the status line.
 CAP=3600
+# The local model's try comes first and has its own time (routine-run.py), so Claude's share stays whole.
+[ "${LOCAL_FIRST:-}" = off ] || CAP=$((CAP + ${LOCAL_FIRST_SECONDS:-0}))
 RESERVE=600
 DEADLINE=$(date -u -d "+$CAP seconds" +%Y-%m-%dT%H:%M:%SZ)
 RETURN_BY=$(date -u -d "+$((CAP - RESERVE)) seconds" +%Y-%m-%dT%H:%M:%SZ)
