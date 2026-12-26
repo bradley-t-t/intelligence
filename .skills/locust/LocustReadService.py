@@ -41,6 +41,7 @@ def read_part(run, task, model, stop):
     if run.state[i].get("note"):
         brief += "\n\nAn earlier answer missed something. What to look for:\n" + run.state[i]["note"]
     messages, halved = [{"role": "user", "content": text + "\n\n----\n" + brief}], False
+    notes = ""
     for attempt in range(ASK_TRIES):
         if attempt and UNTIL[0] - time.time() < need(text):
             why = "stopped before another try: the caller's time was nearly up. " + why
@@ -98,6 +99,9 @@ def read_part(run, task, model, stop):
             break
         messages = messages[:1] + [{"role": "assistant", "content": notes or "(nothing)"},
                                    {"role": "user", "content": why + "\n\nReply with the whole corrected notes and nothing else."}]
+    if notes:      # what the model last said, so a read that failed can be looked at afterwards
+        (run.dir / "results").mkdir(exist_ok=True)
+        (run.dir / "results" / (i + ".failed.md")).write_text(notes + "\n", encoding="utf-8")
     run.save(i, status="failed", why=why[-1500:], seconds=round(time.time() - began))
 
 
