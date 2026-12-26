@@ -20,6 +20,8 @@ HOME = Path.home()
 APP_SUPPORT = HOME / "Library/Application Support/mac-cli-runner"
 JOBS = APP_SUPPORT / "jobs"
 GITHUB_SOCKET = APP_SUPPORT / "github.sock"
+GITHUB_STATE = APP_SUPPORT / "github-login.json"
+LOGIN_GRACE = 60 * 60
 ENTRY = HOME / "bin/mac-supabase"
 SUPABASE = os.environ.get("SUPABASE_BIN") or (
     "/opt/homebrew/bin/supabase" if os.path.exists("/opt/homebrew/bin/supabase") else shutil.which("supabase")
@@ -155,6 +157,67 @@ def keep_entry_point() -> None:
         print("could not put back %s: %s" % (ENTRY, type(e).__name__), file=sys.stderr, flush=True)
 
 
+class Stamped:
+    """Puts the UTC time at the start of every line the agent writes to its log."""
+
+    def __init__(self, stream):
+        self.stream, self.fresh = stream, True
+
+    def write(self, text: str) -> int:
+        for part in text.splitlines(keepends=True):
+            if self.fresh:
+                self.stream.write(time.strftime("%Y-%m-%dT%H:%M:%SZ ", time.gmtime()))
+            self.stream.write(part)
+            self.fresh = part.endswith("\n")
+        return len(text)
+
+    def flush(self) -> None:
+        self.stream.flush()
+
+    def __getattr__(self, name):
+        return getattr(self.stream, name)
+
+
+def login_record() -> dict:
+    try:
+        return json.loads(GITHUB_STATE.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def note_login(outcome: str) -> None:
+    """Keeps when the GitHub login was last lent and last refused, for the hourly watch."""
+    record = login_record()
+    record[outcome] = time.time()
+    try:
+        atomic_write(GITHUB_STATE, record)
+    except OSError as e:
+        print("github login record not written: %s" % type(e).__name__, file=sys.stderr, flush=True)
+
+
+def login_status() -> int:
+    """Exit 0 unless the login has failed and nothing was lent since, for over an hour."""
+    record, now = login_record(), time.time()
+    failed, lent = record.get("last_failure", 0), record.get("last_success", 0)
+    stamp = lambda t: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t)) if t else "never"
+    if failed > lent and now - failed > LOGIN_GRACE:
+        print("login failing: last lent %s, failing since %s" % (stamp(lent), stamp(failed)))
+        return 1
+    print("login ok: last lent %s, last failure %s" % (stamp(lent), stamp(failed)))
+    return 0
+
+
+def github_token() -> bytes:
+    """gh's keychain login, asked twice when the first ask times out."""
+    for wait in (10, 30):
+        try:
+            return subprocess.run(["/opt/homebrew/bin/gh", "auth", "token"], capture_output=True,
+                                  timeout=wait).stdout.strip()
+        except subprocess.TimeoutExpired:
+            print("github login timed out after %ds" % wait, file=sys.stderr, flush=True)
+    raise subprocess.TimeoutExpired("gh auth token", 30)
+
+
 def lend_github_login() -> None:
     """Answers each connection with the login gh keeps in the keychain, or nothing when gh has none."""
     GITHUB_SOCKET.unlink(missing_ok=True)
@@ -166,13 +229,25 @@ def lend_github_login() -> None:
         connection, _ = server.accept()
         with connection:
             try:
-                connection.sendall(subprocess.run(["/opt/homebrew/bin/gh", "auth", "token"], capture_output=True,
-                                                  timeout=10).stdout.strip())
+                token = github_token()
             except (OSError, subprocess.TimeoutExpired) as e:
                 print("github login not lent: %s" % type(e).__name__, file=sys.stderr, flush=True)
+                note_login("last_failure")
+                continue
+            if not token:
+                print("github login not lent: gh has no login", file=sys.stderr, flush=True)
+                note_login("last_failure")
+                continue
+            note_login("last_success")
+            try:
+                connection.sendall(token)
+            except OSError as e:
+                print("github login not sent: %s" % type(e).__name__, file=sys.stderr, flush=True)
 
 
 def daemon() -> int:
+    sys.stdout, sys.stderr = Stamped(sys.stdout), Stamped(sys.stderr)
+    print("agent started", file=sys.stderr, flush=True)
     jobs_dir()
     for left in jobs_dir().glob("*.running"):
         if left.with_suffix(".ok").exists():
@@ -234,6 +309,7 @@ def main(argv: list | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     parser = argparse.ArgumentParser(add_help=True)
     parser.add_argument("--daemon", action="store_true")
+    parser.add_argument("--login-status", action="store_true")
     parser.add_argument("--workdir")
     parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT)
     # Everything after the flags, or after --, is forwarded to supabase.
@@ -242,6 +318,8 @@ def main(argv: list | None = None) -> int:
         rest = rest[1:]
     if args.daemon:
         return daemon()
+    if args.login_status:
+        return login_status()
     workdir = os.path.expanduser(args.workdir) if args.workdir else os.getcwd()
     return client(workdir, rest, args.timeout or DEFAULT_TIMEOUT)
 
