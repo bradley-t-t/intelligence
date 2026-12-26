@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 // Photographs a site, builds the page the choices are made from, and counts what a redesign broke.
 //
-//   shoot <dir> <label> --base <url> --routes </,/about,...>   screenshots and facts for every route
+//   shoot <dir> <label> --base <url> --routes </,/about,...> [--part <selector>]
+//                                                               screenshots and facts for every route; with --part the
+//                                                               board picture is that part alone and <route>-<size>-page.jpg
+//                                                               keeps the whole page it sits on
 //   links [<dir>] <url>                                         every same-site path reachable from <url>
 //   board <dir> <label> <label> ... [--routes </,...>]          board.html with the labels side by side
 //   compare <dir> <before> <after>                              prints each break, ends "breaks: N"
@@ -105,7 +108,7 @@ const FACTS = `(async () => {
   };
 })()`;
 
-async function visit(chrome, url, size, shot) {
+async function visit(chrome, url, size, shot, part) {
   const [width, height] = SIZES[size];
   const { targetId } = await chrome.send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await chrome.send('Target.attachToTarget', { targetId, flatten: true });
@@ -132,10 +135,19 @@ async function visit(chrome, url, size, shot) {
     await Promise.race([load, pause(30000)]);
     const { result, exceptionDetails } = await call('Runtime.evaluate', { expression: FACTS, awaitPromise: true, returnByValue: true });
     if (exceptionDetails) return { status, errors: [...errors, exceptionDetails.text] };
-    if (shot) {
-      const clip = { x: 0, y: 0, width, height: Math.min(result.value.height, MAX_HEIGHT), scale: 1 };
+    const capture = async (file, clip) => {
       const { data } = await call('Page.captureScreenshot', { format: 'jpeg', quality: 78, captureBeyondViewport: true, clip });
-      writeFileSync(shot, Buffer.from(data, 'base64'));
+      writeFileSync(file, Buffer.from(data, 'base64'));
+    };
+    if (shot) {
+      const page = { x: 0, y: 0, width, height: Math.min(result.value.height, MAX_HEIGHT), scale: 1 };
+      if (!part) await capture(shot, page);
+      else {
+        await capture(shot.replace(/\.jpg$/, '-page.jpg'), page);
+        const box = (await call('Runtime.evaluate', { expression: `(() => { const e = document.querySelector(${JSON.stringify(part)}); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height }; })()`, returnByValue: true })).result.value;
+        if (!box || !box.width || !box.height) errors.push(`part ${part} not found`);
+        else await capture(shot, { x: Math.max(0, box.x), y: Math.max(0, box.y), width: Math.min(box.width, width), height: Math.min(box.height, MAX_HEIGHT), scale: 1 });
+      }
     }
     return { status, errors, ...result.value };
   } finally {
@@ -144,7 +156,7 @@ async function visit(chrome, url, size, shot) {
   }
 }
 
-async function shoot(dir, label, base, routes) {
+async function shoot(dir, label, base, routes, part) {
   const folder = join(dir, label);
   mkdirSync(folder, { recursive: true });
   const chrome = await openChrome();
@@ -153,7 +165,7 @@ async function shoot(dir, label, base, routes) {
     for (const route of routes) {
       pages[route] = {};
       for (const size of Object.keys(SIZES)) {
-        const page = await visit(chrome, new URL(route, base).href, size, join(folder, `${fileFor(route)}-${size}.jpg`));
+        const page = await visit(chrome, new URL(route, base).href, size, join(folder, `${fileFor(route)}-${size}.jpg`), part);
         pages[route][size] = page;
         console.log(`${label} ${route} ${size}: ${page.status}${page.overflow ? `, ${page.overflow}px too wide` : ''}${page.errors.length ? `, ${page.errors.length} errors` : ''}`);
       }
@@ -166,7 +178,7 @@ async function shoot(dir, label, base, routes) {
     const answer = await fetch(new URL(path, base)).then((r) => { r.body?.cancel(); return r.status; }, () => 0);
     if (answer === 0 || answer >= 400) dead.push(path);
   }
-  writeFileSync(join(dir, `${label}.json`), JSON.stringify({ base, pages, dead }, null, 1));
+  writeFileSync(join(dir, `${label}.json`), JSON.stringify({ base, part: part || null, pages, dead }, null, 1));
   console.log(`saved ${join(dir, `${label}.json`)}`);
 }
 
@@ -313,9 +325,10 @@ function budget(dir, take) {
 const args = process.argv.slice(2);
 const flag = (name) => { const i = args.indexOf(`--${name}`); return i < 0 ? undefined : args.splice(i, 2)[1]; };
 const base = flag('base');
+const part = flag('part');
 const routes = flag('routes')?.split(',').map((r) => r.trim()).filter(Boolean);
 const [command, dir, ...rest] = args;
-if (command === 'shoot' && dir && rest[0] && base && routes?.length) { beforeBoard(dir); await shoot(dir, rest[0], base, routes); }
+if (command === 'shoot' && dir && rest[0] && base && routes?.length) { beforeBoard(dir); await shoot(dir, rest[0], base, routes, part); }
 else if (command === 'links' && dir && rest[0]) { beforeBoard(dir); await links(rest[0]); }
 else if (command === 'links' && dir) await links(dir);
 else if (command === 'board' && dir && rest.length) { board(dir, rest, routes); boardShown(dir); }
@@ -323,4 +336,4 @@ else if (command === 'start' && dir) start(dir);
 else if (command === 'compare' && rest.length === 2) compare(dir, ...rest);
 else if (command === 'budget' && dir) budget(dir, false);
 else if (command === 'round' && dir) budget(dir, true);
-else fail('usage: RedesignCheckService.mjs shoot <dir> <label> --base <url> --routes </,...> | links [<dir>] <url> | board <dir> <label>... [--routes] | compare <dir> <before> <after> | start <dir> | budget <dir> | round <dir>');
+else fail('usage: RedesignCheckService.mjs shoot <dir> <label> --base <url> --routes </,...> [--part <selector>] | links [<dir>] <url> | board <dir> <label>... [--routes] | compare <dir> <before> <after> | start <dir> | budget <dir> | round <dir>');
