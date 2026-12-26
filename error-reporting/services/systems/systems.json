@@ -2093,7 +2093,7 @@
           ["less", "Lessons\nEach stays while it holds. One a\nscript could check, seen twice,\nbecomes a rule.", 2, 2, "check", "skill-lessons"],
           ["results", "Release Results\nWhen a deploy installs\nnew paths, the next\nrun reads how it went.", 3, 2, "check"],
           ["std", "The Standard\nSKILL.md says where files go,\nwhat may be in them and how\nshared state is guarded.", 1, 3],
-          ["stalled", "Stalled Runs\nEach day the Pi tickets a\nrun that stopped partway\nand the worktree it left.", 3, 0, "check", ["routine-failure-door", "error-tickets"]],
+          ["stalled", "Stalled Runs\nEach day the Pi opens one ticket\nfor a run that stopped partway,\nwith the worktree it left.", 3, 0, "check", ["routine-failure-door", "error-tickets"]],
           ["kept", "Runs Kept on Purpose\nA keep.md holds a run off the\nstalled check for 14 days,\nthen it is ticketed again.", 0, 0, "check"],
           ["log", "The Run Log\nEach repo keeps what its last\nrun read, so the next one\nreads only what changed.", 2, 3],
           ["folders", "Claude Folder Count\nEach hour it counts the Claude\nfolder on both Macs, the Pi and\nthe PC, and tickets any break.", 0, 3, "check", ["claude-setup-sync", "routine-failure-door", "error-tickets"]],
@@ -2124,6 +2124,51 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-26T08:15",
+          "why": "Leftover folders no run claims now share one ticket for each project, because eight folders from one job each made their own, so they are settled together.",
+          "nodes": [
+            ["recount", "Weekly Recount\nEach Saturday the Pi counts\nevery repo already set up, and\ntickets each one with breaks.", 1, 0, "check", ["routine-failure-door", "error-tickets"]],
+            ["rev", "The Reviewer\nIt made none of\nthe changes.", 2, 0, "gate"],
+            ["new", "New Files and Lines\nSessions and routines\nadd and change them.", 0, 1],
+            ["out", "Breaks of the Standard\nThey are in the owner's repos\nand every Claude folder.", 1, 1, "stock"],
+            ["run", "A Conventions Run\nHelpers move and merge\nfiles, and guard what two\nthings can change at once.", 2, 1],
+            ["zero", "A Count of Zero\nThe branch lands on main.", 3, 1],
+            ["door", "The Ship Gate\nThe shared check counts what\neach pull request adds, and\nany break stops the landing.", 0, 2, "gate", "ship"],
+            ["count", "The Counter\nIt counts breaks, code over\n500 lines, unlisted code\nfolders and wrong site\naddresses.", 1, 2, "check"],
+            ["less", "Lessons\nEach stays while it holds. One a\nscript could check, seen twice,\nbecomes a rule.", 2, 2, "check", "skill-lessons"],
+            ["results", "Release Results\nWhen a deploy installs\nnew paths, the next\nrun reads how it went.", 3, 2, "check"],
+            ["std", "The Standard\nSKILL.md says where files go,\nwhat may be in them and how\nshared state is guarded.", 1, 3],
+            ["stalled", "Stalled Runs\nEach day the Pi tickets a\nrun that stopped partway\nand the worktree it left.", 3, 0, "check", ["routine-failure-door", "error-tickets"]],
+            ["kept", "Runs Kept on Purpose\nA keep.md holds a run off the\nstalled check for 14 days,\nthen it is ticketed again.", 0, 0, "check"],
+            ["log", "The Run Log\nEach repo keeps what its last\nrun read, so the next one\nreads only what changed.", 2, 3],
+            ["folders", "Claude Folder Count\nEach hour it counts the Claude\nfolder on both Macs, the Pi and\nthe PC, and tickets any break.", 0, 3, "check", ["claude-setup-sync", "routine-failure-door", "error-tickets"]],
+            ["guard", "The Write Door\nOn every computer a hook refuses\na new code file in a Claude\nfolder that breaks the standard.", 1, 4, "gate"],
+            ["fixlog", "Log Spot-Check\nEach run rereads files the log passed\nbefore it may be logged, and a break\nfound puts the file back.", 3, 3, "check"]
+          ],
+          "edges": [
+            ["new", "out", "Drifts"],
+            ["out", "run", "Is fixed"],
+            ["run", "zero", "Lands"],
+            ["recount", "out", "Counts", "info"],
+            ["count", "out", "Counts", "info"],
+            ["folders", "out", "Counts", "info"],
+            ["run", "less", "Teaches", "info"],
+            ["less", "run", "Guides", "info"],
+            ["less", "count", "Graduates", "info"],
+            ["zero", "results", "Goes live", "info"],
+            ["results", "less", "Teaches", "info"],
+            ["std", "count", "Defines", "info"],
+            ["stalled", "run", "Opens a ticket", "info"],
+            ["kept", "stalled", "Holds a run back", "info"],
+            ["door", "new>out", "Refuses", "info"],
+            ["guard", "new>out", "Refuses", "info"],
+            ["rev", "run>zero", "Sends back", "info"],
+            ["log", "run", "Is read first", "info"],
+            ["run", "log", "Records", "info"],
+            ["fixlog", "log", "Puts files back", "info"]
+          ]
+        },
         {
           "until": "2026-12-24T20:30",
           "why": "Every hour the Claude folder on each computer is counted too, because only repositories were held to the standard, so a hook or a skill out of line is ticketed the same day.",
@@ -2204,47 +2249,6 @@
             ["log", "run", "Is read first", "info"],
             ["run", "log", "Records", "info"],
             ["fixlog", "log", "Puts files back", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-24T19:15",
-          "why": "Each run now rereads a few files the log already passed before the run is logged, because a file passed wrongly was never read again, so a hidden break gets caught.",
-          "nodes": [
-            ["recount", "Weekly Recount\nEach Saturday the Pi counts\nevery repo already set up, and\ntickets each one with breaks.", 1, 0, "check", ["routine-failure-door", "error-tickets"]],
-            ["rev", "The Reviewer\nIt made none of\nthe changes.", 2, 0, "gate"],
-            ["new", "New Files and Lines\nSessions and routines\nadd and change them.", 0, 1],
-            ["out", "Breaks of the Standard\nThey are in any of\nthe owner's repos.", 1, 1, "stock"],
-            ["run", "A Conventions Run\nHelpers move and merge\nfiles, and guard what two\nthings can change at once.", 2, 1],
-            ["zero", "A Count of Zero\nThe branch lands on main.", 3, 1],
-            ["door", "The Ship Gate\nThe shared check counts what\neach pull request adds, and\nany break stops the landing.", 0, 2, "gate", "ship"],
-            ["count", "The Counter\nIt counts breaks, code over\n500 lines, unlisted code\nfolders and wrong site\naddresses.", 1, 2, "check"],
-            ["less", "Lessons\nThere are at most 20. One\na script could check, seen\ntwice, becomes a rule.", 2, 2, "check", "skill-lessons"],
-            ["results", "Release Results\nWhen a deploy installs\nnew paths, the next\nrun reads how it went.", 3, 2, "check"],
-            ["std", "The Standard\nSKILL.md says where files go,\nwhat may be in them and how\nshared state is guarded.", 1, 3],
-            ["stalled", "Stalled Runs\nEach day the Pi tickets a\nrun that stopped partway\nand the worktree it left.", 3, 0, "check", ["routine-failure-door", "error-tickets"]],
-            ["kept", "Runs Kept on Purpose\nA keep.md holds a run off the\nstalled check for 14 days,\nthen it is ticketed again.", 0, 0, "check"],
-            ["log", "The Run Log\nEach repo keeps what its last\nrun read, so the next one\nreads only what changed.", 2, 3],
-            ["fixlog", "Log Corrections\nA file the log passed wrongly\nis not read again, so its\nbreak stays hidden.", 3, 3, "miss"]
-          ],
-          "edges": [
-            ["new", "out", "Drifts"],
-            ["out", "run", "Is fixed"],
-            ["run", "zero", "Lands"],
-            ["recount", "out", "Counts", "info"],
-            ["count", "out", "Counts", "info"],
-            ["run", "less", "Teaches", "info"],
-            ["less", "run", "Guides", "info"],
-            ["less", "count", "Graduates", "info"],
-            ["zero", "results", "Goes live", "info"],
-            ["results", "less", "Teaches", "info"],
-            ["std", "count", "Defines", "info"],
-            ["stalled", "run", "Opens a ticket", "info"],
-            ["kept", "stalled", "Holds a run back", "info"],
-            ["door", "new>out", "Refuses", "info"],
-            ["rev", "run>zero", "Sends back", "info"],
-            ["log", "run", "Is read first", "info"],
-            ["run", "log", "Records", "info"],
-            ["fixlog", "log", "Not corrected", "miss"]
           ]
         }
       ]
@@ -5761,7 +5765,7 @@
           ["price", "Price Check\nIt raises a price over a\nquarter off what Claude\nCode records, and a routine\non a replaced model.", 1, 2, "check"],
           ["fail", "Failure Door\nA count that fails or cannot read\na machine opens a ticket.", 2, 2, "check", "routine-failure-door"],
           ["results", "Results Count\nEach night a script counts\nhow much of each routine's\ngoal was met. A trim with\nno count is not kept.", 3, 2, "check", ["client-work", "sales-pipeline", "portfolio-speed-scores", "error-tickets", "onetickbot-update", "repo-upkeep"]],
-          ["local", "Local Model First\nThe PC's local model tries each\nturn first, for up to an hour.\nClaude takes over when it can't.", 3, 0, "check", "locust"]
+          ["local", "Local Model First\nThe PC's local model tries each turn\nfirst, one at a time and up to an\nhour each. Claude takes the rest.", 3, 0, "check", "locust"]
         ],
         "edges": [
           ["turns", "waste", "Adds"],
@@ -5778,7 +5782,36 @@
       },
       "prior": [
         {
-          "until": "2026-12-26",
+          "until": "2026-12-26T08:15",
+          "why": "Routine runs now wait in line for the local model instead of sharing it, because sharing split its speed and several ran out of time together, so each one gets the whole model for its hour.",
+          "nodes": [
+            ["count", "Daily Usage Count\nAt 12:10 PM the Pi prices every\nturn on every machine and splits\nroutines from manual use.", 1, 0, "check", "pi-install"],
+            ["guard", "Usage Verdict\nA trim holds only when usage per\nrun fell, failures did not rise\nand the routine met its goal.", 2, 0, "check"],
+            ["turns", "Routine Turns\nPi routines, Mac tasks and their\nrepair turns start Claude turns\nthat spend usage.", 0, 1],
+            ["waste", "Usage That Buys Nothing\nTurns a script could do, turns\nstarted when nothing changed, and\nturns on failed or repaired runs.", 1, 1, "stock"],
+            ["trims", "Usage Trims\nThe Nightly Routine Review cuts the\ncostliest routine's usage and\nkeeps every result it gives.", 2, 1, "part", "nightly-review"],
+            ["cloud", "Cloud Run Count\nRoutine Watch files each\nclaude.ai run with the\nPi, and the daily count\nadds it to routine usage.", 3, 1, "check"],
+            ["door", "Unmarked Prompt Check\nIt raises a folder that spent\n$5 with no routine named, and a\nroutine that no system names.", 0, 2, "check"],
+            ["price", "Price Check\nIt raises a price over a\nquarter off what Claude\nCode records, and a routine\non a replaced model.", 1, 2, "check"],
+            ["fail", "Failure Door\nA count that fails or cannot read\na machine opens a ticket.", 2, 2, "check", "routine-failure-door"],
+            ["results", "Results Count\nEach night a script counts\nhow much of each routine's\ngoal was met. A trim with\nno count is not kept.", 3, 2, "check", ["client-work", "sales-pipeline", "portfolio-speed-scores", "error-tickets", "onetickbot-update", "repo-upkeep"]],
+            ["local", "Local Model First\nThe PC's local model tries each\nturn first, for up to an hour.\nClaude takes over when it can't.", 3, 0, "check", "locust"]
+          ],
+          "edges": [
+            ["turns", "waste", "Adds"],
+            ["waste", "trims", "Is cut"],
+            ["count", "waste", "Counts", "info"],
+            ["count", "fail", "Fails", "info"],
+            ["door", "turns", "Flags", "info"],
+            ["price", "count", "Corrects", "info"],
+            ["guard", "trims", "Judges each trim", "info"],
+            ["cloud", "waste", "Counts cloud runs", "info"],
+            ["results", "guard", "Feeds the verdict", "info"],
+            ["local", "turns", "Tries locally first", "info"]
+          ]
+        },
+        {
+          "until": "2026-12-26T07:29",
           "why": "The local model now gets an hour for each try, because most tries were cut off at 15 minutes, so more routine work can finish without using Claude.",
           "nodes": [
             ["count", "Daily Usage Count\nAt 12:10 PM the Pi prices every\nturn on every machine and splits\nroutines from manual use.", 1, 0, "check", "pi-install"],
@@ -5831,37 +5864,6 @@
             ["price", "count", "Corrects", "info"],
             ["guard", "trims", "Judges each trim", "info"],
             ["cloud", "waste", "Counts cloud runs", "info"],
-            ["results", "guard", "Feeds the verdict", "info"],
-            ["local", "turns", "Tries locally first", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-24T13:15",
-          "why": "The Systems Index no longer shows the weekly limit, because you asked for the plain page there, so the count stays on Sunday and nothing copies it out.",
-          "nodes": [
-            ["index", "Weekly Limit on the Systems Index\nEvery 3 hours a job copies the\nroutines' part of the limit, and\ncarries alert answers to tickets.", 0, 0, "part", ["systems-directory", "error-tickets"]],
-            ["count", "Daily Usage Count\nAt 12:10 PM the Pi prices every\nturn on every machine and splits\nroutines from manual use.", 1, 0, "check", "pi-install"],
-            ["guard", "Usage Verdict\nA trim holds only when usage per\nrun fell, failures did not rise\nand the routine met its goal.", 2, 0, "check"],
-            ["turns", "Routine Turns\nPi routines, Mac tasks and their\nrepair turns start Claude turns\nthat spend usage.", 0, 1],
-            ["waste", "Usage That Buys Nothing\nTurns a script could do, turns\nstarted when nothing changed, and\nturns on failed or repaired runs.", 1, 1, "stock"],
-            ["trims", "Usage Trims\nThe Nightly Routine Review cuts the\ncostliest routine's usage and\nkeeps every result it gives.", 2, 1, "part", "nightly-review"],
-            ["cloud", "Cloud Run Count\nRoutine Watch files each\nclaude.ai run with the\nPi, and the daily count\nadds it to routine usage.", 3, 1, "check"],
-            ["door", "Unmarked Prompt Check\nIt raises a folder that spent\n$5 with no routine named, and a\nroutine that no system names.", 0, 2, "check"],
-            ["price", "Price Check\nIt raises a price over a\nquarter off what Claude\nCode records, and a routine\non a replaced model.", 1, 2, "check"],
-            ["fail", "Failure Door\nA count that fails or cannot read\na machine opens a ticket.", 2, 2, "check", "routine-failure-door"],
-            ["results", "Results Count\nEach night a script counts\nhow much of each routine's\ngoal was met. A trim with\nno count is not kept.", 3, 2, "check", ["client-work", "sales-pipeline", "portfolio-speed-scores", "error-tickets", "onetickbot-update", "repo-upkeep", "systems-directory"]],
-            ["local", "Local Model First\nRoutine turns run first on\nthe PC's local model.\nClaude takes one when that\ntry fails or asks for help.", 3, 0, "check", "locust"]
-          ],
-          "edges": [
-            ["turns", "waste", "Adds"],
-            ["waste", "trims", "Is cut"],
-            ["count", "waste", "Counts", "info"],
-            ["count", "index", "Is copied", "info"],
-            ["count", "fail", "Fails", "info"],
-            ["door", "turns", "Flags", "info"],
-            ["price", "count", "Corrects", "info"],
-            ["guard", "trims", "Judges each trim", "info"],
-            ["cloud", "waste", "Adds cloud runs", "info"],
             ["results", "guard", "Feeds the verdict", "info"],
             ["local", "turns", "Tries locally first", "info"]
           ]
@@ -6177,7 +6179,7 @@
           ["owners", "File Owners\nEach file has one owner at a time,\nso two workers never change it.", 2, 0, "check", "agent-coordination"],
           ["review", "Separate Reviewer\nA reviewer who wrote none of\nthe work reads each diff and\nsends a failed task back.", 3, 0, "gate"],
           ["recheck", "Lander Recheck\nAfter each piece lands the\nlander runs its checks again,\nand a miss becomes new tasks.", 3, 2, "check", "ship"],
-          ["stalled", "Stalled Runs\nEach morning the Pi opens a ticket\nfor a run idle half a day and the\nworktrees it left.", 1, 2, "check", "file-conventions"],
+          ["stalled", "Stalled Runs\nEach morning the Pi opens one\nticket for a run idle half a day,\nwith every worktree it left.", 1, 2, "check", "file-conventions"],
           ["disk", "Disk Gate\nNo worktree starts with under 5 GB free, and each run sweeps what earlier runs left.", 1, 0, "gate"],
           ["clock", "Delivery Clock\nPast 3/4 of the limit only delivery\nstarts, and work stops at the limit.\nUnasked tests and polish are refused.", 0, 2, "gate"]
         ],
@@ -6195,6 +6197,35 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-26T08:15",
+          "why": "One stopped job now makes one ticket however many folders it left, because one job's eight folders each made their own, so the Error Monitor settles a job once.",
+          "nodes": [
+            ["goal", "The Owner's Goal\nA big goal is split into 3 to 7\nsub-goals, each with a check\nthat can be counted.", 0, 1],
+            ["open", "Open Sub-Goals\nTheir checks do not pass\non what has landed.", 1, 1, "stock"],
+            ["work", "Workers\nHelpers each own their files in a\nworktree of their own and work\na checklist.", 2, 1],
+            ["met", "Met or Dropped\nThe lander's recheck passes, or a\nsub-goal is dropped with a reason\nthe lander accepts.", 3, 1],
+            ["past", "Past Runs\nEach run first reads the lessons\nand what the last run's work\nled to.", 0, 0, "check", "skill-lessons"],
+            ["owners", "File Owners\nEach file has one owner at a time,\nso two workers never change it.", 2, 0, "check", "agent-coordination"],
+            ["review", "Separate Reviewer\nA reviewer who wrote none of\nthe work reads each diff and\nsends a failed task back.", 3, 0, "gate"],
+            ["recheck", "Lander Recheck\nAfter each piece lands the\nlander runs its checks again,\nand a miss becomes new tasks.", 3, 2, "check", "ship"],
+            ["stalled", "Stalled Runs\nEach morning the Pi opens a ticket\nfor a run idle half a day and the\nworktrees it left.", 1, 2, "check", "file-conventions"],
+            ["disk", "Disk Gate\nNo worktree starts with under 5 GB free, and each run sweeps what earlier runs left.", 1, 0, "gate"],
+            ["clock", "Delivery Clock\nPast 3/4 of the limit only delivery\nstarts, and work stops at the limit.\nUnasked tests and polish are refused.", 0, 2, "gate"]
+          ],
+          "edges": [
+            ["goal", "open", "Adds"],
+            ["open", "work", "Is worked"],
+            ["work", "met", "Lands"],
+            ["past", "goal", "Is read first", "info"],
+            ["owners", "work", "Splits", "info"],
+            ["recheck", "open", "Adds tasks", "info"],
+            ["stalled", "open", "Opens a ticket", "info"],
+            ["review", "work>met", "Sends back", "info"],
+            ["disk", "open>work", "Holds", "info"],
+            ["clock", "open>work", "Refuses", "info"]
+          ]
+        },
         {
           "until": "2026-12-24T18:40",
           "why": "Each run now refuses tests, polish and extra reviews you did not ask for, and past two hours takes only delivery, because speed is part of the goal, so the result reaches you sooner.",
@@ -6249,31 +6280,6 @@
             ["stalled", "open", "Opens a ticket", "info"],
             ["review", "work>met", "Sends back", "info"],
             ["disk", "open>work", "Holds", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-22",
-          "why": "Workers wait while the Pi is short of disk, because each run checks free space before it starts them, so a big goal cannot fill the disk and stop other routines.",
-          "nodes": [
-            ["goal", "The Owner's Goal\nA big goal is split into 3 to 7\nsub-goals, each with a check\nthat can be counted.", 0, 1],
-            ["open", "Open Sub-Goals\nTheir checks do not pass\non what has landed.", 1, 1, "stock"],
-            ["work", "Workers\nHelpers each own their files in a\nworktree of their own and work\na checklist.", 2, 1],
-            ["met", "Met or Dropped\nThe lander's recheck passes, or a\nsub-goal is dropped with a reason\nthe lander accepts.", 3, 1],
-            ["past", "Past Runs\nEach run first reads the lessons\nand what the last run's work\nled to.", 0, 0, "check", "skill-lessons"],
-            ["owners", "File Owners\nEach file has one owner at a time,\nso two workers never change it.", 2, 0, "check", "agent-coordination"],
-            ["review", "Separate Reviewer\nA reviewer who wrote none of\nthe work reads each diff and\nsends a failed task back.", 3, 0, "gate"],
-            ["recheck", "Lander Recheck\nAfter each piece lands the\nlander runs its checks again,\nand a miss becomes new tasks.", 3, 2, "check", "ship"],
-            ["stalled", "Stalled Runs\nEach morning the Pi opens a ticket\nfor a run idle half a day and the\nworktrees it left.", 1, 2, "check", "file-conventions"]
-          ],
-          "edges": [
-            ["goal", "open", "Adds"],
-            ["open", "work", "Is worked"],
-            ["work", "met", "Lands"],
-            ["past", "goal", "Is read first", "info"],
-            ["owners", "work", "Splits", "info"],
-            ["recheck", "open", "Adds tasks", "info"],
-            ["stalled", "open", "Opens a ticket", "info"],
-            ["review", "work>met", "Sends back", "info"]
           ]
         }
       ]
