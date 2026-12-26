@@ -29,7 +29,10 @@ def stamp(text):
 
 
 def is_prompt(entry):
-    if entry.get("type") != "user" or entry.get("isMeta") or entry.get("isSidechain"):
+    # A compaction summary is written as a user message stamped with the time of the turn it
+    # summarises, so counting it as a prompt dates the running turn back hours.
+    if (entry.get("type") != "user" or entry.get("isMeta") or entry.get("isSidechain")
+            or entry.get("isCompactSummary")):
         return False
     content = (entry.get("message") or {}).get("content")
     if isinstance(content, str):
@@ -78,7 +81,7 @@ def read_session(path, now):
                 last_seen = when
                 ended = (entry.get("message") or {}).get("stop_reason") == "end_turn"
             if is_prompt(entry):
-                turn = when
+                turn = when if turn is None else max(turn, when)
                 continue
             if entry.get("type") != "assistant":
                 continue
