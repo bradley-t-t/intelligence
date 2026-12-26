@@ -123,10 +123,10 @@ def caps_for(device, rows, dry, saved, now):
     counted = {}
     for key in {row_key(r) for r in rows}:
         last = saved_row(before.get(key))
-        # Recount when the dry setting changed (so the row really acts) or items wait (so an open
-        # file is retried next hour).
+        # Recount when the dry setting changed (so the row really acts), items wait (so an open
+        # file is retried next hour) or the row was over (so a repair shows within the hour).
         if last and last.get("ok") and last.get("dry") is dry and last["secs"] > SLOW_ROW and \
-                last["at"] >= since and not last.get("deferred"):
+                last["at"] >= since and not last.get("deferred") and not last.get("over"):
             counted[key] = last
     todo = [r for r in rows if row_key(r) not in counted]
     notes = []
