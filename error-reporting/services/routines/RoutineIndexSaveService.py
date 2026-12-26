@@ -245,12 +245,27 @@ def told(routines, reports, now):
     return clear, silent, failed
 
 
+def questioned(held):
+    """The owner's own words when they answered this ask with nothing but a question, such as "What?": the alert was
+    not plain enough to act on, so it is worded again and asked again rather than sent off as a fix."""
+    words = " ".join(str(held.get("words") or "").split())
+    if (held.get("answer") or "") in ("", "Fix It", "Do Nothing") or not words.endswith("?"):
+        return ""
+    answered, asked = moment(held.get("answered")), moment(held.get("asked"))
+    # An answer from before the ask now standing was to an earlier ask, which has already been asked again.
+    if held.get("answered_ask", held.get("asked")) != held.get("asked") or answered and asked and answered < asked:
+        return ""
+    return words
+
+
 def routine_alert(ident, entry, held, now):
     """The alert for a routine that is not working. The ask keeps its time while it stands, since an answer counts only
-    for the ask it was given to, and is made new when a fix the owner asked for a day ago has not worked."""
+    for the ask it was given to, and is made new when a fix the owner asked for a day ago has not worked, or at once when
+    the owner answered it with a question."""
     asked = held.get("asked")
     asked_at, answer = moment(asked) if asked else None, held.get("answer")
-    if not asked_at or answer and answer != "Do Nothing" and now - asked_at > datetime.timedelta(hours=ASK_AGAIN_HOURS):
+    if not asked_at or questioned(held) or answer and answer != "Do Nothing" \
+            and now - asked_at > datetime.timedelta(hours=ASK_AGAIN_HOURS):
         asked = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     return {"system": ident, "by": "routine-alerts", "routine": ident, "problem": entry["title"], "harm": entry["issue"],
             "needs": "Choose Fix It, or say how you want it handled.",
@@ -285,7 +300,12 @@ def live_pass(state, now):
             found["stale|%s|%s|%s" % (routine["id"], since, today)] = {**routine, "no_clean_run_since": since}
         else:
             found[finding(routine)] = routine
-    judge = {routine["id"]: routine for name, routine in found.items() if name not in verdicts}
+    # An alert the owner answered with a question is judged and worded again, with the question in front of the session.
+    asked_back = {ident.removeprefix(ROUTINE): questioned(alert) for ident, alert in held.items() if questioned(alert)}
+    verdicts = {name: verdict for name, verdict in verdicts.items()
+                if not (name in found and found[name]["id"] in asked_back)}
+    judge = {routine["id"]: dict(routine, owner_asked=asked_back[routine["id"]]) if routine["id"] in asked_back else routine
+             for name, routine in found.items() if name not in verdicts}
     named = {routine["id"]: verdicts[name] for name, routine in found.items() if verdicts.get(name)}
     named.update(silent)
     want.update({ROUTINE + ident: routine_alert(ident, entry, held.get(ROUTINE + ident) or {}, now)
