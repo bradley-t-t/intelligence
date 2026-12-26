@@ -29,7 +29,7 @@ Sort each ask it lists, the way "What it learns" below says, until it reads 0. T
 
 Then read `lessons.md` beside this file and apply every line.
 
-Read "The standard" in `~/.claude/skills/conventions/SKILL.md` before writing any file. Every file a redesign creates, moves or renames follows it, the sample versions included: its layer and domain folder, its name and suffix, its comments, and MD files only in the top `agents/` folder. Only the standard applies: don't run `/conventions`, and leave files the redesign doesn't touch where they are.
+Read "The standard" in `~/.claude/skills/conventions/SKILL.md` before writing any file. Every file a redesign creates, moves or renames follows it, the sample versions included: its layer and domain folder, its name and suffix, its comments, and MD files only in the top `.agents/` folder. Only the standard applies: don't run `/conventions`, and leave files the redesign doesn't touch where they are.
 
 Work in a worktree on a branch of its own off fresh `main`. Check that no other session is changing the same site. The run folder is `~/.claude/state/redesign/<repo>/`; `<repo>` is the repository's name on GitHub. The photographs, brief and rules go there, never in the repo. Before anything else, write `pages.md` there: the start time, then each page I asked to be redesigned, one route a line, or every route when I named none. If it already holds a run with no line in `runs.md`, carry on from what it has. A folder with a line there belongs to a site being redesigned again: read its `rules.md` first, because it holds what I have asked for on that site since.
 
