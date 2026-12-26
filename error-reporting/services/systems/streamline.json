@@ -300,6 +300,76 @@
       "starts": "Five hook lines in the Claude settings on both Macs, the Pi and the PC, each pointing at a file that is there.",
       "saw": "Its log on December 24 holds turns sent back on the Mac mini and the Pi, and it last ran that evening on all four computers.",
       "on": "2026-12-24"
+    },
+    "local-repos": {
+      "finding": "used",
+      "why": "It has run every hour since it was put on the schedule on December 24, and nothing is left on a computer that GitHub lacks.",
+      "starts": "A line on the Pi's schedule at 17 past each hour, still there.",
+      "saw": "24 clean runs in 24 hours. The newest counts 20 stored repositories and none on either Mac or the PC.",
+      "on": "2026-12-25"
+    },
+    "session-names": {
+      "finding": "used",
+      "why": "The hook checks every chat in the app and sends back a name that breaks the style. The three chats left with a bad name were stopped by the owner before their first turn ended.",
+      "starts": "Lines in the Claude settings for each prompt, each end of a turn and each new session. They are there on the Mac mini, the Pi and the PC. The MacBook was asleep.",
+      "saw": "Of 143 chats in ten days, 138 were renamed by the session. Five turns were refused for a bad name since December 22, and each of those was fixed.",
+      "on": "2026-12-25"
+    },
+    "rules-and-memory": {
+      "finding": "used",
+      "why": "The weekly prune ran in its week, and it ran again on its own when one folder went a note over its cap.",
+      "starts": "Three lines on the Pi's schedule and the hourly sync, all still there.",
+      "saw": "The week's prune was done by December 21, and it pruned again on December 24. On December 25 every folder was under its cap and the rules file held 210 lines of the 250 allowed on the Mac mini.",
+      "on": "2026-12-25"
+    },
+    "website-redesigns": {
+      "finding": "used",
+      "why": "All four redesigns asked for since December 23 went through the skill.",
+      "starts": "The skill's description, which matches how the owner asks, and a hook at the end of each turn.",
+      "saw": "Two of the four sites are live with their choices written down, and two have versions waiting on the owner. No later change of design was asked for on a finished site, so the lessons hook had nothing to save.",
+      "on": "2026-12-25"
+    },
+    "locust": {
+      "finding": "bypassed",
+      "why": "Systemizer's own runs on the Mac mini start without the mark that tells the hook a routine is running, so their long reading stays on Claude. The fix is in a hook, which this check may not change, so it has a ticket.",
+      "starts": "A hook in the Claude settings that looks for a routine's mark in the prompt, and the skill when the owner asks. Both are there, and routines on the Pi still set it off.",
+      "saw": "The Pi's routines handed it 23 reads on December 25. The chart review handed over 72 while it ran on the Pi and none since it moved. Nine such runs kept 74 long outputs to themselves.",
+      "on": "2026-12-25"
+    },
+    "agent-coordination": {
+      "finding": "used",
+      "why": "Sessions looked at who else was working before they landed anything, and the hooks refused guessed waits.",
+      "starts": "Rules in the Claude instructions that every session reads, two hooks, the ship steps and a daily count on the Pi. All still point at it.",
+      "saw": "Of 91 sessions that landed work in six days, 84 listed the other agents and 6 more read the open worktrees or pull requests. The last one only merged a pull request it was handed. 62 waits were refused in a week.",
+      "on": "2026-12-25"
+    },
+    "sunday-deploy": {
+      "finding": "used",
+      "why": "Each merge was picked up within minutes, and a build that failed its checks was put back.",
+      "starts": "A line on the Pi's schedule every minute, still there.",
+      "saw": "The newest merge landed at 8:08 PM on December 25 and was on the Pi at 8:09 PM, with no change to the server's own code. Two failed deploys on December 22 and 24 went back to the last good release and got tickets.",
+      "on": "2026-12-25"
+    },
+    "sunday-live-push": {
+      "finding": "used",
+      "why": "The picture stayed current while the MacBook was awake, and the Pi read the Mac mini itself once it slept.",
+      "starts": "A launch agent on the MacBook and a line on the Pi's schedule every minute. The Pi's line is there. The MacBook was asleep, so its agent was judged by the pushes it sent.",
+      "saw": "About 1,440 looks a day. After the MacBook went to sleep on December 25 the Pi refreshed the calendar and mail about every four minutes.",
+      "on": "2026-12-25"
+    },
+    "sunday-answers": {
+      "finding": "used",
+      "why": "Questions asked aloud were answered and timed, and the hourly audit ran every hour. Some answers are slower than the goal, which has tickets of its own.",
+      "starts": "A service on the Pi that listens all the time, with an hourly audit and a two minute pickup on the schedule. All are running.",
+      "saw": "Two questions were timed on December 25, with a first sound at 2.9 and 3.6 seconds. The audit ran 24 times a day and the pickup 720.",
+      "on": "2026-12-25"
+    },
+    "file-conventions": {
+      "finding": "used",
+      "why": "Each way in ran when it should have, and what it found was fixed.",
+      "starts": "The shared check on each pull request and a hook on new files. On the Pi, a weekly recount, a daily look for stalled runs and an hourly count of the Claude folders. All still point at it.",
+      "saw": "The recount of December 23 opened six tickets, all closed. Nine stalled worktrees were ticketed on December 25 and closed. The newest folder count found 0 breaks on three computers.",
+      "on": "2026-12-25"
     }
   },
   "loops": {
