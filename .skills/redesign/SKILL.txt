@@ -1,6 +1,6 @@
 ---
 name: redesign
-description: Redesign an existing website from its codebase - work out what the site is for, build two or three working versions of its main one or two pages, stop once to show me them side by side and ask which way to go, then redesign every other page to match my answer without asking again, prove nothing broke, and put it live. Use on /redesign, or "redesign this site", "re-layout", "reimagine this website", "give this site a new look", "make this site better", "this site looks dated". Not for one small visual fix, or a site with no code yet.
+description: Redesign an existing website from its codebase - work out what the site is for, build two or three working versions of its main one or two pages (or of the one part I name, such as the nav bar, footer or a form), stop once to show me them side by side and ask which way to go, then redesign every other page to match my answer without asking again, prove nothing broke, and put it live. Use on /redesign, or "redesign this site", "re-layout", "reimagine this website", "give this site a new look", "make this site better", "this site looks dated". Not for one small visual fix, or a site with no code yet.
 argument-hint: "[repo or site] [what I already know I want] [just pick | check with me on every page | plan only] | review <file or url>"
 ---
 
@@ -31,7 +31,7 @@ Then read `lessons.md` beside this file and apply every line.
 
 Read "The standard" in `~/.claude/skills/conventions/SKILL.md` before writing any file. Every file a redesign creates, moves or renames follows it, the sample versions included: its layer and domain folder, its name and suffix, its comments, and MD files only in the top `.agents/` folder. Only the standard applies: don't run `/conventions`, and leave files the redesign doesn't touch where they are.
 
-Work in a worktree on a branch of its own off fresh `main`. Check that no other session is changing the same site. The run folder is `~/.claude/state/redesign/<repo>/`; `<repo>` is the repository's name on GitHub. The photographs, brief and rules go there, never in the repo. Before anything else, write `pages.md` there: the start time, then each page I asked to be redesigned, one route a line, or every route when I named none. If it already holds a run with no line in `runs.md`, carry on from what it has. A folder with a line there belongs to a site being redesigned again: read its `rules.md` first, because it holds what I have asked for on that site since.
+Work in a worktree on a branch of its own off fresh `main`. Check that no other session is changing the same site. The run folder is `~/.claude/state/redesign/<repo>/`; `<repo>` is the repository's name on GitHub. The photographs, brief and rules go there, never in the repo. Before anything else, write `pages.md` there: the start time, then each page I asked to be redesigned, one route a line, or every route when I named none. When I name one part of the site (the nav bar, the footer, a form), the run is part-scoped: `pages.md` holds `Scope: <part> | <CSS selector>` and then every route the part appears on, and from there on only that part changes and only that part is boarded. The pages around it stay as they are. If it already holds a run with no line in `runs.md`, carry on from what it has. A folder with a line there belongs to a site being redesigned again: read its `rules.md` first, because it holds what I have asked for on that site since.
 
 Start the site locally. Photograph the local site, not the live one, so the visits stay out of its analytics:
 
@@ -41,6 +41,8 @@ node $C start <run folder>                      # right after pages.md: the cloc
 node $C links <run folder> http://localhost:<port>
 node $C shoot <run folder> before --base http://localhost:<port> --routes /,/about,...
 ```
+
+In a part-scoped run add `--part '<selector>'` to every `shoot`: the board picture becomes that part alone on each route, and `<route>-<size>-page.jpg` keeps the whole page it sits on for the review.
 
 Take the route list from the code's router and the sitemap as well as `links`, because a page nothing links to is still a page. For many pages built from one template, shoot three: the shortest, the longest and a typical one.
 
@@ -70,6 +72,7 @@ Pick the one or two pages that matter most, usually the home page and the page t
 - At least one version opens on something true about this business that no other company could use, drawn from its own facts (a real map, its rates, its sites), before any photograph or menu. I have picked that version every time; recommend it unless something on the page speaks against it.
 - Include the header, the footer and one inner section, because every other page will inherit them.
 - Shoot each version, and put each through "Review a design" below before I see it.
+- In a part-scoped run the versions are versions of that part only, built in place on its real pages; the header, footer and inner section line above does not apply, and nothing outside the part changes. Before building, list what each route the part sits on already shows (a map, a phone number, a menu, a form), and give no version anything on that list.
 
 ## 4. Stop, show and ask
 
@@ -79,7 +82,7 @@ This is the one stop. Write `notes.json` as `{"a": {"name": "A: <name>", "line":
 node $C board <run folder> before a b --routes /,/services
 ```
 
-Open `board.html` for me and send it with SendUserFile. Keep the versions running and link each one, so I can click around in them. Then show the brief and ask with AskUserQuestion, up to four questions in the one go. Where that tool is missing, end the turn on the questions.
+In a part-scoped run every label is shot with `--part`, so the board shows the part and nothing else. Open `board.html` for me and send it with SendUserFile. Keep the versions running and link each one, so I can click around in them. Then show the brief and ask with AskUserQuestion, up to four questions in the one go. Where that tool is missing, end the turn on the questions.
 
 - The first question is always which version to take, with your recommendation first and why. I can mix them.
 - The others are only choices that change the rest of the site and that I can see: before against after, or one option against another, each on the board. Navigation, how dense pages are, and merging two pages are typical. Shoot and board a comparison for each one.
@@ -99,7 +102,7 @@ Start the clock: `node $C budget <run folder>` writes `budget.json` there, 3 hou
 
 ## 6. Autopilot
 
-No more questions. A page that needs something `rules.md` doesn't cover gets the closest fit to what I chose; add it to `rules.md` so the next page matches, and list it at the end.
+No more questions. In a part-scoped run the work is the chosen part on every route in `pages.md`, and no other page or element changes. A page that needs something `rules.md` doesn't cover gets the closest fit to what I chose; add it to `rules.md` so the next page matches, and list it at the end.
 
 1. The colors, type and spacing as shared values, then the shared components, then the pages, most visited first.
 2. As soon as `rules.md` is written, give separate pages to helper agents at the same time, each with the brief, `rules.md`, the photographs of the chosen pages, the files it alone owns, and the order to read "The standard" in `~/.claude/skills/conventions/SKILL.md` first and follow it. The same small edit across many files goes to `/locust`.
@@ -145,7 +148,7 @@ Report the live address, what I chose, the calls you made that I would want to k
 
 Any visual made for me (a mockup, a sheet, a screen, a page, a board) passes this before I see it, inside a redesign run or on its own:
 
-1. Render it at full size, at 1440 wide and at 390 wide for anything that runs in a browser, and screenshot it (`node ~/.claude/skills/redesign/RedesignCheckService.mjs shoot` for a site; headless Chrome `--screenshot` for one file). The screenshots go in `~/.claude/state/redesign/<repo>/` inside a redesign run, and in `~/.claude/state/redesign/review-<name>/` for a review on its own, and stay there: disk upkeep keeps the newest five folders in `~/.claude/state/redesign/` and reports any other folder in `~/.claude/state/`.
+1. Render it at full size, and for a part (a nav bar, a footer, a form) also the whole page it sits on, at 1440 wide and at 390 wide for anything that runs in a browser, and screenshot it (`node ~/.claude/skills/redesign/RedesignCheckService.mjs shoot` for a site; headless Chrome `--screenshot` for one file). The screenshots go in `~/.claude/state/redesign/<repo>/` inside a redesign run, and in `~/.claude/state/redesign/review-<name>/` for a review on its own, and stay there: disk upkeep keeps the newest five folders in `~/.claude/state/redesign/` and reports any other folder in `~/.claude/state/`.
 2. A fresh agent that did not make it gets the screenshots and this bar, and scores each line pass or fail with the place it saw:
    - High fidelity: finished type, spacing and alignment, nothing that reads as a wireframe or placeholder.
    - Real components and one real icon library, no hand-drawn stand-ins and no emoji.
@@ -155,6 +158,7 @@ Any visual made for me (a mockup, a sheet, a screen, a page, a board) passes thi
    - Color: every accent comes from the business's own logo or brand, never one picked for the redesign.
    - Recognised marks: wherever it names Google, BBB, Facebook, Instagram, Yelp or a similar service, it shows that service's real logo from the icon library, not a text link.
    - Labels: navigation items and buttons in Title Case.
+   - No repeats: seen in place on every page it sits on (the `-page.jpg` pictures in a part-scoped run), it adds no feature, link or block that page already shows: two maps, two phone numbers, two copies of one menu.
 3. Fix every fail and score again until every line passes. Show me the visual with the screenshot path and the passing score.
 
 ## What it learns
