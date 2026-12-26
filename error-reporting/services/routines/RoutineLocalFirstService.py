@@ -37,10 +37,10 @@ LEDGER = HOME + "/routine-usage/local-first.jsonl"
 LEDGER_LINES = 6000
 TRIES = HOME + "/routine-logs/local-first"
 LOCUST = HOME + "/.claude/skills/locust/LocustService.py"
-# A local try gets this long, or this share of the time left before ROUTINE_DEADLINE_EPOCH, so Claude still
-# has most of the run's time when it takes over.
-LOCAL_SECONDS = int(os.environ.get("LOCAL_FIRST_SECONDS", "900"))
-LOCAL_SHARE = 0.4
+# A local try gets this long, which routine-run.py sets and each run script adds to its own limit. A run with a
+# ROUTINE_DEADLINE_EPOCH keeps at least CLAUDE_SECONDS of what is left for Claude to take over in.
+LOCAL_SECONDS = int(os.environ.get("LOCAL_FIRST_SECONDS", "3600"))
+CLAUDE_SECONDS = 1800
 LOCAL_FLOOR = 120
 # Loading the model on a PC that is on takes about two and a half minutes; one that is off fails its SSH in seconds.
 READY_SECONDS = 300
@@ -211,7 +211,7 @@ def main():
     deadline = os.environ.get("ROUTINE_DEADLINE_EPOCH")
     seconds = LOCAL_SECONDS
     if deadline and deadline.isdigit():
-        seconds = max(LOCAL_FLOOR, min(LOCAL_SECONDS, int(LOCAL_SHARE * (int(deadline) - time.time()))))
+        seconds = max(LOCAL_FLOOR, min(LOCAL_SECONDS, int(int(deadline) - time.time() - CLAUDE_SECONDS)))
     env = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY")}
     env.update({
         "ANTHROPIC_BASE_URL": "http://127.0.0.1:%d/inference" % model.port,
