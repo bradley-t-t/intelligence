@@ -5862,13 +5862,13 @@
       "name": "Sunday House Climate",
       "project": "Sunday",
       "goal": "Keep the house at the temperatures its owner chose for when someone is home, when someone is on the way and when nobody is there, without anyone touching a thermostat.",
-      "stock": "A wrong setting is a thermostat that is not on the temperatures chosen for who is home, counted from the last time that changed or, downstairs, from 6 PM. A temperature someone set by hand since then is not one. The system wants none.",
+      "stock": "A wrong setting is a thermostat that is not on the temperatures chosen for who is home, counted from the last time that changed or, downstairs, from 6 PM. A temperature someone set by hand since then, or asked Sunday for that day, is not one. The system wants none.",
       "keep": "low",
-      "files": ["sunday:devices/services/presences/PresenceService.py", "sunday:devices/services/presences/FindMyReaderService.swift", "sunday:devices/services/thermostats/SensiService.py", "sunday:ops/sunday-device-check.py", "pi:~/.config/owner/presence.json", "pi:~/sunday-devices/state/presence.json (made by a run)", "pi:~/sunday-devices/state/towns.json (made by a run)"],
+      "files": ["sunday:devices/services/presences/PresenceService.py", "sunday:devices/services/presences/FindMyReaderService.swift", "sunday:devices/services/thermostats/SensiService.py", "sunday:devices/services/devices/DeviceService.py", "sunday:ops/sunday-device-check.py", "pi:~/.config/owner/presence.json", "pi:~/sunday-devices/state/presence.json (made by a run)", "pi:~/sunday-devices/state/towns.json (made by a run)", "pi:~/sunday-devices/state/asked.json (made by a run)"],
       "checked": "2026-12-25",
       "now": {
         "nodes": [
-          ["moves", "Comings and Goings\nSomeone comes or goes, or it is 6 PM\nwith someone home or on the way.", 0, 0],
+          ["moves", "Comings and Goings\nSomeone comes or goes, or it is 6 PM\nwith someone home or on the way and\nno temperature asked downstairs today.", 0, 0],
           ["wrong", "Wrong Settings\nEach is a thermostat not set\nfor who is home now.", 0, 1, "stock"],
           ["set", "Thermostats Set\nThe device manager sets each one\nand turns its own schedule off.", 0, 2, "part", "sunday-devices"],
           ["read", "Phone Reading\nEvery 3 to 9 minutes it reads how far each phone is from home and decides who is home.", 1, 1, "check"],
@@ -5888,6 +5888,29 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-26T03:00",
+          "why": "A temperature you ask Sunday for today now stands through the 6 PM reset, because that reset undid a request made that afternoon, so you no longer ask twice.",
+          "nodes": [
+            ["moves", "Comings and Goings\nSomeone comes or goes, or it is 6 PM\nwith someone home or on the way.", 0, 0],
+            ["wrong", "Wrong Settings\nEach is a thermostat not set\nfor who is home now.", 0, 1, "stock"],
+            ["set", "Thermostats Set\nThe device manager sets each one\nand turns its own schedule off.", 0, 2, "part", "sunday-devices"],
+            ["read", "Phone Reading\nEvery 3 to 9 minutes it reads how far each phone is from home and decides who is home.", 1, 1, "check"],
+            ["retry", "Set Again\nA thermostat that has not shown its new setting is set again every 3 minutes.", 1, 2, "check"],
+            ["lost", "Unplaced Phone\nAn hour of not knowing who is home counts as home and is raised. A phone not placed for a day is raised too.", 1, 1, "check"],
+            ["watch", "Device Check\nIt runs the reading every 3 minutes, and a fault that lasts 15 minutes opens a ticket.", 1, 1, "check", "sunday-machine-health"],
+            ["point", "Home Point Check\nNo thermostat is set while the saved home point is over 0.3 miles from the house's address.", 2, 2, "gate"]
+          ],
+          "edges": [
+            ["moves", "wrong", "Adds"],
+            ["wrong", "set", "Is set right"],
+            ["read", "wrong", "Finds them", "info"],
+            ["lost", "wrong", "Sets it as home", "info"],
+            ["watch", "wrong", "Runs the reading", "info"],
+            ["retry", "set", "Tries again", "info"],
+            ["point", "wrong>set", "Refuses", "info"]
+          ]
+        },
         {
           "until": "2026-12-23T22:00",
           "why": "Nothing is set while the saved home point is too far from your address, because a wrong point can read you as away, so the house no longer changes while you are in it.",
