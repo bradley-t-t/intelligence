@@ -22,6 +22,11 @@ ROOT = Path(os.environ.get("LOCAL_REPOS", str(Path.home() / "repos")))
 PROBE = Path(__file__).resolve().with_name("LocalRepoProbeService.py")
 STATE, GONE = ROOT / "state.json", ROOT / "gone.txt"
 COMPUTERS = ("trenton-mini", "trenton-mac", "trentons-desktop")
+# The Pi holds the store and the routines' own working clones, so only what the owner retired is taken off it,
+# from wherever it sits in the home folder: a retired clone left in a routine's work folder is still a copy.
+PI = "sunday"
+# ~/Archives holds what a removal packed on purpose, which the owner's notes name as the copy to look in.
+PI_KEPT = (ROOT, Path.home() / "Archives")
 DAY = 86400
 LOOK_EVERY = 20 * 3600
 IDLE_DAYS = 3
@@ -230,6 +235,26 @@ def look(host, state, seen, gone, now, dry):
     return done, wrong, left
 
 
+def pi_retired(gone, dry):
+    """Deletes each clone of a retired repository on the Pi outside ~/repos and ~/Archives. Nothing else on the Pi
+    is moved."""
+    got = on(PI, "list")
+    if got.returncode:
+        return ["the Pi could not be read for retired clones: %s" % said(got)]
+    notes = []
+    for repo in json.loads(got.stdout):
+        path = Path(repo["path"])
+        if any(path == kept or kept in path.parents for kept in PI_KEPT) or not is_retired(repo, gone):
+            continue
+        if dry:
+            notes.append("would delete %s:%s, retired" % (PI, repo["path"]))
+            continue
+        done = on(PI, "remove", repo["path"], "gone")
+        notes.append(("deleted %s:%s, retired" % (PI, repo["path"])) if done.returncode == 0
+                     else "%s:%s: %s" % (PI, repo["path"], said(done)))
+    return notes
+
+
 def main(args):
     dry, now = "--dry-run" in args, time.time()
     state = {"looked": {}, "left": {}, "missing": {}, "saved": {}, "wrong": {}}
@@ -248,6 +273,7 @@ def main(args):
         notes += done
         state["looked"][host] = int(now)
     notes += clear_stored(gone, dry)
+    notes += pi_retired(gone, dry)
     if not dry:
         write(STATE, json.dumps(state, indent=1, sort_keys=True) + "\n")
     print(time.strftime("%Y-%m-%dT%H:%M:%S"), "stored %d, still on a computer: %s" % (
