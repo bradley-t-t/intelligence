@@ -237,11 +237,11 @@ def look(host, state, seen, gone, now, dry):
 
 def pi_retired(gone, dry):
     """Deletes each clone of a retired repository on the Pi outside ~/repos and ~/Archives. Nothing else on the Pi
-    is moved."""
+    is moved. Gives the notes, and what could not be done, which the status line raises."""
     got = on(PI, "list")
     if got.returncode:
-        return ["the Pi could not be read for retired clones: %s" % said(got)]
-    notes = []
+        return [], ["the Pi could not be read for retired clones: %s" % said(got)]
+    notes, failed = [], []
     for repo in json.loads(got.stdout):
         path = Path(repo["path"])
         if any(path == kept or kept in path.parents for kept in PI_KEPT) or not is_retired(repo, gone):
@@ -250,9 +250,11 @@ def pi_retired(gone, dry):
             notes.append("would delete %s:%s, retired" % (PI, repo["path"]))
             continue
         done = on(PI, "remove", repo["path"], "gone")
-        notes.append(("deleted %s:%s, retired" % (PI, repo["path"])) if done.returncode == 0
-                     else "%s:%s: %s" % (PI, repo["path"], said(done)))
-    return notes
+        if done.returncode == 0:
+            notes.append("deleted %s:%s, retired" % (PI, repo["path"]))
+        else:
+            failed.append("retired %s:%s could not be deleted: %s" % (PI, repo["path"], said(done)))
+    return notes, failed
 
 
 def main(args):
@@ -273,14 +275,15 @@ def main(args):
         notes += done
         state["looked"][host] = int(now)
     notes += clear_stored(gone, dry)
-    notes += pi_retired(gone, dry)
+    done, failed = pi_retired(gone, dry)
+    notes += done + failed
     if not dry:
         write(STATE, json.dumps(state, indent=1, sort_keys=True) + "\n")
     print(time.strftime("%Y-%m-%dT%H:%M:%S"), "stored %d, still on a computer: %s" % (
         len(list(ROOT.glob("*.git"))), ", ".join("%s %d" % pair for pair in sorted(state["left"].items())) or "none"))
     for note in notes:
         print("  " + note)
-    raised = [line for found in state["wrong"].values() for line in found]
+    raised = [line for found in state["wrong"].values() for line in found] + failed
     raised += ["%s has not answered for %d days" % (host, (now - at) // DAY)
                for host, at in state["looked"].items() if now - at > UNSEEN_DAYS * DAY]
     print("ROUTINE-STATUS: " + ("attention " + "; ".join(raised) if raised else "ok"))

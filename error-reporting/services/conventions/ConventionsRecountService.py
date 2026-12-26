@@ -20,6 +20,8 @@ CLONES = HOME / "repos"
 # Repos with no copy on GitHub live here as <name>.git and are named under the first owner.
 BARE = Path.home() / "repos"
 RECORD = Path.home() / "routine-logs" / "conventions-recount.json"
+# Local Repositories names each retired repository here, one per line.
+GONE = BARE / "gone.txt"
 CHECKER = Path.home() / ".claude" / "skills" / "conventions" / "CheckerRunService.mjs"
 OWNERS = ["bradley-t-t", "TaylorURL"]
 SETTINGS = ".conventions/conventions.json"  # where a repo keeps its settings
@@ -67,7 +69,17 @@ def bare_repos(listed):
     found = {"%s/%s" % (OWNERS[0], p.name.removesuffix(".git")) for p in BARE.glob("*.git") if p.is_dir()}
     if not found and not known:
         raise Unreadable("no bare repo was found in %s" % BARE)
-    return sorted((found | set(known)) - set(listed))
+    return sorted(repo for repo in (found | set(known)) - set(listed) if not retired(repo))
+
+
+def retired(repo):
+    """A repo Local Repositories retired is named in GONE, as owner/name or as its folder name, and is deleted on purpose."""
+    try:
+        text = GONE.read_text()
+    except FileNotFoundError:
+        return False
+    gone = {line.split("#")[0].strip().lower() for line in text.splitlines()} - {""}
+    return repo.lower() in gone or repo.split("/")[-1].lower() in gone
 
 
 def set_aside():
