@@ -18,6 +18,9 @@ FIELDS = ("id", "trigger_id", "cron", "prompt", "read_at")
 NEEDED = ("id", "prompt", "read_at")
 # A routine follows a handful of tabs at most; more than this is a document pasted in by mistake.
 MOST_TABS = 12
+# The mark a cut copy carries. Nothing cuts a tab any more, so a copy holding it is an old one passed on
+# again rather than the tab read in full, and filing it would keep the readers judging cut instructions.
+CUT_MARK = re.compile(r"\[cut by [\w.-]+ at \d+ characters\]")
 WHEN = re.compile(r"\A\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?(\.\d+)?(Z|[+-]\d{2}:?\d{2})?\Z")
 
 
@@ -47,6 +50,9 @@ def tabs_of(given):
     for number, tab in enumerate(tabs, 1):
         if not isinstance(tab, dict) or not tab.get("name"):
             sys.exit("routine-prompt: tab %d has no name" % number)
+        if CUT_MARK.search(text(tab.get("text", ""), "tab %d text" % number)):
+            sys.exit("routine-prompt: the %s tab is a cut copy; read the tab in full again and file that"
+                     % tab["name"])
         filed.append({"name": text(tab["name"], "tab %d name" % number)[:200],
                       "text": text(tab.get("text", ""), "tab %d text" % number),
                       "read_at": time_text(tab.get("read_at") or given["read_at"],

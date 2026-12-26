@@ -4,11 +4,20 @@ work nobody landed, often gone stale against main. Each gets one `tooling` issue
 or closes it as superseded a day before Job Watch's three-day look would; the issue closes itself once the pull
 request is no longer open."""
 import datetime
+import os
 import subprocess
 import sys
 import time
 
 import owner_config
+
+# Repositories under the owner's organisations that belong to someone else, by the one personal repos list in the
+# conventions skill, which Repo Upkeep reads too. The old name is read where the hourly sync has not brought the new one.
+sys.path.insert(0, os.path.join(os.path.expanduser("~"), ".claude", "skills", "conventions"))
+try:
+    from PersonalReposService import not_his  # noqa: E402
+except ModuleNotFoundError:
+    from personal_repos import not_his  # noqa: E402
 
 # Job Watch's `ship` look raises a pull request open three days, so this asks a day sooner.
 DAYS = 2
@@ -27,7 +36,8 @@ def open_prs(gh_json):
     words = [w for owner in owner_config.get("github.owners") or [] for w in ("--owner", owner)]
     found = gh_json("search", "prs", "--state", "open", "--limit", "100",
                     "--json", "repository,number,createdAt,author,title,url", *words) or []
-    return [p for p in found if "[bot]" not in p["author"]["login"] and age(p["createdAt"]) > DAYS * 86400]
+    return [p for p in found if "[bot]" not in p["author"]["login"] and age(p["createdAt"]) > DAYS * 86400
+            and not not_his(p["repository"]["nameWithOwner"])]
 
 
 def waiting_prs(run, gh_json, dry, state):

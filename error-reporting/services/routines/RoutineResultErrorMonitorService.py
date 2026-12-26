@@ -11,7 +11,7 @@ HOME = os.path.expanduser("~")
 WINDOW = datetime.timedelta(hours=24)
 ERROR_LABELS = "label:auto-report,maintenance,tooling"
 # A claimable ticket the monitor has not picked up this long after it was opened is waiting.
-WAITING_HOURS = 3
+WAITING_HOURS = 4
 # A claim older than this belongs to no live run (only one turn runs at a time).
 DEAD_CLAIM_MINUTES = 90
 # A parked ticket's re-check is late once it is this long past the time TicketRecheckService.py says it is due.
@@ -35,7 +35,7 @@ def moment(text):
 
 def error_monitor(now):
     """Due is every error, maintenance and tooling ticket that is open now or was closed in the last 24 hours.
-    A ticket is not met when it waits: claimable and unclaimed more than 3 hours after it was opened, claimed by
+    A ticket is not met when it waits: claimable and unclaimed more than 4 hours after it was opened, claimed by
     a run that died (no update for 90 minutes), parked with its re-check more than 2 hours past due, or stalled, handed off or exhausted for longer than STALL_HOURS. A ticket closed as not planned without naming the ticket it
     duplicates is not met
     either, since closing work unworked is not working it; a `no-defect` close is the error prompt's own ending

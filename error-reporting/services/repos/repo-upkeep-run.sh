@@ -143,8 +143,9 @@ fi
 
 MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
 LIMIT=3600
-# The local model's try comes first and has its own time (routine-run.py), so Claude's share stays whole.
-[ "${LOCAL_FIRST:-}" = off ] || LIMIT=$((LIMIT + ${LOCAL_FIRST_SECONDS:-0}))
+# The local model's wait and try come first and have their own time (routine-run.py); Claude keeps this limit.
+export ROUTINE_CLAUDE_SECONDS=$LIMIT
+[ "${LOCAL_FIRST:-}" = off ] || LIMIT=$((LIMIT + ${LOCAL_FIRST_ROOM:-0}))
 START_EPOCH=$(date +%s)
 export ROUTINE_LIMIT="$LIMIT"
 export ROUTINE_START_EPOCH="$START_EPOCH"

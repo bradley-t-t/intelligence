@@ -193,7 +193,7 @@
       "stock": "Unlanded work is every branch and open pull request whose changes are not on main yet. The system tries to get it to zero.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/ship/", "~/.claude/skills/ship/SKILL.md", "TaylorURL/.github:ship/", "pi:crontab ship-watch", "pi:crontab ship-janitor", "intelligence:error-reporting/services/jobs/JobWatchService.py", "intelligence:error-reporting/constants/jobs/JobWatchConfig.py", "intelligence:error-reporting/models/jobs/JobWatchCron.py", "intelligence:error-reporting/services/jobs/JobWatchFeedService.py", "intelligence:error-reporting/services/jobs/JobWatchGitHubService.py", "intelligence:error-reporting/services/jobs/JobWatchInstallService.py", "intelligence:error-reporting/services/jobs/JobWatchPgCronService.py", "intelligence:error-reporting/services/jobs/JobWatchReadService.py", "intelligence:error-reporting/services/jobs/JobWatchSiteService.py", "intelligence:error-reporting/services/jobs/JobWatchSpeedService.py", "intelligence:error-reporting/services/jobs/JobWatchTicketService.py", "intelligence:error-reporting/services/jobs/JobWatchVercelService.py", "intelligence:error-reporting/utils/jobs/JobWatchTextUtility.py", "intelligence:error-reporting/services/routines/RoutineReviewService.py", "intelligence:error-reporting/services/routines/RoutineReviewCloudService.py", "intelligence:error-reporting/services/routines/RoutineReviewCountService.py", "intelligence:error-reporting/services/routines/RoutineReviewGuardService.py", "intelligence:error-reporting/services/routines/RoutineReviewLedgerService.py", "intelligence:error-reporting/services/routines/RoutineReviewLessonService.py", "intelligence:error-reporting/services/routines/RoutineReviewOpenService.py", "intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py", "intelligence:error-reporting/services/routines/RoutineReviewStateService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/services/routines/RoutineReviewVerdictService.py", "~/.claude/hooks/git-commit-guard.sh", "~/.config/git/hooks/"],
-      "checked": "2026-12-24",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["stranded", "Branches With No Pull Request\nRepo Upkeep deletes a dead\none or reports it to the\nowner once, and raises any\nthat nobody holds.", 0, 0, "check", "repo-upkeep"],
@@ -363,7 +363,7 @@
       "stock": "An open problem is a routine run that failed, stopped partway or never started, and has not had a clean run since. A run skipped while one shared cause holds is not a problem of its own; that cause is the one problem. The system tries to keep this at zero.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/routines/RoutineRunService.py", "intelligence:error-reporting/services/routines/RoutineRunOutputService.py", "intelligence:error-reporting/services/routines/RoutineRunReportService.py", "intelligence:error-reporting/services/routines/RoutineSharedHoldService.py", "intelligence:error-reporting/services/routines/RoutineLedgerService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogCoverageService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogDeliverService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogGarminService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogLiveService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogMacService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogMissedService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogRecordService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogSweepService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogTimerService.py", "intelligence:error-reporting/services/routines/RoutineDeliverService.py", "intelligence:error-reporting/constants/routines/RoutineDeliverConfig.py", "intelligence:error-reporting/services/routines/RoutineDeliverRepairQueueService.py", "intelligence:error-reporting/services/routines/RoutineDeliverRepairRecordService.py", "intelligence:error-reporting/services/routines/RoutineDeliverRepairReportService.py", "intelligence:error-reporting/services/routines/RoutineDeliverSharedCauseService.py", "intelligence:error-reporting/services/routines/RoutineDeliverTicketCloseService.py", "intelligence:error-reporting/services/routines/RoutineDeliverTicketFilingService.py", "intelligence:error-reporting/services/routines/RoutineDeliverTicketQueueService.py", "intelligence:error-reporting/services/routines/RoutineDeliverTicketRecordService.py", "intelligence:error-reporting/services/routines/RoutineDeliverTicketSweepService.py", "intelligence:error-reporting/services/routines/RoutineDeliverVerdictService.py", "intelligence:error-reporting/utils/routines/RoutineDeliverComplaintUtility.py", "intelligence:error-reporting/utils/routines/RoutineDeliverProseUtility.py", "intelligence:error-reporting/services/routines/routine-repair.sh", "intelligence:error-reporting/services/routines/routine-repair-sweep.sh", "intelligence:error-reporting/constants/routines/routine-repair.prompt.txt", "intelligence:error-reporting/services/routines/RoutineNoteService.py", "intelligence:error-reporting/services/routines/RoutinePromptService.py", "pi:~/offbox-watch/prompts/", "intelligence:error-reporting/services/routines/RoutineOffboxWatchService.py", "intelligence:error-reporting/services/routines/RoutineOffboxCheckService.py", "intelligence:error-reporting/services/routines/RoutineOffboxHostService.py", "intelligence:error-reporting/services/routines/RoutineOffboxNoteService.py", "intelligence:error-reporting/constants/routines/offbox.json", "~/.claude/scheduled-tasks/routine-watch/", "intelligence:.github/workflows/pi-heartbeat.yml", "intelligence:error-reporting/services/uptime/HeartbeatService.py", "intelligence:error-reporting/services/errors/StatusFeedService.py", "pi:crontab repair-sweep", "pi:crontab offbox-watch", "pi:crontab routine-watchdog.py", "the claude.ai task Morning Reports", "intelligence:error-reporting/services/routines/RoutineStatusLineService.py", "pi:~/repair-work/ (made by a run)"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["sweep", "Repair Sweep\nEvery 5 minutes it starts queued\nrepairs and notes on its ticket\none that never reported.", 1, 0, "check"],
@@ -519,7 +519,7 @@
       "stock": "An out-of-date file is one this repository installs on the Pi whose content is not what main says. The system wants none.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/routines/routine-install.sh", "intelligence:.github/workflows/routines.yml", "intelligence:error-reporting/services/routines/RoutineRunService.py", "intelligence:error-reporting/services/routines/RoutineRunOutputService.py", "intelligence:error-reporting/services/routines/RoutineRunReportService.py", "installed.tsv beside the routine prompts, the list of every file this repository puts on the Pi", "not-installed.tsv beside installed.tsv, the files kept off the Pi on purpose, each with its reason", "intelligence:error-reporting/services/jobs/", "intelligence:error-reporting/constants/jobs/", "intelligence:error-reporting/models/jobs/", "intelligence:error-reporting/utils/jobs/", "pi:~/routine-install/ (made by a run)"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["land", "A Change to a Routine\nA pull request changes a file\na routine runs, and merging\nit makes the copy old.", 0, 1],
@@ -625,7 +625,7 @@
       "stock": "A finding is something wrong with a routine: a defect, or a routine that has drifted from what it should do. The review wants none left and fixes at most five a night.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/routines/RoutineReviewService.py", "intelligence:error-reporting/services/routines/RoutineReviewCloudService.py", "intelligence:error-reporting/services/routines/RoutineReviewCountService.py", "intelligence:error-reporting/services/routines/RoutineReviewGuardService.py", "intelligence:error-reporting/services/routines/RoutineReviewLedgerService.py", "intelligence:error-reporting/services/routines/RoutineReviewLessonService.py", "intelligence:error-reporting/services/routines/RoutineReviewOpenService.py", "intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py", "intelligence:error-reporting/services/routines/RoutineReviewStateService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/services/routines/RoutineReviewVerdictService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReadService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReportsService.py", "intelligence:error-reporting/services/routines/RoutineResultCommandService.py", "intelligence:error-reporting/services/routines/RoutineResultPortfolioSpeedService.py", "intelligence:error-reporting/services/routines/RoutineResultErrorMonitorService.py", "intelligence:error-reporting/services/routines/RoutineResultOneTickBotUpdateService.py", "intelligence:error-reporting/services/routines/RoutineResultRepoUpkeepService.py", "intelligence:error-reporting/services/routines/routine-review-run.sh", "the replaced models check that runs on every intelligence pull request", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt", "~/.claude/scheduled-tasks/routine-watch/", "pi:crontab routine-review"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["cloud", "Nightly Cloud Review\nThe cloud task runs at 7:45 PM, and\nRoutine Watch carries its recap to\nthe Pi at 12:30 PM the next day.", 0, 0, "part"],
@@ -776,7 +776,7 @@
       "goal": "Turn every site error, slow page and broken routine script into a ticket, and work the queue until nothing is waiting.",
       "stock": "An open ticket is a browser error, a site scoring under 95 on PageSpeed, a site down too long, a timed job that keeps failing, or a fault another routine found and could not fix itself, reported and not fixed yet. The system tries to keep the list empty.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/tickets/TicketService.py", "intelligence:error-reporting/services/tickets/StallService.py", "intelligence:error-reporting/services/errors/", "intelligence:error-reporting/utils/errors/ErrorReporterMessageUtility.py", "intelligence:error-reporting/services/routines/RoutineSalvageService.py", "intelligence:error-reporting/constants/errors/", "intelligence:error-reporting/services/uptime/", "intelligence:error-reporting/services/jobs/", "intelligence:error-reporting/constants/jobs/", "intelligence:error-reporting/models/jobs/", "intelligence:error-reporting/utils/jobs/", "pi:/etc/systemd/system/uptime-monitor.timer", "pi:crontab error-monitor", "pi:crontab job-watch", "pi:crontab result-reading", "TaylorURL/taylorurl-com:vercel.json", "TaylorURL/taylorurl-com:api/billing-reminders.js", "TaylorURL/taylorurl-com:.github/workflows/portfolio-captures.yml", "the timed jobs Job Watch reads: pg_cron in the TaylorURL, Speedway 146 and Smyrna Tools Supabase projects, and the Vercel crons of Tire Tracker and Root & Rise", "TaylorURL/tiretracker:.github/workflows/security-scan.yml", "~/.claude/scheduled-tasks/routine-watch/SKILL.md", "pi:~/work/ (made by a run)", "pi:/etc/systemd/system/error-reporter.service", "pi:/etc/systemd/system/error-reporter.service.d/", "pi:~/error-reporter/"],
+      "files": ["intelligence:error-reporting/services/tickets/TicketService.py", "intelligence:error-reporting/services/tickets/TicketRecheckService.py", "intelligence:error-reporting/services/tickets/StallService.py", "intelligence:error-reporting/services/errors/", "intelligence:error-reporting/utils/errors/ErrorReporterMessageUtility.py", "intelligence:error-reporting/services/routines/RoutineSalvageService.py", "intelligence:error-reporting/constants/errors/", "intelligence:error-reporting/services/uptime/", "intelligence:error-reporting/services/jobs/", "intelligence:error-reporting/constants/jobs/", "intelligence:error-reporting/models/jobs/", "intelligence:error-reporting/utils/jobs/", "pi:/etc/systemd/system/uptime-monitor.timer", "pi:crontab error-monitor", "pi:crontab job-watch", "pi:crontab result-reading", "TaylorURL/taylorurl-com:vercel.json", "TaylorURL/taylorurl-com:api/billing-reminders.js", "TaylorURL/taylorurl-com:.github/workflows/portfolio-captures.yml", "the timed jobs Job Watch reads: pg_cron in the TaylorURL, Speedway 146 and Smyrna Tools Supabase projects, and the Vercel crons of Tire Tracker and Root & Rise", "TaylorURL/tiretracker:.github/workflows/security-scan.yml", "~/.claude/scheduled-tasks/routine-watch/SKILL.md", "pi:~/work/ (made by a run)", "pi:/etc/systemd/system/error-reporter.service", "pi:/etc/systemd/system/error-reporter.service.d/", "pi:~/error-reporter/"],
       "checked": "2026-12-25",
       "now": {
         "cards": [["alerts", "stall"], ["approvals", "approve"]],
@@ -968,7 +968,7 @@
       "stock": "A repo is off the standard when it has a dead branch, a changed ci.yml file, a stranded pull request, a wrong About box or an out-of-date profile README. The system tries to have none.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/repos/", "intelligence:error-reporting/constants/repos/", "pi:crontab repo-upkeep", "bradley-t-t/cryptofort:.github/dependabot.yml"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["push", "Repo Activity\nThey are pushes, Dependabot and\nroutine pull requests.", 0, 1],
@@ -1138,7 +1138,7 @@
           ["new", "New Local Repositories\nOne is started on a computer and never put on GitHub, or its GitHub copy is deleted.", 0, 1],
           ["local", "Local Repositories\nThey are on a Mac or the PC and nowhere on GitHub.", 1, 1, "stock"],
           ["pass", "Daily Pass\nIt copies each one to the Pi, and takes it off the computer after three days untouched.", 2, 1, "part"],
-          ["store", "Stored Repositories\nThey sit in one folder on the Pi, with the files git did not hold.", 3, 1, "part", "onetickbot-update"],
+          ["store", "Stored Repositories\nThey sit in one folder on the Pi, with the files git did not hold.", 3, 1, "part", ["onetickbot-update", "file-conventions"]],
           ["gone", "Deleted Repositories\nThey are deleted from every computer\nand from the folder on the Pi.", 2, 2],
           ["list", "Retired List\nIt names each repository the owner wants gone.", 1, 2],
           ["burst", "Sudden Losses\nWhen GitHub loses more than three at once, nothing is moved, because the sign-in may be broken.", 1, 0, "gate"],
@@ -1603,7 +1603,7 @@
       "stock": "A lead is a business that may become a customer, kept as one record in leads.json. It stays open until it is won, lost or dropped.",
       "keep": "moving",
       "files": ["intelligence:error-reporting/services/pipeline/", "intelligence:error-reporting/utils/pipeline/PipelineReportPhraseUtility.py", "intelligence:error-reporting/constants/pipeline/", "intelligence:error-reporting/services/reports/business-reports-run.sh", "pi:crontab pipeline-intake", "pi:crontab business-reports", "pi:~/pipeline/instructions/", "pi:~/voice-assistant/data/speech.jsonl (Sunday's speech log, which each run scans for the owner's answers about a lead)", "Sunday's system prompt in the Sunday repo, which has it record the owner's answer about a lead with pipeline-answer.py", "pi:~/pipeline/leads.json (made by a run)", "TaylorURL/taylorurl-com:api/proposal.js", "the proposal skill on the Mac, which saves each client's proposal as a profile on taylorurl.com"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["intake", "Intake\nFive times an hour it adds leads\nfrom the site chat, and reopens lost\nor dropped ones that write again.", 1, 0],
@@ -1747,7 +1747,7 @@
       "apart": [
         ["systems-directory", "The repeat count sits in the same folder as the index and never reads or changes it."]
       ],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["steps", "New Steps\nEvery working turn lists\nas steps what the request\nneeds, and nothing it\nonly noticed nearby.", 0, 0, "part", "rules-and-memory"],
@@ -1905,7 +1905,7 @@
       "stock": "A wrong name is a chat the owner uses in the Claude app whose name breaks the owner's style or no longer says what the chat is about. A name the owner typed and a scheduled run's name are never counted. The system wants none.",
       "keep": "low",
       "files": ["~/.claude/hooks/SessionNamesService.py", "~/.claude/state/session-names/ (made by a run)", "~/.claude/CLAUDE.md", "the four session-names lines in ~/.claude/settings.json", "intelligence:error-reporting/constants/claude/skip.txt"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["turn", "New Chats and Topics\nThe app names a new chat in its own\nstyle, and a chat moves on to\nanother subject.", 0, 0],
@@ -1939,7 +1939,7 @@
       "stock": "The rules are the lines in CLAUDE.md and the memory notes that tell Claude how to work. The system keeps them true and few: at most 30 notes in a folder and 250 lines of CLAUDE.md.",
       "keep": "low",
       "files": ["~/.claude/CLAUDE.md", "~/.claude/projects/-Users-trentbtaylor-mini/memory/", "intelligence:error-reporting/services/memory/", "intelligence:error-reporting/constants/memory/memory-prune.prompt.txt", "pi:crontab memory-prune", "intelligence:error-reporting/constants/claude/skip.txt", "pi:~/.claude/memory-notes/ (made by a run)", "~/.claude/projects/*/memory/"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["corr", "New Rules\nA session saves what it learned, or Owner Corrections turns a criticism into a rule.", 0, 0, "part", "owner-corrections"],
@@ -2079,7 +2079,7 @@
       "stock": "A break is a file, a name, a comment, a line of an MD file or a piece of shared state that the standard in the skill does not allow, such as a file in the wrong folder, code over 500 lines, a site address that redirects or a saved value that two things can overwrite at once. The system tries to have none in any of the owner's repos, or in the Claude folder on either Mac, the Pi or the PC.",
       "keep": "low",
       "files": ["~/.claude/skills/conventions/", "TaylorURL/.github:ship/services/conventions/", "TaylorURL/.github:ship/utils/conventions/", "~/.claude/skills/orchestrate/pi.md", "intelligence:error-reporting/services/ship/SHIP.txt", "intelligence:error-reporting/services/conventions/ConventionsRecountService.py", "pi:crontab conventions-recount", "intelligence:error-reporting/services/conventions/ClaudeFolderCountService.py", "intelligence:error-reporting/services/conventions/claude-folder-conventions-run.sh", "intelligence:error-reporting/services/claude/ClaudeProbeFolderService.py", "~/.claude/skills/conventions/setup.json", "~/.claude/hooks/ClaudeFolderDoorService.py", "pi:~/routine-logs/claude-folder-conventions.json (made by a run)", "intelligence:error-reporting/services/conventions/StalledRunsService.py", "pi:crontab stalled-runs", "pi:~/routine-logs/conventions-recount.json (made by a run)", "the .conventions folder at the top of every repo under the standard: its settings, run log and logbook"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["recount", "Weekly Recount\nEach Saturday the Pi counts\nevery repo already set up, and\ntickets each one with breaks.", 1, 0, "check", ["routine-failure-door", "error-tickets"]],
@@ -2093,7 +2093,7 @@
           ["less", "Lessons\nEach stays while it holds. One a\nscript could check, seen twice,\nbecomes a rule.", 2, 2, "check", "skill-lessons"],
           ["results", "Release Results\nWhen a deploy installs\nnew paths, the next\nrun reads how it went.", 3, 2, "check"],
           ["std", "The Standard\nSKILL.md says where files go,\nwhat may be in them and how\nshared state is guarded.", 1, 3],
-          ["stalled", "Stalled Runs\nEach day the Pi tickets a\nrun that stopped partway\nand the worktree it left.", 3, 0, "check", ["routine-failure-door", "error-tickets"]],
+          ["stalled", "Stalled Runs\nEach day the Pi opens one ticket\nfor a run that stopped partway,\nwith the worktree it left.", 3, 0, "check", ["routine-failure-door", "error-tickets"]],
           ["kept", "Runs Kept on Purpose\nA keep.md holds a run off the\nstalled check for 14 days,\nthen it is ticketed again.", 0, 0, "check"],
           ["log", "The Run Log\nEach repo keeps what its last\nrun read, so the next one\nreads only what changed.", 2, 3],
           ["folders", "Claude Folder Count\nEach hour it counts the Claude\nfolder on both Macs, the Pi and\nthe PC, and tickets any break.", 0, 3, "check", ["claude-setup-sync", "routine-failure-door", "error-tickets"]],
@@ -2124,6 +2124,51 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-26T08:15",
+          "why": "Leftover folders no run claims now share one ticket for each project, because eight folders from one job each made their own, so they are settled together.",
+          "nodes": [
+            ["recount", "Weekly Recount\nEach Saturday the Pi counts\nevery repo already set up, and\ntickets each one with breaks.", 1, 0, "check", ["routine-failure-door", "error-tickets"]],
+            ["rev", "The Reviewer\nIt made none of\nthe changes.", 2, 0, "gate"],
+            ["new", "New Files and Lines\nSessions and routines\nadd and change them.", 0, 1],
+            ["out", "Breaks of the Standard\nThey are in the owner's repos\nand every Claude folder.", 1, 1, "stock"],
+            ["run", "A Conventions Run\nHelpers move and merge\nfiles, and guard what two\nthings can change at once.", 2, 1],
+            ["zero", "A Count of Zero\nThe branch lands on main.", 3, 1],
+            ["door", "The Ship Gate\nThe shared check counts what\neach pull request adds, and\nany break stops the landing.", 0, 2, "gate", "ship"],
+            ["count", "The Counter\nIt counts breaks, code over\n500 lines, unlisted code\nfolders and wrong site\naddresses.", 1, 2, "check"],
+            ["less", "Lessons\nEach stays while it holds. One a\nscript could check, seen twice,\nbecomes a rule.", 2, 2, "check", "skill-lessons"],
+            ["results", "Release Results\nWhen a deploy installs\nnew paths, the next\nrun reads how it went.", 3, 2, "check"],
+            ["std", "The Standard\nSKILL.md says where files go,\nwhat may be in them and how\nshared state is guarded.", 1, 3],
+            ["stalled", "Stalled Runs\nEach day the Pi tickets a\nrun that stopped partway\nand the worktree it left.", 3, 0, "check", ["routine-failure-door", "error-tickets"]],
+            ["kept", "Runs Kept on Purpose\nA keep.md holds a run off the\nstalled check for 14 days,\nthen it is ticketed again.", 0, 0, "check"],
+            ["log", "The Run Log\nEach repo keeps what its last\nrun read, so the next one\nreads only what changed.", 2, 3],
+            ["folders", "Claude Folder Count\nEach hour it counts the Claude\nfolder on both Macs, the Pi and\nthe PC, and tickets any break.", 0, 3, "check", ["claude-setup-sync", "routine-failure-door", "error-tickets"]],
+            ["guard", "The Write Door\nOn every computer a hook refuses\na new code file in a Claude\nfolder that breaks the standard.", 1, 4, "gate"],
+            ["fixlog", "Log Spot-Check\nEach run rereads files the log passed\nbefore it may be logged, and a break\nfound puts the file back.", 3, 3, "check"]
+          ],
+          "edges": [
+            ["new", "out", "Drifts"],
+            ["out", "run", "Is fixed"],
+            ["run", "zero", "Lands"],
+            ["recount", "out", "Counts", "info"],
+            ["count", "out", "Counts", "info"],
+            ["folders", "out", "Counts", "info"],
+            ["run", "less", "Teaches", "info"],
+            ["less", "run", "Guides", "info"],
+            ["less", "count", "Graduates", "info"],
+            ["zero", "results", "Goes live", "info"],
+            ["results", "less", "Teaches", "info"],
+            ["std", "count", "Defines", "info"],
+            ["stalled", "run", "Opens a ticket", "info"],
+            ["kept", "stalled", "Holds a run back", "info"],
+            ["door", "new>out", "Refuses", "info"],
+            ["guard", "new>out", "Refuses", "info"],
+            ["rev", "run>zero", "Sends back", "info"],
+            ["log", "run", "Is read first", "info"],
+            ["run", "log", "Records", "info"],
+            ["fixlog", "log", "Puts files back", "info"]
+          ]
+        },
         {
           "until": "2026-12-24T20:30",
           "why": "Every hour the Claude folder on each computer is counted too, because only repositories were held to the standard, so a hook or a skill out of line is ticketed the same day.",
@@ -2205,47 +2250,6 @@
             ["run", "log", "Records", "info"],
             ["fixlog", "log", "Puts files back", "info"]
           ]
-        },
-        {
-          "until": "2026-12-24T19:15",
-          "why": "Each run now rereads a few files the log already passed before the run is logged, because a file passed wrongly was never read again, so a hidden break gets caught.",
-          "nodes": [
-            ["recount", "Weekly Recount\nEach Saturday the Pi counts\nevery repo already set up, and\ntickets each one with breaks.", 1, 0, "check", ["routine-failure-door", "error-tickets"]],
-            ["rev", "The Reviewer\nIt made none of\nthe changes.", 2, 0, "gate"],
-            ["new", "New Files and Lines\nSessions and routines\nadd and change them.", 0, 1],
-            ["out", "Breaks of the Standard\nThey are in any of\nthe owner's repos.", 1, 1, "stock"],
-            ["run", "A Conventions Run\nHelpers move and merge\nfiles, and guard what two\nthings can change at once.", 2, 1],
-            ["zero", "A Count of Zero\nThe branch lands on main.", 3, 1],
-            ["door", "The Ship Gate\nThe shared check counts what\neach pull request adds, and\nany break stops the landing.", 0, 2, "gate", "ship"],
-            ["count", "The Counter\nIt counts breaks, code over\n500 lines, unlisted code\nfolders and wrong site\naddresses.", 1, 2, "check"],
-            ["less", "Lessons\nThere are at most 20. One\na script could check, seen\ntwice, becomes a rule.", 2, 2, "check", "skill-lessons"],
-            ["results", "Release Results\nWhen a deploy installs\nnew paths, the next\nrun reads how it went.", 3, 2, "check"],
-            ["std", "The Standard\nSKILL.md says where files go,\nwhat may be in them and how\nshared state is guarded.", 1, 3],
-            ["stalled", "Stalled Runs\nEach day the Pi tickets a\nrun that stopped partway\nand the worktree it left.", 3, 0, "check", ["routine-failure-door", "error-tickets"]],
-            ["kept", "Runs Kept on Purpose\nA keep.md holds a run off the\nstalled check for 14 days,\nthen it is ticketed again.", 0, 0, "check"],
-            ["log", "The Run Log\nEach repo keeps what its last\nrun read, so the next one\nreads only what changed.", 2, 3],
-            ["fixlog", "Log Corrections\nA file the log passed wrongly\nis not read again, so its\nbreak stays hidden.", 3, 3, "miss"]
-          ],
-          "edges": [
-            ["new", "out", "Drifts"],
-            ["out", "run", "Is fixed"],
-            ["run", "zero", "Lands"],
-            ["recount", "out", "Counts", "info"],
-            ["count", "out", "Counts", "info"],
-            ["run", "less", "Teaches", "info"],
-            ["less", "run", "Guides", "info"],
-            ["less", "count", "Graduates", "info"],
-            ["zero", "results", "Goes live", "info"],
-            ["results", "less", "Teaches", "info"],
-            ["std", "count", "Defines", "info"],
-            ["stalled", "run", "Opens a ticket", "info"],
-            ["kept", "stalled", "Holds a run back", "info"],
-            ["door", "new>out", "Refuses", "info"],
-            ["rev", "run>zero", "Sends back", "info"],
-            ["log", "run", "Is read first", "info"],
-            ["run", "log", "Records", "info"],
-            ["fixlog", "log", "Not corrected", "miss"]
-          ]
         }
       ]
     },
@@ -2269,7 +2273,8 @@
           ["past", "Past Runs\nA run first sorts the owner's later\nasks, then reads its lessons and the\nlast site's history.", 0, 2, "check", "skill-lessons"],
           ["count", "The Break Count\nA script counts lost pages, links,\nforms and search details, and holds\nthe landing until none are lost.", 1, 2, "gate"],
           ["review", "Separate Reviewer\nAn agent that built none of it\nholds each page to the owner's\nchoice and sends back a no.", 2, 2, "gate"],
-          ["finish", "Finish Loop\nA run that stops with steps\nstill open is sent back.", 3, 2, "check", "finish-loop"]
+          ["finish", "Finish Loop\nA run that stops with steps\nstill open is sent back.", 3, 2, "check", "finish-loop"],
+          ["clock", "Time and Round Limits\nThe versions are due within 90 minutes. After 3 hours or 2 rounds, no new review may start.", 2, 0, "check"]
         ],
         "edges": [
           ["site", "pages", "Adds"],
@@ -2280,10 +2285,38 @@
           ["past", "run", "Is read first", "info"],
           ["finish", "run", "Sends back", "info"],
           ["count", "run>live", "Holds", "info"],
-          ["review", "run>live", "Sends back", "info"]
+          ["review", "run>live", "Sends back", "info"],
+          ["clock", "run", "Stops extra work", "info"]
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-24",
+          "why": "Each redesign now has a time limit and a cap on review rounds, because a run could go on for hours, so the versions and the finished pages reach you sooner.",
+          "nodes": [
+            ["site", "A Site to Redesign\nThe owner names a site that\nalready has its code.", 0, 1],
+            ["pages", "Pages Still to Redesign\nThey do not match the\nversion the owner chose.", 1, 1, "stock"],
+            ["run", "A Redesign Run\nIt builds sample versions first,\nthen every other page to match.", 2, 1, "part", "locust"],
+            ["live", "Live Pages\nThe redesign lands on main\nthrough ship.", 3, 1, "part", "ship"],
+            ["choice", "The Owner's Choice\nThe run stops once so the\nowner can pick between\nworking versions.", 1, 0, "part"],
+            ["changes", "Later Changes\nWhat the owner asks for on a\nfinished site is sorted into\nlessons for the next run.", 3, 0, "check"],
+            ["past", "Past Runs\nA run first sorts the owner's later\nasks, then reads its lessons and the\nlast site's history.", 0, 2, "check", "skill-lessons"],
+            ["count", "The Break Count\nA script counts lost pages, links,\nforms and search details, and holds\nthe landing until none are lost.", 1, 2, "gate"],
+            ["review", "Separate Reviewer\nAn agent that built none of it\nholds each page to the owner's\nchoice and sends back a no.", 2, 2, "gate"],
+            ["finish", "Finish Loop\nA run that stops with steps\nstill open is sent back.", 3, 2, "check", "finish-loop"]
+          ],
+          "edges": [
+            ["site", "pages", "Adds"],
+            ["pages", "run", "Is rebuilt"],
+            ["run", "live", "Lands"],
+            ["choice", "run", "Guides", "info"],
+            ["changes", "run", "Teaches", "info"],
+            ["past", "run", "Is read first", "info"],
+            ["finish", "run", "Sends back", "info"],
+            ["count", "run>live", "Holds", "info"],
+            ["review", "run>live", "Sends back", "info"]
+          ]
+        },
         {
           "until": "2026-12-23",
           "why": "Each redesign now starts by sorting your later changes and reading its lessons and the last site's history, because real runs did it, so a new site repeats less of what you fixed by hand.",
@@ -2337,31 +2370,6 @@
             ["review", "run>live", "Not reviewed yet", "miss"],
             ["finish", "run", "Sends back", "info"]
           ]
-        },
-        {
-          "until": "2026-12-22T18:17",
-          "why": "Changes you ask for on a finished site are now sorted into lessons, because nothing watched for them before, so the next site should start with what you had to fix by hand on the last one.",
-          "nodes": [
-            ["site", "A Site to Redesign\nThe owner names a site that\nalready has its code.", 0, 1],
-            ["pages", "Pages Still to Redesign\nThey do not match the\nversion the owner chose.", 1, 1, "stock"],
-            ["run", "A Redesign Run\nIt builds sample versions first,\nthen every other page to match.", 2, 1, "part", "locust"],
-            ["live", "Live Pages\nThe redesign lands on main\nthrough ship.", 3, 1, "part", "ship"],
-            ["choice", "The Owner's Choice\nThe run stops once so the\nowner can pick between\nworking versions.", 1, 0, "part"],
-            ["past", "Past Runs\nA run first reads its\nlessons and what became\nof the last redesign.", 0, 2, "miss", "skill-lessons"],
-            ["count", "The Break Count\nA script counts lost pages,\nlinks, forms and search details.", 1, 2, "miss"],
-            ["review", "Separate Reviewer\nAn agent that built none\nof it holds each page to\nthe owner's choice.", 2, 2, "miss"],
-            ["finish", "Finish Loop\nA run that stops with steps\nstill open is sent back.", 3, 2, "check", "finish-loop"]
-          ],
-          "edges": [
-            ["site", "pages", "Adds"],
-            ["pages", "run", "Is rebuilt"],
-            ["run", "live", "Lands"],
-            ["choice", "run", "Guides", "info"],
-            ["past", "run", "Not read yet", "miss"],
-            ["count", "run", "Not counted yet", "miss"],
-            ["review", "run>live", "Not reviewed yet", "miss"],
-            ["finish", "run", "Sends back", "info"]
-          ]
         }
       ]
     },
@@ -2373,7 +2381,7 @@
       "stock": "A lesson is one thing a skill wrote down after a run, with the evidence, so the next run does better. Each one should be used until it becomes a rule or stops being true.",
       "keep": "moving",
       "files": ["~/.claude/skills/conventions/", "~/.claude/skills/draft/", "~/.claude/skills/locust/", "~/.claude/skills/orchestrate/", "~/.claude/skills/proposal/", "~/.claude/skills/redesign/", "~/.claude/skills/systems/", "intelligence:error-reporting/services/systems/lessons.txt", "intelligence:error-reporting/services/ship/lessons.txt"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["guard", "Lesson Guard\nThe hourly sync keeps a\nlesson written off the Mac\nmini and raises it until\nthe Mac mini has it.", 1, 0, "check", "claude-setup-sync"],
@@ -2483,7 +2491,7 @@
       "stock": "An open task is one small piece of work given to the swarm whose result the session has not taken yet. Each one should pass through, either taken, replaced by a smaller task or reported as not done.",
       "keep": "moving",
       "files": ["~/.claude/skills/locust/", "~/Locust/ (made by a run)", "intelligence:error-reporting/constants/disks/caps.json", "llama.cpp on the PC, which serves Muse Glimmer at 127.0.0.1:10100", "~/.claude/hooks/RoutineLocustService.py", "intelligence:error-reporting/services/usage/UsageCountService.py", "intelligence:error-reporting/services/usage/UsageCountCloudService.py", "intelligence:error-reporting/services/usage/UsageCountLedgerService.py", "intelligence:error-reporting/services/usage/UsageCountLimitService.py", "intelligence:error-reporting/services/usage/UsageCountLocalModelService.py", "intelligence:error-reporting/services/usage/UsageCountOwnerService.py", "intelligence:error-reporting/services/usage/UsageCountScanService.py"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["split", "The Session or Routine\nIt plans the work and splits it into\nsmall tasks, each with a check that\na script can run.", 0, 1],
@@ -2644,7 +2652,7 @@
       "stock": "An agent at work is a Claude session or helper that is running now, counted with the files it is changing. Many may run at once, but never two on the same file.",
       "keep": "moving",
       "files": ["~/.claude/CLAUDE.md", "~/.claude/hooks/BlockComputerUseService.py", "~/.claude/hooks/NoTimedWaitsService.py", "~/.claude/state/no-timed-waits/ (made by a run)", "pi:~/.claude/state/no-timed-waits/blocks.log (made by a run)", "intelligence:error-reporting/services/routines/WaitGuardCountService.py", "pi:crontab wait-guard-count", "~/.claude/skills/orchestrate/", "intelligence:error-reporting/services/ship/", "TaylorURL/.github:ship/undone.sh", "~/.claude/skills/conventions/", "~/.claude/projects/-Users-trentbtaylor-mini/memory/twenty-four-agents-at-once.md", "~/.claude/projects/-Users-trentbtaylor-mini/memory/no-timed-waits.md"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["limit", "The Agent Limit\nTwo skills and a memory note\nsay at most 24 agents run\nat once.", 0, 0, "part", ["rules-and-memory", "file-conventions"]],
@@ -2802,7 +2810,7 @@
       "stock": "The server is behind by every change on main that the Sunday server on the Pi is not running yet. The system tries to keep this at zero.",
       "keep": "low",
       "files": ["sunday:deploy/deploy-server.sh", "sunday:deploy/deploy-phone.sh", "sunday:ops/voice-autodeploy.sh", "sunday:server/__tests__/VoiceServer.test.py", "pi:crontab voice-autodeploy", "pi:~/voice-src/ (made by a run)"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["main", "Merges to Main\nThey land through /ship.", 0, 0, "part", "ship"],
@@ -2946,7 +2954,7 @@
       "stock": "Freshness is how up to date the Pi's copy of the Mac is, measured by the age of live-mac.json. A push makes it fresh and time makes it old. It should stay under a minute old.",
       "keep": "high",
       "files": ["sunday:clients/MacLive.py", "sunday:popup/services/presences/MacPresenceService.py", "sunday:server/services/pictures/LivePictureService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogCoverageService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogDeliverService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogGarminService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogLiveService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogMacService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogMissedService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogRecordService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogSweepService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogTimerService.py", "~/Library/LaunchAgents/com.sunday.live.plist", "intelligence:error-reporting/services/live/MacLivePullService.py", "pi:crontab mac-live-pull", "sunday:ops/voice-autodeploy.sh", "sunday:clients/mac/"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["mac", "The Two Macs\nThe Mac mini holds the calendar\nand the mail. The MacBook knows\nwhether the owner is at it.", 0, 0],
@@ -3096,7 +3104,7 @@
       "stock": "A waiting question is one that was asked aloud and has no spoken answer yet, measured by the time until the answer itself begins, a wait line said first not counted. Each one should wait no more than 3 seconds, or 15 when it needs a lookup or a command.",
       "keep": "low",
       "files": ["sunday:server/VoiceServer.py", "sunday:server/services/audits/SpeechAuditService.py", "sunday:server/services/waits/WaitLineService.py", "sunday:server/constants/prompts/wait_line_prompt.txt", "sunday:server/services/speech_gates/SpeechGateService.py", "sunday:server/services/repeats/RepeatGuardService.py", "sunday:server/services/facts/FactService.py", "sunday:server/services/watches/GarminService.py", "sunday:server/services/jobs/", "sunday:ops/speech-audit-run.sh", "sunday:ops/work-pickup.py", "sunday:ops/sunday-device-check.py", "pi:crontab speech-audit", "pi:crontab work-pickup", "sunday:phone/CarGateway.py", "sunday:phone/services/answers/PhoneAnswerService.py", "the PC's scheduled task Sunday", "intelligence:error-reporting/services/routines/RoutineWatchdogService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogCoverageService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogDeliverService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogGarminService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogLiveService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogMacService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogMissedService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogRecordService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogSweepService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogTimerService.py", "sunday:deploy/voice-assistant.service", "sunday:deploy/sunday-phone.service", "sunday:server/services/phones/", "sunday:server/services/waits/WaitGivenService.py"],
-      "checked": "2026-12-24",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["ask", "Wake and Question\nIt comes from the cube, the Mac\nor the iPhone. Only the iPhone\nuses the car gateway.", 1, 2],
@@ -3279,7 +3287,7 @@
       "stock": "An unlearned correction is a criticism the owner typed in a Claude chat on one of his computers that a system could meet again on another job, and that no change to that system has answered yet. The system wants none.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/systems/CorrectionService.py", "intelligence:error-reporting/services/systems/owner-corrections-run.sh", "intelligence:error-reporting/constants/systems/owner-corrections.prompt.txt", "pi:crontab owner-corrections", "pi:~/owner-corrections/corrections.jsonl (made by a run)"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "cards": [["approvals", "approve"]],
         "nodes": [
@@ -3365,7 +3373,7 @@
       "stock": "The charts and links are one stored chart for each system and every link between two of them, all kept in systems.json and drawn into drawings/. Each one should match the real files.",
       "keep": "moving",
       "files": ["intelligence:error-reporting/services/systems/", "systemizer:systemizer/", "~/.cache/systemizer/ (made by a run)", "~/.claude/skills/systems/SKILL.md", "~/.claude/skills/systems/SETUP.md", "~/.claude/skills/system/SKILL.md", "~/.claude/CLAUDE.md", "~/.claude/hooks/StoredChartsOnlyService.py", "intelligence:.github/workflows/systems.yml"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "cards": [["approvals", "approve"]],
         "nodes": [
@@ -3557,7 +3565,7 @@
       "stock": "A missing loop is a dashed box on a chart: a gap that lets a harm through and that nothing closes yet. The system wants none.",
       "keep": "low",
       "files": ["systemizer:systemizer/services/loops/", "systemizer:systemizer/constants/methods/loops.prompt.txt", "systemizer:systemizer/constants/methods/prove.prompt.txt", "intelligence:error-reporting/services/systems/loops.txt", "intelligence:error-reporting/services/systems/prove.txt"],
-      "checked": "2026-12-24",
+      "checked": "2026-12-26",
       "now": {
         "cards": [["approvals", "ask"]],
         "nodes": [
@@ -3702,7 +3710,7 @@
           ["status", "Status Line\nAny open finding ends every\nrun in attention until it\nis accepted or clears.", 1, 0, "check"],
           ["mail", "Owner Ticket\nA new finding goes on a ticket\nfor the owner. One still open\ncounts as the same complaint.", 2, 0, "check", "routine-failure-door"],
           ["accept", "Accept Command\nOnly the owner should run\nit. It takes a device's\nlast reading as normal.", 3, 1, "part"],
-          ["away", "Unread Device\nA device unread for a\nday or more becomes a\nfinding. One unread for\nthree weeks is retired.", 1, 2, "check", ["disk-upkeep", "error-tickets"]],
+          ["away", "Unread Device\nA device unread past its own time limit becomes a finding. One unread for three weeks more is retired.", 1, 2, "check", ["disk-upkeep", "error-tickets"]],
           ["cron", "Owner's Own Jobs and Settings\nReviewed lists and the Sunday\nrepository pass the owner's jobs\nand settings. A listed one gone\nis a finding.", 0, 2, "check", ["loop-builder", "nightly-review", "pi-install", "routine-failure-door", "sunday-deploy"]],
           ["standing", "Known-Safe List\nA finding a reviewer named as\nsafe is kept out, and every one\nkept out is printed.", 2, 2, "gate"],
           ["review", "Reviewer Ticket\nA finding of a passable kind that\nstands a week goes to one ticket,\nwhich adds its safe lines.", 3, 0, "check", ["error-tickets"]],
@@ -3735,7 +3743,7 @@
             ["status", "Status Line\nAny open finding ends every\nrun in attention until it\nis accepted or clears.", 1, 0, "check"],
             ["mail", "Owner Email\nThe owner gets an email and a\nticket. A finding still open counts\nas the same complaint.", 2, 0, "check", "routine-failure-door"],
             ["accept", "Accept Command\nOnly the owner should run\nit. It takes a device's\nlast reading as normal.", 3, 1, "part"],
-            ["away", "Unread Device\nA device unread for a\nday or more becomes a\nfinding. One unread for\nthree weeks is retired.", 1, 2, "check", ["disk-upkeep", "error-tickets"]],
+            ["away", "Unread Device\nA device unread past its own time limit becomes a finding. One unread for three weeks more is retired.", 1, 2, "check", ["disk-upkeep", "error-tickets"]],
             ["cron", "Owner's Own Jobs and Settings\nReviewed lists and the Sunday\nrepository pass the owner's jobs\nand settings. A listed one gone\nis a finding.", 0, 2, "check", ["loop-builder", "nightly-review", "pi-install", "routine-failure-door", "sunday-deploy"]],
             ["standing", "Known-Safe List\nA finding a reviewer named as\nsafe is kept out, and every one\nkept out is printed.", 2, 2, "gate"],
             ["review", "Reviewer Ticket\nA finding of a passable kind that\nstands a week goes to one ticket,\nwhich adds its safe lines.", 3, 0, "check", ["error-tickets"]],
@@ -3877,7 +3885,7 @@
       "stock": "A machine is behind while main, the Mac or the PC does not have the newest game client. The system tries to have none.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/onetickbot/", "intelligence:error-reporting/constants/onetickbot/onetickbot-update.prompt.txt", "pi:~/onetickbot-update/state.json", "pi:~/repos/onetickbot.git", "pi:crontab onetickbot-update", "the Mac launcher /Applications/OneTickBot.app/Contents/MacOS/OneTickBot"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["release", "RuneLite Releases\nThey bring a client for each\nnew game revision.", 0, 1],
@@ -4007,7 +4015,7 @@
       "stock": "A look fault is a drawing that is wrong, unclear, cut off, wasteful or never reached, a color that differs between the iPhone, Mac and Windows apps, or a line in the notes that no longer matches the code. The system fixes at most one a day and tries to keep this at zero.",
       "keep": "low",
       "files": ["sunday:ops/design-upkeep-run.sh", "sunday:tools/constants/designs/DesignUpkeepPrompt.txt", "sunday:tools/constants/designs/DesignUpkeepJudgePrompt.txt", "sunday:tools/constants/designs/DesignUpkeepStopList.txt", "sunday:ops/popup-preview/shot.sh", "sunday:popup/components/drawings/ReactorParts.js", "sunday:popup/services/builds/PageBuildService.js", "sunday:popup/services/builds/IconService.py", "pi:~/routine-logs/design-upkeep-history.log", "pi:crontab design-upkeep"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["work", "New Work\nOther changes touch\nSunday's look.", 0, 0],
@@ -4159,7 +4167,7 @@
       "stock": "A billing problem is a client's Stripe billing that needs a look: a plan behind on payment, a bill unpaid after its due date, a declined payment, a card that expires before the next charge, a dispute or a refund. A morning the monitor could not read Stripe or the client list counts as one too. The system wants none.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/clients/", "pi:crontab client-monitor", "pi:~/client-monitor/state.json (made by a run)", "pi:~/routine-logs/client-monitor.log (made by a run)", "TaylorURL/taylorurl-com:api/billing-reminders.js", "the billing_left_alone and billing_letters_spent views in the TaylorURL Supabase project"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["wrong", "A Bill Goes Wrong\nA payment fails, a plan falls behind,\na card nears its end or a payment\nis disputed or refunded.", 0, 1],
@@ -4276,7 +4284,7 @@
       "stock": "An open client request is a change a client asked for that is not done with proof, such as a commit or the live site, and not dropped. The system wants none.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/clientwork/", "intelligence:error-reporting/constants/clientwork/", "pi:~/client-work/ (installed from the repository)", "pi:~/bin/client-work-run.sh (installed from the repository)", "intelligence:error-reporting/services/reports/business-reports-run.sh", "pi:crontab business-reports", "pi:crontab client-work-catchup", "pi:~/client-work/requests.json (made by a run)"],
-      "checked": "2026-12-24",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["ask", "Owner's Instruction\nThe owner can leave a note that\na client asked for a change. It stays\nopen until its change is accepted.", 0, 0, "part"],
@@ -4400,7 +4408,7 @@
       "stock": "An unindexed chat turn is something said in one of the owner's Claude Code chats on the Pi or either Mac that is not in Sunday's search index yet. A Live Chat visitor's chat is not one. The system wants none.",
       "keep": "low",
       "files": ["sunday:server/services/transcripts/TranscriptService.py", "sunday:deploy/transcripts-sync.service", "sunday:deploy/transcripts-sync.timer", "pi:/etc/systemd/system/transcripts-sync.timer", "pi:~/voice-assistant/data/transcripts.sqlite3 (made by a run)", "pi:~/live-agent/config.json"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["visitors", "Visitor Chats\nLive Chat answers visitors\nin Claude Code sessions on\nthe Pi, which are kept out.", 0, 0, "part", "live-chat"],
@@ -4514,7 +4522,7 @@
       "stock": "Time off the tailnet is every minute the Pi's Tailscale is not running. The system wants none.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/routines/tailscale-ensure.sh", "intelligence:error-reporting/services/routines/tailscale-ensure.service", "pi:/etc/systemd/system/tailscale-ensure.timer", "pi:~/routine-logs/tailscale-ensure.log (made by a run)"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["drop", "Tailnet Drops\nA reboot, a network change or a\nsigned-out daemon takes the Pi\noff the tailnet.", 0, 1],
@@ -4539,7 +4547,7 @@
       "stock": "A waiting chat message is one a visitor sent in the taylorurl.com widget that has no answer yet. Each one should get an answer or a plain refusal, so the system wants none.",
       "keep": "low",
       "files": ["sunday:site/LiveChatServer.py", "sunday:deploy/live-agent.service", "sunday:deploy/deploy-site.sh", "pi:~/live-agent/", "pi:/etc/systemd/system/live-agent.service", "TaylorURL/taylorurl-com:api/live-chat.js", "TaylorURL/taylorurl-com:lib/utils/live-chat/LiveChatLimitUtility.js", "TaylorURL/taylorurl-com:lib/utils/live-chat/LiveChatScreenUtility.js", "pi:~/uptime-monitor/config.json", "intelligence:error-reporting/services/pipeline/PipelineIntakeService.py"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["visitor", "Visitor Message\nA visitor types in the chat\nwidget on taylorurl.com.", 0, 1],
@@ -4671,7 +4679,7 @@
       "stock": "A stale preview is a portfolio picture on taylorurl.com that no longer matches the client's live site. The system wants none.",
       "keep": "low",
       "files": ["TaylorURL/taylorurl-com:.github/workflows/portfolio-captures.yml", "TaylorURL/taylorurl-com:scripts/portfolio/capture-portfolio.js", "TaylorURL/taylorurl-com:scripts/portfolio/audit-portfolio.js", "TaylorURL/taylorurl-com:scripts/portfolio/portfolio-sites.json", "TaylorURL/taylorurl-com:src/constants/portfolio/PortfolioConstants.js"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["change", "Client Changes\nA client redesigns a page or\nswaps a picture on the live site.", 0, 1],
@@ -4774,7 +4782,7 @@
       "stock": "A stale reading is a site's mobile or desktop figures on the Vitals page that are old or were never taken. The system wants none.",
       "keep": "low",
       "files": ["the TaylorURL Supabase project's pg_cron job site-speed-refresh", "TaylorURL/taylorurl-com:api/site-speed.js", "TaylorURL/taylorurl-com:supabase/functions/site-speed-refresh/index.ts"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["age", "Time Passes\nEvery reading ages, and a\nnew site starts with none.", 0, 1],
@@ -4847,7 +4855,7 @@
       "stock": "A waiting notice is a support request saved in Tire Tracker whose email to support has not been accepted and that nobody has marked handled. The system wants none.",
       "keep": "low",
       "files": ["the /api/cron/support-notifications line in TaylorURL/tiretracker's vercel.json", "TaylorURL/tiretracker:src/app/api/cron/support-notifications/route.js", "TaylorURL/tiretracker:src/services/SupportService.js", "the run record Tire Tracker writes for each support notices run"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["ask", "Support Request\nA shop sends a request, and it is\nsaved before the first email is tried.", 0, 2],
@@ -4922,7 +4930,7 @@
       "stock": "An unwarned shop is a Tire Tracker shop whose trial ends in 1 to 3 days and has not been emailed about it today. The system wants none.",
       "keep": "low",
       "files": ["the /api/cron/trial-emails line in TaylorURL/tiretracker's vercel.json", "TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js", "the run record Tire Tracker writes for each trial warnings run"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["clock", "Trial Clock\nEach day brings more trial shops\nwithin 3 days of their end.", 0, 1],
@@ -5024,7 +5032,7 @@
       "stock": "An overdue record is a soft-deleted Tire Tracker row, or a job photo marked deleted after 3 years, whose 30 days to undo have passed and that has nothing live under it, but is still kept. The system wants none.",
       "keep": "low",
       "files": ["the /api/cron/cleanup-soft-deleted line in TaylorURL/tiretracker's vercel.json", "TaylorURL/tiretracker:src/app/api/cron/cleanup-soft-deleted/route.js", "the run record Tire Tracker writes for each deleted records run"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["del", "Deletes and Age\nA shop deletes a record, and\njob photos grow old.", 0, 1],
@@ -5120,7 +5128,7 @@
       "stock": "Cold time is any minute in shop hours that Tire Tracker's database has gone to sleep. The system wants none.",
       "keep": "low",
       "files": ["the /api/cron/keep-warm line in TaylorURL/tiretracker's vercel.json", "TaylorURL/tiretracker:src/app/api/cron/keep-warm/route.js", "the keep-warm entry in Job Watch's site run list in jobs.json"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["idle", "Idle Time\nThe database sleeps after a\nfew idle minutes.", 0, 1],
@@ -5164,7 +5172,7 @@
       "stock": "An untold event is a signup or trial Tire Tracker has recorded that has not reached a registered device. The system wants none.",
       "keep": "low",
       "files": ["the /api/cron/owner-alerts line in TaylorURL/tiretracker's vercel.json", "TaylorURL/tiretracker:src/app/api/cron/owner-alerts/route.js", "TaylorURL/tiretracker:src/services/OwnerActivityService.js", "the owner-alerts entry in Job Watch's site run list in jobs.json"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["activity", "Shop Activity\nA shop verifies its account or starts a\ntrial, and the first notice is tried at once.", 0, 1],
@@ -5229,7 +5237,7 @@
       "stock": "An uncalled setup is one the market shows that Root & Rise has not yet published and announced. The system wants none.",
       "keep": "low",
       "files": ["TaylorURL/rootriseholdings-com:vercel.json", "TaylorURL/rootriseholdings-com:api/sweep.js", "TaylorURL/rootriseholdings-com:lib/services/signals/SweepRunService.js", "TaylorURL/rootriseholdings-com:lib/services/notifications/AnnounceService.js"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["market", "Market Moves\nNew setups form as prices move.", 0, 1],
@@ -5313,7 +5321,7 @@
       "stock": "A due email is an order with no confirmation, or a sign-up code, checkout reminder, offer, first-race or come-back email a customer is owed and has not been sent. The system wants none.",
       "keep": "low",
       "files": ["the Speedway 146 Supabase project's pg_cron jobs email-sweep and email-sweep-orders", "TaylorURL/baytowngocarts-com:supabase/functions/email-sweep/index.ts", "TaylorURL/baytowngocarts-com:supabase/functions/_shared/services/emails/", "TaylorURL/baytowngocarts-com:supabase/functions/_shared/services/checkout/CheckoutCompleteService.ts", "TaylorURL/baytowngocarts-com:supabase/functions/email-offer/index.ts"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["buy", "Checkouts and Orders\nA customer starts a checkout,\npays or has not been back.", 0, 2],
@@ -5541,7 +5549,7 @@
       "stock": "A known weakness is a high-severity finding in Tire Tracker's code, a package Tire Tracker uses with a known hole of moderate severity or worse, a package CryptoFort ships with a known high or critical hole or is built with a known critical one, or a package either one uses that has a newer version waiting. The system wants none.",
       "keep": "low",
       "files": ["TaylorURL/tiretracker:.github/workflows/security-scan.yml", "TaylorURL/tiretracker:.github/dependabot.yml", "bradley-t-t/cryptofort:.github/dependabot.yml", "bradley-t-t/cryptofort:.github/workflows/security-scan.yml"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["new", "Advisories and Changes\nA package gets a security notice\nor a new version, or a change\nadds risky code.", 0, 1],
@@ -5665,7 +5673,7 @@
       "stock": "A stale score is a portfolio row's mobile or desktop PageSpeed figure that differs from what its site scores now. The system wants none.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/portfolio/", "intelligence:error-reporting/constants/portfolio/portfolio-speed-scores.prompt.txt", "pi:crontab portfolio-speed-scores", "TaylorURL/taylorurl-com:src/constants/portfolio/PortfolioConstants.js", "TaylorURL/taylorurl-com:src/constants/portfolio/portfolio-provenance.json", "pi:~/portfolio-speed-scores/lessons.md", "pi:~/scratch/ (made by a run)"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["change", "Sites Change\nA client's pages change and\nPageSpeed's own scoring moves.", 0, 1],
@@ -5750,7 +5758,7 @@
       "stock": "Usage that buys nothing is the Claude usage routines spend beyond what their results need: turns a script could do, turns started when nothing changed, and turns on runs that fail or need repair. The system wants as little as it can get without losing a result.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/usage/UsageCountService.py", "intelligence:error-reporting/services/usage/UsageCountCloudService.py", "intelligence:error-reporting/services/usage/UsageCountLedgerService.py", "intelligence:error-reporting/services/usage/UsageCountLimitService.py", "intelligence:error-reporting/services/usage/UsageCountLocalModelService.py", "intelligence:error-reporting/services/usage/UsageCountOwnerService.py", "intelligence:error-reporting/services/usage/UsageCountScanService.py", "intelligence:error-reporting/constants/usage/prices.json", "pi:crontab usage-count", "pi:~/routine-usage/usage-daily.jsonl (made by a run)", "pi:~/routine-usage/latest.json (made by a run)", "pi:~/routine-usage/cloud-runs.jsonl (made by a run)", "intelligence:error-reporting/services/routines/RoutineReviewService.py", "intelligence:error-reporting/services/routines/RoutineReviewCloudService.py", "intelligence:error-reporting/services/routines/RoutineReviewCountService.py", "intelligence:error-reporting/services/routines/RoutineReviewGuardService.py", "intelligence:error-reporting/services/routines/RoutineReviewLedgerService.py", "intelligence:error-reporting/services/routines/RoutineReviewLessonService.py", "intelligence:error-reporting/services/routines/RoutineReviewOpenService.py", "intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py", "intelligence:error-reporting/services/routines/RoutineReviewStateService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/services/routines/RoutineReviewVerdictService.py", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt", "~/.claude/scheduled-tasks/routine-watch/SKILL.md", "intelligence:error-reporting/services/routines/RoutineResultService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReadService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReportsService.py", "intelligence:error-reporting/services/routines/RoutineResultCommandService.py", "intelligence:error-reporting/services/routines/RoutineResultPortfolioSpeedService.py", "intelligence:error-reporting/services/routines/RoutineResultErrorMonitorService.py", "intelligence:error-reporting/services/routines/RoutineResultOneTickBotUpdateService.py", "intelligence:error-reporting/services/routines/RoutineResultRepoUpkeepService.py", "intelligence:error-reporting/services/routines/routine-review-run.sh", "intelligence:error-reporting/services/routines/RoutineLocalFirstService.py", "pi:~/routine-usage/local-first.jsonl (made by a run)", "pi:~/routine-logs/local-first/ (made by a run)"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["count", "Daily Usage Count\nAt 12:10 PM the Pi prices every\nturn on every machine and splits\nroutines from manual use.", 1, 0, "check", "pi-install"],
@@ -5763,7 +5771,7 @@
           ["price", "Price Check\nIt raises a price over a\nquarter off what Claude\nCode records, and a routine\non a replaced model.", 1, 2, "check"],
           ["fail", "Failure Door\nA count that fails or cannot read\na machine opens a ticket.", 2, 2, "check", "routine-failure-door"],
           ["results", "Results Count\nEach night a script counts\nhow much of each routine's\ngoal was met. A trim with\nno count is not kept.", 3, 2, "check", ["client-work", "sales-pipeline", "portfolio-speed-scores", "error-tickets", "onetickbot-update", "repo-upkeep"]],
-          ["local", "Local Model First\nThe PC's local model tries each\nturn first, for up to an hour.\nClaude takes over when it can't.", 3, 0, "check", "locust"]
+          ["local", "Local Model First\nThe PC's local model tries each turn\nfirst, one at a time and up to an\nhour each. Claude takes the rest.", 3, 0, "check", "locust"]
         ],
         "edges": [
           ["turns", "waste", "Adds"],
@@ -5780,7 +5788,36 @@
       },
       "prior": [
         {
-          "until": "2026-12-26",
+          "until": "2026-12-26T08:15",
+          "why": "Routine runs now wait in line for the local model instead of sharing it, because sharing split its speed and several ran out of time together, so each one gets the whole model for its hour.",
+          "nodes": [
+            ["count", "Daily Usage Count\nAt 12:10 PM the Pi prices every\nturn on every machine and splits\nroutines from manual use.", 1, 0, "check", "pi-install"],
+            ["guard", "Usage Verdict\nA trim holds only when usage per\nrun fell, failures did not rise\nand the routine met its goal.", 2, 0, "check"],
+            ["turns", "Routine Turns\nPi routines, Mac tasks and their\nrepair turns start Claude turns\nthat spend usage.", 0, 1],
+            ["waste", "Usage That Buys Nothing\nTurns a script could do, turns\nstarted when nothing changed, and\nturns on failed or repaired runs.", 1, 1, "stock"],
+            ["trims", "Usage Trims\nThe Nightly Routine Review cuts the\ncostliest routine's usage and\nkeeps every result it gives.", 2, 1, "part", "nightly-review"],
+            ["cloud", "Cloud Run Count\nRoutine Watch files each\nclaude.ai run with the\nPi, and the daily count\nadds it to routine usage.", 3, 1, "check"],
+            ["door", "Unmarked Prompt Check\nIt raises a folder that spent\n$5 with no routine named, and a\nroutine that no system names.", 0, 2, "check"],
+            ["price", "Price Check\nIt raises a price over a\nquarter off what Claude\nCode records, and a routine\non a replaced model.", 1, 2, "check"],
+            ["fail", "Failure Door\nA count that fails or cannot read\na machine opens a ticket.", 2, 2, "check", "routine-failure-door"],
+            ["results", "Results Count\nEach night a script counts\nhow much of each routine's\ngoal was met. A trim with\nno count is not kept.", 3, 2, "check", ["client-work", "sales-pipeline", "portfolio-speed-scores", "error-tickets", "onetickbot-update", "repo-upkeep"]],
+            ["local", "Local Model First\nThe PC's local model tries each\nturn first, for up to an hour.\nClaude takes over when it can't.", 3, 0, "check", "locust"]
+          ],
+          "edges": [
+            ["turns", "waste", "Adds"],
+            ["waste", "trims", "Is cut"],
+            ["count", "waste", "Counts", "info"],
+            ["count", "fail", "Fails", "info"],
+            ["door", "turns", "Flags", "info"],
+            ["price", "count", "Corrects", "info"],
+            ["guard", "trims", "Judges each trim", "info"],
+            ["cloud", "waste", "Counts cloud runs", "info"],
+            ["results", "guard", "Feeds the verdict", "info"],
+            ["local", "turns", "Tries locally first", "info"]
+          ]
+        },
+        {
+          "until": "2026-12-26T07:29",
           "why": "The local model now gets an hour for each try, because most tries were cut off at 15 minutes, so more routine work can finish without using Claude.",
           "nodes": [
             ["count", "Daily Usage Count\nAt 12:10 PM the Pi prices every\nturn on every machine and splits\nroutines from manual use.", 1, 0, "check", "pi-install"],
@@ -5836,37 +5873,6 @@
             ["results", "guard", "Feeds the verdict", "info"],
             ["local", "turns", "Tries locally first", "info"]
           ]
-        },
-        {
-          "until": "2026-12-24T13:15",
-          "why": "The Systems Index no longer shows the weekly limit, because you asked for the plain page there, so the count stays on Sunday and nothing copies it out.",
-          "nodes": [
-            ["index", "Weekly Limit on the Systems Index\nEvery 3 hours a job copies the\nroutines' part of the limit, and\ncarries alert answers to tickets.", 0, 0, "part", ["systems-directory", "error-tickets"]],
-            ["count", "Daily Usage Count\nAt 12:10 PM the Pi prices every\nturn on every machine and splits\nroutines from manual use.", 1, 0, "check", "pi-install"],
-            ["guard", "Usage Verdict\nA trim holds only when usage per\nrun fell, failures did not rise\nand the routine met its goal.", 2, 0, "check"],
-            ["turns", "Routine Turns\nPi routines, Mac tasks and their\nrepair turns start Claude turns\nthat spend usage.", 0, 1],
-            ["waste", "Usage That Buys Nothing\nTurns a script could do, turns\nstarted when nothing changed, and\nturns on failed or repaired runs.", 1, 1, "stock"],
-            ["trims", "Usage Trims\nThe Nightly Routine Review cuts the\ncostliest routine's usage and\nkeeps every result it gives.", 2, 1, "part", "nightly-review"],
-            ["cloud", "Cloud Run Count\nRoutine Watch files each\nclaude.ai run with the\nPi, and the daily count\nadds it to routine usage.", 3, 1, "check"],
-            ["door", "Unmarked Prompt Check\nIt raises a folder that spent\n$5 with no routine named, and a\nroutine that no system names.", 0, 2, "check"],
-            ["price", "Price Check\nIt raises a price over a\nquarter off what Claude\nCode records, and a routine\non a replaced model.", 1, 2, "check"],
-            ["fail", "Failure Door\nA count that fails or cannot read\na machine opens a ticket.", 2, 2, "check", "routine-failure-door"],
-            ["results", "Results Count\nEach night a script counts\nhow much of each routine's\ngoal was met. A trim with\nno count is not kept.", 3, 2, "check", ["client-work", "sales-pipeline", "portfolio-speed-scores", "error-tickets", "onetickbot-update", "repo-upkeep", "systems-directory"]],
-            ["local", "Local Model First\nRoutine turns run first on\nthe PC's local model.\nClaude takes one when that\ntry fails or asks for help.", 3, 0, "check", "locust"]
-          ],
-          "edges": [
-            ["turns", "waste", "Adds"],
-            ["waste", "trims", "Is cut"],
-            ["count", "waste", "Counts", "info"],
-            ["count", "index", "Is copied", "info"],
-            ["count", "fail", "Fails", "info"],
-            ["door", "turns", "Flags", "info"],
-            ["price", "count", "Corrects", "info"],
-            ["guard", "trims", "Judges each trim", "info"],
-            ["cloud", "waste", "Adds cloud runs", "info"],
-            ["results", "guard", "Feeds the verdict", "info"],
-            ["local", "turns", "Tries locally first", "info"]
-          ]
         }
       ]
     },
@@ -5878,7 +5884,7 @@
       "stock": "A wrong setting is a thermostat that is not on the temperatures chosen for who is home, counted from the last time that changed or, downstairs, from 6 PM. A temperature someone set by hand since then, or asked Sunday for that day, is not one. The system wants none.",
       "keep": "low",
       "files": ["sunday:devices/services/presences/PresenceService.py", "sunday:devices/services/presences/FindMyReaderService.swift", "sunday:devices/services/thermostats/SensiService.py", "sunday:devices/services/devices/DeviceService.py", "sunday:ops/sunday-device-check.py", "pi:~/.config/owner/presence.json", "pi:~/sunday-devices/state/presence.json (made by a run)", "pi:~/sunday-devices/state/towns.json (made by a run)", "pi:~/sunday-devices/state/asked.json (made by a run)"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["moves", "Comings and Goings\nSomeone comes or goes, or it is 6 PM\nwith someone home or on the way and\nnothing asked downstairs today.", 0, 0],
@@ -5976,7 +5982,7 @@
       "stock": "A device command is a request from a chat, a Claude or a remote in Sunday's apps to do something to a TV, a computer or a thermostat in the house that has not yet been carried out or answered with why it can't be. Each one should pass straight through.",
       "keep": "moving",
       "files": ["sunday:devices/DeviceMCPServer.py", "sunday:devices/services/devices/DeviceService.py", "pi:~/.config/owner/devices.json", "sunday:devices/services/discoveries/DiscoveryService.py", "sunday:devices/services/televisions/RokuService.py", "sunday:devices/services/televisions/WebOSService.py", "sunday:devices/services/computers/MacService.py", "sunday:devices/services/computers/WindowsService.py", "sunday:devices/services/thermostats/SensiService.py", "pi:~/.config/owner/sensi.json", "sunday:deploy/deploy-devices.sh", "sunday:deploy/sunday-devices.service", "pi:~/sunday-devices/state/addresses.json (made by a run)", "pi:~/sunday-devices/devices.log (made by a run)", "sunday:popup/services/chats/ChatDeviceService.js", "sunday:phone/services/devices/DeviceLinkService.py", "sunday:phone/CarGateway.py", "sunday:popup/services/devices/LocalDeviceService.js", "sunday:popup/views/devices/DeviceView.tsx", "sunday:clients/ios/app/views/devices/DevicesView.swift", "sunday:ops/sunday-device-check.py", "the PC's on-demand scheduled task SundayDevice, which WindowsService.py registers and starts"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["asks", "Claude Requests\nVoice, chat and Claude\nCode ask for a device by\nthe name a person uses.", 1, 2],
@@ -6104,7 +6110,7 @@
       "stock": "A wrong alert is a problem that needs the owner and is not on the Alerts page, or one still there after it was settled. The system wants none.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/routines/RoutineRecapService.py", "pi:crontab index-live", "pi:crontab alert-answers", "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py", "intelligence:error-reporting/services/writing/OwnerWordsService.py", "intelligence:error-reporting/constants/routines/index-live.prompt.txt", "intelligence:error-reporting/constants/routines/alert-answers.prompt.txt", "pi:~/index-save/live.json (made by a run)", "the run reports the claude.ai and Claude app routines write to the page's store", "the Run Reports rule on Tab 1 of the work routines' standards doc, which the nightly cloud review adds when it is missing", "pi:~/offbox-watch/prompts/nightly-routine-review.json (the nightly cloud review's Run Report step, filed by Routine Watch)"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "cards": [["alerts", "write"]],
         "nodes": [
@@ -6168,7 +6174,7 @@
       "stock": "An open sub-goal is one of a run's sub-goals in goal.md whose check does not yet pass on what has landed, and that has not been dropped with a reason the lander accepts. Each one should pass through.",
       "keep": "moving",
       "files": ["~/.claude/skills/orchestrate/", "~/.claude/skills/orchestrate/pi.md", "pi:~/runs/ (made by a run)", "intelligence:error-reporting/services/conventions/StalledRunsService.py"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["goal", "The Owner's Goal\nA big goal is split into 3 to 7\nsub-goals, each with a check\nthat can be counted.", 0, 1],
@@ -6179,7 +6185,7 @@
           ["owners", "File Owners\nEach file has one owner at a time,\nso two workers never change it.", 2, 0, "check", "agent-coordination"],
           ["review", "Separate Reviewer\nA reviewer who wrote none of\nthe work reads each diff and\nsends a failed task back.", 3, 0, "gate"],
           ["recheck", "Lander Recheck\nAfter each piece lands the\nlander runs its checks again,\nand a miss becomes new tasks.", 3, 2, "check", "ship"],
-          ["stalled", "Stalled Runs\nEach morning the Pi opens a ticket\nfor a run idle half a day and the\nworktrees it left.", 1, 2, "check", "file-conventions"],
+          ["stalled", "Stalled Runs\nEach morning the Pi opens one\nticket for a run idle half a day,\nwith every worktree it left.", 1, 2, "check", "file-conventions"],
           ["disk", "Disk Gate\nNo worktree starts with under 5 GB free, and each run sweeps what earlier runs left.", 1, 0, "gate"],
           ["clock", "Delivery Clock\nPast 3/4 of the limit only delivery\nstarts, and work stops at the limit.\nUnasked tests and polish are refused.", 0, 2, "gate"]
         ],
@@ -6197,6 +6203,35 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-26T08:15",
+          "why": "One stopped job now makes one ticket however many folders it left, because one job's eight folders each made their own, so the Error Monitor settles a job once.",
+          "nodes": [
+            ["goal", "The Owner's Goal\nA big goal is split into 3 to 7\nsub-goals, each with a check\nthat can be counted.", 0, 1],
+            ["open", "Open Sub-Goals\nTheir checks do not pass\non what has landed.", 1, 1, "stock"],
+            ["work", "Workers\nHelpers each own their files in a\nworktree of their own and work\na checklist.", 2, 1],
+            ["met", "Met or Dropped\nThe lander's recheck passes, or a\nsub-goal is dropped with a reason\nthe lander accepts.", 3, 1],
+            ["past", "Past Runs\nEach run first reads the lessons\nand what the last run's work\nled to.", 0, 0, "check", "skill-lessons"],
+            ["owners", "File Owners\nEach file has one owner at a time,\nso two workers never change it.", 2, 0, "check", "agent-coordination"],
+            ["review", "Separate Reviewer\nA reviewer who wrote none of\nthe work reads each diff and\nsends a failed task back.", 3, 0, "gate"],
+            ["recheck", "Lander Recheck\nAfter each piece lands the\nlander runs its checks again,\nand a miss becomes new tasks.", 3, 2, "check", "ship"],
+            ["stalled", "Stalled Runs\nEach morning the Pi opens a ticket\nfor a run idle half a day and the\nworktrees it left.", 1, 2, "check", "file-conventions"],
+            ["disk", "Disk Gate\nNo worktree starts with under 5 GB free, and each run sweeps what earlier runs left.", 1, 0, "gate"],
+            ["clock", "Delivery Clock\nPast 3/4 of the limit only delivery\nstarts, and work stops at the limit.\nUnasked tests and polish are refused.", 0, 2, "gate"]
+          ],
+          "edges": [
+            ["goal", "open", "Adds"],
+            ["open", "work", "Is worked"],
+            ["work", "met", "Lands"],
+            ["past", "goal", "Is read first", "info"],
+            ["owners", "work", "Splits", "info"],
+            ["recheck", "open", "Adds tasks", "info"],
+            ["stalled", "open", "Opens a ticket", "info"],
+            ["review", "work>met", "Sends back", "info"],
+            ["disk", "open>work", "Holds", "info"],
+            ["clock", "open>work", "Refuses", "info"]
+          ]
+        },
         {
           "until": "2026-12-24T18:40",
           "why": "Each run now refuses tests, polish and extra reviews you did not ask for, and past two hours takes only delivery, because speed is part of the goal, so the result reaches you sooner.",
@@ -6252,31 +6287,6 @@
             ["review", "work>met", "Sends back", "info"],
             ["disk", "open>work", "Holds", "info"]
           ]
-        },
-        {
-          "until": "2026-12-22",
-          "why": "Workers wait while the Pi is short of disk, because each run checks free space before it starts them, so a big goal cannot fill the disk and stop other routines.",
-          "nodes": [
-            ["goal", "The Owner's Goal\nA big goal is split into 3 to 7\nsub-goals, each with a check\nthat can be counted.", 0, 1],
-            ["open", "Open Sub-Goals\nTheir checks do not pass\non what has landed.", 1, 1, "stock"],
-            ["work", "Workers\nHelpers each own their files in a\nworktree of their own and work\na checklist.", 2, 1],
-            ["met", "Met or Dropped\nThe lander's recheck passes, or a\nsub-goal is dropped with a reason\nthe lander accepts.", 3, 1],
-            ["past", "Past Runs\nEach run first reads the lessons\nand what the last run's work\nled to.", 0, 0, "check", "skill-lessons"],
-            ["owners", "File Owners\nEach file has one owner at a time,\nso two workers never change it.", 2, 0, "check", "agent-coordination"],
-            ["review", "Separate Reviewer\nA reviewer who wrote none of\nthe work reads each diff and\nsends a failed task back.", 3, 0, "gate"],
-            ["recheck", "Lander Recheck\nAfter each piece lands the\nlander runs its checks again,\nand a miss becomes new tasks.", 3, 2, "check", "ship"],
-            ["stalled", "Stalled Runs\nEach morning the Pi opens a ticket\nfor a run idle half a day and the\nworktrees it left.", 1, 2, "check", "file-conventions"]
-          ],
-          "edges": [
-            ["goal", "open", "Adds"],
-            ["open", "work", "Is worked"],
-            ["work", "met", "Lands"],
-            ["past", "goal", "Is read first", "info"],
-            ["owners", "work", "Splits", "info"],
-            ["recheck", "open", "Adds tasks", "info"],
-            ["stalled", "open", "Opens a ticket", "info"],
-            ["review", "work>met", "Sends back", "info"]
-          ]
         }
       ]
     },
@@ -6288,7 +6298,7 @@
       "stock": "Mail out of place is any junk in the iCloud inbox or the Junk mailbox, and any read message still in the inbox. The system tries to have none.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/mail/MailSweepService.py", "pi:crontab icloud-mail-sweep", "pi:~/icloud-mail/state.json (made by a run)", "the vault credential icloud-mail-app-password", "the owner's always-delete list in the private settings on the Pi"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["read", "Mail the Owner Has Read\nA message opened on any device\nstays in the inbox.", 1, 3],
@@ -6410,7 +6420,7 @@
       "stock": "A stray work visit is a work site opened somewhere other than Claude in Chrome on the work desktop, any other site opened in that desktop's Chrome, or Microsoft Teams opened or searched anywhere. The system wants none.",
       "keep": "low",
       "files": ["~/.claude/hooks/WorkInWorkChromeService.py", "the work Chrome look-back script in the systems folder, which the owner corrections job runs each night", "the work-in-work-chrome line in ~/.claude/settings.json", "~/.claude/CLAUDE.md"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["calls", "Tool Calls\nSessions and helpers call\nbrowser, fetch and shell tools.", 0, 1, "part"],
@@ -6467,7 +6477,7 @@
       "goal": "Let jobs that reach the Mac mini over SSH run the Supabase CLI and use the GitHub login, which work only inside the signed-in session, with nobody at the Mac.",
       "stock": "A waiting request is a Supabase command or a GitHub login that a shell reaching the Mac mini over SSH asked the signed-in session for and has not had back. Each one should pass straight through.",
       "keep": "moving",
-      "files": ["~/Library/LaunchAgents/com.taylorurl.mac-cli-runner.plist", "~/.local/share/mac-cli-runner/mac_cli_runner.py", "~/bin/mac-supabase", "~/.local/share/mac-cli-runner/remote-shell.zsh", "the line in ~/.zshenv on the Mac mini that reads it", "the mac-cli-runner line in offbox.json"],
+      "files": ["~/Library/LaunchAgents/com.taylorurl.mac-cli-runner.plist", "~/.local/share/mac-cli-runner/mac_cli_runner.py", "~/bin/mac-supabase", "~/.local/share/mac-cli-runner/remote-shell.zsh", "the line in ~/.zshenv on the Mac mini that reads it", "the mac-cli-runner and mac-cli-runner-login lines in offbox.json", "intelligence:mac-cli-runner/"],
       "checked": "2026-12-25",
       "now": {
         "nodes": [
@@ -6478,7 +6488,7 @@
           ["drop", "Job Pruning\nAn uncollected answer goes after 10\nminutes. An unrun job goes when its\nshell gives up, or after 2 hours.", 1, 2, "part"],
           ["limit", "Time Limit\nA command still running past its\nlimit, at most an hour, is ended\nand answered as failed.", 2, 0, "check"],
           ["keep", "Kept Running\nlaunchd restarts the runner within\nseconds if it stops, and the runner\nputs back its missing command.", 3, 0, "check"],
-          ["watch", "Off-Pi Watch\nEvery hour the Pi checks the runner\nhas a process, and opens a ticket\nwhen it does not.", 2, 2, "check", "routine-failure-door"]
+          ["watch", "Off-Pi Watch\nEvery hour the Pi checks the runner runs and lends the GitHub login, and opens a ticket when it does not.", 2, 2, "check", "routine-failure-door"]
         ],
         "edges": [
           ["ask", "wait", "Queues"],
@@ -6491,6 +6501,29 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-25T21:45",
+          "why": "The hourly watch now also checks that the GitHub login is lent, because a failed login was only logged and nobody heard, so a remote shell no longer goes without one unnoticed.",
+          "nodes": [
+            ["ask", "SSH Shells\nJobs reaching the Mac mini over SSH\nask for a Supabase command or\nthe GitHub login.", 0, 1, "part"],
+            ["wait", "Waiting Requests\nA request the signed-in session\nhas still to answer.", 1, 1, "stock"],
+            ["runner", "Session Runner\nA LaunchAgent in the signed-in\nsession runs each command with\nthe keychain's login.", 2, 1, "part"],
+            ["back", "Answers\nOutput goes back unlogged. Each shell\ntakes a fresh GitHub login, which an\nopened app never keeps.", 3, 1, "part"],
+            ["drop", "Job Pruning\nAn uncollected answer goes after 10\nminutes. An unrun job goes when its\nshell gives up, or after 2 hours.", 1, 2, "part"],
+            ["limit", "Time Limit\nA command still running past its\nlimit, at most an hour, is ended\nand answered as failed.", 2, 0, "check"],
+            ["keep", "Kept Running\nlaunchd restarts the runner within\nseconds if it stops, and the runner\nputs back its missing command.", 3, 0, "check"],
+            ["watch", "Off-Pi Watch\nEvery hour the Pi checks the runner\nhas a process, and opens a ticket\nwhen it does not.", 2, 2, "check", "routine-failure-door"]
+          ],
+          "edges": [
+            ["ask", "wait", "Queues"],
+            ["wait", "runner", "Is run"],
+            ["runner", "back", "Answers"],
+            ["wait", "drop", "Is dropped"],
+            ["limit", "runner", "Ends", "info"],
+            ["keep", "runner", "Restarts", "info"],
+            ["watch", "runner", "Opens a ticket", "info"]
+          ]
+        },
         {
           "until": "2026-12-25T19:20",
           "why": "The runner now puts its command back when it goes missing, because every remote database job goes through it, so a lost command no longer stops those jobs.",
@@ -6536,29 +6569,6 @@
             ["keep", "runner", "Restarts", "info"],
             ["watch", "runner", "Opens a ticket", "info"]
           ]
-        },
-        {
-          "until": "2026-12-23",
-          "why": "Every remote shell now takes a fresh GitHub login, because an app opened from one kept its login until it expired, so new chats no longer start with GitHub refusing them.",
-          "nodes": [
-            ["ask", "SSH Shells\nJobs reaching the Mac mini over SSH\nask for a Supabase command or\nthe GitHub login.", 0, 1, "part"],
-            ["wait", "Waiting Requests\nA request the signed-in session\nhas still to answer.", 1, 1, "stock"],
-            ["runner", "Session Runner\nA LaunchAgent in the signed-in\nsession runs each command with\nthe keychain's login.", 2, 1, "part"],
-            ["back", "Answers\nOutput goes back to the shell\nthat asked and is never logged.", 3, 1, "part"],
-            ["drop", "Job Pruning\nAn answer nobody collected goes after\n10 minutes, an unrun job after 2 hours.", 1, 2, "part"],
-            ["limit", "Time Limit\nA command still running past its\nlimit, at most an hour, is ended\nand answered as failed.", 2, 0, "check"],
-            ["keep", "Kept Running\nlaunchd starts the runner at login\nand again within seconds if it stops.", 3, 0, "check"],
-            ["watch", "Off-Pi Watch\nEvery hour the Pi checks the runner\nhas a process, and opens a ticket\nwhen it does not.", 2, 2, "check", "routine-failure-door"]
-          ],
-          "edges": [
-            ["ask", "wait", "Queues"],
-            ["wait", "runner", "Is run"],
-            ["runner", "back", "Answers"],
-            ["wait", "drop", "Is dropped"],
-            ["limit", "runner", "Ends", "info"],
-            ["keep", "runner", "Restarts", "info"],
-            ["watch", "runner", "Opens a ticket", "info"]
-          ]
         }
       ]
     },
@@ -6570,7 +6580,7 @@
       "stock": "An unshown fight is a fight in the game client's combat logs that the review page does not show yet. The system wants none.",
       "keep": "low",
       "files": ["~/Library/LaunchAgents/com.taylorurl.fight-review.plist", "~/.runelite/combat-hotkeys/fight-review/", "~/.runelite/combat-hotkeys/combat-log/", "the mac-fight-review line in offbox.json"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["play", "Matches\nThe game client writes each\nfight to a combat log.", 0, 1, "part"],
@@ -6628,7 +6638,7 @@
       "stock": "A missing minute is a minute of the last 30 days with no count of a site's live visitors for the console's Overview. The system wants none.",
       "keep": "low",
       "files": ["the TaylorURL Supabase project's pg_cron jobs analytics-sample-live and analytics-presence-prune", "the TaylorURL Supabase project's functions analytics_sample_live, analytics_live_series and prune_analytics_presence", "TaylorURL/taylorurl-com:api/analytics.js", "TaylorURL/taylorurl-com:src/views/console/pages/traffic/OverviewView.jsx", "the live_sites source of Job Watch, with its line in Job Watch's jobs.json"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["time", "Time Passes\nEach new minute starts\nwith no count.", 0, 1, "part"],
@@ -6709,7 +6719,7 @@
       "stock": "An overdue session is a chat session on the Pi, the Mac mini or the MacBook still working in a turn that started more than 4 hours ago, with no step on its task list finished in the last hour. The system wants none.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/claude/SessionOverdueService.py", "pi:~/bin/session-overdue.py", "the Overdue sessions step in the Claude sync job's run script", "pi:~/routine-logs/session-overdue-latest.log (made by a run)", "~/.claude/hooks/OverdueWrapService.py", "the overdue-wrap line in ~/.claude/settings.json", "~/.cache/session-overdue/ (made by a run)"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["turns", "Long Turns\nA chat session keeps working\non one request for hours.", 0, 1, "part"],
@@ -6758,7 +6768,7 @@
       "stock": "A screen leftover is an app, a window or a prompt that remote work opened on the Mac mini and nobody is using. The system wants none.",
       "keep": "low",
       "files": ["intelligence:desktop-upkeep/", "~/Library/LaunchAgents/com.taylorurl.desktop-upkeep.plist", "~/.local/share/desktop-upkeep/desktop_upkeep.py", "~/.local/share/desktop-upkeep/state.json", "~/Library/Logs/desktop-upkeep.log", "the mac-desktop-upkeep line in offbox.json"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["work", "Remote Work\nSessions and jobs open apps,\nwindows and prompts on the Mac mini.", 0, 1],
@@ -6915,7 +6925,7 @@
       "stock": "An unpublished change is an edit to the systems that has landed and that the published index does not show yet. The system wants none.",
       "keep": "low",
       "files": ["systemizer:systemizer/services/upkeep/", "systemizer:systemizer/services/pages/PagePieceService.py", "systemizer:systemizer/constants/methods/publish.prompt.txt", "~/.local/share/systemizer/ (made by a run)", "the mac-systemizer-upkeep line in the Pi's list of routines that run elsewhere"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["edit", "Landed Edit\nA system is added, changed or\nremoved on the main branch.", 0, 0],
@@ -6994,7 +7004,7 @@
       "stock": "A silent system is one that nobody has looked into for signs of use. Being rarely called is not a fault, so what counts is whether it ran when it should have.",
       "keep": "low",
       "files": ["systemizer:systemizer/services/hints/UseService.py", "systemizer:systemizer/constants/methods/use.prompt.txt"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["quiet", "Weeks Go By\nA system may stop running,\nor work may go around it.", 0, 0],
@@ -7022,7 +7032,7 @@
       "stock": "An unread chart is one that no second reader has compared with its files for a week. The system wants none.",
       "keep": "low",
       "files": ["systemizer:systemizer/constants/methods/judge.prompt.txt", "intelligence:error-reporting/services/systems/judge.txt"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["age", "Time Passes\nThe files move on while\nthe chart stays as it was.", 0, 0],
@@ -7074,7 +7084,7 @@
       "stock": "An open hint is a sign of overlap or waste that no agent has looked into yet. The system wants none.",
       "keep": "low",
       "files": ["systemizer:systemizer/constants/methods/streamline.prompt.txt", "intelligence:error-reporting/services/systems/streamline.txt"],
-      "checked": "2026-12-25",
+      "checked": "2026-12-26",
       "now": {
         "nodes": [
           ["grow", "The Setup Grows\nA new or edited system starts to\noverlap with another.", 0, 0],

@@ -25,8 +25,9 @@ ROUTINE_FILE_ENDINGS = (".py", ".sh", ".md", ".json", ".tsv", ".prompt")
 # Put first on every job's PATH: the `claude` there runs each turn on the PC's local model first and
 # on Claude only when that try needs help (RoutineLocalFirstService.py).
 LOCAL_FIRST = os.path.expanduser("~/bin/local-first")
-# How long that local try may take. A run script adds it to its own limit, so Claude's share stays whole.
-LOCAL_FIRST_SECONDS = "3600"
+# How long that local try may take, and the room a run script adds to its own limit for it: up to an hour in line
+# behind another run's try, five minutes for the model to load, and the try itself.
+LOCAL_FIRST_SECONDS, LOCAL_FIRST_ROOM = "3600", "7500"
 FORWARDED = (signal.SIGTERM, signal.SIGINT)
 
 
@@ -54,6 +55,7 @@ def job_environment(routine):
     if os.path.isdir(LOCAL_FIRST):
         env["PATH"] = LOCAL_FIRST + os.pathsep + env.get("PATH", "/usr/local/bin:/usr/bin:/bin")
         env.setdefault("LOCAL_FIRST_SECONDS", LOCAL_FIRST_SECONDS)
+        env.setdefault("LOCAL_FIRST_ROOM", LOCAL_FIRST_ROOM)
     env["ROUTINE_ID"] = routine
     return env
 
