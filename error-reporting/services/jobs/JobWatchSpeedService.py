@@ -24,16 +24,19 @@ def answer_seconds(first, answer, by, waited):
     return first / 1000
 
 
-# The car gateway's seconds from the end of an iPhone question to the first sound back (the first streamed
-# piece, or the whole WAV of a plain /phone call).
-PHONE_TIMED = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\S*  (?:stream first piece|phone .* -> \S+) in ([\d.]+)s$",
+# The car gateway's line for each iPhone question it answered: how it was answered and the seconds from the end
+# of the question to the first sound back (the first streamed piece, or the whole WAV of a plain /phone call).
+# A local probe is the gateway testing itself, not a question, so its "(local probe)" keeps it out.
+PHONE_TIMED = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\S*  (?:stream|phone) .* -> (\w+)\S* in ([\d.]+)s(?:,|$)",
                          re.M)
-PHONE_HOW = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\S*  (?:stream|phone) .* -> ([^\s:]+)\S* in [\d.]+s", re.M)
+# The gateway answers through the agent (claude) or a truck command; both are lookups and commands.
+PHONE_LOOKUPS = ("claude", "agent", "truck", "code")
 
 
 def phone_speed(conf, notes):
     """The median time from an iPhone question reaching the car gateway to the first sound the phone gets back,
-    over `phone_window_hours`."""
+    over `phone_window_hours`, held to the same limits as the house: `goal_seconds` for an answer known at once,
+    and for a lookup or command `lookup_goal_seconds` to the answer and `waiting_goal_seconds` to its first sound."""
     # The voice server's stopwatch times only the house speakers and the Mac, so without this a phone or
     # truck answer can take many times the goal with no ticket.
     path = os.path.expanduser(conf["phone_log"])
@@ -44,31 +47,44 @@ def phone_speed(conf, notes):
             text = handle.read().decode("utf-8", "replace")
     except OSError as error:
         raise Unreadable("the car gateway's log: %s" % error)
-    recent = lambda at: datetime.datetime.strptime(at, "%Y-%m-%dT%H:%M:%S") >= cutoff   # noqa: E731
-    times = [float(sec) for at, sec in PHONE_TIMED.findall(text) if recent(at)]
-    hows = [how for at, how in PHONE_HOW.findall(text) if recent(at)]
+    rows = [(how, float(sec)) for at, how, sec in PHONE_TIMED.findall(text)
+            if datetime.datetime.strptime(at, "%Y-%m-%dT%H:%M:%S") >= cutoff and how != "overheard"]
     window, goal = conf["phone_window_hours"], conf["goal_seconds"]
-    if len(times) < conf["phone_min_answers"]:
-        notes.append("phone speed: %d timed answers in %d h, too few to judge" % (len(times), window))
+    lookup_goal = conf.get("lookup_goal_seconds", goal)
+    waiting_goal = conf.get("waiting_goal_seconds", goal)
+    # The gateway logs one time per answer, its first sound; no waiting line is said ahead of it, so for a lookup
+    # that time is both its first sound and its answer.
+    checks = [("answers known at once", [s for h, s in rows if h not in PHONE_LOOKUPS], goal, "to the answer"),
+              ("lookups and commands", [s for h, s in rows if h in PHONE_LOOKUPS], lookup_goal, "to the answer"),
+              ("lookups and commands", [s for h, s in rows if h in PHONE_LOOKUPS], waiting_goal,
+               "to their first sound, a waiting line or the answer")]
+    facts, missed = [], []
+    for name, times, limit, what in checks:
+        if len(times) < conf["phone_min_answers"]:
+            notes.append("phone speed: %d %s in %d h, too few to judge %s" % (len(times), name, window, what))
+            continue
+        median = statistics.median(times)
+        notes.append("phone speed: %d %s in %d h, median %.1f s %s" % (len(times), name, window, median, what))
+        if median <= limit:
+            continue
+        missed.append((name, median, limit, what))
+        facts.append("%d iPhone %s were timed in the last %d hours; the median took %.1f seconds %s against a goal "
+                     "of %d. %d took longer than %d seconds; the fastest took %.1f s and the slowest %.1f s."
+                     % (len(times), name, window, median, what, limit, sum(t > limit for t in times), limit,
+                        min(times), max(times)))
+    if not missed:
         return []
-    median = statistics.median(times)
-    notes.append("phone speed: %d timed answers in %d h, median %.1f s" % (len(times), window, median))
-    if median <= goal:
-        return []
-    over = sum(t > goal for t in times)
-    truck = sum(h == "truck" for h in hows)
-    facts = ["%d iPhone answers were timed in the last %d hours; the median took %.1f seconds to its first sound "
-             "against a goal of %d." % (len(times), window, median, goal),
-             "%d of %d took longer than %d seconds; the fastest took %.1f s and the slowest %.1f s."
-             % (over, len(times), goal, min(times), max(times))]
+    truck = sum(h == "truck" for h, _ in rows)
     if truck:
         facts.append("%d of the %d were truck commands, which wait on the truck's own service before they answer."
-                     % (truck, len(hows)))
+                     % (truck, len(rows)))
+    name, median, limit, what = missed[0]
     return [finding("sunday-phone-answer-speed",
-                    "Sunday takes %.0f seconds to start answering on the iPhone, over the %d-second goal"
-                    % (median, goal), "Sunday should start a spoken answer on the iPhone or in the truck within %d "
-                    "seconds of the question reaching it" % goal, facts,
-                    ["The timings: `log(\"stream first piece in ...\")` and `log(\"phone ... -> ... in ...\")` in "
+                    "Sunday takes %.0f seconds on iPhone %s %s, over the %d-second goal" % (median, name, what, limit),
+                    "Sunday should start a spoken answer it knows on the iPhone or in the truck within %d seconds of "
+                    "the question reaching it, and a lookup or command within %d seconds, with a waiting line within %d"
+                    % (goal, lookup_goal, waiting_goal), facts,
+                    ["The timings: `log(\"stream ... -> ... in ...\")` and `log(\"phone ... -> ... in ...\")` in "
                      "`phone/CarGateway.py` of bradley-t-t/sunday, which answers through `phone_answer` in "
                      "`server/services/phones/PhoneAnswerService.py`",
                      "The log: `%s` on the Pi" % conf["phone_log"]])]
