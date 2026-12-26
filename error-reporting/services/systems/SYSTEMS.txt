@@ -42,7 +42,7 @@ Four more of Systemizer's defaults run on the same timer on the Mac mini, and no
 
 Routine Failure Door, Owner Corrections, Skill Lessons and Result Check are off under `defaults`, because this setup has its own. Systemizer's read one computer and keep their own list, and the ones here cover every machine and file tickets (The result check).
 
-Systemizer's own watch, a script on an hourly timer of its own on the Mac mini, starts the upkeep again when it has been silent for two hours.
+Systemizer's own watch, a script on an hourly timer of its own on the Mac mini, starts the upkeep again when two of its hourly looks in a row find it silent for more than two hours.
 
 A run of one can be started by hand, as Index Sync's can: `SystemDrawingService.py upkeep <name>`, in the repository's own folder on the Mac mini. The `mac-systemizer-upkeep` look on the Pi, once an hour, opens a ticket for a default system that has stopped or failed three times in a row, so a Mac mini that cannot start it again is noticed too.
 
