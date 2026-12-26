@@ -373,14 +373,6 @@
     }
   },
   "loops": {
-    "routine-alerts/own": {
-      "state": "built",
-      "box": "Own Run Report. A routine run by Claude posts its result as it ends. Without it, a failure shows up to a day late.",
-      "why": "A routine run by an agent posts its own result as it ends, and the page is read again when that report is due. Built before this record, in ticket 10125.",
-      "on": "2026-12-25",
-      "shows": "A line in the index-live log that says a run report was due, so the reports were read, and the page showing a failed or missing run within minutes.",
-      "ready": "2026-12-26"
-    },
     "onetickbot-update/blindnet": {
       "state": "built",
       "box": "Long Internet Outage. Six hours without the internet is never raised, so a game update goes unseen and the bot falls behind.",
@@ -406,23 +398,34 @@
       "on": "2026-12-25",
       "tries": 1
     },
+    "routine-alerts/own": {
+      "state": "built",
+      "box": "Own Run Report. A routine run by Claude posts its result as it ends. Without it, a failure shows up to a day late.",
+      "why": "No run report has come due since this was built, so the page has not been read for one. The first falls due just after midnight on December 26.",
+      "on": "2026-12-25",
+      "shows": "A line in the index-live log that says a run report was due, so the reports were read, and the page showing a failed or missing run within minutes.",
+      "ready": "2026-12-27",
+      "waits": 1
+    },
     "client-work/newclient": {
       "state": "built",
       "box": "Client List Check. A new client is never added to the list texts are matched to, so what they ask for goes unread.",
-      "why": "Each run compares the client list with the sites and the paid plans before it reads any text. A new client goes on the list with its texts read from its own start. One it cannot place is raised every run.",
+      "why": "The check went live on the evening of December 25, after that morning's run. The first run to carry it starts at 6 AM on December 26.",
       "on": "2026-12-25",
       "change": "client-list-check",
       "shows": "The collect line in the 6 AM client work log on the Pi has a client list part. It gives the sites and plan payments it compared and how many were new. It names who was added and who could not be placed.",
-      "ready": "2026-12-26"
+      "ready": "2026-12-27",
+      "waits": 1
     },
     "design-upkeep/unseen": {
       "state": "built",
       "box": "Fault the Pictures Cannot Show. A real fault the judge cannot see goes on the stop list and is never raised, so it stays.",
-      "why": "A fault the judge cannot confirm went on the stop list and was never raised. Each line there now gets one ticket, so a worker that can run the code measures it and fixes it or closes it.",
+      "why": "The new step went live on the evening of December 25, after that day's run. The first run to carry it starts at 4:30 AM on December 26.",
       "on": "2026-12-25",
       "change": "unseen-look-faults",
       "shows": "The 4:30 AM design upkeep log on the Pi says how many faults on the stop list have a ticket. The ticket queue holds one titled as a fault the design judge cannot see.",
-      "ready": "2026-12-26"
+      "ready": "2026-12-27",
+      "waits": 1
     }
   }
 }
