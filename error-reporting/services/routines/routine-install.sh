@@ -181,14 +181,23 @@ mkdir -p "$BASE" "$(dirname "$LOG")" 2>/dev/null
 note() { printf '%s routine-install: %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$*" >> "$LOG"; }
 
 # One installer at a time: cron lines starting in the same second would race and land a
-# half-written script. A run that misses the lock does nothing; the holder does its work.
+# half-written script. An install that misses the lock does nothing; the holder does its work.
+# check and show have a caller waiting on their count (Job Watch), so they wait out an install,
+# which fetches and copies for up to a minute, and say so when they still miss rather than exit 0
+# with nothing printed.
 if [ "${ROUTINE_INSTALL_HOLDS_LOCK:-}" != yes ]; then
   export ROUTINE_INSTALL_HOLDS_LOCK=yes
-  flock -w 30 -E 75 "$BASE/lock" "$0" "$@"
+  wait_for=30
+  case $MODE in check|show) wait_for=120 ;; esac
+  flock -w "$wait_for" -E 75 "$BASE/lock" "$0" "$@"
   code=$?
   if [ "$code" = 75 ]; then
-    note "another run holds the lock, so this one left the files to it"
-    exit 0
+    if [ "$MODE" = install ]; then
+      note "another run holds the lock, so this one left the files to it"
+      exit 0
+    fi
+    echo "routine-install: another run held the lock for over ${wait_for}s, so nothing was compared" >&2
+    exit 75
   fi
   exit "$code"
 fi
