@@ -2496,7 +2496,7 @@
         "nodes": [
           ["split", "The Session or Routine\nIt plans the work and splits it into\nsmall tasks, each with a check that\na script can run.", 0, 1],
           ["open", "Open Tasks\nThe session has not taken\ntheir results.", 1, 1, "stock"],
-          ["work", "Worker Agents\nOne at a time runs on the PC's\nlocal model, in its own copy\nof the files.", 2, 1],
+          ["work", "Worker Agents\nOne at a time runs on the PC's\nlocal model. A read that cannot\nstart in time gives its text back.", 2, 1],
           ["take", "Taken Work\nThe change is in the worktree\nand lands through ship.", 3, 1, "part", "ship"],
           ["door", "Task Door\nIt refuses a task with no check,\na shared file, or a check that\npasses before any work is done.", 0, 0, "gate"],
           ["limits", "Worker Limits\nA worker runs only its\nlisted commands in its own\ncopy, with no web. Changes\nto other files are undone.", 2, 0, "check"],
@@ -2507,7 +2507,7 @@
           ["past", "Past Runs\nEach run first reads the\nlessons, the last five\nruns and later commits\nthat touched their work.", 0, 2, "check", "skill-lessons"],
           ["caps", "Run Folders Capped\nDisk Upkeep keeps the newest run\nfolders on each machine and archives\nthe rest.", 1, 0, "check", "disk-upkeep"],
           ["nightly", "Handover Fix\nThe review counts what each\nroutine hands over but changes\nnone, so Claude reads what the PC could.", 1, 3, "miss", "nightly-review"],
-          ["reads", "Cut Reads Raised\nThe nightly review counts worker\nreads cut short, and more than one\nin a day opens a ticket.", 3, 3, "check", ["nightly-review", "error-tickets"]],
+          ["reads", "Cut Reads Raised\nThe review counts reads cut short\non the brain and the Mac mini, and\nmore than one a day opens a ticket.", 3, 3, "check", ["nightly-review", "error-tickets"]],
           ["share", "Local Share Count\nRoutine Usage counts how much handed\nwork the PC finishes each day, and\nraises a falling share.", 4, 1, "check", "routine-usage"]
         ],
         "edges": [
@@ -2529,6 +2529,44 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-26",
+          "why": "Mac mini reads now count as cut reads and a read with no time left to start gives its text back at once, because Mac mini reads failed unseen after long waits, so the review sees them.",
+          "nodes": [
+            ["split", "The Session or Routine\nIt plans the work and splits it into\nsmall tasks, each with a check that\na script can run.", 0, 1],
+            ["open", "Open Tasks\nThe session has not taken\ntheir results.", 1, 1, "stock"],
+            ["work", "Worker Agents\nOne at a time runs on the PC's\nlocal model, in its own copy\nof the files.", 2, 1],
+            ["take", "Taken Work\nThe change is in the worktree\nand lands through ship.", 3, 1, "part", "ship"],
+            ["door", "Task Door\nIt refuses a task with no check,\na shared file, or a check that\npasses before any work is done.", 0, 0, "gate"],
+            ["limits", "Worker Limits\nA worker runs only its\nlisted commands in its own\ncopy, with no web. Changes\nto other files are undone.", 2, 0, "check"],
+            ["stuck", "Stuck Worker Stop\nA worker that repeats\nitself or runs past\nfifteen minutes is ended.", 2, 2, "check"],
+            ["tries", "Check and Retry\nThe runner runs the check and shows\nwhat failed to the next try. A false\nabsence or a bare no is sent back.", 3, 0, "gate"],
+            ["review", "Manager's Review\nThe session or routine reads\nevery result that passed and\nsends a thin one back.", 3, 2, "gate"],
+            ["guide", "Who Does What\nA hook hands each routine turn's long\noutput to the workers. A session uses\nthem only when asked.", 0, 3, "check"],
+            ["past", "Past Runs\nEach run first reads the\nlessons, the last five\nruns and later commits\nthat touched their work.", 0, 2, "check", "skill-lessons"],
+            ["caps", "Run Folders Capped\nDisk Upkeep keeps the newest run\nfolders on each machine and archives\nthe rest.", 1, 0, "check", "disk-upkeep"],
+            ["nightly", "Handover Fix\nThe review counts what each\nroutine hands over but changes\nnone, so Claude reads what the PC could.", 1, 3, "miss", "nightly-review"],
+            ["reads", "Cut Reads Raised\nThe nightly review counts worker\nreads cut short, and more than one\nin a day opens a ticket.", 3, 3, "check", ["nightly-review", "error-tickets"]],
+            ["share", "Local Share Count\nRoutine Usage counts how much handed\nwork the PC finishes each day, and\nraises a falling share.", 4, 1, "check", "routine-usage"]
+          ],
+          "edges": [
+            ["split", "open", "Adds"],
+            ["open", "work", "Is worked"],
+            ["work", "take", "Is taken"],
+            ["limits", "work", "Limits", "info"],
+            ["stuck", "work", "Ends", "info"],
+            ["guide", "split", "Hands over reading", "info"],
+            ["past", "split", "Is read first", "info"],
+            ["caps", "work", "Archives old runs", "info"],
+            ["nightly", "split", "Not fixed", "miss"],
+            ["door", "split>open", "Refuses", "info"],
+            ["tries", "work>take", "Sends back", "info"],
+            ["review", "work>take", "Sends back", "info"],
+            ["share", "take", "Counts", "info"],
+            ["work", "reads", "Is counted", "info"],
+            ["reads", "work", "Opens a ticket", "info"]
+          ]
+        },
         {
           "until": "2026-12-25T08:10",
           "why": "A swarm note that answers in a word or two, such as a bare no, is now sent back for real notes, because one came back as only no for a long text, so a reader is never left with nothing.",
@@ -2603,43 +2641,6 @@
             ["share", "take", "Counts", "info"],
             ["work", "reads", "Is counted", "info"],
             ["reads", "work", "Opens a ticket", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-24T12:00",
-          "why": "Worker reads cut short are now counted each night and raised as a ticket, because they were only logged, so a read the PC drops gets fixed instead of quietly costing you.",
-          "nodes": [
-            ["split", "The Session or Routine\nIt plans the work and splits it into\nsmall tasks, each with a check that\na script can run.", 0, 1],
-            ["open", "Open Tasks\nThe session has not taken\ntheir results.", 1, 1, "stock"],
-            ["work", "Worker Agents\nOne at a time runs on the PC's\nlocal model, in its own copy\nof the files.", 2, 1],
-            ["take", "Taken Work\nThe change is in the worktree\nand lands through ship.", 3, 1, "part", "ship"],
-            ["door", "Task Door\nIt refuses a task with no check,\na shared file, or a check that\npasses before any work is done.", 0, 0, "gate"],
-            ["limits", "Worker Limits\nA worker runs only its\nlisted commands in its own\ncopy, with no web. Changes\nto other files are undone.", 2, 0, "check"],
-            ["stuck", "Stuck Worker Stop\nA worker that repeats\nitself or runs past\nfifteen minutes is ended.", 2, 2, "check"],
-            ["tries", "Check and Retry\nThe runner runs the check, and\nshows what failed to the next\ntry. There are three tries.", 3, 0, "gate"],
-            ["review", "Manager's Review\nThe session or routine reads\nevery result that passed and\nsends a thin one back.", 3, 2, "gate"],
-            ["guide", "Who Does What\nA hook hands each routine turn's long\noutput to the workers. A session uses\nthem only when asked.", 0, 3, "check"],
-            ["past", "Past Runs\nEach run first reads the\nlessons, the last five\nruns and later commits\nthat touched their work.", 0, 2, "check", "skill-lessons"],
-            ["caps", "Run Folders Capped\nDisk Upkeep keeps the newest run\nfolders on each machine and archives\nthe rest.", 1, 0, "check", "disk-upkeep"],
-            ["nightly", "Handover Fix\nThe review counts what each\nroutine hands over but changes\nnone, so Claude reads what the PC could.", 1, 3, "miss", "nightly-review"],
-            ["reads", "Failed Reads Unraised\nA worker read cut short is only logged,\nso Claude pays for the reading until someone asks.", 3, 3, "miss"],
-            ["share", "Local Share Count\nRoutine Usage counts how much handed\nwork the PC finishes each day, and\nraises a falling share.", 4, 1, "check", "routine-usage"]
-          ],
-          "edges": [
-            ["split", "open", "Adds"],
-            ["open", "work", "Is worked"],
-            ["work", "take", "Is taken"],
-            ["limits", "work", "Limits", "info"],
-            ["stuck", "work", "Ends", "info"],
-            ["guide", "split", "Hands over reading", "info"],
-            ["past", "split", "Is read first", "info"],
-            ["caps", "work", "Archives old runs", "info"],
-            ["nightly", "split", "Not fixed", "miss"],
-            ["reads", "work", "Not raised", "miss"],
-            ["door", "split>open", "Refuses", "info"],
-            ["tries", "work>take", "Sends back", "info"],
-            ["review", "work>take", "Sends back", "info"],
-            ["share", "take", "Counts", "info"]
           ]
         }
       ]
