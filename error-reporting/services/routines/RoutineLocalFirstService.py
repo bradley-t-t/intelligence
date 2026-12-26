@@ -43,10 +43,9 @@ LOCUST = HOME + "/.claude/skills/locust/LocustService.py"
 # room for both to its own limit. Tries that share the model share its speed, so side by side they all run out.
 LOCAL_SECONDS = int(os.environ.get("LOCAL_FIRST_SECONDS", "3600"))
 TURN_LOCK = HOME + "/routine-usage/local-first.turn"
-# How long Claude may take once it has the run, which the run script sets. A run with a ROUTINE_DEADLINE_EPOCH keeps
-# this much of what is left for Claude, or half an hour where the script says nothing.
+# How long Claude may take once it has the run. A run script sets it when it adds the room for a local try to its own
+# limit; one that has not would run out of time in line, so its turn goes straight to Claude.
 CLAUDE_SECONDS = int(os.environ.get("ROUTINE_CLAUDE_SECONDS") or 0)
-CLAUDE_FLOOR = 1800
 LOCAL_FLOOR = 120
 # Loading the model on a PC that is on takes about two and a half minutes; one that is off fails its SSH in seconds.
 READY_SECONDS = 300
@@ -218,8 +217,6 @@ def turn():
 def claude(real, args, prompt):
     """Claude's turn, held to its own limit and not to the room the run script left for the local try."""
     env = dict(os.environ)
-    if not CLAUDE_SECONDS:
-        return run([real] + args, prompt, env)[0]
     end = time.time() + CLAUDE_SECONDS
     if env.get("ROUTINE_DEADLINE_EPOCH", "").isdigit():
         end = min(end, int(env["ROUTINE_DEADLINE_EPOCH"]))
@@ -233,7 +230,7 @@ def main():
     real = real_claude()
     printing = "-p" in args or "--print" in args
     if os.environ.get("LOCAL_FIRST_INSIDE") or os.environ.get("LOCAL_FIRST") == "off" or not printing \
-            or sys.stdin.isatty():
+            or not CLAUDE_SECONDS or sys.stdin.isatty():
         os.execv(real, [real] + args)
     prompt = sys.stdin.read()
     # A repair ends on REPAIR-STATUS, and a ticket and the owner act on whatever it says, so no repair is one a
@@ -261,7 +258,7 @@ def main():
     deadline = os.environ.get("ROUTINE_DEADLINE_EPOCH")
     seconds = LOCAL_SECONDS
     if deadline and deadline.isdigit():
-        seconds = max(LOCAL_FLOOR, min(LOCAL_SECONDS, int(int(deadline) - time.time() - (CLAUDE_SECONDS or CLAUDE_FLOOR))))
+        seconds = max(LOCAL_FLOOR, min(LOCAL_SECONDS, int(int(deadline) - time.time() - CLAUDE_SECONDS)))
     env = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY")}
     env.update({
         "ANTHROPIC_BASE_URL": "http://127.0.0.1:%d/inference" % model.port,
