@@ -449,14 +449,7 @@ def main():
     spent = any(RATE_LIMITED.search(why) for why in unreadable_now.values())
     behind, uncompared = ([], "") if spent else ship_behind.behind_builds(run, gh_json, DRY)
     did, failed = did + ship_behind.summary(behind, uncompared), failed + bool(uncompared)
-    try:
-        waiting = None if spent else ship_waiting.waiting_prs(run, gh_json, DRY, state)
-    except (Unreachable, RuntimeError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
-        waiting, failed = None, failed + 1
-        print("waiting pull requests: %s" % error, file=sys.stderr)
-    did += ship_waiting.summary(waiting)
-    if waiting is not None and not DRY:
-        save_state(state)
+    did, failed = ship_waiting.tick(run, gh_json, DRY, state, save_state, spent, did, failed)
     mark_reachable(state)
     # Only a tick that read a repo can say the ones it could not read are the repos' own doing.
     stuck = track_unreadable(state, unreadable_now) if read else []

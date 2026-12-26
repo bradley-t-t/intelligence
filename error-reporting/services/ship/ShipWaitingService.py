@@ -4,6 +4,8 @@ work nobody landed, often gone stale against main. Each gets one `tooling` issue
 or closes it as superseded a day before Job Watch's three-day look would; the issue closes itself once the pull
 request is no longer open."""
 import datetime
+import subprocess
+import sys
 import time
 
 import owner_config
@@ -65,3 +67,15 @@ def summary(waiting):
     if waiting is None:
         return ""
     return ", %d pull request%s waiting over %d days" % (len(waiting), "" if len(waiting) == 1 else "s", DAYS)
+
+
+def tick(run, gh_json, dry, state, save_state, spent, did, failed):
+    """Ship Watch's one call: adds this check to the tick's words and failures. Skipped when the rate limit is spent."""
+    try:
+        waiting = None if spent else waiting_prs(run, gh_json, dry, state)
+    except (RuntimeError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
+        print("waiting pull requests: %s" % error, file=sys.stderr)
+        return did, failed + 1
+    if waiting is not None and not dry:
+        save_state(state)
+    return did + summary(waiting), failed
