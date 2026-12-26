@@ -25,7 +25,7 @@ One standard for every database the owner runs and the code that reads it. Stora
 - **dead_index**: an index no query has used for 90 days. It is dropped with its definition saved. Unique indexes and foreign key indexes stay.
 - **uncapped**: a table over 100 MB with no retention listed in `storage.json`.
 - **idle_database**: a database with no write in 90 days. A person decides.
-- **empty_bucket**: a file bucket over 90 days old that holds nothing and that no code names. A person decides.
+- **empty_bucket**: a file bucket over 90 days old that holds nothing and that no code, function, view or storage policy names. It is removed, with its settings (privacy, size limit, file types, date made) written in the ticket that removes it so it can be made again. A bucket that holds files is never removed by this rule.
 - **unlisted**: a database that is live and not in `storage.json`, or listed and gone.
 
 A table that holds rows is never retired by the count, however quiet it is. Client records leave only under a retention the owner set.
