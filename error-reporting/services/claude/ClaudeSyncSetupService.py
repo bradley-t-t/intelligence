@@ -55,6 +55,12 @@ def setup_diff(source, target, patterns, shared):
     return missing, different, extra
 
 
+def hook_key(name):
+    """(event, script) of a hook's name hook:<event>:<matcher>:<script>, the part a matcher change leaves alone."""
+    body = name[len("hook:"):]
+    return body.split(":", 1)[0], body.rsplit(":", 1)[-1]
+
+
 def setup_payload(source, target, diff, removable, synced, replace=frozenset()):
     """What one machine needs written to match the Mac mini: (payload, names waiting on a Mac mini mid-edit, [name, why]
     for what can't be copied, names edited there and kept). Names in replace are copied, never kept."""
@@ -112,10 +118,15 @@ def setup_payload(source, target, diff, removable, synced, replace=frozenset()):
             refused.append([name, "its script %s isn't on that machine and isn't being copied" % rel])
         else:
             payload["hooks_add"].append(entry)
+    # A hook's name holds its matcher, so a matcher changed on the Mac mini arrives as a new entry. The machine's
+    # entry for the same event and script under another matcher is the old one, and goes as the new one comes.
+    current = {hook_key(entry["name"]) for entry in source.get("hooks") or []}
     for name in extra:
         # A note that never matched the Mac mini was written on this machine, not deleted from the Mac mini.
         if name.startswith(NOTES_REL) and name not in synced and not removal(name, removable):
             kept.append(name)
+        elif name.startswith("hook:") and hook_key(name) in current:
+            payload["remove_hooks"].append(name)
         elif removal(name, removable) or (name.startswith(NOTES_REL) and source.get("has_notes")):
             payload["remove_hooks" if name.startswith("hook:") else "remove_files"].append(name)
     return payload, waiting, refused, kept
