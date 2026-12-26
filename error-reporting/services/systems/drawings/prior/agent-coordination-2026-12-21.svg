@@ -9,13 +9,13 @@
 <path d="M956.0 676.0L918.0 676.0Q904.0 676.0 904.0 662.0L904.0 559.0Q904.0 545.0 890.0 545.0L531.0 545.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-2026-12-21-info-loop)"/>
 <path d="M624.0 441.2L531.0 441.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-2026-12-21-info-loop)"/>
 <path d="M678.9 869.2L531.0 869.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-2026-12-21-info-loop)"/>
-<path d="M678.9 1135.2L531.0 1135.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-2026-12-21-info-loop)"/>
+<path d="M678.9 1143.5L531.0 1143.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-2026-12-21-info-loop)"/>
 <path d="M1054.3 1135.2L936.9 1135.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-2026-12-21-info-loop)"/>
 <path d="M1307.0 475.0L1214.0 475.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-2026-12-21-info-loop)"/>
 <path d="M1054.3 1279.2L936.9 1279.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-2026-12-21-info-loop)"/>
 <path d="M523.0 415.2L616.0 415.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-2026-12-21-info-loop)"/>
 <path d="M523.0 843.2L670.9 843.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-2026-12-21-info-loop)"/>
-<path d="M523.0 1109.2L670.9 1109.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-2026-12-21-info-loop)"/>
+<path d="M523.0 1117.5L670.9 1117.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-2026-12-21-info-loop)"/>
 <path d="M1206.0 449.0L1299.0 449.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-2026-12-21-info-loop)"/>
 <path d="M928.9 1109.2L1046.3 1109.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-2026-12-21-info-loop)"/>
 <path d="M928.9 1253.2L1046.3 1253.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#agent-coordination-2026-12-21-info-loop)"/>
@@ -104,9 +104,10 @@
 <circle cx="706.9" cy="1082.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(701.7 1076.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
 <text x="722.9" y="1085.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 3 · A Feedback Loop</text>
 <text x="697.9" y="1112.0" style="font-size:14px;fill:var(--text);font-weight:600">Wait Guard</text>
-<text x="697.9" y="1132.0" style="font-size:12px;fill:var(--soft)">A hook on every machine refuses a</text>
-<text x="697.9" y="1148.5" style="font-size:12px;fill:var(--soft)">sleep or a polling loop, so a finished</text>
-<text x="697.9" y="1165.0" style="font-size:12px;fill:var(--soft)">agent is read at once.</text>
+<text x="697.9" y="1132.0" style="font-size:12px;fill:var(--soft)">A hook on every machine</text>
+<text x="697.9" y="1148.5" style="font-size:12px;fill:var(--soft)">refuses a sleep over a minute or</text>
+<text x="697.9" y="1165.0" style="font-size:12px;fill:var(--soft)">a polling loop, so a finished</text>
+<text x="697.9" y="1181.5" style="font-size:12px;fill:var(--soft)">agent is read at once.</text>
 <rect x="1310.0" y="392.5" width="244" height="139" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
 <circle cx="1335.0" cy="413.5" r="9.0" style="fill:var(--loop)"/><g transform="translate(1329.8 408.3) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
 <text x="1351.0" y="417.4" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 4 · A Feedback Loop</text>
@@ -138,13 +139,13 @@
 <rect x="880.7" y="601.5" width="46.6" height="18" rx="6" style="fill:var(--label)"/><text x="904.0" y="614.5" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Splits</text>
 <rect x="550.2" y="445.2" width="46.6" height="18" rx="6" style="fill:var(--label)"/><text x="573.5" y="458.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Splits</text>
 <rect x="577.7" y="873.2" width="46.6" height="18" rx="6" style="fill:var(--label)"/><text x="601.0" y="886.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Checks</text>
-<rect x="538.0" y="1139.2" width="125.9" height="18" rx="6" style="fill:var(--label)"/><text x="601.0" y="1152.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Refuses timed waits</text>
+<rect x="538.0" y="1147.5" width="125.9" height="18" rx="6" style="fill:var(--label)"/><text x="601.0" y="1160.5" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Refuses timed waits</text>
 <rect x="968.3" y="1139.2" width="46.6" height="18" rx="6" style="fill:var(--label)"/><text x="991.6" y="1152.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Counts</text>
 <rect x="1236.2" y="479.0" width="40.5" height="18" rx="6" style="fill:var(--label)"/><text x="1256.5" y="492.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Shows</text>
 <rect x="943.9" y="1283.2" width="95.4" height="18" rx="6" style="fill:var(--label)"/><text x="991.6" y="1296.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Opens a ticket</text>
 <rect x="538.0" y="393.2" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="573.5" y="406.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
 <rect x="565.5" y="821.2" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="601.0" y="834.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
-<rect x="565.5" y="1087.2" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="601.0" y="1100.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
+<rect x="565.5" y="1095.5" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="601.0" y="1108.5" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
 <rect x="1221.0" y="427.0" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="1256.5" y="440.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
 <rect x="956.1" y="1087.2" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="991.6" y="1100.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
 <rect x="956.1" y="1231.2" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="991.6" y="1244.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>

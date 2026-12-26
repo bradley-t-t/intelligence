@@ -7,8 +7,8 @@
 <path d="M279.0 532.0L672.0 532.0Q686.0 532.0 686.0 518.0L686.0 157.0Q686.0 146.0 697.0 146.0L708.0 146.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#use-check-info-loop)"/>
 <path d="M716.0 128.0L287.0 128.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#use-check-info-loop)"/>
 <path d="M279.0 550.0L708.0 550.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#use-check-info-loop)"/>
-<path d="M380.0 356.0L287.0 356.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#use-check-info-loop)"/>
-<path d="M279.0 330.0L372.0 330.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#use-check-info-loop)"/>
+<path d="M380.0 356.2L287.0 356.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#use-check-info-loop)"/>
+<path d="M279.0 330.2L372.0 330.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#use-check-info-loop)"/>
 <path d="M154.0 192.0L154.0 240.0" style="fill:none;stroke:var(--bad);stroke-width:10" marker-end="url(#use-check-flow-bad)"/>
 <path d="M154.0 192.0L154.0 240.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
 <path d="M154.0 434.0L154.0 474.0" style="fill:none;stroke:var(--good);stroke-width:10" marker-end="url(#use-check-flow-good)"/>
@@ -35,12 +35,13 @@
 <text x="48.0" y="560.0" style="font-size:12px;fill:var(--soft)">An agent compares when each</text>
 <text x="48.0" y="576.5" style="font-size:12px;fill:var(--soft)">one should have run with what it</text>
 <text x="48.0" y="593.0" style="font-size:12px;fill:var(--soft)">left behind.</text>
-<rect x="383.0" y="290.0" width="244" height="106" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
-<circle cx="408.0" cy="311.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(402.8 305.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="424.0" y="314.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 1 · A Feedback Loop</text>
-<text x="399.0" y="341.0" style="font-size:14px;fill:var(--text);font-weight:600">Look Dates</text>
-<text x="399.0" y="361.0" style="font-size:12px;fill:var(--soft)">Each finding stands for a set number</text>
-<text x="399.0" y="377.5" style="font-size:12px;fill:var(--soft)">of days, then it is looked at again.</text>
+<rect x="383.0" y="282.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
+<circle cx="408.0" cy="303.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(402.8 297.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="424.0" y="306.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 1 · A Feedback Loop</text>
+<text x="399.0" y="333.0" style="font-size:14px;fill:var(--text);font-weight:600">Look Dates</text>
+<text x="399.0" y="353.0" style="font-size:12px;fill:var(--soft)">A finding stands for a set number of</text>
+<text x="399.0" y="369.5" style="font-size:12px;fill:var(--soft)">days, then it is looked at again. The</text>
+<text x="399.0" y="386.0" style="font-size:12px;fill:var(--soft)">owner&#x27;s own word stands for good.</text>
 <rect x="719.0" y="75.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
 <circle cx="744.0" cy="96.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(738.8 90.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
 <text x="760.0" y="99.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 2 · A Feedback Loop</text>
@@ -60,6 +61,6 @@
 <rect x="647.5" y="330.0" width="77.1" height="18" rx="6" style="fill:var(--label)"/><text x="686.0" y="343.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Finds a gap</text>
 <rect x="468.1" y="119.0" width="58.8" height="18" rx="6" style="fill:var(--label)"/><text x="497.5" y="132.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Corrects</text>
 <rect x="477.2" y="541.0" width="40.5" height="18" rx="6" style="fill:var(--label)"/><text x="497.5" y="554.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Flags</text>
-<rect x="306.2" y="360.0" width="46.6" height="18" rx="6" style="fill:var(--label)"/><text x="329.5" y="373.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Counts</text>
-<rect x="294.0" y="308.0" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="329.5" y="321.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
+<rect x="306.2" y="360.2" width="46.6" height="18" rx="6" style="fill:var(--label)"/><text x="329.5" y="373.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Counts</text>
+<rect x="294.0" y="308.2" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="329.5" y="321.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
 </g></svg>

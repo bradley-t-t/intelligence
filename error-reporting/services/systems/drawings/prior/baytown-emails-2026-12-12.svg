@@ -22,8 +22,8 @@
 <path d="M957.0 581.0L957.0 682.0Q957.0 696.0 971.0 696.0L1528.4 696.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
 <path d="M957.0 73.0L957.0 61.0Q957.0 49.0 969.0 49.0L1651.4 49.0Q1665.4 49.0 1665.4 63.0L1665.4 369.0" style="fill:none;stroke:var(--good);stroke-width:10" marker-end="url(#baytown-emails-2026-12-12-flow-good)"/>
 <path d="M957.0 73.0L957.0 61.0Q957.0 49.0 969.0 49.0L1651.4 49.0Q1665.4 49.0 1665.4 63.0L1665.4 369.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
-<path d="M1665.4 509.0L1665.4 636.5" style="fill:none;stroke:var(--good);stroke-width:10" marker-end="url(#baytown-emails-2026-12-12-flow-good)"/>
-<path d="M1665.4 509.0L1665.4 636.5" style="fill:none;stroke:var(--label);stroke-width:7"/>
+<path d="M1665.4 509.0L1665.4 628.0" style="fill:none;stroke:var(--good);stroke-width:10" marker-end="url(#baytown-emails-2026-12-12-flow-good)"/>
+<path d="M1665.4 509.0L1665.4 628.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
 <rect x="1217.4" y="111.0" width="244" height="106" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
 <circle cx="1242.4" cy="132.0" r="9.0" style="fill:var(--bad)"/><g transform="translate(1237.2 126.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
 <text x="1258.4" y="135.9" style="font-size:11px;fill:var(--bad);font-weight:600">Adds to the Stock</text>
@@ -47,11 +47,12 @@
 <text x="851.0" y="399.5" style="font-size:12px;fill:var(--soft)">checkouts and confirms orders.</text>
 <text x="851.0" y="416.0" style="font-size:12px;fill:var(--soft)">Every 15 minutes it sends the</text>
 <text x="851.0" y="432.5" style="font-size:12px;fill:var(--soft)">other emails.</text>
-<rect x="1543.4" y="651.5" width="244" height="89" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
-<circle cx="1568.4" cy="672.5" r="9.0" style="fill:var(--good)"/><g transform="translate(1563.2 667.3) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
-<text x="1584.4" y="676.4" style="font-size:11px;fill:var(--good);font-weight:600">Takes From the Stock</text>
-<text x="1559.4" y="702.5" style="font-size:14px;fill:var(--text);font-weight:600">Sent Emails</text>
-<text x="1559.4" y="722.5" style="font-size:12px;fill:var(--soft)">The customer has the email.</text>
+<rect x="1543.4" y="643.0" width="244" height="106" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
+<circle cx="1568.4" cy="664.0" r="9.0" style="fill:var(--good)"/><g transform="translate(1563.2 658.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="1584.4" y="667.9" style="font-size:11px;fill:var(--good);font-weight:600">Takes From the Stock</text>
+<text x="1559.4" y="694.0" style="font-size:14px;fill:var(--text);font-weight:600">Sent Emails</text>
+<text x="1559.4" y="714.0" style="font-size:12px;fill:var(--soft)">The mail service has accepted the</text>
+<text x="1559.4" y="730.5" style="font-size:12px;fill:var(--soft)">email, and the log marks it sent.</text>
 <rect x="1210.4" y="312.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
 <circle cx="1235.4" cy="333.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(1230.2 327.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
 <text x="1251.4" y="336.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 1 · A Feedback Loop</text>
@@ -79,14 +80,14 @@
 <text x="500.6" y="488.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 4 · A Feedback Loop</text>
 <text x="475.6" y="515.0" style="font-size:14px;fill:var(--text);font-weight:600">Three Tries</text>
 <text x="475.6" y="535.0" style="font-size:12px;fill:var(--soft)">A send that fails is tried again on</text>
-<text x="475.6" y="551.5" style="font-size:12px;fill:var(--soft)">later sweeps, up to 3 times.</text>
+<text x="475.6" y="551.5" style="font-size:12px;fill:var(--soft)">later sweeps, up to 3 tries in all.</text>
 <rect x="72.0" y="320.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
 <circle cx="97.0" cy="341.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(91.8 335.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
 <text x="113.0" y="344.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 5 · A Feedback Loop</text>
 <text x="88.0" y="371.0" style="font-size:14px;fill:var(--text);font-weight:600">Given-Up Emails</text>
-<text x="88.0" y="391.0" style="font-size:12px;fill:var(--soft)">An email dropped after 3 tries is an</text>
-<text x="88.0" y="407.5" style="font-size:12px;fill:var(--soft)">error in the sweep&#x27;s answer, so Job</text>
-<text x="88.0" y="424.0" style="font-size:12px;fill:var(--soft)">Watch opens a ticket.</text>
+<text x="88.0" y="391.0" style="font-size:12px;fill:var(--soft)">An email dropped after 3 tries in the</text>
+<text x="88.0" y="407.5" style="font-size:12px;fill:var(--soft)">last 3 days is the sweep&#x27;s error, so</text>
+<text x="88.0" y="424.0" style="font-size:12px;fill:var(--soft)">Job Watch opens a ticket.</text>
 <rect x="1543.4" y="384.0" width="244" height="122" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
 <circle cx="1568.4" cy="405.0" r="9.0" style="fill:var(--good)"/><g transform="translate(1563.2 399.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
 <text x="1584.4" y="408.9" style="font-size:11px;fill:var(--good);font-weight:600">Takes From the Stock</text>
@@ -98,7 +99,7 @@
 <rect x="968.0" y="268.7" width="58.8" height="18" rx="6" style="fill:var(--label)"/><text x="997.4" y="281.7" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is swept</text>
 <rect x="1228.5" y="687.0" width="40.5" height="18" rx="6" style="fill:var(--label)"/><text x="1248.7" y="700.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Sends</text>
 <rect x="1269.6" y="40.0" width="83.2" height="18" rx="6" style="fill:var(--label)"/><text x="1311.2" y="53.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is confirmed</text>
-<rect x="1676.4" y="558.6" width="40.5" height="18" rx="6" style="fill:var(--label)"/><text x="1696.7" y="571.6" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Sends</text>
+<rect x="1676.4" y="555.0" width="40.5" height="18" rx="6" style="fill:var(--label)"/><text x="1696.7" y="568.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Sends</text>
 <rect x="1124.5" y="390.2" width="40.5" height="18" rx="6" style="fill:var(--label)"/><text x="1144.7" y="403.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Holds</text>
 <rect x="1112.2" y="534.2" width="64.9" height="18" rx="6" style="fill:var(--label)"/><text x="1144.7" y="547.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Withdraws</text>
 <rect x="749.0" y="346.2" width="40.5" height="18" rx="6" style="fill:var(--label)"/><text x="769.3" y="359.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Fails</text>

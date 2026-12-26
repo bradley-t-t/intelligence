@@ -1,15 +1,14 @@
 {
   "answers": {
     "files:nightly-review+routine-usage": {
-      "seen": "75c1a31fe058",
+      "seen": "7e4ea12894b2",
       "answer": "keep",
-      "why": "The shared files are the review itself. One counter of what each routine spends feeds both: Routine Usage judges the spending, and the nightly review is the one that applies the trims. One retired count left the list, and nothing else changed.",
+      "why": "The shared files count what each routine met of its goal. Routine Usage counts the spending and the results, and the nightly review reads those counts and applies the trims, so each does its own half.",
       "read": [
-        "error-reporting/services/routines/RoutineReviewUsageService.py",
         "error-reporting/services/routines/RoutineResultService.py",
         "error-reporting/services/usage/UsageCountService.py"
       ],
-      "on": "2026-12-25"
+      "on": "2026-12-26"
     },
     "copy:error-tickets+routine-failure-door": {
       "seen": "40dd66b781f9",
@@ -22,25 +21,14 @@
       "on": "2026-12-24"
     },
     "files:claude-setup-sync+finish-loop": {
-      "seen": "3dbb283d0e59",
+      "seen": "dbec8f588a7e",
       "answer": "keep",
-      "why": "The shared files belong to the setup sync, which copies the Finish Loop's hook to each computer and restores its settings lines when one goes missing. Only the hook itself does the Finish Loop's job, so nothing runs twice.",
+      "why": "The shared files are the setup sync's own code, which copies the Finish Loop's hook to each computer and restores its settings lines. Only the hook does the Finish Loop's job, so nothing runs twice.",
       "read": [
         "~/.claude/hooks/FinishLoopService.py",
-        "intelligence:error-reporting/services/claude/ClaudeSyncSetupService.py",
-        "intelligence:error-reporting/services/claude/ClaudeProbeHookService.py"
+        "error-reporting/services/claude/ClaudeProbeHookService.py"
       ],
-      "on": "2026-12-24"
-    },
-    "files:dependency-security+repo-upkeep": {
-      "seen": "417499e9bf21",
-      "answer": "keep",
-      "why": "The two shared files set the weekly package update pull requests. One system uses them to find updates and scans for known holes, the other lands what they open, so each does its own half.",
-      "read": [
-        "TaylorURL/tiretracker:.github/dependabot.yml",
-        "bradley-t-t/cryptofort:.github/dependabot.yml"
-      ],
-      "on": "2026-12-24"
+      "on": "2026-12-26"
     },
     "files:file-conventions+orchestrated-goals": {
       "seen": "4e4550797cc3",
@@ -94,26 +82,6 @@
       ],
       "on": "2026-12-24"
     },
-    "step:dependency-security": {
-      "seen": "23c40ec9d938",
-      "answer": "keep",
-      "why": "The two scans cover two repositories with different rules: one also reads the code and stops at moderate holes, the other judges shipped packages apart from build tools. One shared scan would loosen one of them.",
-      "read": [
-        "TaylorURL/tiretracker:.github/workflows/security-scan.yml",
-        "bradley-t-t/cryptofort:.github/workflows/security-scan.yml"
-      ],
-      "on": "2026-12-24"
-    },
-    "step:fight-review+mac-cli-runner": {
-      "seen": "ebd2d8a22c2b",
-      "answer": "keep",
-      "why": "Each box is one setting that has the computer restart that system's own program when it stops. They are different programs on different computers, so there is nothing to join.",
-      "read": [
-        "~/Library/LaunchAgents/com.taylorurl.mac-cli-runner.plist",
-        "~/Library/LaunchAgents/com.taylorurl.fight-review.plist"
-      ],
-      "on": "2026-12-24"
-    },
     "goals": {
       "seen": "0288d2b8a99c",
       "answer": "keep",
@@ -122,16 +90,6 @@
         "systems.json"
       ],
       "on": "2026-12-25"
-    },
-    "copy:pi-install+routine-failure-door+sunday-answers+sunday-live-push": {
-      "seen": "b087e2852f05",
-      "answer": "keep",
-      "why": "The shared lines are a small reader of the open tickets a routine has. The watchdog is there to notice when the wrapper itself has stopped working, so it loads nothing from the wrapper and keeps its own copy.",
-      "read": [
-        "error-reporting/services/routines/RoutineRunReportService.py",
-        "error-reporting/services/routines/RoutineWatchdogDeliverService.py"
-      ],
-      "on": "2026-12-24"
     },
     "copy:client-work+sales-pipeline": {
       "seen": "48cc1b2c667f",
@@ -155,6 +113,16 @@
         "error-reporting/services/repos/"
       ],
       "on": "2026-12-24"
+    },
+    "copy:client-billing-monitor+client-work+pi-install+portfolio-speed-scores+routine-failure-door+sales-pipeline+storage-upkeep+sunday-answers+sunday-live-push": {
+      "seen": "b087e2852f05",
+      "answer": "keep",
+      "why": "The shared lines are a small reader of the open tickets a routine has. The watchdog must notice when the wrapper itself stops working, so it loads nothing from the wrapper and keeps its own copy. More systems now name the wrapper as proof; the code is the same.",
+      "read": [
+        "error-reporting/services/routines/RoutineRunReportService.py",
+        "error-reporting/services/routines/RoutineWatchdogDeliverService.py"
+      ],
+      "on": "2026-12-26"
     }
   },
   "changes": {
