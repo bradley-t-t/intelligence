@@ -37,21 +37,31 @@ def feeds(conf, notes):
         row, limit = rows[0], datetime.timedelta(minutes=feed["stale_minutes"])
         # A part counts from when the hours began, so a feed that never wrote today reads as stale once
         # `stale_minutes` have passed since the start, not from a reading left over from yesterday.
-        stale = []
+        # A failing part still moves its stamp (an error or a sign-in screen is written with it), so a part
+        # is fresh only when its status column, named in `stamp_status`, reads one of `live_values` too. A
+        # quiet day with no loads is still a live reading, so a plant holiday is not a fault.
+        stale, down = [], []
+        live_values = set(feed.get("live_values", ["live"]))
         for column, part in feed["stamps"].items():
             last = when(row[column]) if row.get(column) else None
-            if NOW - max(last or start, start) > limit:
+            status = feed.get("stamp_status", {}).get(column)
+            if status and row.get(status) not in live_values:
+                down.append((part, status, row.get(status)))
+            elif NOW - max(last or start, start) > limit:
                 stale.append((part, column, last))
-        if not stale:
+        if not stale and not down:
             continue
         facts = ["Its %s readings last arrived %s (`%s.%s`), more than %d minutes ago inside the hours it must be live."
                  % (part, ("%s, %s ago" % (local(last), span((NOW - last).total_seconds()))) if last else "never",
                     feed["table"], column, feed["stale_minutes"]) for part, column, last in stale]
+        facts += ["Its %s part reads `%s` in `%s.%s`, not live, so its stamp moving is not a reading."
+                  % (part, value, feed["table"], status) for part, status, value in down]
         for status, detail in feed.get("status", {}).items():
             facts.append("`%s` reads `%s`%s." % (status, row.get(status),
                                                  (", detail: `%s`" % clean_error(row[detail])) if row.get(detail) else ""))
-        results.append(finding(feed["key"], "%s stopped: no %s reading for over %d minutes"
-                               % (feed["name"], " or ".join(p for p, _, _ in stale), feed["stale_minutes"]),
+        what = ["no %s reading for over %d minutes" % (" or ".join(p for p, _, _ in stale), feed["stale_minutes"])] if stale else []
+        what += ["%s reads %s" % (part, value) for part, _, value in down]
+        results.append(finding(feed["key"], "%s stopped: %s" % (feed["name"], "; ".join(what)),
                                feed["purpose"], facts, feed["links"]))
     notes.append("feeds: %d read, %d stale" % (read, len(results)))
     if unread:
