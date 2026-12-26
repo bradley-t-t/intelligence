@@ -16,6 +16,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [BASE, os.path.expanduser("~/bin"), os.path.join(BASE, os.pardir, "lib")]
 import owner_config  # noqa: E402
 ship_behind = __import__("ShipBehindService" if os.path.exists(os.path.join(BASE, "ShipBehindService.py")) else "ship_behind")
+ship_waiting = __import__("ShipWaitingService" if os.path.exists(os.path.join(BASE, "ShipWaitingService.py")) else "ship_waiting")
 
 SHIP = os.path.expanduser("~/ship")
 STATE = os.path.join(SHIP, "watch-state.json")
@@ -448,6 +449,7 @@ def main():
     spent = any(RATE_LIMITED.search(why) for why in unreadable_now.values())
     behind, uncompared = ([], "") if spent else ship_behind.behind_builds(run, gh_json, DRY)
     did, failed = did + ship_behind.summary(behind, uncompared), failed + bool(uncompared)
+    did, failed = ship_waiting.tick(run, gh_json, DRY, state, save_state, spent, did, failed)
     mark_reachable(state)
     # Only a tick that read a repo can say the ones it could not read are the repos' own doing.
     stuck = track_unreadable(state, unreadable_now) if read else []

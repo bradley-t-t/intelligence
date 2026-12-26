@@ -206,7 +206,7 @@
           ["lessons", "Procedure and Lessons\nThe procedure and its lessons are\nread fresh on every run.", 0, 2],
           ["guard", "Commit Guard\nIt refuses AI credit, a wrong address\nor a push to main, and marks a commit\na system made.", 1, 3, "gate", "claude-setup-sync"],
           ["check", "Shared Check\nIt refuses AI credit, a missing reason,\nwords only a coder knows and a break\nof the file standard.", 1, 2, "gate", ["repo-upkeep", "file-conventions"]],
-          ["watch", "Ship Watch\nEvery 5 minutes it reverts a\nrelease that broke its site, and\ntickets a red main or a build\nleft behind.", 2, 2, "check"],
+          ["watch", "Ship Watch\nEvery 5 minutes it reverts a broken\nrelease and tickets a red main, a lagging\nbuild or an old pull request.", 2, 2, "check"],
           ["livecheck", "Live Check\nIt runs on the merge commit.", 3, 2, "check"],
           ["review", "Nightly Review\nIt turns ship issues into\nlessons, closes the ones a\nlanded change fixed and\ntakes up old pull requests.", 2, 3, "check", "nightly-review"],
           ["ticket", "Tickets\nA red run it cannot undo goes\nto the error monitor. A failed\nrun goes to the Failure Door.", 3, 3, "part", ["error-tickets", "routine-failure-door"]],
@@ -233,6 +233,46 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-26T07:00",
+          "why": "Ship Watch now tickets a pull request open past two days to the error monitor, because one sat three days and went stale, so finished work no longer waits unlanded.",
+          "nodes": [
+            ["stranded", "Branches With No Pull Request\nRepo Upkeep deletes a dead\none or reports it to the\nowner once, and raises any\nthat nobody holds.", 0, 0, "check", "repo-upkeep"],
+            ["janitor", "Ship Janitor\nAt 7:30 PM it pushes work\nheld only on a Mac, the\nPC or the Pi, and clears\nlanded work off all but\nthe Pi.", 1, 0, "check"],
+            ["blind", "Lost Work\nThe janitor saves files\nand commits left on no\nbranch to a rescue branch,\nand raises each commit.", 2, 0, "check"],
+            ["work", "Session, Routine or Job\nIt commits on a short branch\nand lands through /ship.", 0, 1, "part", ["rules-and-memory", "sunday-answers"]],
+            ["pr", "Unlanded Work\nThey are branches and open\npull requests.", 1, 1, "stock"],
+            ["main", "The Main Branch\nA merge is the release. Pi Install\nputs each merged routine file\non Sunday.", 2, 1, "part", "pi-install"],
+            ["live", "The Live Site", 3, 1],
+            ["lessons", "Procedure and Lessons\nThe procedure and its lessons are\nread fresh on every run.", 0, 2],
+            ["guard", "Commit Guard\nIt refuses AI credit, a wrong address\nor a push to main, and marks a commit\na system made.", 1, 3, "gate", "claude-setup-sync"],
+            ["check", "Shared Check\nIt refuses AI credit, a missing reason,\nwords only a coder knows and a break\nof the file standard.", 1, 2, "gate", ["repo-upkeep", "file-conventions"]],
+            ["watch", "Ship Watch\nEvery 5 minutes it reverts a\nrelease that broke its site, and\ntickets a red main or a build\nleft behind.", 2, 2, "check"],
+            ["livecheck", "Live Check\nIt runs on the merge commit.", 3, 2, "check"],
+            ["review", "Nightly Review\nIt turns ship issues into\nlessons, closes the ones a\nlanded change fixed and\ntakes up old pull requests.", 2, 3, "check", "nightly-review"],
+            ["ticket", "Tickets\nA red run it cannot undo goes\nto the error monitor. A failed\nrun goes to the Failure Door.", 3, 3, "part", ["error-tickets", "routine-failure-door"]],
+            ["waiting", "Ship Issues Left Waiting\nEach night the review sends a\nship issue open past two nights\nto the error monitor's queue.", 0, 3, "check", ["nightly-review", "error-tickets"]]
+          ],
+          "edges": [
+            ["work", "pr", "Commits"],
+            ["pr", "main", "Squashes"],
+            ["main", "live", "Deploys"],
+            ["lessons", "work", "Is read first", "info"],
+            ["livecheck", "live", "Loads", "info"],
+            ["livecheck", "watch", "Fails twice", "info"],
+            ["watch", "pr", "Reverts"],
+            ["janitor", "pr", "Pushes"],
+            ["watch", "review", "Is counted", "info"],
+            ["review", "lessons", "Adds lessons", "info"],
+            ["watch", "ticket", "Opens a ticket", "info"],
+            ["stranded", "pr", "Reports", "info"],
+            ["blind", "janitor", "Raises", "info"],
+            ["watch", "live", "Loads", "info"],
+            ["waiting", "lessons", "Raises", "info"],
+            ["check", "pr>main", "Holds", "info"],
+            ["guard", "work>pr", "Refuses", "info"]
+          ]
+        },
         {
           "until": "2026-12-25T21:30",
           "why": "A commit now has to say in plain English what changed and why, and says so when a system made it, because a commit used to show only your name, so you can tell from GitHub what happened.",
@@ -311,44 +351,6 @@
             ["waiting", "lessons", "Raises", "info"],
             ["check", "pr>main", "Holds", "info"],
             ["guard", "work>pr", "Refuses", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-23T22:00",
-          "why": "A commit under your name with the wrong address is now refused on every machine and again on GitHub, because one went out under your sales address, so your work is always credited to you.",
-          "nodes": [
-            ["stranded", "Branches With No Pull Request\nRepo Upkeep deletes a dead\none or reports it to the\nowner once, and raises any\nthat nobody holds.", 0, 0, "check", "repo-upkeep"],
-            ["janitor", "Ship Janitor\nAt 7:30 PM it pushes work\nheld only on a Mac, the\nPC or the Pi, and clears\nlanded work off all but\nthe Pi.", 1, 0, "check"],
-            ["blind", "Lost Work\nThe janitor saves files\nand commits left on no\nbranch to a rescue branch,\nand raises each one.", 2, 0, "check"],
-            ["work", "Session, Routine or Job\nIt commits on a short branch\nand lands through /ship.", 0, 1, "part", ["rules-and-memory", "sunday-answers"]],
-            ["pr", "Unlanded Work\nThey are branches and open\npull requests.", 1, 1, "stock"],
-            ["main", "The Main Branch\nA merge is the release. Pi Install\nputs each merged routine file\non Sunday.", 2, 1, "part", "pi-install"],
-            ["live", "The Live Site", 3, 1],
-            ["lessons", "Procedure and Lessons\nThe procedure and its lessons are\nread fresh on every run.", 0, 2],
-            ["check", "Shared Check\nIt refuses a pull request that\nadds a break of the file standard.\nRepo Upkeep frees stuck merges.", 1, 2, "gate", ["repo-upkeep", "file-conventions"]],
-            ["watch", "Ship Watch\nEvery 5 minutes it reverts a\nrelease that broke its site, and\ntickets a red main or a build\nleft behind.", 2, 2, "check"],
-            ["livecheck", "Live Check\nIt runs on the merge commit.", 3, 2, "check"],
-            ["review", "Nightly Review\nIt turns ship issues into\nlessons, closes the ones a\nlanded change fixed and\ntakes up old pull requests.", 2, 3, "check", "nightly-review"],
-            ["ticket", "Tickets\nA red run it cannot undo goes\nto the error monitor. A failed\nrun goes to the Failure Door.", 3, 3, "part", ["error-tickets", "routine-failure-door"]],
-            ["waiting", "Ship Issues Left Waiting\nEach night the review sends a\nship issue open past two nights\nto the error monitor's queue.", 0, 3, "check", ["nightly-review", "error-tickets"]]
-          ],
-          "edges": [
-            ["work", "pr", "Commits"],
-            ["pr", "main", "Squashes"],
-            ["main", "live", "Deploys"],
-            ["lessons", "work", "Is read first", "info"],
-            ["livecheck", "live", "Loads", "info"],
-            ["livecheck", "watch", "Fails twice", "info"],
-            ["watch", "pr", "Reverts", "info"],
-            ["janitor", "pr", "Pushes", "info"],
-            ["watch", "review", "Is counted", "info"],
-            ["review", "lessons", "Adds lessons", "info"],
-            ["watch", "ticket", "Opens a ticket", "info"],
-            ["stranded", "pr", "Reports", "info"],
-            ["blind", "janitor", "Raises", "info"],
-            ["watch", "live", "Loads", "info"],
-            ["waiting", "lessons", "Raises", "info"],
-            ["check", "pr>main", "Holds", "info"]
           ]
         }
       ]
