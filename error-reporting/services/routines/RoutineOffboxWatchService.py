@@ -80,17 +80,27 @@ def own_rules(entry):
             " to the doc, in the Claude app on the computer it runs on" % (entry["id"], limit))
 
 
-def stale_tabs(now):
-    """One line for each filed tab copy that is cut or was read more than TAB_DAYS ago."""
+def stale_tabs(now, grace_hours):
+    """(problems, waiting): one line for each filed tab copy that is cut or was read more than TAB_DAYS
+    ago. Only Routine Watch's next pass can file the tab again, so a copy filed less than grace_hours
+    ago, before that pass was due, waits for it; once it was due and the copy still stands, the line is
+    a problem. A late Routine Watch is reported on its own line, the way watcher_late holds its notes."""
     found = {}
-    for name in sorted(os.listdir(os.path.join(HERE, "prompts"))) if os.path.isdir(os.path.join(HERE, "prompts")) else []:
+    folder = os.path.join(HERE, "prompts")
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
         if not name.endswith(".json"):
             continue
         try:
-            with open(os.path.join(HERE, "prompts", name)) as handle:
-                tabs = json.load(handle).get("tabs") or []
+            with open(os.path.join(folder, name)) as handle:
+                filed = json.load(handle)
+            tabs = filed.get("tabs") or []
         except (OSError, ValueError, AttributeError):
             continue
+        try:
+            filed_at = time.mktime(time.strptime(filed["filed_at"][:16], "%Y-%m-%dT%H:%M")) - time.timezone
+        except (KeyError, TypeError, ValueError):
+            filed_at = 0
+        due = now - filed_at >= grace_hours * 3600
         for tab in tabs:
             try:
                 read = time.mktime(time.strptime(tab["read_at"][:16], "%Y-%m-%dT%H:%M")) - time.timezone
@@ -99,9 +109,14 @@ def stale_tabs(now):
             why = [w for w, bad in (("a cut copy", CUT_MARK.search(tab.get("text") or "")),
                                     ("read %s" % tab.get("read_at"), now - read > TAB_DAYS * 86400)) if bad]
             if why:
-                found.setdefault(tab.get("name"), set()).update(why)
-    return ["Routine Watch's copy of the %s tab is %s; its next pass should read the tab in full and file it"
-            % (tab, " and ".join(sorted(why))) for tab, why in sorted(found.items())]
+                held = found.setdefault(tab.get("name"), [set(), False])
+                held[0].update(why)
+                held[1] = held[1] or due
+    lines = {True: [], False: []}
+    for tab, (why, due) in sorted(found.items()):
+        lines[due].append("Routine Watch's copy of the %s tab is %s; its next pass should read the tab in full"
+                          " and file it%s" % (tab, " and ".join(sorted(why)), "" if due else "; that pass is not due yet"))
+    return lines[True], lines[False]
 
 
 def main():
@@ -211,7 +226,9 @@ def main():
     # Asked first, so the 600 characters of the status line never cut it off.
     calls = [said_so for said_so in map(own_rules, entries) if said_so] + calls
     quiet_problems, quiet_calls = silent(up, now, state)
-    problems += quiet_problems + stale_tabs(now)
+    tab_problems, tab_waiting = stale_tabs(now, by_id.get("mac-routine-watch", {}).get("fresh_hours", 30))
+    problems += quiet_problems + tab_problems
+    waiting += tab_waiting
     calls += quiet_calls
     if not dry:
         save_state(state)
