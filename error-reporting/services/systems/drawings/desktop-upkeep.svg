@@ -1,21 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="chart-desktop-upkeep" viewBox="0 0 1232 1034" role="img" aria-label="Desktop Upkeep" style="font-family:Geist,Inter,'SF Pro Text',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:1232px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-desktop-upkeep" viewBox="0 0 1232 1068" role="img" aria-label="Desktop Upkeep" style="font-family:Geist,Inter,'SF Pro Text',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:1232px;width:100%;height:auto">
 <style>.chart-desktop-upkeep { --ink: #0a0a0a; --onink: #ffffff; --text: #17181c; --soft: #595c65; --film: #f1f1f3; --label: #ffffff; --box: #ffffff; --rim: #d9dade; --tint: #f1f3fe; --good: #0a7d5a; --bad: #be181e; --loop: #3d53d3; --miss: #a35a00; --help: #62656d; --system: #62656d; } @media (prefers-color-scheme: dark) { .chart-desktop-upkeep { --ink: #ededed; --onink: #0a0a0a; --text: #f0f0f2; --soft: #a9acb5; --film: #1b1c1f; --label: #101113; --box: #1d1e22; --rim: #3a3c43; --tint: #1f2333; --good: #3fcf9f; --bad: #ff6172; --loop: #93a4ff; --miss: #f2b24d; --help: #a5a8b0; --system: #a5a8b0; } } [data-mode=light] .chart-desktop-upkeep, [data-theme=light] .chart-desktop-upkeep { --ink: #0a0a0a; --onink: #ffffff; --text: #17181c; --soft: #595c65; --film: #f1f1f3; --label: #ffffff; --box: #ffffff; --rim: #d9dade; --tint: #f1f3fe; --good: #0a7d5a; --bad: #be181e; --loop: #3d53d3; --miss: #a35a00; --help: #62656d; --system: #62656d; } [data-mode=dark] .chart-desktop-upkeep, [data-theme=dark] .chart-desktop-upkeep { --ink: #ededed; --onink: #0a0a0a; --text: #f0f0f2; --soft: #a9acb5; --film: #1b1c1f; --label: #101113; --box: #1d1e22; --rim: #3a3c43; --tint: #1f2333; --good: #3fcf9f; --bad: #ff6172; --loop: #93a4ff; --miss: #f2b24d; --help: #a5a8b0; --system: #a5a8b0; }</style>
 <defs><marker id="desktop-upkeep-flow-good" viewBox="0 -9.6 12 19.2" refX="0.6" refY="0" markerWidth="12" markerHeight="19.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -9.6L12 0L0 9.6z" style="fill:var(--good)"/></marker><marker id="desktop-upkeep-info-good" viewBox="0 -4.4 8 8.8" refX="0.6" refY="0" markerWidth="8" markerHeight="8.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -4.4L8 0L0 4.4z" style="fill:var(--good)"/></marker><marker id="desktop-upkeep-flow-bad" viewBox="0 -9.6 12 19.2" refX="0.6" refY="0" markerWidth="12" markerHeight="19.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -9.6L12 0L0 9.6z" style="fill:var(--bad)"/></marker><marker id="desktop-upkeep-info-bad" viewBox="0 -4.4 8 8.8" refX="0.6" refY="0" markerWidth="8" markerHeight="8.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -4.4L8 0L0 4.4z" style="fill:var(--bad)"/></marker><marker id="desktop-upkeep-flow-loop" viewBox="0 -9.6 12 19.2" refX="0.6" refY="0" markerWidth="12" markerHeight="19.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -9.6L12 0L0 9.6z" style="fill:var(--loop)"/></marker><marker id="desktop-upkeep-info-loop" viewBox="0 -4.4 8 8.8" refX="0.6" refY="0" markerWidth="8" markerHeight="8.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -4.4L8 0L0 4.4z" style="fill:var(--loop)"/></marker><marker id="desktop-upkeep-flow-miss" viewBox="0 -9.6 12 19.2" refX="0.6" refY="0" markerWidth="12" markerHeight="19.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -9.6L12 0L0 9.6z" style="fill:var(--miss)"/></marker><marker id="desktop-upkeep-info-miss" viewBox="0 -4.4 8 8.8" refX="0.6" refY="0" markerWidth="8" markerHeight="8.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -4.4L8 0L0 4.4z" style="fill:var(--miss)"/></marker><marker id="desktop-upkeep-flow-help" viewBox="0 -9.6 12 19.2" refX="0.6" refY="0" markerWidth="12" markerHeight="19.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -9.6L12 0L0 9.6z" style="fill:var(--help)"/></marker><marker id="desktop-upkeep-info-help" viewBox="0 -4.4 8 8.8" refX="0.6" refY="0" markerWidth="8" markerHeight="8.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -4.4L8 0L0 4.4z" style="fill:var(--help)"/></marker></defs>
-<rect width="1232" height="1034" style="fill:var(--label)"/>
+<rect width="1232" height="1068" style="fill:var(--label)"/>
 <text x="28.0" y="34.0" style="font-size:19px;fill:var(--text);font-weight:650;letter-spacing:-.01em">Desktop Upkeep</text>
-<path d="M28 994L1204 994" style="stroke:var(--rim);stroke-width:1"/><g transform="translate(0 1018)"><g transform="translate(28 0)"><rect x="1" y="-8" width="20" height="16" rx="4" style="fill:var(--box);stroke:var(--bad);stroke-width:2"/><rect x="3.5" y="0" width="15" height="5.5" rx="1.5" style="fill:var(--bad);fill-opacity:.4"/><text x="30" y="4.2" style="fill:var(--soft);font-size:12px">The Stock: Screen Leftovers</text></g><g transform="translate(261 0)"><path d="M0 0L17 0" style="fill:none;stroke:var(--good);stroke-width:8"/><path d="M0 0L17 0" style="fill:none;stroke:var(--label);stroke-width:5"/><path d="M16 -7L28 0L16 7z" style="fill:var(--good)"/><text x="36" y="4.2" style="fill:var(--soft);font-size:12px">Helps the Goal</text></g><g transform="translate(413 0)"><path d="M0 0L17 0" style="fill:none;stroke:var(--bad);stroke-width:8"/><path d="M0 0L17 0" style="fill:none;stroke:var(--label);stroke-width:5"/><path d="M16 -7L28 0L16 7z" style="fill:var(--bad)"/><text x="36" y="4.2" style="fill:var(--soft);font-size:12px">Works Against the Goal</text></g><g transform="translate(619 0)"><path d="M0 0L19 0" style="fill:none;stroke:var(--loop);stroke-width:1.6"/><path d="M18 -4L26 0L18 4z" style="fill:var(--loop)"/><text x="34" y="4.2" style="fill:var(--soft);font-size:12px">A Feedback Loop</text></g><g transform="translate(776 0)"><rect x="0" y="-7" width="22" height="14" rx="4" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/><text x="30" y="4.2" style="fill:var(--soft);font-size:12px">A Tool</text></g><g transform="translate(868 0)"><rect x="1.0" y="-8.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(3.5 -5.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g><text x="26" y="4.2" style="fill:var(--soft);font-size:12px">Another System</text></g></g><g transform="translate(0 8)">
-<path d="M481.9 809.0L447.9 809.0Q433.9 809.0 433.9 795.0L433.9 370.0Q433.9 356.0 447.9 356.0L473.9 356.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
-<path d="M194.0 418.5L194.0 491.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
-<path d="M319.0 555.0L473.9 555.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
-<path d="M1038.1 410.0L1038.1 483.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
-<path d="M913.1 555.0L739.9 555.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
-<path d="M606.9 619.0L606.9 665.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
+<path d="M28 1028L1204 1028" style="stroke:var(--rim);stroke-width:1"/><g transform="translate(0 1052)"><g transform="translate(28 0)"><rect x="1" y="-8" width="20" height="16" rx="4" style="fill:var(--box);stroke:var(--bad);stroke-width:2"/><rect x="3.5" y="0" width="15" height="5.5" rx="1.5" style="fill:var(--bad);fill-opacity:.4"/><text x="30" y="4.2" style="fill:var(--soft);font-size:12px">The Stock: Screen Leftovers</text></g><g transform="translate(261 0)"><path d="M0 0L17 0" style="fill:none;stroke:var(--good);stroke-width:8"/><path d="M0 0L17 0" style="fill:none;stroke:var(--label);stroke-width:5"/><path d="M16 -7L28 0L16 7z" style="fill:var(--good)"/><text x="36" y="4.2" style="fill:var(--soft);font-size:12px">Helps the Goal</text></g><g transform="translate(413 0)"><path d="M0 0L17 0" style="fill:none;stroke:var(--bad);stroke-width:8"/><path d="M0 0L17 0" style="fill:none;stroke:var(--label);stroke-width:5"/><path d="M16 -7L28 0L16 7z" style="fill:var(--bad)"/><text x="36" y="4.2" style="fill:var(--soft);font-size:12px">Works Against the Goal</text></g><g transform="translate(619 0)"><path d="M0 0L19 0" style="fill:none;stroke:var(--loop);stroke-width:1.6"/><path d="M18 -4L26 0L18 4z" style="fill:var(--loop)"/><text x="34" y="4.2" style="fill:var(--soft);font-size:12px">A Feedback Loop</text></g><g transform="translate(776 0)"><rect x="0" y="-7" width="22" height="14" rx="4" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/><text x="30" y="4.2" style="fill:var(--soft);font-size:12px">A Tool</text></g><g transform="translate(868 0)"><rect x="1.0" y="-8.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(3.5 -5.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g><text x="26" y="4.2" style="fill:var(--soft);font-size:12px">Another System</text></g></g><g transform="translate(0 8)">
+<path d="M481.9 834.5L447.9 834.5Q433.9 834.5 433.9 820.5L433.9 370.0Q433.9 356.0 447.9 356.0L473.9 356.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
+<path d="M194.0 410.0L194.0 483.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
+<path d="M319.0 563.5L473.9 563.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
+<path d="M1038.1 410.0L1038.1 491.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
+<path d="M913.1 563.5L739.9 563.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
+<path d="M606.9 627.5L606.9 682.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
 <path d="M869.5 150.0L739.9 150.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
-<path d="M731.9 724.2L879.8 724.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
-<path d="M887.8 750.2L739.9 750.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
-<path d="M887.8 894.2L739.9 894.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
+<path d="M731.9 741.2L879.8 741.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
+<path d="M887.8 767.2L739.9 767.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
+<path d="M887.8 919.5L739.9 919.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
 <path d="M731.9 124.0L861.5 124.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
-<path d="M731.9 868.2L879.8 868.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
+<path d="M731.9 893.5L879.8 893.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#desktop-upkeep-info-loop)"/>
 <path d="M606.9 201.0L606.9 243.0" style="fill:none;stroke:var(--bad);stroke-width:10" marker-end="url(#desktop-upkeep-flow-bad)"/>
 <path d="M606.9 201.0L606.9 243.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
 <path d="M481.9 336.0L331.0 336.0" style="fill:none;stroke:var(--good);stroke-width:10" marker-end="url(#desktop-upkeep-flow-good)"/>
@@ -38,22 +38,21 @@
 <text x="500.9" y="345.5" style="font-size:12px;fill:var(--soft)">with nobody using it.</text>
 <g transform="translate(500.4 360.5) scale(0.542)" style="fill:none;stroke:var(--bad);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></g>
 <text x="517.9" y="371.0" style="font-size:12px;fill:var(--text);font-weight:600">Keep It Low</text>
-<rect x="484.9" y="676.0" width="244" height="266" rx="14" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/>
-<circle cx="509.9" cy="697.0" r="9.0" style="fill:var(--help)"/><g transform="translate(504.7 691.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
-<text x="525.9" y="700.9" style="font-size:11px;fill:var(--help);font-weight:600">A Tool</text>
-<text x="500.9" y="727.0" style="font-size:14px;fill:var(--text);font-weight:600">Desktop Sweep</text>
-<text x="500.9" y="747.0" style="font-size:12px;fill:var(--soft)">Every 5 minutes it looks for</text>
-<text x="500.9" y="763.5" style="font-size:12px;fill:var(--soft)">leftovers, and acts once nobody</text>
-<text x="500.9" y="780.0" style="font-size:12px;fill:var(--soft)">has touched the Mac mini for</text>
-<text x="500.9" y="796.5" style="font-size:12px;fill:var(--soft)">10 minutes.</text>
-<rect x="72.0" y="276.5" width="244" height="139" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
-<circle cx="97.0" cy="297.5" r="9.0" style="fill:var(--good)"/><g transform="translate(91.8 292.3) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
-<text x="113.0" y="301.4" style="font-size:11px;fill:var(--good);font-weight:600">Takes From the Stock</text>
-<text x="88.0" y="327.5" style="font-size:14px;fill:var(--text);font-weight:600">Closed Apps</text>
-<text x="88.0" y="347.5" style="font-size:12px;fill:var(--soft)">An app is quit after an unused</text>
-<text x="88.0" y="364.0" style="font-size:12px;fill:var(--soft)">hour, or 3 hours after remote</text>
-<text x="88.0" y="380.5" style="font-size:12px;fill:var(--soft)">work left it busy. Mail and</text>
-<text x="88.0" y="397.0" style="font-size:12px;fill:var(--soft)">Messages are hidden.</text>
+<rect x="484.9" y="693.0" width="244" height="283" rx="14" style="fill:var(--film);stroke:var(--rim);stroke-width:1.2"/>
+<circle cx="509.9" cy="714.0" r="9.0" style="fill:var(--help)"/><g transform="translate(504.7 708.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></g>
+<text x="525.9" y="717.9" style="font-size:11px;fill:var(--help);font-weight:600">A Tool</text>
+<text x="500.9" y="744.0" style="font-size:14px;fill:var(--text);font-weight:600">Desktop Sweep</text>
+<text x="500.9" y="764.0" style="font-size:12px;fill:var(--soft)">Every 5 minutes it looks for</text>
+<text x="500.9" y="780.5" style="font-size:12px;fill:var(--soft)">leftovers, and acts once nobody</text>
+<text x="500.9" y="797.0" style="font-size:12px;fill:var(--soft)">has touched the Mac mini for</text>
+<text x="500.9" y="813.5" style="font-size:12px;fill:var(--soft)">10 minutes.</text>
+<rect x="72.0" y="285.0" width="244" height="122" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
+<circle cx="97.0" cy="306.0" r="9.0" style="fill:var(--good)"/><g transform="translate(91.8 300.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="113.0" y="309.9" style="font-size:11px;fill:var(--good);font-weight:600">Takes From the Stock</text>
+<text x="88.0" y="336.0" style="font-size:14px;fill:var(--text);font-weight:600">Closed Apps</text>
+<text x="88.0" y="356.0" style="font-size:12px;fill:var(--soft)">An unused app is quit after an hour,</text>
+<text x="88.0" y="372.5" style="font-size:12px;fill:var(--soft)">a busy one 3 hours after remote</text>
+<text x="88.0" y="389.0" style="font-size:12px;fill:var(--soft)">work opened it. Mail is only hidden.</text>
 <rect x="916.1" y="285.0" width="244" height="122" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
 <circle cx="941.1" cy="306.0" r="9.0" style="fill:var(--good)"/><g transform="translate(935.9 300.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
 <text x="957.1" y="309.9" style="font-size:11px;fill:var(--good);font-weight:600">Takes From the Stock</text>
@@ -67,55 +66,58 @@
 <text x="888.5" y="135.0" style="font-size:14px;fill:var(--text);font-weight:600">Crash Notices Off</text>
 <text x="888.5" y="155.0" style="font-size:12px;fill:var(--soft)">Each pass keeps crash notices off,</text>
 <text x="888.5" y="171.5" style="font-size:12px;fill:var(--soft)">so a crashed test build leaves none.</text>
-<rect x="890.8" y="676.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
-<circle cx="915.8" cy="697.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(910.6 691.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="931.8" y="700.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 2 · A Feedback Loop</text>
-<text x="906.8" y="727.0" style="font-size:14px;fill:var(--text);font-weight:600">Never Locked</text>
-<text x="906.8" y="747.0" style="font-size:12px;fill:var(--soft)">Each pass keeps the screen on,</text>
-<text x="906.8" y="763.5" style="font-size:12px;fill:var(--soft)">since prompts cannot be seen on a</text>
-<text x="906.8" y="780.0" style="font-size:12px;fill:var(--soft)">locked one.</text>
-<rect x="72.0" y="502.0" width="244" height="106" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
-<circle cx="97.0" cy="523.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(91.8 517.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="113.0" y="526.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 3 · A Feedback Loop</text>
-<text x="88.0" y="553.0" style="font-size:14px;fill:var(--text);font-weight:600">Stuck Apps</text>
-<text x="88.0" y="573.0" style="font-size:12px;fill:var(--soft)">An app that refuses to quit 3 times</text>
-<text x="88.0" y="589.5" style="font-size:12px;fill:var(--soft)">is hidden and raised.</text>
-<rect x="916.1" y="494.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
-<circle cx="941.1" cy="515.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(935.9 509.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="957.1" y="518.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 4 · A Feedback Loop</text>
-<text x="932.1" y="545.0" style="font-size:14px;fill:var(--text);font-weight:600">Repeat Prompts</text>
-<text x="932.1" y="565.0" style="font-size:12px;fill:var(--soft)">A prompt cancelled on 3 days in</text>
-<text x="932.1" y="581.5" style="font-size:12px;fill:var(--soft)">a week is raised with what</text>
-<text x="932.1" y="598.0" style="font-size:12px;fill:var(--soft)">started before it.</text>
-<rect x="484.9" y="494.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
-<circle cx="509.9" cy="515.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(504.7 509.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="525.9" y="518.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 5 · A Feedback Loop</text>
-<rect x="696.9" y="507.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(699.4 509.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="500.9" y="545.0" style="font-size:14px;fill:var(--text);font-weight:600">Off-Pi Watch</text>
-<text x="500.9" y="565.0" style="font-size:12px;fill:var(--soft)">Every hour the Pi reads the last</text>
-<text x="500.9" y="581.5" style="font-size:12px;fill:var(--soft)">pass, and opens a ticket when</text>
-<text x="500.9" y="598.0" style="font-size:12px;fill:var(--soft)">passes stop or something is raised.</text>
-<rect x="890.8" y="820.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
-<circle cx="915.8" cy="841.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(910.6 835.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="931.8" y="844.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 6 · A Feedback Loop</text>
-<rect x="1102.8" y="833.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(1105.3 835.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="906.8" y="871.0" style="font-size:14px;fill:var(--text);font-weight:600">Outside Look</text>
-<text x="906.8" y="891.0" style="font-size:12px;fill:var(--soft)">Every hour the Pi reads the screen</text>
-<text x="906.8" y="907.5" style="font-size:12px;fill:var(--soft)">itself, not the sweep&#x27;s word, and</text>
-<text x="906.8" y="924.0" style="font-size:12px;fill:var(--soft)">opens a ticket for anything left.</text>
+<rect x="890.8" y="693.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
+<circle cx="915.8" cy="714.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(910.6 708.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="931.8" y="717.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 2 · A Feedback Loop</text>
+<text x="906.8" y="744.0" style="font-size:14px;fill:var(--text);font-weight:600">Never Locked</text>
+<text x="906.8" y="764.0" style="font-size:12px;fill:var(--soft)">Each pass keeps the screen on,</text>
+<text x="906.8" y="780.5" style="font-size:12px;fill:var(--soft)">since prompts cannot be seen on a</text>
+<text x="906.8" y="797.0" style="font-size:12px;fill:var(--soft)">locked one.</text>
+<rect x="72.0" y="494.0" width="244" height="139" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
+<circle cx="97.0" cy="515.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(91.8 509.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="113.0" y="518.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 3 · A Feedback Loop</text>
+<text x="88.0" y="545.0" style="font-size:14px;fill:var(--text);font-weight:600">Stuck Apps</text>
+<text x="88.0" y="565.0" style="font-size:12px;fill:var(--soft)">An app that refuses to quit 3</text>
+<text x="88.0" y="581.5" style="font-size:12px;fill:var(--soft)">times is raised. One that</text>
+<text x="88.0" y="598.0" style="font-size:12px;fill:var(--soft)">remote work opened is ended,</text>
+<text x="88.0" y="614.5" style="font-size:12px;fill:var(--soft)">any other is hidden.</text>
+<rect x="916.1" y="502.5" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
+<circle cx="941.1" cy="523.5" r="9.0" style="fill:var(--loop)"/><g transform="translate(935.9 518.3) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="957.1" y="527.4" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 4 · A Feedback Loop</text>
+<text x="932.1" y="553.5" style="font-size:14px;fill:var(--text);font-weight:600">Repeat Prompts</text>
+<text x="932.1" y="573.5" style="font-size:12px;fill:var(--soft)">A prompt cancelled on 3 days in</text>
+<text x="932.1" y="590.0" style="font-size:12px;fill:var(--soft)">a week is raised with what</text>
+<text x="932.1" y="606.5" style="font-size:12px;fill:var(--soft)">started before it.</text>
+<rect x="484.9" y="502.5" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
+<circle cx="509.9" cy="523.5" r="9.0" style="fill:var(--loop)"/><g transform="translate(504.7 518.3) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="525.9" y="527.4" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 5 · A Feedback Loop</text>
+<rect x="696.9" y="515.5" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(699.4 518.0) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="500.9" y="553.5" style="font-size:14px;fill:var(--text);font-weight:600">Off-Pi Watch</text>
+<text x="500.9" y="573.5" style="font-size:12px;fill:var(--soft)">Every hour the Pi reads the last</text>
+<text x="500.9" y="590.0" style="font-size:12px;fill:var(--soft)">pass, and opens a ticket when</text>
+<text x="500.9" y="606.5" style="font-size:12px;fill:var(--soft)">passes stop or something is raised.</text>
+<rect x="890.8" y="837.0" width="244" height="139" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
+<circle cx="915.8" cy="858.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(910.6 852.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="931.8" y="861.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 6 · A Feedback Loop</text>
+<rect x="1102.8" y="850.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(1105.3 852.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="906.8" y="888.0" style="font-size:14px;fill:var(--text);font-weight:600">Outside Look</text>
+<text x="906.8" y="908.0" style="font-size:12px;fill:var(--soft)">Every hour the Pi reads the</text>
+<text x="906.8" y="924.5" style="font-size:12px;fill:var(--soft)">screen itself, not the sweep&#x27;s</text>
+<text x="906.8" y="941.0" style="font-size:12px;fill:var(--soft)">word. A leftover seen twice</text>
+<text x="906.8" y="957.5" style="font-size:12px;fill:var(--soft)">running opens a ticket.</text>
 <rect x="617.9" y="214.7" width="77.1" height="18" rx="6" style="fill:var(--label)"/><text x="656.4" y="227.7" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Leaves open</text>
 <rect x="368.0" y="327.0" width="64.9" height="18" rx="6" style="fill:var(--label)"/><text x="400.4" y="340.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is closed</text>
 <rect x="780.9" y="337.0" width="83.2" height="18" rx="6" style="fill:var(--label)"/><text x="822.5" y="350.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is cancelled</text>
-<rect x="370.9" y="618.8" width="125.9" height="18" rx="6" style="fill:var(--label)"/><text x="433.9" y="631.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Looks for leftovers</text>
-<rect x="205.0" y="443.3" width="101.5" height="18" rx="6" style="fill:var(--label)"/><text x="255.8" y="456.3" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Refuses to quit</text>
-<rect x="327.3" y="546.0" width="95.4" height="18" rx="6" style="fill:var(--label)"/><text x="375.0" y="559.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Raises the app</text>
-<rect x="1049.1" y="435.0" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="1084.6" y="448.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Comes back</text>
-<rect x="765.6" y="546.0" width="113.7" height="18" rx="6" style="fill:var(--label)"/><text x="822.5" y="559.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Raises the prompt</text>
-<rect x="617.9" y="632.7" width="95.4" height="18" rx="6" style="fill:var(--label)"/><text x="665.6" y="645.7" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Opens a ticket</text>
+<rect x="370.9" y="634.1" width="125.9" height="18" rx="6" style="fill:var(--label)"/><text x="433.9" y="647.1" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Looks for leftovers</text>
+<rect x="205.0" y="435.0" width="101.5" height="18" rx="6" style="fill:var(--label)"/><text x="255.8" y="448.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Refuses to quit</text>
+<rect x="327.3" y="554.5" width="95.4" height="18" rx="6" style="fill:var(--label)"/><text x="375.0" y="567.5" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Raises the app</text>
+<rect x="1049.1" y="438.6" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="1084.6" y="451.6" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Comes back</text>
+<rect x="765.6" y="554.5" width="113.7" height="18" rx="6" style="fill:var(--label)"/><text x="822.5" y="567.5" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Raises the prompt</text>
+<rect x="617.9" y="644.8" width="95.4" height="18" rx="6" style="fill:var(--label)"/><text x="665.6" y="657.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Opens a ticket</text>
 <rect x="746.9" y="154.0" width="107.6" height="18" rx="6" style="fill:var(--label)"/><text x="800.7" y="167.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Silences crashes</text>
-<rect x="768.2" y="702.2" width="83.2" height="18" rx="6" style="fill:var(--label)"/><text x="809.8" y="715.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Needs to see</text>
-<rect x="746.9" y="754.2" width="125.9" height="18" rx="6" style="fill:var(--label)"/><text x="809.8" y="767.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Keeps the screen on</text>
-<rect x="762.1" y="898.2" width="95.4" height="18" rx="6" style="fill:var(--label)"/><text x="809.8" y="911.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Opens a ticket</text>
+<rect x="768.2" y="719.2" width="83.2" height="18" rx="6" style="fill:var(--label)"/><text x="809.8" y="732.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Needs to see</text>
+<rect x="746.9" y="771.2" width="125.9" height="18" rx="6" style="fill:var(--label)"/><text x="809.8" y="784.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Keeps the screen on</text>
+<rect x="762.1" y="923.5" width="95.4" height="18" rx="6" style="fill:var(--label)"/><text x="809.8" y="936.5" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Opens a ticket</text>
 <rect x="765.2" y="102.0" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="800.7" y="115.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
-<rect x="774.3" y="846.2" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="809.8" y="859.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
+<rect x="774.3" y="871.5" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="809.8" y="884.5" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
 </g></svg>

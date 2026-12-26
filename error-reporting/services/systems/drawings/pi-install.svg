@@ -31,9 +31,9 @@
 <text x="113.0" y="106.9" style="font-size:11px;fill:var(--help);font-weight:600">A Tool · Lists new files</text>
 <rect x="284.0" y="95.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(286.5 97.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
 <text x="88.0" y="133.0" style="font-size:14px;fill:var(--text);font-weight:600">Loop Builder</text>
-<text x="88.0" y="153.0" style="font-size:12px;fill:var(--soft)">Each loop it builds puts its</text>
-<text x="88.0" y="169.5" style="font-size:12px;fill:var(--soft)">new files on the list in the</text>
-<text x="88.0" y="186.0" style="font-size:12px;fill:var(--soft)">same pull request.</text>
+<text x="88.0" y="153.0" style="font-size:12px;fill:var(--soft)">Each file its loops put on the Pi</text>
+<text x="88.0" y="169.5" style="font-size:12px;fill:var(--soft)">goes on the list in the same</text>
+<text x="88.0" y="186.0" style="font-size:12px;fill:var(--soft)">pull request.</text>
 <rect x="316.0" y="76.0" width="244" height="134" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
 <circle cx="341.0" cy="97.0" r="9.0" style="fill:var(--bad)"/><g transform="translate(335.8 91.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
 <text x="357.0" y="100.9" style="font-size:11px;fill:var(--bad);font-weight:600">Adds to the Stock</text>
@@ -83,8 +83,8 @@
 <text x="782.1" y="661.9" style="font-size:11px;fill:var(--good);font-weight:600">Takes From the Stock</text>
 <text x="757.1" y="688.0" style="font-size:14px;fill:var(--text);font-weight:600">Unit Files</text>
 <text x="757.1" y="708.0" style="font-size:12px;fill:var(--soft)">At every routine start the installer</text>
-<text x="757.1" y="724.5" style="font-size:12px;fill:var(--soft)">updates changed systemd units and</text>
-<text x="757.1" y="741.0" style="font-size:12px;fill:var(--soft)">restarts their timers.</text>
+<text x="757.1" y="724.5" style="font-size:12px;fill:var(--soft)">updates changed units, and restarts</text>
+<text x="757.1" y="741.0" style="font-size:12px;fill:var(--soft)">a changed timer or running service.</text>
 <rect x="449.0" y="410.8" width="28.3" height="18" rx="6" style="fill:var(--label)"/><text x="463.1" y="423.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Yes</text>
 <rect x="449.0" y="581.8" width="138.1" height="18" rx="6" style="fill:var(--label)"/><text x="518.0" y="594.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Yes, makes a file old</text>
 <rect x="627.0" y="222.0" width="77.1" height="18" rx="6" style="fill:var(--label)"/><text x="665.5" y="235.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">No, refuses</text>

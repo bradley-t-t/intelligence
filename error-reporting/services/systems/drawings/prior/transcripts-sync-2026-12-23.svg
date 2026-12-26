@@ -88,9 +88,9 @@
 <text x="442.0" y="969.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 3 · A Feedback Loop</text>
 <rect x="613.0" y="958.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(615.5 960.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
 <text x="417.0" y="996.0" style="font-size:14px;fill:var(--text);font-weight:600">Index Size</text>
-<text x="417.0" y="1016.0" style="font-size:12px;fill:var(--soft)">Disk Upkeep counts the index</text>
-<text x="417.0" y="1032.5" style="font-size:12px;fill:var(--soft)">every hour and raises it once it</text>
-<text x="417.0" y="1049.0" style="font-size:12px;fill:var(--soft)">passes 1 GiB.</text>
+<text x="417.0" y="1016.0" style="font-size:12px;fill:var(--soft)">Disk Upkeep counts the index each</text>
+<text x="417.0" y="1032.5" style="font-size:12px;fill:var(--soft)">hour from 2 AM to 11 PM, and</text>
+<text x="417.0" y="1049.0" style="font-size:12px;fill:var(--soft)">raises it once it passes 1 GiB.</text>
 <rect x="183.0" y="376.8" width="64.9" height="18" rx="6" style="fill:var(--label)"/><text x="215.4" y="389.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Yes, adds</text>
 <rect x="330.9" y="273.0" width="77.1" height="18" rx="6" style="fill:var(--label)"/><text x="369.5" y="286.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">No, refuses</text>
 <rect x="183.0" y="610.8" width="52.7" height="18" rx="6" style="fill:var(--label)"/><text x="209.3" y="623.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is read</text>
