@@ -93,42 +93,78 @@ def finish(run, task, work, files, last):
 
 
 @contextlib.contextmanager
-def a_place(until=None):
+def a_place(until=None, holds=None):
     """One of the card's WIDTH places. Every run on one machine shares them, so two routines at once queue here
     and not inside a try that is being timed. Given a time to start by, it waits only until then and yields
-    False when no place came free, so a read with a deadline gives its text back instead of being cut midway."""
+    False when no place came free, so a read with a deadline gives its text back instead of being cut midway.
+    A holder that says how long it holds the place at most writes when it will be free into the place's file, and
+    a reader whose start-by time comes before every place is due free yields False at once instead of waiting
+    out its caller's time for nothing."""
     if WINDOWS:
         yield True
         return
     import fcntl
     with contextlib.ExitStack() as held:
-        files = [held.enter_context(open(ROOT / ("place-%d.lock" % n), "w")) for n in range(WIDTH)]
+        files = [held.enter_context(open(ROOT / ("place-%d.lock" % n), "a+")) for n in range(WIDTH)]
+        got = None
         for f in files:
             try:
                 fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                got = f
                 break
             except BlockingIOError:
                 continue
         else:
             if until is not None:
-                yield free_place_by(files, until)
-                return
-            fcntl.flock(random.choice(files), fcntl.LOCK_EX)
-        yield True
+                due = [free_at(f) for f in files]
+                if all(due) and min(due) > until:
+                    yield False
+                    return
+                got = free_place_by(files, until)
+                if not got:
+                    yield False
+                    return
+            else:
+                got = random.choice(files)
+                fcntl.flock(got, fcntl.LOCK_EX)
+        mark(got, time.time() + holds if holds else None)
+        try:
+            yield True
+        finally:
+            mark(got, None)
+
+
+def free_at(f):
+    """When the holder of a place said it would be done with it, or None when it did not say."""
+    try:
+        f.seek(0)
+        return float(f.read().strip() or 0) or None
+    except (OSError, ValueError):
+        return None
+
+
+def mark(f, when):
+    try:
+        f.seek(0)
+        f.truncate()
+        f.write("%.0f" % when if when else "")
+        f.flush()
+    except OSError:
+        pass
 
 
 def free_place_by(files, until):
-    """Whether one of the places came free before the time given; the place stays held while its file is open."""
+    """The place that came free before the time given, or None; the place stays held while its file is open."""
     import fcntl
     while time.time() < until:
         time.sleep(1)
         for f in files:
             try:
                 fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                return True
+                return f
             except BlockingIOError:
                 continue
-    return False
+    return None
 
 
 def do_task(run, task, model, stop):
