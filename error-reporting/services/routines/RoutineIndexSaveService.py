@@ -56,6 +56,9 @@ LIVE_REST_MINUTES = 15
 # More sessions than this in a day means a finding is changing its words, not that the world is changing.
 LIVE_SESSIONS = 60
 STALLS = HOME + "/bin/stalls.py"
+# Every routine run, one row each: when, routine, outcome. A routine with no ok row in it for this long is judged again each day.
+LEDGER = HOME + "/routine-logs/run-ledger.tsv"
+NO_CLEAN_RUN = datetime.timedelta(days=2)
 # The alert documents the page held after the last pass, which says what to take away on the next.
 HELD = BASE + "/alerts-held.json"
 # The newest run each routine off this machine wrote for itself, as `answers` last read them.
@@ -172,6 +175,35 @@ def answers():
     return answers_carried(result["alerts"])
 
 
+def no_clean_run(now):
+    """{routine: day of its newest ok run, or of its first run when it has none} for each routine with no ok run in the
+    ledger for NO_CLEAN_RUN. The ledger, not a ticket, says this, so a ticket closed while the runs still fail hides
+    nothing."""
+    first, clean = {}, {}
+    try:
+        with open(LEDGER, encoding="utf-8") as rows:
+            for row in rows:
+                cells = row.rstrip("\n").split("\t")
+                if len(cells) < 3:
+                    continue
+                at, ident, outcome = cells[:3]
+                first.setdefault(ident, at)
+                if outcome == "ok":
+                    clean[ident] = at
+    except OSError:
+        return {}
+    since = {}
+    for ident, at in first.items():
+        day = clean.get(ident, at)
+        try:
+            when = datetime.datetime.strptime(day[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=datetime.timezone.utc)
+        except ValueError:
+            continue
+        if now - when >= NO_CLEAN_RUN:
+            since[ident] = when.astimezone(CENTRAL).date().isoformat()
+    return since
+
+
 def finding(routine):
     """Names one finding, so a new one is judged and one that only counts higher is not judged again."""
     return "%s|%s|%s" % (routine["id"], routine["status"], re.sub(r"\d+", "#", routine["reason"])[:200])
@@ -236,9 +268,11 @@ def live_pass(state, now):
     stalls = facts([STALLS, "facts"], 120)
     want = dict(stalls["alerts"])
     # A routine with an open stall ticket has gone days without a clean run, so it is on the page whatever its newest run
-    # says, and is worded again each day.
+    # says, and is worded again each day. One with no ok run in the ledger for two days and no ticket is judged again each
+    # day with that date in front of the session, so a verdict cached under the same reason never hides it for good.
     stuck = {item["routine"]: item for item in stalls["stalls"]["items"]
              if item.get("routine") and str(item["number"]) not in want}
+    stale = no_clean_run(now)
     today = now.astimezone(CENTRAL).date().isoformat()
     for routine in given["routines"]:
         if routine["status"] == "good" or routine["id"] in over:
@@ -246,6 +280,9 @@ def live_pass(state, now):
         if routine["id"] in stuck:
             since = stuck[routine["id"]]["since"]
             found["stuck|%s|%s|%s" % (routine["id"], since, today)] = {**routine, "status": "broken", "no_clean_run_since": since}
+        elif routine["id"] in stale:
+            since = stale[routine["id"]]
+            found["stale|%s|%s|%s" % (routine["id"], since, today)] = {**routine, "no_clean_run_since": since}
         else:
             found[finding(routine)] = routine
     judge = {routine["id"]: routine for name, routine in found.items() if name not in verdicts}
