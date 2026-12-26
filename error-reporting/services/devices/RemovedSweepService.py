@@ -49,20 +49,70 @@ NEVER_SWEPT = {"claude-ai"}
 # exists to avoid.
 LEDGER_WINDOW_HOURS = 24
 
+# The owner's Removed things note, as the hourly Claude sync copies it to this Pi. Each top-level entry
+# of it must be named by the sixth field of a line, or by a `#not-a-line` line, in removed.tsv: an entry
+# the list lacks is a removal nobody would hear about coming back.
+NOTE_PATH = os.path.expanduser("~/.claude/memory-notes/removed-things.md")
+NOTE_ROW_ID = "removed-things-note"
+
 
 def lines():
-    """Each line of removed.tsv as (id, removed_on, terms, places, kept)."""
+    """Each line of removed.tsv as (id, removed_on, terms, places, kept). A term written `!word` is an
+    exclusion: an item holding it is never a hit for that line."""
     out = []
     with open(REMOVED_PATH) as handle:
         for line in handle:
             if line.startswith("#") or not line.strip():
                 continue
             parts = line.rstrip("\n").split("\t")
-            if len(parts) != 5:
+            if len(parts) not in (5, 6):
                 continue
             out.append((parts[0], parts[1], [t.strip().lower() for t in parts[2].split(",") if t.strip()],
                         [p.strip() for p in parts[3].split(",") if p.strip()], parts[4]))
     return out
+
+
+def note_keys():
+    """Every text in removed.tsv that names an entry of the note: the sixth field of a line, and the
+    second field of a `#not-a-line` line."""
+    keys = []
+    with open(REMOVED_PATH) as handle:
+        for line in handle:
+            parts = line.rstrip("\n").split("\t")
+            if line.startswith("#not-a-line") and len(parts) >= 2:
+                keys.append(parts[1].strip().lower())
+            elif not line.startswith("#") and len(parts) == 6 and parts[5].strip():
+                keys.append(parts[5].strip().lower())
+    return [key for key in keys if key]
+
+
+def note_gaps():
+    """Each top-level entry of the note that no key in removed.tsv names, as the start of its first
+    line, or None when the note cannot be read."""
+    try:
+        with open(NOTE_PATH, errors="replace") as handle:
+            text = handle.read()
+    except OSError:
+        return None
+    if text.startswith("---"):
+        text = text.split("---", 2)[-1]
+    keys = note_keys()
+    gaps = []
+    for line in text.splitlines():
+        if not line.startswith("- "):
+            continue
+        low = line.lower()
+        if not any(key in low for key in keys):
+            gaps.append("note entry with no line: %s" % line[2:122])
+    return gaps
+
+
+def matches(text, terms):
+    """True when the text holds a term and none of the line's `!` exclusions."""
+    low = text.lower()
+    if any(term.startswith("!") and term[1:] in low for term in terms):
+        return False
+    return any(not term.startswith("!") and term in low for term in terms)
 
 
 def device_hits(terms):
@@ -76,17 +126,15 @@ def device_hits(terms):
     for name, entry in sorted(state.get("devices", {}).items()):
         for list_name, items in sorted(entry.get("last", {}).get("lists", {}).items()):
             for item in items:
-                low = item.lower()
-                for term in terms:
-                    if term in low:
-                        hits.append("%s %s: %s" % (name, list_name, item[:120]))
-                        break
+                if matches(item, terms):
+                    hits.append("%s %s: %s" % (name, list_name, item[:120]))
     return hits
 
 
-def fresh_ledger_row(line, now):
-    """True when a run-ledger row started inside the window. A row whose time cannot be read is kept,
-    so a format change shows up as a hit to look at rather than as a silent zero."""
+def fresh_ledger_row(line, now, removed_on=""):
+    """True when a run-ledger row started inside the window and after the day of the removal, since a
+    row from that day is the last run before it. A row whose time cannot be read is kept, so a format
+    change shows up as a hit to look at rather than as a silent zero."""
     stamp = line.split("\t")[0].strip()
     try:
         when = datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00"))
@@ -94,6 +142,8 @@ def fresh_ledger_row(line, now):
         return True
     if when.tzinfo is None:
         when = when.replace(tzinfo=datetime.timezone.utc)
+    if removed_on and when.date().isoformat() <= removed_on:
+        return False
     return (now - when).total_seconds() <= LEDGER_WINDOW_HOURS * 3600
 
 
@@ -109,7 +159,7 @@ def ledger_subject(line):
     return parts[1]
 
 
-def routine_hits(terms):
+def routine_hits(terms, removed_on=""):
     """Every line of the Pi's own routine records that holds one of the terms. A run-ledger row counts
     only when its routine column names the thing; the other records are registrations, so they are read
     whole."""
@@ -124,10 +174,9 @@ def routine_hits(terms):
             hits.append("%s: could not be read at %s" % (label, path))
             continue
         for line in text.splitlines():
-            low = (ledger_subject(line) if label == "run-ledger" else line).lower()
-            if not any(term in low for term in terms):
+            if not matches(ledger_subject(line) if label == "run-ledger" else line, terms):
                 continue
-            if label == "run-ledger" and not fresh_ledger_row(line, now):
+            if label == "run-ledger" and not fresh_ledger_row(line, now, removed_on):
                 continue
             hits.append("%s: %s" % (label, line.strip()[:120]))
     return hits
@@ -148,12 +197,17 @@ def sweep():
                 else:
                     hits += found
             elif place == "pi-routines":
-                hits += routine_hits(terms)
+                hits += routine_hits(terms, removed_on)
             else:
                 unread.append(place)
         total += len(hits)
         rows.append({"id": entry_id, "removed_on": removed_on, "hits": hits,
                      "places_not_read": unread, "kept_on_purpose": kept})
+    gaps = note_gaps()
+    rows.append({"id": NOTE_ROW_ID, "removed_on": "-", "hits": gaps or [],
+                 "places_not_read": [] if gaps is not None else ["the note (not readable at %s)" % NOTE_PATH],
+                 "kept_on_purpose": "-"})
+    total += len(gaps or [])
     return rows, total
 
 
@@ -164,6 +218,13 @@ def ticket_body(due, rows):
              "one entry of `error-reporting/constants/devices/removed.tsv`:\n"]
     for entry_id in sorted({ref.split("|", 1)[0] for ref in due}):
         row = by_id[entry_id]
+        if entry_id == NOTE_ROW_ID:
+            parts.append("**%s**: entries of the owner's Removed things note that no line of `removed.tsv` "
+                         "names. Add a line for each, with the entry's text in its sixth field, or a "
+                         "`#not-a-line` line saying why it names nothing a sweep could find." % entry_id)
+            parts += ["- `%s`" % ref.split("|", 1)[1] for ref in due if ref.split("|", 1)[0] == entry_id]
+            parts.append("")
+            continue
         parts.append("**%s** (removed %s)" % (entry_id, row["removed_on"]))
         parts += ["- `%s`" % ref.split("|", 1)[1] for ref in due if ref.split("|", 1)[0] == entry_id]
         if row["kept_on_purpose"].strip() and not row["kept_on_purpose"].strip().startswith("Nothing"):
