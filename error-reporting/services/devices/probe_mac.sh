@@ -105,6 +105,14 @@ for a in "${apps[@]}"; do
     *"Signature=adhoc"*) who=ad-hoc ;;
     *) who=${team:-unknown} ;;
   esac
+  # A valid signature with no team id is a certificate of the publisher's own; name it by its leaf hash,
+  # which only the holder of its key can sign with, so a reviewed line can pass it and nothing else.
+  if [ "$who" = 'not set' ] && codesign --verify --strict "$a" 2>/dev/null; then
+    d=$(mktemp -d)
+    (cd "$d" && codesign -d --extract-certificates "$a" 2>/dev/null)
+    [ -s "$d/codesign0" ] && who="leaf $(shasum -a 1 "$d/codesign0" | cut -c1-40 | tr a-f A-F)"
+    rm -rf "$d"
+  fi
   item apps "${a#/} ($who)"
 done
 
