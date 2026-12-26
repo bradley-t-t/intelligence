@@ -2,6 +2,7 @@
 Mac mini's, and copies what differs."""
 
 import base64
+import hashlib
 import os
 import re
 import time
@@ -80,6 +81,12 @@ def setup_payload(source, target, diff, removable, synced, replace=frozenset()):
                 data = handle.read()
         except OSError:
             refused.append([rel, "the Pi has no copy of it"])
+            continue
+        # The Pi's copy can move on after the Mac mini was listed (a change landing there mid-run, another run
+        # refreshing the copy). Sending those bytes would leave the machine matching neither the list nor the
+        # check after it, so only the bytes the list names go out; anything newer goes next run.
+        if hashlib.sha256(data).hexdigest() != files[rel]["sha"]:
+            waiting.append(rel)
             continue
         payload["files"][rel] = {"b64": base64.b64encode(data).decode(), "mode": files[rel]["mode"],
                                  "was": ((target.get("files") or {}).get(rel) or {}).get("sha")}
