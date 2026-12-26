@@ -66,26 +66,27 @@ def stripe_list(path, params=()):
 
 
 def read_roster():
-    """Who to leave out, and the business name for each customer with a site."""
+    """Who to leave out, the business name for each customer with a site, and the bills
+    that have had all their late payment letters."""
     key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
     if not key:
         raise Unreachable("its Supabase key wasn't available")
     headers = {"apikey": key, "Authorization": "Bearer %s" % key}
-    roster = fetch(SUPABASE + "/rest/v1/stripe_roster?select=ref&kind=eq.not_client", headers)
-    sites = fetch(SUPABASE + "/rest/v1/client_sites?select=domain,stripe_customer,exempt,note",
+    # The site's Monday letters read the same view, so both leave out the same customers.
+    alone = fetch(SUPABASE + "/rest/v1/billing_left_alone?select=stripe_customer", headers)
+    spent = fetch(SUPABASE + "/rest/v1/billing_letters_spent?select=invoice,letters,last_sent",
                   headers)
-    skip = {row["ref"].strip().lower() for row in roster if row.get("ref")}
+    sites = fetch(SUPABASE + "/rest/v1/client_sites?select=domain,stripe_customer,note", headers)
+    skip = {row["stripe_customer"].strip().lower() for row in alone if row.get("stripe_customer")}
     names = {}
     for site in sites:
         customer = site.get("stripe_customer")
-        if not customer:
-            continue
-        if site.get("exempt"):
-            skip.add(customer.lower())
+        if not customer or customer.lower() in skip:
             continue
         # The note opens with the business name and sometimes goes on after a comma.
         name = (site.get("note") or "").split(",")[0].strip() or site["domain"]
         names.setdefault(customer, [])
         if name not in names[customer]:
             names[customer].append(name)
-    return {"skip": sorted(skip), "names": {c: " / ".join(n) for c, n in names.items()}}
+    return {"skip": sorted(skip), "names": {c: " / ".join(n) for c, n in names.items()},
+            "letters_spent": {row["invoice"]: row for row in spent if row.get("invoice")}}

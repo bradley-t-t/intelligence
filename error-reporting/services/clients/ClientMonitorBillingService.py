@@ -106,6 +106,7 @@ def read_billing(roster, now):
     """Every billing flag Stripe shows today, keyed so a flag keeps its key from
     one day to the next and a new problem gets a new one."""
     skip = set(roster["skip"])
+    spent = roster.get("letters_spent") or {}   # an older stored list has none
     plans = stripe_list("subscriptions", [("status", "all")])
     customers = {c["id"]: c for c in stripe_list("customers")}
 
@@ -148,6 +149,16 @@ def read_billing(roster, now):
                 problem = "a bill was marked uncollectible and was never paid"
             else:
                 problem = "a bill is still unpaid after its due date"
+            letters = spent.get(bill.get("number") or bill["id"])
+            if letters:
+                # A fresh key, so the bill is emailed again once its letters stop.
+                flags["letters-spent:%s" % bill["id"]] = flag(
+                    client, "%s; the site wrote %d late payment letters, the last on %s, and "
+                    "sends no more, so it is yours to chase"
+                    % (problem, letters["letters"], letters["last_sent"]),
+                    money(bill.get("amount_remaining"), bill.get("currency")),
+                    "due %s" % day(due), "%s/invoices/%s" % (DASHBOARD, bill["id"]))
+                continue
             flags["unpaid:%s" % bill["id"]] = flag(
                 client, problem, money(bill.get("amount_remaining"), bill.get("currency")),
                 "due %s" % day(due), "%s/invoices/%s" % (DASHBOARD, bill["id"]))
