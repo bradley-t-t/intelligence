@@ -263,16 +263,15 @@ for label, body in re.findall(r"^#+ Raise tonight:?\s*([^\n]*)\n(.*?)(?=^#)", te
              and l.strip()[2:].strip().lower() not in ("none", "nothing", "empty")]
     raised += restated.get(label, []) if label in covered else items
 raised += [l.strip().lstrip("- ").strip() for l in text.splitlines() if "cannot undo: raise it" in l.lower()]
-# The costliest routine that handed nothing to the local model needs a HANDOVER line in the recap
-# naming it, or the prompt's ask to take one goes unanswered night after night.
-idle = [(float(cost), name) for name, cost in
-        re.findall(r"^- (\S+): nothing handed over; \$([0-9.]+) on Claude", text, re.M) if float(cost) > 0]
-if idle:
-    cost, name = max(idle)
+# The routine the facts ask about tonight (the most long Bash output on Claude) needs a HANDOVER line
+# in the recap naming it, or the prompt's ask goes unanswered night after night.
+asked = re.search(r"^- Asked tonight: ([\w.-]+), (\d+)k characters", text, re.M)
+if asked:
+    name, chars = asked.group(1), asked.group(2)
     recaps = re.findall(r"^RECAP:[^\n]*\n(.*?)^ROUTINE-STATUS:", log, re.M | re.S)
     if not re.search(r"^[\s>*_-]*HANDOVER:[*_]*\s*" + re.escape(name) + r"\b", recaps[-1] if recaps else "", re.M):
-        raised.insert(0, "the recap gave no HANDOVER verdict for %s, the costliest routine that handed nothing"
-                      " to the local model ($%.2f on Claude in 7 days)" % (name, cost))
+        raised.insert(0, "the recap gave no HANDOVER verdict for %s, the routine whose turns took the most long"
+                      " Bash output on Claude (%sk characters in 7 days)" % (name, chars))
 # Only when the reading after the turn succeeded: its line replaces the facts' one, and is left out
 # when the turn filed every refused change again.
 UNJUDGED_RAISE = "changes last night named no routine the run ledger counts"

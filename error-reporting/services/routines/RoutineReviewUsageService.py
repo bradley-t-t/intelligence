@@ -5,6 +5,7 @@ import json
 import os
 import re
 import subprocess
+import time
 
 import RoutineReviewStateService as review_state
 from RoutineReviewStateService import HOME, USAGE_DAILY, records, sh, text_of
@@ -16,12 +17,19 @@ MAC_LOCUST_RUNS = "~/Locust/asks.jsonl ~/Locust/history.jsonl"
 CUT_TITLE = "Local Model Swarm: worker reads cut short"
 CUT_MAX, CUT_CLEAN_RUNS = 1, 5      # one cut read a day is a blip; a clean day needs this many reads to count
 # The review's past recaps, one "## <night>" entry each. A routine given a HANDOVER verdict in the last
-# VERDICT_NIGHTS nights is left out of tonight's ask, so the ask moves on to the next costliest.
+# VERDICT_NIGHTS nights is left out of tonight's ask, so the ask moves on to the next.
 RECAPS = HOME + "/routine-review/history.md"
 VERDICT_NIGHTS = 7
 # A Mac task keeps its prompt on the Mac mini; the review reads it from there into this file.
 MAC_PROMPT = "~/.claude/scheduled-tasks/%s/SKILL.md"
 MAC_PROMPT_COPY = HOME + "/routine-review/handover-prompt.md"
+# The ask goes to the routine whose turns took the most Bash output over LONG_READ characters, the size the locust
+# hook hands to the workers; CUT_MARK is in every output the hook already cut down to its ends and their notes.
+LONG_READ = 8000
+CUT_MARK = "characters are not shown. All of it is in"
+# A routine with no run in the run ledger for RAN_DAYS days has nothing left to change, so it is not asked.
+LEDGER = HOME + "/routine-logs/run-ledger.tsv"
+RAN_DAYS = 2
 
 
 def recent_verdicts():
@@ -87,8 +95,110 @@ def usage_spent(put):
         put("  - not named to a routine, %s: $%.2f" % (where, usd))
 
 
+def long_reads(days=7):
+    """Per routine, the Bash results over LONG_READ characters that reached its turns on this machine in the last
+    `days` days, read from the transcripts: {routine: [(characters, command), ...]}, largest first. A session is
+    named to a routine the way Routine Usage names it (UsageCountScanService's markers on its first prompt), and a
+    helper's transcript belongs to the session that started it. A result the locust hook already cut down to its
+    ends and the workers' notes is left out, since that one did not reach the turn whole."""
+    import glob
+    import sys
+    for where in (HOME + "/bin", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "usage")):
+        if where not in sys.path:
+            sys.path.append(where)
+    from UsageCountScanService import MARK, TASK
+    from UsageCountScanService import text_of as content_text
+    try:
+        from routine_ledger import RENAMED
+    except ImportError:
+        RENAMED = {}
+    since = time.time() - days * 86400
+    stamp = datetime.datetime.fromtimestamp(since, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M")
+    root = os.path.join(HOME, ".claude", "projects")
+    named = {}
+
+    def routine_of(path):
+        if path not in named:
+            named[path] = None
+            try:
+                with open(path, errors="replace") as handle:
+                    for line in handle:
+                        if '"user"' not in line:
+                            continue
+                        try:
+                            row = json.loads(line)
+                        except ValueError:
+                            continue
+                        if row.get("type") == "user":
+                            first = content_text((row.get("message") or {}).get("content"))[:400]
+                            found = TASK.search(first) or MARK.search(first)
+                            if found:
+                                name = found.group(found.lastindex)
+                                named[path] = RENAMED.get(name, name)
+                            break
+            except OSError:
+                pass
+        return named[path]
+
+    found = {}
+    for path in glob.glob(os.path.join(root, "*", "*.jsonl")) + glob.glob(
+            os.path.join(root, "*", "*", "subagents", "*.jsonl")):
+        try:
+            if os.path.getmtime(path) < since:
+                continue
+        except OSError:
+            continue
+        parts = os.path.relpath(path, root).split(os.sep)
+        owner = path if len(parts) == 2 else os.path.join(root, parts[0], parts[1] + ".jsonl")
+        name = routine_of(owner)
+        if not name:
+            continue
+        commands = {}
+        try:
+            handle = open(path, errors="replace")
+        except OSError:
+            continue
+        with handle:
+            for line in handle:
+                if '"tool_use"' in line and '"Bash"' in line:
+                    try:
+                        row = json.loads(line)
+                    except ValueError:
+                        continue
+                    for part in (row.get("message") or {}).get("content") or []:
+                        if isinstance(part, dict) and part.get("type") == "tool_use" and part.get("name") == "Bash":
+                            commands[part.get("id")] = (part.get("input") or {}).get("command", "")
+                elif '"tool_result"' in line and len(line) > LONG_READ and commands:
+                    try:
+                        row = json.loads(line)
+                    except ValueError:
+                        continue
+                    if (row.get("timestamp") or "") < stamp:
+                        continue
+                    for part in (row.get("message") or {}).get("content") or []:
+                        if not isinstance(part, dict) or part.get("tool_use_id") not in commands:
+                            continue
+                        text = content_text(part.get("content"))
+                        if len(text) > LONG_READ and CUT_MARK not in text:
+                            found.setdefault(name, []).append((len(text), commands[part["tool_use_id"]]))
+    return {name: sorted(reads, reverse=True) for name, reads in found.items()}
+
+
+def ran_lately(days=RAN_DAYS):
+    """The routines with a run in the run ledger in the last `days` days, by the ledger's name and its first
+    part, since a ledger row may carry the routine's name with a suffix."""
+    since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=days)).strftime("%Y-%m-%dT%H:%M")
+    names = set()
+    for line in text_of(LEDGER).splitlines():
+        fields = line.split("\t")
+        if len(fields) > 1 and fields[0] >= since:
+            names.add(fields[1])
+    return names
+
+
 def locust_use(put):
-    """What each routine handed to the local model's workers in the last 7 days, beside what it spent on Claude."""
+    """What each routine handed to the local model's workers in the last 7 days, and the one asked about tonight:
+    the routine whose turns still took the most long Bash output on Claude, with its three largest commands."""
     since = (datetime.datetime.now() - datetime.timedelta(days=7)).strftime("%Y-%m-%d %H:%M")
     used = {}
     for row in [r for path in LOCUST_RUNS for r in records(path)] + mac_locust_rows():
@@ -100,29 +210,37 @@ def locust_use(put):
             found["through"] += row["through"]
             found["back"] += row["sent_back"]
             found["chars"] += row.get("chars") or 0
-    spent = {}
-    for day in records(USAGE_DAILY)[-7:]:
-        for name, cost in day["routines"].items():
-            if not cost.get("cloud"):
-                spent[name] = spent.get(name, 0) + cost["usd"]
-    put("\n## Work handed to the local model, last 7 days (ROUTINES.md of the locust skill)\n")
+    reads = long_reads()
+    lately = ran_lately()
     given, asked = recent_verdicts(), None
-    for name in sorted(set(used) | set(spent), key=lambda n: -spent.get(n, 0)):
-        found = used.get(name)
+    put("\n## Work handed to the local model, last 7 days (ROUTINES.md of the locust skill)\n")
+    put("Most long Bash output first: characters of Bash results over %d that reached each routine's turns on the "
+        "brain in 7 days, from the transcripts, leaving out results the workers already took notes on.\n" % LONG_READ)
+    for name in sorted(set(used) | set(reads), key=lambda n: -sum(c for c, _ in reads.get(n, []))):
+        found, long = used.get(name), reads.get(name, [])
+        said = "%dk characters in %d long Bash results on Claude" % (sum(c for c, _ in long) // 1000, len(long))
         if found:
-            said = "%d runs, %d of %d tasks passed, %d sent back, %dk characters read for it, %d runs found the PC off" % (
-                found["runs"], found["through"], found["tasks"], found["back"], found["chars"] // 1000, found["off"])
-        elif name in given:
-            said = "handed over none of it, and was given a verdict on %s" % given[name]
-        else:
-            said = "nothing handed over"
-            if asked is None and spent.get(name, 0) > 0:
-                asked = name
-        put("- %s: %s; $%.2f on Claude" % (name, said, spent.get(name, 0)))
-    if asked:
-        copy = mac_prompt(asked)
-        if copy:
-            put("  - %s is a Mac task; its prompt, read from the Mac mini: %s" % (asked, copy))
+            said += "; handed over %d runs, %d of %d tasks passed, %d sent back, %dk characters read for it, " \
+                    "%d runs found the PC off" % (found["runs"], found["through"], found["tasks"], found["back"],
+                                                  found["chars"] // 1000, found["off"])
+        if name in given:
+            said += "; given a verdict on %s, not asked again" % given[name]
+        elif not any(n == name or n.startswith(name + "-") for n in lately):
+            said += "; no run in the ledger for %d days, not asked" % RAN_DAYS
+        elif asked is None and long:
+            asked = name
+        put("- %s: %s" % (name, said))
+    if not asked:
+        put("- Asked tonight: none, no routine that ran lately and had no verdict kept long Bash output")
+        return
+    long = reads[asked]
+    put("- Asked tonight: %s, %dk characters in %d long Bash results; its three largest:" % (
+        asked, sum(c for c, _ in long) // 1000, len(long)))
+    for chars, command in long[:3]:
+        put("  - %dk characters: `%s`" % (chars // 1000, " ".join(command.split())[:300].replace("`", "'")))
+    copy = mac_prompt(asked)
+    if copy:
+        put("  - %s is a Mac task; its prompt, read from the Mac mini: %s" % (asked, copy))
 
 
 def cut_reads(put):
