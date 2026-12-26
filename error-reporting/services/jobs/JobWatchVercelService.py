@@ -21,7 +21,9 @@ UNREAD = set()
 
 def jobs(conf, notes):
     """A job in TaylorURL's job_runs (the billing reminders), against the crons in its vercel.json, whose last
-    runs all failed, over half of whose runs in 24 h failed, or that stopped starting."""
+    runs all failed, over half of whose runs in 24 h failed, or that stopped starting. The letters are due once a
+    week and the cron's other hour closes clean having sent nothing, so a clean run and a failed one take turns
+    and never reach either share: jobs.json therefore judges this source on its newest run alone."""
     ref, repo = conf["project"], conf["repo"]
     owner, name = repo.split("/")
     trees = " ".join('t%d: object(expression: "HEAD:%s") { ... on Tree { entries { name object { ... on Blob '
