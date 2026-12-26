@@ -57,9 +57,9 @@ def mac_prompt(name):
     return MAC_PROMPT_COPY
 
 
-def mac_locust_rows():
+def mac_locust_rows(files=MAC_LOCUST_RUNS):
     """The Mac mini's runs of the local model's workers; none when it does not answer."""
-    found = sh("ssh -o BatchMode=yes -o ConnectTimeout=10 trenton-mini 'cat %s' 2>/dev/null" % MAC_LOCUST_RUNS,
+    found = sh("ssh -o BatchMode=yes -o ConnectTimeout=10 trenton-mini 'cat %s' 2>/dev/null" % files,
                timeout=30)
     rows = []
     for line in found.splitlines():
@@ -243,17 +243,44 @@ def locust_use(put):
         put("  - %s is a Mac task; its prompt, read from the Mac mini: %s" % (asked, copy))
 
 
+def mac_run_states(runs):
+    """The state.json of each named run folder on the Mac mini, by run; none when it does not answer."""
+    runs = [r for r in runs if re.fullmatch(r"[\w.-]+", r or "")]
+    if not runs:
+        return {}
+    script = ("import json,os,sys; h=os.path.expanduser('~/Locust'); out={}\n"
+              "for r in sys.argv[1:]:\n"
+              "    try: out[r]=json.load(open(os.path.join(h,r,'state.json')))\n"
+              "    except Exception: pass\n"
+              "print(json.dumps(out))")
+    found = sh("ssh -o BatchMode=yes -o ConnectTimeout=10 trenton-mini python3 -c %s %s 2>/dev/null"
+               % (sh_quote(sh_quote(script)), " ".join(runs)), timeout=30)
+    try:
+        return json.loads(found or "{}")
+    except ValueError:
+        return {}
+
+
+def sh_quote(text):
+    return "'" + text.replace("'", "'\\''") + "'"
+
+
 def cut_reads(put):
     """Reads the workers began and did not finish in the last day. The PC being off leaves its parts open, not
     failed, so a failed part means the model was up and the read was cut, and the routine paid Claude to read
     it instead. More than CUT_MAX opens or adds to one tooling ticket; a clean day of reads closes it."""
     since = (datetime.datetime.now() - datetime.timedelta(days=1)).strftime("%Y-%m-%d %H:%M")
-    rows = [r for r in records(LOCUST_RUNS[0]) if r.get("at", "") >= since]
+    # The Mac mini's tasks hand reads to the same model and keep their own asks file there.
+    mine = [r for r in records(LOCUST_RUNS[0]) if r.get("at", "") >= since]
+    mac = [dict(r, mac=True) for r in mac_locust_rows("~/Locust/asks.jsonl") if r.get("at", "") >= since]
+    rows = mine + mac
     cut = [r for r in rows if r.get("failed")]
+    mac_states = mac_run_states([r.get("run") for r in cut if r.get("mac")])
     why = collections.Counter()
     for r in cut:
         try:
-            state = json.load(open(os.path.join(HOME, "Locust", r["run"], "state.json")))
+            state = (mac_states[r["run"]] if r.get("mac")
+                     else json.load(open(os.path.join(HOME, "Locust", r["run"], "state.json"))))
         except (OSError, ValueError, KeyError):
             why["its run folder is gone"] += 1
             continue
@@ -261,7 +288,8 @@ def cut_reads(put):
             if isinstance(part, dict) and part.get("status") == "failed":
                 why[" ".join((part.get("why") or "no reason kept").split())[:120]] += 1
     put("\n## Worker reads cut short, last 24 hours\n")
-    put("- %d of %d reads cut short%s" % (len(cut), len(rows), "".join(
+    put("- %d of %d reads cut short, %d of %d on the Mac mini%s" % (
+        len(cut), len(rows), len([r for r in cut if r.get("mac")]), len(mac), "".join(
         "\n  - %d parts: %s" % (n, w) for w, n in why.most_common(4))))
     repo = sh("python3 %s/bin/owner_config.py get github.tickets" % HOME)
     found = json.loads(subprocess.run(["tickets", "issue", "list", "-R", repo, "-l", "tooling", "--state", "open",
@@ -276,7 +304,8 @@ def cut_reads(put):
                 "Find why the model stops answering mid-read (the server, the part size or the tunnel) and fix it "
                 "there, so a read handed over is a read done.") % (
             len(cut), len(rows), ", ".join("%s %d" % kv for kv in collections.Counter(
-                r.get("for") or "a session" for r in cut).most_common()),
+                (r.get("for") or "a session") + (" on the Mac mini" if r.get("mac") else "")
+                for r in cut).most_common()),
             "; ".join("%d: %s" % (n, w) for w, n in why.most_common(4)))
         if have:
             subprocess.run(["tickets", "issue", "comment", str(have), "-R", repo, "--body", "Still happening. " + body],
