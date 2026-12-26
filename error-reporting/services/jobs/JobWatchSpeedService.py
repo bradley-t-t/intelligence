@@ -25,9 +25,11 @@ def answer_seconds(first, answer, by, waited):
 
 
 # The car gateway's line for each iPhone question it answered: how it was answered and the seconds from the end
-# of the question to the first sound back (the first streamed piece, or the whole WAV of a plain /phone call).
+# of the question to the answer, and for a streamed answer the seconds to its first sound (a waiting line or the
+# answer's first piece) after it.
 # A local probe is the gateway testing itself, not a question, so its "(local probe)" keeps it out.
-PHONE_TIMED = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\S*  (?:stream|phone) .* -> (\w+)\S* in ([\d.]+)s(?:,|$)",
+PHONE_TIMED = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\S*  (?:stream|phone) .* -> (\w+)\S* in ([\d.]+)s"
+                         r"(?:,(?: \d+ piece\(s\), first sound in ([\d.]+)s)?|$)",
                          re.M)
 # The gateway answers through the agent (claude) or a truck command; both are lookups and commands.
 PHONE_LOOKUPS = ("claude", "agent", "truck", "code")
@@ -47,16 +49,17 @@ def phone_speed(conf, notes):
             text = handle.read().decode("utf-8", "replace")
     except OSError as error:
         raise Unreadable("the car gateway's log: %s" % error)
-    rows = [(how, float(sec)) for at, how, sec in PHONE_TIMED.findall(text)
-            if datetime.datetime.strptime(at, "%Y-%m-%dT%H:%M:%S") >= cutoff and how != "overheard"]
+    timed = [(how, float(sec), float(first or sec)) for at, how, sec, first in PHONE_TIMED.findall(text)
+             if datetime.datetime.strptime(at, "%Y-%m-%dT%H:%M:%S") >= cutoff and how != "overheard"]
+    rows = [(how, sec) for how, sec, _ in timed]
     window, goal = conf["phone_window_hours"], conf["goal_seconds"]
     lookup_goal = conf.get("lookup_goal_seconds", goal)
     waiting_goal = conf.get("waiting_goal_seconds", goal)
-    # The gateway logs one time per answer, its first sound; no waiting line is said ahead of it, so for a lookup
-    # that time is both its first sound and its answer.
+    # A line without its first sound (a plain /phone call, or one logged before it was recorded) had nothing said
+    # ahead of the answer, so its answer time is its first sound too.
     checks = [("answers known at once", [s for h, s in rows if h not in PHONE_LOOKUPS], goal, "to the answer"),
               ("lookups and commands", [s for h, s in rows if h in PHONE_LOOKUPS], lookup_goal, "to the answer"),
-              ("lookups and commands", [s for h, s in rows if h in PHONE_LOOKUPS], waiting_goal,
+              ("lookups and commands", [f for h, _, f in timed if h in PHONE_LOOKUPS], waiting_goal,
                "to their first sound, a waiting line or the answer")]
     facts, missed = [], []
     for name, times, limit, what in checks:
