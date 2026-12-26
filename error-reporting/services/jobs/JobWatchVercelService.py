@@ -14,6 +14,9 @@ from JobWatchTicketService import finding, judged_since
 
 # The (repository, cron path) pairs a source above reads run records for, filled as each one reads.
 WATCHED = set()
+# The pairs `site_runs` has a record for in jobs.json but could not read this run. It reports them unread
+# itself, so `vercel` leaves them out rather than ticket a watched cron as one that keeps no record.
+UNREAD = set()
 
 
 def jobs(conf, notes):
@@ -195,6 +198,7 @@ def site_runs(conf, notes):
             rows, newest = site_rows(entry, token_for, columns)
         except Unreadable as error:
             unread.append("%s /%s: %s" % (repo, route, error.args[0]))
+            UNREAD.add((repo, route))
             continue
         # Read here means judged here: `vercel` must not call a route watched that this entry could not read.
         WATCHED.add((repo, route))
@@ -295,7 +299,7 @@ def vercel(conf, notes):
                 # Vercel keeps a cron's result only in its own logs: each is named on its repo's ticket until
                 # a source reads its run row or `vercel.ignore` in jobs.json says, with why, it needs none.
                 unwatched = [(path, c.get("schedule")) for path, c in zip(bare_paths, crons)
-                             if (name, path) not in WATCHED and "%s /%s" % (name, path) not in ignored]
+                             if (name, path) not in WATCHED | UNREAD and "%s /%s" % (name, path) not in ignored]
                 if not unwatched:
                     continue
                 left += len(unwatched)
@@ -316,6 +320,6 @@ def vercel(conf, notes):
             if not page["pageInfo"]["hasNextPage"]:
                 break
             after = page["pageInfo"]["endCursor"]
-    notes.append("vercel: %d crons in vercel.json files, %d with a run record read, %d ignored, %d unwatched"
-                 % (total, len(WATCHED), len(ignored), left))
+    notes.append("vercel: %d crons in vercel.json files, %d with a run record read, %d unread, %d ignored, %d unwatched"
+                 % (total, len(WATCHED), len(UNREAD), len(ignored), left))
     return results
