@@ -1,93 +1,94 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="chart-sunday-thermostats" viewBox="0 0 1101 1063" role="img" aria-label="Sunday House Climate" style="font-family:Geist,Inter,'SF Pro Text',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:1101px;width:100%;height:auto">
+<svg xmlns="http://www.w3.org/2000/svg" class="chart-sunday-thermostats" viewBox="0 0 1101 1080" role="img" aria-label="Sunday House Climate" style="font-family:Geist,Inter,'SF Pro Text',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:1101px;width:100%;height:auto">
 <style>.chart-sunday-thermostats { --ink: #0a0a0a; --onink: #ffffff; --text: #17181c; --soft: #595c65; --film: #f1f1f3; --label: #ffffff; --box: #ffffff; --rim: #d9dade; --tint: #f1f3fe; --good: #0a7d5a; --bad: #be181e; --loop: #3d53d3; --miss: #a35a00; --help: #62656d; --system: #62656d; } @media (prefers-color-scheme: dark) { .chart-sunday-thermostats { --ink: #ededed; --onink: #0a0a0a; --text: #f0f0f2; --soft: #a9acb5; --film: #1b1c1f; --label: #101113; --box: #1d1e22; --rim: #3a3c43; --tint: #1f2333; --good: #3fcf9f; --bad: #ff6172; --loop: #93a4ff; --miss: #f2b24d; --help: #a5a8b0; --system: #a5a8b0; } } [data-mode=light] .chart-sunday-thermostats, [data-theme=light] .chart-sunday-thermostats { --ink: #0a0a0a; --onink: #ffffff; --text: #17181c; --soft: #595c65; --film: #f1f1f3; --label: #ffffff; --box: #ffffff; --rim: #d9dade; --tint: #f1f3fe; --good: #0a7d5a; --bad: #be181e; --loop: #3d53d3; --miss: #a35a00; --help: #62656d; --system: #62656d; } [data-mode=dark] .chart-sunday-thermostats, [data-theme=dark] .chart-sunday-thermostats { --ink: #ededed; --onink: #0a0a0a; --text: #f0f0f2; --soft: #a9acb5; --film: #1b1c1f; --label: #101113; --box: #1d1e22; --rim: #3a3c43; --tint: #1f2333; --good: #3fcf9f; --bad: #ff6172; --loop: #93a4ff; --miss: #f2b24d; --help: #a5a8b0; --system: #a5a8b0; }</style>
 <defs><marker id="sunday-thermostats-flow-good" viewBox="0 -9.6 12 19.2" refX="0.6" refY="0" markerWidth="12" markerHeight="19.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -9.6L12 0L0 9.6z" style="fill:var(--good)"/></marker><marker id="sunday-thermostats-info-good" viewBox="0 -4.4 8 8.8" refX="0.6" refY="0" markerWidth="8" markerHeight="8.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -4.4L8 0L0 4.4z" style="fill:var(--good)"/></marker><marker id="sunday-thermostats-flow-bad" viewBox="0 -9.6 12 19.2" refX="0.6" refY="0" markerWidth="12" markerHeight="19.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -9.6L12 0L0 9.6z" style="fill:var(--bad)"/></marker><marker id="sunday-thermostats-info-bad" viewBox="0 -4.4 8 8.8" refX="0.6" refY="0" markerWidth="8" markerHeight="8.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -4.4L8 0L0 4.4z" style="fill:var(--bad)"/></marker><marker id="sunday-thermostats-flow-loop" viewBox="0 -9.6 12 19.2" refX="0.6" refY="0" markerWidth="12" markerHeight="19.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -9.6L12 0L0 9.6z" style="fill:var(--loop)"/></marker><marker id="sunday-thermostats-info-loop" viewBox="0 -4.4 8 8.8" refX="0.6" refY="0" markerWidth="8" markerHeight="8.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -4.4L8 0L0 4.4z" style="fill:var(--loop)"/></marker><marker id="sunday-thermostats-flow-miss" viewBox="0 -9.6 12 19.2" refX="0.6" refY="0" markerWidth="12" markerHeight="19.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -9.6L12 0L0 9.6z" style="fill:var(--miss)"/></marker><marker id="sunday-thermostats-info-miss" viewBox="0 -4.4 8 8.8" refX="0.6" refY="0" markerWidth="8" markerHeight="8.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -4.4L8 0L0 4.4z" style="fill:var(--miss)"/></marker><marker id="sunday-thermostats-flow-help" viewBox="0 -9.6 12 19.2" refX="0.6" refY="0" markerWidth="12" markerHeight="19.2" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -9.6L12 0L0 9.6z" style="fill:var(--help)"/></marker><marker id="sunday-thermostats-info-help" viewBox="0 -4.4 8 8.8" refX="0.6" refY="0" markerWidth="8" markerHeight="8.8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 -4.4L8 0L0 4.4z" style="fill:var(--help)"/></marker></defs>
-<rect width="1101" height="1063" style="fill:var(--label)"/>
+<rect width="1101" height="1080" style="fill:var(--label)"/>
 <text x="28.0" y="34.0" style="font-size:19px;fill:var(--text);font-weight:650;letter-spacing:-.01em">Sunday House Climate</text>
-<path d="M28 997L1073 997" style="stroke:var(--rim);stroke-width:1"/><g transform="translate(0 1021)"><g transform="translate(28 0)"><rect x="1" y="-8" width="20" height="16" rx="4" style="fill:var(--box);stroke:var(--bad);stroke-width:2"/><rect x="3.5" y="0" width="15" height="5.5" rx="1.5" style="fill:var(--bad);fill-opacity:.4"/><text x="30" y="4.2" style="fill:var(--soft);font-size:12px">The Stock: Wrong Settings</text></g><g transform="translate(248 0)"><path d="M0 0L17 0" style="fill:none;stroke:var(--good);stroke-width:8"/><path d="M0 0L17 0" style="fill:none;stroke:var(--label);stroke-width:5"/><path d="M16 -7L28 0L16 7z" style="fill:var(--good)"/><text x="36" y="4.2" style="fill:var(--soft);font-size:12px">Helps the Goal</text></g><g transform="translate(400 0)"><path d="M0 0L17 0" style="fill:none;stroke:var(--bad);stroke-width:8"/><path d="M0 0L17 0" style="fill:none;stroke:var(--label);stroke-width:5"/><path d="M16 -7L28 0L16 7z" style="fill:var(--bad)"/><text x="36" y="4.2" style="fill:var(--soft);font-size:12px">Works Against the Goal</text></g><g transform="translate(606 0)"><path d="M0 0L19 0" style="fill:none;stroke:var(--loop);stroke-width:1.6"/><path d="M18 -4L26 0L18 4z" style="fill:var(--loop)"/><text x="34" y="4.2" style="fill:var(--soft);font-size:12px">A Feedback Loop</text></g><g transform="translate(763 0)"><path d="M5 -7L21 -7L26 0L21 7L5 7L0 0z" style="fill:var(--tint);stroke:var(--loop);stroke-width:1.6"/><text x="34" y="4.2" style="fill:var(--soft);font-size:12px">A Gate: Only a Yes Goes On</text></g><g transform="translate(28 26)"><rect x="1.0" y="-8.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(3.5 -5.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g><text x="26" y="4.2" style="fill:var(--soft);font-size:12px">Another System</text></g></g><g transform="translate(0 8)">
-<path d="M684.6 705.0L1073.2 705.0Q1087.2 705.0 1087.2 691.0L1087.2 588.0Q1087.2 574.0 1073.2 574.0L674.6 574.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-thermostats-info-loop)"/>
-<path d="M804.2 329.2L674.6 329.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-thermostats-info-loop)"/>
-<path d="M804.2 481.5L674.6 481.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-thermostats-info-loop)"/>
-<path d="M279.0 433.8L408.6 433.8" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-thermostats-info-loop)"/>
-<path d="M773.7 898.2L674.6 898.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-thermostats-info-loop)"/>
-<path d="M666.6 303.2L796.2 303.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-thermostats-info-loop)"/>
-<path d="M666.6 872.2L765.7 872.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-thermostats-info-loop)"/>
-<path d="M666.6 455.5L796.2 455.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-thermostats-info-loop)"/>
-<path d="M416.6 407.8L287.0 407.8" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-thermostats-info-loop)"/>
-<path d="M541.6 200.0L541.6 240.0" style="fill:none;stroke:var(--bad);stroke-width:10" marker-end="url(#sunday-thermostats-flow-bad)"/>
-<path d="M541.6 200.0L541.6 240.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
-<path d="M541.6 589.0L541.6 629.0" style="fill:none;stroke:var(--good);stroke-width:10" marker-end="url(#sunday-thermostats-flow-good)"/>
-<path d="M541.6 589.0L541.6 629.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
-<path d="M541.6 769.0L541.6 809.0" style="fill:none;stroke:var(--good);stroke-width:10" marker-end="url(#sunday-thermostats-flow-good)"/>
-<path d="M541.6 769.0L541.6 809.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
-<rect x="419.6" y="75.0" width="244" height="122" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
+<path d="M28 1014L1073 1014" style="stroke:var(--rim);stroke-width:1"/><g transform="translate(0 1038)"><g transform="translate(28 0)"><rect x="1" y="-8" width="20" height="16" rx="4" style="fill:var(--box);stroke:var(--bad);stroke-width:2"/><rect x="3.5" y="0" width="15" height="5.5" rx="1.5" style="fill:var(--bad);fill-opacity:.4"/><text x="30" y="4.2" style="fill:var(--soft);font-size:12px">The Stock: Wrong Settings</text></g><g transform="translate(248 0)"><path d="M0 0L17 0" style="fill:none;stroke:var(--good);stroke-width:8"/><path d="M0 0L17 0" style="fill:none;stroke:var(--label);stroke-width:5"/><path d="M16 -7L28 0L16 7z" style="fill:var(--good)"/><text x="36" y="4.2" style="fill:var(--soft);font-size:12px">Helps the Goal</text></g><g transform="translate(400 0)"><path d="M0 0L17 0" style="fill:none;stroke:var(--bad);stroke-width:8"/><path d="M0 0L17 0" style="fill:none;stroke:var(--label);stroke-width:5"/><path d="M16 -7L28 0L16 7z" style="fill:var(--bad)"/><text x="36" y="4.2" style="fill:var(--soft);font-size:12px">Works Against the Goal</text></g><g transform="translate(606 0)"><path d="M0 0L19 0" style="fill:none;stroke:var(--loop);stroke-width:1.6"/><path d="M18 -4L26 0L18 4z" style="fill:var(--loop)"/><text x="34" y="4.2" style="fill:var(--soft);font-size:12px">A Feedback Loop</text></g><g transform="translate(763 0)"><path d="M5 -7L21 -7L26 0L21 7L5 7L0 0z" style="fill:var(--tint);stroke:var(--loop);stroke-width:1.6"/><text x="34" y="4.2" style="fill:var(--soft);font-size:12px">A Gate: Only a Yes Goes On</text></g><g transform="translate(28 26)"><rect x="1.0" y="-8.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(3.5 -5.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g><text x="26" y="4.2" style="fill:var(--soft);font-size:12px">Another System</text></g></g><g transform="translate(0 8)">
+<path d="M684.6 722.0L1073.2 722.0Q1087.2 722.0 1087.2 708.0L1087.2 605.0Q1087.2 591.0 1073.2 591.0L674.6 591.0" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-thermostats-info-loop)"/>
+<path d="M804.2 346.2L674.6 346.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-thermostats-info-loop)"/>
+<path d="M804.2 498.5L674.6 498.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-thermostats-info-loop)"/>
+<path d="M279.0 450.8L408.6 450.8" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-thermostats-info-loop)"/>
+<path d="M773.7 915.2L674.6 915.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-thermostats-info-loop)"/>
+<path d="M666.6 320.2L796.2 320.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-thermostats-info-loop)"/>
+<path d="M666.6 889.2L765.7 889.2" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-thermostats-info-loop)"/>
+<path d="M666.6 472.5L796.2 472.5" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-thermostats-info-loop)"/>
+<path d="M416.6 424.8L287.0 424.8" style="fill:none;stroke:var(--loop);stroke-width:1.6" marker-end="url(#sunday-thermostats-info-loop)"/>
+<path d="M541.6 217.0L541.6 257.0" style="fill:none;stroke:var(--bad);stroke-width:10" marker-end="url(#sunday-thermostats-flow-bad)"/>
+<path d="M541.6 217.0L541.6 257.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
+<path d="M541.6 606.0L541.6 646.0" style="fill:none;stroke:var(--good);stroke-width:10" marker-end="url(#sunday-thermostats-flow-good)"/>
+<path d="M541.6 606.0L541.6 646.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
+<path d="M541.6 786.0L541.6 826.0" style="fill:none;stroke:var(--good);stroke-width:10" marker-end="url(#sunday-thermostats-flow-good)"/>
+<path d="M541.6 786.0L541.6 826.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
+<rect x="419.6" y="75.0" width="244" height="139" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
 <circle cx="444.6" cy="96.0" r="9.0" style="fill:var(--bad)"/><g transform="translate(439.4 90.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
 <text x="460.6" y="99.9" style="font-size:11px;fill:var(--bad);font-weight:600">Step 1 · Adds to the Stock</text>
 <text x="435.6" y="126.0" style="font-size:14px;fill:var(--text);font-weight:600">Comings and Goings</text>
-<text x="435.6" y="146.0" style="font-size:12px;fill:var(--soft)">Someone comes or goes, or it</text>
-<text x="435.6" y="162.5" style="font-size:12px;fill:var(--soft)">is 6 PM with someone home or</text>
-<text x="435.6" y="179.0" style="font-size:12px;fill:var(--soft)">on the way.</text>
-<rect x="419.6" y="255.0" width="244" height="331" rx="14" style="fill:var(--box);stroke:var(--bad);stroke-width:2.4"/>
-<rect class="tank" x="424.6" y="379.0" width="234.0" height="202.0" rx="9" style="fill:var(--bad);fill-opacity:.07"/><rect class="level" data-share="0.25" data-low="581.0" x="424.6" y="530.5" width="234.0" height="50.5" rx="9.0" style="fill:var(--bad);fill-opacity:.3"/>
-<circle cx="444.6" cy="276.0" r="9.0" style="fill:var(--bad)"/><g transform="translate(439.4 270.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g>
-<text x="460.6" y="279.9" style="font-size:11px;fill:var(--bad);font-weight:600">Step 2 · The Stock</text>
-<text x="435.6" y="306.0" style="font-size:14px;fill:var(--text);font-weight:600">Wrong Settings</text>
-<text x="435.6" y="326.0" style="font-size:12px;fill:var(--soft)">Each is a thermostat not set for who</text>
-<text x="435.6" y="342.5" style="font-size:12px;fill:var(--soft)">is home now.</text>
-<g transform="translate(435.1 357.5) scale(0.542)" style="fill:none;stroke:var(--bad);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></g>
-<text x="452.6" y="368.0" style="font-size:12px;fill:var(--text);font-weight:600">Keep It Low</text>
-<rect x="419.6" y="824.0" width="244" height="122" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
-<circle cx="444.6" cy="845.0" r="9.0" style="fill:var(--good)"/><g transform="translate(439.4 839.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
-<text x="460.6" y="848.9" style="font-size:11px;fill:var(--good);font-weight:600">Step 3 · Takes From the Stock</text>
-<rect x="631.6" y="837.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(634.1 839.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="435.6" y="875.0" style="font-size:14px;fill:var(--text);font-weight:600">Thermostats Set</text>
-<text x="435.6" y="895.0" style="font-size:12px;fill:var(--soft)">The device manager sets each one</text>
-<text x="435.6" y="911.5" style="font-size:12px;fill:var(--soft)">and turns its own schedule off.</text>
-<rect x="807.2" y="255.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
-<circle cx="832.2" cy="276.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(827.0 270.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="848.2" y="279.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 1 · A Feedback Loop</text>
-<text x="823.2" y="306.0" style="font-size:14px;fill:var(--text);font-weight:600">Phone Reading</text>
-<text x="823.2" y="326.0" style="font-size:12px;fill:var(--soft)">Every 3 to 9 minutes it reads how</text>
-<text x="823.2" y="342.5" style="font-size:12px;fill:var(--soft)">far each phone is from home and</text>
-<text x="823.2" y="359.0" style="font-size:12px;fill:var(--soft)">decides who is home.</text>
-<rect x="776.7" y="824.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
-<circle cx="801.7" cy="845.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(796.5 839.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="817.7" y="848.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 2 · A Feedback Loop</text>
-<text x="792.7" y="875.0" style="font-size:14px;fill:var(--text);font-weight:600">Set Again</text>
-<text x="792.7" y="895.0" style="font-size:12px;fill:var(--soft)">A thermostat that has not shown</text>
-<text x="792.7" y="911.5" style="font-size:12px;fill:var(--soft)">its new setting is set again</text>
-<text x="792.7" y="928.0" style="font-size:12px;fill:var(--soft)">every 3 minutes.</text>
-<rect x="807.2" y="399.0" width="244" height="139" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
-<circle cx="832.2" cy="420.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(827.0 414.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="848.2" y="423.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 3 · A Feedback Loop</text>
-<text x="823.2" y="450.0" style="font-size:14px;fill:var(--text);font-weight:600">Unplaced Phone</text>
-<text x="823.2" y="470.0" style="font-size:12px;fill:var(--soft)">An hour of not knowing who is</text>
-<text x="823.2" y="486.5" style="font-size:12px;fill:var(--soft)">home counts as home and is</text>
-<text x="823.2" y="503.0" style="font-size:12px;fill:var(--soft)">raised. A phone not placed for a day</text>
-<text x="823.2" y="519.5" style="font-size:12px;fill:var(--soft)">is raised too.</text>
-<rect x="32.0" y="359.5" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
-<circle cx="57.0" cy="380.5" r="9.0" style="fill:var(--loop)"/><g transform="translate(51.8 375.3) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
-<text x="73.0" y="384.4" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 4 · A Feedback Loop</text>
-<rect x="244.0" y="372.5" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(246.5 375.0) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
-<text x="48.0" y="410.5" style="font-size:14px;fill:var(--text);font-weight:600">Device Check</text>
-<text x="48.0" y="430.5" style="font-size:12px;fill:var(--soft)">It runs the reading every 3 minutes,</text>
-<text x="48.0" y="447.0" style="font-size:12px;fill:var(--soft)">and a fault that lasts 15 minutes</text>
-<text x="48.0" y="463.5" style="font-size:12px;fill:var(--soft)">opens a ticket.</text>
-<path class="hex" d="M417.6 650.7Q419.6 644.0 426.6 644.0L656.6 644.0Q663.6 644.0 665.6 650.7L679.6 698.3Q681.6 705.0 679.6 711.7L665.6 759.3Q663.6 766.0 656.6 766.0L426.6 766.0Q419.6 766.0 417.6 759.3L403.6 711.7Q401.6 705.0 403.6 698.3Z" style="fill:var(--tint);stroke:var(--loop);stroke-width:1.8"/>
-<circle cx="444.6" cy="665.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(439.4 659.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M5 21V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v16"/><path d="M2 21h20"/><path d="M15 12v.01"/></g>
-<text x="460.6" y="668.9" style="font-size:11px;fill:var(--loop);font-weight:600">A Gate</text>
-<text x="435.6" y="695.0" style="font-size:14px;fill:var(--text);font-weight:600">Home Point Check</text>
-<text x="435.6" y="715.0" style="font-size:12px;fill:var(--soft)">No thermostat is set while the saved</text>
-<text x="435.6" y="731.5" style="font-size:12px;fill:var(--soft)">home point is over 0.3 miles from</text>
-<text x="435.6" y="748.0" style="font-size:12px;fill:var(--soft)">the house&#x27;s address.</text>
-<rect x="552.6" y="212.8" width="34.4" height="18" rx="6" style="fill:var(--label)"/><text x="569.8" y="225.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Adds</text>
-<rect x="552.6" y="781.8" width="113.7" height="18" rx="6" style="fill:var(--label)"/><text x="609.5" y="794.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Yes, is set right</text>
-<rect x="847.4" y="696.0" width="77.1" height="18" rx="6" style="fill:var(--label)"/><text x="885.9" y="709.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">No, refuses</text>
-<rect x="699.9" y="333.2" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="735.4" y="346.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Finds them</text>
-<rect x="684.7" y="485.5" width="101.5" height="18" rx="6" style="fill:var(--label)"/><text x="735.4" y="498.5" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Sets it as home</text>
-<rect x="294.0" y="437.8" width="107.6" height="18" rx="6" style="fill:var(--label)"/><text x="347.8" y="450.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Runs the reading</text>
-<rect x="681.6" y="902.2" width="77.1" height="18" rx="6" style="fill:var(--label)"/><text x="720.2" y="915.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Tries again</text>
-<rect x="699.9" y="281.2" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="735.4" y="294.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
-<rect x="699.9" y="850.2" width="40.5" height="18" rx="6" style="fill:var(--label)"/><text x="720.2" y="863.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Fails</text>
-<rect x="699.9" y="433.5" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="735.4" y="446.5" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
-<rect x="312.3" y="385.8" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="347.8" y="398.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
+<text x="435.6" y="146.0" style="font-size:12px;fill:var(--soft)">Someone comes or goes, or it is</text>
+<text x="435.6" y="162.5" style="font-size:12px;fill:var(--soft)">6 PM with someone home or on</text>
+<text x="435.6" y="179.0" style="font-size:12px;fill:var(--soft)">the way and nothing asked</text>
+<text x="435.6" y="195.5" style="font-size:12px;fill:var(--soft)">downstairs today.</text>
+<rect x="419.6" y="272.0" width="244" height="331" rx="14" style="fill:var(--box);stroke:var(--bad);stroke-width:2.4"/>
+<rect class="tank" x="424.6" y="396.0" width="234.0" height="202.0" rx="9" style="fill:var(--bad);fill-opacity:.07"/><rect class="level" data-share="0.25" data-low="598.0" x="424.6" y="547.5" width="234.0" height="50.5" rx="9.0" style="fill:var(--bad);fill-opacity:.3"/>
+<circle cx="444.6" cy="293.0" r="9.0" style="fill:var(--bad)"/><g transform="translate(439.4 287.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></g>
+<text x="460.6" y="296.9" style="font-size:11px;fill:var(--bad);font-weight:600">Step 2 · The Stock</text>
+<text x="435.6" y="323.0" style="font-size:14px;fill:var(--text);font-weight:600">Wrong Settings</text>
+<text x="435.6" y="343.0" style="font-size:12px;fill:var(--soft)">Each is a thermostat not set for who</text>
+<text x="435.6" y="359.5" style="font-size:12px;fill:var(--soft)">is home now.</text>
+<g transform="translate(435.1 374.5) scale(0.542)" style="fill:none;stroke:var(--bad);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></g>
+<text x="452.6" y="385.0" style="font-size:12px;fill:var(--text);font-weight:600">Keep It Low</text>
+<rect x="419.6" y="841.0" width="244" height="122" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
+<circle cx="444.6" cy="862.0" r="9.0" style="fill:var(--good)"/><g transform="translate(439.4 856.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="460.6" y="865.9" style="font-size:11px;fill:var(--good);font-weight:600">Step 3 · Takes From the Stock</text>
+<rect x="631.6" y="854.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(634.1 856.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="435.6" y="892.0" style="font-size:14px;fill:var(--text);font-weight:600">Thermostats Set</text>
+<text x="435.6" y="912.0" style="font-size:12px;fill:var(--soft)">The device manager sets each one</text>
+<text x="435.6" y="928.5" style="font-size:12px;fill:var(--soft)">and turns its own schedule off.</text>
+<rect x="807.2" y="272.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
+<circle cx="832.2" cy="293.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(827.0 287.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="848.2" y="296.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 1 · A Feedback Loop</text>
+<text x="823.2" y="323.0" style="font-size:14px;fill:var(--text);font-weight:600">Phone Reading</text>
+<text x="823.2" y="343.0" style="font-size:12px;fill:var(--soft)">Every 3 to 9 minutes it reads how</text>
+<text x="823.2" y="359.5" style="font-size:12px;fill:var(--soft)">far each phone is from home and</text>
+<text x="823.2" y="376.0" style="font-size:12px;fill:var(--soft)">decides who is home.</text>
+<rect x="776.7" y="841.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
+<circle cx="801.7" cy="862.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(796.5 856.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="817.7" y="865.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 2 · A Feedback Loop</text>
+<text x="792.7" y="892.0" style="font-size:14px;fill:var(--text);font-weight:600">Set Again</text>
+<text x="792.7" y="912.0" style="font-size:12px;fill:var(--soft)">A thermostat that has not shown</text>
+<text x="792.7" y="928.5" style="font-size:12px;fill:var(--soft)">its new setting is set again</text>
+<text x="792.7" y="945.0" style="font-size:12px;fill:var(--soft)">every 3 minutes.</text>
+<rect x="807.2" y="416.0" width="244" height="139" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
+<circle cx="832.2" cy="437.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(827.0 431.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="848.2" y="440.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 3 · A Feedback Loop</text>
+<text x="823.2" y="467.0" style="font-size:14px;fill:var(--text);font-weight:600">Unplaced Phone</text>
+<text x="823.2" y="487.0" style="font-size:12px;fill:var(--soft)">An hour of not knowing who is</text>
+<text x="823.2" y="503.5" style="font-size:12px;fill:var(--soft)">home counts as home and is</text>
+<text x="823.2" y="520.0" style="font-size:12px;fill:var(--soft)">raised. A phone not placed for a day</text>
+<text x="823.2" y="536.5" style="font-size:12px;fill:var(--soft)">is raised too.</text>
+<rect x="32.0" y="376.5" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
+<circle cx="57.0" cy="397.5" r="9.0" style="fill:var(--loop)"/><g transform="translate(51.8 392.3) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
+<text x="73.0" y="401.4" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 4 · A Feedback Loop</text>
+<rect x="244.0" y="389.5" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(246.5 392.0) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
+<text x="48.0" y="427.5" style="font-size:14px;fill:var(--text);font-weight:600">Device Check</text>
+<text x="48.0" y="447.5" style="font-size:12px;fill:var(--soft)">It runs the reading every 3 minutes,</text>
+<text x="48.0" y="464.0" style="font-size:12px;fill:var(--soft)">and a fault that lasts 15 minutes</text>
+<text x="48.0" y="480.5" style="font-size:12px;fill:var(--soft)">opens a ticket.</text>
+<path class="hex" d="M417.6 667.7Q419.6 661.0 426.6 661.0L656.6 661.0Q663.6 661.0 665.6 667.7L679.6 715.3Q681.6 722.0 679.6 728.7L665.6 776.3Q663.6 783.0 656.6 783.0L426.6 783.0Q419.6 783.0 417.6 776.3L403.6 728.7Q401.6 722.0 403.6 715.3Z" style="fill:var(--tint);stroke:var(--loop);stroke-width:1.8"/>
+<circle cx="444.6" cy="682.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(439.4 676.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M5 21V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v16"/><path d="M2 21h20"/><path d="M15 12v.01"/></g>
+<text x="460.6" y="685.9" style="font-size:11px;fill:var(--loop);font-weight:600">A Gate</text>
+<text x="435.6" y="712.0" style="font-size:14px;fill:var(--text);font-weight:600">Home Point Check</text>
+<text x="435.6" y="732.0" style="font-size:12px;fill:var(--soft)">No thermostat is set while the saved</text>
+<text x="435.6" y="748.5" style="font-size:12px;fill:var(--soft)">home point is over 0.3 miles from</text>
+<text x="435.6" y="765.0" style="font-size:12px;fill:var(--soft)">the house&#x27;s address.</text>
+<rect x="552.6" y="229.8" width="34.4" height="18" rx="6" style="fill:var(--label)"/><text x="569.8" y="242.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Adds</text>
+<rect x="552.6" y="798.8" width="113.7" height="18" rx="6" style="fill:var(--label)"/><text x="609.5" y="811.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Yes, is set right</text>
+<rect x="847.4" y="713.0" width="77.1" height="18" rx="6" style="fill:var(--label)"/><text x="885.9" y="726.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">No, refuses</text>
+<rect x="699.9" y="350.2" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="735.4" y="363.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Finds them</text>
+<rect x="684.7" y="502.5" width="101.5" height="18" rx="6" style="fill:var(--label)"/><text x="735.4" y="515.5" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Sets it as home</text>
+<rect x="294.0" y="454.8" width="107.6" height="18" rx="6" style="fill:var(--label)"/><text x="347.8" y="467.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Runs the reading</text>
+<rect x="681.6" y="919.2" width="77.1" height="18" rx="6" style="fill:var(--label)"/><text x="720.2" y="932.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Tries again</text>
+<rect x="699.9" y="298.2" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="735.4" y="311.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
+<rect x="699.9" y="867.2" width="40.5" height="18" rx="6" style="fill:var(--label)"/><text x="720.2" y="880.2" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Fails</text>
+<rect x="699.9" y="450.5" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="735.4" y="463.5" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
+<rect x="312.3" y="402.8" width="71.0" height="18" rx="6" style="fill:var(--label)"/><text x="347.8" y="415.8" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Is checked</text>
 </g></svg>
