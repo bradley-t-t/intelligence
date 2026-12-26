@@ -40,13 +40,19 @@ DRY = "--dry" in sys.argv[1:]
 
 
 def newest(folder):
+    """The newest file time in a run, leaving out any later than now: a test that writes future dates
+    would otherwise keep a stalled run looking fresh for months."""
+    now = time.time()
     stamp = folder.stat().st_mtime
+    stamp = stamp if stamp <= now else 0
     for root, _, files in os.walk(folder):
         for name in files:
             try:
-                stamp = max(stamp, os.lstat(os.path.join(root, name)).st_mtime)
+                when = os.lstat(os.path.join(root, name)).st_mtime
             except OSError:
-                pass
+                continue
+            if stamp < when <= now:
+                stamp = when
     return stamp
 
 
@@ -68,13 +74,15 @@ def git(tree, *args):
 
 def tree_state(tree):
     """When the worktree last moved (its index or its newest commit) and what would be lost with it."""
-    stamp = tree.stat().st_mtime
+    times = [tree.stat().st_mtime]
     gitdir = git(tree, "rev-parse", "--absolute-git-dir")
     if gitdir and (Path(gitdir) / "index").exists():
-        stamp = max(stamp, (Path(gitdir) / "index").stat().st_mtime)
+        times.append((Path(gitdir) / "index").stat().st_mtime)
     committed = git(tree, "log", "-1", "--format=%ct")
     if committed.isdigit():
-        stamp = max(stamp, int(committed))
+        times.append(int(committed))
+    # A time later than now is a wrong clock or a test's date, never a sign the tree moved.
+    stamp = max([t for t in times if t <= time.time()] or [0])
     branch = git(tree, "rev-parse", "--abbrev-ref", "HEAD") or "unknown"
     ahead = git(tree, "rev-list", "--count", "origin/main..HEAD") or "?"
     dirty = len([l for l in git(tree, "status", "--porcelain").splitlines() if l.strip()])
