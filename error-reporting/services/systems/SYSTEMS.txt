@@ -97,7 +97,7 @@ A *stall* is work a system keeps paying for that never moves. All three hold, or
 
 1. The same thing stopped it three times in a row: three checks of a parked ticket, or three days of a routine asking for attention with no clean run between them.
 2. It does a harm you can name, and to whom. With no harm there is nothing to fix, so the ticket is closed.
-3. Another try of the same step will not move it. Work waiting for a known time or for its proof run is waiting, not stalled.
+3. Another try of the same step will not move it. Work waiting for a known time or for its proof run is waiting, not stalled: its conclusion says when on a `Check back:` line, and nothing tries it before then (`TicketRecheckService.py`).
 
 `StallService.py`, run by the Error Monitor's ten-minute tick, counts them for every system: it reads the parked tickets, and the run ledger, where every routine on the Pi, the Macs and claude.ai leaves a row. It labels a ticket `stalled`, opens one for a stalled routine, and closes that one after a clean run. A stalled ticket leaves the twelve-hour re-check and gets one turn that tries every route: another machine, another tool or sign-in, the signed-in Claude app on the Mac mini, a different fix, and a smaller goal. It ends in one of four ways:
 

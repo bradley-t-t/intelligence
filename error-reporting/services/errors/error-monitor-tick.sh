@@ -38,16 +38,12 @@ STALLED_DEAD=$(tickets issue list --repo "$REPO" --state open \
 ALERTS=$(tickets issue list --repo "$REPO" --state open \
   --search "label:exhausted updated:<${WEEK_AGO:-1970-01-01T00:00:00Z}" --limit 1 --json number --jq length 2>/dev/null)
 
-# Also wakes a turn for a parked auto-report or tooling ticket untouched for 12 hours, since its
-# blocker may have cleared. in-progress is not excluded, so a re-check that died is picked up too.
-RECHECK_BEFORE=$(date -u -d '12 hours ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null)
-if [ -n "$RECHECK_BEFORE" ]; then
-  PARKED_JSON=$(tickets issue list --repo "$REPO" --state open \
-    --search "label:auto-report,tooling label:unresolved -label:stalled -label:handed-off -label:exhausted updated:<$RECHECK_BEFORE" \
-    --limit 50 --json number,title,body 2>/dev/null)
-  # A ticket about a retired machine has nothing to re-check until the machine returns. Its hosts come
-  # from the uptime monitor's site list, where "device" ties a site to a machine.
-  PARKED=$(PARKED_JSON="$PARKED_JSON" python3 <<'READ_PARKED' 2>/dev/null
+# Also wakes a turn for a parked auto-report or tooling ticket whose next check is due, since its blocker
+# may have cleared or its proof may be ready (TicketRecheckService.py). A re-check that died is picked up too.
+PARKED_JSON=$(python3 $HOME/error-reporter/TicketRecheckService.py 2>>"$HOME/routine-logs/stalls.log")
+# A ticket about a retired machine has nothing to re-check until the machine returns. Its hosts come
+# from the uptime monitor's site list, where "device" ties a site to a machine.
+PARKED=$(PARKED_JSON="$PARKED_JSON" python3 <<'READ_PARKED' 2>/dev/null
 import json
 import os
 from urllib.parse import urlsplit
@@ -76,9 +72,6 @@ due = [t for t in json.loads(raw)
 print(len(due))
 READ_PARKED
 )
-else
-  PARKED=0
-fi
 
 # Writes what this tick saw for the server feed, which proves the routine is alive on a quiet queue.
 # Unanswered queries write nothing: a failed read is not an empty queue.

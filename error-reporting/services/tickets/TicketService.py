@@ -22,6 +22,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qsl, unquote, urlencode
 from urllib.request import Request, urlopen
 
+from TicketRecheckService import undated
+
 CONFIG_PATH = os.environ.get("TICKETS_CONFIG") or os.path.expanduser("~/.config/owner/tickets.json")
 LINK = "tickets/issues/%d"
 PAGE = 1000
@@ -276,6 +278,9 @@ def create(title, body, labels):
 
 
 def note(number, body):
+    refused = undated(body)
+    if refused:
+        raise TicketError(refused)
     one(number)
     said = rest("POST", "ticket_comments", {"ticket": int(number), "body": body}, "return=representation")[0]
     # Read after the comment is in, so a close that checked before it landed is undone here.
