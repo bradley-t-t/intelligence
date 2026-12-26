@@ -4180,7 +4180,7 @@
           ["letters", "Late Payer Letters\nOn Mondays the site writes to\nclients a week overdue, at most\nthree times for one bill.", 3, 1, "part"],
           ["door", "Failure Door\nA run that fails, cannot read the\nbilling or asks for the owner's\ncall opens a ticket.", 1, 2, "check", "routine-failure-door"],
           ["silent", "After Three Emails\nA problem open after its third email\nends each morning's run asking for\nthe owner's call until it clears.", 0, 2, "check"],
-          ["watch", "Job Watch\nEvery hour it opens a ticket for\nthe letters job after 3 failed\nor missed runs.", 3, 2, "check", "error-tickets"]
+          ["watch", "Job Watch\nEvery hour it opens a ticket for\nthe letters job after one failed\nrun or 3 missed ones.", 3, 2, "check", "error-tickets"]
         ],
         "edges": [
           ["wrong", "problems", "Adds"],
@@ -4197,6 +4197,35 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-26T15:00",
+          "why": "Job Watch now tickets the letters job on its first failed run, because in winter a clean run and a failed one took turns and never tripped it, so a failed Monday is seen that day.",
+          "nodes": [
+            ["wrong", "A Bill Goes Wrong\nA payment fails, a plan falls behind,\na card nears its end or a payment\nis disputed or refunded.", 0, 1],
+            ["problems", "Billing Problems\nEach is a client's Stripe billing\nthat needs a look.", 1, 1, "stock"],
+            ["settled", "Problem Settled\nThe bill is paid or the card is\nreplaced, and the next morning's\nread no longer finds it.", 2, 1],
+            ["read", "Morning Read\nAt 8 AM it reads every client's\nplans, bills, charges, disputes\nand refunds in Stripe.", 1, 0, "check"],
+            ["email", "Morning Email\nIt emails the owner what is due,\nat most once a day and three times\nfor each problem.", 2, 0, "check"],
+            ["fallback", "Stale List Fallback\nWhen Supabase cannot be read, it\nuses the last client list and reports\nitself as a problem.", 0, 0, "check"],
+            ["letters", "Late Payer Letters\nOn Mondays the site writes to\nclients a week overdue, at most\nthree times for one bill.", 3, 1, "part"],
+            ["door", "Failure Door\nA run that fails, cannot read the\nbilling or asks for the owner's\ncall opens a ticket.", 1, 2, "check", "routine-failure-door"],
+            ["silent", "After Three Emails\nA problem open after its third email\nends each morning's run asking for\nthe owner's call until it clears.", 0, 2, "check"],
+            ["watch", "Job Watch\nEvery hour it opens a ticket for\nthe letters job after 3 failed\nor missed runs.", 3, 2, "check", "error-tickets"]
+          ],
+          "edges": [
+            ["wrong", "problems", "Adds"],
+            ["problems", "settled", "Clears"],
+            ["read", "problems", "Counts", "info"],
+            ["email", "settled", "Emails the owner", "info"],
+            ["fallback", "read", "Stands in", "info"],
+            ["letters", "settled", "Writes", "info"],
+            ["letters", "problems", "Hands on a bill after three letters", "info"],
+            ["read", "door", "Fails", "info"],
+            ["watch", "letters", "Watches", "info"],
+            ["problems", "silent", "Is checked", "info"],
+            ["silent", "problems", "Keeps it raised", "info"]
+          ]
+        },
         {
           "until": "2026-12-26",
           "why": "The Monday letters now skip the clients the monitor skips and stop after three for one bill, because an exempt client got a demand every week, so a bill past its letters comes to you.",
@@ -4250,29 +4279,6 @@
             ["read", "door", "Fails", "info"],
             ["silent", "email", "Not raised", "miss"],
             ["watch", "letters", "Watches", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-22",
-          "why": "Found a gap: a bill still unpaid after the third email reaches nobody, because the run stops emailing and still reports ok, so a late client can go unchased.",
-          "nodes": [
-            ["wrong", "A Bill Goes Wrong\nA payment fails, a plan falls behind,\na card nears its end or a payment\nis disputed or refunded.", 0, 1],
-            ["problems", "Billing Problems\nEach is a client's Stripe billing\nthat needs a look.", 1, 1, "stock"],
-            ["settled", "Problem Settled\nThe bill is paid or the card is\nreplaced, and the next morning's\nread no longer finds it.", 2, 1],
-            ["read", "Morning Read\nAt 8 AM it reads every client's\nplans, bills, charges, disputes\nand refunds in Stripe.", 1, 0, "check"],
-            ["email", "Morning Email\nIt emails the owner what is due,\nat most once a day and three times\nfor each problem.", 2, 0, "check"],
-            ["fallback", "Stale List Fallback\nWhen Supabase cannot be read, it\nuses the last client list and reports\nitself as a problem.", 0, 0, "check"],
-            ["letters", "Late Payer Letters\nOn Mondays the site writes to\nclients with a bill a week overdue.", 3, 1, "part"],
-            ["door", "Failure Door\nA run that fails or cannot read\nthe billing opens a ticket.", 1, 2, "check", "routine-failure-door"]
-          ],
-          "edges": [
-            ["wrong", "problems", "Adds"],
-            ["problems", "settled", "Clears"],
-            ["read", "problems", "Counts", "info"],
-            ["email", "settled", "Emails the owner", "info"],
-            ["fallback", "read", "Stands in", "info"],
-            ["letters", "settled", "Writes", "info"],
-            ["read", "door", "Fails", "info"]
           ]
         }
       ]
