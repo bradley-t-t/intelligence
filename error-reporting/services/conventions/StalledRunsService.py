@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Finds conventions and orchestrate runs on the Pi that stopped partway, and the worktrees they left.
-One `tooling` ticket each, closed once the run is finished, removed, marked kept or moving again."""
+One `tooling` ticket a run, worktrees included, and one a repo for worktrees no run folder claims. It is closed once
+all of it is finished, removed, marked kept or moving again, and rewritten when what it covers changes."""
 import datetime
 import json
 import os
@@ -39,13 +40,19 @@ DRY = "--dry" in sys.argv[1:]
 
 
 def newest(folder):
+    """The newest file time in a run, leaving out any later than now: a test that writes future dates
+    would otherwise keep a stalled run looking fresh for months."""
+    now = time.time()
     stamp = folder.stat().st_mtime
+    stamp = stamp if stamp <= now else 0
     for root, _, files in os.walk(folder):
         for name in files:
             try:
-                stamp = max(stamp, os.lstat(os.path.join(root, name)).st_mtime)
+                when = os.lstat(os.path.join(root, name)).st_mtime
             except OSError:
-                pass
+                continue
+            if stamp < when <= now:
+                stamp = when
     return stamp
 
 
@@ -67,17 +74,32 @@ def git(tree, *args):
 
 def tree_state(tree):
     """When the worktree last moved (its index or its newest commit) and what would be lost with it."""
-    stamp = tree.stat().st_mtime
+    times = [tree.stat().st_mtime]
     gitdir = git(tree, "rev-parse", "--absolute-git-dir")
     if gitdir and (Path(gitdir) / "index").exists():
-        stamp = max(stamp, (Path(gitdir) / "index").stat().st_mtime)
+        times.append((Path(gitdir) / "index").stat().st_mtime)
     committed = git(tree, "log", "-1", "--format=%ct")
     if committed.isdigit():
-        stamp = max(stamp, int(committed))
+        times.append(int(committed))
+    # A time later than now is a wrong clock or a test's date, never a sign the tree moved.
+    stamp = max([t for t in times if t <= time.time()] or [0])
     branch = git(tree, "rev-parse", "--abbrev-ref", "HEAD") or "unknown"
     ahead = git(tree, "rev-list", "--count", "origin/main..HEAD") or "?"
     dirty = len([l for l in git(tree, "status", "--porcelain").splitlines() if l.strip()])
     return stamp, "branch `%s`, %s commits not on origin/main, %d changed files not committed" % (branch, ahead, dirty)
+
+
+def repo_of(tree):
+    """The repo a worktree is of, or the worktree's own name when git cannot say."""
+    return re.sub(r"\.git$", "", git(tree, "remote", "get-url", "origin").rstrip("/").split("/")[-1]) or tree.name
+
+
+def owned(name, skill, trees, names):
+    """The worktrees a run made, by name: `<run>-<skill>`, or `<run>-<task>`. The longest run name that fits has it."""
+    if skill != "orchestrate":
+        return [t for t in trees if t.name == "%s-%s" % (name, skill)]
+    longer = [n for n in names if n.startswith(name + "-")]
+    return [t for t in trees if t.name.startswith(name + "-") and not any(t.name.startswith(n + "-") for n in longer)]
 
 
 def open_boxes(folder):
@@ -147,9 +169,10 @@ def stalled(now, busy):
     claimed = set()
     in_use = lambda path: any(b == str(path) or b.startswith(str(path) + "/") for b in busy)
     for skill in SKILLS:
-        for folder in sorted(p for p in (RUNS / skill).glob("*") if p.is_dir()) if (RUNS / skill).is_dir() else []:
+        folders = sorted(p for p in (RUNS / skill).glob("*") if p.is_dir()) if (RUNS / skill).is_dir() else []
+        for folder in folders:
             name = folder.name
-            mine = [t for t in trees if t.name == "%s-%s" % (name, skill) or (skill == "orchestrate" and t.name.startswith(name + "-"))]
+            mine = owned(name, skill, trees, [f.name for f in folders])
             claimed.update(mine)
             reason, held = kept(folder, now)
             if reason:
@@ -184,22 +207,22 @@ def stalled(now, busy):
         if source is not None:
             lines.append("It came from the run in `%s`, which names it." % source)
             lines += held_back(source)
-        found["tree/%s" % tree.name] = lines
+        found.setdefault("tree/%s" % repo_of(tree), []).extend(lines)
     return found
 
 
 def body_for(tag, lines):
     skill, _, name = tag.partition("/")
-    tree = lines[0].split("`")[1] if skill == "tree" else ""
+    loose = [l.split("`")[1] for l in lines if skill == "tree" and l.startswith("Worktree `")]
     # What its own `status.md` said. Either of these takes the moving exits off this ticket.
     stopped = [l for l in lines if l.startswith(HOLD) and "stopped on purpose" in l]
     unread = [l for l in lines if l.startswith(HOLD) and "not reviewed" in l]
-    gone = ("remove it with `python3 ~/.claude/skills/orchestrate/DiskSpaceService.py --remove %s`" % tree if skill == "tree"
+    gone = ("remove it with `python3 ~/.claude/skills/orchestrate/DiskSpaceService.py --remove %s`" % " ".join(loose) if skill == "tree"
             else "delete the run folder and remove the worktree with "
                  "`python3 ~/.claude/skills/orchestrate/DiskSpaceService.py --remove <worktree>`")
     mark = ("If it is being held on purpose, write `%s` in the %s with the reason on its first line, and this "
             "check will leave it alone for %d days." % (
-                KEEP, "worktree" if skill == "tree" else "run folder", KEEP_DAYS))
+                KEEP, "worktree, each one listed above," if skill == "tree" else "run folder", KEEP_DAYS))
     if stopped:
         fix = ("This one is not for landing, resuming or deleting from here. Its own `%s` says it was stopped on "
                "purpose rather than by failing, so whether its work goes on, lands or comes out is the owner's "
@@ -207,14 +230,14 @@ def body_for(tag, lines):
                "the ticket. Write `%s` in the %s with that reason on its first line - that is the honest exit "
                "for work held on purpose, and it is what closes this ticket. Put the decision to the owner once, "
                "as one line in the next report, and leave it with him." % (
-                   STATUS, KEEP, "worktree" if skill == "tree" else "run folder"))
+                   STATUS, KEEP, "worktree, each one listed above," if skill == "tree" else "run folder"))
     elif skill == "tree" and unread:
         fix = ("Nothing on the Pi is working in it, and by its own run's account the work in it is unreviewed, so "
                "it is not landed from here: never take it to `/ship`. Once its work is on origin/main or worth "
                "nothing, %s. %s" % (gone, mark))
     elif skill == "tree":
-        fix = ("Nothing on the Pi is working in it. Land what it holds with `/ship` from the worktree, or, once "
-               "its work is on origin/main or worth nothing, %s. %s" % (gone, mark))
+        fix = ("Nothing on the Pi is working in any worktree listed here. Settle them together: land what each holds "
+               "with `/ship` from it, or, once its work is on origin/main or worth nothing, %s. %s" % (gone, mark))
     else:
         stop_point = ("It stopped partway: it has not changed for %d hours, wrote no report to `~/runs/reports/` "
                       "and no session stands in it, so its repo is still off the standard and its worktree still "
@@ -248,12 +271,13 @@ def main():
             raise ValueError("github.tickets is not set in the profile")
         listed = json.loads(subprocess.run(
             ["tickets", "issue", "list", "-R", tickets, "--state", "open", "--label", LABEL, "-L", "1000",
-             "--json", "number,title"], capture_output=True, text=True, timeout=120, check=True).stdout)
+             "--json", "number,title,body"], capture_output=True, text=True, timeout=120, check=True).stdout)
     except (ValueError, subprocess.SubprocessError, OSError) as error:
         print("stalled runs: %s" % error)
         print("ROUTINE-STATUS: attention the stalled-run check could not read the ticket queue: %s" % error)
         return 0
     standing = {m.group(1): i["number"] for i in listed for m in [TAG.search(i["title"])] if m}
+    written = {i["number"]: (i.get("body") or "").strip() for i in listed}
     found = stalled(time.time(), busy_folders())
     filed, held, closed, failed = [], [], [], []
     for tag, lines in sorted(found.items()):
@@ -261,10 +285,17 @@ def main():
         for line in lines:
             print("  " + line)
         if tag in standing:
-            held.append("#%d" % standing[tag])
+            number, body = standing[tag], body_for(tag, lines)
+            held.append("#%d" % number)
+            # A worktree that stalls after its ticket was opened joins it, so the ticket always lists what is there now.
+            if written[number] != body.strip() and not DRY:
+                done = subprocess.run(["tickets", "issue", "edit", str(number), "-R", tickets, "--body", body],
+                                      capture_output=True, text=True, timeout=120)
+                if done.returncode:
+                    failed.append("#%d: %s" % (number, done.stderr.strip()[-200:]))
             continue
-        title = "A %s stopped partway on the Pi (stalled-run:%s)" % (
-            "worktree" if tag.startswith("tree/") else "run", tag)
+        title = "%s stopped partway on the Pi (stalled-run:%s)" % (
+            "Worktrees no run claims" if tag.startswith("tree/") else "A run", tag)
         if DRY:
             print("  would file: %s" % title)
             continue
@@ -284,7 +315,7 @@ def main():
         print("ROUTINE-STATUS: attention the stalled-run check could not file or close %d tickets: %s" % (
             len(failed), "; ".join(failed)[:600]))
     else:
-        print("ROUTINE-STATUS: ok %d stalled runs and worktrees, each on its own ticket" % len(found))
+        print("ROUTINE-STATUS: ok %d stalled runs and worktrees, one ticket a run or repo" % len(found))
     return 0
 
 

@@ -40,7 +40,7 @@ EOF
 
 - **Run folder:** `~/runs/<skill>/<name>/`, the name one word: `<project>-<goal>` for orchestrate, the repo's name for conventions. Write my request, in my words, to `request.md` there first. A folder that already holds unfinished work is a resume.
 - **Clones:** `~/runs/repos/<repo>`, cloned on first use and fetched after. Never work in `~/work`, `~/repair-work` or any other checkout on the Pi: the routines move those.
-- **Worktrees:** `~/runs/trees/<repo>-<task>`, made with `git worktree add` from that clone.
+- **Worktrees:** `~/runs/trees/<run>-<task>`, made with `git worktree add` from that clone. `<run>` is the run folder's name for orchestrate, spelled the same, and the repo's name for conventions, whose task is `conventions`. The morning stalled-run check matches a worktree to its run by that name, puts all of a run's on one ticket, and lets one `keep.md` in the run folder hold them all.
 - **Builds:** the Pi has 4 cores and 8 GB and answers as Sunday while you work. Every install, build, typecheck, lint or other command over a whole repo runs as `flock ~/runs/build.lock nice -n 19 ionice -c3 <command>`, so one runs at a time on the whole Pi. Put this line in every brief.
 - **Browser checks:** Playwright's Chromium in `~/.cache/ms-playwright`.
 - **Apple builds:** only Xcode and Swift run on the Mac. Push the branch, make a worktree under `/private/tmp/runs-<name>`, run the one command, and remove the worktree in that same step.
