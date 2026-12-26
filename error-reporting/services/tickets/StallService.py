@@ -411,6 +411,10 @@ def answer_routine(routine, document):
     asked = str(document.get("asked") or "")
     if not asked or not answer or answer == "Do Nothing" or answer != "Fix It" and not words:
         return False
+    # Words that are only a question ask what the alert means: the Index words it again and asks again, and a fix
+    # ticket would set an agent to work on a choice the owner never made.
+    if answer != "Fix It" and words.endswith("?"):
+        return False
     line, key = "Answers the alert of %s." % asked, "(alert:%s)" % routine
     if any(row["title"].endswith(key) and line in row["body"] for row in tickets.rows([("title", "ilike.*(alert:*")], 1000)):
         return False

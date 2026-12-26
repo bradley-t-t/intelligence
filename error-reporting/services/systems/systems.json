@@ -6114,10 +6114,10 @@
           ["page", "Alerts Page\nEach alert says what is wrong\nand offers answers to pick.", 3, 0, "part", "systems-directory"],
           ["rule", "Minute Check\nEvery minute a script compares\nthe page with every routine\nand every ticket.", 1, 1, "check", "error-tickets"],
           ["readback", "Read Back\nThe page is read again and\ncompared before a run\ncounts as done.", 2, 1, "check"],
-          ["answers", "Answer Carrier\nEvery 3 hours it takes each\nanswer to its ticket, or opens\none for a routine.", 3, 1, "part", "error-tickets"],
+          ["answers", "Answer Carrier\nEvery 3 hours it takes each answer\nto its ticket. A bare question gets\nthe alert worded and asked again.", 3, 1, "part", "error-tickets"],
           ["door", "Failure Door\nA pass that fails three times\nin a row opens a ticket.", 2, 2, "check", "routine-failure-door"],
           ["own", "Own Run Report\nA routine run by Claude posts its\nresult as it ends. Without it, a\nfailure shows up to a day late.", 0, 1, "miss"],
-          ["words", "Plain Words Check\nAn alert that holds code or a\nlong sentence is reworded\nbefore it goes up.", 3, 2, "gate"]
+          ["words", "Plain Words Check\nAn alert that holds code, a goal\nscore or a long sentence is\nreworded before it goes up.", 3, 2, "gate"]
         ],
         "edges": [
           ["change", "stock", "Adds"],
@@ -6132,6 +6132,34 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-26",
+          "why": "An answer that is only a question now gets the alert worded and asked again, because a bare question opened a fix ticket, so you get plain words instead of a guessed fix.",
+          "cards": [["alerts", "write"]],
+          "nodes": [
+            ["change", "Something Changes\nA routine breaks or recovers, or\na problem turns out to need\nthe owner.", 0, 0],
+            ["stock", "Wrong Alerts\nThe page misses a problem, or\nshows one that is settled.", 1, 0, "stock"],
+            ["write", "Alert Writer\nA session puts up what is new\nand takes down what is settled.", 2, 0],
+            ["page", "Alerts Page\nEach alert says what is wrong\nand offers answers to pick.", 3, 0, "part", "systems-directory"],
+            ["rule", "Minute Check\nEvery minute a script compares\nthe page with every routine\nand every ticket.", 1, 1, "check", "error-tickets"],
+            ["readback", "Read Back\nThe page is read again and\ncompared before a run\ncounts as done.", 2, 1, "check"],
+            ["answers", "Answer Carrier\nEvery 3 hours it takes each\nanswer to its ticket, or opens\none for a routine.", 3, 1, "part", "error-tickets"],
+            ["door", "Failure Door\nA pass that fails three times\nin a row opens a ticket.", 2, 2, "check", "routine-failure-door"],
+            ["own", "Own Run Report\nA routine run by Claude posts its\nresult as it ends. Without it, a\nfailure shows up to a day late.", 0, 1, "miss"],
+            ["words", "Plain Words Check\nAn alert that holds code or a\nlong sentence is reworded\nbefore it goes up.", 3, 2, "gate"]
+          ],
+          "edges": [
+            ["change", "stock", "Adds"],
+            ["stock", "write", "Is corrected"],
+            ["write", "page", "Updates"],
+            ["rule", "write", "Starts it", "info"],
+            ["readback", "page", "Confirms", "info"],
+            ["page", "answers", "Is answered", "info"],
+            ["write", "door", "Fails", "info"],
+            ["own", "rule", "Not yet posted", "miss"],
+            ["words", "write>page", "Refuses", "info"]
+          ]
+        },
         {
           "until": "2026-12-25",
           "why": "Every alert is now checked for plain words before it goes up, because some were written in code terms you could not follow, so each one says what is wrong at a glance.",
