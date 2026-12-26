@@ -2507,7 +2507,7 @@
           ["past", "Past Runs\nEach run first reads the\nlessons, the last five\nruns and later commits\nthat touched their work.", 0, 2, "check", "skill-lessons"],
           ["caps", "Run Folders Capped\nDisk Upkeep keeps the newest run\nfolders on each machine and archives\nthe rest.", 1, 0, "check", "disk-upkeep"],
           ["nightly", "Handover Fix\nThe review counts what each\nroutine hands over but changes\nnone, so Claude reads what the PC could.", 1, 3, "miss", "nightly-review"],
-          ["reads", "Cut Reads Raised\nThe nightly review counts reads cut\nshort on the brain and the Mac mini,\nand more than one a day opens a ticket.", 3, 3, "check", ["nightly-review", "error-tickets"]],
+          ["reads", "Cut Reads Raised\nThe review counts reads cut short\non the brain and the Mac mini, and\nmore than one a day opens a ticket.", 3, 3, "check", ["nightly-review", "error-tickets"]],
           ["share", "Local Share Count\nRoutine Usage counts how much handed\nwork the PC finishes each day, and\nraises a falling share.", 4, 1, "check", "routine-usage"]
         ],
         "edges": [
@@ -2531,7 +2531,7 @@
       "prior": [
         {
           "until": "2026-12-26",
-          "why": "Reads on the Mac mini now count toward cut reads, and a read that cannot get the model in its caller's time gives its text back at once, because Mac mini reads were failing unseen after a long wait.",
+          "why": "Mac mini reads now count as cut reads and a read with no time left to start gives its text back at once, because Mac mini reads failed unseen after long waits, so the review sees them.",
           "nodes": [
             ["split", "The Session or Routine\nIt plans the work and splits it into\nsmall tasks, each with a check that\na script can run.", 0, 1],
             ["open", "Open Tasks\nThe session has not taken\ntheir results.", 1, 1, "stock"],
