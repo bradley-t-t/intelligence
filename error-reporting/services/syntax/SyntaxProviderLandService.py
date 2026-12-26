@@ -79,7 +79,7 @@ def land(services):
             f"{', '.join(services)}.\n\nRaises the version to {version}.")
     run("git", "add", "-A")
     run("git", "commit", "-q", "-m", title, "-m", body)
-    # The git hook ends the commit with the lines that name the system, and the pull request carries them too.
+    # The git hook ends the commit with the line that says a system made it, and the pull request carries it too.
     body = run("git", "log", "-1", "--format=%b")
     sha = run("git", "rev-parse", "HEAD")
     run("git", "push", "-q", "--force", "origin", BRANCH)

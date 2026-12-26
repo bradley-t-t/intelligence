@@ -188,9 +188,9 @@ def push_revert(repo, r, message, branch):
 
 
 def open_revert(repo, r, message, branch):
-    lines = run("sh", os.path.expanduser("~/.claude/hooks/git-commit-guard.sh"), "system-lines", check=False).stdout
+    line = run("sh", os.path.expanduser("~/.claude/hooks/git-commit-guard.sh"), "system-line", check=False).stdout
     body = ("Why: The live site broke when this change went out, so it is taken back out.\n\nIt undoes %s (%s).\n\n%s\n\n"
-            "Run: %s\n\n%s" % (r["headSha"], r["displayTitle"], message, r["url"], lines))
+            "Run: %s\n\n%s" % (r["headSha"], r["displayTitle"], message, r["url"], line))
     url = run("gh", "pr", "create", "--repo", repo, "--base", "main", "--head", branch,
               "--title", 'Revert "%s"' % r["displayTitle"], "--body", body).stdout.strip()
     merged = run("gh", "pr", "merge", "--auto", "--squash", url, check=False)

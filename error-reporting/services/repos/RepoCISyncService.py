@@ -51,9 +51,9 @@ def gh(*args, parse=False, check=True):
     return json.loads(out.stdout) if parse else out.stdout
 
 
-def system_lines():
-    """The two lines a system's commit ends with. A commit made through GitHub never meets the git hook that adds them."""
-    done = subprocess.run(["sh", str(Path.home() / ".claude/hooks/git-commit-guard.sh"), "system-lines"],
+def system_line():
+    """The line a system's commit ends with. A commit made through GitHub never meets the git hook that adds it."""
+    done = subprocess.run(["sh", str(Path.home() / ".claude/hooks/git-commit-guard.sh"), "system-line"],
                           capture_output=True, text=True)
     return "\n" + done.stdout if done.stdout else ""
 
@@ -150,7 +150,7 @@ def put(name, text, head_sha):
     current = gh("api", "repos/%s/contents/%s?ref=%s" % (name, CI_PATH, BRANCH),
                  parse=True, check=False)
     args = ["api", "--method", "PUT", "repos/%s/contents/%s" % (name, CI_PATH),
-            "-f", "message=" + MESSAGE + "\n\n" + BODY + system_lines(), "-f", "branch=" + BRANCH,
+            "-f", "message=" + MESSAGE + "\n\n" + BODY + system_line(), "-f", "branch=" + BRANCH,
             "-f", "content=" + base64.b64encode(text.encode()).decode()]
     if current and current.get("sha"):
         args += ["-f", "sha=" + current["sha"]]
@@ -158,7 +158,7 @@ def put(name, text, head_sha):
     # A pull request already open on this head makes create fail, and that is the state it was
     # asked for, so the listing below is what decides whether this worked.
     gh("pr", "create", "--repo", name, "--base", "main", "--head", BRANCH,
-       "--title", MESSAGE, "--body", BODY + system_lines(), check=False)
+       "--title", MESSAGE, "--body", BODY + system_line(), check=False)
     opened = gh("pr", "list", "--repo", name, "--head", BRANCH, "--state", "open",
                 "--json", "number", parse=True)
     if not opened:

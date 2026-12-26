@@ -130,7 +130,7 @@ def land(files, gone, plugin):
         write_files(folder, files)
         run("git", "add", "--all", "--", FOLDER, cwd=folder)
         run("git", "commit", "--quiet", "--allow-empty", "-m", title, "-m", body, cwd=folder)
-        # The git hook ends the commit with the lines that name the system, and the pull request carries them too.
+        # The git hook ends the commit with the line that says a system made it, and the pull request carries it too.
         body = run("git", "log", "-1", "--format=%b", cwd=folder)
         # Read before the push, because a pushed branch is already public.
         leaks = secret_lines(folder)

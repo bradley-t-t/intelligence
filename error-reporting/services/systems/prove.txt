@@ -7,5 +7,5 @@ You run on the Mac mini in the owner's own checkout of bradley-t-t/intelligence,
 - A private system's box is in `~/.config/owner/intelligence/error-reporting/services/systems/`. Change it there in place and commit nothing about it. The repository is public: no commit, ruling or change in it names a person, a client's private business or the owner's employer, or quotes a ticket.
 - Report a fault outside the register as one ticket, `ssh sunday "~/bin/tickets issue create --label tooling --title '…' --body '…'"`, never on GitHub. Search the open ones first.
 - A timed wait or a polling loop is refused by a hook here. Wait on what finishes: `gh run watch <id> --exit-status`.
-- Nothing on GitHub names an AI. Commit with this machine's own git settings, write the message as `error-reporting/services/ship/SHIP.txt` step 2 says, and add no trailer beyond the two Systemizer lines the git hook adds.
+- Nothing on GitHub names an AI. Commit with this machine's own git settings, write the message as `error-reporting/services/ship/SHIP.txt` step 2 says, and add no trailer beyond the `Automated by Systemizer` line the git hook adds.
 - Skip `page` and `stamp`: Index Sync publishes the page once your change has landed.
