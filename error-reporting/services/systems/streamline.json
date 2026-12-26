@@ -194,6 +194,40 @@
       "began": "2026-12-25",
       "until": "2027-01-08",
       "state": "proving"
+    },
+    "client-list-check": {
+      "systems": [
+        "client-work"
+      ],
+      "does": "Each run first compares the client list with the sites the studio runs and the people paying for a plan. It adds a new client when Contacts gives one phone number. It raises one it cannot place.",
+      "results": [
+        "The run at 6 AM ends and the Client Work PDF is saved, one to three pages",
+        "Every open request from before the run is still on the list, and one marked done has proof",
+        "Each client's texts since the last good run are read from the Mac mini, by phone number or email only",
+        "The clients already on the list keep their phone numbers, emails, sites and repositories",
+        "A failed source or turn ends in an attention line, and the catch-up runs again when the Mac was missed"
+      ],
+      "undo": "Revert the pull request and run the Pi's file installer. Then take any client this check added wrongly off the client list. A copy of the list from before each run is in the client work backups on the Pi.",
+      "began": "2026-12-25",
+      "until": "2027-01-01",
+      "state": "proving"
+    },
+    "unseen-look-faults": {
+      "systems": [
+        "design-upkeep"
+      ],
+      "does": "Each run makes sure that every fault on the stop list has a ticket. The Error Monitor then measures the fault by running the code, which the design judge cannot do.",
+      "results": [
+        "The run at 4:30 AM fixes one fault or changes nothing, and writes one history line",
+        "A change still lands only after the parse check, the motion measure and the separate judge",
+        "A kind of change refused twice is still proposed for the stop list",
+        "The design turn still leaves alone what the stop list names",
+        "A run that fails or needs a person still opens a ticket"
+      ],
+      "undo": "Revert the pull request in the Sunday repository. The routine installs its own script from the main branch at its next run. Close any ticket it opened for a fault on the stop list.",
+      "began": "2026-12-25",
+      "until": "2027-01-01",
+      "state": "proving"
     }
   },
   "use": {
@@ -301,6 +335,24 @@
       "why": "The one verdict given changed nothing, and its reason was wrong: that task's prompt is on the always-on Mac and its chats are in the Pi's index. Only the costliest routine is ever asked about. To settle it, skip ones ruled on lately, read app tasks from the Mac, and change one prompt.",
       "on": "2026-12-25",
       "tries": 1
+    },
+    "client-work/newclient": {
+      "state": "built",
+      "box": "Client List Check. A new client is never added to the list texts are matched to, so what they ask for goes unread.",
+      "why": "Each run compares the client list with the sites and the paid plans before it reads any text. A new client goes on the list with its texts read from its own start. One it cannot place is raised every run.",
+      "on": "2026-12-25",
+      "change": "client-list-check",
+      "shows": "The collect line in the 6 AM client work log on the Pi has a client list part. It gives the sites and plan payments it compared and how many were new. It names who was added and who could not be placed.",
+      "ready": "2026-12-26"
+    },
+    "design-upkeep/unseen": {
+      "state": "built",
+      "box": "Fault the Pictures Cannot Show. A real fault the judge cannot see goes on the stop list and is never raised, so it stays.",
+      "why": "A fault the judge cannot confirm went on the stop list and was never raised. Each line there now gets one ticket, so a worker that can run the code measures it and fixes it or closes it.",
+      "on": "2026-12-25",
+      "change": "unseen-look-faults",
+      "shows": "The 4:30 AM design upkeep log on the Pi says how many faults on the stop list have a ticket. The ticket queue holds one titled as a fault the design judge cannot see.",
+      "ready": "2026-12-26"
     }
   }
 }
