@@ -33,20 +33,41 @@ def cmd_quotes(path, least):
     print("%d quotes, all of them printed by a command" % len(quotes))
 
 
+QUOTE_LINE = re.compile(r"\s*(?:[-*+]\s+|\d+[.)]\s+)?>\s?")
+
+
+def nearest(quote, lines):
+    """The stretch of the text a near-miss quote was copied from, from the start of a line or the middle of one."""
+    best, score = None, 0.8
+    for line in lines:
+        m = difflib.SequenceMatcher(None, line, quote, autojunk=False).find_longest_match(0, len(line), 0, len(quote))
+        if m.size < min(12, len(quote) // 2):
+            continue
+        start = max(0, m.a - m.b)
+        piece = line[start:start + len(quote)]
+        ratio = difflib.SequenceMatcher(None, piece, quote, autojunk=False).ratio()
+        if ratio >= score:
+            best, score = piece, ratio
+    return best
+
+
 def settled(notes, text):
     """The notes with only real quotes: a near miss becomes the line it was copied from, anything else is taken out.
     What the model thought aloud is dropped. Returns (notes, how many quotes are left)."""
     notes = re.sub(r"<(think|thinking|analysis)>.*?</\1>", "", notes.rpartition("</think>")[2], flags=re.S).strip()
-    whole, lines = plain(text), [x.strip() for x in text.splitlines() if x.strip()]
+    whole, lines = plain(text), [plain(x) for x in text.splitlines() if x.strip()]
     out, real, gone = [], set(), 0
     for line in notes.splitlines():
-        if not line.startswith(">"):
+        mark = QUOTE_LINE.match(line)       # indented, bulleted or numbered quotes count too (2026-12-26, ticket 10205)
+        if not mark:
             out.append(line)
             continue
-        quote = plain(line.lstrip("> "))
+        quote = plain(line[mark.end():])
+        if len(quote) > 2 and quote[0] in "\"“'" and quote[-1] in "\"”'" and quote not in whole:
+            quote = quote[1:-1].strip()     # the quote wrapped in quotation marks of its own
         if quote and quote not in whole:
-            near = difflib.get_close_matches(quote, [plain(x)[:len(quote) + 40] for x in lines], 1, 0.8)
-            quote = near[0] if near else ""
+            near = nearest(quote, lines)
+            quote = near or ""
             gone += not near
         if quote and quote not in real and len(real) < QUOTES_MAX:
             real.add(quote)
