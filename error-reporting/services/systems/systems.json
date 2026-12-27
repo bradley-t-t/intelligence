@@ -2272,7 +2272,7 @@
           ["changes", "Later Changes\nWhat the owner asks for on a\nfinished site is sorted into\nlessons for the next run.", 3, 0, "check"],
           ["past", "Past Runs\nA run first sorts the owner's later\nasks, then reads the last site's\nhistory and its lessons.", 0, 2, "check", "skill-lessons"],
           ["count", "The Break Count\nA script counts lost pages, links,\nforms and search details, and holds\nthe landing until none are lost.", 1, 2, "gate"],
-          ["review", "Separate Reviewer\nAn agent that built none of it\nholds each page to the owner's\nchoice and sends back a no.", 2, 2, "gate"],
+          ["review", "Separate Reviewer\nAn agent that built none of it sends\nback a version or a page that falls\nshort, until the rounds run out.", 2, 2, "gate"],
           ["finish", "Finish Loop\nA run that stops with steps\nstill open is sent back.", 3, 2, "check", "finish-loop"],
           ["clock", "Time and Round Limits\nThe versions are due within 90 minutes. After 3 hours or 2 rounds, no new review may start.", 2, 0, "check"]
         ],
@@ -2302,7 +2302,7 @@
             ["changes", "Later Changes\nWhat the owner asks for on a\nfinished site is sorted into\nlessons for the next run.", 3, 0, "check"],
             ["past", "Past Runs\nA run first sorts the owner's later\nasks, then reads the last site's\nhistory and its lessons.", 0, 2, "check", "skill-lessons"],
             ["count", "The Break Count\nA script counts lost pages, links,\nforms and search details, and holds\nthe landing until none are lost.", 1, 2, "gate"],
-            ["review", "Separate Reviewer\nAn agent that built none of it\nholds each page to the owner's\nchoice and sends back a no.", 2, 2, "gate"],
+            ["review", "Separate Reviewer\nAn agent that built none of it sends\nback a version or a page that falls\nshort, until the rounds run out.", 2, 2, "gate"],
             ["finish", "Finish Loop\nA run that stops with steps\nstill open is sent back.", 3, 2, "check", "finish-loop"]
           ],
           "edges": [
@@ -4012,7 +4012,7 @@
       "slug": "design-upkeep",
       "name": "Sunday Design Upkeep",
       "project": "Sunday",
-      "goal": "Keep Sunday's look, the Reactor, the app icon and the orange they share, free of faults on every device without changing what was signed off.",
+      "goal": "Keep Sunday's look, the Reactor, its small mark and the orange they share, free of faults on every device without changing what was signed off.",
       "stock": "A look fault is a drawing that is wrong, unclear, cut off, wasteful or never reached, a color that differs between the iPhone, Mac and Windows apps, or a line in the notes that no longer matches the code. The system fixes at most one a day and tries to keep this at zero.",
       "keep": "low",
       "files": ["sunday:ops/design-upkeep-run.sh", "sunday:tools/constants/designs/DesignUpkeepPrompt.txt", "sunday:tools/constants/designs/DesignUpkeepJudgePrompt.txt", "sunday:tools/constants/designs/DesignUpkeepStopList.txt", "sunday:ops/popup-preview/shot.sh", "sunday:popup/components/drawings/ReactorParts.js", "sunday:popup/services/builds/PageBuildService.js", "sunday:popup/services/builds/IconService.py", "pi:~/routine-logs/design-upkeep-history.log", "pi:crontab design-upkeep", "TaylorURL/.github:ship/check.sh", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt", "intelligence:error-reporting/services/routines/RoutineDeliverService.py", "sunday:package.json", "sunday:popup/package.json"],
@@ -4020,7 +4020,7 @@
       "now": {
         "nodes": [
           ["work", "New Work\nOther changes touch\nSunday's look.", 0, 0],
-          ["rough", "Look Faults\nThey are in the drawing, icon or\ncolors every device shows.", 1, 0, "stock"],
+          ["rough", "Look Faults\nThey are in the drawing, the mark\nor the colors every device shows.", 1, 0, "stock"],
           ["turn", "Design Turn\nAt 4:30 AM it fixes one fault\nor changes nothing.", 2, 0],
           ["main", "Main Branch\nA passed change lands by one\npull request behind the check.", 3, 0, "part", "ship"],
           ["owned", "Owned Files\nAnything else the turn\ntouched is put back.", 0, 1, "check"],
@@ -4059,7 +4059,7 @@
           "why": "A real fault the pictures cannot show stays unfixed, because the judge refuses what it cannot see, so it is only skipped each day and nobody is told until that is fixed.",
           "nodes": [
             ["work", "New Work\nOther changes touch\nSunday's look.", 0, 0],
-            ["rough", "Look Faults\nThey are in the drawing, icon or\ncolors every device shows.", 1, 0, "stock"],
+            ["rough", "Look Faults\nThey are in the drawing, the mark\nor the colors every device shows.", 1, 0, "stock"],
             ["turn", "Design Turn\nAt 4:30 AM it fixes one fault\nor changes nothing.", 2, 0],
             ["main", "Main Branch\nA passed change lands by one\npull request behind the check.", 3, 0, "part", "ship"],
             ["owned", "Owned Files\nAnything else the turn\ntouched is put back.", 0, 1, "check"],
@@ -5049,7 +5049,7 @@
           ["order", "Photos First\nA row is removed only after its photo\nor signature, so no customer file is\nleft behind.", 2, 0, "gate"],
           ["record", "Run Record\nEach run writes a row, and\nJob Watch opens a ticket\nwhen the last 2 failed or\nthe runs stop starting.", 2, 2, "check", "error-tickets"],
           ["live", "Live Children Kept\nA deleted vehicle or client\nis removed only when nothing\nlive hangs under it.", 3, 0, "gate"],
-          ["unread", "Refused Deletes\nA file storage refuses keeps its row\nand fails the run. Job Watch opens a\nticket after 2 such runs.", 3, 2, "check", "error-tickets"]
+          ["unread", "Refused Deletes\nA file storage refuses keeps its row\nand fails the run. Job Watch opens a\nticket after 2 in a row.", 3, 2, "check", "error-tickets"]
         ],
         "edges": [
           ["del", "over", "Adds"],
@@ -5459,7 +5459,7 @@
           ["list", "Live List\nEach count checks its list against the\nlive Supabase projects and database\nfiles, and tickets any mismatch.", 2, 0, "check"],
           ["leak", "Door Leaks\nA new table that breaks a\ndoor rule opens a ticket\non the door itself.", 2, 0, "check"],
           ["prune", "Pruning Jobs\nThey delete visitors after an hour,\nlive counts after 30 days and run\nrecords after 7 days.", 2, 3],
-          ["retire", "Retirement\nAn empty table unused 90 days\nis saved and set aside, then\ndropped after 30. Disk Upkeep\ncaps the copies.", 2, 2, "part", "disk-upkeep"],
+          ["retire", "Retirement\nAn empty table unused 90 days\nis set aside, and dropped after\n30 if unasked for. Disk Upkeep\ncaps the copies.", 2, 2, "part", "disk-upkeep"],
           ["fix", "Ticket Turns\nEach database the count may change\nhas one ticket until it counts zero,\nand the error monitor works it.", 2, 1, "part", "error-tickets"],
           ["gone", "Cleared Faults", 3, 1],
           ["slower", "Index Check\nAn index the count added is\ntaken out when its table's\nqueries slow down within a week.", 3, 0, "check"],
@@ -7074,7 +7074,7 @@
           ["unread", "Unread Charts\nThey are new, went three days unread\nor have a box whose proof changed.", 1, 0, "stock"],
           ["reader", "Second Reader\nAn agent that made none of the edits\ncompares the words with the files.", 2, 0],
           ["watch", "Proof Watch\nEvery twelve hours a script looks for\nchanged lines under each box.", 0, 1, "check"],
-          ["dates", "Reading Dates\nEach chart carries the day a\nreader last found it right.", 0, 2, "check"],
+          ["dates", "Reading Dates\nEach chart carries the day it was\ndrawn, or the day a reader last\nfound it right.", 0, 2, "check"],
           ["clear", "Clean Checkout Gate\nNo run starts while the owner has\nunfinished work in the repository.", 1, 1, "gate"],
           ["lessons", "Lessons\nWhat one reading learned is\nkept for the next.", 2, 1, "check"],
           ["faults", "Fault Ticket\nA fault outside the charts becomes a\nticket the Error Monitor works.", 3, 0, "part", "error-tickets"]
