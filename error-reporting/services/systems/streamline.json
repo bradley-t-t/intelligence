@@ -196,6 +196,39 @@
       "began": "2026-12-25",
       "until": "2027-01-01",
       "state": "proving"
+    },
+    "cut-off-sends": {
+      "systems": [
+        "baytown-emails"
+      ],
+      "does": "The sweep finds a send that was cut off midway over ten minutes ago. A receipt or reminder goes back to be sent on a later try, under the key the mail service already knows, so it is not mailed twice. An email holding a discount code is not sent again: it counts as given up, which opens a ticket.",
+      "results": [
+        "Every paid order's confirmation is sent and its record in the email log says sent",
+        "Checkout reminders, offers and come-back emails go out in the track's hours and are logged as sent",
+        "A new sign-up gets one code and a second sign-up from the same inbox gets none",
+        "A failed send is tried again, three times at most, and a given-up one makes the sweep's answer an error",
+        "The sweep answers 200 every 30 seconds and every 15 minutes with no error at the top"
+      ],
+      "undo": "Revert the pull request in the Speedway 146 repository titled for sends cut off midway, then deploy the email sweep and the checkout completion again from main.",
+      "began": "2026-12-27",
+      "until": "2027-01-03",
+      "state": "proving"
+    },
+    "login-failing-since": {
+      "systems": [
+        "mac-cli-runner"
+      ],
+      "does": "The Mac runner keeps the time of the first GitHub login failure since the login last worked, not of the newest one. Each failure used to start the hour's wait over, and the watch's own visit asks for the login, so the hourly watch could never raise it.",
+      "results": [
+        "A shell reaching the Mac mini over SSH gets the GitHub login",
+        "A Supabase command sent from the Pi comes back with a signed-in answer",
+        "The hourly watch reads login ok while the login works, and one short failure raises nothing",
+        "launchd keeps the runner running"
+      ],
+      "undo": "Once the files are back, run the Mac runner's installer from the checkout, which restarts the runner.",
+      "began": "2026-12-27",
+      "until": "2027-01-03",
+      "state": "proving"
     }
   },
   "use": {
@@ -442,6 +475,24 @@
       "why": "Morning Reports failed at 8:08 AM on December 26 and reached the page at 12:49 PM, by the daily look, not by a report. The nightly review's report was refused. A routine that never reported is watched by nothing. Raise each expected routine with no report by its due time, and let the review write.",
       "on": "2026-12-27",
       "tries": 1
+    },
+    "baytown-emails/stuck": {
+      "state": "built",
+      "box": "Stuck Sends. A send cut off midway stays claimed. It is never retried or raised, so the customer goes without the email.",
+      "why": "A send cut off midway was never tried again or raised, so a customer went without the email. After ten minutes the sweep now hands a receipt or reminder back for another try, with no second copy. An email with a discount code counts as given up instead, which opens a ticket.",
+      "on": "2026-12-27",
+      "change": "cut-off-sends",
+      "shows": "The answer each scheduled sweep leaves in the database's call log now holds a count of cut-off sends, retried and raised. The first sweeps after 1:50 AM on December 27 show it with none found. A real one leaves a log row marked cut off midway, then sent or given up.",
+      "ready": "2026-12-27"
+    },
+    "mac-cli-runner/login": {
+      "state": "built",
+      "box": "Login Failure Alarm. A GitHub login that keeps failing opens a ticket, or remote jobs fail with nobody told why.",
+      "why": "Each new failure started the hour's wait over, and the hourly watch's own visit asks for the login, so a login that kept failing never opened a ticket. The runner now keeps the time of the first failure since the login last worked, so the watch raises it within two hours.",
+      "on": "2026-12-27",
+      "change": "login-failing-since",
+      "shows": "After two real login failures with no success between them, the runner's record keeps the time of the first one. When they last over an hour, the watch's row in the run ledger for the login reads attention and a ticket opens. The runner's log on the Mac names each failure.",
+      "ready": "2026-12-30"
     }
   }
 }
