@@ -67,6 +67,9 @@ RUNS = BASE + "/runs-held.json"
 ANSWERS_LOCK = HOME + "/routine-logs/alert-answers.lock"
 # A run report's `by` is its next run's end plus this, and the reports are read again at most this often while one is due.
 RUN_SLACK = datetime.timedelta(hours=1)
+# The routines off this machine, each with the hours it may go between runs. Every one there with a max_age_hours is a
+# run that reports itself to the Systems Index.
+OFFBOX = HOME + "/offbox-watch/offbox.json"
 RUNS_GAP = datetime.timedelta(minutes=15)
 ROUTINE = "routine-"
 # A routine still not working this long after the owner answered its alert is put to them again.
@@ -245,6 +248,28 @@ def told(routines, reports, now):
     return clear, silent, failed
 
 
+def never_reported(reports, state, now):
+    """{id: alert} for each routine meant to report its runs that has never reported one, once it has been expected for
+    longer than it may go between runs. When each was first seen missing is kept in state."""
+    entries = read(OFFBOX)
+    meant = {entry["id"]: entry["max_age_hours"] for entry in entries if isinstance(entry, dict) and entry.get("id")
+             and entry.get("how") == "note" and entry.get("max_age_hours")} if isinstance(entries, list) else {}
+    seen = {ident: when for ident, when in (state.get("unreported") or {}).items() if ident in meant and ident not in reports}
+    silent = {}
+    for ident, hours in meant.items():
+        if ident in reports:
+            continue
+        seen.setdefault(ident, now.strftime("%Y-%m-%dT%H:%M:%SZ"))
+        first = moment(seen[ident])
+        if first and now - first > datetime.timedelta(hours=hours):
+            name = ident.replace("-", " ").title().replace("Srm", "SRM")
+            silent[ident] = {"title": name + " has never reported a run",
+                             "issue": "It should tell the Systems Index how each run went, and no report has come in from it "
+                                      "since %s." % first.astimezone(CENTRAL).strftime("%-I:%M %p on %A, %B %-d")}
+    state["unreported"] = seen
+    return silent
+
+
 def questioned(held):
     """The owner's own words when they answered this ask with nothing but a question, such as "What?": the alert was
     not plain enough to act on, so it is worded again and asked again rather than sent off as a fix."""
@@ -278,7 +303,9 @@ def live_pass(state, now):
     if not given["door"]["read"]:
         raise Failed("the Failure Door tickets could not be read")
     held, verdicts = read(HELD), state.get("verdicts") or {}
-    clear, silent, found = told(given["routines"], read(RUNS), now)
+    reports = read(RUNS)
+    clear, silent, found = told(given["routines"], reports, now)
+    silent.update(never_reported(reports, state, now))
     over = clear | set(silent) | {routine["id"] for routine in found.values()}
     stalls = facts([STALLS, "facts"], 120)
     want = dict(stalls["alerts"])
