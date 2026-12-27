@@ -73,11 +73,30 @@ def keep_heads(cwd, known, branches):
         handle.write("".join("%s\t%s\n" % row for row in rows))
 
 
-def deleted_at(cwd, name, sha, known, live):
+def holds_nothing_beyond(cwd, sha, gone, main):
+    """True when every commit sha has that main lacks is in gone, as the same commit or the same change under
+    another hash. A rebase onto a newer main rewrites each commit's hash and keeps its patch, so ancestry alone
+    would read the copy as new work and push a deleted branch back. False when gone is not on this disk."""
+    if not subprocess.run(["git", "-C", cwd, "merge-base", "--is-ancestor", sha, gone],
+                          capture_output=True).returncode:
+        return True
+    cherry = subprocess.run(["git", "-C", cwd, "cherry", gone, sha, main], capture_output=True, text=True)
+    rows = cherry.stdout.splitlines()
+    return cherry.returncode == 0 and bool(rows) and not any(row.startswith("+") for row in rows)
+
+
+def fetched_only(cwd, name):
+    """True when every move this branch ever made was a fetch storing origin's commit into it, as
+    `git fetch origin pull/37/head:pr37` does. Such a branch is a read-only copy of something origin already
+    holds, so pushing it would only put a new branch on origin. A branch with no reflog is never called one."""
+    rows = git(cwd, "reflog", "show", "--format=%gs", "refs/heads/" + name, "--", check=False).splitlines()
+    return bool(rows) and all(row.startswith("fetch") for row in rows)
+
+
+def deleted_at(cwd, name, sha, known, live, main="origin/main"):
     """The head origin had when it deleted this branch or the rescue name a push of it would land under, when this
     checkout holds nothing beyond it, else None. origin keeps `main`, so only the rescue name can say it went up."""
     for ref in (name, "rescue/" + sha[:7]):
-        if (gone := known.get(ref)) and ref not in live and not subprocess.run(
-                ["git", "-C", cwd, "merge-base", "--is-ancestor", sha, gone], capture_output=True).returncode:
+        if (gone := known.get(ref)) and ref not in live and holds_nothing_beyond(cwd, sha, gone, main):
             return gone
     return None
