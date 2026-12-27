@@ -509,7 +509,7 @@
     "locust/nightly": {
       "state": "returned",
       "box": "Handover Fix. The review counts what each routine hands over but changes none, so Claude reads what the PC could.",
-      "why": "It has to be built. The costliest routine left 8.1 million characters of long reading on Claude in a week, and the last verdict judged about 1% of it and changed nothing. A ticket is building the grouped question now. Once that lands, record it built; do not build a second one.",
+      "why": "Turning it down was wrong: the costliest routine left 8.1 million characters on Claude in a week. The nightly review now asks about the files read most, built and installed on December 27 after its last run. Build nothing more. Record it built, to be read from December 28.",
       "on": "2026-12-27",
       "tries": 1,
       "must": true
