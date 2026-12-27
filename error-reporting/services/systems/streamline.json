@@ -254,6 +254,23 @@
       "began": "2026-12-27",
       "until": "2026-12-31",
       "state": "proving"
+    },
+    "handover-read-groups-record": {
+      "systems": [
+        "locust"
+      ],
+      "does": "Records a loop already built, so a second reader can rule on it. The nightly review now asks about the files the costliest routine reads most, in place of its three largest single reads. Nothing was edited for this record.",
+      "results": [
+        "Handed over reading comes back as notes, and a read that cannot start in time returns its text",
+        "The review names each night the routine that left the most long reading on Claude",
+        "A night with no verdict on that routine raises attention",
+        "More than one failed read a day opens a ticket",
+        "The share of handed work the PC finishes is counted each day"
+      ],
+      "undo": "This copy is from after the build, so putting it back changes nothing. To take the loop out, revert pull request 619 and run the file installer on the brain.",
+      "began": "2026-12-27",
+      "until": "2027-01-03",
+      "state": "proving"
     }
   },
   "use": {
@@ -507,12 +524,15 @@
       "ready": "2026-12-30"
     },
     "locust/nightly": {
-      "state": "returned",
+      "state": "built",
       "box": "Handover Fix. The review counts what each routine hands over but changes none, so Claude reads what the PC could.",
-      "why": "Turning it down was wrong: the costliest routine left 8.1 million characters on Claude in a week. The nightly review now asks about the files read most, built and installed on December 27 after its last run. Build nothing more. Record it built, to be read from December 28.",
+      "why": "The review ruled on three single reads, about 1% of what a routine reads, so its verdict changed nothing. It now groups the long reads by the file they open. It needs a verdict on each of the three largest groups: a changed prompt sentence, a ticket, or why Claude has to read it.",
       "on": "2026-12-27",
       "tries": 1,
-      "must": true
+      "must": true,
+      "change": "handover-read-groups-record",
+      "shows": "The facts of the nightly review on December 27 at 8:05 PM list three groups of reads, each with its share. Its recap in the history kept on the brain has a HANDOVER line. That line names a prompt sentence it changed or a ticket it filed for at least one group. Ticket 10275 waits for the same proof.",
+      "ready": "2026-12-28"
     }
   }
 }
