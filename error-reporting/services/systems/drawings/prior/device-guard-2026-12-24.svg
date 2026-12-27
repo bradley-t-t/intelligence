@@ -23,8 +23,8 @@
 <path d="M571.0 385.0L571.0 462.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
 <path d="M571.0 602.0L571.0 630.0Q571.0 644.0 557.0 644.0L236.0 644.0Q222.0 644.0 222.0 658.0L222.0 674.0" style="fill:none;stroke:var(--bad);stroke-width:10" marker-end="url(#device-guard-2026-12-24-flow-bad)"/>
 <path d="M571.0 602.0L571.0 630.0Q571.0 644.0 557.0 644.0L236.0 644.0Q222.0 644.0 222.0 658.0L222.0 674.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
-<path d="M194.0 868.0L194.0 948.0" style="fill:none;stroke:var(--good);stroke-width:10" marker-end="url(#device-guard-2026-12-24-flow-good)"/>
-<path d="M194.0 868.0L194.0 948.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
+<path d="M194.0 868.0L194.0 940.0" style="fill:none;stroke:var(--good);stroke-width:10" marker-end="url(#device-guard-2026-12-24-flow-good)"/>
+<path d="M194.0 868.0L194.0 940.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
 <path d="M184.0 602.0L184.0 674.0" style="fill:none;stroke:var(--bad);stroke-width:10" marker-end="url(#device-guard-2026-12-24-flow-bad)"/>
 <path d="M184.0 602.0L184.0 674.0" style="fill:none;stroke:var(--label);stroke-width:7"/>
 <rect x="449.0" y="81.0" width="244" height="301" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
@@ -42,12 +42,13 @@
 <text x="88.0" y="776.5" style="font-size:12px;fill:var(--soft)">state.json on the Pi.</text>
 <g transform="translate(87.5 791.5) scale(0.542)" style="fill:none;stroke:var(--bad);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></g>
 <text x="105.0" y="802.0" style="font-size:12px;fill:var(--text);font-weight:600">Keep It Low</text>
-<rect x="72.0" y="963.0" width="244" height="106" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
-<circle cx="97.0" cy="984.0" r="9.0" style="fill:var(--good)"/><g transform="translate(91.8 978.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
-<text x="113.0" y="987.9" style="font-size:11px;fill:var(--good);font-weight:600">Takes From the Stock</text>
-<text x="88.0" y="1014.0" style="font-size:14px;fill:var(--text);font-weight:600">Closed Findings</text>
-<text x="88.0" y="1034.0" style="font-size:12px;fill:var(--soft)">The condition cleared, or the owner</text>
-<text x="88.0" y="1050.5" style="font-size:12px;fill:var(--soft)">accepted it.</text>
+<rect x="72.0" y="955.0" width="244" height="122" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
+<circle cx="97.0" cy="976.0" r="9.0" style="fill:var(--good)"/><g transform="translate(91.8 970.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
+<text x="113.0" y="979.9" style="font-size:11px;fill:var(--good);font-weight:600">Takes From the Stock</text>
+<text x="88.0" y="1006.0" style="font-size:14px;fill:var(--text);font-weight:600">Closed Findings</text>
+<text x="88.0" y="1026.0" style="font-size:12px;fill:var(--soft)">The condition cleared, the</text>
+<text x="88.0" y="1042.5" style="font-size:12px;fill:var(--soft)">owner accepted it, or a reviewer</text>
+<text x="88.0" y="1059.0" style="font-size:12px;fill:var(--soft)">named it as safe.</text>
 <rect x="423.0" y="716.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
 <circle cx="448.0" cy="737.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(442.8 731.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
 <text x="464.0" y="740.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 1 · A Feedback Loop</text>
@@ -120,7 +121,7 @@
 <text x="840.4" y="364.0" style="font-size:12px;fill:var(--soft)">hands each new one to a ticket.</text>
 <rect x="364.1" y="635.0" width="64.9" height="18" rx="6" style="fill:var(--label)"/><text x="396.5" y="648.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Yes, adds</text>
 <rect x="408.0" y="385.0" width="77.1" height="18" rx="6" style="fill:var(--label)"/><text x="446.6" y="398.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">No, refuses</text>
-<rect x="205.0" y="897.6" width="46.6" height="18" rx="6" style="fill:var(--label)"/><text x="228.3" y="910.6" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Closes</text>
+<rect x="205.0" y="894.3" width="46.6" height="18" rx="6" style="fill:var(--label)"/><text x="228.3" y="907.3" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Closes</text>
 <rect x="7.0" y="903.3" width="77.1" height="18" rx="6" style="fill:var(--label)"/><text x="45.5" y="916.3" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Are counted</text>
 <rect x="362.2" y="1219.0" width="40.5" height="18" rx="6" style="fill:var(--label)"/><text x="382.5" y="1232.0" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Warns</text>
 <rect x="582.0" y="1106.3" width="95.4" height="18" rx="6" style="fill:var(--label)"/><text x="629.7" y="1119.3" text-anchor="middle" style="font-size:11.5px;fill:var(--text);font-weight:500">Asks the owner</text>
