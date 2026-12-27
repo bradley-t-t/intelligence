@@ -9,7 +9,7 @@ import sys
 import time
 
 from ShipJanitorGitService import git, landed, ours, unpushed
-from ShipJanitorHeadsService import deleted_at, keep_heads, known_heads, origin_heads
+from ShipJanitorHeadsService import deleted_at, fetched_only, keep_heads, known_heads, origin_heads
 from ShipJanitorReportService import DAY, DRY, PUSH_ONLY, ROOT, ROOTS, report
 from ShipJanitorRescueService import dropped, lost_record, push, rescue_lost
 
@@ -133,10 +133,14 @@ def tend(cwd, busy):
             continue
         # A branch origin deleted is not pushed back while this holds nothing beyond origin's old head:
         # whoever deleted it had that work in front of them, so it is named under "kept" instead.
-        gone = deleted_at(cwd, name, sha, known, live)
+        gone = deleted_at(cwd, name, sha, known, live, main)
         if gone:
             report["kept"].append("%s: %s not pushed back, since origin deleted it at %s and this checkout holds "
                                   "nothing beyond that" % (cwd, name, gone[:7]))
+            continue
+        if fetched_only(cwd, name):
+            report["kept"].append("%s: %s not pushed, since only fetches from origin ever moved it, so origin "
+                                  "already holds its commits" % (cwd, name))
             continue
         push(cwd, name, sha)
     if not DRY:
