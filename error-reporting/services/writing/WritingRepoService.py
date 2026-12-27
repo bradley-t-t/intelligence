@@ -1,11 +1,9 @@
-"""Helpers for writing-pass.py, which loads this file by path (installed as ~/bin/_lib.py).
-Each one is a contract the writing pass and its hooks must answer the same way."""
+"""Repository helpers for WritingScoreService.py, which loads this file by path (installed as
+~/bin/WritingRepoService.py)."""
 
-import contextlib
 import copy
 import json
 import os
-import shlex
 import subprocess
 from pathlib import Path
 
@@ -45,18 +43,6 @@ def owned_prefixes():
 
 # A directory with a VENDOR.txt is someone else's code, copied in, so no pass touches its subtree.
 VENDOR_MARKER = "VENDOR.txt"
-
-
-def shell_tokens(command):
-    """The command's tokens, tolerating a quote the shell would reject. A stray apostrophe in a commit
-    message must not stop the walk, or the guard refuses a landing in a repo it never checked."""
-    try:
-        return shlex.split(command)
-    except ValueError:
-        try:
-            return [t.strip("\"'") for t in shlex.split(command, posix=False)]
-        except ValueError:
-            return command.split()
 
 
 def state_root():
@@ -118,16 +104,6 @@ def load_state(state_dir, slug, empty):
         return copy.deepcopy(empty)
 
 
-@contextlib.contextmanager
-def file_lock(path):
-    """Held over the read, the change and the write of one state file, across processes."""
-    import fcntl
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    with open(str(path) + ".lock", "a") as handle:
-        fcntl.flock(handle, fcntl.LOCK_EX)
-        yield
-
-
 def save_state(state_dir, slug, state):
     state_dir = Path(state_dir)
     state_dir.mkdir(parents=True, exist_ok=True)
@@ -155,67 +131,3 @@ def vendored_roots(paths):
 
 def is_vendored(path, roots):
     return any(root == path or root in path.parents for root in roots)
-
-
-def landing(command, base, edit_verbs=False):
-    """Returns (verb, directory, arguments) for `git commit`, `gh pr create` (and `gh pr edit` with
-    edit_verbs), else None. Follows `cd` and `git -C` so the directory is the one the command lands in."""
-    tokens = shell_tokens(command)
-
-    cwd = Path(base)
-    for i, token in enumerate(tokens):
-        head = Path(token).name
-        rest = tokens[i + 1:i + 3]
-        if head == "cd" and rest[:1]:
-            target = Path(rest[0]).expanduser()
-            cwd = target if target.is_absolute() else cwd / target
-        elif head == "git":
-            # `-C` rebinds the directory for this invocation only, but it is
-            # the directory the commit lands in, so it wins for this walk.
-            args = tokens[i + 1:]
-            at = cwd
-            while args[:1] == ["-C"] and len(args) > 1:
-                target = Path(args[1]).expanduser()
-                at = target if target.is_absolute() else at / target
-                args = args[2:]
-            if args[:1] == ["commit"]:
-                return "commit", at, args
-        elif head == "gh" and (rest == ["pr", "create"]
-                               or (edit_verbs and rest == ["pr", "edit"])):
-            return "pr", cwd, tokens[i + 3:]
-    return None
-
-
-def landing_cwd(command, base, edit_verbs=False):
-    """The directory a commit or PR-open in `command` would run in, or None."""
-    found = landing(command, base, edit_verbs)
-    return found[1] if found else None
-
-
-def read_transcript(path):
-    """The rows of a session transcript, or [] when it cannot be read."""
-    try:
-        return [json.loads(line) for line in open(path, errors="ignore")
-                if line.strip()]
-    except Exception:
-        return []
-
-
-def final_reply(rows):
-    """The text of the last assistant turn, and whether that turn used tools."""
-    text, used_tool = [], False
-    for row in reversed(rows):
-        if row.get("type") == "user":
-            break
-        if row.get("type") != "assistant":
-            continue
-        content = (row.get("message") or {}).get("content")
-        if not isinstance(content, list):
-            continue
-        for block in content:
-            if block.get("type") == "tool_use":
-                used_tool = True
-            elif block.get("type") == "text":
-                text.append(block.get("text", ""))
-    return "\n".join(reversed(text)), used_tool
-
