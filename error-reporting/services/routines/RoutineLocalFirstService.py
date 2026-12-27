@@ -61,6 +61,8 @@ LOCAL_MAY_CLOSE = ("ok", "nothing")
 # A small model often sets the line it was told to print in bold or code; the marks are taken off so the
 # job's own scripts read it as the plain line they expect.
 DRESSED = re.compile(r"^[ \t>*_`]*((?:ROUTINE-STATUS|LOCAL-NEEDS-HELP):.*?)[*_` \t]*$", re.M)
+# The run script's deadlines in a prompt's first line, which count the room left for Claude after the local try.
+DEADLINES = re.compile(r"(KILLED AT |RETURNS BY )\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?Z")
 STAMP = re.compile(r"\[(?:SCHEDULED TASK|ROUTINE REPAIR) ([\w-]+)\]|<scheduled-task name=\"([\w-]+)\"")
 
 ENDING = """
@@ -73,7 +75,8 @@ over if you stop, so stopping costs little and a wrong result costs a lot.
   line of your final message: LOCAL-NEEDS-HELP: <one sentence saying what you could not do>
 - Before you stop that way, leave nothing half done, or name what is half done in that sentence.
 - You have until %s UTC; read the time with `date -u`. Stop with LOCAL-NEEDS-HELP before then if the
-  work will not be done in time.
+  work will not be done in time. Every helper agent you start returns by then too, and you never wait past it
+  for one: a later time in an earlier line is the whole run's, which Claude finishes after you.
 - You may only finish a run that found nothing for a person to do. The moment the run is heading for a
   verdict that asks the owner to act or to choose, stop with LOCAL-NEEDS-HELP and say what you found:
   Claude reaches that verdict, and a report you write toward it is thrown away.
@@ -178,6 +181,17 @@ def with_model(args, model_id):
     return out
 
 
+def own_clock(prompt, seconds):
+    """The prompt with the run's deadlines put at the local try's own end. Left at the run's, which add the hours
+    kept for Claude, a try gave its helpers until then, waited on them, and ran out of its own time."""
+    end = time.time() + seconds
+    back = end - min(600, seconds // 6)
+    stamp = lambda at: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(at))
+    head, rest = prompt[:600], prompt[600:]
+    head = DEADLINES.sub(lambda m: m.group(1) + stamp(end if m.group(1).startswith("KILLED") else back), head)
+    return head + rest
+
+
 def run(command, prompt, env, seconds=None, capture=False):
     """(exit code, output, ran out of time)."""
     global child
@@ -276,7 +290,8 @@ def main():
     env["ROUTINE_DEADLINE_EPOCH"] = str(int(time.time() + seconds))
     until = time.strftime("%H:%M", time.gmtime(time.time() + seconds - 60))
     try:
-        code, out, late = run([real] + with_model(args, model.id), prompt + ENDING % until, env, seconds, True)
+        code, out, late = run([real] + with_model(args, model.id), own_clock(prompt, seconds) + ENDING % until, env,
+                              seconds, True)
     finally:
         model.close()
         os.close(held)
