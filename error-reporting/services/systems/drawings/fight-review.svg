@@ -43,8 +43,9 @@
 <circle cx="301.0" cy="510.0" r="9.0" style="fill:var(--good)"/><g transform="translate(295.8 504.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
 <text x="317.0" y="513.9" style="font-size:11px;fill:var(--good);font-weight:600">Step 3 · Takes From the Stock</text>
 <text x="292.0" y="540.0" style="font-size:14px;fill:var(--text);font-weight:600">Review Server</text>
-<text x="292.0" y="560.0" style="font-size:12px;fill:var(--soft)">Each second it reads the logs and</text>
-<text x="292.0" y="576.5" style="font-size:12px;fill:var(--soft)">pushes the fight list to the page.</text>
+<text x="292.0" y="560.0" style="font-size:12px;fill:var(--soft)">Each second it checks the logs, and</text>
+<text x="292.0" y="576.5" style="font-size:12px;fill:var(--soft)">when one changed it pushes the</text>
+<text x="292.0" y="593.0" style="font-size:12px;fill:var(--soft)">fight list to the page.</text>
 <rect x="276.0" y="1025.0" width="244" height="106" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
 <circle cx="301.0" cy="1046.0" r="9.0" style="fill:var(--good)"/><g transform="translate(295.8 1040.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
 <text x="317.0" y="1049.9" style="font-size:11px;fill:var(--good);font-weight:600">Step 4 · Takes From the Stock</text>
@@ -62,9 +63,9 @@
 <text x="692.4" y="641.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 2 · A Feedback Loop</text>
 <rect x="863.4" y="630.0" width="16" height="16" rx="5" style="fill:none;stroke:var(--soft);stroke-width:1.2"/><g transform="translate(865.9 632.5) scale(0.458)" style="fill:none;stroke:var(--soft);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></g>
 <text x="667.4" y="668.0" style="font-size:14px;fill:var(--text);font-weight:600">Off-Pi Watch</text>
-<text x="667.4" y="688.0" style="font-size:12px;fill:var(--soft)">Every hour the Pi checks the server</text>
-<text x="667.4" y="704.5" style="font-size:12px;fill:var(--soft)">has a process, and opens a ticket</text>
-<text x="667.4" y="721.0" style="font-size:12px;fill:var(--soft)">when it does not.</text>
+<text x="667.4" y="688.0" style="font-size:12px;fill:var(--soft)">While the MacBook is awake, the Pi</text>
+<text x="667.4" y="704.5" style="font-size:12px;fill:var(--soft)">checks hourly that the server runs,</text>
+<text x="667.4" y="721.0" style="font-size:12px;fill:var(--soft)">and opens a ticket when it does not.</text>
 <rect x="669.7" y="75.0" width="244" height="122" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
 <circle cx="694.7" cy="96.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(689.5 90.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
 <text x="710.7" y="99.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 3 · A Feedback Loop</text>
