@@ -196,9 +196,55 @@ def ran_lately(days=RAN_DAYS):
     return names
 
 
+# Steps of a command that only set up the read (a folder change, a clock, git settings, a heading) name no file.
+SETUP_STEP = re.compile(r"^(cd|date|echo|printf|export|git config|set|true|ls)\b")
+FILE_TOKEN = re.compile(r"""(?<![\w=-])((?:~|\.{1,2})?/?[\w.@+-]+(?:/[\w.@*+-]+)*\.[A-Za-z]{1,6})(?![\w/])""")
+# Run stamps in a path: dates, times, ids and worktree numbers, so one file read on many runs is one group.
+RUN_STAMP = re.compile(r"\d{4}-\d{2}-\d{2}(?:[T_ ]\d{2}:?\d{2}(?::?\d{2})?)?|[0-9a-f]{8}-[0-9a-f-]{27}|"
+                       r"(?<![A-Za-z])[0-9a-f]{12,}|\d{3,}")
+
+
+def read_key(command):
+    """The file a long read opens, home path spelled ~/ and run stamps put as *; where it names no file, the
+    first two words of its first step that does more than set up."""
+    folder, first = "", ""
+    for step in re.split(r"\s*(?:&&|\|\||;|\||\n)\s*", command.strip()):
+        step = step.strip("() ")
+        if not step:
+            continue
+        if step.startswith("cd "):
+            folder = step[3:].strip().strip("'\"")
+            continue
+        if SETUP_STEP.match(step):
+            continue
+        first = first or " ".join(step.split()[:2])
+        for token in FILE_TOKEN.findall(step.replace("'", " ").replace('"', " ")):
+            if token.startswith("/dev/") or "://" in token or re.match(r"\.\w", token) or (
+                    "/" not in token and re.search(
+                    r"\.(com|app|net|io|org|dev|website)$", token)):
+                continue
+            if not token.startswith(("/", "~")) and folder:
+                token = folder.rstrip("/") + "/" + token
+            token = re.sub(r"^(/home/sunday|\$HOME)(?=/|$)", "~", token)
+            token = re.sub(r"/\./", "/", token)
+            return RUN_STAMP.sub("*", token)
+    return RUN_STAMP.sub("*", first or " ".join(command.split()[:2]))
+
+
+def read_groups(reads):
+    """A routine's long reads grouped by read_key, most characters first: [(key, characters, reads, example)]."""
+    groups = {}
+    for chars, command in reads:
+        group = groups.setdefault(read_key(command), [0, 0, command])
+        group[0] += chars
+        group[1] += 1
+    return sorted(((k, c, n, e) for k, (c, n, e) in groups.items()), key=lambda g: -g[1])
+
+
 def locust_use(put):
     """What each routine handed to the local model's workers in the last 7 days, and the one asked about tonight:
-    the routine whose turns still took the most long Bash output on Claude, with its three largest commands."""
+    the routine whose turns still took the most long Bash output on Claude, with its three largest groups of reads
+    by the file they open (read_groups)."""
     since = (datetime.datetime.now() - datetime.timedelta(days=7)).strftime("%Y-%m-%d %H:%M")
     used = {}
     for row in [r for path in LOCUST_RUNS for r in records(path)] + mac_locust_rows():
@@ -236,8 +282,10 @@ def locust_use(put):
     long = reads[asked]
     put("- Asked tonight: %s, %dk characters in %d long Bash results; its three largest:" % (
         asked, sum(c for c, _ in long) // 1000, len(long)))
-    for chars, command in long[:3]:
-        put("  - %dk characters: `%s`" % (chars // 1000, " ".join(command.split())[:300].replace("`", "'")))
+    total = sum(c for c, _ in long) or 1
+    for key, chars, count, command in read_groups(long)[:3]:
+        put("  - %s: %dk characters in %d reads, %d%% of the total; for example `%s`" % (
+            key, chars // 1000, count, round(100 * chars / total), " ".join(command.split())[:300].replace("`", "'")))
     copy = mac_prompt(asked)
     if copy:
         put("  - %s is a Mac task; its prompt, read from the Mac mini: %s" % (asked, copy))
