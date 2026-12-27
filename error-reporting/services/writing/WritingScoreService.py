@@ -1,5 +1,4 @@
-"""Scores tracked prose with the vendored detector and says which phrases block, for the writing
-pass and its hooks."""
+"""Scores prose with the vendored detector and says which phrases block, for OwnerWordsService.py."""
 
 import importlib.util
 import json
@@ -9,17 +8,17 @@ from pathlib import Path
 
 
 def _shared():
-    """The shared _lib module, loaded by path: hooks run this from any directory, so it is found
-    beside this file first, then in ~/bin."""
-    here = Path(__file__).resolve().parent / "_lib.py"
-    path = here if here.is_file() else Path.home() / "bin" / "_lib.py"
+    """WritingRepoService.py, loaded by path so this runs from any directory: found beside this
+    file first, then in ~/bin."""
+    here = Path(__file__).resolve().parent / "WritingRepoService.py"
+    path = here if here.is_file() else Path.home() / "bin" / "WritingRepoService.py"
     spec = importlib.util.spec_from_file_location("intelligence_tools_lib", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
-# Fail closed: a missing _lib.py must not crash the hook into silence; main() turns it into a block.
+# Fail closed: a missing WritingRepoService.py leaves _lib unset, and scan() then refuses rather than passing text unread.
 try:
     _lib = _shared()
     _LIB_ERROR = None
@@ -137,7 +136,7 @@ def candidates(root):
         p for p in paths if is_candidate(p, vendored) and (root / p).is_file()
     )
     if len(tracked) > MAX_SCAN_FILES:
-        print(f"writing-pass: {len(tracked)} text files tracked; scoring the first "
+        print(f"WritingScoreService: {len(tracked)} text files tracked; scoring the first "
               f"{MAX_SCAN_FILES}. The rest went unread.", file=sys.stderr)
     return tracked[:MAX_SCAN_FILES]
 
