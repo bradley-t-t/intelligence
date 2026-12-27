@@ -338,6 +338,76 @@
       "starts": "The shared check on each pull request and a hook on new files. On the Pi, a weekly recount, a daily look for stalled runs and an hourly count of the Claude folders. All still point at it.",
       "saw": "The recount of December 23 opened six tickets, all closed. Nine stalled worktrees were ticketed on December 25 and closed. The newest folder count found 0 breaks on three computers.",
       "on": "2026-12-25"
+    },
+    "systems-directory": {
+      "finding": "used",
+      "why": "When systems changed, their charts were changed too, through the skill in chats and the landing check on pull requests.",
+      "starts": "A rule in the owner's instructions and the systems skill, on every computer. The landing check runs on each pull request and Chart Review runs on a timer.",
+      "saw": "The register changed 45 times since December 20. The skill was opened in 47 chats on the Mac mini. The landing check ran and passed on the six newest pull requests.",
+      "on": "2026-12-26"
+    },
+    "device-guard": {
+      "finding": "used",
+      "why": "It ran on time and raised new jobs on the computers, which were then looked at and settled.",
+      "starts": "A timer on the Pi every six hours. It is on and its next run is set.",
+      "saw": "Four runs or more on each full day since December 18. It asked for attention until its open findings were settled on December 26, and its last four runs were clean.",
+      "on": "2026-12-26"
+    },
+    "syntax-providers": {
+      "finding": "used",
+      "why": "It runs every night, and the one time the services had changed it brought Syntax in line and released it.",
+      "starts": "A line on the Pi's schedule at 2:13 AM, which still points at the script.",
+      "saw": "Two releases on December 24 matched what the services accept. The nightly runs of December 25 and 26 ended well with nothing to change. No later change to those settings was made by hand.",
+      "on": "2026-12-26"
+    },
+    "onetickbot-update": {
+      "finding": "used",
+      "why": "The newest game client reached main, the MacBook and the PC, and the launcher on the MacBook still picks it up.",
+      "starts": "A line on the Pi's schedule every three minutes, with a look at both computers each hour.",
+      "saw": "It landed version 1.13.10 on December 9. The file on the MacBook is the one the Pi built, and the hourly look at the PC found its copy in place.",
+      "on": "2026-12-26"
+    },
+    "design-upkeep": {
+      "finding": "used",
+      "why": "It ran every morning and either changed nothing or had its change judged.",
+      "starts": "A line on the Pi's schedule at 4:30 AM, which still points at the script.",
+      "saw": "Its history has a line for each day from December 13 to 26. One change passed the judge, four were refused, and on one day the judge gave no answer in time.",
+      "on": "2026-12-26"
+    },
+    "client-billing-monitor": {
+      "finding": "used",
+      "why": "It found a late bill, emailed the owner three times, and has asked for a decision each morning since.",
+      "starts": "A line on the Pi's schedule at 8 AM, which still points at the script.",
+      "saw": "A run each morning through December 26, each reading six clients. Two problems first seen on December 20 are still open, and a ticket holds them.",
+      "on": "2026-12-26"
+    },
+    "client-work": {
+      "finding": "used",
+      "why": "It ran every morning, read each source and delivered the list of open work.",
+      "starts": "The 6 AM business reports run on the Pi starts it, and a catch-up looks every 15 minutes during the day.",
+      "saw": "A run each morning from December 20 to 26, all ending well. The catch-up was last needed on December 21, and it ran then.",
+      "on": "2026-12-26"
+    },
+    "transcripts-sync": {
+      "finding": "used",
+      "why": "Every chat on the Mac mini is in the index up to its last words, and Sunday searches it.",
+      "starts": "A timer on the Pi every five minutes.",
+      "saw": "All 260 chats on the Mac mini were compared with the index. Only empty chats and notes that a chat was stopped were left out, as meant. Both Macs were read minutes before this look.",
+      "on": "2026-12-26"
+    },
+    "pi-tailnet": {
+      "finding": "used",
+      "why": "It checks every three minutes, and found the tailnet up each time since December 18, so there was nothing to repair.",
+      "starts": "A timer on the Pi, which is on and points at the script.",
+      "saw": "More than 4,000 checks in the run record since December 18, the newest minutes before this look, and all ended well.",
+      "on": "2026-12-26"
+    },
+    "live-chat": {
+      "finding": "used",
+      "why": "It answers when a visitor writes, and the site shows the chat because the Pi says it is there.",
+      "starts": "The chat on the site calls a service on the Pi. The service is running and the site reports it as up.",
+      "saw": "Eight chats since September 13. The newest, on December 25, was answered in about four seconds. The site's checks reached the Pi all day.",
+      "on": "2026-12-26"
     }
   },
   "loops": {
