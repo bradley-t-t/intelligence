@@ -186,8 +186,11 @@ def login_record() -> dict:
 
 
 def note_login(outcome: str) -> None:
-    """Keeps when the GitHub login was last lent and last refused, for the hourly watch."""
+    """Keeps when the GitHub login was last lent and when it began to fail, for the hourly watch."""
     record = login_record()
+    # Every shell asks for the login, the watch's own too, so a later failure must not start the hour again.
+    if outcome == "last_failure" and record.get("last_failure", 0) > record.get("last_success", 0):
+        return
     record[outcome] = time.time()
     try:
         atomic_write(GITHUB_STATE, record)
