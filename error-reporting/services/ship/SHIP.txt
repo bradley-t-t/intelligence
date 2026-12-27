@@ -43,6 +43,12 @@ gh run view <id> --json conclusion --jq .conclusion            # must print succ
 
 `ci.yml` is on every repo but it is not the whole gate on all of them: a pull request here carries CI, Python, Routines and Systems, four runs on one head, and a run that watches the `ci.yml` id alone merges while another is still going or already red. So list the head's runs again without `--workflow`, `--json databaseId,name`, and watch every id it returns before step 6.
 
+When `gh run list`, `watch` or `view`, or a REST `check-runs` read, answers HTTP 403 `API rate limit exceeded` while `gh api rate_limit` still shows core calls left, it is GitHub's Actions limit and it outlasts the run. GraphQL still answers, so read the runs there: this one command waits on every run of one event on one commit, here `pull_request` on `git rev-parse HEAD`, and prints `success`, `failure` with the ids that are not green, or `not finished` after ten minutes. Send it in the background and wait on its completion notice; to wait longer raise the count, never the pause, because the wait guard refuses a pause over 5 seconds and any `until` or `while` form of it. `gh pr checks <n> --watch` still works too, but it stays a view and not the proof.
+
+```bash
+for i in $(seq 1 120); do r=$(gh api graphql -f query='query($o:String!,$r:String!,$s:GitObjectID!){repository(owner:$o,name:$r){object(oid:$s){... on Commit{checkSuites(first:50){nodes{status conclusion workflowRun{databaseId event}}}}}}}' -f o=<owner> -f r=<repo> -f s=<sha> --jq '[.data.repository.object.checkSuites.nodes[] | select(.workflowRun.event == "pull_request")] | if length == 0 or any(.[]; .status != "COMPLETED") then "pending" elif all(.[]; .conclusion == "SUCCESS" or .conclusion == "SKIPPED" or .conclusion == "NEUTRAL") then "success" else "failure \(map(select(.conclusion != "SUCCESS") | .workflowRun.databaseId))" end'); [ "$r" = pending ] || { echo "$r"; [ "$r" = success ]; exit; }; sleep 5; done; echo 'not finished'; exit 1
+```
+
 Nothing listed a minute after the push is usually a head that cannot merge rather than a lag: read `gh pr view <n> --json mergeable,mergeStateStatus` and rebase a `CONFLICTING` head on `origin/main`. Close and reopen only when a minute still lists no run; reopening a listed run cancels it. A failure is work to do: read `gh run view <id> --log-failed`, fix the cause in the branch, push again. Never merge past a red check and never edit the workflow to make it pass. A check you add that builds the rows it feeds a module encodes the same assumption as the code, so the two agreeing proves nothing: build the fixture out of what the real reader returns, or run the module against the live data, before calling it proved.
 
 **6. Squash merge.** `gh pr merge <n> --squash --delete-branch`. If it is refused as behind, `gh pr update-branch <n>`, then wait for `check` again, because the tree that passed is not the tree that would land.
@@ -56,6 +62,8 @@ gh pr view <n> --json mergeCommit --jq .mergeCommit.oid          # <sha>
 gh run list --commit <sha> --event push --json databaseId        # <id>
 gh run watch <id> --exit-status
 ```
+
+When those calls answer 403 `API rate limit exceeded` the same way, run step 5's GraphQL wait with the merge commit as `<sha>` and `push` in place of `pull_request`; `success` there is the same green.
 
 Green means it is live. A repo that deploys nowhere passes at once, and `main` moving is its whole release. A repo that *does* serve a site but records no deployment on GitHub passes at once too, which proves nothing: there Ship Watch loads the repo's website field directly after the green run - unless `sites.ignore_hosts` in `jobs.json` says that host is not ours, or another repo already records deployments for it and files one `tooling` ticket when it does not answer, so check that ticket before calling such a release proved. Where `github.elsewhere` names a build repository, Ship Watch loads nothing for that repo, because the address a visitor uses answers from the build repository's own deploy and would load green off the build before this one: such a release is proved only once step 9 has gone through and the live reading names the merge commit - for `TaylorURL/tiretracker` that reading is `curl -s https://www.tiretracker.app/api/version`.
 
