@@ -476,15 +476,6 @@
       "on": "2026-12-27",
       "tries": 1
     },
-    "baytown-emails/stuck": {
-      "state": "built",
-      "box": "Stuck Sends. A send cut off midway stays claimed. It is never retried or raised, so the customer goes without the email.",
-      "why": "A send cut off midway was never tried again or raised, so a customer went without the email. After ten minutes the sweep now hands a receipt or reminder back for another try, with no second copy. An email with a discount code counts as given up instead, which opens a ticket.",
-      "on": "2026-12-27",
-      "change": "cut-off-sends",
-      "shows": "The answer each scheduled sweep leaves in the database's call log now holds a count of cut-off sends, retried and raised. The first sweeps after 1:50 AM on December 27 show it with none found. A real one leaves a log row marked cut off midway, then sent or given up.",
-      "ready": "2026-12-27"
-    },
     "mac-cli-runner/login": {
       "state": "built",
       "box": "Login Failure Alarm. A GitHub login that keeps failing opens a ticket, or remote jobs fail with nobody told why.",

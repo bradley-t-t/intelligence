@@ -5419,7 +5419,7 @@
           ["page", "Success Page\nWhen a buyer comes back from paying,\nit saves the order and sends its\nconfirmation at once.", 1, 1],
           ["signup", "Sign-Up Code\nIt mails a new visitor a\none-time code. A failed\nsend withdraws the code.", 2, 0],
           ["limits", "Sign-Up Limits\nIt refuses an address that cannot get mail, and too many sign-ups from one connection or in one hour.", 3, 0, "gate"],
-          ["stuck", "Stuck Sends\nA send cut off midway stays claimed. It is never retried or raised, so the customer goes without the email.", 3, 3, "miss"]
+          ["stuck", "Stuck Sends\nA send cut off midway is tried again after ten minutes. One with a discount code counts as given up.", 3, 3, "check"]
         ],
         "edges": [
           ["buy", "due", "Adds"],
@@ -5435,10 +5435,46 @@
           ["signup", "sent", "Sends"],
           ["hours", "sweep>sent", "Holds", "info"],
           ["limits", "due>signup", "Refuses", "info"],
-          ["stuck", "sweep", "Never retries a cut-off send", "miss"]
+          ["sweep", "stuck", "Leaves a claim", "info"],
+          ["stuck", "sweep", "Hands back", "info"]
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-27T01:50",
+          "why": "A send cut off midway now goes back for another try, because it used to stay marked as being sent and nobody was told, so the customer still gets the email.",
+          "nodes": [
+            ["buy", "Checkouts, Orders and Sign-Ups\nA customer signs up, starts a checkout, pays or has not been back.", 0, 2],
+            ["due", "Due Emails\nThey are confirmations, reminders\nand offers owed and not sent.", 1, 2, "stock"],
+            ["sweep", "Email Sweep\nEvery 30 seconds it settles\ncheckouts and confirms\norders. Every 15 minutes it\nsends the other emails.", 2, 3],
+            ["sent", "Sent Emails\nThe mail service has accepted the\nemail, and the log marks it sent.", 2, 1],
+            ["hours", "Track Hours\nA reminder or offer goes out only\nin the hours the track's clock allows,\nspaced for the mail service's limit.", 2, 2, "gate"],
+            ["code", "Withdrawn Codes\nA promo code nobody\nreceived is withdrawn, so\na retry makes a fresh one.", 0, 0, "check"],
+            ["watch", "Job Watch\nEvery hour it opens a ticket\nfor a database job whose\nlast 3 runs or calls failed.", 0, 3, "check", "error-tickets"],
+            ["retry", "Three Tries\nA send that fails is tried again on\nlater sweeps, up to 3 tries in all.", 0, 0, "check"],
+            ["givenup", "Given-Up Emails\nAn email dropped after 3 tries in the\nlast 3 days is the sweep's error, so\nJob Watch opens a ticket.", 0, 0, "check"],
+            ["page", "Success Page\nWhen a buyer comes back from paying,\nit saves the order and sends its\nconfirmation at once.", 1, 1],
+            ["signup", "Sign-Up Code\nIt mails a new visitor a\none-time code. A failed\nsend withdraws the code.", 2, 0],
+            ["limits", "Sign-Up Limits\nIt refuses an address that cannot get mail, and too many sign-ups from one connection or in one hour.", 3, 0, "gate"],
+            ["stuck", "Stuck Sends\nA send cut off midway stays claimed. It is never retried or raised, so the customer goes without the email.", 3, 3, "miss"]
+          ],
+          "edges": [
+            ["buy", "due", "Adds"],
+            ["due", "sweep", "Is swept"],
+            ["sweep", "sent", "Sends"],
+            ["code", "sweep", "Withdraws", "info"],
+            ["sweep", "watch", "Fails", "info"],
+            ["retry", "sweep", "Retries", "info"],
+            ["givenup", "watch", "Reports an error", "info"],
+            ["due", "page", "Is confirmed"],
+            ["page", "sent", "Sends"],
+            ["due", "signup", "Is mailed at once"],
+            ["signup", "sent", "Sends"],
+            ["hours", "sweep>sent", "Holds", "info"],
+            ["limits", "due>signup", "Refuses", "info"],
+            ["stuck", "sweep", "Never retries a cut-off send", "miss"]
+          ]
+        },
         {
           "until": "2026-12-27T00:37",
           "why": "A sign-up is refused when its address cannot get mail or too many come at once, because each one sends an email and a code, so codes are not handed out in bulk.",
@@ -5496,31 +5532,6 @@
             ["givenup", "watch", "Reports an error", "info"],
             ["due", "page", "Is confirmed"],
             ["page", "sent", "Sends"]
-          ]
-        },
-        {
-          "until": "2026-12-11T21:50",
-          "why": "Added the success page, which sends most order confirmations at once; the sweep confirms only the orders it missed.",
-          "nodes": [
-            ["buy", "Checkouts and Orders\nA customer starts a checkout,\npays or has not been back.", 0, 1],
-            ["due", "Due Emails\nThey are confirmations, reminders\nand offers owed and not sent.", 1, 1, "stock"],
-            ["sweep", "Email Sweep\nEvery 30 seconds it settles open\ncheckouts and confirms new orders,\nand every 15 minutes it sends\nevery other kind.", 2, 1],
-            ["sent", "Sent Emails\nThe customer has the email.", 3, 1],
-            ["hours", "Track Hours\nA reminder or offer goes out only\nin the hours the track's clock allows,\nspaced for the mail service's limit.", 2, 0, "check"],
-            ["code", "Withdrawn Codes\nA promo code nobody\nreceived is withdrawn, so\na retry makes a fresh one.", 3, 0, "check"],
-            ["watch", "Job Watch\nEvery hour it opens a ticket\nfor a database job whose\nlast 3 runs or calls failed.", 2, 2, "check", "error-tickets"],
-            ["retry", "Three Tries\nA send that fails is tried again\non later sweeps, up to 3 times.", 1, 0, "check"],
-            ["givenup", "Given-Up Emails\nAn email dropped after 3\ntries is an error in the\nsweep's answer, so Job\nWatch opens a ticket.", 3, 2, "check"]
-          ],
-          "edges": [
-            ["buy", "due", "Adds"],
-            ["due", "sweep", "Is swept"],
-            ["sweep", "sent", "Sends"],
-            ["hours", "sweep", "Holds", "info"],
-            ["code", "sweep", "Withdraws", "info"],
-            ["sweep", "watch", "Fails", "info"],
-            ["retry", "sweep", "Retries", "info"],
-            ["givenup", "watch", "Reports an error", "info"]
           ]
         }
       ]
