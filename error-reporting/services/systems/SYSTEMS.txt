@@ -44,7 +44,7 @@ Routine Failure Door, Owner Corrections, Skill Lessons and Result Check are off 
 
 Systemizer's own watch, a script on an hourly timer of its own on the Mac mini, starts the upkeep again when two of its hourly looks in a row find it silent for more than two hours.
 
-A run of one can be started by hand, as Index Sync's can: `SystemDrawingService.py upkeep <name>`, in the repository's own folder on the Mac mini. The `mac-systemizer-upkeep` look on the Pi, once an hour, opens a ticket for a default system that has stopped or failed three times in a row, so a Mac mini that cannot start it again is noticed too.
+A run of one can be started by hand, as Index Sync's can: `SystemDrawingService.py upkeep <name>`, in the repository's own folder on the Mac mini. The `mac-systemizer-upkeep` look on the Pi, once an hour, runs Systemizer's upkeep count in the repository's own folder on the Mac mini and opens a ticket for any fault it gives: a timer silent for a day, a job that failed three times in a row, waited over a week or rests after leaving the same work three times, and a loop that is stuck, so a Mac mini that cannot start it again is noticed too.
 
 ## Reading an entry's files
 
