@@ -229,6 +229,22 @@
       "began": "2026-12-27",
       "until": "2027-01-03",
       "state": "proving"
+    },
+    "never-reported-routine-record": {
+      "systems": [
+        "routine-alerts"
+      ],
+      "does": "Records a loop already built, so a second reader can rule on it. A routine off the brain that is meant to report its runs and never has now gets an alert once its longest gap has passed. Nothing was edited for this record.",
+      "results": [
+        "A routine that is not working has an alert on the Alerts page within minutes",
+        "An alert goes once its routine has a clean run or its problem is settled",
+        "A run report that says it failed, or one that is overdue, raises an alert",
+        "A routine that has reported on time is never raised"
+      ],
+      "undo": "This copy is from after the build, so putting it back changes nothing. To take the loop out, revert pull request 616 and run the file installer on the brain.",
+      "began": "2026-12-27",
+      "until": "2026-12-31",
+      "state": "proving"
     }
   },
   "use": {
@@ -463,18 +479,21 @@
       "waits": 1
     },
     "locust/nightly": {
-      "state": "returned",
+      "state": "declined",
       "box": "Handover Fix. The review counts what each routine hands over but changes none, so Claude reads what the PC could.",
-      "why": "The one verdict given changed nothing, and its reason was wrong: that task's prompt is on the always-on Mac and its chats are in the Pi's index. Only the costliest routine is ever asked about. To settle it, skip ones ruled on lately, read app tasks from the Mac, and change one prompt.",
-      "on": "2026-12-25",
+      "why": "The fix has to be made in what the nightly review runs by, which this builder may not change. The review asks about a routine's three largest outputs, about 1% of its long reading. A ticket now holds the exact change: ask about the three files that cost it the most in total.",
+      "on": "2026-12-27",
       "tries": 1
     },
     "routine-alerts/own": {
-      "state": "returned",
+      "state": "built",
       "box": "Own Run Report. A routine run by Claude posts its result as it ends. Without it, a failure shows up to a day late.",
-      "why": "Morning Reports failed at 8:08 AM on December 26 and reached the page at 12:49 PM, by the daily look, not by a report. The nightly review's report was refused. A routine that never reported is watched by nothing. Raise each expected routine with no report by its due time, and let the review write.",
+      "why": "A routine that had never sent a run report was watched by nothing, so its failure showed up a day late. The minute check now expects a report from each one and raises any that never sends one. The review may write its own once the owner says yes, which is asked already.",
       "on": "2026-12-27",
-      "tries": 1
+      "tries": 1,
+      "change": "never-reported-routine-record",
+      "shows": "By the morning of December 28, an alert that the nightly review has never reported a run, or its first report if the owner has said yes. By December 29 the same for Morning Reports. The list of routines not yet heard from is kept with the page's state on the brain.",
+      "ready": "2026-12-29"
     },
     "mac-cli-runner/login": {
       "state": "built",
