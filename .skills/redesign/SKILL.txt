@@ -138,7 +138,7 @@ node $C compare <run folder> before after        # must print breaks: 0
 
 ## 8. Land it
 
-Land it with `/ship`, and look at the live pages once it is up. If the repo has an `agents` folder, put the lasting part of `rules.md` in its instructions in the same pull request, so later pages match.
+Land it with `/ship`, and look at the live pages once it is up. Run the whole landing in the foreground of this turn: wait on the pull request's check with `gh run watch <id> --exit-status` as a plain blocking call, never `run_in_background` and never a background job whose notice is left to wake a later turn, merge the moment it is green, then watch the push run on the merge commit the same way. The turn does not end while the check is pending or the pull request is open; "it goes live once the check is green" is not a landing. It ends with the merge made and the live pages looked at, or with the check red and the reason. If the repo has an `agents` folder, put the lasting part of `rules.md` in its instructions in the same pull request, so later pages match.
 
 Then add one line to `runs.md` beside this file, creating it on the first run: `- YYYY-MM-DD | owner/repo | live commit | what I chose | what I turned down | started HH:MM | landed HH:MM`, the start from `pages.md` and the land time from the merge. Keep the newest 20. That line is also what keeps the site watched for changes I make later.
 
