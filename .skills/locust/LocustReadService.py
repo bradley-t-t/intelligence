@@ -20,7 +20,7 @@ def need(text):
     """Seconds one try of this text takes at most: reading at about 60 tokens a second, then up to 900 notes tokens
     at about 5 a second."""
     return 180 + len(text) / 200
-ASK = """Above is %s. Answer this question from it:
+ASK = """Above is %s. What the reader wants from it:
 
 %s
 
@@ -31,6 +31,8 @@ heading, no plan, no remarks about the question or how you will answer it.
   copy only the part that matters.
 - Say only what the text says. Never guess a cause it does not state.
 - If nothing in the text helps answer the question, reply with only: %s"""
+MORE = """"%s" alone is not notes. Say what the text is and the facts in it that the reader asked for, in one to five
+plain sentences that name the exact ids, files, numbers and times, then the evidence lines."""
 
 
 def read_part(run, task, model, stop):
@@ -42,69 +44,68 @@ def read_part(run, task, model, stop):
         brief += "\n\nAn earlier answer missed something. What to look for:\n" + run.state[i]["note"]
     messages, halved = [{"role": "user", "content": text + "\n\n----\n" + brief}], False
     notes = ""
-    for attempt in range(ASK_TRIES):
-        if attempt and UNTIL[0] - time.time() < need(text):
-            why = "stopped before another try: the caller's time was nearly up. " + why
-            break
-        try:
-            with a_place(UNTIL[0] - need(text), holds=need(text)) as got:
-                if stop.is_set():
-                    return
-                if not got and not attempt:
-                    # never handed to the model, so the part stays open like a read the busy model turns away,
-                    # and it is not counted as a read cut short
-                    run.save(i, status="open", seconds=round(time.time() - began),
-                             why="not started: the model was reading other text until too late to finish this in the caller's time")
-                    return
-                if not got:
-                    why = "not started: the model was reading other text until too late to finish this in the caller's time"
-                    break
+    # one place for every try of the part: a part let go between tries queued again behind the other reads and
+    # failed "not started" with its first answer already paid for (2026-12-26, ticket 10254)
+    with a_place(UNTIL[0] - need(text), holds=need(text)) as got:
+        if stop.is_set():
+            return
+        if not got:
+            # never handed to the model, so the part stays open like a read the busy model turns away,
+            # and it is not counted as a read cut short
+            run.save(i, status="open", seconds=round(time.time() - began),
+                     why="not started: the model was reading other text until too late to finish this in the caller's time")
+            return
+        for attempt in range(ASK_TRIES):
+            if attempt and UNTIL[0] - time.time() < need(text):
+                why = "stopped before another try: the caller's time was nearly up. " + why
+                break
+            try:
                 notes, read, wrote = ask_model(model, messages, UNTIL[0] - time.time())
-        except (OSError, ValueError) as e:
-            why = "the model did not answer: %s" % e
-            if stop.is_set():
-                why = "stopped before the model finished: the caller ran out of time"
-                break
-            if not model.ready():
-                break
-            if len(text) > 2000:      # a full part that did not come back is tried once more with its first half
-                text = text[:len(text) // 2]
-                messages = [{"role": "user", "content": text + "\n\n----\n" + brief}]
-                halved = True
-            continue
-        was = run.state[i]
-        run.save(i, tries=was["tries"] + 1, tokens_in=was.get("tokens_in", 0) + read, tokens_out=was.get("tokens_out", 0) + wrote)
-        notes, real = settled(notes, text)
-        found = denied(notes, text)
-        last = attempt == ASK_TRIES - 1 or UNTIL[0] - time.time() < need(text)   # no time for a round of fixes
-        said = thin(notes)
-        if said is not None:      # a bare "no" or "yes" for notes is no answer (2026-12-25, ticket 10112)
-            why = ('Your answer is only "%s". Begin with the answer in one to five plain sentences that name the exact '
-                   'ids, files, numbers and times the text holds, then the evidence lines.' % said)
+            except (OSError, ValueError) as e:
+                why = "the model did not answer: %s" % e
+                if stop.is_set():
+                    why = "stopped before the model finished: the caller ran out of time"
+                    break
+                if not model.ready():
+                    break
+                if len(text) > 2000:      # a full part that did not come back is tried once more with its first half
+                    text = text[:len(text) // 2]
+                    messages = [{"role": "user", "content": text + "\n\n----\n" + brief}]
+                    halved = True
+                continue
+            was = run.state[i]
+            run.save(i, tries=was["tries"] + 1, tokens_in=was.get("tokens_in", 0) + read, tokens_out=was.get("tokens_out", 0) + wrote)
+            notes, real = settled(notes, text)
+            found = denied(notes, text)
+            last = attempt == ASK_TRIES - 1 or UNTIL[0] - time.time() < need(text)   # no time for a round of fixes
+            said = thin(notes)
+            if said is not None:      # a bare "no" or "yes" for notes is no answer (2026-12-25, ticket 10112)
+                why = ('Your answer is only "%s". Begin with the answer in one to five plain sentences that name the exact '
+                       'ids, files, numbers and times the text holds, then the evidence lines.' % said)
+                if last:
+                    break
+                # asked again fresh: shown its own bare "no", the model repeated it every time (2026-12-26, ticket 10254)
+                messages = [{"role": "user", "content": text + "\n\n----\n" + brief + "\n\n" + MORE % said}]
+                continue
+            if found and not last:
+                why = denial_why(found)
+                messages = messages[:1] + [{"role": "assistant", "content": notes or "(nothing)"},
+                                           {"role": "user", "content": why + "\n\nReply with the whole corrected notes and nothing else."}]
+                continue
+            if found:
+                notes += "\n\n(%s\nSo trust this less.)" % denial_why(found)
+            if real or notes.strip("*`. ") == NOTHING:
+                if halved:
+                    notes += "\n\n(Only the first half of this part was read; the second half went unread.)"
+                (run.dir / "results").mkdir(exist_ok=True)
+                (run.dir / "results" / (i + ".md")).write_text(notes + "\n", encoding="utf-8")
+                run.save(i, status="passed", files=[], seconds=round(time.time() - began), why="")
+                return
+            why = 'It gave no evidence that is in the text. Add lines starting with "> ", each copied exactly from the text.'
             if last:
                 break
             messages = messages[:1] + [{"role": "assistant", "content": notes or "(nothing)"},
                                        {"role": "user", "content": why + "\n\nReply with the whole corrected notes and nothing else."}]
-            continue
-        if found and not last:
-            why = denial_why(found)
-            messages = messages[:1] + [{"role": "assistant", "content": notes or "(nothing)"},
-                                       {"role": "user", "content": why + "\n\nReply with the whole corrected notes and nothing else."}]
-            continue
-        if found:
-            notes += "\n\n(%s\nSo trust this less.)" % denial_why(found)
-        if real or notes.strip("*`. ") == NOTHING:
-            if halved:
-                notes += "\n\n(Only the first half of this part was read; the second half went unread.)"
-            (run.dir / "results").mkdir(exist_ok=True)
-            (run.dir / "results" / (i + ".md")).write_text(notes + "\n", encoding="utf-8")
-            run.save(i, status="passed", files=[], seconds=round(time.time() - began), why="")
-            return
-        why = 'It gave no evidence that is in the text. Add lines starting with "> ", each copied exactly from the text.'
-        if last:
-            break
-        messages = messages[:1] + [{"role": "assistant", "content": notes or "(nothing)"},
-                                   {"role": "user", "content": why + "\n\nReply with the whole corrected notes and nothing else."}]
     if notes:      # what the model last said, so a read that failed can be looked at afterwards
         (run.dir / "results").mkdir(exist_ok=True)
         (run.dir / "results" / (i + ".failed.md")).write_text(notes + "\n", encoding="utf-8")
