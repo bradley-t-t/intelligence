@@ -487,13 +487,6 @@
       "ready": "2026-12-28",
       "waits": 1
     },
-    "locust/nightly": {
-      "state": "declined",
-      "box": "Handover Fix. The review counts what each routine hands over but changes none, so Claude reads what the PC could.",
-      "why": "The fix has to be made in what the nightly review runs by, which this builder may not change. The review asks about a routine's three largest outputs, about 1% of its long reading. A ticket now holds the exact change: ask about the three files that cost it the most in total.",
-      "on": "2026-12-27",
-      "tries": 1
-    },
     "routine-alerts/own": {
       "state": "built",
       "box": "Own Run Report. A routine run by Claude posts its result as it ends. Without it, a failure shows up to a day late.",
@@ -512,6 +505,14 @@
       "change": "login-failing-since",
       "shows": "After two real login failures with no success between them, the runner's record keeps the time of the first one. When they last over an hour, the watch's row in the run ledger for the login reads attention and a ticket opens. The runner's log on the Mac names each failure.",
       "ready": "2026-12-30"
+    },
+    "locust/nightly": {
+      "state": "returned",
+      "box": "Handover Fix. The review counts what each routine hands over but changes none, so Claude reads what the PC could.",
+      "why": "It has to be built. The costliest routine left 8.1 million characters of long reading on Claude in a week, and the last verdict judged about 1% of it and changed nothing. A ticket is building the grouped question now. Once that lands, record it built; do not build a second one.",
+      "on": "2026-12-27",
+      "tries": 1,
+      "must": true
     }
   }
 }
