@@ -19,6 +19,8 @@ import owner_config  # noqa: E402  the owner's names and settings
 SYSTEMS_FILE = (os.environ.get("ROUTINE_INSTALL_BASE", HOME + "/routine-install")
                 + "/intelligence/error-reporting/services/systems/systems.json")
 REGISTER = "error-reporting/services/systems/systems.json"
+# Systemizer runs that carry a name other than the default that starts them, each mapped to that default.
+SYSTEMIZER_RUNS = {"second-reader": "chart-review", "result-reader": "result-check", "result-repairs": "result-check"}
 SYSTEMS = ["gh", "api", "repos/bradley-t-t/intelligence/contents/error-reporting/services/systems/systems.json",
            "-H", "Accept: application/vnd.github.raw"]
 
@@ -44,6 +46,22 @@ def register_before(since):
         return []
 
 
+def register():
+    """Today's register, from the install checkout, or from GitHub only when that holds no systems."""
+    try:
+        with open(SYSTEMS_FILE) as handle:
+            held = json.loads(owner_config.overlay_text(handle.read(), REGISTER))
+        if held.get("systems"):
+            return held
+    except (OSError, ValueError):
+        pass
+    done = subprocess.run(SYSTEMS, capture_output=True, text=True, timeout=120)
+    if done.returncode != 0:
+        raise RuntimeError("systems.json could not be read from %s or from GitHub: %s"
+                           % (SYSTEMS_FILE, done.stderr.strip()[:150]))
+    return json.loads(owner_config.overlay_text(done.stdout, REGISTER))
+
+
 def owners(since=None):
     """Each routine or task id, mapped to the system whose entry names it: its crontab id, its timer, its
     scheduled task, its slug, or a crontab id it begins (a repair turn names `client-work`, the crontab
@@ -51,18 +69,7 @@ def owners(since=None):
     register, so a routine is never called unowned against a register older than the one on this disk.
     With `since`, the register as it stood then fills in what today's no longer names, so a routine retired
     since keeps the owner it ran under; today's entries win wherever both name one."""
-    entries = []
-    try:
-        with open(SYSTEMS_FILE) as handle:
-            entries = json.loads(owner_config.overlay_text(handle.read(), REGISTER)).get("systems", [])
-    except (OSError, ValueError):
-        entries = []
-    if not entries:
-        done = subprocess.run(SYSTEMS, capture_output=True, text=True, timeout=120)
-        if done.returncode != 0:
-            raise RuntimeError("systems.json could not be read from %s or from GitHub: %s"
-                               % (SYSTEMS_FILE, done.stderr.strip()[:150]))
-        entries = json.loads(owner_config.overlay_text(done.stdout, REGISTER)).get("systems", [])
+    entries = register().get("systems", [])
     if since:
         entries = entries + register_before(since)
     named = {}
@@ -83,6 +90,8 @@ def owners(since=None):
                 return default
             if routine in named:
                 return named[routine]
+            if routine in SYSTEMIZER_RUNS:
+                return self.get(SYSTEMIZER_RUNS[routine], default)
             if routine in slugs:
                 return routine
             for job, slug in sorted(named.items()):
@@ -129,6 +138,18 @@ def jobs_here(since):
             jobs.add(json.loads(raw).get("task") or "")
     except (OSError, ValueError):
         pass
+    # Systemizer's upkeep timer starts one agent turn for each default the register switches on, marked with
+    # that default's name (`chart-review`, `use-check`), and some under a run name of their own: a chart
+    # review's recheck is `second-reader`. The ledger holds only the timer (`mac-systemizer-upkeep`), so
+    # while it runs, each default it would start counts as scheduled, and one switched off does not.
+    if any(job.endswith("systemizer-upkeep") for job in jobs):
+        try:
+            defaults = register().get("defaults", {})
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+            defaults = {}
+        on = {name for name, value in defaults.items() if value == "on"}
+        jobs.update(on)
+        jobs.update(run for run, parent in SYSTEMIZER_RUNS.items() if parent in on)
     # The watchdog's id for an off-box agent puts the machine first (`mac-routine-watch`), while the marker
     # its own prompt carries is the bare name.
     jobs.update(re.sub(r"^(mac|mini|pc)-", "", job) for job in list(jobs))
