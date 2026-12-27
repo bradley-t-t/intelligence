@@ -4075,7 +4075,7 @@
           ["history", "Run History\nEach run first reads two weeks\nof its runs and three weeks\nof changes on main.", 3, 2, "check"],
           ["repeat", "Repeat Match\nThe judge is shown the refusals the\nhistory holds, so a repeated kind is\nproposed for the stop list.", 1, 3, "check"],
           ["colors", "Color Match\nEvery pull request's build refuses a\nchange whose app colors differ from\nthe Reactor's.", 0, 3, "gate"],
-          ["unseen", "Fault the Pictures Cannot Show\nA real fault the judge cannot see goes on\nthe stop list and is never raised, so it stays.", 0, 3, "miss"]
+          ["unseen", "Fault the Pictures Cannot Show\nEach run makes sure every line on the stop list has had a ticket, so its fault gets measured.", 0, 3, "check", "error-tickets"]
         ],
         "edges": [
           ["work", "rough", "Adds"],
@@ -4092,10 +4092,48 @@
           ["judge", "turn>main", "Refuses", "info"],
           ["judge", "stop", "Proposes a line", "info"],
           ["colors", "work>rough", "Refuses", "info"],
-          ["unseen", "stop", "Not raised", "miss"]
+          ["unseen", "stop", "Opens a ticket", "info"]
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-27",
+          "why": "A fault the pictures cannot show now gets a ticket, because skipping it left it in place for good, so somebody measures it and fixes it if it is real.",
+          "nodes": [
+            ["work", "New Work\nOther changes touch\nSunday's look.", 0, 0],
+            ["rough", "Look Faults\nThey are in the drawing, the mark\nor the colors every device shows.", 1, 0, "stock"],
+            ["turn", "Design Turn\nAt 4:30 AM it fixes one fault\nor changes nothing.", 2, 0],
+            ["main", "Main Branch\nA passed change lands by one\npull request behind the check.", 3, 0, "part", "ship"],
+            ["owned", "Owned Files\nAnything else the turn\ntouched is put back.", 0, 1, "check"],
+            ["parse", "Code and Motion Check\nThe scripts must parse, and no\nlook may jump to another look.", 1, 1, "gate"],
+            ["judge", "Separate Judge\nIt reads the change and the\npictures, and can refuse.", 2, 1, "gate"],
+            ["removal", "Removal Run\nEvery seventh run may\nonly take something away.", 3, 1, "gate"],
+            ["review", "Nightly Review\nIt adds each proposed line worth\nkeeping to the stop list.", 0, 2, "part", "nightly-review"],
+            ["stop", "Stop List\nA kind refused twice is\nproposed for it. It\nholds 20 lines at most.", 1, 2, "check"],
+            ["door", "Failure Door\nA run that fails or needs\na person opens a ticket.", 2, 2, "check", "routine-failure-door"],
+            ["history", "Run History\nEach run first reads two weeks\nof its runs and three weeks\nof changes on main.", 3, 2, "check"],
+            ["repeat", "Repeat Match\nThe judge is shown the refusals the\nhistory holds, so a repeated kind is\nproposed for the stop list.", 1, 3, "check"],
+            ["colors", "Color Match\nEvery pull request's build refuses a\nchange whose app colors differ from\nthe Reactor's.", 0, 3, "gate"],
+            ["unseen", "Fault the Pictures Cannot Show\nA real fault the judge cannot see goes on\nthe stop list and is never raised, so it stays.", 0, 3, "miss"]
+          ],
+          "edges": [
+            ["work", "rough", "Adds"],
+            ["rough", "turn", "Is fixed"],
+            ["turn", "main", "Lands"],
+            ["owned", "turn", "Puts back", "info"],
+            ["review", "stop", "Adds a line", "info"],
+            ["stop", "turn", "Is read first", "info"],
+            ["history", "turn", "Is read first", "info"],
+            ["turn", "door", "Fails", "info"],
+            ["repeat", "stop", "Names a repeat the same way", "info"],
+            ["parse", "turn>main", "Refuses", "info"],
+            ["removal", "turn>main", "Refuses", "info"],
+            ["judge", "turn>main", "Refuses", "info"],
+            ["judge", "stop", "Proposes a line", "info"],
+            ["colors", "work>rough", "Refuses", "info"],
+            ["unseen", "stop", "Not raised", "miss"]
+          ]
+        },
         {
           "until": "2026-12-25T19:20",
           "why": "A real fault the pictures cannot show stays unfixed, because the judge refuses what it cannot see, so it is only skipped each day and nobody is told until that is fixed.",
@@ -4142,40 +4180,6 @@
             ["main", "Main Branch\nA passed change lands by one\npull request behind the check.", 3, 0, "part", "ship"],
             ["owned", "Owned Files\nAnything else the turn\ntouched is put back.", 0, 1, "check"],
             ["parse", "Color and Motion Check\nEvery app must have the same\ncolors, and no look may jump.", 1, 1, "gate"],
-            ["judge", "Separate Judge\nIt reads the change and the\npictures, and can refuse.", 2, 1, "gate"],
-            ["removal", "Removal Run\nEvery seventh run may\nonly take something away.", 3, 1, "gate"],
-            ["review", "Nightly Review\nIt adds a proposed line to\nthe stop list.", 0, 2, "part", "nightly-review"],
-            ["stop", "Stop List\nA kind refused twice is\nproposed for it. It\nholds 20 lines at most.", 1, 2, "check"],
-            ["door", "Failure Door\nA run that fails or needs\na person opens a ticket.", 2, 2, "check", "routine-failure-door"],
-            ["history", "Run History\nEach run first reads two weeks\nof its runs and three weeks\nof changes on main.", 3, 2, "check"],
-            ["repeat", "Repeat Match\nThe judge is shown every\nearlier refusal, so a repeated\nkind reaches the stop list.", 1, 3, "check"]
-          ],
-          "edges": [
-            ["work", "rough", "Adds"],
-            ["rough", "turn", "Is fixed"],
-            ["turn", "main", "Lands"],
-            ["owned", "turn", "Puts back", "info"],
-            ["review", "stop", "Adds a line", "info"],
-            ["stop", "turn", "Is read first", "info"],
-            ["history", "turn", "Is read first", "info"],
-            ["turn", "door", "Fails", "info"],
-            ["repeat", "stop", "Names a repeat the same way", "info"],
-            ["parse", "turn>main", "Refuses", "info"],
-            ["removal", "turn>main", "Refuses", "info"],
-            ["judge", "turn>main", "Refuses", "info"],
-            ["judge", "stop", "Proposes a line", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-24T17:52",
-          "why": "It now looks after the app icon and its orange too, because nothing checked that the iPhone, Mac and Windows apps used the same colors, so a change that makes one of them differ is refused.",
-          "nodes": [
-            ["work", "New Work\nOther changes touch\nthe Reactor.", 0, 0],
-            ["rough", "Reactor Faults\nThey are in the one drawing\nevery device shows.", 1, 0, "stock"],
-            ["turn", "Design Turn\nAt 4:30 AM it fixes one fault\nor changes nothing.", 2, 0],
-            ["main", "Main Branch\nA passed change lands by one\npull request behind the check.", 3, 0, "part", "ship"],
-            ["owned", "Owned Files\nAnything else the turn\ntouched is put back.", 0, 1, "check"],
-            ["parse", "Code and Motion Check\nThe scripts must parse, and no\nlook may jump to another look.", 1, 1, "gate"],
             ["judge", "Separate Judge\nIt reads the change and the\npictures, and can refuse.", 2, 1, "gate"],
             ["removal", "Removal Run\nEvery seventh run may\nonly take something away.", 3, 1, "gate"],
             ["review", "Nightly Review\nIt adds a proposed line to\nthe stop list.", 0, 2, "part", "nightly-review"],
@@ -4346,7 +4350,7 @@
           ["door", "Failure Door\nA problem in the run or its\ncatch-up ends in an attention\nline, which opens a ticket.", 2, 2, "check", "routine-failure-door"],
           ["reports", "Business Reports\nIts 6 AM run starts this turn\nfirst, then builds the\nPipeline Report.", 3, 2, "part", "sales-pipeline"],
           ["wake", "Mac Catch-Up\nEvery 15 minutes until\n9:45 PM it runs again if\ntoday's turn failed or missed\nthe Mini, at most twice a day.", 0, 3, "check"],
-          ["newclient", "Client List Check\nA new client is never added to the list\ntexts are matched to, so what they\nask for goes unread.", 0, 2, "miss"]
+          ["newclient", "Client List Check\nEach run adds a new site or plan payer to the list when one contact fits, and raises one it cannot place.", 0, 2, "check"]
         ],
         "edges": [
           ["ask", "open", "Adds"],
@@ -4359,10 +4363,40 @@
           ["reports", "turn", "Starts", "info"],
           ["wake", "texts", "Reruns", "info"],
           ["wake", "door", "Fails", "info"],
-          ["newclient", "texts", "Never adds new clients", "miss"]
+          ["newclient", "texts", "Adds new clients", "info"]
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-27",
+          "why": "New clients are now added to the list on each morning run, because it was only ever updated by hand, so what a new client asks for by text no longer goes unread.",
+          "nodes": [
+            ["ask", "Owner's Instruction\nThe owner can leave a note that\na client asked for a change. It stays\nopen until its change is accepted.", 0, 0, "part"],
+            ["open", "Open Client Requests\nThey live in requests.json.", 1, 1, "stock"],
+            ["turn", "Morning Turn\nAt 6 AM it checks each open request\nagainst commits, the live sites\nand Claude sessions.", 2, 1],
+            ["done", "Done or Dropped\nA request is done only with proof,\nor dropped when it is called off.", 3, 1],
+            ["texts", "Client Texts\nEach run reads the texts each\nclient sent since the last run\nthat worked, from the Mac mini.", 0, 1, "part"],
+            ["rules", "Rule Check\nAfter the turn it puts back a\nrequest marked done with no\nproof, or one that went missing.", 2, 0, "check"],
+            ["needs", "Client Work PDF\nEach run lists the open work by\nclient in a PDF for the owner.", 1, 2, "part"],
+            ["door", "Failure Door\nA problem in the run or its\ncatch-up ends in an attention\nline, which opens a ticket.", 2, 2, "check", "routine-failure-door"],
+            ["reports", "Business Reports\nIts 6 AM run starts this turn\nfirst, then builds the\nPipeline Report.", 3, 2, "part", "sales-pipeline"],
+            ["wake", "Mac Catch-Up\nEvery 15 minutes until\n9:45 PM it runs again if\ntoday's turn failed or missed\nthe Mini, at most twice a day.", 0, 3, "check"],
+            ["newclient", "Client List Check\nA new client is never added to the list\ntexts are matched to, so what they\nask for goes unread.", 0, 2, "miss"]
+          ],
+          "edges": [
+            ["ask", "open", "Adds"],
+            ["open", "turn", "Is checked"],
+            ["turn", "done", "Closes"],
+            ["texts", "open", "Adds"],
+            ["rules", "turn", "Puts back", "info"],
+            ["open", "needs", "Is reported", "info"],
+            ["turn", "door", "Fails", "info"],
+            ["reports", "turn", "Starts", "info"],
+            ["wake", "texts", "Reruns", "info"],
+            ["wake", "door", "Fails", "info"],
+            ["newclient", "texts", "Never adds new clients", "miss"]
+          ]
+        },
         {
           "until": "2026-12-25T19:20",
           "why": "The list that texts are matched to is rebuilt only by hand, because no job runs its builder, so what a new client asks for can go unread until that is fixed.",
@@ -4413,34 +4447,6 @@
             ["texts", "open", "Adds"],
             ["rules", "turn", "Puts back", "info"],
             ["open", "needs", "Is reported", "info"],
-            ["turn", "door", "Fails", "info"],
-            ["reports", "turn", "Starts", "info"],
-            ["wake", "texts", "Reruns", "info"],
-            ["wake", "door", "Fails", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-09",
-          "why": "The rule check has run every morning without having to act, because no request needed putting back, so it works but a real miss hasn't tested it yet.",
-          "nodes": [
-            ["ask", "Owner's Instruction\nThe owner can leave a note that\na client asked for a change.", 0, 0, "part"],
-            ["open", "Open Client Requests\nThey live in requests.json.", 1, 1, "stock"],
-            ["turn", "Morning Turn\nAt 6 AM it checks each open request\nagainst commits, the live sites\nand Claude sessions.", 2, 1],
-            ["done", "Done or Dropped\nA request is done only with proof,\nor dropped when it is called off.", 3, 1],
-            ["texts", "Client Texts\nEach run reads the texts each\nclient sent since the last run\nthe Mac was on.", 0, 1, "part"],
-            ["rules", "Rule Check\nAfter the turn it puts back a\nrequest marked done with no\nproof, or one that went missing.", 2, 0, "check"],
-            ["needs", "Needs You Panel\nThe Client Work PDF shows the owner\nthe oldest open work and what\nfailed in the run.", 1, 2, "check"],
-            ["door", "Failure Door\nA problem in the run or its\ncatch-up ends in an attention\nline, which opens a ticket.", 2, 2, "check", "routine-failure-door"],
-            ["reports", "Business Reports\nIts 6 AM run starts this turn\nfirst, then builds the\nPipeline Report.", 3, 2, "part", "sales-pipeline"],
-            ["wake", "Mac Catch-Up\nEvery 15 minutes until\n9:45 PM it runs again if\ntoday's run missed the\nMac, at most twice a day.", 0, 3, "check"]
-          ],
-          "edges": [
-            ["ask", "open", "Adds"],
-            ["open", "turn", "Is checked"],
-            ["turn", "done", "Closes"],
-            ["texts", "open", "Adds"],
-            ["rules", "turn", "Puts back", "info"],
-            ["needs", "open", "Shows", "info"],
             ["turn", "door", "Fails", "info"],
             ["reports", "turn", "Starts", "info"],
             ["wake", "texts", "Reruns", "info"],

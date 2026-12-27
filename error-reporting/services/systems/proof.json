@@ -173,6 +173,8 @@
       "done": {"words": "aae66dea3b02", "lines": {"intelligence:error-reporting/services/clientwork/ClientWorkValidateService.py": ["3554b2293aba"], "intelligence:error-reporting/constants/clientwork/client-work.prompt.txt": ["76c5b26ee112"]}, "at": "2026-12-26T15:19:53+00:00"},
       "door": {"words": "a3c175c1c1b1", "lines": {"intelligence:error-reporting/services/clientwork/client-work-run.sh": ["6599ba05bd2b", "7a84a86baa6a"], "intelligence:error-reporting/services/clientwork/client-work-catchup.sh": ["04cb2a0ae4de"], "intelligence:error-reporting/services/reports/business-reports-run.sh": ["ed31b4b65a7f"], "intelligence:error-reporting/services/routines/RoutineRunReportService.py": ["ee4853d2aa56"]}, "at": "2026-12-26T15:19:53+00:00"},
       "needs": {"words": "f79075469fef", "lines": {"intelligence:error-reporting/services/clientwork/client-work-run.sh": ["8ba1f5c4ea61", "1a49ed723058"], "intelligence:error-reporting/services/clientwork/ClientWorkReportService.py": ["7dc9df4c79b9"]}, "at": "2026-12-26T14:45:14+00:00"},
+      "newclient": {"words": "60032d14bf42", "lines": {"intelligence:error-reporting/services/clientwork/ClientWorkCollectService.py": ["53ab7ead8a6a", "66905fe11d83"], "intelligence:error-reporting/services/clientwork/ClientWorkClientsService.py": ["d7f0a96db8fa"]}, "at": "2026-12-27T06:59:31+00:00"},
+      "newclient>texts": {"words": "41453ea7e341", "lines": {"intelligence:error-reporting/services/clientwork/ClientWorkCollectService.py": ["f7ce10cd895d", "733ff467d257"]}, "at": "2026-12-27T06:59:31+00:00"},
       "open": {"words": "c292491032db", "lines": {"intelligence:error-reporting/services/clientwork/ClientWorkStoreService.py": ["f06f67ec4b70", "5f8989a0a65d"]}, "at": "2026-12-26T14:45:14+00:00"},
       "open>needs": {"words": "c0a85ebe3c2c", "lines": {"intelligence:error-reporting/services/clientwork/ClientWorkReportService.py": ["eb2ddc9b373a", "d4ab0ca0a9d1", "e3fe89b1c789"]}, "at": "2026-12-26T14:45:14+00:00"},
       "open>turn": {"words": "c535019541b7", "lines": {"intelligence:error-reporting/constants/clientwork/client-work.prompt.txt": ["e6ce9122d7ad", "74e76cd2014e", "7d3e9ec64f60"]}, "at": "2026-12-26T14:45:14+00:00"},
@@ -285,6 +287,8 @@
       "turn": {"words": "c1dd21fe5ab6", "lines": {"pi:crontab design-upkeep": ["dda70ecdb49e"], "sunday:tools/constants/designs/DesignUpkeepPrompt.txt": ["fdd6e60513f1", "677b9d521246"], "sunday:ops/design-upkeep-run.sh": ["dbc69a789aec"]}, "at": "2026-12-26T14:45:16+00:00"},
       "turn>door": {"words": "c5679db76d0d", "lines": {"sunday:ops/design-upkeep-run.sh": ["300f4373d26e", "52538033b94e"]}, "at": "2026-12-26T14:45:16+00:00"},
       "turn>main": {"words": "11f1d0c48020", "lines": {"sunday:ops/design-upkeep-run.sh": ["a12451c695f4", "c2a38b7bf7e2"]}, "at": "2026-12-26T14:45:16+00:00"},
+      "unseen": {"words": "7794c0356a4b", "lines": {"sunday:ops/design-upkeep-run.sh": ["26e853502542", "e548eabec71a", "e40e07d9a723"]}, "at": "2026-12-27T06:59:33+00:00"},
+      "unseen>stop": {"words": "083746aa2f2c", "lines": {"sunday:ops/design-upkeep-run.sh": ["24f0eade54ce"]}, "at": "2026-12-27T06:59:33+00:00"},
       "work": {"words": "ee2910d6d2cc", "lines": {"pi:~/routine-logs/design-upkeep-history.log": ["ec2ddbb566cf", "563de875c409"]}, "at": "2026-12-26T14:45:16+00:00"},
       "work>rough": {"words": "87a75055e840", "lines": {"sunday:ops/design-upkeep-run.sh": ["e00b9d8b8d1b"], "sunday:tools/constants/designs/DesignUpkeepPrompt.txt": ["677b9d521246"]}, "at": "2026-12-26T15:20:15+00:00"}
     }
