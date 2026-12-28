@@ -42,7 +42,7 @@ def client_names():
         raise RuntimeError("the list of client repositories could not be read, so no skill was copied")
     names = set()
     for repo in found:
-        if repo["name"] in OWN:
+        if repo["name"] in OWN or repo["name"].startswith(tuple(own + "-" for own in OWN)):
             continue
         site = re.sub(r"^https?://(www\.)?", "", repo["homepageUrl"] or "").split("/")[0]
         names |= {repo["name"].rsplit("-", 1)[0], site.split(".")[0]}
