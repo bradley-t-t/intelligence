@@ -2257,7 +2257,7 @@
       "stock": "A page still to redesign is a page of a site the owner started a redesign on that does not yet match the version the owner chose and is not live. Each one should pass through.",
       "keep": "moving",
       "files": ["~/.claude/skills/redesign/", "~/.claude/state/redesign/ (made by a run)", "~/.claude/hooks/RedesignLessonsService.py", "the redesign-lessons line in ~/.claude/settings.json", "~/.claude/hooks/FinishLoopService.py"],
-      "checked": "2026-12-27",
+      "checked": "2026-12-28",
       "now": {
         "nodes": [
           ["site", "A Site to Redesign\nThe owner names a site that\nalready has its code.", 0, 1],
@@ -2493,7 +2493,7 @@
           ["split", "The Session or Routine\nIt plans the work and splits it into\nsmall tasks, each with a check that\na script can run.", 0, 1],
           ["open", "Open Tasks\nThe session has not taken\ntheir results.", 1, 1, "stock"],
           ["work", "Worker Agents\nEach computer runs one at a time on the\nPC's local model. A read that cannot\nstart in time returns its text.", 2, 1],
-          ["take", "Taken Work\nThe change is in the worktree\nand lands through ship.", 3, 1, "part", "ship"],
+          ["take", "Taken Work\nA change goes in the\nworktree and lands through\nship. Notes go back to\nwhoever asked for them.", 3, 1, "part", "ship"],
           ["door", "Task Door\nIt refuses a task with no check,\na shared file, or a check that\npasses before any work is done.", 0, 0, "gate"],
           ["limits", "Worker Limits\nA worker runs only its\nlisted commands in its own\ncopy, with no web. Changes\nto other files are undone.", 2, 0, "check"],
           ["stuck", "Stuck Worker Stop\nA worker that repeats\nitself or runs past\nfifteen minutes is ended.", 2, 2, "check"],
@@ -2533,7 +2533,7 @@
             ["split", "The Session or Routine\nIt plans the work and splits it into\nsmall tasks, each with a check that\na script can run.", 0, 1],
             ["open", "Open Tasks\nThe session has not taken\ntheir results.", 1, 1, "stock"],
             ["work", "Worker Agents\nEach computer runs one at a time on the\nPC's local model. A read that cannot\nstart in time returns its text.", 2, 1],
-            ["take", "Taken Work\nThe change is in the worktree\nand lands through ship.", 3, 1, "part", "ship"],
+            ["take", "Taken Work\nA change goes in the\nworktree and lands through\nship. Notes go back to\nwhoever asked for them.", 3, 1, "part", "ship"],
             ["door", "Task Door\nIt refuses a task with no check,\na shared file, or a check that\npasses before any work is done.", 0, 0, "gate"],
             ["limits", "Worker Limits\nA worker runs only its\nlisted commands in its own\ncopy, with no web. Changes\nto other files are undone.", 2, 0, "check"],
             ["stuck", "Stuck Worker Stop\nA worker that repeats\nitself or runs past\nfifteen minutes is ended.", 2, 2, "check"],
@@ -3102,7 +3102,7 @@
       "stock": "A waiting question is one that was asked aloud and has no spoken answer yet, measured by the time until the answer itself begins, a wait line said first not counted. Each one should wait no more than 3 seconds, or 15 when it needs a lookup or a command.",
       "keep": "low",
       "files": ["sunday:server/VoiceServer.py", "sunday:server/services/audits/SpeechAuditService.py", "sunday:server/services/waits/WaitLineService.py", "sunday:server/constants/prompts/wait_line_prompt.txt", "sunday:server/services/speech_gates/SpeechGateService.py", "sunday:server/services/repeats/RepeatGuardService.py", "sunday:server/services/facts/FactService.py", "sunday:server/services/watches/GarminService.py", "sunday:server/services/jobs/", "sunday:ops/speech-audit-run.sh", "sunday:ops/work-pickup.py", "sunday:ops/sunday-device-check.py", "pi:crontab speech-audit", "pi:crontab work-pickup", "sunday:phone/CarGateway.py", "sunday:phone/services/answers/PhoneAnswerService.py", "the PC's scheduled task Sunday", "intelligence:error-reporting/services/routines/RoutineWatchdogService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogCoverageService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogDeliverService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogGarminService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogLiveService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogMacService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogMissedService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogRecordService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogSweepService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogTimerService.py", "sunday:deploy/voice-assistant.service", "sunday:deploy/sunday-phone.service", "sunday:server/services/phones/", "sunday:server/services/waits/WaitGivenService.py", "sunday:server/services/pictures/LivePictureService.py", "sunday:server/services/pictures/LiveNowService.py", "sunday:server/services/turns/SpokenAnswerService.py", "sunday:server/constants/prompts/system_prompt.txt", "sunday:ops/services/device_checks/", "pi:crontab sunday-device-check", "Job Watch's code and its lines in jobs.json for Sunday Answer Loop", "sunday:phone/services/answers/PhoneStreamService.py", "sunday:server/constants/voices/VoiceConfig.py"],
-      "checked": "2026-12-27",
+      "checked": "2026-12-28",
       "now": {
         "nodes": [
           ["ask", "Wake and Question\nIt comes from the cube, the Mac\nor the iPhone. Only the iPhone\nuses the car gateway.", 1, 2],
@@ -3847,7 +3847,7 @@
       "stock": "A setting is out of step when Syntax offers it and the service refuses it, or the service takes it and Syntax does not offer it. The system tries to have none.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/syntax/", "intelligence:error-reporting/constants/syntax/", "pi:~/syntax-providers/accepted.json", "pi:~/syntax-providers/seen", "pi:~/syntax-providers/state.json", "pi:crontab syntax-providers", "bradley-t-t/syntax:.github/workflows/release.yml", "bradley-t-t/syntax:app/services/updates/UpdateService.swift", "intelligence:error-reporting/services/routines/RoutineDeliverService.py", "bradley-t-t/syntax:.github/workflows/ci.yml"],
-      "checked": "2026-12-27",
+      "checked": "2026-12-28",
       "now": {
         "nodes": [
           ["pages", "What the Services Say\nThe pages, model lists and commands of\nthe services Syntax talks to.", 0, 1],
@@ -4059,7 +4059,7 @@
       "stock": "A look fault is a drawing that is wrong, unclear, cut off, wasteful or never reached, a color that differs between the iPhone, Mac and Windows apps, or a line in the notes that no longer matches the code. The system fixes at most one a day and tries to keep this at zero.",
       "keep": "low",
       "files": ["sunday:ops/design-upkeep-run.sh", "sunday:tools/constants/designs/DesignUpkeepPrompt.txt", "sunday:tools/constants/designs/DesignUpkeepJudgePrompt.txt", "sunday:tools/constants/designs/DesignUpkeepStopList.txt", "sunday:ops/popup-preview/shot.sh", "sunday:popup/components/drawings/ReactorParts.js", "sunday:popup/services/builds/PageBuildService.js", "sunday:popup/services/builds/IconService.py", "pi:~/routine-logs/design-upkeep-history.log", "pi:crontab design-upkeep", "TaylorURL/.github:ship/check.sh", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt", "intelligence:error-reporting/services/routines/RoutineDeliverService.py", "sunday:package.json", "sunday:popup/package.json"],
-      "checked": "2026-12-27",
+      "checked": "2026-12-28",
       "now": {
         "nodes": [
           ["work", "New Work\nOther changes touch\nSunday's look.", 0, 0],
@@ -4338,7 +4338,7 @@
       "stock": "An open client request is a change a client asked for that is not done with proof, such as a commit or the live site, and not dropped. The system wants none.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/clientwork/", "intelligence:error-reporting/constants/clientwork/", "pi:~/client-work/ (installed from the repository)", "pi:~/bin/client-work-run.sh (installed from the repository)", "intelligence:error-reporting/services/reports/business-reports-run.sh", "pi:crontab business-reports", "pi:crontab client-work-catchup", "pi:~/client-work/requests.json (made by a run)", "intelligence:error-reporting/services/routines/RoutineRunReportService.py"],
-      "checked": "2026-12-27",
+      "checked": "2026-12-28",
       "now": {
         "nodes": [
           ["ask", "Owner's Instruction\nThe owner can leave a note that\na client asked for a change. It stays\nopen until its change is accepted.", 0, 0, "part"],
@@ -5293,7 +5293,7 @@
       "stock": "An uncalled setup is one the market shows that Root & Rise has not yet published and announced. The system wants none.",
       "keep": "low",
       "files": ["TaylorURL/rootriseholdings-com:vercel.json", "TaylorURL/rootriseholdings-com:api/sweep.js", "TaylorURL/rootriseholdings-com:lib/services/signals/SweepRunService.js", "TaylorURL/rootriseholdings-com:lib/services/notifications/AnnounceService.js", "TaylorURL/rootriseholdings-com:src/utils/signals/SignalEngineUtility.js", "Job Watch's code and its lines in jobs.json for Root & Rise Market Sweep"],
-      "checked": "2026-12-27",
+      "checked": "2026-12-28",
       "now": {
         "nodes": [
           ["market", "Market Moves\nNew setups form as prices move.", 0, 1],
@@ -5405,7 +5405,7 @@
       "stock": "A due email is an order with no confirmation, or a sign-up code, checkout reminder, offer, first-race or come-back email a customer is owed and has not been sent. The system wants none.",
       "keep": "low",
       "files": ["the Speedway 146 Supabase project's pg_cron jobs email-sweep and email-sweep-orders", "TaylorURL/baytowngocarts-com:supabase/functions/email-sweep/index.ts", "TaylorURL/baytowngocarts-com:supabase/functions/_shared/services/emails/", "TaylorURL/baytowngocarts-com:supabase/functions/_shared/services/checkout/CheckoutCompleteService.ts", "TaylorURL/baytowngocarts-com:supabase/functions/email-offer/index.ts", "Job Watch's code and its lines in jobs.json for Baytown Go Carts Emails"],
-      "checked": "2026-12-27",
+      "checked": "2026-12-28",
       "now": {
         "nodes": [
           ["buy", "Checkouts, Orders and Sign-Ups\nA customer signs up, starts a checkout, pays or has not been back.", 0, 2],
@@ -6611,7 +6611,7 @@
       "stock": "A waiting request is a Supabase command or a GitHub login that a shell reaching the Mac mini over SSH asked the signed-in session for and has not had back. Each one should pass straight through.",
       "keep": "moving",
       "files": ["~/Library/LaunchAgents/com.taylorurl.mac-cli-runner.plist", "~/.local/share/mac-cli-runner/mac_cli_runner.py", "~/bin/mac-supabase", "~/.local/share/mac-cli-runner/remote-shell.zsh", "the line in ~/.zshenv on the Mac mini that reads it", "the mac-cli-runner and mac-cli-runner-login lines in offbox.json", "intelligence:mac-cli-runner/", "intelligence:error-reporting/constants/routines/offbox.json", "pi:crontab offbox-watch"],
-      "checked": "2026-12-27",
+      "checked": "2026-12-28",
       "now": {
         "nodes": [
           ["ask", "SSH Shells\nJobs reaching the Mac mini over SSH\nask for a Supabase command or\nthe GitHub login.", 0, 1, "part"],
