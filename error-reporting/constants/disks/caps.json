@@ -15,7 +15,8 @@
       "*.py", "*.sh", "*.bak*", "__pycache__"]},
     {"machine": "all", "path": "~/.claude/output-styles", "count": 0, "action": "report", "skip": ["*.md", "*.bak*"]},
     {"machine": "all", "path": "~/.claude/state", "count": 0, "action": "report", "skip": [
-      "*.log", "*.err", "mcp-discover-verdicts.json", "lower-auto-showings-*.json"],
+      "*.log", "*.err", "mcp-discover-verdicts.json", "lower-auto-showings-*.json",
+      "unattended-serving-consent.json"],
       "ours": ["claude-sync-archive", "comment-pass", "finish-loop", "no-timed-waits", "redesign", "session-names"]},
     {"machine": "all", "path": "~/.claude", "hours": 1, "action": "prune", "skip": ["daemon"]},
     {"machine": "mac", "path": "~/Documents", "hours": 1, "depth": 1, "action": "prune"},
