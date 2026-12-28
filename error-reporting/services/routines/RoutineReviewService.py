@@ -3,8 +3,6 @@
 
     routine_review.py collect <out.md>    gather a day of every routine here, writing nothing
     routine_review.py collect <out.md> --write   the same, and file the night's verdicts and state
-    routine_review.py file-cloud          keep the cloud half's newest run, read as JSON from stdin
-    routine_review.py cloud <out.md>      add the cloud half's newest run to the facts
     routine_review.py counted             print each routine the run ledger counts, one a line
     routine_review.py unrefiled           print the unjudgeable changes the turn did not file again, if any
     routine_review.py restated            print what the items the turn can clear itself still raise after it
@@ -15,8 +13,7 @@ collect gathers facts and, with --write, files what the night's run owes the nex
 judge() reached, tonight's row in routine-history.jsonl, open-ages.json and lessons-waiting.json.
 Without --write it touches none of those, so a run started by hand to read the facts cannot throw a
 verdict away. Only routine-review-run.sh passes --write. No step here holds a key: the recap stays
-on this Pi, in the run log and in history.md, which tomorrow's run reads. Nothing carries it to the
-cloud half.
+on this Pi, in the run log and in history.md, which tomorrow's run reads.
 """
 import datetime
 import glob
@@ -26,7 +23,6 @@ import re
 import sys
 import time
 
-from RoutineReviewCloudService import cloud, file_cloud
 from RoutineReviewCountService import night_counts
 from RoutineReviewGuardService import guard_check, guard_take
 from RoutineReviewLedgerService import counted, cron, ledger, periods, runs, timers
@@ -264,10 +260,6 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["collect"] and sys.argv[3:] in ([], ["--write"]):
         review_state.WRITING = sys.argv[3:] == ["--write"]
         collect(sys.argv[2])
-    elif sys.argv[1:] == ["file-cloud"]:
-        file_cloud()
-    elif sys.argv[1:2] == ["cloud"] and len(sys.argv) == 3:
-        cloud(sys.argv[2])
     elif sys.argv[1:] == ["counted"]:
         counted()
     elif sys.argv[1:] == ["unrefiled"]:

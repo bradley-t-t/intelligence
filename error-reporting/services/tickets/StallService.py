@@ -35,7 +35,8 @@ except ImportError:
     import TicketService as tickets
 
 LEDGER = HOME + "/routine-logs/run-ledger.tsv"
-RENAMED = {"daily-maintenance": "portfolio-speed-scores", "mac-supabase-cli-agent": "mac-cli-runner"}
+RENAMED = {"daily-maintenance": "portfolio-speed-scores", "mac-supabase-cli-agent": "mac-cli-runner",
+           "browser-blocks": "nightly-routine-review"}
 CENTRAL = ZoneInfo("America/Chicago")
 # This many checks in a row, or days in a row, with nothing changed is a stall.
 CHECKS = 3

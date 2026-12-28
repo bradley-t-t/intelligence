@@ -250,10 +250,11 @@ def told(routines, reports, now):
 
 def never_reported(reports, state, now):
     """{id: alert} for each routine meant to report its runs that has never reported one, once it has been expected for
-    longer than it may go between runs. When each was first seen missing is kept in state."""
+    longer than it may go between runs. When each was first seen missing is kept in state. An entry with `reports` false
+    sends none by design, so only the run ledger judges it."""
     entries = read(OFFBOX)
     meant = {entry["id"]: entry["max_age_hours"] for entry in entries if isinstance(entry, dict) and entry.get("id")
-             and entry.get("how") == "note" and entry.get("max_age_hours")} if isinstance(entries, list) else {}
+             and entry.get("how") == "note" and entry.get("max_age_hours") and entry.get("reports", True)} if isinstance(entries, list) else {}
     seen = {ident: when for ident, when in (state.get("unreported") or {}).items() if ident in meant and ident not in reports}
     silent = {}
     for ident, hours in meant.items():

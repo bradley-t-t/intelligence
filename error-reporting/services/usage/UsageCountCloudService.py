@@ -23,7 +23,7 @@ CLOUD_FILE_GRACE_MINUTES = 30
 CLOUD_PASS_GAP_MINUTES = 15
 # A claude.ai task's ledger id to the system whose own task it is. Several entries name these tasks in words,
 # so the words cannot pick the owner. An id not here falls back to owners() and is raised when nobody owns it.
-CLOUD_SYSTEMS = {"morning-reports": "srm-reports", "nightly-routine-review": "nightly-review",
+CLOUD_SYSTEMS = {"morning-reports": "srm-reports", "nightly-routine-review": "srm-reports",
                  "srm-email-manager": "srm-email-manager"}
 
 
