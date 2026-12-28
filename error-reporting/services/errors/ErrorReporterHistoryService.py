@@ -11,6 +11,8 @@ from ErrorReporterConfig import BASE
 # ticket body: the count is what tells a real defect from a one-off network blip.
 HISTORY_PATH = os.path.join(BASE, "history.json")
 HISTORY_LOCK = threading.Lock()
+# How long a lost file seen by one visitor waits for a second before the count starts over.
+SECOND_VISITOR_SECONDS = 14 * 86400
 # How many prior tickets to name before the list stops being worth reading.
 HISTORY_LIST_CAP = 12
 
@@ -41,6 +43,22 @@ def note_report(fingerprint):
         entry.setdefault("first_seen", entry["last_seen"])
         entry.setdefault("filings", [])
         write_history(history)
+
+
+def first_visitor(fingerprint, visitor):
+    """Whether only one visitor has met this error in SECOND_VISITOR_SECONDS. `visitor` is a keyed hash of the
+    address, never the address, and it is dropped once a second one arrives."""
+    with HISTORY_LOCK:
+        history = read_history()
+        entry = history.setdefault(fingerprint, {})
+        seen, now = entry.get("visitor") or {}, time.time()
+        alone = seen.get("id") == visitor or now - (seen.get("at") or 0) > SECOND_VISITOR_SECONDS
+        if alone:
+            entry["visitor"] = {"id": visitor, "at": now}
+        else:
+            entry.pop("visitor", None)
+        write_history(history)
+    return alone
 
 
 def note_filing(fingerprint, issue_number):

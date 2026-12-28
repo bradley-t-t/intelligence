@@ -38,6 +38,16 @@ def stable(message):
     return LONG_HEX.sub("HEX", text)
 
 
+# An image or a file that did not arrive. One visitor's dropped connection reads exactly like a missing file.
+LOST_FILE = re.compile(r"\b(?:Image|Linked file|Media file|Script) failed to load\b"
+                       r"|Importing a module script failed|dynamically imported module", re.I)
+
+
+def lost_file(message):
+    """Whether this error is only that a file did not reach the browser."""
+    return bool(LOST_FILE.search(readable(message)))
+
+
 def short_url(url):
     """The most readable piece of a URL: the file name when the path ends in one, the host otherwise."""
     parts = re.match(r"https?://([^/\s]+)(/\S*)?", url)

@@ -271,6 +271,22 @@
       "began": "2026-12-27",
       "until": "2027-01-03",
       "state": "proving"
+    },
+    "error-monitor-fewer-turns": {
+      "systems": [
+        "error-tickets"
+      ],
+      "does": "A script picks the tickets a turn may work. Site errors start a turn at once, at most six a day; the rest wait for one night turn of eight. Faults that broke no result go on a waiting list. A lost file needs a second visitor.",
+      "results": [
+        "A new error on a live site is a ticket and a turn starts on it within minutes",
+        "A system whose result is wrong is worked and closes only when its look passes",
+        "A stalled ticket still gets every route and then becomes an alert",
+        "The status feed says whether the Error Monitor is alive"
+      ],
+      "undo": "Restart error-reporter.service on the Pi after the files are back. The waiting-list label can stay on tickets.",
+      "began": "2026-12-28",
+      "until": "2027-01-04",
+      "state": "proving"
     }
   },
   "use": {

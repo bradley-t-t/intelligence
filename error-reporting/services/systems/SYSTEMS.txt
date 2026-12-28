@@ -76,7 +76,7 @@ A system can run on time, pass every check of its own and still leave the wrong 
 Five things follow with nobody asking:
 
 1. **Check.** Job Watch runs every script's look each hour. One wrong twice running, or one the reviewer calls wrong, opens a `tooling` ticket ending `(job:result-<slug>)`.
-2. **Fix.** The Error Monitor works it like any other.
+2. **Fix.** The Error Monitor works it in its next night turn.
 3. **Prove.** The same look closes it. Closing it by hand runs the look and is refused until it passes.
 4. **Adapt.** A result that goes wrong again within 30 days reopens its ticket, which then asks for a change to how the system works, not the same kind of fix.
 5. **Escalate.** A second return in 30 days goes through Stalls and alerts: every route, then the owner.
@@ -99,7 +99,7 @@ A *stall* is work a system keeps paying for that never moves. All three hold, or
 2. It does a harm you can name, and to whom. With no harm there is nothing to fix, so the ticket is closed.
 3. Another try of the same step will not move it. Work waiting for a known time or for its proof run is waiting, not stalled: its conclusion says when on a `Check back:` line, and nothing tries it before then (`TicketRecheckService.py`).
 
-`StallService.py`, run by the Error Monitor's ten-minute tick, counts them for every system: it reads the parked tickets, and the run ledger, where every routine on the Pi, the Macs and claude.ai leaves a row. It labels a ticket `stalled`, opens one for a stalled routine, and closes that one after a clean run. A stalled ticket leaves the twelve-hour re-check and gets one turn that tries every route: another machine, another tool or sign-in, the signed-in Claude app on the Mac mini, a different fix, and a smaller goal. It ends in one of four ways:
+`StallService.py`, run by the Error Monitor's ten-minute tick, counts them for every system: it reads the parked tickets, and the run ledger, where every routine on the Pi, the Macs and claude.ai leaves a row. It labels a ticket `stalled`, opens one for a stalled routine, and closes that one after a clean run. A stalled ticket leaves the re-check and gets one turn that tries every route: another machine, another tool or sign-in, the signed-in Claude app on the Mac mini, a different fix, and a smaller goal. It ends in one of four ways:
 
 - **Fixed**, with proof.
 - **Closed**, because nobody can name the harm.
