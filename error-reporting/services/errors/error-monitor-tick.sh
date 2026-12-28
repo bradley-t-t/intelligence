@@ -91,6 +91,12 @@ if [ -n "${OPEN:-}" ] && [ -n "${STALE:-}" ] && [ -n "${PARKED:-}" ] && [ -n "${
     && mv "$TICK.tmp" "$TICK"
 fi
 
+# Switched off on 2026-12-27 at the owner's word, until it is fixed. Tickets are still filed and counted above,
+# but no turn starts. Only the owner's word sets this back to on: no review, repair or result look may, however
+# many tickets wait.
+ERROR_MONITOR=off
+[ "$ERROR_MONITOR" = on ] || exit 0
+
 [ "${OPEN:-0}" -gt 0 ] || [ "${STALE:-0}" -gt 0 ] || [ "${PARKED:-0}" -gt 0 ] \
   || [ "${STALLED:-0}" -gt 0 ] || [ "${STALLED_DEAD:-0}" -gt 0 ] || [ "${ALERTS:-0}" -gt 0 ] || exit 0
 
