@@ -192,7 +192,7 @@
       "goal": "Get finished work onto main and prove the site is live, with no work left stranded on a branch.",
       "stock": "Unlanded work is every branch and open pull request whose changes are not on main yet. The system tries to get it to zero.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/ship/", "~/.claude/skills/ship/SKILL.md", "TaylorURL/.github:ship/", "pi:crontab ship-watch", "pi:crontab ship-janitor", "intelligence:error-reporting/services/jobs/JobWatchService.py", "intelligence:error-reporting/constants/jobs/JobWatchConfig.py", "intelligence:error-reporting/models/jobs/JobWatchCron.py", "intelligence:error-reporting/services/jobs/JobWatchFeedService.py", "intelligence:error-reporting/services/jobs/JobWatchGitHubService.py", "intelligence:error-reporting/services/jobs/JobWatchInstallService.py", "intelligence:error-reporting/services/jobs/JobWatchPgCronService.py", "intelligence:error-reporting/services/jobs/JobWatchReadService.py", "intelligence:error-reporting/services/jobs/JobWatchSiteService.py", "intelligence:error-reporting/services/jobs/JobWatchSpeedService.py", "intelligence:error-reporting/services/jobs/JobWatchTicketService.py", "intelligence:error-reporting/services/jobs/JobWatchVercelService.py", "intelligence:error-reporting/utils/jobs/JobWatchTextUtility.py", "intelligence:error-reporting/services/routines/RoutineReviewService.py", "intelligence:error-reporting/services/routines/RoutineReviewCloudService.py", "intelligence:error-reporting/services/routines/RoutineReviewCountService.py", "intelligence:error-reporting/services/routines/RoutineReviewGuardService.py", "intelligence:error-reporting/services/routines/RoutineReviewLedgerService.py", "intelligence:error-reporting/services/routines/RoutineReviewLessonService.py", "intelligence:error-reporting/services/routines/RoutineReviewOpenService.py", "intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py", "intelligence:error-reporting/services/routines/RoutineReviewStateService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/services/routines/RoutineReviewVerdictService.py", "~/.claude/hooks/git-commit-guard.sh", "~/.config/git/hooks/", "intelligence:error-reporting/constants/repos/repo-upkeep.prompt.txt", "intelligence:error-reporting/services/repos/RepoUnlandedService.py", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt"],
+      "files": ["intelligence:error-reporting/services/ship/", "~/.claude/skills/ship/SKILL.md", "TaylorURL/.github:ship/", "pi:crontab ship-watch", "pi:crontab ship-janitor", "intelligence:error-reporting/services/jobs/JobWatchService.py", "intelligence:error-reporting/constants/jobs/JobWatchConfig.py", "intelligence:error-reporting/models/jobs/JobWatchCron.py", "intelligence:error-reporting/services/jobs/JobWatchFeedService.py", "intelligence:error-reporting/services/jobs/JobWatchGitHubService.py", "intelligence:error-reporting/services/jobs/JobWatchInstallService.py", "intelligence:error-reporting/services/jobs/JobWatchPgCronService.py", "intelligence:error-reporting/services/jobs/JobWatchReadService.py", "intelligence:error-reporting/services/jobs/JobWatchSiteService.py", "intelligence:error-reporting/services/jobs/JobWatchSpeedService.py", "intelligence:error-reporting/services/jobs/JobWatchTicketService.py", "intelligence:error-reporting/services/jobs/JobWatchVercelService.py", "intelligence:error-reporting/utils/jobs/JobWatchTextUtility.py", "intelligence:error-reporting/services/routines/RoutineReviewService.py", "intelligence:error-reporting/services/routines/RoutineReviewCountService.py", "intelligence:error-reporting/services/routines/RoutineReviewGuardService.py", "intelligence:error-reporting/services/routines/RoutineReviewLedgerService.py", "intelligence:error-reporting/services/routines/RoutineReviewLessonService.py", "intelligence:error-reporting/services/routines/RoutineReviewOpenService.py", "intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py", "intelligence:error-reporting/services/routines/RoutineReviewStateService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/services/routines/RoutineReviewVerdictService.py", "~/.claude/hooks/git-commit-guard.sh", "~/.config/git/hooks/", "intelligence:error-reporting/constants/repos/repo-upkeep.prompt.txt", "intelligence:error-reporting/services/repos/RepoUnlandedService.py", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt"],
       "checked": "2026-12-26",
       "now": {
         "nodes": [
@@ -624,11 +624,10 @@
       "goal": "Improve the routines a little every night, with at most five changes, and undo any of its own changes that the run ledger shows did not hold.",
       "stock": "A finding is something wrong with a routine: a defect, or a routine that has drifted from what it should do. The review wants none left and fixes at most five a night.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/routines/RoutineReviewService.py", "intelligence:error-reporting/services/routines/RoutineReviewCloudService.py", "intelligence:error-reporting/services/routines/RoutineReviewCountService.py", "intelligence:error-reporting/services/routines/RoutineReviewGuardService.py", "intelligence:error-reporting/services/routines/RoutineReviewLedgerService.py", "intelligence:error-reporting/services/routines/RoutineReviewLessonService.py", "intelligence:error-reporting/services/routines/RoutineReviewOpenService.py", "intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py", "intelligence:error-reporting/services/routines/RoutineReviewStateService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/services/routines/RoutineReviewVerdictService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReadService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReportsService.py", "intelligence:error-reporting/services/routines/RoutineResultCommandService.py", "intelligence:error-reporting/services/routines/RoutineResultPortfolioSpeedService.py", "intelligence:error-reporting/services/routines/RoutineResultErrorMonitorService.py", "intelligence:error-reporting/services/routines/RoutineResultOneTickBotUpdateService.py", "intelligence:error-reporting/services/routines/RoutineResultRepoUpkeepService.py", "intelligence:error-reporting/services/routines/routine-review-run.sh", "the replaced models check that runs on every intelligence pull request", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt", "~/.claude/scheduled-tasks/routine-watch/", "pi:crontab routine-review", "the model check script the Routines workflow runs, for the part Nightly Review rests on", "intelligence:error-reporting/services/routines/RoutineWatchdogMissedService.py", "the shared file routines.yml, for the part Nightly Routine Review rests on"],
+      "files": ["intelligence:error-reporting/services/routines/RoutineReviewService.py", "intelligence:error-reporting/services/routines/RoutineReviewCountService.py", "intelligence:error-reporting/services/routines/RoutineReviewGuardService.py", "intelligence:error-reporting/services/routines/RoutineReviewLedgerService.py", "intelligence:error-reporting/services/routines/RoutineReviewLessonService.py", "intelligence:error-reporting/services/routines/RoutineReviewOpenService.py", "intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py", "intelligence:error-reporting/services/routines/RoutineReviewStateService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/services/routines/RoutineReviewVerdictService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReadService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReportsService.py", "intelligence:error-reporting/services/routines/RoutineResultCommandService.py", "intelligence:error-reporting/services/routines/RoutineResultPortfolioSpeedService.py", "intelligence:error-reporting/services/routines/RoutineResultErrorMonitorService.py", "intelligence:error-reporting/services/routines/RoutineResultOneTickBotUpdateService.py", "intelligence:error-reporting/services/routines/RoutineResultRepoUpkeepService.py", "intelligence:error-reporting/services/routines/routine-review-run.sh", "the replaced models check that runs on every intelligence pull request", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt", "~/.claude/scheduled-tasks/routine-watch/", "pi:crontab routine-review", "the model check script the Routines workflow runs, for the part Nightly Review rests on", "intelligence:error-reporting/services/routines/RoutineWatchdogMissedService.py", "the shared file routines.yml, for the part Nightly Routine Review rests on"],
       "checked": "2026-12-27",
       "now": {
         "nodes": [
-          ["cloud", "Nightly Cloud Review\nThe cloud task runs at 7:45 PM, and\nRoutine Watch carries its recap to\nthe Pi at 12:30 PM the next day.", 0, 0, "part"],
           ["repeats", "Repeats\nA routine that fails 3 times in\n7 days gets its design reviewed,\nnot another patch.", 1, 0, "check"],
           ["lessons", "Lessons and Stop Lists\nA lesson stays listed until\nit reaches its file or is\ndropped. After 3 nights it\nis raised to the owner.", 2, 0, "check", ["error-tickets", "design-upkeep"]],
           ["door", "Change Doors\nIt refuses to record a change no count\ncould judge, and a pull request that\nrestores a replaced model.", 3, 0, "gate"],
@@ -647,7 +646,6 @@
           ["find", "fix", "Is patched"],
           ["fix", "verdict", "Is judged", "info"],
           ["verdict", "find", "Puts back"],
-          ["cloud", "facts", "Is read", "info"],
           ["repeats", "find", "Flags", "info"],
           ["lessons", "fix", "Lists what waits", "info"],
           ["facts", "fail", "Fails", "info"],
@@ -660,6 +658,41 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-28",
+          "why": "It no longer reads the recap of the cloud review, because that review now posts its own run report, so its trouble reaches your Alerts page without this extra step.",
+          "nodes": [
+            ["cloud", "Nightly Cloud Review\nThe cloud task runs at 7:45 PM, and\nRoutine Watch carries its recap to\nthe Pi at 12:30 PM the next day.", 0, 0, "part"],
+            ["repeats", "Repeats\nA routine that fails 3 times in\n7 days gets its design reviewed,\nnot another patch.", 1, 0, "check"],
+            ["lessons", "Lessons and Stop Lists\nA lesson stays listed until\nit reaches its file or is\ndropped. After 3 nights it\nis raised to the owner.", 2, 0, "check", ["error-tickets", "design-upkeep"]],
+            ["door", "Change Doors\nIt refuses to record a change no count\ncould judge, and a pull request that\nrestores a replaced model.", 3, 0, "gate"],
+            ["facts", "Collection\nIt reads the ledger, logs,\nlessons, release counts\nand what each routine\nspent in Claude usage.", 0, 1, "part", ["routine-failure-door", "routine-usage"]],
+            ["find", "Findings\nThey are defects and drift.", 1, 1, "stock"],
+            ["fix", "Fixes\nAt most 5 are made\neach night.", 2, 1, "part", ["ship", "systems-directory"]],
+            ["verdict", "Verdict by Ledger\nIt compares the 7 nights\nbefore its own change with\nthe nights since, and undoes\none that did not hold.", 3, 1, "check"],
+            ["fail", "Failure Door\nA review that fails or does\nnot run opens a ticket.", 0, 2, "check", "routine-failure-door"],
+            ["openmd", "Open List\nIt holds 40 lines and starts\nthe next review. A line left\n7 nights is raised.", 2, 2],
+            ["guard", "Self-Protection\nThe run script restores\nthe review's own files and\nany ledger row or ticket\nrecord the turn changes.", 3, 2, "check"],
+            ["reader", "A Reader for the Recap\nA line raised for the owner, or\na count that could not be read,\nends the run as attention.", 2, 3, "check"],
+            ["openfresh", "Open List Upkeep\nEach night the review takes\nout a line that tonight's\nfacts no longer support.", 2, 3, "check"]
+          ],
+          "edges": [
+            ["facts", "find", "Finds"],
+            ["find", "fix", "Is patched"],
+            ["fix", "verdict", "Is judged", "info"],
+            ["verdict", "find", "Puts back"],
+            ["cloud", "facts", "Is read", "info"],
+            ["repeats", "find", "Flags", "info"],
+            ["lessons", "fix", "Lists what waits", "info"],
+            ["facts", "fail", "Fails", "info"],
+            ["find", "openmd", "Waits", "info"],
+            ["openmd", "reader", "Is read", "info"],
+            ["guard", "verdict", "Protects", "info"],
+            ["reader", "fail", "Fails", "info"],
+            ["openfresh", "openmd", "Prunes", "info"],
+            ["door", "find>fix", "Refuses", "info"]
+          ]
+        },
         {
           "until": "2026-12-24T19:00",
           "why": "It no longer joins systems that do one job twice, because Systemizer now does that in a run of its own, so this review only keeps your routines healthy.",
@@ -731,41 +764,6 @@
               ["openfresh", "openmd", "Prunes", "info"],
               ["door", "find>fix", "Refuses", "info"]
             ]
-        },
-        {
-          "until": "2026-12-21T08:13",
-          "why": "A pull request that puts a routine back on an older model now fails its check, because the review once undid the model you chose, so your choice holds.",
-          "nodes": [
-            ["cloud", "Nightly Cloud Review\nThe cloud task runs at 7:45 PM, and\nRoutine Watch carries its recap to\nthe Pi at 12:30 PM the next day.", 0, 0, "part"],
-            ["repeats", "Repeats\nA routine that fails 3 times in\n7 days gets its design reviewed,\nnot another patch.", 1, 0, "check"],
-            ["lessons", "Lessons and Stop Lists\nA lesson stays listed until\nit reaches its file or is\ndropped. After 3 nights it\nis raised to the owner.", 2, 0, "check", ["error-tickets", "design-upkeep"]],
-            ["door", "Change Door\nA change that names a\nroutine the ledger does\nnot count is refused and\nraised the next night.", 3, 0, "check"],
-            ["facts", "Collection\nIt reads the ledger, logs,\nlessons, release counts\nand what each routine\nspent in Claude usage.", 0, 1, "part", ["routine-failure-door", "routine-usage"]],
-            ["find", "Findings\nThey are defects and drift.", 1, 1, "stock"],
-            ["fix", "Fixes\nAt most 5 are made\neach night.", 2, 1, "part", "ship"],
-            ["verdict", "Verdict by Ledger\nIt compares the 7 nights\nbefore its own change with\nthe nights since, and undoes\none that did not hold.", 3, 1, "check"],
-            ["fail", "Failure Door\nA review that fails or does\nnot run opens a ticket.", 0, 2, "check", "routine-failure-door"],
-            ["openmd", "Open List\nIt holds 40 lines and starts\nthe next review. A line left\n7 nights is raised.", 2, 2],
-            ["guard", "Self-Protection\nThe run script restores\nthe review's own files and\nany ledger row or ticket\nrecord the turn changes.", 3, 2, "check"],
-            ["reader", "A Reader for the Recap\nA line raised for the owner, or\na count that could not be read,\nends the run as attention.", 2, 3, "check"],
-            ["openfresh", "Open List Upkeep\nEach night the review takes\nout a line that tonight's\nfacts no longer support.", 2, 3, "check"]
-          ],
-          "edges": [
-            ["facts", "find", "Finds"],
-            ["find", "fix", "Is patched"],
-            ["fix", "verdict", "Is judged", "info"],
-            ["verdict", "find", "Undoes", "info"],
-            ["cloud", "facts", "Is read", "info"],
-            ["repeats", "find", "Flags", "info"],
-            ["lessons", "fix", "Lists what waits", "info"],
-            ["door", "verdict", "Refuses", "info"],
-            ["facts", "fail", "Fails", "info"],
-            ["find", "openmd", "Waits", "info"],
-            ["openmd", "reader", "Is read", "info"],
-            ["guard", "verdict", "Protects", "info"],
-            ["reader", "fail", "Fails", "info"],
-            ["openfresh", "openmd", "Prunes", "info"]
-          ]
         }
       ]
     },
@@ -5873,7 +5871,7 @@
       "goal": "Routines give the same results for less Claude usage.",
       "stock": "Usage that buys nothing is the Claude usage routines spend beyond what their results need: turns a script could do, turns started when nothing changed, and turns on runs that fail or need repair. The system wants as little as it can get without losing a result.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/usage/UsageCountService.py", "intelligence:error-reporting/services/usage/UsageCountCloudService.py", "intelligence:error-reporting/services/usage/UsageCountLedgerService.py", "intelligence:error-reporting/services/usage/UsageCountLimitService.py", "intelligence:error-reporting/services/usage/UsageCountLocalModelService.py", "intelligence:error-reporting/services/usage/UsageCountOwnerService.py", "intelligence:error-reporting/services/usage/UsageCountScanService.py", "intelligence:error-reporting/constants/usage/prices.json", "pi:crontab usage-count", "pi:~/routine-usage/usage-daily.jsonl (made by a run)", "pi:~/routine-usage/latest.json (made by a run)", "pi:~/routine-usage/cloud-runs.jsonl (made by a run)", "intelligence:error-reporting/services/routines/RoutineReviewService.py", "intelligence:error-reporting/services/routines/RoutineReviewCloudService.py", "intelligence:error-reporting/services/routines/RoutineReviewCountService.py", "intelligence:error-reporting/services/routines/RoutineReviewGuardService.py", "intelligence:error-reporting/services/routines/RoutineReviewLedgerService.py", "intelligence:error-reporting/services/routines/RoutineReviewLessonService.py", "intelligence:error-reporting/services/routines/RoutineReviewOpenService.py", "intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py", "intelligence:error-reporting/services/routines/RoutineReviewStateService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/services/routines/RoutineReviewVerdictService.py", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt", "~/.claude/scheduled-tasks/routine-watch/SKILL.md", "intelligence:error-reporting/services/routines/RoutineResultService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReadService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReportsService.py", "intelligence:error-reporting/services/routines/RoutineResultCommandService.py", "intelligence:error-reporting/services/routines/RoutineResultPortfolioSpeedService.py", "intelligence:error-reporting/services/routines/RoutineResultErrorMonitorService.py", "intelligence:error-reporting/services/routines/RoutineResultOneTickBotUpdateService.py", "intelligence:error-reporting/services/routines/RoutineResultRepoUpkeepService.py", "intelligence:error-reporting/services/routines/routine-review-run.sh", "intelligence:error-reporting/services/routines/RoutineLocalFirstService.py", "pi:~/routine-usage/local-first.jsonl (made by a run)", "pi:~/routine-logs/local-first/ (made by a run)"],
+      "files": ["intelligence:error-reporting/services/usage/UsageCountService.py", "intelligence:error-reporting/services/usage/UsageCountCloudService.py", "intelligence:error-reporting/services/usage/UsageCountLedgerService.py", "intelligence:error-reporting/services/usage/UsageCountLimitService.py", "intelligence:error-reporting/services/usage/UsageCountLocalModelService.py", "intelligence:error-reporting/services/usage/UsageCountOwnerService.py", "intelligence:error-reporting/services/usage/UsageCountScanService.py", "intelligence:error-reporting/constants/usage/prices.json", "pi:crontab usage-count", "pi:~/routine-usage/usage-daily.jsonl (made by a run)", "pi:~/routine-usage/latest.json (made by a run)", "pi:~/routine-usage/cloud-runs.jsonl (made by a run)", "intelligence:error-reporting/services/routines/RoutineReviewService.py", "intelligence:error-reporting/services/routines/RoutineReviewCountService.py", "intelligence:error-reporting/services/routines/RoutineReviewGuardService.py", "intelligence:error-reporting/services/routines/RoutineReviewLedgerService.py", "intelligence:error-reporting/services/routines/RoutineReviewLessonService.py", "intelligence:error-reporting/services/routines/RoutineReviewOpenService.py", "intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py", "intelligence:error-reporting/services/routines/RoutineReviewStateService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/services/routines/RoutineReviewVerdictService.py", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt", "~/.claude/scheduled-tasks/routine-watch/SKILL.md", "intelligence:error-reporting/services/routines/RoutineResultService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReadService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReportsService.py", "intelligence:error-reporting/services/routines/RoutineResultCommandService.py", "intelligence:error-reporting/services/routines/RoutineResultPortfolioSpeedService.py", "intelligence:error-reporting/services/routines/RoutineResultErrorMonitorService.py", "intelligence:error-reporting/services/routines/RoutineResultOneTickBotUpdateService.py", "intelligence:error-reporting/services/routines/RoutineResultRepoUpkeepService.py", "intelligence:error-reporting/services/routines/routine-review-run.sh", "intelligence:error-reporting/services/routines/RoutineLocalFirstService.py", "pi:~/routine-usage/local-first.jsonl (made by a run)", "pi:~/routine-logs/local-first/ (made by a run)"],
       "checked": "2026-12-26",
       "now": {
         "nodes": [
@@ -6225,7 +6223,7 @@
       "goal": "Every routine that is not working, and every problem only the owner can settle, is on the Alerts page within minutes and leaves it once it is settled.",
       "stock": "A wrong alert is a problem that needs the owner and is not on the Alerts page, or one still there after it was settled. The system wants none.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/routines/RoutineRecapService.py", "pi:crontab index-live", "pi:crontab alert-answers", "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py", "intelligence:error-reporting/services/writing/OwnerWordsService.py", "intelligence:error-reporting/constants/routines/index-live.prompt.txt", "intelligence:error-reporting/constants/routines/alert-answers.prompt.txt", "pi:~/index-save/live.json (made by a run)", "the run reports the claude.ai and Claude app routines write to the page's store", "the Run Reports rule on Tab 1 of the work routines' standards doc, which the nightly cloud review adds when it is missing", "pi:~/offbox-watch/prompts/nightly-routine-review.json (the nightly cloud review's Run Report step, filed by Routine Watch)", "intelligence:error-reporting/services/writing/WritingScoreService.py"],
+      "files": ["intelligence:error-reporting/services/routines/RoutineRecapService.py", "pi:crontab index-live", "pi:crontab alert-answers", "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py", "intelligence:error-reporting/services/writing/OwnerWordsService.py", "intelligence:error-reporting/constants/routines/index-live.prompt.txt", "intelligence:error-reporting/constants/routines/alert-answers.prompt.txt", "pi:~/index-save/live.json (made by a run)", "the run reports the claude.ai and Claude app routines write to the page's store", "the Run Reports rule on Tab 1 of the work routines' standards doc, which the work routines' own review adds when it is missing", "pi:~/offbox-watch/prompts/nightly-routine-review.json (the Run Reports rule, in the copy of Tab 1 that Routine Watch files)", "intelligence:error-reporting/services/writing/WritingScoreService.py"],
       "checked": "2026-12-26",
       "now": {
         "cards": [["alerts", "write"]],

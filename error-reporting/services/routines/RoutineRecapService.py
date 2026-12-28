@@ -29,7 +29,8 @@ import sys
 from zoneinfo import ZoneInfo
 
 LEDGER = os.path.expanduser("~/routine-logs/run-ledger.tsv")
-RENAMED = {"daily-maintenance": "portfolio-speed-scores", "mac-supabase-cli-agent": "mac-cli-runner"}
+RENAMED = {"daily-maintenance": "portfolio-speed-scores", "mac-supabase-cli-agent": "mac-cli-runner",
+           "browser-blocks": "nightly-routine-review"}
 REGISTRY = os.path.expanduser("~/offbox-watch/offbox.json")
 CENTRAL = ZoneInfo("America/Chicago")
 BAD = {"fail", "died", "missing"}

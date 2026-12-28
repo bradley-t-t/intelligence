@@ -131,7 +131,8 @@ def _shared_lock():
 
 
 # A renamed routine keeps its old ledger rows: they read as the new id.
-RENAMED = {"daily-maintenance": "portfolio-speed-scores", "mac-supabase-cli-agent": "mac-cli-runner"}
+RENAMED = {"daily-maintenance": "portfolio-speed-scores", "mac-supabase-cli-agent": "mac-cli-runner",
+           "browser-blocks": "nightly-routine-review"}
 
 
 def _parse(line: str) -> dict | None:

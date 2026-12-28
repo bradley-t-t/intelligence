@@ -1,11 +1,6 @@
 #!/usr/bin/env bash
-# Pi half of the Nightly Routine Review (8:05 PM): one Claude turn fixes the day, and the recap
-# stays here, in this run's log and in ~/routine-review/history.md, which tomorrow's run reads.
-# Nothing carries it to the cloud half (7:45 PM), which reads only the standards doc tabs, the
-# Run Log and list_triggers, and nothing on this Pi can write to any of those.
-
-# Routine Watch carries the cloud recap here at 12:30 PM the next day. Neither half waits on
-# the other, so their order does not matter.
+# Nightly Routine Review (8:05 PM): one Claude turn fixes the day, and the recap stays here, in this
+# run's log and in ~/routine-review/history.md, which tomorrow's run reads.
 set -uo pipefail
 
 ID=routine-review
@@ -43,7 +38,6 @@ if [ ! -f "$PROMPT" ]; then
 elif ! python3 "$HOME_DIR/routine_review.py" collect "$FACTS" --write > "$LOG" 2>&1; then
   echo "ROUTINE-STATUS: attention the day's facts could not be collected" >> "$LOG"
 else
-  python3 "$HOME_DIR/routine_review.py" cloud "$FACTS" >> "$LOG" 2>&1
   # No owner is in this run, so Systemizer lets it neither quote a yes nor take an approval gate off.
   export SYSTEMIZER_ALONE=1
   START_EPOCH=$(date +%s)
