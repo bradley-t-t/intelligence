@@ -19,7 +19,7 @@ def item(slug, one, wrong):
     made = finding(KEY % slug, "%s: the result is wrong" % one["name"], one["shows"], wrong, [
         "The look: %s" % place,
         "Run it again with `python3 ~/job-watch/job_watch.py look %s` on the Pi" % slug,
-        "The system's files and goal: `%s` in error-reporting/services/systems/systems.json" % slug])
+        "The system's files and goal: `%s` in error-reporting/services/systems/systems.json" % (one.get("system") or slug)])
     made["body"] += (
         "\n\nThis was seen from outside the system, whatever the system says of itself. Fix what let it through, not only "
         "what is on show now, through `/systems` Change. This ticket closes when the same look passes and cannot be "

@@ -61,12 +61,19 @@ def reading(facts):
 RULES = {rule.__name__: rule for rule in (screen, alike, at_most, at_least, none_left, reading)}
 
 
+def systems(results):
+    """The systems the list covers. A line whose `system` names another one looks at a part of it, so one system can hold
+    several lines, each with a look and a ticket of its own."""
+    return {one.get("system") or slug for slug, one in results.items()}
+
+
 def faults(results, slugs):
     """What stops the list from covering every system: one without a line, a line for no system, and a line whose
     rule lets its own planted failure through."""
+    covered = systems(results)
     lines = ["%s has no line in results.json, so nothing outside it looks at its result" % slug
-             for slug in sorted(set(slugs) - set(results))]
-    lines += ["%s is in results.json and is no system" % slug for slug in sorted(set(results) - set(slugs))]
+             for slug in sorted(set(slugs) - covered)]
+    lines += ["%s is in results.json and is no system" % slug for slug in sorted(covered - set(slugs))]
     for slug, one in sorted(results.items()):
         if len((one.get("shows") or "").split()) < 6:
             lines.append("%s does not say what a person would see when it worked" % slug)

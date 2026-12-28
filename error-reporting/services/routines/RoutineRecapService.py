@@ -19,6 +19,10 @@ Every verdict is then compared with the tickets the Failure Door holds open (lab
 open failure. A watcher's ticket about another routine is that routine's. When the tickets cannot
 be read, `door.read` is false and the comparison did not happen.
 
+A result in Job Watch's results.json with `alert` true is listed beside the routines, under its own id, for work that no
+run in the ledger speaks for: broken once its look has failed as often as opens a ticket or can no longer see it, and
+good again when the look passes.
+
 Usage: routine-recap.py [YYYY-MM-DD]  (the day the recap is for; default the Central day just ended)."""
 import datetime
 import json
@@ -39,6 +43,8 @@ FREQUENT = 14
 ABOUT_ANOTHER = re.compile(r"^ROUTINE-STATUS: decision [\w.-]+:")
 TICKETS = "bradley-t-t/intelligence"
 DOOR_LABEL = "routine-repair"
+RESULTS = os.path.expanduser("~/job-watch/results.json")
+RESULT_STATE = os.path.expanduser("~/job-watch/results-state.json")
 NAMED = re.compile(r"^routine:\s*([\w.-]+)\s*$", re.M)
 
 
@@ -72,6 +78,43 @@ def door_tickets(known, state="open"):
                                          "closed": issue.get("closedAt") or "",
                                          "done": str(issue.get("stateReason") or "").upper() == "COMPLETED"})
     return held
+
+
+def alerting_results(now):
+    """One row, shaped like a routine's, for each result set to alert that Job Watch has looked at."""
+    try:
+        with open(RESULTS) as handle:
+            book = json.load(handle)
+        with open(RESULT_STATE) as handle:
+            state = json.load(handle)
+    except (OSError, ValueError) as error:
+        print("routine-recap: could not read Job Watch's results: %s" % error, file=sys.stderr)
+        return []
+    found = []
+    for rid, one in sorted(book["results"].items()):
+        was = state.get(rid)
+        if not one.get("alert") or not was:
+            continue
+        seen = datetime.datetime.fromtimestamp(was["seen"], datetime.timezone.utc)
+        silent = (now - seen).total_seconds() / 3600
+        wrong = "; ".join(was.get("wrong") or [])
+        if not wrong or was["fails"] < (1 if one.get("read") else book["times"]):
+            wrong = ""
+        if silent > book["read_hours" if one.get("read") else "look_hours"]:
+            wrong = "nothing has been able to see its result for %d hours" % silent
+        found.append({
+            "id": rid,
+            "status": "broken" if wrong else "good",
+            "runs_day": 0,
+            "last_at": seen.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "last_outcome": "fail" if wrong else "ok",
+            "noted": False,
+            "reason": "%s: %s" % (one["name"], wrong) if wrong else "",
+            "shows": one["shows"],
+            "bad_in_a_row": was["fails"],
+            "open_tickets": [],
+        })
+    return found
 
 
 def parse(stamp):
@@ -157,6 +200,7 @@ def main():
             "open_tickets": [t["number"] for t in tickets],
         })
 
+    routines += [row for row in alerting_results(now) if row["id"] not in rows]
     counts = {s: sum(1 for r in routines if r["status"] == s) for s in ("good", "flagged", "broken")}
     counts["total"] = len(routines)
     print(json.dumps({"day": day.isoformat(), "made": now.strftime("%Y-%m-%dT%H:%M:%SZ"),

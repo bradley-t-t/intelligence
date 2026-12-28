@@ -726,7 +726,6 @@
   "nightly-review": {
     "read": {"shape": "624e659e9a0b", "times": 2, "at": "2026-12-27T06:30:05+00:00"},
     "claims": {
-      "cloud>facts": {"words": "6d2a8dee3ec0", "lines": {"intelligence:error-reporting/services/routines/routine-review-run.sh": ["4d477e70a2c3"], "intelligence:error-reporting/services/routines/RoutineReviewCloudService.py": ["af734a806f23"]}, "at": "2026-12-26T14:45:21+00:00"},
       "door": {"words": "af3eb909b91d", "lines": {"intelligence:error-reporting/services/routines/routine-review-run.sh": ["8ef293b485fd"], "intelligence:error-reporting/services/routines/RoutineModelService.py": ["ae03b3f273f3"], "intelligence:.github/workflows/routines.yml": ["a45937db6ae5"]}, "at": "2026-12-26T15:15:22+00:00"},
       "door>find>fix": {"words": "09fdf0370b7e", "lines": {"intelligence:error-reporting/services/routines/routine-review-run.sh": ["36b5dbf8521f"]}, "at": "2026-12-26T15:15:22+00:00"},
       "facts": {"words": "ac82bb0d105a", "lines": {"intelligence:error-reporting/services/routines/RoutineReviewService.py": ["ced6bd5369d2", "3d2c139d700e", "b7cf31f872d0", "baa1cde5cb70"]}, "at": "2026-12-26T14:45:21+00:00"},
@@ -982,7 +981,7 @@
       "page>answers": {"words": "79a563ca1856", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["8bb32316ce1f", "53bd27ecfe2f"]}, "at": "2026-12-26T14:45:25+00:00"},
       "readback": {"words": "b1da289d8f9c", "lines": {"intelligence:error-reporting/constants/routines/index-live.prompt.txt": ["4c44e5e9ceec"], "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["0c2c1963a2dc"]}, "at": "2026-12-26T15:20:14+00:00"},
       "readback>page": {"words": "a4c7408b010c", "lines": {"intelligence:error-reporting/constants/routines/index-live.prompt.txt": ["4c44e5e9ceec"], "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["ab69d543734f", "781321c6821e", "63741b345d82"]}, "at": "2026-12-26T14:45:25+00:00"},
-      "rule": {"words": "893e4da46b0b", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["6565c5cac736", "97377afa6e32", "a4673af4d4a8", "cf23c180e3ce"], "pi:crontab index-live": ["57aca8d716dd"]}, "at": "2026-12-27T18:23:41+00:00"},
+      "rule": {"words": "41e0dd326e0f", "lines": {"intelligence:error-reporting/services/routines/RoutineRecapService.py": ["272099332651"], "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["3110f64563c0", "67924831da21"]}, "at": "2026-12-28T18:00:46+00:00", "new": true},
       "rule>write": {"words": "6366e146c820", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["34eaacb4d392", "bb87f0d1c8f4"]}, "at": "2026-12-26T14:45:25+00:00"},
       "stock": {"words": "bfd3b1ea8a2d", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["5fffa9ae1af1", "cf23c180e3ce"]}, "at": "2026-12-26T14:45:25+00:00"},
       "stock>write": {"words": "4fb1e8b4e1c4", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["34eaacb4d392", "bb87f0d1c8f4"]}, "at": "2026-12-26T14:45:25+00:00"},

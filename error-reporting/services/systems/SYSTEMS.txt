@@ -73,6 +73,11 @@ A system can run on time, pass every check of its own and still leave the wrong 
 - A script's look, `look` with its `rule`, wherever a script can see the result. It reads the screen, the disk, the database or the ticket queue itself, never the system's status line, log or ledger row. `planted` is a failure the rule has to catch: use the real one that got through when there is one.
 - `read` when no script can judge it: where the result reading looks. That is a Pi routine (`result-reading`, `result-reading-run.sh`) at 6 AM and 6 PM, whose turn sees only this line and no chart. It reads 10 at a time, so each is read again within three days.
 
+Two more are optional:
+
+- `system`: the system the line is a part of, when that is not the line's own key. A system that holds several jobs keeps one line for each this way, every one with its own look and its own ticket.
+- `alert`: true puts a wrong result on the Alerts page too, under the line's key, until its look passes. Use it for work that leaves no row in the run ledger, such as a live feed, since a ledger row already raises the alert.
+
 Five things follow with nobody asking:
 
 1. **Check.** Job Watch runs every script's look each hour. One wrong twice running, or one the reviewer calls wrong, opens a `tooling` ticket ending `(job:result-<slug>)`.
