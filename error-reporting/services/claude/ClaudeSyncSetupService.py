@@ -15,7 +15,7 @@ from ClaudeSyncEditService import LESSONS, lift_lessons, prune_agreed, record_sy
 from ClaudeSyncMainService import fetch_main, install_now, installed_differs, skip_change_seen
 from ClaudeSyncRemoteService import Offline, remote
 from ClaudeSyncSkillListService import own_skills, with_skills, write_mini_skills
-from ClaudeSyncSkillsCopyService import copy_skills, match_engine
+from ClaudeSyncSkillsCopyService import copy_skills, match_engine, match_main
 from ClaudeSyncSkipService import (
     SKIP_CAP, SKIP_PATH, SPENT_HOURS, for_machine, matches, read_skiplist, removal, spent_removes,
     unlisted_sections)
@@ -315,7 +315,8 @@ def setup_pass(machines, up, dry_run, state, held_by):
 
 
 def public_skills(host, source, skip, state, apply_on):
-    """Brings the Mac mini's /systems and /system in step with Systemizer, then .skills on main in step with the Mac mini.
+    """Brings the Mac mini's /systems and /system in step with Systemizer and its other skills up to any newer version on
+    main, then .skills on main in step with the Mac mini.
     Returns (the Mac mini's list as it is after that, lines to print, attention)."""
     out, attention = [], []
     try:
@@ -326,6 +327,10 @@ def public_skills(host, source, skip, state, apply_on):
     except Exception as error:
         attention.append("the Mac mini's /systems skill could not be matched to Systemizer: %s" % error)
     try:
+        written = match_main(host, source) if apply_on else []
+        if written:
+            source = refresh_source(host, skip)
+            out.append("@setup Mac mini: wrote %s as main has them" % ", ".join(written))
         lines, found = copy_skills(source, state, apply_on)
         out += lines
         attention += found
