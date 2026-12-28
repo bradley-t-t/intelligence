@@ -556,24 +556,6 @@
     }
   },
   "loops": {
-    "onetickbot-update/blindnet": {
-      "state": "built",
-      "box": "Long Internet Outage. Six hours without the internet is never raised, so a game update goes unseen and the bot falls behind.",
-      "why": "No outage has reached the new code yet. A short one is enough.",
-      "on": "2026-12-25",
-      "shows": "A 'blind for' line in the tick log, then a tick that clears it, or an attention row after a longer outage. A short outage is enough.",
-      "ready": "2026-12-28",
-      "waits": 1
-    },
-    "routine-failure-door/macoff": {
-      "state": "built",
-      "box": "One Machine Off. One Mac that is off fails every routine that needs it, so the owner gets many tickets for one cause.",
-      "why": "The always-on Mac has answered since the wording check was widened, so no failure could be folded.",
-      "on": "2026-12-25",
-      "shows": "The shared hold naming the Mac as the cause, and a second routine's failure logged as held under the first one's ticket.",
-      "ready": "2026-12-28",
-      "waits": 1
-    },
     "routine-alerts/own": {
       "state": "built",
       "box": "Own Run Report. A routine run by Claude posts its result as it ends. Without it, a failure shows up to a day late.",
@@ -593,16 +575,23 @@
       "shows": "After two real login failures with no success between them, the runner's record keeps the time of the first one. When they last over an hour, the watch's row in the run ledger for the login reads attention and a ticket opens. The runner's log on the Mac names each failure.",
       "ready": "2026-12-30"
     },
-    "locust/nightly": {
+    "onetickbot-update/blindnet": {
       "state": "built",
-      "box": "Handover Fix. The review counts what each routine hands over but changes none, so Claude reads what the PC could.",
-      "why": "The review ruled on three single reads, about 1% of what a routine reads, so its verdict changed nothing. It now groups the long reads by the file they open. It needs a verdict on each of the three largest groups: a changed prompt sentence, a ticket, or why Claude has to read it.",
-      "on": "2026-12-27",
-      "tries": 1,
-      "must": true,
-      "change": "handover-read-groups-record",
-      "shows": "The facts of the nightly review on December 27 at 8:05 PM list three groups of reads, each with its share. Its recap in the history kept on the brain has a HANDOVER line. That line names a prompt sentence it changed or a ticket it filed for at least one group. Ticket 10275 waits for the same proof.",
-      "ready": "2026-12-28"
+      "box": "Long Internet Outage. Six hours without the internet is never raised, so a game update goes unseen and the bot falls behind.",
+      "why": "No outage has reached the new code yet. A short one is enough.",
+      "on": "2026-12-25",
+      "shows": "A 'blind for' line in the tick log, then a tick that clears it, or an attention row after a longer outage. A short outage is enough.",
+      "ready": "2026-12-30",
+      "waits": 2
+    },
+    "routine-failure-door/macoff": {
+      "state": "built",
+      "box": "One Machine Off. One Mac that is off fails every routine that needs it, so the owner gets many tickets for one cause.",
+      "why": "No routine has failed because the always-on Mac was off since the wording check was widened, so nothing could be folded.",
+      "on": "2026-12-25",
+      "shows": "The shared hold naming the Mac as the cause, and a second routine's failure logged as held under the first one's ticket.",
+      "ready": "2026-12-30",
+      "waits": 2
     }
   }
 }
