@@ -1,5 +1,5 @@
 """Keeps .skills in this repository the same as the Mac mini's skills, and the Mac mini's /systems and /system the same as
-Systemizer's. The repository is public, so nothing is pushed until the names, the secret scan and the reader have passed it."""
+Systemizer's. A skill changed on main first is written to the Mac mini, so the copy never puts an older one back. The repository is public, so nothing is pushed until the names, the secret scan and the reader have passed it."""
 
 import base64
 import hashlib
@@ -43,8 +43,39 @@ def engine_skills():
 def match_engine(host, source):
     """Writes Systemizer's skills on the Mac mini where they differ. Returns the names written."""
     held = source.get("files") or {}
-    behind = {rel: data for rel, data in engine_skills().items()
-              if (held.get(rel) or {}).get("sha") != hashlib.sha256(data).hexdigest()}
+    return write_skills(host, held, {rel: data for rel, data in engine_skills().items()
+                                     if (held.get(rel) or {}).get("sha") != hashlib.sha256(data).hexdigest()})
+
+
+def main_history(path):
+    """(when main last changed a file, the blob ids main has held for it)."""
+    shown = git_main("log", "--format=%ct", "--raw", "--no-abbrev", "--no-renames", MAIN_REF, "--", path)
+    if shown.returncode:
+        raise RuntimeError("could not read the history of %s on main" % path)
+    lines = shown.stdout.decode().splitlines()
+    return int(lines[0]) if lines else 0, {line.split()[3] for line in lines if line.startswith(":")}
+
+
+def match_main(host, source):
+    """Writes the skills changed on main first to the Mac mini: its file is a version main has moved on from, and was not
+    touched since main moved. Returns the names written."""
+    held, main, behind = source.get("files") or {}, on_github(), {}
+    for rel, info in held.items():
+        path = public_path(rel)
+        if not rel.startswith("skills/") or path not in main:
+            continue
+        with open(source_file(rel), "rb") as handle:
+            mine = blob_id(handle.read())
+        if mine == main[path]:
+            continue
+        moved, versions = main_history(path)
+        if mine in versions and info["mtime"] < moved:
+            behind[rel] = on_main(path)
+    return write_skills(host, held, behind)
+
+
+def write_skills(host, held, behind):
+    """Writes path under ~/.claude -> bytes on the Mac mini, each only while it is still as listed. Returns the names."""
     if not behind:
         return []
     done = remote(host, "setup-apply", payload={"files": {
@@ -115,6 +146,12 @@ def new_lines(files, paths):
     return out
 
 
+def open_pull():
+    """The number of the copy's open pull request, or None."""
+    return (run("gh", "pr", "list", "--repo", REPO, "--head", BRANCH, "--state", "open", "--json", "number", "--jq",
+                ".[].number").split() or [None])[0]
+
+
 def land(files, gone, plugin):
     """Puts the change on main by pull request, with the marketplace file when the account needs a new plugin. Returns what
     happened, or raises with why it did not land."""
@@ -142,10 +179,8 @@ def land(files, gone, plugin):
             run("git", "commit", "--quiet", "--amend", "--no-edit", cwd=folder)
         run("git", "push", "--quiet", "--force", "origin", "HEAD:refs/heads/" + BRANCH, cwd=folder, timeout=300)
         head = run("git", "rev-parse", "HEAD", cwd=folder).strip()
-    opened = run("gh", "pr", "list", "--repo", REPO, "--head", BRANCH, "--state", "open", "--json", "number", "--jq",
-                 ".[].number").split()
-    if opened:
-        number = opened[0]
+    number = open_pull()
+    if number:
         run("gh", "pr", "edit", number, "--repo", REPO, "--title", title, "--body", body)
     else:
         number = run("gh", "pr", "create", "--repo", REPO, "--base", "main", "--head", BRANCH, "--title", title,
@@ -201,6 +236,11 @@ def copy_skills(source, state, apply_on):
     if ready or gone or plugin:
         out.append("@skills copy: " + land(ready, gone, plugin))
     else:
+        left = open_pull()
+        if left:
+            # An earlier run's copy that never landed. Merged now, it would put old text back.
+            run("gh", "pr", "close", left, "--repo", REPO, "--delete-branch")
+            out.append("@skills copy: closed pull request %s, which holds nothing main needs" % left)
         out.append("@skills copy: main and the account's plugin hold every skill as the Mac mini has it")
     stuck = sorted(path for path in changed if path in held)
     if stuck:
