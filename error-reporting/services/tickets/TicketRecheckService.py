@@ -3,7 +3,7 @@
 
     ticket-recheck.py      the parked tickets due now, as JSON
 
-A parked ticket is tried 12 hours after its last change, or on the date its conclusion names on a line of its
+A parked site error is tried a day after its last change and anything else a week after, or on the date its conclusion names on a line of its
 own, `Check back: 2026-12-26T18:00Z`. A conclusion that waits for its proof has to name one, and `tickets` refuses
 it otherwise, because a check made before the proof exists costs a turn and settles nothing."""
 import datetime
@@ -12,7 +12,8 @@ import os
 import re
 import sys
 
-RECHECK_HOURS = 12
+# A blocked site error is in front of visitors, so it is tried daily; anything else waits a week.
+SITE_RECHECK_HOURS, RECHECK_HOURS = 24, 7 * 24
 # A date further out would hide a ticket on one wrong guess, so a longer wait is dated again each week.
 CHECK_BACK_DAYS = 7
 WAITS = "Waits for its proof:"
@@ -38,9 +39,10 @@ def check_back(body):
         return None
 
 
-def recheck_at(updated, said):
+def recheck_at(updated, said, labels):
     """When a parked ticket is due. `said` is its comments as (time, body), oldest first."""
-    usual = moment(updated) + datetime.timedelta(hours=RECHECK_HOURS)
+    usual = moment(updated) + datetime.timedelta(
+        hours=SITE_RECHECK_HOURS if "auto-report" in labels else RECHECK_HOURS)
     for written, body in reversed(said):
         named = check_back(body)
         if named:
@@ -72,7 +74,8 @@ def due(tickets, at):
     said = tickets.comments([row["number"] for row in rows]) if rows else {}
     return [{"number": row["number"], "title": row["title"], "body": row["body"], "labels": row["labels"],
              "updatedAt": tickets.stamp(row["updated_at"])} for row in rows
-            if recheck_at(row["updated_at"], [(c["created_at"], c["body"]) for c in said[row["number"]]]) <= at]
+            if recheck_at(row["updated_at"], [(c["created_at"], c["body"]) for c in said[row["number"]]],
+                          row["labels"]) <= at]
 
 
 if __name__ == "__main__":

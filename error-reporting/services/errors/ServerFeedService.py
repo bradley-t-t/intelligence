@@ -39,7 +39,7 @@ ROUTINES = [
         "kind": "routine",
         "cadence": "Every 10 minutes",
         "does": "Claims and fixes the tickets the reporter and the maintenance sweep file.",
-        # The tick checks the queue every ten minutes and starts a turn only when a ticket waits,
+        # The tick checks the queue every ten minutes and starts a turn only when one is due,
         # so the tick proves the routine is alive and the record says how the last turn ended.
         "tick": "error-monitor.tick.json",
         "tick_behind_after_minutes": 30,

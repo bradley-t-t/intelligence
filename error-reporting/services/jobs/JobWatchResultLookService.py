@@ -205,7 +205,8 @@ def waiting_tickets(conf):
     out = []
     for one in held:
         names = {label["name"] for label in one["labels"]}
-        if names & set(conf["lanes"]) and not names & set(conf["taken"]) and hours(one["createdAt"]) > conf["hours"]:
+        if names & set(conf["lanes"]) and not names & set(conf["taken"]) \
+                and hours(one["createdAt"]) > conf["hours" if "auto-report" in names else "night_hours"]:
             out.append("#%d has waited %d hours: %s" % (one["number"], hours(one["createdAt"]), one["title"][:90]))
     return out
 

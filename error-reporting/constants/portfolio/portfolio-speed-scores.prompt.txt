@@ -152,7 +152,7 @@ FIRST, CLOSE WHAT THE MEASUREMENT RETIRES. List every open maintenance ticket wi
 
 Close one holding `unresolved` the same way - that label means a person was asked to decide, and a site back over the bar has decided it.
 
-The one ticket you leave alone is one holding `in-progress` and touched within the last 90 minutes. That is a live run mid-fix, and the error routine ticks every ten minutes while this one runs, so the two do overlap. Closing a ticket out from under the run working it would leave that run to conclude a ticket that no longer exists. It will conclude it itself, off its own post-deploy measurement. An `in-progress` ticket older than 90 minutes is a run that died - a turn is capped at an hour - and that one you close like any other.
+The one ticket you leave alone is one holding `in-progress` and touched within the last 90 minutes. That is a live run mid-fix, and the error routine's night turn can still be running when this one starts, so the two do overlap. Closing a ticket out from under the run working it would leave that run to conclude a ticket that no longer exists. It will conclude it itself, off its own post-deploy measurement. An `in-progress` ticket older than 90 minutes is a run that died - a turn is capped at an hour - and that one you close like any other.
 
 This is what stops the queue silting up. A ticket filed off a bad sample has no fix to verify and no way to prove itself wrong from the inside, so before this step existed it sat open under `unresolved` forever, and `unresolved` is excluded from the error routine's claim - which made it permanent. A daily measurement that clears 95 is the evidence that retires it, and this is the only place that evidence exists.
 
@@ -179,7 +179,7 @@ Do not open a duplicate ticket: before filing, `tickets issue list --repo bradle
 
 THOSE TWO CASES ARE THE WHOLE LIST. A site whose confirmed medians both clear 95 files nothing, however wide the runs behind them ran and however exactly the median landed on the bar. A spread worth writing down is worth writing down in the summary, and that is where it goes.
 
-`maintenance` is not a notebook. It is the error routine's queue, its tick reads that queue every ten minutes, and a ticket wearing the label wakes a full turn on the strongest model. A turn that arrives to find nothing failing has nowhere to put the finding but `cannot-fix`, and a `cannot-fix` nobody can fix ends as an alert on the owner's Systems Index.
+`maintenance` is not a notebook. It is the error routine's queue, and a ticket wearing the label takes one of the few places in its night turn, on the strongest model. A turn that arrives to find nothing failing has nowhere to put the finding but `cannot-fix`, and a `cannot-fix` nobody can fix ends as an alert on the owner's Systems Index.
 
 STEP 5 - Land the change on main. If any figure changed, or any `measured` date advanced, or the provenance record moved, land it as /home/sunday/ship/SHIP.md says, with the arming rule below. Stage src/constants/portfolio/PortfolioConstants.js and src/constants/portfolio/portfolio-provenance.json together - the gate reads them against each other, so a commit carrying one without the other fails its own check. Commit with a plain message ("Re-measure every portfolio site and record today's scores").
 

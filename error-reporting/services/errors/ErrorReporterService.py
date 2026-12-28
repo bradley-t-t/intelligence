@@ -23,8 +23,8 @@ sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "
 from ErrorReporterConfig import CONFIG  # noqa: E402
 from ErrorReporterFilterService import (describes_nothing, extension_only, not_a_reader,  # noqa: E402
                                         origin_allowed, paused_on_purpose)
-from ErrorReporterHistoryService import history_note, note_filing, note_report  # noqa: E402
-from ErrorReporterMessageUtility import clip, cut_words, readable, stable  # noqa: E402
+from ErrorReporterHistoryService import first_visitor, history_note, note_filing, note_report  # noqa: E402
+from ErrorReporterMessageUtility import clip, cut_words, lost_file, readable, stable  # noqa: E402
 from ErrorReporterVerdictService import held_back, keep_verdicts_current  # noqa: E402
 
 MAX_BODY_BYTES = 32 * 1024
@@ -44,7 +44,7 @@ def prune(now):
         del DEDUPE[key]
 
 
-def dispatch_issue(fingerprint, site, kind, message, stack, page, agent, legacy=None):
+def dispatch_issue(fingerprint, site, kind, message, stack, page, agent, legacy=None, visitor=""):
     """Files one work ticket per error fingerprint; an open ticket blocks re-dispatch.
     `legacy` is the old hash, checked only against the dismissed ledger, which still uses it."""
     repo = CONFIG["errors_repo"]
@@ -53,6 +53,9 @@ def dispatch_issue(fingerprint, site, kind, message, stack, page, agent, legacy=
     if held_back(fingerprint):
         return
     if legacy and legacy != fingerprint and held_back(legacy):
+        return
+    if lost_file(message) and first_visitor(fingerprint, visitor):
+        print("fp:%s is a lost file only one visitor has met, not dispatching" % fingerprint)
         return
     with LOCK:
         if fingerprint in FILING:
@@ -195,8 +198,10 @@ class Handler(BaseHTTPRequestHandler):
 
             # The cooldown keys on the raw message (three broken images are three reports);
             # the ticket fingerprint uses stable() at dispatch instead.
+            # A lost file waits for a second visitor, so there the cooldown is each visitor's own.
             key = hashlib.sha1(("%s|%s" % (site, message[:300])).encode()).hexdigest()
-            entry = DEDUPE.get(key)
+            sends = "%s|%s" % (key, ip) if lost_file(message) else key
+            entry = DEDUPE.get(sends)
             if entry and now - entry["last_sent"] < CONFIG["dedupe_cooldown_seconds"]:
                 entry["suppressed"] += 1
                 self.respond(202, "deduplicated")
@@ -209,7 +214,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.respond(202, "throttled")
                 return
             GLOBAL_SENDS.append(now)
-            DEDUPE[key] = {"last_sent": now, "suppressed": 0}
+            DEDUPE[sends] = {"last_sent": now, "suppressed": 0}
 
         if CONFIG.get("errors_repo"):
             # Hashed without the rebuilt parts, so a defect keeps one ticket across deploys.
@@ -219,6 +224,8 @@ class Handler(BaseHTTPRequestHandler):
                 fingerprint, site, report.get("kind"), message,
                 clip(report.get("stack"), 4000), report.get("url"), report.get("userAgent"),
                 key[:12],
+                # Keyed, so the history file holds nothing an address could be read back from.
+                hmac.new((CONFIG.get("server_feed_token") or "").encode(), ip.encode(), "sha256").hexdigest()[:16],
             ), daemon=True).start()
         self.respond(200, "reported")
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One error-routine turn. error-monitor-tick.sh starts it only when a claimable ticket is open.
+# One error-routine turn. error-monitor-tick.sh starts it only when one is due.
 # The safety marker and the output format are stamped in here, so no runner can leave them out.
 set -uo pipefail
 
@@ -19,6 +19,14 @@ if [ ! -f "$PROMPT" ]; then
   echo "$ID: no prompt at $PROMPT" | tee "$LOG"
   exit 1
 fi
+
+# The turn works these tickets and no others, so what one session can cost is settled before it starts.
+if ! TAKEN=$(python3 "$HOME/error-reporter/ErrorMonitorQueueService.py" take 2>"$LOG"); then
+  echo "$ID: the queue could not be read" | tee -a "$LOG"
+  exit 1
+fi
+rm -f "$LOG"
+[ -n "$TAKEN" ] || exit 0
 
 # The turn cannot see its own clock, so both deadlines go in as UTC times it can check with date -u.
 # The last ten minutes are kept back for reading claimed tickets back and printing the status line.
@@ -55,6 +63,7 @@ TXT
 {
   printf '[SCHEDULED TASK %s] [THIS TURN IS KILLED AT %s. EVERY WORKER RETURNS BY %s.]\n\n' \
     "$ID" "$DEADLINE" "$RETURN_BY"
+  printf '[THE TICKETS OF THIS TURN, AND NO OTHERS: %s]\n\n' "$TAKEN"
   printf '%s\n\n' "$OUTPUT_IS_A_LOG"
   cat "$LOGS/$ID.prompt.body"
 } > "$LOGS/$ID.prompt"

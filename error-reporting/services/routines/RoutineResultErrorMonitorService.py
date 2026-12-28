@@ -10,15 +10,18 @@ from TicketRecheckService import recheck_at
 HOME = os.path.expanduser("~")
 WINDOW = datetime.timedelta(hours=24)
 ERROR_LABELS = "label:auto-report,maintenance,tooling"
-# A claimable ticket the monitor has not picked up this long after it was opened is waiting.
-WAITING_HOURS = 4
+# A claimable ticket the monitor has not picked up this long after it was opened is waiting: a site error starts a
+# turn at once, and everything else waits for the night turn, whose cap can hold a ticket over to the next nights.
+WAITING_HOURS, NIGHT_WAITING_HOURS = 4, 72
+# A fault that broke no result waits on this list, which ErrorMonitorQueueService.py keeps and empties.
+LISTED = "waiting-list"
 # A claim older than this belongs to no live run (only one turn runs at a time).
 DEAD_CLAIM_MINUTES = 90
 # A parked ticket's re-check is late once it is this long past the time TicketRecheckService.py says it is due.
-RECHECK_SLACK_HOURS = 2
+RECHECK_SLACK_HOURS = 72
 # How long a stalled ticket may wait for the turn that tries every route, a hand-off for Routine Watch, and an
 # alert on the Systems Index for its weekly look (StallService.py).
-STALL_HOURS = {"stalled": 24, "handed-off": 52, "exhausted": 7 * 24 + 6}
+STALL_HOURS = {"stalled": 72, "handed-off": 52, "exhausted": 10 * 24}
 
 
 def errors_repo():
@@ -35,8 +38,9 @@ def moment(text):
 
 def error_monitor(now):
     """Due is every error, maintenance and tooling ticket that is open now or was closed in the last 24 hours.
-    A ticket is not met when it waits: claimable and unclaimed more than 4 hours after it was opened, claimed by
-    a run that died (no update for 90 minutes), parked with its re-check more than 2 hours past due, or stalled, handed off or exhausted for longer than STALL_HOURS. A ticket closed as not planned without naming the ticket it
+    A ticket is not met when it waits: claimable and unclaimed past WAITING_HOURS (a site error) or
+    NIGHT_WAITING_HOURS (the rest), claimed by a run that died (no update for 90 minutes), parked with its re-check
+    past RECHECK_SLACK_HOURS, on neither count when it is on the waiting list, or stalled, handed off or exhausted for longer than STALL_HOURS. A ticket closed as not planned without naming the ticket it
     duplicates is not met
     either, since closing work unworked is not working it; a `no-defect` close is the error prompt's own ending
     for a report with no defect to fix, so it is met once the conclusion it asks for is on the ticket. A parked
@@ -53,19 +57,21 @@ def error_monitor(now):
         labels = {label["name"] for label in ticket["labels"]}
         hours = (now - moment(ticket["createdAt"])).total_seconds() / 3600
         quiet = (now - moment(ticket["updatedAt"])).total_seconds() / 60
+        if LISTED in labels:
+            continue
         held = next((name for name in STALL_HOURS if name in labels), None)
         if held:
             if quiet / 60 >= STALL_HOURS[held]:
                 misses.append("#%d %s for %.0f hours" % (ticket["number"], held, quiet / 60))
         elif "unresolved" in labels:
             said = [(comment["createdAt"], comment["body"]) for comment in ticket["comments"]]
-            late = (now - recheck_at(ticket["updatedAt"], said)).total_seconds() / 3600
+            late = (now - recheck_at(ticket["updatedAt"], said, labels)).total_seconds() / 3600
             if late >= RECHECK_SLACK_HOURS:
                 misses.append("#%d re-check %.0f hours late" % (ticket["number"], late))
         elif "in-progress" in labels:
             if quiet >= DEAD_CLAIM_MINUTES:
                 misses.append("#%d claimed by a run that died" % ticket["number"])
-        elif hours >= WAITING_HOURS:
+        elif hours >= (WAITING_HOURS if "auto-report" in labels else NIGHT_WAITING_HOURS):
             misses.append("#%d waiting %.0f hours" % (ticket["number"], hours))
     for ticket in closed:
         if ticket.get("stateReason") != "NOT_PLANNED":
@@ -75,6 +81,8 @@ def error_monitor(now):
         # What it owes is the conclusion the prompt asks for, which is a comment past the one the claim writes;
         # a second close on one fingerprint is held at the reporter's door, which raises the bar itself.
         names = {label["name"] for label in ticket["labels"]}
+        if LISTED in names:
+            continue  # It broke no result in its time on the list, so the queue's script dropped it.
         if "answered" in names:
             continue  # The owner chose on the Systems Index to have nothing done.
         if "Onboarding check for " in (ticket.get("title") or ""):
