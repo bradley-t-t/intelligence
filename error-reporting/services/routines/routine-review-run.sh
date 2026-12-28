@@ -243,9 +243,16 @@ if [ "$STATUS" -eq 0 ] && [ -s "$FACTS" ]; then
     RESTATED=""
     echo "the items the review clears itself could not be read again after the turn" >> "$LOG"
   fi
-  NEEDS=$(python3 - "$FACTS" "$REFILED_READ" "$UNREFILED" "$RESTATED_READ" "$RESTATED" "$LOG" <<'PY'
+  NEEDS=$(python3 - "$FACTS" "$REFILED_READ" "$UNREFILED" "$RESTATED_READ" "$RESTATED" "$LOG" /home/sunday/routine-logs/run-ledger.tsv <<'PY'
 import re, sys
 text = open(sys.argv[1], "rb").read().decode("utf-8", "replace")
+# The routines the run ledger holds rows for, the same names the stall count reads a clause under.
+try:
+    with open(sys.argv[7], "rb") as handle:
+        names = {row[1] for row in (line.decode("utf-8", "replace").split("\t") for line in handle)
+                 if len(row) >= 6} - {"routine-review"}
+except OSError:
+    names = set()
 log = open(sys.argv[6], "rb").read().decode("utf-8", "replace")
 # What restated printed stands in for the sections of the same name: a label it printed takes the facts'
 # section out, whether it left an item standing under that label or none at all.
@@ -282,14 +289,22 @@ if sys.argv[2] == "yes":
     raised = [r for r in raised if UNJUDGED_RAISE not in r]
     if sys.argv[3].strip():
         raised.append(" ".join(sys.argv[3].split()))
-parts = []
-if raised:
-    parts.append("Needs you: " + "; ".join(" ".join(r.split())[:160] for r in raised[:3])
-                 + ("; and %d more in the recap" % (len(raised) - 3) if len(raised) > 3 else ""))
+# An open.md line about another routine is that routine's shortfall, not the review's. When every item
+# raised is one, the line is a `decision` with one clause per routine, ticketed like attention, and the
+# stall count reads each clause (split on "; ") under the routine it names.
+OWNED = re.compile(r"^(\d+ nights?): ([\w.-]+): (.*)$")
+relays = [OWNED.match(" ".join(r.split())) for r in raised]
 # A reading the collector could not make leaves its counts unknown, and a review judged on them is blind.
 part = re.search(r"^## Unread tonight[^\n]*\n(.*?)(?=^#)", text + "\n#", re.M | re.S)
 unread = [l.strip()[2:].strip() for l in (part.group(1) if part else "").splitlines()
           if l.strip().startswith("- ") and l.strip()[2:].strip().lower() != "none"]
+parts = []
+if raised and not unread and all(m and m.group(2) in names for m in relays):
+    print("DECISION " + "; ".join(("%s: %s (%s)" % (m.group(2), m.group(3).replace("; ", ", "), m.group(1)))[:200] for m in relays))
+    sys.exit(0)
+if raised:
+    parts.append("Needs you: " + "; ".join(" ".join(r.split())[:160] for r in raised[:3])
+                 + ("; and %d more in the recap" % (len(raised) - 3) if len(raised) > 3 else ""))
 if unread:
     parts.append("could not read tonight, so these counts are unknown: " + "; ".join(u[:120] for u in unread[:4])
                  + ("; and %d more in the facts" % (len(unread) - 4) if len(unread) > 4 else ""))
@@ -302,7 +317,12 @@ fi
 GUARDED=$(printf '%s' "${LEDGER_NOTE:-}${PUT_BACK:+ the review tried to edit its own files:${PUT_BACK:-}}" | tr -s ' ' | cut -c1-300)
 NEEDS=${NEEDS:-}
 [ -n "$GUARDED" ] && NEEDS="$GUARDED${NEEDS:+ | $NEEDS}"
-[ -z "$NEEDS" ] || echo "ROUTINE-STATUS: attention $NEEDS" >> "$LOG"
+if [ -z "$GUARDED" ] && [ "${NEEDS#DECISION }" != "$NEEDS" ]; then
+  echo "ROUTINE-STATUS: decision ${NEEDS#DECISION }" >> "$LOG"
+else
+  NEEDS=${NEEDS/DECISION /Needs you: }
+  [ -z "$NEEDS" ] || echo "ROUTINE-STATUS: attention $NEEDS" >> "$LOG"
+fi
 
 python3 /home/sunday/bin/routine-deliver.py "$ID" "$STATUS" "$LOG" 2>&1 \
   | sed "s|^|$(date -u +%Y-%m-%dT%H:%M:%SZ)  $ID  |" >> "$LOGS/deliver.log"
