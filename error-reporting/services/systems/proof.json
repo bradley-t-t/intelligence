@@ -35,7 +35,7 @@
     }
   },
   "baytown-emails": {
-    "read": {"shape": "e9a0fcd611a7", "times": 1, "at": "2026-12-27T18:23:57+00:00"},
+    "read": {"shape": "e9a0fcd611a7", "times": 2, "at": "2026-12-28T07:00:27+00:00"},
     "claims": {
       "buy": {"words": "1aac1c85be01", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/email-offer/index.ts": ["217d377967c9"], "TaylorURL/baytowngocarts-com:supabase/functions/email-sweep/index.ts": ["d8922a92ebf1", "396260c8431b"]}, "at": "2026-12-27T18:23:43+00:00"},
       "buy>due": {"words": "87a75055e840", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/email-sweep/index.ts": ["0ca82a6d2385", "59556bbc9d4b"], "TaylorURL/baytowngocarts-com:supabase/functions/email-offer/index.ts": ["217d377967c9"]}, "at": "2026-12-27T06:29:44+00:00"},
@@ -169,7 +169,7 @@
     }
   },
   "client-work": {
-    "read": {"shape": "8c8bfc6a296e", "times": 1, "at": "2026-12-27T18:23:53+00:00"},
+    "read": {"shape": "8c8bfc6a296e", "times": 2, "at": "2026-12-28T07:00:23+00:00"},
     "claims": {
       "ask": {"words": "dc35638e0f3a", "lines": {"intelligence:error-reporting/services/clientwork/client-work-run.sh": ["d40000f15f9d", "4c789ae6062f"], "intelligence:error-reporting/constants/clientwork/client-work.prompt.txt": ["7ec0fac7534d", "f7b7e460a87a"], "intelligence:error-reporting/services/clientwork/ClientWorkValidateService.py": ["ab1ef8c4bd82"]}, "at": "2026-12-26T14:45:14+00:00"},
       "ask>open": {"words": "87a75055e840", "lines": {"intelligence:error-reporting/services/clientwork/client-work-run.sh": ["ec43bcef6f07"], "intelligence:error-reporting/constants/clientwork/client-work.prompt.txt": ["f8dfde94d4e1", "1c091a504b31", "d912b731106b"]}, "at": "2026-12-26T14:45:14+00:00"},
@@ -262,7 +262,7 @@
     }
   },
   "design-upkeep": {
-    "read": {"shape": "dda0b7ece132", "times": 1, "at": "2026-12-27T18:23:52+00:00"},
+    "read": {"shape": "dda0b7ece132", "times": 2, "at": "2026-12-28T07:00:22+00:00"},
     "claims": {
       "colors": {"words": "319fec3808cc", "lines": {"sunday:popup/services/builds/PageBuildService.js": ["1c0d9428aa34"], "sunday:popup/package.json": ["072986ada263", "8520ef1eebc3"], "sunday:package.json": ["0bc621e5f1cd"], "TaylorURL/.github:ship/check.sh": ["d9a516590805"]}, "at": "2026-12-26T15:20:15+00:00"},
       "colors>work>rough": {"words": "09fdf0370b7e", "lines": {"sunday:popup/services/builds/PageBuildService.js": ["1c0d9428aa34", "8a03374836ac", "85e94ff5681b"]}, "at": "2026-12-26T14:45:17+00:00"},
@@ -670,7 +670,7 @@
       "split>open": {"words": "87a75055e840", "lines": {"~/.claude/skills/locust/LocustService.py": ["b62fca1313fa"], "~/.claude/skills/locust/LocustRunService.py": ["a896dd553dab"]}, "at": "2026-12-26T14:45:20+00:00"},
       "stuck": {"words": "c0a327c0b8f3", "lines": {"~/.claude/skills/locust/LocustWorkerService.py": ["7e18a1412f68", "9761dca949cb"], "~/.claude/skills/locust/LocustModelService.py": ["2e1a2886efd6"]}, "at": "2026-12-26T14:45:20+00:00"},
       "stuck>work": {"words": "f7532748c952", "lines": {"~/.claude/skills/locust/LocustWorkerService.py": ["7c9b57fac9fb", "1a5175a6b4fe", "9761dca949cb"]}, "at": "2026-12-26T14:45:20+00:00"},
-      "take": {"words": "29641936b2fe", "lines": {"~/.claude/skills/locust/LocustService.py": ["b2c4ab698fd6"], "~/.claude/skills/locust/SKILL.md": ["de9a2595de73"]}, "at": "2026-12-26T14:45:20+00:00"},
+      "take": {"words": "b465767facec", "lines": {"~/.claude/skills/locust/LocustService.py": ["b2c4ab698fd6", "e3a2958802dd", "739870ef0042"], "~/.claude/skills/locust/SKILL.md": ["de9a2595de73"]}, "at": "2026-12-28T06:59:39+00:00", "new": true},
       "tries": {"words": "b53e81e97a14", "lines": {"~/.claude/skills/locust/LocustTaskService.py": ["48818625e35a"], "~/.claude/skills/locust/LocustReadService.py": ["82a2a2c0ce17", "9a57de67de29"]}, "at": "2026-12-27T18:23:38+00:00"},
       "tries>work>take": {"words": "1254bb7146b1", "lines": {"~/.claude/skills/locust/LocustTaskService.py": ["cb7b8ce0e931", "40b6e8cd7d44", "0d8bd28b77b4"], "~/.claude/skills/locust/LocustReadService.py": ["852c97425fdb"]}, "at": "2026-12-26T14:45:20+00:00"},
       "work": {"words": "f5fa32e06bca", "lines": {"~/.claude/skills/locust/LocustTaskService.py": ["72b58d889071", "c23da4ea388d"], "~/.claude/skills/locust/LocustReadService.py": ["3b78343cc6dd"], "~/.claude/skills/locust/LocustService.py": ["428930e8b3ca"]}, "at": "2026-12-27T18:23:38+00:00"},
@@ -699,7 +699,7 @@
     }
   },
   "mac-cli-runner": {
-    "read": {"shape": "1958ef8d0795", "times": 1, "at": "2026-12-27T18:24:00+00:00"},
+    "read": {"shape": "1958ef8d0795", "times": 2, "at": "2026-12-28T07:00:28+00:00"},
     "claims": {
       "ask": {"words": "036cb6581781", "lines": {"~/.local/share/mac-cli-runner/mac_cli_runner.py": ["e9d3e29c3da4"], "~/.local/share/mac-cli-runner/remote-shell.zsh": ["d6f94a05c895"], "intelligence:mac-cli-runner/install.sh": ["e78b07757aeb"]}, "at": "2026-12-26T14:45:20+00:00"},
       "ask>wait": {"words": "9bfe48442d7b", "lines": {"~/.local/share/mac-cli-runner/mac_cli_runner.py": ["e9d3e29c3da4"], "~/.local/share/mac-cli-runner/remote-shell.zsh": ["d6f94a05c895"]}, "at": "2026-12-26T14:45:20+00:00"},
@@ -942,7 +942,7 @@
     }
   },
   "rootrise-market-sweep": {
-    "read": {"shape": "d7fe1ec771bf", "times": 1, "at": "2026-12-27T18:23:55+00:00"},
+    "read": {"shape": "d7fe1ec771bf", "times": 2, "at": "2026-12-28T07:00:25+00:00"},
     "claims": {
       "blind": {"words": "b4414a8abdcc", "lines": {"TaylorURL/rootriseholdings-com:api/sweep.js": ["de0170e2c0a8", "1ccb2758ce2a", "0f4eae7d0f8b", "50d75f597857"]}, "at": "2026-12-26T14:45:25+00:00"},
       "blind>watch": {"words": "a2be4f71728d", "lines": {"TaylorURL/rootriseholdings-com:api/sweep.js": ["8e59115a1419", "0f4eae7d0f8b"], "TaylorURL/rootriseholdings-com:lib/services/signals/SweepRunService.js": ["5505b3c642ba"]}, "at": "2026-12-26T14:45:25+00:00"},
@@ -1259,7 +1259,7 @@
     }
   },
   "sunday-answers": {
-    "read": {"shape": "c2275c1cee1d", "times": 1, "at": "2026-12-27T18:23:47+00:00"},
+    "read": {"shape": "c2275c1cee1d", "times": 2, "at": "2026-12-28T07:00:18+00:00"},
     "claims": {
       "ans": {"words": "55a1129422db", "lines": {"sunday:server/constants/prompts/system_prompt.txt": ["f42fb5494a9f"]}, "at": "2026-12-26T15:16:41+00:00"},
       "ask": {"words": "be565fc3c5be", "lines": {"sunday:server/VoiceServer.py": ["60501f0b07fe", "f9c80671d0d9"], "sunday:phone/CarGateway.py": ["bbd8c7bbeb76", "c5e6c9c23d1b"]}, "at": "2026-12-26T14:45:34+00:00"},
@@ -1336,7 +1336,7 @@
   "sunday-devices": {
     "read": {"shape": "fda09ee0d6ab", "times": 2, "at": "2026-12-27T06:30:20+00:00"},
     "claims": {
-      "asks": {"words": "a7d2f30d764c", "lines": {"sunday:devices/DeviceMCPServer.py": ["dea21b0b687c", "3c867f652ca6"]}, "at": "2026-12-28T02:17:23+00:00", "new": true},
+      "asks": {"words": "a7d2f30d764c", "lines": {"sunday:devices/DeviceMCPServer.py": ["dea21b0b687c", "13471a9caefd", "45fe5ac70824", "3c867f652ca6"]}, "at": "2026-12-28T06:59:49+00:00"},
       "asks>cmds": {"words": "996e0fb916f8", "lines": {"sunday:popup/services/chats/ChatDeviceService.js": ["7534f11b0592", "3b48523198aa"], "sunday:devices/DeviceMCPServer.py": ["b352252a88f5", "b216ccb2de06"]}, "at": "2026-12-26T14:45:34+00:00"},
       "cmds": {"words": "4dc95ce40cee", "lines": {"sunday:devices/DeviceMCPServer.py": ["b216ccb2de06"], "sunday:devices/services/devices/DeviceService.py": ["cd81d2ff2a80", "d0a6d5b9fc90"]}, "at": "2026-12-26T14:45:34+00:00"},
       "cmds>done": {"words": "610f73f8a498", "lines": {"sunday:devices/services/devices/DeviceService.py": ["477463366331", "9425f167a2de"], "sunday:devices/DeviceMCPServer.py": ["e355537b8866"]}, "at": "2026-12-26T14:45:34+00:00"},
@@ -1437,7 +1437,7 @@
     }
   },
   "syntax-providers": {
-    "read": {"shape": "de09d3da54fe", "times": 1, "at": "2026-12-27T18:23:49+00:00"},
+    "read": {"shape": "de09d3da54fe", "times": 2, "at": "2026-12-28T07:00:20+00:00"},
     "claims": {
       "bounds": {"words": "aebc9efe6a9f", "lines": {"intelligence:error-reporting/services/syntax/SyntaxProviderTurnService.py": ["9974b4710a04", "c1616a286062"], "intelligence:error-reporting/constants/syntax/SyntaxProviderConstants.py": ["c5ef6baaa816"], "intelligence:error-reporting/services/syntax/SyntaxProviderLandService.py": ["c362ff09f70d"]}, "at": "2026-12-26T14:45:36+00:00"},
       "bounds>fix>live": {"words": "09fdf0370b7e", "lines": {"intelligence:error-reporting/services/syntax/SyntaxProviderService.py": ["39c61e38b8b7", "78d23754a2b5", "d0ca06a09339"]}, "at": "2026-12-26T14:45:36+00:00"},
@@ -1644,7 +1644,7 @@
     }
   },
   "website-redesigns": {
-    "read": {"shape": "0f00d669d478", "times": 1, "at": "2026-12-27T18:23:45+00:00"},
+    "read": {"shape": "0f00d669d478", "times": 2, "at": "2026-12-28T07:00:15+00:00"},
     "claims": {
       "changes": {"words": "a025b51924ae", "lines": {"~/.claude/hooks/RedesignLessonsService.py": ["21b74672196a", "dd168c60e791", "efad4f0626f9"]}, "at": "2026-12-26T14:45:40+00:00"},
       "changes>run": {"words": "475d8a6804fd", "lines": {"~/.claude/hooks/RedesignLessonsService.py": ["dd168c60e791"], "~/.claude/skills/redesign/SKILL.md": ["b21549056206"]}, "at": "2026-12-26T14:45:40+00:00"},
