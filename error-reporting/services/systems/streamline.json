@@ -483,6 +483,76 @@
       "starts": "The chat on the site calls a service on the Pi. The service is running and the site reports it as up.",
       "saw": "Eight chats since September 13. The newest, on December 25, was answered in about four seconds. The site's checks reached the Pi all day.",
       "on": "2026-12-26"
+    },
+    "owner-corrections": {
+      "finding": "used",
+      "why": "It reads every new message each evening and turns the criticism into tickets, and one of those that came back has a stronger fix waiting for its proof.",
+      "starts": "A timer on the Pi each evening, which is on and points at the script.",
+      "saw": "A run ended well each evening from December 23 to 26, with no message left without a ruling. The newest run ruled on 16 messages, opened one ticket and added to two. One result was called wrong on December 27, and an open ticket carries it.",
+      "on": "2026-12-27"
+    },
+    "portfolio-captures": {
+      "finding": "used",
+      "why": "It takes the pictures every day and the ones that moved go live the same day.",
+      "starts": "A daily timer in the site's repository on GitHub, which is on.",
+      "saw": "A clean run every day from December 23, when the repository was made again, to 27. Fresh pictures landed on December 23, 24, 26 and 27. An outside look compared three sites with their pictures and found them the same.",
+      "on": "2026-12-27"
+    },
+    "console-speed-readings": {
+      "finding": "used",
+      "why": "It measures all day long, and no figure on the page is more than a few hours old.",
+      "starts": "A timer in the site's database every five minutes, which is on.",
+      "saw": "All 864 runs in the last three days ended well. The oldest of the 32 readings was under three hours old when looked at.",
+      "on": "2026-12-27"
+    },
+    "tiretracker-support-notices": {
+      "finding": "used",
+      "why": "It looks for unsent requests every five minutes, and none has been left waiting.",
+      "starts": "A line on the site's own schedule, every five minutes, which still points at the job.",
+      "saw": "The hourly watch read its run records 219 times and named no missed or failed run. The one request sent since emails were tracked was accepted, and none waits.",
+      "on": "2026-12-27"
+    },
+    "tiretracker-trial-warnings": {
+      "finding": "used",
+      "why": "It runs every day, and no trial has yet come within three days of its end, so no warning has been owed.",
+      "starts": "A line on the site's own schedule, once a day, which still points at the job.",
+      "saw": "The hourly watch named no missed or failed run. An outside count on December 27 found no shop due. The first one falls due on December 28, so a warning really sent is still to be seen.",
+      "on": "2026-12-27"
+    },
+    "tiretracker-deleted-records": {
+      "finding": "used",
+      "why": "It runs every day, and nothing deleted more than 30 days ago is still kept.",
+      "starts": "A line on the site's own schedule, once a day, which still points at the job.",
+      "saw": "The hourly watch named no missed or failed run. An outside count of all five kinds of record found none overdue. The only deleted ones are from December 18 and still have time to be put back.",
+      "on": "2026-12-27"
+    },
+    "tiretracker-keep-warm": {
+      "finding": "used",
+      "why": "It wakes the database all through shop hours with no gap.",
+      "starts": "A line on the site's own schedule, every four minutes in shop hours, which still points at the job.",
+      "saw": "An outside look on the evening of December 26 counted 180 runs that day, one every four minutes, with no gap and no error. The hourly watch has named no missed run since.",
+      "on": "2026-12-27"
+    },
+    "tiretracker-owner-alerts": {
+      "finding": "used",
+      "why": "It looks every five minutes, and the newest signup reached the phone within seconds.",
+      "starts": "A line on the site's own schedule, every five minutes, and the signup itself. Both still point at it.",
+      "saw": "The signup on December 15 was delivered two seconds after it happened. There has been no signup or trial since, and the hourly watch named no missed or failed run.",
+      "on": "2026-12-27"
+    },
+    "rootrise-market-sweep": {
+      "finding": "used",
+      "why": "It reads the market every two minutes, and every setup it published was called out at once.",
+      "starts": "A line on the site's own schedule, every two minutes, which still points at the job.",
+      "saw": "All 720 runs a day ended well on each full day from December 22 to 27. All 20 setups published in the last week were called out, the slowest in about two seconds.",
+      "on": "2026-12-27"
+    },
+    "skill-lessons": {
+      "finding": "used",
+      "why": "Runs of the skills open their lessons before they work and add to them after, so what one run learned reaches the next.",
+      "starts": "Each skill tells its own runs to read its lessons. The steps on the Mac mini still point at the lessons file beside them.",
+      "saw": "In 14 days on the Mac mini, 17 of 19 runs of four skills opened their lessons. The other two only scored a picture. On the Pi one run on December 16, which only removed tests, did not. Lessons were last added on December 27. The MacBook did not answer.",
+      "on": "2026-12-27"
     }
   },
   "loops": {
