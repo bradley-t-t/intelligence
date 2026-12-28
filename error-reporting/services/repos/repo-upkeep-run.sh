@@ -141,7 +141,7 @@ fi
   printf '\n```\n'
 } > "$LOGS/$ID.prompt"
 
-MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
+MODEL=${ROUTINE_MODEL:-opus}
 LIMIT=3600
 # The local model's wait and try come first and have their own time (routine-run.py); Claude keeps this limit.
 export ROUTINE_CLAUDE_SECONDS=$LIMIT

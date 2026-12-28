@@ -45,7 +45,7 @@ import OwnerWordsService as owner_words
 HOME = os.path.expanduser("~")
 BASE = HOME + "/index-save"
 CLAUDE = "/usr/bin/claude"
-MODEL = os.environ.get("ROUTINE_MODEL", "claude-opus-5-5")
+MODEL = os.environ.get("ROUTINE_MODEL", "opus")
 SKIP_EXIT = 75
 CENTRAL = ZoneInfo("America/Chicago")
 # What `live` last read back from the page, the verdict on each finding, and its failures in a row.

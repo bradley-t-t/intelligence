@@ -44,7 +44,7 @@ TXT
 
 # The model routines are judged by. Set here rather than on the machine, so an
 # interactive session started by hand is unaffected by it.
-MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
+MODEL=${ROUTINE_MODEL:-opus}
 
 # Always Claude: a local-model try can end on "ok" with scores it never read, and the readings are
 # the whole job.

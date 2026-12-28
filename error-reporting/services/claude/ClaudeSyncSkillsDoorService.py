@@ -18,7 +18,7 @@ MORE_NAMES = os.path.expanduser("~/.config/owner/intelligence/error-reporting/co
 # The shared check's own scan, so a value it would refuse on GitHub never gets there.
 SCAN = ("TaylorURL/.github", "ship/leaks.mjs")
 PROMPT = os.path.join(BASE, "skills-reader.txt")
-MODEL = "claude-opus-5-5"
+MODEL = "opus"
 READ_SECONDS = 300
 READERS = 3
 BATCH = 60000

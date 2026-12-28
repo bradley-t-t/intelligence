@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Take one big goal, break it into sub-goals that each have a check for done, and run the work at the same time on Opus 5.5 helper agents with separate reviewers, and one agent that lands and rechecks, all of it stored on the Pi, while the session I ran it in only plans and monitors. Use on /orchestrate, or "orchestrate this", "run this as an orchestrator", "break this goal down and work it in parallel".
+description: Take one big goal, break it into sub-goals that each have a check for done, and run the work at the same time on helper agents that use the newest Opus with separate reviewers, and one agent that lands and rechecks, all of it stored on the Pi, while the session I ran it in only plans and monitors. Use on /orchestrate, or "orchestrate this", "run this as an orchestrator", "break this goal down and work it in parallel".
 argument-hint: "<the big goal> [plan only]"
 ---
 
@@ -27,7 +27,7 @@ A goal over "my repos" or "my personal repos" takes its repo set from `python3 ~
 | Worker | `Agent` | `opus` | low; medium for judgment |
 | Reviewer | `Agent`, read-only | `opus` | medium; high for risky changes |
 | Lander | `Agent`, one at a time | `opus` | medium |
-| Loop worker | `claude --bg`, as `pi.md` says | `claude-opus-5-5` | low; medium for judgment |
+| Loop worker | `claude --bg`, as `pi.md` says | `opus` | low; medium for judgment |
 
 Pass `model` and `effort` on every start. Left out, the agent inherits yours. Never start or move any agent or session above high, whatever effort you run at.
 

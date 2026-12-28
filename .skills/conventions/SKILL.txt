@@ -34,7 +34,7 @@ node ~/.claude/skills/conventions/DoneFileWaitService.mjs <run folder>/done/<rou
 
 ## Roles
 
-Workers are started with `Agent` on `opus` at low effort, and the one reviewer on `opus` at medium. `opus` is Opus 5.5. Pass `model` and `effort` on every start; left out, the agent inherits this session's. Never start a worker above low or the reviewer above medium, whatever this session runs at. Never have more than twenty-four agents running at once, counting every worker and the reviewer; a batch that needs more waits for a done file first.
+Workers are started with `Agent` on `opus` at low effort, and the one reviewer on `opus` at medium. `opus` is always the newest Opus. Pass `model` and `effort` on every start; left out, the agent inherits this session's. Never start a worker above low or the reviewer above medium, whatever this session runs at. Never have more than twenty-four agents running at once, counting every worker and the reviewer; a batch that needs more waits for a done file first.
 
 This session reads the repo, makes the plan, decides, runs the checks and commits. Workers make every change to the repo's files. There are no audit agents: the plan is made once, by you, and the checker says when it's done.
 

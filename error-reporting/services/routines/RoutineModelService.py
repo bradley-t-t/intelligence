@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Fail a pull request that puts a routine back on a model the owner has moved every routine off.
+"""Fail a pull request that ties a routine or a skill to one Opus version, or puts a routine back on a model the
+owner has moved every routine off. Claude Code reads the plain name `opus` as the newest Opus, so a version written
+into a file is one that falls behind at the next release.
 
 `superseded` in constants/usage/prices.json maps each such model to the one that replaced it. The map is read
 from the base branch as well as from this one, so a pull request cannot pass by deleting an entry: one missing
@@ -41,6 +43,12 @@ def main():
             print("could not search for %s: %s" % (model, found.stderr.strip()))
             return 2
         wrong += ["%s (use %s)" % (line, now.get(model) or before.get(model)) for line in found.stdout.splitlines()]
+    pinned = git(root, "grep", "-nP", r"claude-opus-\d", "--", "error-reporting", ".skills", ":!" + PRICES,
+                 ":!error-reporting/services/systems")
+    if pinned.returncode > 1:
+        print("could not search for an Opus version: %s" % pinned.stderr.strip())
+        return 2
+    wrong += ["%s (use opus)" % line for line in pinned.stdout.splitlines() if "%s (use opus)" % line not in wrong]
     for line in wrong:
         print(line)
     print("superseded models: %d, lines to fix: %d" % (len({**before, **now}), len(wrong)))
