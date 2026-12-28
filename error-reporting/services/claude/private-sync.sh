@@ -8,7 +8,10 @@ REL=.config/owner/intelligence
 HERE=$HOME/$REL
 # What the Pi and each Mac last agreed on: one sha256 list per Mac.
 SEEN=$HOME/.local/state/private-sync
-SSH=(ssh -o BatchMode=yes -o ConnectTimeout=15)
+# Compressed, since the MacBook is often on a phone hotspot: the folder packs to an eighth of its size, and sent
+# whole at 60 seconds it was cut short there. Each copy gets five minutes, well inside the hourly pass.
+SSH=(ssh -C -o BatchMode=yes -o ConnectTimeout=15)
+WAIT=300
 OURS="! -name .synced ! -name .taken ! -name .DS_Store ! -path '*/__pycache__/*'"
 FAILED=0
 [ -d "$HERE" ] || { echo "the private folder is missing on the Pi"; exit 1; }
@@ -52,7 +55,7 @@ changed() {
 # Returns 1 when the computer does not answer in full, and 2 when a file changed on both sides, with the other files
 # taken; nothing is sent to it then, because a send would replace an edit not yet taken.
 take() {
-  timeout 60 "${SSH[@]}" "$1" "$CHANGED" > "$WORK/$1.tar" || return 1
+  timeout "$WAIT" "${SSH[@]}" "$1" "$CHANGED" > "$WORK/$1.tar" || return 1
   local name new keep names=() same=() both=()
   mkdir "$WORK/$1" && tar -xf "$WORK/$1.tar" -C "$WORK/$1" && rm "$WORK/$1/.taken" || return 1
   while IFS= read -r -d '' name; do
@@ -99,7 +102,7 @@ pack() {
 send() {
   listed > "$WORK/$1.sums"
   pack || return 1
-  timeout 60 "${SSH[@]}" "$1" "cd ~/.config/owner && rm -rf intelligence.new && mkdir -m 700 intelligence.new \
+  timeout "$WAIT" "${SSH[@]}" "$1" "cd ~/.config/owner && rm -rf intelligence.new && mkdir -m 700 intelligence.new \
     && tar -xf - -C intelligence.new && [ -f intelligence.new/.synced ] && touch intelligence.new/.synced || exit 1; \
     changed=\$(find intelligence -mindepth 1 \( -type d -o -type f $OURS \) -cnewer intelligence/.taken) && [ -z \"\$changed\" ] || { rm -rf intelligence.new; exit 3; }; \
     rm -rf intelligence.old && mv intelligence intelligence.old && mv intelligence.new intelligence && rm -rf intelligence.old" < "$WORK/pack.tar" || return
@@ -121,7 +124,7 @@ for host in trenton-mini trenton-mac; do
   esac
 done
 # The brackets end the `if`: without them cmd runs tar only when the folder is missing, and the PC keeps its first copy.
-pack && timeout 60 "${SSH[@]}" trentons-desktop \
+pack && timeout "$WAIT" "${SSH[@]}" trentons-desktop \
   '(if not exist .config\owner\intelligence mkdir .config\owner\intelligence) & tar -xf - -C .config/owner/intelligence' \
   < "$WORK/pack.tar" || echo "the PC did not answer"
 exit $FAILED
