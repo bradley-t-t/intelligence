@@ -121,6 +121,10 @@ def verdict(change, rows, tonight, period):
         return "no count: the run ledger counted %d of the 7 nights before" % before[2], None, None
     if expect == "down" and before[0] < 2:
         return "no count", before, None
+    # Runs cannot rise past the schedule: a routine that already ran every time it was due on each night
+    # before (a once-a-day one at 1 in 1) can never be judged held, so every such change would be undone.
+    if count == "runs" and expect == "up" and before[0] >= before[2] * max(1, DAY // max(1, period)):
+        return "no count: it already ran every time it was due", before, None
     waited = (datetime.date.fromisoformat(tonight) - made).days
     if not after[1] or waited < min(JUDGED_FOR, max(1, -(-period // DAY))):
         return "not run yet", before, after
