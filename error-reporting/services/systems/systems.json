@@ -192,7 +192,7 @@
       "goal": "Get finished work onto main and prove the site is live, with no work left stranded on a branch.",
       "stock": "Unlanded work is every branch and open pull request whose changes are not on main yet. The system tries to get it to zero.",
       "keep": "low",
-      "files": ["intelligence:error-reporting/services/ship/", "~/.claude/skills/ship/SKILL.md", "TaylorURL/.github:ship/", "pi:crontab ship-watch", "pi:crontab ship-janitor", "intelligence:error-reporting/services/jobs/JobWatchService.py", "intelligence:error-reporting/constants/jobs/JobWatchConfig.py", "intelligence:error-reporting/models/jobs/JobWatchCron.py", "intelligence:error-reporting/services/jobs/JobWatchFeedService.py", "intelligence:error-reporting/services/jobs/JobWatchGitHubService.py", "intelligence:error-reporting/services/jobs/JobWatchInstallService.py", "intelligence:error-reporting/services/jobs/JobWatchPgCronService.py", "intelligence:error-reporting/services/jobs/JobWatchReadService.py", "intelligence:error-reporting/services/jobs/JobWatchSiteService.py", "intelligence:error-reporting/services/jobs/JobWatchSpeedService.py", "intelligence:error-reporting/services/jobs/JobWatchTicketService.py", "intelligence:error-reporting/services/jobs/JobWatchVercelService.py", "intelligence:error-reporting/utils/jobs/JobWatchTextUtility.py", "intelligence:error-reporting/services/routines/RoutineReviewService.py", "intelligence:error-reporting/services/routines/RoutineReviewCountService.py", "intelligence:error-reporting/services/routines/RoutineReviewGuardService.py", "intelligence:error-reporting/services/routines/RoutineReviewLedgerService.py", "intelligence:error-reporting/services/routines/RoutineReviewLessonService.py", "intelligence:error-reporting/services/routines/RoutineReviewOpenService.py", "intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py", "intelligence:error-reporting/services/routines/RoutineReviewStateService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/services/routines/RoutineReviewVerdictService.py", "~/.claude/hooks/git-commit-guard.sh", "~/.config/git/hooks/", "intelligence:error-reporting/constants/repos/repo-upkeep.prompt.txt", "intelligence:error-reporting/services/repos/RepoUnlandedService.py", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt"],
+      "files": ["intelligence:error-reporting/services/ship/", "~/.claude/skills/ship/SKILL.md", "TaylorURL/.github:ship/", "pi:crontab ship-watch", "pi:crontab ship-janitor", "intelligence:error-reporting/services/jobs/JobWatchService.py", "intelligence:error-reporting/constants/jobs/JobWatchConfig.py", "intelligence:error-reporting/models/jobs/JobWatchCron.py", "intelligence:error-reporting/services/jobs/JobWatchFeedService.py", "intelligence:error-reporting/services/jobs/JobWatchGitHubService.py", "intelligence:error-reporting/services/jobs/JobWatchInstallService.py", "intelligence:error-reporting/services/jobs/JobWatchPgCronService.py", "intelligence:error-reporting/services/jobs/JobWatchReadService.py", "intelligence:error-reporting/services/jobs/JobWatchSiteService.py", "intelligence:error-reporting/services/jobs/JobWatchSpeedService.py", "intelligence:error-reporting/services/jobs/JobWatchTicketService.py", "intelligence:error-reporting/services/jobs/JobWatchVercelService.py", "intelligence:error-reporting/utils/jobs/JobWatchTextUtility.py", "intelligence:error-reporting/services/routines/RoutineReviewService.py", "intelligence:error-reporting/services/routines/RoutineReviewCountService.py", "intelligence:error-reporting/services/routines/RoutineReviewGuardService.py", "intelligence:error-reporting/services/routines/RoutineReviewLedgerService.py", "intelligence:error-reporting/services/routines/RoutineReviewLessonService.py", "intelligence:error-reporting/services/routines/RoutineReviewOpenService.py", "intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py", "intelligence:error-reporting/services/routines/RoutineReviewStateService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/services/routines/RoutineReviewVerdictService.py", "~/.claude/hooks/git-commit-guard.sh", "~/.config/git/hooks/", "intelligence:error-reporting/constants/repos/repo-upkeep.prompt.txt", "intelligence:error-reporting/services/repos/RepoUnlandedService.py", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt", "intelligence:error-reporting/services/errors/ErrorMonitorQueueService.py"],
       "checked": "2026-12-26",
       "now": {
         "nodes": [
@@ -209,7 +209,7 @@
           ["watch", "Ship Watch\nEvery 5 minutes it reverts a broken\nrelease and tickets a red main, a lagging\nbuild or an old pull request.", 2, 2, "check"],
           ["livecheck", "Live Check\nIt runs on the merge commit.", 3, 2, "check"],
           ["review", "Nightly Review\nIt turns ship issues into\nlessons, closes the ones a\nlanded change fixed and\ntakes up old pull requests.", 2, 3, "check", "nightly-review"],
-          ["ticket", "Tickets\nA red run it cannot undo goes\nto the error monitor. A failed\nrun goes to the Failure Door.", 3, 3, "part", ["error-tickets", "routine-failure-door"]],
+          ["ticket", "Tickets\nA red run it cannot undo opens a ticket on a waiting list. A failed run goes to the Failure Door.", 3, 3, "part", ["error-tickets", "routine-failure-door"]],
           ["waiting", "Ship Issues Left Waiting\nEach night the review sends a\nship issue open past two nights\nto the error monitor's queue.", 0, 3, "check", ["nightly-review", "error-tickets"]]
         ],
         "edges": [
@@ -233,6 +233,46 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-28",
+          "why": "A broken release that cannot be undone waits on a list now, because the list for small faults does not know its ticket, so it can be dropped before anyone works it.",
+          "nodes": [
+            ["stranded", "Branches With No Pull Request\nRepo Upkeep deletes a dead\none or reports it to the\nowner once, and raises any\nthat nobody holds.", 0, 0, "check", "repo-upkeep"],
+            ["janitor", "Ship Janitor\nAt 7:30 PM it pushes work held only on a Mac, the PC or the Pi, and clears landed work off the Macs.", 1, 0, "check"],
+            ["blind", "Lost Work\nThe janitor saves files\nand commits left on no\nbranch to a rescue branch,\nand raises each commit.", 2, 0, "check"],
+            ["work", "Session, Routine or Job\nIt commits on a short branch\nand lands through /ship.", 0, 1, "part", ["rules-and-memory", "sunday-answers"]],
+            ["pr", "Unlanded Work\nThey are branches and open\npull requests.", 1, 1, "stock"],
+            ["main", "The Main Branch\nA merge is the release. Pi Install\nputs each merged routine file\non Sunday.", 2, 1, "part", "pi-install"],
+            ["live", "The Live Site", 3, 1],
+            ["lessons", "Procedure and Lessons\nThe procedure and its lessons are\nread fresh on every run.", 0, 2],
+            ["guard", "Commit Guard\nIt refuses AI credit, a wrong address\nor a push to main, and marks a commit\na system made.", 1, 3, "gate", "claude-setup-sync"],
+            ["check", "Shared Check\nIt refuses AI credit, a missing reason,\nwords only a coder knows and a break\nof the file standard.", 1, 2, "gate", ["repo-upkeep", "file-conventions"]],
+            ["watch", "Ship Watch\nEvery 5 minutes it reverts a broken\nrelease and tickets a red main, a lagging\nbuild or an old pull request.", 2, 2, "check"],
+            ["livecheck", "Live Check\nIt runs on the merge commit.", 3, 2, "check"],
+            ["review", "Nightly Review\nIt turns ship issues into\nlessons, closes the ones a\nlanded change fixed and\ntakes up old pull requests.", 2, 3, "check", "nightly-review"],
+            ["ticket", "Tickets\nA red run it cannot undo goes\nto the error monitor. A failed\nrun goes to the Failure Door.", 3, 3, "part", ["error-tickets", "routine-failure-door"]],
+            ["waiting", "Ship Issues Left Waiting\nEach night the review sends a\nship issue open past two nights\nto the error monitor's queue.", 0, 3, "check", ["nightly-review", "error-tickets"]]
+          ],
+          "edges": [
+            ["work", "pr", "Commits"],
+            ["pr", "main", "Squashes"],
+            ["main", "live", "Deploys"],
+            ["lessons", "work", "Is read first", "info"],
+            ["livecheck", "live", "Loads", "info"],
+            ["livecheck", "watch", "Fails twice", "info"],
+            ["watch", "pr", "Reverts"],
+            ["janitor", "pr", "Pushes"],
+            ["watch", "review", "Is counted", "info"],
+            ["review", "lessons", "Adds lessons", "info"],
+            ["watch", "ticket", "Opens a ticket", "info"],
+            ["stranded", "pr", "Reports", "info"],
+            ["blind", "janitor", "Raises", "info"],
+            ["watch", "live", "Loads", "info"],
+            ["waiting", "lessons", "Raises", "info"],
+            ["check", "pr>main", "Holds", "info"],
+            ["guard", "work>pr", "Refuses", "info"]
+          ]
+        },
         {
           "until": "2026-12-26T07:00",
           "why": "Ship Watch now tickets a pull request open past two days to the error monitor, because one sat three days and went stale, so finished work no longer waits unlanded.",
@@ -286,46 +326,6 @@
             ["live", "The Live Site", 3, 1],
             ["lessons", "Procedure and Lessons\nThe procedure and its lessons are\nread fresh on every run.", 0, 2],
             ["guard", "Commit Guard\nOn all four machines it refuses AI credit,\na wrong address and a push straight\nto main.", 1, 3, "gate", "claude-setup-sync"],
-            ["check", "Shared Check\nIt refuses AI credit, the wrong account\nor a break of the file standard.\nRepo Upkeep frees stuck merges.", 1, 2, "gate", ["repo-upkeep", "file-conventions"]],
-            ["watch", "Ship Watch\nEvery 5 minutes it reverts a\nrelease that broke its site, and\ntickets a red main or a build\nleft behind.", 2, 2, "check"],
-            ["livecheck", "Live Check\nIt runs on the merge commit.", 3, 2, "check"],
-            ["review", "Nightly Review\nIt turns ship issues into\nlessons, closes the ones a\nlanded change fixed and\ntakes up old pull requests.", 2, 3, "check", "nightly-review"],
-            ["ticket", "Tickets\nA red run it cannot undo goes\nto the error monitor. A failed\nrun goes to the Failure Door.", 3, 3, "part", ["error-tickets", "routine-failure-door"]],
-            ["waiting", "Ship Issues Left Waiting\nEach night the review sends a\nship issue open past two nights\nto the error monitor's queue.", 0, 3, "check", ["nightly-review", "error-tickets"]]
-          ],
-          "edges": [
-            ["work", "pr", "Commits"],
-            ["pr", "main", "Squashes"],
-            ["main", "live", "Deploys"],
-            ["lessons", "work", "Is read first", "info"],
-            ["livecheck", "live", "Loads", "info"],
-            ["livecheck", "watch", "Fails twice", "info"],
-            ["watch", "pr", "Reverts"],
-            ["janitor", "pr", "Pushes"],
-            ["watch", "review", "Is counted", "info"],
-            ["review", "lessons", "Adds lessons", "info"],
-            ["watch", "ticket", "Opens a ticket", "info"],
-            ["stranded", "pr", "Reports", "info"],
-            ["blind", "janitor", "Raises", "info"],
-            ["watch", "live", "Loads", "info"],
-            ["waiting", "lessons", "Raises", "info"],
-            ["check", "pr>main", "Holds", "info"],
-            ["guard", "work>pr", "Refuses", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-25T19:20",
-          "why": "A push straight to main is now refused on every machine, because it could skip the shared check, so every change lands through a pull request.",
-          "nodes": [
-            ["stranded", "Branches With No Pull Request\nRepo Upkeep deletes a dead\none or reports it to the\nowner once, and raises any\nthat nobody holds.", 0, 0, "check", "repo-upkeep"],
-            ["janitor", "Ship Janitor\nAt 7:30 PM it pushes work\nheld only on a Mac, the\nPC or the Pi, and clears\nlanded work off all but\nthe Pi.", 1, 0, "check"],
-            ["blind", "Lost Work\nThe janitor saves files\nand commits left on no\nbranch to a rescue branch,\nand raises each one.", 2, 0, "check"],
-            ["work", "Session, Routine or Job\nIt commits on a short branch\nand lands through /ship.", 0, 1, "part", ["rules-and-memory", "sunday-answers"]],
-            ["pr", "Unlanded Work\nThey are branches and open\npull requests.", 1, 1, "stock"],
-            ["main", "The Main Branch\nA merge is the release. Pi Install\nputs each merged routine file\non Sunday.", 2, 1, "part", "pi-install"],
-            ["live", "The Live Site", 3, 1],
-            ["lessons", "Procedure and Lessons\nThe procedure and its lessons are\nread fresh on every run.", 0, 2],
-            ["guard", "Commit Guard\nOn all four machines it refuses a commit\nthat credits an AI or carries an address\nthat is not the owner's.", 1, 3, "gate", "claude-setup-sync"],
             ["check", "Shared Check\nIt refuses AI credit, the wrong account\nor a break of the file standard.\nRepo Upkeep frees stuck merges.", 1, 2, "gate", ["repo-upkeep", "file-conventions"]],
             ["watch", "Ship Watch\nEvery 5 minutes it reverts a\nrelease that broke its site, and\ntickets a red main or a build\nleft behind.", 2, 2, "check"],
             ["livecheck", "Live Check\nIt runs on the merge commit.", 3, 2, "check"],
@@ -638,7 +638,7 @@
           ["fail", "Failure Door\nA review that fails or does\nnot run opens a ticket.", 0, 2, "check", "routine-failure-door"],
           ["openmd", "Open List\nIt holds 40 lines and starts\nthe next review. A line left\n7 nights is raised.", 2, 2],
           ["guard", "Self-Protection\nThe run script restores\nthe review's own files and\nany ledger row or ticket\nrecord the turn changes.", 3, 2, "check"],
-          ["reader", "A Reader for the Recap\nA line raised for the owner, or\na count that could not be read,\nends the run as attention.", 2, 3, "check"],
+          ["reader", "A Reader for the Recap\nA line raised for the owner, or a count that could not be read, ends the run as attention or decision.", 2, 3, "check"],
           ["openfresh", "Open List Upkeep\nEach night the review takes\nout a line that tonight's\nfacts no longer support.", 2, 3, "check"]
         ],
         "edges": [
@@ -673,7 +673,7 @@
             ["fail", "Failure Door\nA review that fails or does\nnot run opens a ticket.", 0, 2, "check", "routine-failure-door"],
             ["openmd", "Open List\nIt holds 40 lines and starts\nthe next review. A line left\n7 nights is raised.", 2, 2],
             ["guard", "Self-Protection\nThe run script restores\nthe review's own files and\nany ledger row or ticket\nrecord the turn changes.", 3, 2, "check"],
-            ["reader", "A Reader for the Recap\nA line raised for the owner, or\na count that could not be read,\nends the run as attention.", 2, 3, "check"],
+            ["reader", "A Reader for the Recap\nA line raised for the owner, or a count that could not be read, ends the run as attention or decision.", 2, 3, "check"],
             ["openfresh", "Open List Upkeep\nEach night the review takes\nout a line that tonight's\nfacts no longer support.", 2, 3, "check"]
           ],
           "edges": [
@@ -786,7 +786,7 @@
           ["turn", "Error Monitor Turn\nIt works only the tickets a script hands it. Ship lands each fix, except in a repository not on GitHub.", 3, 2, "part", "ship"],
           ["closed", "Closed Tickets\nA ticket is closed once its fix\nis proved live, or once no\ndefect is found.", 3, 0],
           ["stale", "Stale Claim Check\nA claim is stale after 90\nminutes. A ticket that times\nout 3 times is parked.", 0, 0, "check"],
-          ["recheck", "Parked Ticket Recheck\nA site error is tried after a day, the rest after a week or on a set date. A script closes a proved one.", 0, 0, "check"],
+          ["recheck", "Parked Ticket Recheck\nA site error is tried after a day, the rest after a week, unless a date is set. A script closes a proved one.", 0, 0, "check"],
           ["door", "Failure Door\nA failed run opens a ticket. When\nthe reporter crashes, systemd\nrestarts it.", 3, 3, "check", "routine-failure-door"],
           ["lessons", "Lessons File\nA lesson waits on the nightly\nreview's list until it reaches\nthe file or is dropped.", 0, 0, "check", "nightly-review"],
           ["client", "Client Billing\nAt 8 AM the owner is emailed a\nStripe problem. On Mondays the\nsite writes to late payers.", 0, 1, "part", "client-billing-monitor"],
@@ -798,7 +798,7 @@
           ["stall", "Stall Check\nThree checks with no change send\na ticket through every way to fix it.\nOnly then is it an alert.", 0, 0, "check", ["systems-directory", "routine-alerts"]],
           ["proof", "Result Proof\nA worker cannot close a wrong result's ticket until its look passes. Job Watch closes one whose look passes.", 3, 1, "gate"],
           ["limit", "Turn Limit\nSite errors get six turns a day. Other tickets that did harm share one night turn of eight.", 3, 1, "gate"],
-          ["list", "Waiting List\nA fault that broke no result waits here. A script drops it after 14 days.", 2, 0]
+          ["list", "Waiting List\nA fault that broke no result waits here. It goes back once it does harm, and is dropped after 14 days.", 2, 0]
         ],
         "edges": [
           ["rep", "q", "Opens a ticket"],
@@ -2496,7 +2496,7 @@
       "stock": "An open task is one small piece of work given to the swarm whose result the session has not taken yet. Each one should pass through, either taken, replaced by a smaller task or reported as not done.",
       "keep": "moving",
       "files": ["~/.claude/skills/locust/", "~/Locust/ (made by a run)", "intelligence:error-reporting/constants/disks/caps.json", "llama.cpp on the PC, which serves Muse Glimmer at 127.0.0.1:10100", "~/.claude/hooks/RoutineLocustService.py", "intelligence:error-reporting/services/usage/UsageCountService.py", "intelligence:error-reporting/services/usage/UsageCountCloudService.py", "intelligence:error-reporting/services/usage/UsageCountLedgerService.py", "intelligence:error-reporting/services/usage/UsageCountLimitService.py", "intelligence:error-reporting/services/usage/UsageCountLocalModelService.py", "intelligence:error-reporting/services/usage/UsageCountOwnerService.py", "intelligence:error-reporting/services/usage/UsageCountScanService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt"],
-      "checked": "2026-12-26",
+      "checked": "2026-12-28",
       "now": {
         "nodes": [
           ["split", "The Session or Routine\nIt plans the work and splits it into\nsmall tasks, each with a check that\na script can run.", 0, 1],
@@ -5553,7 +5553,7 @@
       "goal": "Keep every database you own quick, built to one standard, and free of tables, indexes and rows nobody uses.",
       "stock": "A storage fault is one thing in a database, or in code that reads it, that breaks the storage standard: a foreign key with no index, a slow query, a query for whole rows, a wrong name or column, a table or index unused for 90 days, an empty file bucket, or a row kept past its time. The system wants none.",
       "keep": "low",
-      "files": ["the TaylorURL Supabase project's pg_cron jobs analytics-presence-prune, analytics-sample-live and prune-cron-job-run-details", "the Smyrna Tools Supabase project's pg_cron jobs prune-cron-run-log, vacuum-maintenance-logs and vacuum-http-response-log", "the Speedway 146 Supabase project's pg_cron job prune-cron-job-run-details", "intelligence:error-reporting/services/storage/", "intelligence:error-reporting/constants/storage/", "pi:crontab storage-upkeep", "pi:~/storage-upkeep/state.json", "~/.claude/hooks/StorageDoorService.py", "TaylorURL/.github:ship/rows.mjs", "intelligence:error-reporting/constants/disks/caps.json", "intelligence:error-reporting/services/errors/error-monitor-tick.sh", "intelligence:error-reporting/services/routines/RoutineRunReportService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogMissedService.py", "Job Watch's code and its lines in jobs.json for Storage Upkeep"],
+      "files": ["the TaylorURL Supabase project's pg_cron jobs analytics-presence-prune, analytics-sample-live and prune-cron-job-run-details", "the Smyrna Tools Supabase project's pg_cron jobs prune-cron-run-log, vacuum-maintenance-logs and vacuum-http-response-log", "the Speedway 146 Supabase project's pg_cron job prune-cron-job-run-details", "intelligence:error-reporting/services/storage/", "intelligence:error-reporting/constants/storage/", "pi:crontab storage-upkeep", "pi:~/storage-upkeep/state.json", "~/.claude/hooks/StorageDoorService.py", "TaylorURL/.github:ship/rows.mjs", "intelligence:error-reporting/constants/disks/caps.json", "intelligence:error-reporting/services/errors/error-monitor-tick.sh", "intelligence:error-reporting/services/routines/RoutineRunReportService.py", "intelligence:error-reporting/services/routines/RoutineWatchdogMissedService.py", "Job Watch's code and its lines in jobs.json for Storage Upkeep", "intelligence:error-reporting/services/errors/ErrorMonitorQueueService.py"],
       "checked": "2026-12-27",
       "now": {
         "nodes": [
@@ -5567,7 +5567,7 @@
           ["leak", "Door Leaks\nA new table that breaks a\ndoor rule opens a ticket\non the door itself.", 2, 0, "check"],
           ["prune", "Pruning Jobs\nThey delete visitors after an hour,\nlive counts after 30 days and run\nrecords after 7 days.", 2, 3],
           ["retire", "Retirement\nAn unused index is dropped at 90 days. An empty table is set aside then, and dropped 30 later if unasked for.", 2, 2, "part", "disk-upkeep"],
-          ["fix", "Ticket Turns\nEach database the count may change\nhas one ticket until it counts zero,\nand the error monitor works it.", 2, 1, "part", "error-tickets"],
+          ["fix", "Ticket Turns\nEach database the count may change has one ticket on a waiting list. A fault that slows a site is worked.", 2, 1, "part", "error-tickets"],
           ["gone", "Cleared Faults", 3, 1],
           ["slower", "Index Check\nAn index the count added is\ntaken out when its table's\nqueries slow down within a week.", 3, 0, "check"],
           ["watch", "Job Watch\nEvery hour it opens a ticket\nfor a pruning job that\nfailed 3 times in a row.", 2, 3, "check", "error-tickets"],
@@ -5583,7 +5583,7 @@
           ["leak", "count", "Reads new tables", "info"],
           ["count", "door", "Fails", "info"],
           ["slower", "count", "Takes back", "info"],
-          ["over", "fix", "Is fixed"],
+          ["over", "fix", "Is ticketed"],
           ["over", "retire", "Is retired"],
           ["over", "prune", "Is pruned"],
           ["fix", "gone", "Clears"],
@@ -5594,6 +5594,46 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-28",
+          "why": "Storage faults wait on a list now, because fixing every small one took too many sessions, so only a fault that slows a site gets worked.",
+          "nodes": [
+            ["new", "New Tables and Queries\nSessions, routines and\nsites add them.", 0, 0],
+            ["hook", "Storage Door\nA hook on every machine\nrefuses a new table or column\nthat breaks the standard.", 0, 1, "gate"],
+            ["rows", "Whole-Row Check\nThe shared check refuses\na pull request whose new\nquery reads every column.", 0, 2, "gate", "ship"],
+            ["visits", "Visits and Runs\nVisitors and timed jobs\nleave rows behind.", 0, 3, "part", "baytown-emails"],
+            ["over", "Storage Faults\nThey are slow, off the standard,\nunused or past their time.", 1, 1, "stock"],
+            ["count", "Nightly Count\nAt 1:40 AM the Pi counts\nevery database against the\nstandard and adds missing\nforeign key indexes.", 2, 0, "check"],
+            ["list", "Live List\nEach count checks its list against the\nlive Supabase projects and database\nfiles, and tickets any mismatch.", 2, 0, "check"],
+            ["leak", "Door Leaks\nA new table that breaks a\ndoor rule opens a ticket\non the door itself.", 2, 0, "check"],
+            ["prune", "Pruning Jobs\nThey delete visitors after an hour,\nlive counts after 30 days and run\nrecords after 7 days.", 2, 3],
+            ["retire", "Retirement\nAn unused index is dropped at 90 days. An empty table is set aside then, and dropped 30 later if unasked for.", 2, 2, "part", "disk-upkeep"],
+            ["fix", "Ticket Turns\nEach database the count may change\nhas one ticket until it counts zero,\nand the error monitor works it.", 2, 1, "part", "error-tickets"],
+            ["gone", "Cleared Faults", 3, 1],
+            ["slower", "Index Check\nAn index the count added is\ntaken out when its table's\nqueries slow down within a week.", 3, 0, "check"],
+            ["watch", "Job Watch\nEvery hour it opens a ticket\nfor a pruning job that\nfailed 3 times in a row.", 2, 3, "check", "error-tickets"],
+            ["door", "Failure Door\nA count that fails, stops or cannot\nread a database opens a ticket.", 3, 0, "check", "routine-failure-door"]
+          ],
+          "edges": [
+            ["new", "over", "Adds"],
+            ["hook", "new>over", "Refuses", "info"],
+            ["rows", "new>over", "Refuses", "info"],
+            ["visits", "over", "Adds"],
+            ["count", "over", "Counts", "info"],
+            ["list", "count", "Adds stores", "info"],
+            ["leak", "count", "Reads new tables", "info"],
+            ["count", "door", "Fails", "info"],
+            ["slower", "count", "Takes back", "info"],
+            ["over", "fix", "Is fixed"],
+            ["over", "retire", "Is retired"],
+            ["over", "prune", "Is pruned"],
+            ["fix", "gone", "Clears"],
+            ["retire", "gone", "Drops"],
+            ["prune", "gone", "Deletes"],
+            ["watch", "prune", "Watches", "info"],
+            ["over", "count", "Is indexed"]
+          ]
+        },
         {
           "until": "2026-12-22",
           "why": "Every database is now checked against one standard each night, because slow and unused tables went unnoticed, so problems are fixed or ticketed before they reach you.",
@@ -5632,25 +5672,6 @@
             ["prune", "gone", "Deletes"],
             ["watch", "prune", "Watches", "info"],
             ["nightly", "prune", "Not watched", "miss"]
-          ]
-        },
-        {
-          "until": "2026-12-10T22:50",
-          "why": "A missing watch is added: Job Watch reads too few recent runs to see a nightly prune fail three nights running in two of the databases.",
-          "nodes": [
-            ["visits", "Visits and Runs\nVisitors come and go on the sites,\nand every timed job leaves a\nrun record. Baytown Go Carts'\norder sweep adds one every\n30 seconds.", 0, 1, "part", "baytown-emails"],
-            ["sample", "Minute Sample\nEvery minute it saves each site's\nlive visitor count for the\nconsole's chart.", 0, 0],
-            ["over", "Overdue Rows\nThey are rows kept past\ntheir time.", 1, 1, "stock"],
-            ["prune", "Pruning Jobs\nEvery 5 minutes it deletes visitors\nnot seen for an hour, and the\nsampler deletes counts over 30 days\nold. Each night it deletes run\nrecords over 7 days old in all\nthree databases.", 2, 1],
-            ["gone", "Deleted Rows\nOnce a week a vacuum hands their\nroom back in the Smyrna Tools\ndatabase.", 3, 1],
-            ["watch", "Job Watch\nEvery hour it opens a ticket for a\njob in any of the three databases\nwhose last 3 runs failed, and a run\nthat cannot see Smyrna Tools is\nraised. It has not been needed yet.", 2, 2, "check", "error-tickets"]
-          ],
-          "edges": [
-            ["visits", "over", "Adds"],
-            ["sample", "over", "Adds"],
-            ["over", "prune", "Is pruned"],
-            ["prune", "gone", "Deletes"],
-            ["watch", "prune", "Watches", "info"]
           ]
         }
       ]
