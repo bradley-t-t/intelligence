@@ -100,6 +100,11 @@ def a_place(until=None, holds=None):
     A holder that says how long it holds the place at most writes when it will be free into the place's file, and
     a reader whose start-by time comes before every place is due free yields False at once instead of waiting
     out its caller's time for nothing."""
+    if until is not None and time.time() > until:
+        # a free place is no use past the start-by time: a read handed over then was cut off by its caller's time
+        # with the model midway through it (2026-12-27, ticket 10287)
+        yield False
+        return
     if WINDOWS:
         yield True
         return
