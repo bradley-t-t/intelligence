@@ -132,6 +132,17 @@
         "error-reporting/constants/errors/lessons.txt"
       ],
       "on": "2026-12-28"
+    },
+    "size:error-tickets": {
+      "seen": "4b227777d4dd",
+      "answer": "keep",
+      "why": "Each box is a part with its own rule: where tickets come from, who may work one, and what stops a ticket being lost. The two new boxes are what keeps it cheap, so folding them in would hide the limit.",
+      "read": [
+        "error-reporting/services/errors/ErrorMonitorQueueService.py",
+        "error-reporting/services/errors/error-monitor-tick.sh",
+        "error-reporting/services/tickets/TicketRecheckService.py"
+      ],
+      "on": "2026-12-28"
     }
   },
   "changes": {
