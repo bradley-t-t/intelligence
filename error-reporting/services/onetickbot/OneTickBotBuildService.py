@@ -19,7 +19,7 @@ PI_JAVA = "/usr/lib/jvm/java-17-openjdk-arm64"
 JAR_DIR_IN_REPO = "runelite-client/build/libs"
 JAR_GLOB = "onetickbot-*.jar"
 
-MODEL = os.environ.get("ROUTINE_MODEL", "claude-opus-5-5")
+MODEL = os.environ.get("ROUTINE_MODEL", "opus")
 
 
 def jar_version(path):

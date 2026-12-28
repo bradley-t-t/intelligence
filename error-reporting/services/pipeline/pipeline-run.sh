@@ -56,7 +56,7 @@ else
     printf 'PIPELINE_RUN=%s\nToday is %s.\n\n' "$RUN" "$(date '+%A, %B %-d, %Y')"
     cat "$PROMPT"
   } > "$LOGS/$ID.prompt"
-  MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
+  MODEL=${ROUTINE_MODEL:-opus}
   LIMIT=2400
   # The local model's wait and try come first and have their own time (routine-run.py); Claude keeps this limit.
   export ROUTINE_CLAUDE_SECONDS=$LIMIT

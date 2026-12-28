@@ -9,7 +9,7 @@ from SyntaxProviderConstants import CLOSED_WORDS, OPEN_PATHS
 from SyntaxProviderProbeService import malformed, unsettle
 from SyntaxProviderReadService import PAGE_FOLDER, ROOT
 
-MODEL = os.environ.get("ROUTINE_MODEL", "claude-opus-5-5")
+MODEL = os.environ.get("ROUTINE_MODEL", "opus")
 MINUTES = 40
 SHORTEST_QUOTE = 15
 DESK = ROOT / "desk"

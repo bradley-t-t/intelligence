@@ -15,7 +15,7 @@ LOGS=/home/sunday/routine-logs
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 LOG="$LOGS/$ID-$STAMP.log"
 FACTS=$HOME_DIR/today.md
-MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
+MODEL=${ROUTINE_MODEL:-opus}
 # Collecting takes about three minutes. This cap on the Claude turn is the run's only deadline;
 # nothing downstream waits on it finishing by a particular hour.
 LIMIT=${ROUTINE_LIMIT:-2700}

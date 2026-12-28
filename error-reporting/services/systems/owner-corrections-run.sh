@@ -15,7 +15,7 @@ REPEATS=error-reporting/services/systems/RepeatService.py
 WORK_DOOR=error-reporting/services/systems/WorkChromeLookbackService.py
 LOGS=/home/sunday/routine-logs
 LOG="$LOGS/$ID-$(date -u +%Y%m%dT%H%M%SZ).log"
-MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
+MODEL=${ROUTINE_MODEL:-opus}
 LIMIT=${ROUTINE_LIMIT:-3600}
 export CORRECTIONS_STATE=$HOME_DIR/corrections.jsonl
 # The count proves every message was ruled on, not that a ruling is right, so the local model never makes them.

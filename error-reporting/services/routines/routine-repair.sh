@@ -108,7 +108,7 @@ fi
 } > "$TURN"
 
 # The strongest model: this turn edits, unattended, the plumbing every routine runs on.
-MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
+MODEL=${ROUTINE_MODEL:-opus}
 
 # A routine's checkout holds its uncommitted work while it runs, so the turn's git refuses to move a
 # checkout outside ~/repair-work.

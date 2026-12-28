@@ -34,7 +34,7 @@ import owner_config  # noqa: E402  the owner's names and settings
 HOST = "imap.mail.me.com"
 USER = owner_config.get("mail.icloud", "")
 STATE = os.path.expanduser("~/icloud-mail/state.json")
-MODEL = os.environ.get("ROUTINE_MODEL", "claude-opus-5-5")
+MODEL = os.environ.get("ROUTINE_MODEL", "opus")
 SKIP_EXIT = 75
 SOCKET_SECONDS = 60
 JUDGE_SECONDS = 180

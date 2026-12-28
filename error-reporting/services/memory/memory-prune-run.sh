@@ -9,7 +9,7 @@ PROMPT=$HOME_DIR/memory-prune.prompt.md
 SERVICE=$HOME_DIR/memory_prune.py
 LOGS=/home/sunday/routine-logs
 LOG="$LOGS/$ID-$(date -u +%Y%m%dT%H%M%SZ).log"
-MODEL=${ROUTINE_MODEL:-claude-opus-5-5}
+MODEL=${ROUTINE_MODEL:-opus}
 LIMIT=${ROUTINE_LIMIT:-2700}
 # The local model's wait and try come first and have their own time (routine-run.py); Claude keeps this limit.
 export ROUTINE_CLAUDE_SECONDS=$LIMIT
