@@ -16,9 +16,9 @@ from JobWatchResultTicketService import settle
 
 # The Pi installs the rules under another name than the repository gives them.
 try:
-    from JobWatchResultRuleService import RULES, faults
+    from JobWatchResultRuleService import RULES, faults, systems
 except ImportError:
-    from JobWatchResultRule import RULES, faults
+    from JobWatchResultRule import RULES, faults, systems
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 LIST = next(p for p in (os.path.join(BASE, "results.json"),
@@ -61,7 +61,7 @@ def results(conf, notes):
     """One pass over every result. Returns what is wrong with the list itself."""
     book, state, readings, now = listed(), held(STATE, {}), held(READINGS, {}), time.time()
     every, fresh, judged = book["results"], {}, {}
-    broken = faults(every, every)
+    broken = faults(every, systems(every))
     for slug, one in sorted(every.items()):
         was = state.get(slug) or {"seen": now, "fails": 0}
         at = (readings.get(slug) or {}).get("at", 0) if one.get("read") else now
