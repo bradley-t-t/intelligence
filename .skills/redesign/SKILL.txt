@@ -1,6 +1,6 @@
 ---
 name: redesign
-description: Redesign an existing website from its codebase - work out what the site is for, build two or three working versions of its main one or two pages (or of the one part I name, such as the nav bar, footer or a form), stop once to show me them side by side and ask which way to go, then redesign every other page to match my answer without asking again, prove nothing broke, and put it live. Use on /redesign, or "redesign this site", "re-layout", "reimagine this website", "give this site a new look", "make this site better", "this site looks dated". Not for one small visual fix, or a site with no code yet.
+description: Redesign an existing website from its codebase - work out what the site is for, draw three mockups of its main one or two pages (or of the one part I name, such as the nav bar, footer or a form), stop once to show me them side by side and ask which one I want, then fully build only the one I pick across the whole site without asking again, prove nothing broke, and put it live. Use on /redesign, or "redesign this site", "re-layout", "reimagine this website", "give this site a new look", "make this site better", "this site looks dated". Not for one small visual fix, or a site with no code yet.
 argument-hint: "[repo or site] [what I already know I want] [just pick | check with me on every page | plan only] | review <file or url>"
 ---
 
@@ -8,9 +8,9 @@ argument-hint: "[repo or site] [what I already know I want] [just pick | check w
 
 Keep what the site does and says that matters. Question everything about how it is arranged. Justify each change by what the visitor came to do.
 
-You stop once, at step 4. The board reaches me within 1h 30m of my request: `RedesignCheckService.mjs start` sets that clock in step 1, and once it is spent `RedesignCheckService.mjs` refuses more shooting and says to build the board from what is already shot. Everything after it is yours to decide.
+You stop once, at step 4. The board reaches me within 1h 30m of my request: `RedesignCheckService.mjs start` sets that clock in step 1, and once it is spent and all three mockups are shot, `RedesignCheckService.mjs` refuses more shooting and says to build the board. Everything after it is yours to decide.
 
-- **"just pick"**: skip the stop. Choose the version you would have recommended and go on.
+- **"just pick"**: skip the stop. Choose the mockup you would have recommended and go on.
 - **"check with me on every page"**: stop again after each page. Any other extra stop has to be one I asked for.
 - **"plan only"**: do steps 1 to 4 and end there.
 - **"review <file or url>"**: run only "Review a design" below on that visual and report its score.
@@ -29,7 +29,7 @@ Sort each ask it lists, the way "What it learns" below says, until it reads 0. T
 
 Then read `lessons.md` beside this file and apply every line.
 
-Read "The standard" in `~/.claude/skills/conventions/SKILL.md` before writing any file. Every file a redesign creates, moves or renames follows it, the sample versions included: its layer and domain folder, its name and suffix, its comments, and MD files only in the top `.agents/` folder. Only the standard applies: don't run `/conventions`, and leave files the redesign doesn't touch where they are.
+Read "The standard" in `~/.claude/skills/conventions/SKILL.md` before writing any file. Every file a redesign creates, moves or renames follows it: its layer and domain folder, its name and suffix, its comments, and MD files only in the top `.agents/` folder. The mockups are not part of the site and stay in the run folder. Only the standard applies: don't run `/conventions`, and leave files the redesign doesn't touch where they are.
 
 Work in a worktree on a branch of its own off fresh `main`. Check that no other session is changing the same site. The run folder is `~/.claude/state/redesign/<repo>/`; `<repo>` is the repository's name on GitHub. The photographs, brief and rules go there, never in the repo. Before anything else, write `pages.md` there: the start time, then each page I asked to be redesigned, one route a line, or every route when I named none. When I name one part of the site (the nav bar, the footer, a form), the run is part-scoped: `pages.md` holds `Scope: <part> | <CSS selector>` and then every route the part appears on, and from there on only that part changes and only that part is boarded. The pages around it stay as they are. If it already holds a run with no line in `runs.md`, carry on from what it has. A folder with a line there belongs to a site being redesigned again: read its `rules.md` first, because it holds what I have asked for on that site since.
 
@@ -62,33 +62,41 @@ Write `brief.md`, short enough to read on one screen:
 
 Never invent a fact, a number, a review, a client or a photo to fill a layout. Where the design needs one the site doesn't have, design without it and name it in the brief.
 
-## 3. Build the versions
+## 3. Draw three mockups
 
-Pick the one or two pages that matter most, usually the home page and the page that earns the money. Build two or three versions of them as real pages on the real site, with its own content, working at both sizes.
+Pick the one or two pages that matter most, usually the home page and the page that earns the money. Draw exactly three mockups of them. A mockup shows how the page would look and is not a working version: nothing is built in the site's code before I pick, and no mockup gets a branch or a worktree.
 
-- Each version gets its own worktree and branch, so the page keeps its real address and the versions I turn down leave nothing behind.
-- Versions differ in structure: what comes first, how the page is ordered, how dense it is, how you move around. The same layout in other colors is one version, not two.
+- Each mockup is plain HTML and CSS in the run folder, `mockups/a/`, `mockups/b/` and `mockups/c/`, with one `index.html` at each page's own route (`mockups/a/index.html` for `/`, `mockups/a/services/index.html` for `/services`). It holds the site's real words, logo, photographs and icons, at both sizes. Menus, forms and buttons are drawn and do nothing.
+- Stop at what the pictures need. No components, no data, no other pages, no hover, loading or error states: those are built once, for the mockup I pick.
+- Mockups differ in structure: what comes first, how the page is ordered, how dense it is, how you move around. The same layout in other colors is one mockup, not two.
 - Start each from what the visitor needs, not from the layout that is there. At least one should be bolder than you expect me to choose.
-- At least one version opens on something true about this business that no other company could use, drawn from its own facts (a real map, its rates, its sites), before any photograph or menu. I have picked that version every time; recommend it unless something on the page speaks against it.
+- At least one opens on something true about this business that no other company could use, drawn from its own facts (a real map, its rates, its sites), before any photograph or menu. I have picked that one every time; recommend it unless something on the page speaks against it.
 - Include the header, the footer and one inner section, because every other page will inherit them.
-- Shoot each version, and put each through "Review a design" below before I see it.
-- In a part-scoped run the versions are versions of that part only, built in place on its real pages; the header, footer and inner section line above does not apply, and nothing outside the part changes. Before building, list what each route the part sits on already shows (a map, a phone number, a menu, a form), and give no version anything on that list.
+- Draw only what the site's code can really be built to do, because the one I pick is built to match its picture.
+- Shoot each one, and put each through "Review a design" below before I see it:
+
+```bash
+python3 -m http.server <port> --bind 127.0.0.1 --directory <run folder>/mockups/a    # one port each for a, b and c
+node $C shoot <run folder> a --base http://localhost:<port> --routes /,/services
+```
+
+- In a part-scoped run the mockups are of that part only, each drawn in place on a still copy of the real pages it sits on, with the same CSS selector so `--part` finds it; the header, footer and inner section line above does not apply, and nothing outside the part changes. Before drawing, list what each route the part sits on already shows (a map, a phone number, a menu, a form), and give no mockup anything on that list.
 
 ## 4. Stop, show and ask
 
-This is the one stop. Write `notes.json` as `{"a": {"name": "A: <name>", "line": "<what it does better>"}}` and build the board:
+This is the one stop. Write `notes.json` as `{"a": {"name": "A: <name>", "line": "<what it does better>"}}`, with a line for each of the three, and build the board:
 
 ```bash
-node $C board <run folder> before a b --routes /,/services
+node $C board <run folder> before a b c --routes /,/services
 ```
 
-In a part-scoped run every label is shot with `--part`, so the board shows the part and nothing else. Open `board.html` for me and send it with SendUserFile. Keep the versions running and link each one, so I can click around in them. Then show the brief and ask with AskUserQuestion, up to four questions in the one go. Where that tool is missing, end the turn on the questions.
+In a part-scoped run every label is shot with `--part`, so the board shows the part and nothing else. Open `board.html` for me and send it with SendUserFile. Put the three mockup pictures themselves in the chat too, one for each at a readable size, before the question. Say plainly that they are mockups and nothing is built yet. Then show the brief and ask with AskUserQuestion, up to four questions in the one go. Where that tool is missing, end the turn on the questions.
 
-- The first question is always which version to take, with your recommendation first and why. I can mix them.
-- The others are only choices that change the rest of the site and that I can see: before against after, or one option against another, each on the board. Navigation, how dense pages are, and merging two pages are typical. Shoot and board a comparison for each one.
+- The first question is always which mockup to build, with your recommendation first and why. I can mix them.
+- The others are only choices that change the rest of the site and that I can see: before against after, or one option against another, each on the board. Navigation, how dense pages are, and merging two pages are typical. Draw and board a comparison for each one, as a mockup.
 - Anything you can't show me, decide yourself and put in the brief, where I can correct it.
 
-My answer is final for the run. Fold it in and go, without showing me again. What I don't mention, I accept.
+Build nothing while you wait, not even the one you recommend. My answer is final for the run. Fold it in and go, without showing me again. What I don't mention, I accept.
 
 ## 5. Write down what I chose
 
@@ -96,7 +104,7 @@ Before any other page, write `rules.md`: my answers in my words, then what they 
 
 Put what I agreed to move or drop in `settled.json`: `{"moved": {"/old": "/new"}, "dropped": ["/gone"]}`. Only what was in the brief I saw goes in it. Each moved page gets a permanent redirect.
 
-Carry on in the chosen version's branch. Remove the other worktrees.
+Build only what I chose, for real, in the worktree from step 1. The other two mockups are never built. Stop the mockup servers and leave the pictures in the run folder, because the finished pages are checked against them.
 
 Start the clock: `node $C budget <run folder>` writes `budget.json` there, 3 hours from now and 2 review rounds. It is written once; a later call only reports what is left.
 
@@ -104,8 +112,8 @@ Start the clock: `node $C budget <run folder>` writes `budget.json` there, 3 hou
 
 No more questions. In a part-scoped run the work is the chosen part on every route in `pages.md`, and no other page or element changes. A page that needs something `rules.md` doesn't cover gets the closest fit to what I chose; add it to `rules.md` so the next page matches, and list it at the end.
 
-1. The colors, type and spacing as shared values, then the shared components, then the pages, most visited first.
-2. As soon as `rules.md` is written, give separate pages to helper agents at the same time, each with the brief, `rules.md`, the photographs of the chosen pages, the files it alone owns, and the order to read "The standard" in `~/.claude/skills/conventions/SKILL.md` first and follow it. The same small edit across many files goes to `/locust`.
+1. The colors, type and spacing as shared values, then the shared components, then the pages I saw in the mockup, fully working with the site's real data and forms. Shoot them and fix them until they match the picture I chose at both sizes. Write them from the site's own components, not by pasting the mockup's HTML in.
+2. Then the other pages, most visited first. Give separate pages to helper agents at the same time, each with the brief, `rules.md`, the pictures of the chosen mockup and of the pages built from it, the files it alone owns, and the order to read "The standard" in `~/.claude/skills/conventions/SKILL.md` first and follow it. The same small edit across many files goes to `/locust`.
 3. Design every state a visitor can meet: empty, loading, error, long names, no photo.
 4. Take out the old styles and components nothing uses any more.
 
@@ -132,7 +140,7 @@ node $C compare <run folder> before after        # must print breaks: 0
 
 - **Speed and access:** `npx lighthouse` on the production build, phone settings, for each kind of page. Performance and accessibility are 95 or more, or no lower than before where the site was already under.
 - **Forms:** fill in each one on the local site as far as it goes without sending anything to a real person, and confirm it still posts to the same place with the same fields.
-- **A separate reviewer:** a fresh agent that built none of it gets the brief, `rules.md`, `settled.json` and both sets of photographs. For every page it answers three things: does it match the pages I chose, does it do its job better than the old one, and does it look finished at both sizes. It also scores every page against the bar in "Review a design" below, each line pass or fail with the place it saw. It also checks that `settled.json` holds only what I agreed to. Each "no" names the page and the reason, and goes back to be fixed.
+- **A separate reviewer:** a fresh agent that built none of it gets the brief, `rules.md`, `settled.json` and both sets of photographs and the pictures of the mockup I chose. For every page it answers three things: does it match the mockup I chose, does it do its job better than the old one, and does it look finished at both sizes. It also scores every page against the bar in "Review a design" below, each line pass or fail with the place it saw. It also checks that `settled.json` holds only what I agreed to. Each "no" names the page and the reason, and goes back to be fixed.
 
 `breaks: 0` only says nothing was lost. The reviewer is what says it got better, and my answer at the stop is what both are measured against.
 
@@ -167,7 +175,7 @@ Each lesson in `lessons.md` is one thing that would hold on any site, with the d
 
 They come from two places:
 
-- **What I pick and turn down at the stop.** Write down the taste behind it, so the next site's first versions start closer.
+- **What I pick and turn down at the stop.** Write down the taste behind it, so the next site's mockups start closer.
 - **What I change afterward, in any session.** The hook `~/.claude/hooks/RedesignLessonsService.py` watches every site with a run folder or a line in `runs.md`. When a turn changes files on one, it saves what I asked for and sends the turn back once to be sorted:
 
 ```bash
