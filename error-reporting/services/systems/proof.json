@@ -120,7 +120,7 @@
       "private>door": {"words": "c5679db76d0d", "lines": {"intelligence:error-reporting/services/claude/claude-upkeep-run.sh": ["182667b6e0fb", "42b5fc13bb95", "952e7a25b15e", "83bf48ebe239", "154fcfbd4047"]}, "at": "2026-12-26T14:45:13+00:00"},
       "probe": {"words": "150198e18f7f", "lines": {"intelligence:error-reporting/services/claude/ClaudeSyncService.py": ["57c0f78352e6", "20dce47b4946", "bc971f3d70eb"], "intelligence:error-reporting/services/claude/ClaudeSyncStateService.py": ["d169e3d7a046"]}, "at": "2026-12-26T14:45:13+00:00"},
       "probe>same": {"words": "b997a6def342", "lines": {"intelligence:error-reporting/services/claude/ClaudeSyncService.py": ["d172fd89795e", "f3ced33657c4"]}, "at": "2026-12-26T14:45:13+00:00"},
-      "public": {"words": "f3c779c63d24", "lines": {"intelligence:error-reporting/services/claude/ClaudeSyncSkillsCopyService.py": ["f3fd5fd7d58d", "356067173260", "c42d7d73eede"], "intelligence:error-reporting/services/claude/ClaudeSyncSetupService.py": ["0553b400c935"]}, "at": "2026-12-28T16:23:28+00:00", "new": true},
+      "public": {"words": "f3c779c63d24", "lines": {"intelligence:error-reporting/services/claude/ClaudeSyncSkillsCopyService.py": ["f3fd5fd7d58d", "356067173260", "c42d7d73eede"], "intelligence:error-reporting/services/claude/ClaudeSyncSetupService.py": ["0553b400c935"]}, "at": "2026-12-29T07:04:35+00:00"},
       "public>account": {"words": "53dc00bdefc8", "lines": {"intelligence:error-reporting/services/claude/ClaudeSyncSkillsCopyService.py": ["f832812f88ca", "27d17e572809"]}, "at": "2026-12-26T14:45:13+00:00"},
       "public>door": {"words": "c5679db76d0d", "lines": {"intelligence:error-reporting/services/claude/ClaudeSyncSetupService.py": ["e5fb1df58010", "657e6fd157fa"]}, "at": "2026-12-26T14:45:13+00:00"},
       "remove": {"words": "5bea18199dee", "lines": {"intelligence:error-reporting/services/claude/ClaudeSyncSetupService.py": ["3e814d60bad8", "d05fb9ccc8e1", "b4d7fb5662c8"], "intelligence:error-reporting/services/claude/ClaudeProbeSetupWriteService.py": ["5195c6a9a014"], "intelligence:error-reporting/services/claude/ClaudeSyncSkipService.py": ["89e2e0e87475"]}, "at": "2026-12-26T14:45:13+00:00"},
@@ -399,7 +399,7 @@
     }
   },
   "error-tickets": {
-    "read": {"shape": "22b38a8ba9a8", "times": 2, "at": "2026-12-26T13:04:00+00:00"},
+    "read": {"shape": "8dcd1ff24a0f", "times": 1, "at": "2026-12-29T07:04:56+00:00"},
     "claims": {
       "approve": {"words": "c19bbf2e6560", "lines": {"intelligence:error-reporting/constants/errors/error-monitor.prompt.txt": ["eb8c69437b21", "f03bd3d135ca"]}, "at": "2026-12-27T18:23:38+00:00"},
       "approve>q>turn": {"words": "ccb6e9f96328", "lines": {"intelligence:error-reporting/constants/errors/error-monitor.prompt.txt": ["eb8c69437b21"], "intelligence:error-reporting/services/errors/ErrorMonitorQueueService.py": ["598803339ee5"]}, "at": "2026-12-28T13:14:23+00:00"},
@@ -410,7 +410,7 @@
       "lessons>turn": {"words": "efa7de465454", "lines": {"intelligence:error-reporting/constants/errors/error-monitor.prompt.txt": ["83929452d494"]}, "at": "2026-12-26T14:45:18+00:00"},
       "limit": {"words": "4ab882ba09f1", "lines": {"intelligence:error-reporting/services/errors/ErrorMonitorQueueService.py": ["71d96cc3ddd9", "541fb6e16f68", "eb900c14bf0b"]}, "at": "2026-12-28T13:14:23+00:00"},
       "limit>q>turn": {"words": "ccb6e9f96328", "lines": {"intelligence:error-reporting/services/errors/error-monitor-tick.sh": ["4d86ae2293cd"], "intelligence:error-reporting/services/errors/ErrorMonitorQueueService.py": ["3d72ad1bcf8d"]}, "at": "2026-12-28T13:14:23+00:00"},
-      "list": {"words": "8cbfdaa86e02", "lines": {"intelligence:error-reporting/services/errors/ErrorMonitorQueueService.py": ["0829bac51513", "8e13dcb3d90e", "602d2c064900", "180e236d3f04", "439d05dbfb2d"]}, "at": "2026-12-28T19:00:03+00:00", "new": true},
+      "list": {"words": "8cbfdaa86e02", "lines": {"intelligence:error-reporting/services/errors/ErrorMonitorQueueService.py": ["0829bac51513", "8e13dcb3d90e", "602d2c064900", "180e236d3f04", "439d05dbfb2d"]}, "at": "2026-12-29T07:04:41+00:00"},
       "list>closed": {"words": "0bccb3a606de", "lines": {"intelligence:error-reporting/services/errors/ErrorMonitorQueueService.py": ["a92ab08f3631"]}, "at": "2026-12-28T13:14:23+00:00"},
       "maint": {"words": "ffba968e518f", "lines": {"pi:crontab portfolio-speed-scores": ["760fa5e13948"], "intelligence:error-reporting/constants/portfolio/portfolio-speed-scores.prompt.txt": ["d2d75974c738", "d4711ede0398"]}, "at": "2026-12-28T19:00:03+00:00"},
       "maint>q": {"words": "f1afb5379cf2", "lines": {"intelligence:error-reporting/services/errors/ServerFeedService.py": ["b8a4e4eeb30d"], "intelligence:error-reporting/constants/errors/error-monitor.prompt.txt": ["78aecd5a3c62"]}, "at": "2026-12-26T14:45:18+00:00"},
@@ -420,7 +420,7 @@
       "q>list": {"words": "79195335ac58", "lines": {"intelligence:error-reporting/services/errors/ErrorMonitorQueueService.py": ["602d2c064900"]}, "at": "2026-12-28T13:14:23+00:00"},
       "q>turn": {"words": "e3bc28fb3497", "lines": {"intelligence:error-reporting/services/errors/error-monitor-tick.sh": ["ec317a7443a1"], "intelligence:error-reporting/constants/errors/error-monitor.prompt.txt": ["e6f9f9781605"]}, "at": "2026-12-28T13:14:23+00:00"},
       "q>verdicts": {"words": "bab9e2f7e9b0", "lines": {"intelligence:error-reporting/services/errors/ErrorReporterVerdictService.py": ["f69bfd4d388f", "f873fdceed2f", "6728e0287d79"]}, "at": "2026-12-26T14:45:18+00:00"},
-      "recheck": {"words": "c0e97801ecfb", "lines": {"intelligence:error-reporting/services/tickets/TicketRecheckService.py": ["3c953f7e8f0e", "6b2173946b4a"], "intelligence:error-reporting/services/errors/ErrorMonitorQueueService.py": ["c5c25e96da67"]}, "at": "2026-12-28T19:00:03+00:00", "new": true},
+      "recheck": {"words": "c0e97801ecfb", "lines": {"intelligence:error-reporting/services/tickets/TicketRecheckService.py": ["3c953f7e8f0e", "6b2173946b4a"], "intelligence:error-reporting/services/errors/ErrorMonitorQueueService.py": ["c5c25e96da67"]}, "at": "2026-12-29T07:04:41+00:00"},
       "recheck>closed": {"words": "e35faaa75ba8", "lines": {"intelligence:error-reporting/constants/errors/error-monitor.prompt.txt": ["a4a8eb829dcc", "68d6d057e346"]}, "at": "2026-12-26T14:45:18+00:00"},
       "records": {"words": "3f83a610c5f9", "lines": {"intelligence:error-reporting/constants/disks/caps.json": ["4bf01101fcde"], "intelligence:error-reporting/services/errors/ErrorReporterVerdictService.py": ["51c191905a22", "c53a0623e98d"]}, "at": "2026-12-26T15:15:23+00:00"},
       "records>verdicts": {"words": "7405fb341aef", "lines": {"intelligence:error-reporting/services/errors/ErrorReporterVerdictService.py": ["986a0dfba050", "9754954c6415"]}, "at": "2026-12-26T14:45:18+00:00"},
@@ -648,7 +648,7 @@
     }
   },
   "locust": {
-    "read": {"shape": "3516ffa1fc49", "times": 1, "at": "2026-12-28T19:00:21+00:00"},
+    "read": {"shape": "3516ffa1fc49", "times": 2, "at": "2026-12-29T07:04:57+00:00"},
     "claims": {
       "caps": {"words": "a1d953c39deb", "lines": {"intelligence:error-reporting/constants/disks/caps.json": ["78dffc990a8a", "defad274d2a3", "3c64769c8928"]}, "at": "2026-12-26T14:45:20+00:00"},
       "caps>work": {"words": "6a2fcaf49440", "lines": {"intelligence:error-reporting/constants/disks/caps.json": ["78dffc990a8a"], "~/.claude/skills/locust/LocustRunService.py": ["a73b143737c7"]}, "at": "2026-12-26T14:45:20+00:00"},
@@ -706,8 +706,8 @@
   "mac-cli-runner": {
     "read": {"shape": "1958ef8d0795", "times": 2, "at": "2026-12-28T07:00:28+00:00"},
     "claims": {
-      "ask": {"words": "036cb6581781", "lines": {"~/.local/share/mac-cli-runner/mac_cli_runner.py": ["e9d3e29c3da4"], "~/.local/share/mac-cli-runner/remote-shell.zsh": ["d6f94a05c895"], "intelligence:mac-cli-runner/install.sh": ["e78b07757aeb"]}, "at": "2026-12-26T14:45:20+00:00"},
-      "ask>wait": {"words": "9bfe48442d7b", "lines": {"~/.local/share/mac-cli-runner/mac_cli_runner.py": ["e9d3e29c3da4"], "~/.local/share/mac-cli-runner/remote-shell.zsh": ["d6f94a05c895"]}, "at": "2026-12-26T14:45:20+00:00"},
+      "ask": {"words": "036cb6581781", "lines": {"~/.local/share/mac-cli-runner/mac_cli_runner.py": ["e9d3e29c3da4"], "intelligence:mac-cli-runner/install.sh": ["e78b07757aeb"], "~/.local/share/mac-cli-runner/remote-shell.zsh": ["9073c5252876"]}, "at": "2026-12-29T07:04:36+00:00"},
+      "ask>wait": {"words": "9bfe48442d7b", "lines": {"~/.local/share/mac-cli-runner/mac_cli_runner.py": ["e9d3e29c3da4"], "~/.local/share/mac-cli-runner/remote-shell.zsh": ["9073c5252876"]}, "at": "2026-12-29T07:04:36+00:00"},
       "back": {"words": "53904c243c81", "lines": {"~/.local/share/mac-cli-runner/mac_cli_runner.py": ["5de2a02eeaa1"], "~/.local/share/mac-cli-runner/remote-shell.zsh": ["d7e6cf31bed5", "abd3414f66c1"]}, "at": "2026-12-26T15:15:38+00:00"},
       "drop": {"words": "5986050c9f86", "lines": {"~/.local/share/mac-cli-runner/mac_cli_runner.py": ["5092491be322", "4550dff3a0c7", "13f4ed02a3e4"]}, "at": "2026-12-26T15:15:38+00:00"},
       "keep": {"words": "e596a282a4a7", "lines": {"~/Library/LaunchAgents/com.taylorurl.mac-cli-runner.plist": ["f7ce37a77da0", "aa45392e6e1d"], "~/.local/share/mac-cli-runner/mac_cli_runner.py": ["6701e0b70689", "deae4d1f1305"]}, "at": "2026-12-26T14:45:20+00:00"},
@@ -724,7 +724,7 @@
     }
   },
   "nightly-review": {
-    "read": {"shape": "624e659e9a0b", "times": 2, "at": "2026-12-27T06:30:05+00:00"},
+    "read": {"shape": "c86686c245e8", "times": 1, "at": "2026-12-29T07:04:54+00:00"},
     "claims": {
       "door": {"words": "af3eb909b91d", "lines": {"intelligence:error-reporting/services/routines/routine-review-run.sh": ["8ef293b485fd"], "intelligence:error-reporting/services/routines/RoutineModelService.py": ["ae03b3f273f3"], "intelligence:.github/workflows/routines.yml": ["a45937db6ae5"]}, "at": "2026-12-26T15:15:22+00:00"},
       "door>find>fix": {"words": "09fdf0370b7e", "lines": {"intelligence:error-reporting/services/routines/routine-review-run.sh": ["36b5dbf8521f"]}, "at": "2026-12-26T15:15:22+00:00"},
@@ -745,7 +745,7 @@
       "openfresh>openmd": {"words": "2642adda70ec", "lines": {"intelligence:error-reporting/constants/routines/routine-review.prompt.txt": ["1d22dea401af"]}, "at": "2026-12-26T14:45:21+00:00"},
       "openmd": {"words": "632c410b548d", "lines": {"intelligence:error-reporting/constants/routines/routine-review.prompt.txt": ["df682f66fd18", "f97a130834aa"], "intelligence:error-reporting/services/routines/routine-review-run.sh": ["cf3b56d72b2a"], "intelligence:error-reporting/services/routines/RoutineReviewOpenService.py": ["531ee5444893", "d798d5797220"]}, "at": "2026-12-26T14:45:21+00:00"},
       "openmd>reader": {"words": "6d2a8dee3ec0", "lines": {"intelligence:error-reporting/services/routines/RoutineReviewService.py": ["7e1c4dd4316e"], "intelligence:error-reporting/services/routines/routine-review-run.sh": ["41f1c4c12e42", "119cd322f9c9"]}, "at": "2026-12-26T14:45:21+00:00"},
-      "reader": {"words": "97cd93eeabb1", "lines": {"intelligence:error-reporting/services/routines/routine-review-run.sh": ["d71105d61bc0", "8a2ee357d8f2", "79ebe35e073c", "b4f7a9a45acd", "c27d194a6834", "aae78c8e02d3"]}, "at": "2026-12-28T19:00:02+00:00", "new": true},
+      "reader": {"words": "97cd93eeabb1", "lines": {"intelligence:error-reporting/services/routines/routine-review-run.sh": ["d71105d61bc0", "8a2ee357d8f2", "79ebe35e073c", "b4f7a9a45acd", "c27d194a6834", "aae78c8e02d3"]}, "at": "2026-12-29T07:04:40+00:00"},
       "reader>fail": {"words": "c5679db76d0d", "lines": {"intelligence:error-reporting/services/routines/routine-review-run.sh": ["8a2ee357d8f2", "94c06fcfcf24"]}, "at": "2026-12-26T14:45:21+00:00"},
       "repeats": {"words": "e8c4e6c66c87", "lines": {"intelligence:error-reporting/services/routines/RoutineReviewService.py": ["6a8d2511e004", "394e77b05126"], "intelligence:error-reporting/constants/routines/routine-review.prompt.txt": ["30a200e5e457", "92b7fbeb8915"]}, "at": "2026-12-26T14:45:21+00:00"},
       "repeats>find": {"words": "cc77c6315ede", "lines": {"intelligence:error-reporting/services/routines/RoutineReviewService.py": ["1571ff0047df"], "intelligence:error-reporting/constants/routines/routine-review.prompt.txt": ["30a200e5e457", "92b7fbeb8915"]}, "at": "2026-12-26T14:45:21+00:00"},
@@ -971,7 +971,7 @@
     }
   },
   "routine-alerts": {
-    "read": {"shape": "6377586eb942", "times": 2, "at": "2026-12-26T13:04:00+00:00"},
+    "read": {"shape": "f7de76b3a452", "times": 1, "at": "2026-12-29T07:04:58+00:00"},
     "claims": {
       "answers": {"words": "7673fdcd7db7", "lines": {"pi:crontab alert-answers": ["8ae34d94081f"], "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["19a35a4ad2a1", "0da1eec20523", "5105c0e23372"]}, "at": "2026-12-27T18:23:41+00:00"},
       "change": {"words": "d3fab4f3baeb", "lines": {"intelligence:error-reporting/services/routines/RoutineRecapService.py": ["83fadb00c5cd", "05dbbab42931"], "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["97377afa6e32"]}, "at": "2026-12-26T14:45:25+00:00"},
@@ -983,7 +983,7 @@
       "page>answers": {"words": "79a563ca1856", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["8bb32316ce1f", "53bd27ecfe2f"]}, "at": "2026-12-26T14:45:25+00:00"},
       "readback": {"words": "b1da289d8f9c", "lines": {"intelligence:error-reporting/constants/routines/index-live.prompt.txt": ["4c44e5e9ceec"], "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["0c2c1963a2dc"]}, "at": "2026-12-26T15:20:14+00:00"},
       "readback>page": {"words": "a4c7408b010c", "lines": {"intelligence:error-reporting/constants/routines/index-live.prompt.txt": ["4c44e5e9ceec"], "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["ab69d543734f", "781321c6821e", "63741b345d82"]}, "at": "2026-12-26T14:45:25+00:00"},
-      "rule": {"words": "41e0dd326e0f", "lines": {"intelligence:error-reporting/services/routines/RoutineRecapService.py": ["272099332651"], "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["3110f64563c0", "67924831da21"]}, "at": "2026-12-28T18:00:46+00:00", "new": true},
+      "rule": {"words": "41e0dd326e0f", "lines": {"intelligence:error-reporting/services/routines/RoutineRecapService.py": ["272099332651"], "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["3110f64563c0", "67924831da21"]}, "at": "2026-12-29T07:04:41+00:00"},
       "rule>own": {"words": "354378dc50ce", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["50165c80cfd6", "5b5be4d80519"]}, "at": "2026-12-29T06:34:08+00:00"},
       "rule>write": {"words": "6366e146c820", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["34eaacb4d392", "bb87f0d1c8f4"]}, "at": "2026-12-26T14:45:25+00:00"},
       "stock": {"words": "bfd3b1ea8a2d", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["5fffa9ae1af1", "cf23c180e3ce"]}, "at": "2026-12-26T14:45:25+00:00"},
@@ -1178,7 +1178,7 @@
       "review>lessons": {"words": "76ff6fe2e0f9", "lines": {"intelligence:error-reporting/services/ship/SHIP.txt": ["148676b8634d"], "~/.claude/skills/ship/SKILL.md": ["aae5e35b30a5"]}, "at": "2026-12-26T14:45:29+00:00"},
       "stranded": {"words": "20e77afac1d9", "lines": {"intelligence:error-reporting/constants/repos/repo-upkeep.prompt.txt": ["240d0a6fd0eb"], "intelligence:error-reporting/services/repos/RepoUnlandedService.py": ["2eb82c1b0543"]}, "at": "2026-12-26T15:15:19+00:00"},
       "stranded>pr": {"words": "7da97c869aaf", "lines": {"intelligence:error-reporting/constants/repos/repo-upkeep.prompt.txt": ["240d0a6fd0eb"]}, "at": "2026-12-26T15:15:19+00:00"},
-      "ticket": {"words": "2e4d893cbe35", "lines": {"intelligence:error-reporting/services/ship/ShipWatchService.py": ["14743d809629", "2c8e71363a34", "ad27bad0a954"], "intelligence:error-reporting/services/errors/ErrorMonitorQueueService.py": ["5bed59ad7198", "602d2c064900"], "pi:crontab ship-watch": ["bba965eb368e"], "intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py": ["db78a342a890"]}, "at": "2026-12-28T19:00:21+00:00", "new": true},
+      "ticket": {"words": "2e4d893cbe35", "lines": {"intelligence:error-reporting/services/ship/ShipWatchService.py": ["14743d809629", "2c8e71363a34", "ad27bad0a954"], "intelligence:error-reporting/services/errors/ErrorMonitorQueueService.py": ["5bed59ad7198", "602d2c064900"], "pi:crontab ship-watch": ["bba965eb368e"], "intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py": ["db78a342a890"]}, "at": "2026-12-29T07:04:35+00:00"},
       "waiting": {"words": "ce7b45f409a9", "lines": {"intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py": ["7bc714f8b2b0", "e664ab487303", "f11ea85d694e"]}, "at": "2026-12-26T14:45:29+00:00"},
       "waiting>lessons": {"words": "e263cdd50567", "lines": {"intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py": ["f11ea85d694e"]}, "at": "2026-12-26T15:15:19+00:00"},
       "watch": {"words": "4fc208874998", "lines": {"pi:crontab ship-watch": ["bba965eb368e"], "intelligence:error-reporting/services/ship/ShipWatchService.py": ["1c71820c4d1b", "2c8e71363a34", "04e15cf8bf15"]}, "at": "2026-12-26T15:15:19+00:00"},
@@ -1219,7 +1219,7 @@
       "count>door": {"words": "c5679db76d0d", "lines": {"intelligence:error-reporting/services/storage/StorageUpkeepService.py": ["b2b378b8f8b0"], "intelligence:error-reporting/services/routines/RoutineRunReportService.py": ["ee4853d2aa56"]}, "at": "2026-12-26T15:22:01+00:00"},
       "count>over": {"words": "ac76288d7615", "lines": {"intelligence:error-reporting/services/storage/StorageUpkeepService.py": ["aab3abca8ebb", "1031434e7157"]}, "at": "2026-12-26T14:45:33+00:00"},
       "door": {"words": "9573e442a22b", "lines": {"intelligence:error-reporting/services/storage/StorageUpkeepService.py": ["99cdec50e6c5", "2653d963c157"], "intelligence:error-reporting/services/routines/RoutineRunReportService.py": ["ee4853d2aa56"], "intelligence:error-reporting/services/routines/RoutineWatchdogMissedService.py": ["fa90337455a9"]}, "at": "2026-12-26T15:20:12+00:00"},
-      "fix": {"words": "70223f7b16f2", "lines": {"intelligence:error-reporting/services/storage/StorageUpkeepService.py": ["74ee55422ff6", "ee2e019c17f5"], "intelligence:error-reporting/services/storage/StorageUpkeepTicketService.py": ["f4290fa09c5a", "a5a5417e3cd9"], "intelligence:error-reporting/services/errors/ErrorMonitorQueueService.py": ["5cf391013014", "602d2c064900"], "intelligence:error-reporting/constants/storage/storage.json": ["4dbfe0f0c38e"]}, "at": "2026-12-28T19:00:20+00:00", "new": true},
+      "fix": {"words": "70223f7b16f2", "lines": {"intelligence:error-reporting/services/storage/StorageUpkeepService.py": ["74ee55422ff6", "ee2e019c17f5"], "intelligence:error-reporting/services/storage/StorageUpkeepTicketService.py": ["f4290fa09c5a", "a5a5417e3cd9"], "intelligence:error-reporting/services/errors/ErrorMonitorQueueService.py": ["5cf391013014", "602d2c064900"], "intelligence:error-reporting/constants/storage/storage.json": ["4dbfe0f0c38e"], "intelligence:error-reporting/constants/jobs/results.json": ["309a65ee0972"]}, "at": "2026-12-29T07:04:36+00:00"},
       "fix>gone": {"words": "a01851505ff5", "lines": {"intelligence:error-reporting/services/storage/StorageUpkeepTicketService.py": ["db0b176e3236", "9cb57de7b40c", "a5a5417e3cd9"]}, "at": "2026-12-26T14:45:33+00:00"},
       "gone": {"words": "a1ac9ac4506f", "lines": {"intelligence:error-reporting/services/storage/StorageUpkeepTicketService.py": ["a5a5417e3cd9"]}, "at": "2026-12-26T14:45:33+00:00"},
       "hook": {"words": "c8caac429ef6", "lines": {"~/.claude/hooks/StorageDoorService.py": ["b9d74ac85ed3", "033b35d97f6c", "72b0a59d3560", "8373f7e086bb"]}, "at": "2026-12-26T14:45:33+00:00"},
@@ -1232,7 +1232,7 @@
       "new>over": {"words": "87a75055e840", "lines": {"intelligence:error-reporting/services/storage/StorageUpkeepService.py": ["647052a6459a", "1b85990ff119"]}, "at": "2026-12-26T14:45:33+00:00"},
       "over": {"words": "b0d539be9d71", "lines": {"intelligence:error-reporting/services/storage/StorageUpkeepPostgresService.py": ["184f482a65fb"], "intelligence:error-reporting/services/storage/StorageUpkeepService.py": ["82f74ac1c8d5"], "intelligence:error-reporting/constants/storage/standard.txt": ["b36ca7a02f64", "223c9fbcfcdb"]}, "at": "2026-12-26T15:20:12+00:00"},
       "over>count": {"words": "00e73ab244b5", "lines": {"intelligence:error-reporting/services/storage/StorageUpkeepPostgresService.py": ["c7ee84a6c025", "21e62d3680b8", "f8cd3e5804eb", "3b8466220874"]}, "at": "2026-12-26T14:45:33+00:00"},
-      "over>fix": {"words": "e5f209217580", "lines": {"intelligence:error-reporting/services/storage/StorageUpkeepService.py": ["7e7120c4adfa", "df58adb5542d"], "intelligence:error-reporting/services/storage/StorageUpkeepTicketService.py": ["b46c7e79ae01"]}, "at": "2026-12-28T19:00:20+00:00", "new": true},
+      "over>fix": {"words": "e5f209217580", "lines": {"intelligence:error-reporting/services/storage/StorageUpkeepService.py": ["7e7120c4adfa", "df58adb5542d"], "intelligence:error-reporting/services/storage/StorageUpkeepTicketService.py": ["b46c7e79ae01"]}, "at": "2026-12-29T07:04:36+00:00"},
       "over>prune": {"words": "ee78e4b9ce88", "lines": {"the TaylorURL Supabase project's pg_cron jobs analytics-presence-prune, analytics-sample-live and prune-cron-job-run-details": ["b26a94a21c72", "a206a2cee6d8"]}, "at": "2026-12-26T15:20:12+00:00"},
       "over>retire": {"words": "114455e7042e", "lines": {"intelligence:error-reporting/services/storage/StorageUpkeepPostgresService.py": ["422bf713f639", "35858a05ff4a", "855db74d82d2"]}, "at": "2026-12-26T14:45:33+00:00"},
       "prune": {"words": "b9a545033c51", "lines": {"the TaylorURL Supabase project's pg_cron jobs analytics-presence-prune, analytics-sample-live and prune-cron-job-run-details": ["b26a94a21c72", "0c2443757823", "a206a2cee6d8"], "the Smyrna Tools Supabase project's pg_cron jobs prune-cron-run-log, vacuum-maintenance-logs and vacuum-http-response-log": ["c2a86fc08bb3"], "the Speedway 146 Supabase project's pg_cron job prune-cron-job-run-details": ["abeae804ac76"], "intelligence:error-reporting/constants/storage/storage.json": ["2d7adb8363cc"]}, "at": "2026-12-26T15:20:12+00:00"},
