@@ -2262,24 +2262,24 @@
       "slug": "website-redesigns",
       "name": "Website Redesigns",
       "project": "All Repos",
-      "goal": "Turn an existing website into a better one in the direction the owner picks from working examples, asking the owner only once and losing nothing the site already does.",
-      "stock": "A page still to redesign is a page of a site the owner started a redesign on that does not yet match the version the owner chose and is not live. Each one should pass through.",
+      "goal": "Turn an existing website into a better one in the direction the owner picks from three mockups, asking the owner only once and losing nothing the site already does.",
+      "stock": "A page still to redesign is a page of a site the owner started a redesign on that does not yet match the mockup the owner chose and is not live. Each one should pass through.",
       "keep": "moving",
       "files": ["~/.claude/skills/redesign/", "~/.claude/state/redesign/ (made by a run)", "~/.claude/hooks/RedesignLessonsService.py", "the redesign-lessons line in ~/.claude/settings.json", "~/.claude/hooks/FinishLoopService.py"],
       "checked": "2026-12-28",
       "now": {
         "nodes": [
           ["site", "A Site to Redesign\nThe owner names a site that\nalready has its code.", 0, 1],
-          ["pages", "Pages Still to Redesign\nThey do not match the\nversion the owner chose.", 1, 1, "stock"],
-          ["run", "A Redesign Run\nIt builds sample versions first,\nthen every other page to match.", 2, 1, "part", "locust"],
+          ["pages", "Pages Still to Redesign\nThey do not match the mockup the owner chose.", 1, 1, "stock"],
+          ["run", "A Redesign Run\nIt draws three mockups first, then fully builds only the one the owner picks, on every page.", 2, 1, "part", "locust"],
           ["live", "Live Pages\nThe redesign lands on main\nthrough ship.", 3, 1, "part", "ship"],
-          ["choice", "The Owner's Choice\nThe run stops once so the\nowner can pick between\nworking versions.", 1, 0, "part"],
+          ["choice", "The Owner's Choice\nThe run stops once so the owner can pick between three mockups before anything is built.", 1, 0, "part"],
           ["changes", "Later Changes\nWhat the owner asks for on a\nfinished site is sorted into\nlessons for the next run.", 3, 0, "check"],
           ["past", "Past Runs\nA run first sorts the owner's later\nasks, then reads the last site's\nhistory and its lessons.", 0, 2, "check", "skill-lessons"],
           ["count", "The Break Count\nA script counts lost pages, links,\nforms and search details, and holds\nthe landing until none are lost.", 1, 2, "gate"],
-          ["review", "Separate Reviewer\nAn agent that built none of it sends\nback a version or a page that falls\nshort, until the rounds run out.", 2, 2, "gate"],
+          ["review", "Separate Reviewer\nAn agent that built none of it sends back a mockup or a page that falls short, until the rounds run out.", 2, 2, "gate"],
           ["finish", "Finish Loop\nA run that stops with steps still open is sent back, unless it is waiting on a job in the background.", 3, 2, "check", "finish-loop"],
-          ["clock", "Time and Round Limits\nThe versions are due within 90 minutes. After 3 hours or 2 rounds, no new review may start.", 2, 0, "check"]
+          ["clock", "Time and Round Limits\nThe mockups are due within 90 minutes. After 3 hours or 2 rounds, no new review may start.", 2, 0, "check"]
         ],
         "edges": [
           ["site", "pages", "Adds"],
@@ -2295,6 +2295,35 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-29",
+          "why": "Each redesign now shows three mockups and fully builds only the one you pick, because building every version for real was wasted work, so you choose sooner.",
+          "nodes": [
+            ["site", "A Site to Redesign\nThe owner names a site that\nalready has its code.", 0, 1],
+            ["pages", "Pages Still to Redesign\nThey do not match the\nversion the owner chose.", 1, 1, "stock"],
+            ["run", "A Redesign Run\nIt builds sample versions first,\nthen every other page to match.", 2, 1, "part", "locust"],
+            ["live", "Live Pages\nThe redesign lands on main\nthrough ship.", 3, 1, "part", "ship"],
+            ["choice", "The Owner's Choice\nThe run stops once so the\nowner can pick between\nworking versions.", 1, 0, "part"],
+            ["changes", "Later Changes\nWhat the owner asks for on a\nfinished site is sorted into\nlessons for the next run.", 3, 0, "check"],
+            ["past", "Past Runs\nA run first sorts the owner's later\nasks, then reads the last site's\nhistory and its lessons.", 0, 2, "check", "skill-lessons"],
+            ["count", "The Break Count\nA script counts lost pages, links,\nforms and search details, and holds\nthe landing until none are lost.", 1, 2, "gate"],
+            ["review", "Separate Reviewer\nAn agent that built none of it sends\nback a version or a page that falls\nshort, until the rounds run out.", 2, 2, "gate"],
+            ["finish", "Finish Loop\nA run that stops with steps still open is sent back, unless it is waiting on a job in the background.", 3, 2, "check", "finish-loop"],
+            ["clock", "Time and Round Limits\nThe versions are due within 90 minutes. After 3 hours or 2 rounds, no new review may start.", 2, 0, "check"]
+          ],
+          "edges": [
+            ["site", "pages", "Adds"],
+            ["pages", "run", "Is rebuilt"],
+            ["run", "live", "Lands"],
+            ["choice", "run", "Guides", "info"],
+            ["changes", "run", "Teaches", "info"],
+            ["past", "run", "Is read first", "info"],
+            ["finish", "run", "Sends back", "info"],
+            ["count", "run>live", "Holds", "info"],
+            ["review", "run>live", "Sends back", "info"],
+            ["clock", "run", "Stops extra work", "info"]
+          ]
+        },
         {
           "until": "2026-12-24",
           "why": "Each redesign now has a time limit and a cap on review rounds, because a run could go on for hours, so the versions and the finished pages reach you sooner.",
@@ -2347,33 +2376,6 @@
             ["finish", "run", "Sends back", "info"],
             ["count", "run>live", "Holds", "info"],
             ["review", "run>live", "Sends back", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-22T21:10",
-          "why": "Your later changes now become lessons and every page is checked for losses and reviewed before it lands, because real runs did each, so the next site starts closer to your taste.",
-          "nodes": [
-            ["site", "A Site to Redesign\nThe owner names a site that\nalready has its code.", 0, 1],
-            ["pages", "Pages Still to Redesign\nThey do not match the\nversion the owner chose.", 1, 1, "stock"],
-            ["run", "A Redesign Run\nIt builds sample versions first,\nthen every other page to match.", 2, 1, "part", "locust"],
-            ["live", "Live Pages\nThe redesign lands on main\nthrough ship.", 3, 1, "part", "ship"],
-            ["choice", "The Owner's Choice\nThe run stops once so the\nowner can pick between\nworking versions.", 1, 0, "part"],
-            ["changes", "Later Changes\nWhat the owner changes on\na finished site becomes\nlessons for every site.", 3, 0, "miss"],
-            ["past", "Past Runs\nA run first reads its\nlessons and what became\nof the last redesign.", 0, 2, "miss", "skill-lessons"],
-            ["count", "The Break Count\nA script counts lost pages,\nlinks, forms and search details.", 1, 2, "miss"],
-            ["review", "Separate Reviewer\nAn agent that built none\nof it holds each page to\nthe owner's choice.", 2, 2, "miss"],
-            ["finish", "Finish Loop\nA run that stops with steps\nstill open is sent back.", 3, 2, "check", "finish-loop"]
-          ],
-          "edges": [
-            ["site", "pages", "Adds"],
-            ["pages", "run", "Is rebuilt"],
-            ["run", "live", "Lands"],
-            ["choice", "run", "Guides", "info"],
-            ["past", "run", "Not read yet", "miss"],
-            ["changes", "run", "Not learned yet", "miss"],
-            ["count", "run", "Not counted yet", "miss"],
-            ["review", "run>live", "Not reviewed yet", "miss"],
-            ["finish", "run", "Sends back", "info"]
           ]
         }
       ]

@@ -260,6 +260,7 @@ function compare(dir, beforeLabel, afterLabel) {
 const HOURS = 3;
 const ROUNDS = 2;
 const BOARD_MINUTES = 90;
+const MOCKUPS = 3;
 const STALE_MS = 24 * 3600000;
 const hm = (ms) => `${Math.floor(ms / 3600000)}h ${Math.floor((ms % 3600000) / 60000)}m`;
 const budgetPath = (dir) => join(dir, 'budget.json');
@@ -268,7 +269,7 @@ const inRunFolder = (dir) => /[\\/]state[\\/]redesign[\\/]/.test(join(process.cw
 const boardLine = (b) => `${hm(Date.now() - Date.parse(b.requested))} of ${hm(b.boardMinutes * 60000)} to the board`;
 
 // The stretch before the one stop: from the request to board.html. start writes it; shoot and links report it,
-// and past it a run that already has the before and one version shot is refused more shooting and told to board.
+// and past it a run that already has the before and all three mockups shot is refused more shooting and told to board.
 function start(dir) {
   const old = readJson(budgetPath(dir), null);
   const b = old?.requested && Date.now() - Date.parse(old.requested) < STALE_MS ? old : { requested: new Date().toISOString(), boardMinutes: BOARD_MINUTES, boardAt: null };
@@ -287,7 +288,7 @@ function beforeBoard(dir) {
   if (!b?.requested) { if (!inRunFolder(dir)) return; b = start(dir); }
   if (b.boardAt) return;
   const labels = shotLabels(dir);
-  if (Date.now() - Date.parse(b.requested) >= b.boardMinutes * 60000 && labels.length >= 2) {
+  if (Date.now() - Date.parse(b.requested) >= b.boardMinutes * 60000 && labels.length > MOCKUPS) {
     console.log(`time to the board spent: ${boardLine(b)}. Build nothing more before the stop: node RedesignCheckService.mjs board ${dir} ${labels.join(' ')} and show it now.`);
     process.exit(1);
   }
