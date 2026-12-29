@@ -5,7 +5,7 @@ import os
 import re
 
 from RoutineResultCommandService import gh_json
-from TicketRecheckService import recheck_at
+from TicketRecheckService import RESTARTS, recheck_at
 
 HOME = os.path.expanduser("~")
 WINDOW = datetime.timedelta(hours=24)
@@ -36,10 +36,17 @@ def moment(text):
     return datetime.datetime.fromisoformat(text.replace("Z", "+00:00"))
 
 
+def waiting_since(ticket):
+    """When a claimable ticket began to wait: when it was opened, or the newest comment that started it over. One
+    worked, handed on and sent back days later has waited only since it came back."""
+    return max([moment(ticket["createdAt"])] + [moment(comment["createdAt"]) for comment in ticket["comments"]
+                                                if RESTARTS.match(comment["body"] or "")])
+
+
 def error_monitor(now):
     """Due is every error, maintenance and tooling ticket that is open now or was closed in the last 24 hours.
     A ticket is not met when it waits: claimable and unclaimed past WAITING_HOURS (a site error) or
-    NIGHT_WAITING_HOURS (the rest), claimed by a run that died (no update for 90 minutes), parked with its re-check
+    NIGHT_WAITING_HOURS (the rest) since it was opened or last came back, claimed by a run that died (no update for 90 minutes), parked with its re-check
     past RECHECK_SLACK_HOURS, on neither count when it is on the waiting list, or stalled, handed off or exhausted for longer than STALL_HOURS. A ticket closed as not planned without naming the ticket it
     duplicates is not met
     either, since closing work unworked is not working it; a `no-defect` close is the error prompt's own ending
@@ -55,7 +62,7 @@ def error_monitor(now):
     misses = []
     for ticket in opened:
         labels = {label["name"] for label in ticket["labels"]}
-        hours = (now - moment(ticket["createdAt"])).total_seconds() / 3600
+        hours = (now - waiting_since(ticket)).total_seconds() / 3600
         quiet = (now - moment(ticket["updatedAt"])).total_seconds() / 60
         if LISTED in labels:
             continue

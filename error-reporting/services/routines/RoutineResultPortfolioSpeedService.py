@@ -4,9 +4,9 @@
 def portfolio_speed_scores(now):
     """Due, for the 24 hours before `now`: (1) one fresh PageSpeed reading for every (site, strategy)
     pair in the union of the PORTFOLIO_PROJECTS rows (taylorurl-com main as it stood when the run
-    started) and the roster's `sites`, less the roster's `ignored` and any site serving
-    `x-site-paused`; (2) for every portfolio row, the mobile figure, the desktop figure and the
-    measured date shown on the live www.taylorurl.com/portfolio page; (3) for every portfolio row
+    started) and the roster's `sites`, less the roster's `ignored` and any site paused over an unpaid
+    invoice, by the harness's own PAUSED record from the run or by `x-site-paused` now; (2) for every portfolio row, the mobile figure, the desktop figure and the
+    measured date shown on the live www.taylorurl.com/portfolio page, unless it is paused; (3) for every portfolio row
     measured, its record in portfolio-provenance.json on main; (4) one open maintenance ticket per
     site whose reading of record is under 95, UNMEASURED or REFUSED; (5) every maintenance PageSpeed
     ticket open at run start that today's readings retire (both strategies 95 or better) closed with
@@ -154,6 +154,8 @@ def portfolio_speed_scores(now):
 
     # The harness records written inside the window, last one per pair.
     recs = {}
+    # A site paused when the run reached it can be back by now, so the run's own record of it counts.
+    off = set()
     day = start.date()
     while day <= end.date():
         p = '%s/work/psi-scratch-%s.jsonl' % (HOME, day.isoformat())
@@ -164,7 +166,9 @@ def portfolio_speed_scores(now):
                 except ValueError:
                     continue
                 t = ts(r.get('measured_at'))
-                if t and start <= t < end:
+                if t and start <= t < end and r.get('status') == 'PAUSED':
+                    off.add(host(r.get('url') or r.get('key')))
+                elif t and start <= t < end:
                     k = (host(r.get('url') or r.get('key')), r.get('strategy'))
                     if k not in recs or ts(recs[k]['measured_at']) <= t:
                         recs[k] = r
@@ -225,7 +229,8 @@ def portfolio_speed_scores(now):
         for strat in ('mobile', 'desktop'):
             r = recs.get((key, strat))
             if r is None:
-                if paused(union[key]['url']):
+                if key in off or paused(union[key]['url']):
+                    off.add(key)
                     continue
                 unit(False, '%s %s: no reading in window' % (key, strat))
                 continue
@@ -253,7 +258,7 @@ def portfolio_speed_scores(now):
     if not shown:
         raise RuntimeError('no PageSpeed figures parsed from the live portfolio page')
     for key, row in sorted(rows.items()):
-        if key in ignored:
+        if key in ignored or (key in off and not any((key, s) in reading for s in ('mobile', 'desktop'))):
             continue
         live = shown.get(row['slug'])
         changed = False

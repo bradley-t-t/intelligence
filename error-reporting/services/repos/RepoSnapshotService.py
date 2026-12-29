@@ -24,6 +24,8 @@ DEAD_AGE_HOURS = 24
 # A PR must be open this long to wake a turn: the Pi's own pipelines open and merge theirs
 # within minutes.
 PR_AGE_HOURS = 24
+# A wrong About box a turn left behind is raised again after this long, not every hour.
+ABOUT_HOURS = 24
 
 # Dependabot replaces a PR with a new number and branch hash whenever a member moves, so a
 # dependabot branch is also keyed by its family: the branch with its version or hash cut off.
@@ -235,6 +237,18 @@ def idle_branches(cur, cache, reported, settled=frozenset()):
     return dead, unlanded
 
 
+def about_faults(cur):
+    """What is wrong with the About box by the counts in standard.md, or "". Read off GitHub, because a turn
+    can call an empty one correct and its word would otherwise become the baseline."""
+    faults = []
+    text = cur["description"]
+    if not text.strip() or "\n" in text or text.rstrip().endswith("."):
+        faults.append("the description must be one line with no period at the end")
+    if not 3 <= len(cur["topics"]) <= 6:
+        faults.append("%d topics, and it needs 3 to 6" % len(cur["topics"]))
+    return "; ".join(faults)
+
+
 def dependabot_family(head):
     """The part of a dependabot branch that outlives a replacement, or ""."""
     if not head.startswith("dependabot/"):
@@ -313,6 +327,7 @@ def check():
     seen_prs = heal_seen(prev.get("seen_prs", []), now_repos)
     drift = prev.get("drift", {})          # repo id -> {"since": t, "why": str}
     last_review = prev.get("last_review", {})
+    about = prev.get("about_raised", {})    # repo id -> when a turn last left its About box wrong
     work = {}                              # repo name -> {"scope": full|branches, "why": [...]}
     profile = []
     open_now = {}                          # repo name -> the raised PRs' keys
@@ -339,6 +354,11 @@ def check():
                     profile.append("%s %s changed" % (name, field))
         if cur["archived"]:
             continue
+        wrong = about_faults(cur)
+        if not wrong:
+            about.pop(rid, None)
+        elif time.time() - about.get(rid, 0) >= ABOUT_HOURS * 3600:
+            add(name, "full", "About box is wrong: %s" % wrong)
         waiting = waiting_prs(cur, seen_prs)
         if waiting:
             add(name, "branches", "open PRs waiting: " +
@@ -383,7 +403,7 @@ def check():
     # A deleted repo leaves the baseline here. Only the PRs this check raised are listed, so
     # commit() never marks one it held back for being under PR_AGE_HOURS.
     state = dict(prev, repos=merged, merged_cache=dict(list(cache.items())[-2000:]),
-                 drift=drift, pending_prs=open_now, seen_prs=sorted(seen_prs),
+                 drift=drift, about_raised=about, pending_prs=open_now, seen_prs=sorted(seen_prs),
                  at=time.time())
     save(state)
     if not work:
@@ -426,6 +446,8 @@ def commit(names):
             repos[rid] = cur
             prev.setdefault("last_review", {})[rid] = time.time()
             prev.setdefault("drift", {}).pop(rid, None)
+            if about_faults(cur):
+                prev.setdefault("about_raised", {})[rid] = time.time()
     for rid in list(repos):
         if rid not in now_repos:
             del repos[rid]
