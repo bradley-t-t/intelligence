@@ -3,8 +3,9 @@
 
 def repo_upkeep(now):
     """Due is five standard items for every repo on bradley-t-t and in the TaylorURL org that is not
-    archived (GitHub makes an archived repo read-only, so the routine cannot change it) or left out by NOT_HIS, plus the
-    TaylorURL profile README. Per repo: (1) branches - no branch other than main that is a day old (26 hours,
+    archived (GitHub makes an archived repo read-only, so the routine cannot change it), under 26 hours old (the same
+    allowance its branches get, so a repo made that day is no shortfall) or left out by NOT_HIS, plus the TaylorURL
+    profile README. Per repo: (1) branches - no branch other than main that is a day old (26 hours,
     allowing for the hourly run) with no open PR and every commit already in main, and none holding
     commits main lacks unless reported-branches.md settles it by name and head SHA, and main is the
     default; (2) pull requests - every PR open over 26 hours is on auto-merge (under 48 hours old) or
@@ -79,7 +80,7 @@ query($login:String!, $cursor:String) {
     repositories(first:25, after:$cursor, ownerAffiliations:OWNER) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        nameWithOwner isArchived isPrivate description deleteBranchOnMerge
+        nameWithOwner createdAt isArchived isPrivate description deleteBranchOnMerge
         defaultBranchRef { name }
         repositoryTopics(first:30) { totalCount nodes { topic { name } } }
         ci: object(expression:"main:.github/workflows/ci.yml") { ... on Blob { oid } }
@@ -190,7 +191,7 @@ query($login:String!, $cursor:String) {
         else:
             misses.append(why)
 
-    live = [r for r in repos if not r["isArchived"]]
+    live = [r for r in repos if not r["isArchived"] and age_h(r["createdAt"]) >= GRACE_H]
     by_name = {r["nameWithOwner"]: r for r in repos}
 
     for r in sorted(live, key=lambda r: r["nameWithOwner"]):
