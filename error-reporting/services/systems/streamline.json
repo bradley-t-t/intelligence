@@ -580,6 +580,76 @@
       "starts": "Each skill tells its own runs to read its lessons. The steps on the Mac mini still point at the lessons file beside them.",
       "saw": "In 14 days on the Mac mini, 17 of 19 runs of four skills opened their lessons. The other two only scored a picture. On the Pi one run on December 16, which only removed tests, did not. Lessons were last added on December 27. The MacBook did not answer.",
       "on": "2026-12-27"
+    },
+    "baytown-emails": {
+      "finding": "used",
+      "why": "Both timed jobs ran on time and every finished order and expired checkout looked at got the email it was due.",
+      "starts": "Two timed jobs in the site's own database, one every 30 seconds and one every 15 minutes. Both are switched on.",
+      "saw": "Over two days neither job had a failed run, and every answer still on record was a success. No email in two weeks needed a second try.",
+      "on": "2026-12-28"
+    },
+    "storage-upkeep": {
+      "finding": "used",
+      "why": "The nightly count ran every night, and the faults it found were fixed and gone by a later count.",
+      "starts": "A line on the Pi's schedule at 1:40 AM, seven timed jobs in the databases, and a hook that all four computers still have.",
+      "saw": "The newest count read 13 databases and found no fault in 12 of them. The rest are in one whose code somebody else owns. No timed job failed in two days.",
+      "on": "2026-12-28"
+    },
+    "dependency-security": {
+      "finding": "used",
+      "why": "Both repositories were scanned on Monday and on each change, and the small updates merged within the hour.",
+      "starts": "A Monday timer and each pull request start the scans, Dependabot opens updates each week, and an hourly job on the Pi merges the small ones. All are in place.",
+      "saw": "Every scan listed since December 24 passed. Of five CryptoFort updates opened on December 28, three merged that evening. One is a major version and one changes a release step no check runs, so both rightly wait.",
+      "on": "2026-12-28"
+    },
+    "portfolio-speed-scores": {
+      "finding": "used",
+      "why": "It measured the sites on each of the last four mornings, and new scores landed on the live page.",
+      "starts": "A line on the Pi's schedule at 3 AM, still there.",
+      "saw": "Four runs in four days. The newest measured again the sites with low or uneven scores, landed one changed score, and read it back on the live site.",
+      "on": "2026-12-28"
+    },
+    "routine-usage": {
+      "finding": "used",
+      "why": "The daily count ran every day it was due, and the nightly review used its numbers to judge changes.",
+      "starts": "A line on the Pi's schedule at 12:10 PM, and the nightly review that reads the count. Both still point at it.",
+      "saw": "A count for each day from December 20 to 27. The review on December 28 gave its verdicts and undid one change that had not held.",
+      "on": "2026-12-28"
+    },
+    "sunday-thermostats": {
+      "finding": "used",
+      "why": "It set both thermostats each time somebody left, headed home or arrived.",
+      "starts": "The device check on the Pi starts it every 3 minutes. The line is on the schedule.",
+      "saw": "On December 28 both thermostats were set within half a minute of each change of who was home. While phones could not be read that evening, the device check raised a ticket.",
+      "on": "2026-12-28"
+    },
+    "sunday-devices": {
+      "finding": "used",
+      "why": "Requests by voice, phone and remote reached the TVs and thermostats through it.",
+      "starts": "A service on the Pi that starts with the computer, and the devices tools in the owner's sessions. Both are in place.",
+      "saw": "Its log holds TV and thermostat requests up to December 26 and settings through December 28. One request that never reached it was missed by the speaker's listening, which is another system's work. A request on December 24 that set the wrong thermostat has a ticket.",
+      "on": "2026-12-28"
+    },
+    "routine-alerts": {
+      "finding": "used",
+      "why": "It compares the alerts page with the routines every minute and looks for answers every 3 hours.",
+      "starts": "Two lines on the Pi's schedule, both still there.",
+      "saw": "The newest passes found the page in step with 72 routines and 3 alerts. The answer runs found nothing waiting to be carried.",
+      "on": "2026-12-28"
+    },
+    "orchestrated-goals": {
+      "finding": "used",
+      "why": "Each time the owner asked for it by name in the last two weeks on the Mac mini, the session opened the skill and followed it.",
+      "starts": "The orchestrate skill, on the owner's request, and a morning look on the Pi for runs that stopped. Both are in place.",
+      "saw": "Requests from December 23 to 25 each opened the skill, and their runs left goals, reviews and reports on the Pi. The morning look found no stalled run.",
+      "on": "2026-12-28"
+    },
+    "icloud-mail-sweep": {
+      "finding": "used",
+      "why": "It swept the mailbox four times an hour and left nothing out of place.",
+      "starts": "A line on the Pi's schedule every 15 minutes, still there.",
+      "saw": "About 620 clean passes in the current log. They deleted 91 junk messages, archived 57 read ones and left none out of place.",
+      "on": "2026-12-28"
     }
   },
   "loops": {
