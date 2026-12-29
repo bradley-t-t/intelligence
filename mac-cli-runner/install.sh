@@ -32,8 +32,9 @@ cat > "$PLIST" <<PLIST
 PLIST
 # Every SSH command starts zsh, which reads ~/.zshenv, so git and gh are signed in there. The login lasts hours, so each
 # shell takes a new one, even over one it inherited, and an app opened from SSH gets none to keep until it expires.
+# A shell waits 20 seconds for it at most: the hourly watch gives a command 40, and has to get in to see that the login hangs.
 cat > "$APP/remote-shell.zsh" <<'REMOTE'
-_lent=$(/usr/bin/nc -U "$HOME/Library/Application Support/mac-cli-runner/github.sock" < /dev/null 2>/dev/null)
+_lent=$(/usr/bin/nc -w 20 -U "$HOME/Library/Application Support/mac-cli-runner/github.sock" < /dev/null 2>/dev/null)
 [[ -n "$_lent" ]] && export GH_TOKEN="$_lent"
 unset _lent
 open() { /usr/bin/env -u GH_TOKEN -u SSH_CONNECTION -u SSH_CLIENT -u SSH_TTY /usr/bin/open "$@" }
