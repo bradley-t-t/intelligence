@@ -125,13 +125,15 @@
       "on": "2026-12-26"
     },
     "lessons:error-reporting/constants/errors/lessons.txt": {
-      "seen": "b4aed673df74",
+      "seen": "e2436cac3a8f",
       "answer": "keep",
-      "why": "Only two routine names changed in this file since the pairs were read this morning. The effect of the lessons added last night is still being judged, and a ticket says which ones to join after that.",
+      "why": "Four groups here do repeat each other, but the nightly review added to this file again last night and its changes have no verdict yet. A ticket lists which ones to join once they do. The other pairs only share a subject.",
       "read": [
-        "error-reporting/constants/errors/lessons.txt"
+        "error-reporting/constants/errors/lessons.txt",
+        "error-reporting/services/routines/RoutineReviewVerdictService.py",
+        "error-reporting/services/jobs/JobWatchResultService.py"
       ],
-      "on": "2026-12-28"
+      "on": "2026-12-29"
     },
     "size:error-tickets": {
       "seen": "4b227777d4dd",
