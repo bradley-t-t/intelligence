@@ -3,6 +3,7 @@
 # or, with `browser`, a work site in the work computer's Chrome. The question comes on stdin and the answer on stdout.
 #   signed-in-look.sh [browser] < question.txt
 # Only the reading tools below are allowed, and the session refuses every other one instead of asking.
+# The session keeps its transcript, so the nightly check of what opened a work site sees these looks too.
 set -uo pipefail
 
 LIMIT=${SIGNED_IN_LOOK_LIMIT:-420}
@@ -29,7 +30,7 @@ NAME=look-$$-$(date +%s).txt
 timeout $((LIMIT + 30)) ssh -o BatchMode=yes -o ConnectTimeout=20 trenton-mini "zsh -s" <<REMOTE
 cd /tmp
 CLAUDE=\$(ls -d ~/.local/share/claude/versions/2.* | sort -V | tail -1)
-timeout $LIMIT ~/Development/GitHub/AI/sunday/clients/ios/scripts/gui-run.sh /bin/zsh -c "\$CLAUDE -p $FLAGS --model opus --permission-mode dontAsk --no-session-persistence --allowedTools '$ALLOWED' --disallowedTools '$REFUSED' < /tmp/$NAME"
+timeout $LIMIT ~/Development/GitHub/AI/sunday/clients/ios/scripts/gui-run.sh /bin/zsh -c "\$CLAUDE -p $FLAGS --model opus --permission-mode dontAsk --allowedTools '$ALLOWED' --disallowedTools '$REFUSED' < /tmp/$NAME"
 CODE=\$?
 rm -f /tmp/$NAME
 exit \$CODE
