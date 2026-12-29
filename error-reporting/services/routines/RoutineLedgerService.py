@@ -12,6 +12,8 @@ import time
 LEDGER = os.path.expanduser("~/routine-logs/run-ledger.tsv")
 RUN_DIR = os.path.expanduser("~/routine-logs/run")
 BAD = {"fail", "attention", "missing", "died"}
+# A run that finished and left the owner a question is kept as `attention` with its own status line as the reason.
+OWNER_ASKED = re.compile(r"ROUTINE-STATUS:\s*decision\b", re.I)
 REASON_MAX = 160
 LINE_MAX = 4000
 # A run that says its main call was blocked or refused, or that it did nothing, did not succeed, whatever it exited.
@@ -228,10 +230,11 @@ def period_seconds(fields: str) -> int:
 
 
 def episodes(rows: list[dict], id: str) -> int:
-    """Failure episodes for id: a bad row after an ok row, or one that starts the window."""
+    """Failure episodes for id: a bad row after an ok row, or one that starts the window. A run that finished
+    and asked the owner something did not fail, so it neither starts an episode nor ends one."""
     count, clean = 0, True
     for row in rows:
-        if row["id"] != id or row["outcome"] == "skip":
+        if row["id"] != id or row["outcome"] == "skip" or OWNER_ASKED.match(row["reason"] or ""):
             continue
         if row["outcome"] == "ok":
             clean = True
