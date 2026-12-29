@@ -10,7 +10,8 @@ WATCH=$HOME_DIR/job_watch.py
 LOGS=/home/sunday/routine-logs
 LOG="$LOGS/$ID-$(date -u +%Y%m%dT%H%M%SZ).log"
 MODEL=${ROUTINE_MODEL:-opus}
-LIMIT=${ROUTINE_LIMIT:-2400}
+# Done before 7 AM, when a work routine takes the work browser these readings use.
+LIMIT=${ROUTINE_LIMIT:-3300}
 # Results one pass reads: every one is read again within three days.
 READS_A_PASS=10
 # A reading weighs what it saw, so the local model never makes one.

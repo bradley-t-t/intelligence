@@ -113,7 +113,12 @@ def due(most):
                     key=lambda slug: ((readings.get(slug) or {}).get("at", 0), slug))
     again = [slug for slug in oldest if (readings.get(slug) or {}).get("verdict") == "fail"][:3]
     asked = (again + [slug for slug in oldest if slug not in again])[:most]
-    print(json.dumps({slug: {key: every[slug][key] for key in ("name", "shows", "read")} for slug in asked}, indent=1))
+    given = {slug: {key: every[slug][key] for key in ("name", "shows", "read")} for slug in asked}
+    for slug in asked:
+        # What stood in the way last time goes back to the reviewer, so it does not take the same closed way again.
+        if (readings.get(slug) or {}).get("verdict") == "unreadable":
+            given[slug]["last"] = readings[slug]["saw"]
+    print(json.dumps(given, indent=1))
     return 0
 
 
