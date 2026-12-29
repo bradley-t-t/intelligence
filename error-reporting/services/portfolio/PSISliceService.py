@@ -375,7 +375,10 @@ def measure(key, strategy, already):
 def site_worker(key, already):
     if is_paused(SITES[key]['url']):
         PAUSED.append(key)
-        log(key, 'PAUSED (x-site-paused) - left alone: no runs, no record, no ticket')
+        # The site can be back before the day's count reads this file, so the pause is written down as it was seen.
+        append({'key': key, 'url': SITES[key]['url'], 'strategy': None, 'status': 'PAUSED',
+                'measured_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())})
+        log(key, 'PAUSED (x-site-paused) - left alone: no runs, no reading, no ticket')
         return
     for strategy in ('mobile', 'desktop'):
         measure(key, strategy, already)
