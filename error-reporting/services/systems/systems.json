@@ -2277,7 +2277,7 @@
           ["changes", "Later Changes\nWhat the owner asks for on a\nfinished site is sorted into\nlessons for the next run.", 3, 0, "check"],
           ["past", "Past Runs\nA run first sorts the owner's later\nasks, then reads the last site's\nhistory and its lessons.", 0, 2, "check", "skill-lessons"],
           ["count", "The Break Count\nA script counts lost pages, links,\nforms and search details, and holds\nthe landing until none are lost.", 1, 2, "gate"],
-          ["review", "Separate Reviewer\nAn agent that built none of it sends back a mockup or a page that falls short, until the rounds run out.", 2, 2, "gate"],
+          ["review", "Separate Reviewer\nAn agent that built none of it sends back a mockup or a page that falls short, until time or rounds run out.", 2, 2, "gate"],
           ["finish", "Finish Loop\nA run that stops with steps still open is sent back, unless it is waiting on a job in the background.", 3, 2, "check", "finish-loop"],
           ["clock", "Time and Round Limits\nThe mockups are due within 90 minutes. After 3 hours or 2 rounds, no new review may start.", 2, 0, "check"]
         ],
@@ -2307,7 +2307,7 @@
             ["changes", "Later Changes\nWhat the owner asks for on a\nfinished site is sorted into\nlessons for the next run.", 3, 0, "check"],
             ["past", "Past Runs\nA run first sorts the owner's later\nasks, then reads the last site's\nhistory and its lessons.", 0, 2, "check", "skill-lessons"],
             ["count", "The Break Count\nA script counts lost pages, links,\nforms and search details, and holds\nthe landing until none are lost.", 1, 2, "gate"],
-            ["review", "Separate Reviewer\nAn agent that built none of it sends\nback a version or a page that falls\nshort, until the rounds run out.", 2, 2, "gate"],
+            ["review", "Separate Reviewer\nAn agent that built none of it sends\nback a version or a page that falls\nshort, until time or rounds run out.", 2, 2, "gate"],
             ["finish", "Finish Loop\nA run that stops with steps still open is sent back, unless it is waiting on a job in the background.", 3, 2, "check", "finish-loop"],
             ["clock", "Time and Round Limits\nThe versions are due within 90 minutes. After 3 hours or 2 rounds, no new review may start.", 2, 0, "check"]
           ],

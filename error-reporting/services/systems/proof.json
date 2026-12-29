@@ -399,7 +399,7 @@
     }
   },
   "error-tickets": {
-    "read": {"shape": "8dcd1ff24a0f", "times": 1, "at": "2026-12-29T07:04:56+00:00"},
+    "read": {"shape": "8dcd1ff24a0f", "times": 2, "at": "2026-12-29T19:09:31+00:00"},
     "claims": {
       "approve": {"words": "c19bbf2e6560", "lines": {"intelligence:error-reporting/constants/errors/error-monitor.prompt.txt": ["eb8c69437b21", "f03bd3d135ca"]}, "at": "2026-12-27T18:23:38+00:00"},
       "approve>q>turn": {"words": "ccb6e9f96328", "lines": {"intelligence:error-reporting/constants/errors/error-monitor.prompt.txt": ["eb8c69437b21"], "intelligence:error-reporting/services/errors/ErrorMonitorQueueService.py": ["598803339ee5"]}, "at": "2026-12-28T13:14:23+00:00"},
@@ -724,7 +724,7 @@
     }
   },
   "nightly-review": {
-    "read": {"shape": "c86686c245e8", "times": 1, "at": "2026-12-29T07:04:54+00:00"},
+    "read": {"shape": "c86686c245e8", "times": 2, "at": "2026-12-29T19:09:28+00:00"},
     "claims": {
       "door": {"words": "af3eb909b91d", "lines": {"intelligence:error-reporting/services/routines/routine-review-run.sh": ["8ef293b485fd"], "intelligence:error-reporting/services/routines/RoutineModelService.py": ["ae03b3f273f3"], "intelligence:.github/workflows/routines.yml": ["a45937db6ae5"]}, "at": "2026-12-26T15:15:22+00:00"},
       "door>find>fix": {"words": "09fdf0370b7e", "lines": {"intelligence:error-reporting/services/routines/routine-review-run.sh": ["36b5dbf8521f"]}, "at": "2026-12-26T15:15:22+00:00"},
@@ -971,7 +971,7 @@
     }
   },
   "routine-alerts": {
-    "read": {"shape": "f7de76b3a452", "times": 1, "at": "2026-12-29T07:04:58+00:00"},
+    "read": {"shape": "f7de76b3a452", "times": 2, "at": "2026-12-29T19:09:32+00:00"},
     "claims": {
       "answers": {"words": "7673fdcd7db7", "lines": {"pi:crontab alert-answers": ["8ae34d94081f"], "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["19a35a4ad2a1", "0da1eec20523", "5105c0e23372"]}, "at": "2026-12-27T18:23:41+00:00"},
       "change": {"words": "d3fab4f3baeb", "lines": {"intelligence:error-reporting/services/routines/RoutineRecapService.py": ["83fadb00c5cd", "05dbbab42931"], "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["97377afa6e32"]}, "at": "2026-12-26T14:45:25+00:00"},
@@ -1204,7 +1204,7 @@
       "out>run": {"words": "efa7de465454", "lines": {"~/.claude/skills/conventions/SKILL.md": ["c86f68d3c189"], "~/.claude/skills/draft/SKILL.md": ["5e7beee97127"], "~/.claude/skills/locust/SKILL.md": ["f5772b18728e"], "~/.claude/skills/redesign/SKILL.md": ["e5ec1fb0e83c"]}, "at": "2026-12-27T18:23:38+00:00"},
       "repeats": {"words": "69b51fc35cf9", "lines": {"~/.claude/skills/systems/method.md": ["1fbabc7650ca", "d85cccf59793", "4b5ab7b2c459"], "~/.claude/skills/systems/SYSTEMS.md": ["02d6bcdca7aa"]}, "at": "2026-12-26T14:45:29+00:00"},
       "repeats>less": {"words": "963f84bd7298", "lines": {"~/.claude/skills/systems/method.md": ["1fbabc7650ca", "d85cccf59793", "c65d1a2f0bde"]}, "at": "2026-12-26T14:45:29+00:00"},
-      "rev": {"words": "78722d6ab512", "lines": {"~/.claude/skills/orchestrate/SKILL.md": ["495f823923e4", "a614609ac3b8"], "~/.claude/skills/redesign/SKILL.md": ["0e4cf9960939"]}, "at": "2026-12-26T14:45:29+00:00"},
+      "rev": {"words": "78722d6ab512", "lines": {"~/.claude/skills/orchestrate/SKILL.md": ["495f823923e4", "a614609ac3b8"], "~/.claude/skills/redesign/SKILL.md": ["bd1fb3aea2c7"]}, "at": "2026-12-29T19:08:46+00:00"},
       "rev>less": {"words": "0a3489c19662", "lines": {"~/.claude/skills/conventions/SKILL.md": ["36de613263a9"]}, "at": "2026-12-27T18:23:38+00:00"},
       "rule": {"words": "224776bb6825", "lines": {"~/.claude/skills/redesign/SKILL.md": ["e9e38b41ef73"], "~/.claude/skills/locust/SKILL.md": ["ec815044e0d9"], "~/.claude/skills/conventions/SKILL.md": ["571f1365eb3d"], "intelligence:error-reporting/services/ship/lessons.txt": ["5b6b5ae6925e"]}, "at": "2026-12-26T14:45:29+00:00"},
       "run": {"words": "d4c528bbfbd1", "lines": {"~/.claude/skills/conventions/SKILL.md": ["661b2164ae05"], "~/.claude/skills/draft/SKILL.md": ["af8937678ef1"], "~/.claude/skills/systems/SETUP.md": ["4ed127f1d5dd"], "intelligence:error-reporting/services/ship/lessons.txt": ["fd88f950f718"]}, "at": "2026-12-26T14:45:29+00:00"},
@@ -1655,22 +1655,22 @@
     "claims": {
       "changes": {"words": "a025b51924ae", "lines": {"~/.claude/hooks/RedesignLessonsService.py": ["21b74672196a", "dd168c60e791", "efad4f0626f9"]}, "at": "2026-12-26T14:45:40+00:00"},
       "changes>run": {"words": "475d8a6804fd", "lines": {"~/.claude/hooks/RedesignLessonsService.py": ["dd168c60e791"], "~/.claude/skills/redesign/SKILL.md": ["b21549056206"]}, "at": "2026-12-26T14:45:40+00:00"},
-      "choice": {"words": "d296403be419", "lines": {"~/.claude/skills/redesign/SKILL.md": ["9ab39b8fe8dc", "48d43c0e801f", "56ecce7d8ad7"]}, "at": "2026-12-29T13:46:33+00:00", "new": true},
+      "choice": {"words": "d296403be419", "lines": {"~/.claude/skills/redesign/SKILL.md": ["9ab39b8fe8dc", "48d43c0e801f", "56ecce7d8ad7"]}, "at": "2026-12-29T19:08:46+00:00"},
       "choice>run": {"words": "d44dfab1d39a", "lines": {"~/.claude/skills/redesign/SKILL.md": ["751cef8b5ac0", "85437094ebae", "fd93dedc399d"]}, "at": "2026-12-26T14:45:40+00:00"},
-      "clock": {"words": "cf31f108872b", "lines": {"~/.claude/skills/redesign/RedesignCheckService.mjs": ["0fabb038daa1", "6bb00551fa2b", "9db17ab78d7e", "81ce48aa0299"]}, "at": "2026-12-29T13:46:33+00:00", "new": true},
+      "clock": {"words": "cf31f108872b", "lines": {"~/.claude/skills/redesign/RedesignCheckService.mjs": ["0fabb038daa1", "6bb00551fa2b", "9db17ab78d7e", "81ce48aa0299"]}, "at": "2026-12-29T19:08:46+00:00"},
       "clock>run": {"words": "d28db5c42898", "lines": {"~/.claude/skills/redesign/RedesignCheckService.mjs": ["58f0a256ff69", "81ce48aa0299"], "~/.claude/skills/redesign/SKILL.md": ["6a41e3616cac"]}, "at": "2026-12-29T13:46:33+00:00"},
       "count": {"words": "0121c02694a2", "lines": {"~/.claude/skills/redesign/RedesignCheckService.mjs": ["885a5360f304", "450b40a8416a", "335bf9bdd2f2"], "~/.claude/skills/redesign/SKILL.md": ["5272608ca526"]}, "at": "2026-12-26T14:45:40+00:00"},
       "count>run>live": {"words": "ccb6e9f96328", "lines": {"~/.claude/skills/redesign/SKILL.md": ["8306be1e6e4b", "5272608ca526"], "~/.claude/skills/redesign/RedesignCheckService.mjs": ["335bf9bdd2f2"]}, "at": "2026-12-26T14:45:40+00:00"},
       "finish": {"words": "c80f280fc784", "lines": {"~/.claude/hooks/FinishLoopService.py": ["b16a2ea46e8e", "3b5acf552562", "324ab1592086", "51b50d9a839d"]}, "at": "2026-12-27T18:23:42+00:00"},
       "finish>run": {"words": "1254bb7146b1", "lines": {"~/.claude/hooks/FinishLoopService.py": ["324ab1592086"]}, "at": "2026-12-26T15:19:51+00:00"},
       "live": {"words": "bd642fa3e02f", "lines": {"~/.claude/skills/redesign/SKILL.md": ["b94ee8d5fb09", "de0c8ba6688d", "b5459564ba0c"]}, "at": "2026-12-26T14:45:40+00:00"},
-      "pages": {"words": "a4258fecc1b3", "lines": {"~/.claude/skills/redesign/SKILL.md": ["3db3357f7f13", "7cc7ea7e1b27"]}, "at": "2026-12-29T13:46:33+00:00", "new": true},
+      "pages": {"words": "a4258fecc1b3", "lines": {"~/.claude/skills/redesign/SKILL.md": ["3db3357f7f13", "7cc7ea7e1b27"]}, "at": "2026-12-29T19:08:46+00:00"},
       "pages>run": {"words": "0d53c14cbbac", "lines": {"~/.claude/skills/redesign/SKILL.md": ["0bb6a65c5138", "d75dae85a0b8"]}, "at": "2026-12-29T13:46:33+00:00"},
       "past": {"words": "1412fe238535", "lines": {"~/.claude/skills/redesign/SKILL.md": ["532af6358e55", "aed17910f0fb", "b21549056206"]}, "at": "2026-12-27T03:19:42+00:00"},
       "past>run": {"words": "efa7de465454", "lines": {"~/.claude/skills/redesign/SKILL.md": ["e5ec1fb0e83c", "aed17910f0fb", "b21549056206"]}, "at": "2026-12-26T14:45:40+00:00"},
-      "review": {"words": "346f066a9596", "lines": {"~/.claude/skills/redesign/SKILL.md": ["7d747e645e82", "162fa8cd3d0c", "036990823a9b", "6a41e3616cac"]}, "at": "2026-12-29T13:46:33+00:00", "new": true},
+      "review": {"words": "c2d240e56dab", "lines": {"~/.claude/skills/redesign/SKILL.md": ["7d747e645e82", "162fa8cd3d0c", "036990823a9b"], "~/.claude/skills/redesign/RedesignCheckService.mjs": ["58f0a256ff69", "81ce48aa0299"]}, "at": "2026-12-29T19:08:46+00:00", "new": true},
       "review>run>live": {"words": "1254bb7146b1", "lines": {"~/.claude/skills/redesign/SKILL.md": ["036990823a9b", "48bce67fb20b"]}, "at": "2026-12-26T14:45:40+00:00"},
-      "run": {"words": "4edc4f68dceb", "lines": {"~/.claude/skills/redesign/SKILL.md": ["4e8a835a2616", "0bb6a65c5138", "fed6390c39de", "d75dae85a0b8"]}, "at": "2026-12-29T13:46:33+00:00", "new": true},
+      "run": {"words": "4edc4f68dceb", "lines": {"~/.claude/skills/redesign/SKILL.md": ["4e8a835a2616", "0bb6a65c5138", "ad719f760029", "d75dae85a0b8"]}, "at": "2026-12-29T19:08:46+00:00"},
       "run>live": {"words": "11f1d0c48020", "lines": {"~/.claude/skills/redesign/SKILL.md": ["b94ee8d5fb09"]}, "at": "2026-12-26T14:45:40+00:00"},
       "site": {"words": "4c4baf99d8df", "lines": {"~/.claude/skills/redesign/SKILL.md": ["1be13d80f4a5", "b176ee431528"]}, "at": "2026-12-26T14:45:40+00:00"},
       "site>pages": {"words": "87a75055e840", "lines": {"~/.claude/skills/redesign/SKILL.md": ["3db3357f7f13"]}, "at": "2026-12-26T14:45:40+00:00"}
