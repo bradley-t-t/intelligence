@@ -653,16 +653,6 @@
     }
   },
   "loops": {
-    "routine-alerts/own": {
-      "state": "built",
-      "box": "Own Run Report. A routine run by Claude posts its result as it ends. Without it, a failure shows up to a day late.",
-      "why": "A routine that had never sent a run report was watched by nothing, so its failure showed up a day late. The minute check now expects a report from each one and raises any that never sends one. The review may write its own once the owner says yes, which is asked already.",
-      "on": "2026-12-27",
-      "tries": 1,
-      "change": "never-reported-routine-record",
-      "shows": "By the morning of December 28, an alert that the nightly review has never reported a run, or its first report if the owner has said yes. By December 29 the same for Morning Reports. The list of routines not yet heard from is kept with the page's state on the brain.",
-      "ready": "2026-12-29"
-    },
     "mac-cli-runner/login": {
       "state": "built",
       "box": "Login Failure Alarm. A GitHub login that keeps failing opens a ticket, or remote jobs fail with nobody told why.",
