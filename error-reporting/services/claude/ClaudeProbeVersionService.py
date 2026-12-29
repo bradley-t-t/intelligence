@@ -7,7 +7,7 @@ import subprocess
 import time
 from urllib.parse import unquote, urlparse
 
-from ClaudeProbeMachineService import HOME, MAC_APP, WINDOWS, app_started, mac_processes, powershell
+from ClaudeProbeMachineService import HOME, MAC_APP, WINDOWS, app_started, mac_processes, powershell, read_json
 from ClaudeProbeRestartService import quiet, start_app, stop_app
 
 MAC_BUNDLE = "/Applications/Claude.app"
@@ -88,11 +88,8 @@ def app_versions():
         newest = found.group(1) if found else None
         return installed, newest if behind(installed, newest) else None
     installed = bundle_version(MAC_BUNDLE)
-    try:
-        with open(MAC_STAGED, "rb") as handle:
-            staged = plistlib.load(handle).get("updateBundleURL") or ""
-    except (OSError, ValueError, plistlib.InvalidFileException):
-        staged = ""
+    # The updater names this file .plist and writes JSON in it.
+    staged = (read_json(MAC_STAGED, {}) or {}).get("updateBundleURL") or ""
     waiting = bundle_version(unquote(urlparse(staged).path)) if staged else None
     return installed, waiting if behind(installed, waiting) else None
 
@@ -155,7 +152,8 @@ def update_app(min_idle, hold, report_only):
 def wait_for_install(waiting):
     """Waits for the Mac's updater, which swaps the app in once it has closed."""
     for _ in range(120):
-        if not behind(bundle_version(MAC_BUNDLE), waiting):
+        installed = bundle_version(MAC_BUNDLE)
+        if installed and not behind(installed, waiting):  # no version at all means the swap is halfway
             return
         time.sleep(1)
 

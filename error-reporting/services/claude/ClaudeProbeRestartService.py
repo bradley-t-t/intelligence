@@ -155,10 +155,11 @@ def start_app():
         # The app keeps what it is opened with, and this runs inside a remote login, so only plain values go in.
         plain = {name: os.environ[name] for name in ("HOME", "USER", "LOGNAME", "SHELL") if name in os.environ}
         plain["PATH"] = "/usr/bin:/bin:/usr/sbin:/sbin"
-        subprocess.run(["/usr/bin/open", "-g", "-a", "Claude"], capture_output=True, timeout=60, env=plain)
-        for _ in range(30):
+        for turn in range(60):
             if app_started() is not None:
                 break
+            if turn % 10 == 0:  # an open made while the updater swaps the app in is lost, so it is made again
+                subprocess.run(["/usr/bin/open", "-g", "-a", "Claude"], capture_output=True, timeout=60, env=plain)
             time.sleep(1)
     return app_started() is not None
 
