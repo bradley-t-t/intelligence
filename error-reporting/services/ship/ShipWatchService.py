@@ -16,6 +16,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [BASE, os.path.expanduser("~/bin"), os.path.join(BASE, os.pardir, "lib")]
 import owner_config  # noqa: E402
 ship_behind = __import__("ShipBehindService" if os.path.exists(os.path.join(BASE, "ShipBehindService.py")) else "ship_behind")
+ship_functions = __import__("ShipFunctionsService" if os.path.exists(os.path.join(BASE, "ShipFunctionsService.py")) else "ship_functions")
 ship_waiting = __import__("ShipWaitingService" if os.path.exists(os.path.join(BASE, "ShipWaitingService.py")) else "ship_waiting")
 
 SHIP = os.path.expanduser("~/ship")
@@ -25,8 +26,7 @@ WINDOW = 2 * 3600
 LOAD_TRIES = 3
 LOAD_GAP = 15
 LOAD_TIMEOUT = 20
-# A home connection loses its route for seconds at a time, so a read that never reached GitHub is
-# retried; READ_GAP is seconds, and all tries fit inside one five-minute tick.
+# A home connection loses its route for seconds, so a read is retried; READ_GAP is seconds, and all tries fit one tick.
 READ_TRIES = 3
 READ_GAP = 8
 # Seconds GitHub may stay unreachable before attention is raised; keep it well under WINDOW so a
@@ -36,8 +36,7 @@ UNREACHABLE_KEY = "github-unreachable"
 UNREADABLE_KEY = "github-unreadable"
 DRY = "--dry-run" in sys.argv
 
-# Failures before the request reached GitHub (DNS, route, handshake): safe to retry on any call,
-# writes included, since nothing arrived.
+# Failures before the request reached GitHub: safe to retry on any call, writes included, since nothing arrived.
 TRANSIENT = re.compile(
     r"error connecting to|could not resolve host|temporary failure in name resolution|"
     r"name or service not known|network is unreachable|connection refused|connection reset|"
@@ -450,6 +449,7 @@ def main():
     behind, uncompared = ([], "") if spent else ship_behind.behind_builds(run, gh_json, DRY)
     did, failed = did + ship_behind.summary(behind, uncompared), failed + bool(uncompared)
     did, failed = ship_waiting.tick(run, gh_json, DRY, state, save_state, spent, did, failed)
+    did, failed = ship_functions.tick(run, gh_json, DRY, spent, did, failed)
     mark_reachable(state)
     # Only a tick that read a repo can say the ones it could not read are the repos' own doing.
     stuck = track_unreadable(state, unreadable_now) if read else []
