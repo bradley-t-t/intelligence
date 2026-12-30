@@ -12,6 +12,7 @@ import time
 
 import RoutineOffboxHostService as hosts
 from JobWatchConfig import NOW
+from JobWatchFunctionLookService import functions
 from JobWatchReadService import Unreadable, gh, management_token, sql
 from JobWatchTextUtility import when
 
@@ -278,4 +279,4 @@ def database(conf):
 
 LOOKS = {look.__name__: look for look in (
     screen, setup, space, file_age, failed_runs, waiting_tickets, pull_requests, deployed, chart_dates, rules_size,
-    reaches, transcripts, database)}
+    reaches, transcripts, database, functions)}
