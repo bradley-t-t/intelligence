@@ -16,7 +16,7 @@ One standard for every database the owner runs and the code that reads it. Stora
 ## Speed
 
 - **fk_index**: every foreign key has an index that starts with its columns, named `<table>_<columns>_idx`.
-- **slow_query**: no query an app runs 50 times a day or more averages over 100 ms.
+- **slow_query**: no query an app runs 50 times a day or more averages over 100 ms, and none it runs 10 times a day or more averages over 200 ms.
 - **whole_rows**: code names the columns it needs. A query for every column counts as a fault once its table holds 1,000 rows or 1 MB; the door refuses any new one.
 
 ## Life

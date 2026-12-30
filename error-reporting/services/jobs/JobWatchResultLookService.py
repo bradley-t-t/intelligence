@@ -15,6 +15,7 @@ from JobWatchConfig import NOW
 from JobWatchFunctionLookService import functions
 from JobWatchReadService import Unreadable, gh, management_token, sql
 from JobWatchTextUtility import when
+from TicketRecheckService import waiting_from
 
 # Repositories under the owner's organisations that belong to someone else, by the one personal repos list in the
 # conventions skill, which Repo Upkeep reads too. The old name is read where the hourly sync has not brought the new one.
@@ -201,14 +202,19 @@ def hours(stamp):
 
 
 def waiting_tickets(conf):
-    """Tickets in the working lanes that nobody has taken up."""
+    """Tickets in the working lanes that nobody has taken up since they were opened, or sent back once finished."""
     held = gh("issue", "list", "--state", "open", "-L", "1000", "--json", "number,title,labels,createdAt")
     out = []
     for one in held:
         names = {label["name"] for label in one["labels"]}
-        if names & set(conf["lanes"]) and not names & set(conf["taken"]) \
-                and hours(one["createdAt"]) > conf["hours" if "auto-report" in names else "night_hours"]:
-            out.append("#%d has waited %d hours: %s" % (one["number"], hours(one["createdAt"]), one["title"][:90]))
+        most = conf["hours" if "auto-report" in names else "night_hours"]
+        if not names & set(conf["lanes"]) or names & set(conf["taken"]) or hours(one["createdAt"]) <= most:
+            continue
+        said = gh("issue", "view", str(one["number"]), "--json", "comments")["comments"]
+        since = waiting_from(one["createdAt"], [(c["createdAt"], c["body"] or "") for c in said])
+        if hours(since) > most:
+            out.append("#%d has waited %d hours%s: %s" % (one["number"], hours(since), "" if since == one["createdAt"]
+                                                          else " since it came back", one["title"][:90]))
     return out
 
 

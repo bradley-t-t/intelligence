@@ -10,6 +10,7 @@ from StorageUpkeepConfig import API, DEAD_DAYS, DRY, RETIRED_DAYS, SAVED, SNAKE,
 from StorageUpkeepReadService import Unreadable, call, ident, number, reader, supabase_token
 
 SLOW_MS, SLOW_CALLS = 100, 50
+FEW_MS, FEW_CALLS = 200, 10  # a page few people open is still slow for each of them
 BIG_ROWS, BIG_BYTES, UNCAPPED_BYTES = 1000, 1 << 20, 100 << 20
 INDEX_MAX_ROWS = 200000  # a larger table is indexed by hand, because the build holds up writes
 NIGHTLY_CHANGES = 5  # tables and indexes retired in one database in one night
@@ -50,8 +51,8 @@ QUERIES = """
 select s.queryid::text as id, sum(s.calls)::bigint as calls, sum(s.total_exec_time) as ms, left(min(s.query), 1500) as query
 from extensions.pg_stat_statements s join pg_roles r on r.oid = s.userid
 where r.rolname in ('anon', 'authenticated', 'service_role', 'authenticator')
-  and s.query ~* '^\\s*(with|select|insert|update|delete)' and s.query !~ 'wal->>'
-group by 1 having sum(s.calls) >= 50"""
+  and s.query ~* '^\\s*(with|select|insert|update|delete)' and s.query !~ 'wal->>|pg_timezone_names'
+group by 1"""
 BUCKETS = """
 select b.name, b.created_at::date::text as made, (select count(*) from storage.objects o where o.bucket_id = b.id) as files
 from storage.buckets b"""
@@ -87,13 +88,15 @@ def shape(tables, supabase):
 def slow(rows, before):
     """Queries that averaged too long since the last count. The first count has nothing to compare."""
     now = {r["id"]: [number(r["calls"]), number(r["ms"])] for r in rows}
+    # Once a count has kept every query, one it lacks is new and started from zero.
+    kept_all = any(calls < SLOW_CALLS for calls, _ in (before or {}).values())
     means = {}
     for r in rows:
-        old = (before or {}).get(r["id"])
+        old = (before or {}).get(r["id"]) or ([0, 0] if kept_all else None)
         if not old or now[r["id"]][0] < old[0]:
             continue
         calls, ms = now[r["id"]][0] - old[0], now[r["id"]][1] - old[1]
-        if calls >= SLOW_CALLS:
+        if calls >= SLOW_CALLS or (calls >= FEW_CALLS and ms / calls > FEW_MS):
             means[r["id"]] = (ms / calls, calls, r["query"])
     return now, means
 

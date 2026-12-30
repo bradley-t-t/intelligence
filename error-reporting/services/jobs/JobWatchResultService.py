@@ -107,12 +107,16 @@ def look_now(slug):
 
 def due(most):
     """The results the reviewer reads next: up to three it called wrong, to see whether they are right again, then the
-    longest unread. The three are a cap, or a run of failures would keep every other result from being read."""
+    longest unread. The three are a cap, or a run of failures would keep every other result from being read. Up to two
+    that could not be seen last time are added on top of `most`, so they take no other result's place: at the back of
+    the line they would wait days, and a computer that was only shut twice would be filed as a wrong result."""
     every, readings = listed()["results"], held(READINGS, {})
     oldest = sorted((slug for slug, one in every.items() if one.get("read")),
                     key=lambda slug: ((readings.get(slug) or {}).get("at", 0), slug))
     again = [slug for slug in oldest if (readings.get(slug) or {}).get("verdict") == "fail"][:3]
     asked = (again + [slug for slug in oldest if slug not in again])[:most]
+    asked += [slug for slug in oldest if slug not in asked
+              and (readings.get(slug) or {}).get("verdict") == "unreadable"][:2]
     given = {slug: {key: every[slug][key] for key in ("name", "shows", "read")} for slug in asked}
     for slug in asked:
         # What stood in the way last time goes back to the reviewer, so it does not take the same closed way again.
