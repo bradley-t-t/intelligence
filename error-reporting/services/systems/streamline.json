@@ -717,11 +717,12 @@
     "mac-cli-runner/login": {
       "state": "built",
       "box": "Login Failure Alarm. A GitHub login that keeps failing opens a ticket, or remote jobs fail with nobody told why.",
-      "why": "Each new failure started the hour's wait over, and the hourly watch's own visit asks for the login, so a login that kept failing never opened a ticket. The runner now keeps the time of the first failure since the login last worked, so the watch raises it within two hours.",
+      "why": "The GitHub login has not failed once since this was built, so the new record of a first failure has had nothing to keep.",
       "on": "2026-12-27",
       "change": "login-failing-since",
       "shows": "After two real login failures with no success between them, the runner's record keeps the time of the first one. When they last over an hour, the watch's row in the run ledger for the login reads attention and a ticket opens. The runner's log on the Mac names each failure.",
-      "ready": "2026-12-30"
+      "ready": "2026-12-31",
+      "waits": 1
     },
     "onetickbot-update/blindnet": {
       "state": "built",
@@ -729,17 +730,17 @@
       "why": "No outage has reached the new code yet. A short one is enough.",
       "on": "2026-12-25",
       "shows": "A 'blind for' line in the tick log, then a tick that clears it, or an attention row after a longer outage. A short outage is enough.",
-      "ready": "2026-12-30",
-      "waits": 2
+      "ready": "2027-01-03",
+      "waits": 3
     },
     "routine-failure-door/macoff": {
       "state": "built",
       "box": "One Machine Off. One Mac that is off fails every routine that needs it, so the owner gets many tickets for one cause.",
-      "why": "No routine has failed because the always-on Mac was off since the wording check was widened, so nothing could be folded.",
+      "why": "The always-on Mac has not stopped answering since the wording check was widened, so no failure could be folded onto one ticket.",
       "on": "2026-12-25",
       "shows": "The shared hold naming the Mac as the cause, and a second routine's failure logged as held under the first one's ticket.",
-      "ready": "2026-12-30",
-      "waits": 2
+      "ready": "2027-01-03",
+      "waits": 3
     }
   }
 }
