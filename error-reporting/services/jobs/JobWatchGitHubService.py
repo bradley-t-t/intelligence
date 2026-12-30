@@ -18,6 +18,17 @@ WORKFLOWS = """query($o: String!, $after: String) { repositoryOwner(login: $o) {
 PROOF_EVENTS = ("workflow_dispatch", "schedule")
 
 
+def scheduled_runs(repo, file):
+    """This workflow's scheduled runs, newest first, from two lists joined. GitHub's list filtered by event
+    can come back months out of date, which reads as a schedule that stopped or a failure nobody repaired,
+    so the unfiltered list, which still holds the newest runs, is read beside it."""
+    path = "repos/%s/actions/workflows/%s/runs?" % (repo, file)
+    listed = gh("api", path + "event=schedule&per_page=50")["workflow_runs"]
+    newest = gh("api", path + "per_page=100")["workflow_runs"]
+    runs = {r["id"]: r for r in listed + [r for r in newest if r["event"] == "schedule"]}
+    return sorted(runs.values(), key=lambda r: when(r["created_at"]), reverse=True)
+
+
 def clean_since(repo, file, failed, name, notes):
     """Whether this workflow has run clean since `failed`, and the run that says so: a later clean run is
     the job running clean, which is the whole of what the ticket asks for."""
@@ -84,7 +95,7 @@ def github(conf, notes):
     slack = datetime.timedelta(minutes=conf["slack_minutes"])
     for repo, file, lines, text in scheduled:
         workflow = gh("api", "repos/%s/actions/workflows/%s" % (repo, file))
-        runs = gh("api", "repos/%s/actions/workflows/%s/runs?event=schedule&per_page=50" % (repo, file))["workflow_runs"]
+        runs = scheduled_runs(repo, file)
         crons = [Cron(line) for line in lines]
         top = re.findall(r"^#\s?(.*)$", text.split("\non:", 1)[0], re.M)
         purpose = " ".join(t.strip() for t in top if t.strip()) or "the scheduled workflow `%s`" % workflow["name"]
