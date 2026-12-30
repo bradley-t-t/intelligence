@@ -329,7 +329,8 @@ def business_reports(now):
     held = lambda e, ph: (bool(e) and e.lower() in emails) or (bool(digits(ph)) and digits(ph) in phones)
     PITCH = re.compile(r"\b(i|we) (work with|help|offer|specialize|can help|build)\b|\bseo\b|backlink|guest post|"
                        r"partner|outsourc|lead gen|what if you could|funnel|white.?label|rank(ing)? (you|your)|"
-                       r"our (team|services|agency)|unsubscribe", re.I)
+                       r"our (team|services|agency)|unsubscribe|you only pay your own|"
+                       r"\d ?% of your (net |gross )?(profit|revenue|sales)", re.I)
     for r in ext["leads"]:
         if r.get("dismissed_at") or not (inwin(r.get("created_at")) or inwin(r.get("enquired_at"))):
             continue
