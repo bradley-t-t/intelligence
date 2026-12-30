@@ -21,6 +21,10 @@ CHECK_BACK = re.compile(r"^\W*Check back:\W*(\d{4}-\d\d-\d\dT\d\d:\d\d)(?::\d\d)
 # A comment that opens like this starts the ticket over, so a date written before it no longer holds.
 RESTARTS = re.compile(r"\W*(came back:|the owner answered on the systems index|cannot[\s-]+fix|still[\s-]+blocked"
                       r"|waits for its proof)", re.I)
+# Only these send a ticket somebody had finished back to the queue; the rest of RESTARTS park it.
+SENT_BACK = re.compile(r"\W*(came back:|the owner answered on the systems index)", re.I)
+# Every worker's conclusion carries its links, and Job Watch or the queue says `Proved:` when a script closes one.
+CONCLUDED = re.compile(r"^## Links\b|\AProved:", re.M)
 PARKED = {"auto-report", "tooling"}
 # Each of these waits by a rule of its own.
 ELSEWHERE = {"stalled", "handed-off", "exhausted"}
@@ -52,6 +56,19 @@ def recheck_at(updated, said, labels):
         if RESTARTS.match(body):
             break
     return usual
+
+
+def waiting_from(opened, said):
+    """When an unclaimed ticket began to wait: when it was opened, or when it was first sent back after its newest
+    conclusion. `said` is its comments as (time, body), oldest first. A repeat on a ticket nobody has concluded
+    since moves nothing, or a fault said again each day would never look late."""
+    since, concluded = opened, False
+    for written, body in said:
+        if SENT_BACK.match(body):
+            since, concluded = (written if concluded else since), False
+        elif CONCLUDED.search(body):
+            concluded = True
+    return since
 
 
 def undated(body):

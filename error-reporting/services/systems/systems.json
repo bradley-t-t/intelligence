@@ -209,7 +209,7 @@
           ["watch", "Ship Watch\nEvery 5 minutes it reverts a broken\nrelease and tickets a red main, a lagging\nbuild or an old pull request.", 2, 2, "check"],
           ["livecheck", "Live Check\nIt runs on the merge commit.", 3, 2, "check"],
           ["review", "Nightly Review\nIt turns ship issues into\nlessons, closes the ones a\nlanded change fixed and\ntakes up old pull requests.", 2, 3, "check", "nightly-review"],
-          ["ticket", "Tickets\nA red run it cannot undo opens a ticket on a waiting list. A failed run goes to the Failure Door.", 3, 3, "part", ["error-tickets", "routine-failure-door"]],
+          ["ticket", "Tickets\nA red run not undone or an old pull request goes to the Error Monitor. A failed run goes to the Failure Door.", 3, 3, "part", ["error-tickets", "routine-failure-door"]],
           ["waiting", "Ship Issues Left Waiting\nEach night the review sends a\nship issue open past two nights\nto the error monitor's queue.", 0, 3, "check", ["nightly-review", "error-tickets"]],
           ["functions", "Server Functions\nShip Watch deploys each function a merge changed, starts it and puts back one that does not start.", 3, 0, "check"]
         ],
@@ -236,6 +236,49 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-30",
+          "why": "An old pull request or a merge that did not go live now gets the next night's turn, because the list for small faults kept it and nobody worked it, so finished work reaches main in time.",
+          "nodes": [
+            ["stranded", "Branches With No Pull Request\nRepo Upkeep deletes a dead\none or reports it to the\nowner once, and raises any\nthat nobody holds.", 0, 0, "check", "repo-upkeep"],
+            ["janitor", "Ship Janitor\nAt 7:30 PM it pushes work held only on a Mac, the PC or the Pi, and clears landed work off the Macs.", 1, 0, "check"],
+            ["blind", "Lost Work\nThe janitor saves files\nand commits left on no\nbranch to a rescue branch,\nand raises each commit.", 2, 0, "check"],
+            ["work", "Session, Routine or Job\nIt commits on a short branch\nand lands through /ship.", 0, 1, "part", ["rules-and-memory", "sunday-answers"]],
+            ["pr", "Unlanded Work\nThey are branches and open\npull requests.", 1, 1, "stock"],
+            ["main", "The Main Branch\nA merge is the release. Pi Install\nputs each merged routine file\non Sunday.", 2, 1, "part", "pi-install"],
+            ["live", "The Live Site", 3, 1],
+            ["lessons", "Procedure and Lessons\nThe procedure and its lessons are\nread fresh on every run.", 0, 2],
+            ["guard", "Commit Guard\nIt refuses AI credit, a wrong address\nor a push to main, and marks a commit\na system made.", 1, 3, "gate", "claude-setup-sync"],
+            ["check", "Shared Check\nIt refuses AI credit, a missing reason,\nwords only a coder knows and a break\nof the file standard.", 1, 2, "gate", ["repo-upkeep", "file-conventions"]],
+            ["watch", "Ship Watch\nEvery 5 minutes it reverts a broken\nrelease and tickets a red main, a lagging\nbuild or an old pull request.", 2, 2, "check"],
+            ["livecheck", "Live Check\nIt runs on the merge commit.", 3, 2, "check"],
+            ["review", "Nightly Review\nIt turns ship issues into\nlessons, closes the ones a\nlanded change fixed and\ntakes up old pull requests.", 2, 3, "check", "nightly-review"],
+            ["ticket", "Tickets\nA red run it cannot undo opens a ticket on a waiting list. A failed run goes to the Failure Door.", 3, 3, "part", ["error-tickets", "routine-failure-door"]],
+            ["waiting", "Ship Issues Left Waiting\nEach night the review sends a\nship issue open past two nights\nto the error monitor's queue.", 0, 3, "check", ["nightly-review", "error-tickets"]],
+            ["functions", "Server Functions\nShip Watch deploys each function a merge changed, starts it and puts back one that does not start.", 3, 0, "check"]
+          ],
+          "edges": [
+            ["work", "pr", "Commits"],
+            ["pr", "main", "Squashes"],
+            ["main", "live", "Deploys"],
+            ["lessons", "work", "Is read first", "info"],
+            ["livecheck", "live", "Loads", "info"],
+            ["livecheck", "watch", "Fails twice", "info"],
+            ["watch", "pr", "Reverts"],
+            ["janitor", "pr", "Pushes"],
+            ["watch", "review", "Is counted", "info"],
+            ["review", "lessons", "Adds lessons", "info"],
+            ["watch", "ticket", "Opens a ticket", "info"],
+            ["stranded", "pr", "Reports", "info"],
+            ["blind", "janitor", "Raises", "info"],
+            ["watch", "live", "Loads", "info"],
+            ["waiting", "lessons", "Raises", "info"],
+            ["check", "pr>main", "Holds", "info"],
+            ["guard", "work>pr", "Refuses", "info"],
+            ["main", "functions", "Is compared", "info"],
+            ["functions", "live", "Deploys", "info"]
+          ]
+        },
         {
           "until": "2026-12-29T19:00",
           "why": "The server functions a merge changes are now deployed and checked on their own, because real merges have been seen to go through it, so none waits for somebody to remember it.",
@@ -296,46 +339,6 @@
             ["livecheck", "Live Check\nIt runs on the merge commit.", 3, 2, "check"],
             ["review", "Nightly Review\nIt turns ship issues into\nlessons, closes the ones a\nlanded change fixed and\ntakes up old pull requests.", 2, 3, "check", "nightly-review"],
             ["ticket", "Tickets\nA red run it cannot undo opens a ticket on a waiting list. A failed run goes to the Failure Door.", 3, 3, "part", ["error-tickets", "routine-failure-door"]],
-            ["waiting", "Ship Issues Left Waiting\nEach night the review sends a\nship issue open past two nights\nto the error monitor's queue.", 0, 3, "check", ["nightly-review", "error-tickets"]]
-          ],
-          "edges": [
-            ["work", "pr", "Commits"],
-            ["pr", "main", "Squashes"],
-            ["main", "live", "Deploys"],
-            ["lessons", "work", "Is read first", "info"],
-            ["livecheck", "live", "Loads", "info"],
-            ["livecheck", "watch", "Fails twice", "info"],
-            ["watch", "pr", "Reverts"],
-            ["janitor", "pr", "Pushes"],
-            ["watch", "review", "Is counted", "info"],
-            ["review", "lessons", "Adds lessons", "info"],
-            ["watch", "ticket", "Opens a ticket", "info"],
-            ["stranded", "pr", "Reports", "info"],
-            ["blind", "janitor", "Raises", "info"],
-            ["watch", "live", "Loads", "info"],
-            ["waiting", "lessons", "Raises", "info"],
-            ["check", "pr>main", "Holds", "info"],
-            ["guard", "work>pr", "Refuses", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-28",
-          "why": "A broken release that cannot be undone waits on a list now, because the list for small faults does not know its ticket, so it can be dropped before anyone works it.",
-          "nodes": [
-            ["stranded", "Branches With No Pull Request\nRepo Upkeep deletes a dead\none or reports it to the\nowner once, and raises any\nthat nobody holds.", 0, 0, "check", "repo-upkeep"],
-            ["janitor", "Ship Janitor\nAt 7:30 PM it pushes work held only on a Mac, the PC or the Pi, and clears landed work off the Macs.", 1, 0, "check"],
-            ["blind", "Lost Work\nThe janitor saves files\nand commits left on no\nbranch to a rescue branch,\nand raises each commit.", 2, 0, "check"],
-            ["work", "Session, Routine or Job\nIt commits on a short branch\nand lands through /ship.", 0, 1, "part", ["rules-and-memory", "sunday-answers"]],
-            ["pr", "Unlanded Work\nThey are branches and open\npull requests.", 1, 1, "stock"],
-            ["main", "The Main Branch\nA merge is the release. Pi Install\nputs each merged routine file\non Sunday.", 2, 1, "part", "pi-install"],
-            ["live", "The Live Site", 3, 1],
-            ["lessons", "Procedure and Lessons\nThe procedure and its lessons are\nread fresh on every run.", 0, 2],
-            ["guard", "Commit Guard\nIt refuses AI credit, a wrong address\nor a push to main, and marks a commit\na system made.", 1, 3, "gate", "claude-setup-sync"],
-            ["check", "Shared Check\nIt refuses AI credit, a missing reason,\nwords only a coder knows and a break\nof the file standard.", 1, 2, "gate", ["repo-upkeep", "file-conventions"]],
-            ["watch", "Ship Watch\nEvery 5 minutes it reverts a broken\nrelease and tickets a red main, a lagging\nbuild or an old pull request.", 2, 2, "check"],
-            ["livecheck", "Live Check\nIt runs on the merge commit.", 3, 2, "check"],
-            ["review", "Nightly Review\nIt turns ship issues into\nlessons, closes the ones a\nlanded change fixed and\ntakes up old pull requests.", 2, 3, "check", "nightly-review"],
-            ["ticket", "Tickets\nA red run it cannot undo goes\nto the error monitor. A failed\nrun goes to the Failure Door.", 3, 3, "part", ["error-tickets", "routine-failure-door"]],
             ["waiting", "Ship Issues Left Waiting\nEach night the review sends a\nship issue open past two nights\nto the error monitor's queue.", 0, 3, "check", ["nightly-review", "error-tickets"]]
           ],
           "edges": [

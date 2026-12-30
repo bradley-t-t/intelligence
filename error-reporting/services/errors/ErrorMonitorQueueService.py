@@ -7,7 +7,7 @@
 
 A site error starts a turn at once, at most SITE_TURNS in a day. Everything else waits for one turn a night of at
 most TURN_TICKETS tickets, and gets there only when its harm shows from outside the routine that reported it: Job
-Watch or the stall count opened the ticket, or the owner said it himself. A fault that broke no result goes on the
+Watch, the stall count or Ship Watch opened the ticket, or the owner said it himself. A fault that broke no result goes on the
 waiting list, where it is dropped after LISTED_DAYS."""
 import datetime
 import json
@@ -42,7 +42,9 @@ ELSEWHERE = {"needs-approval", "handed-off", "in-pr"}
 # With any of these a tooling ticket is already in somebody's hands, so it never goes on the list.
 HELD = ELSEWHERE | {"auto-report", "maintenance", "in-progress", "unresolved", "stalled", "exhausted"}
 # A site that is down or was broken by a release is in front of visitors, whatever label it was filed under.
-SITE_DOWN = re.compile(r"\(job:outage-|^ship: (?:live load|smoke)\b")
+SITE_DOWN = re.compile(r"\(job:outage-|^ship: (?:live load|ship:smoke|ship:deploy)\b")
+# Ship Watch files a ticket only for work that did not reach main or did not go live, so each one shows its harm.
+UNSHIPPED = "ship: "
 BROKE_A_RESULT = re.compile(r"\((?:job|stall):[\w.-]+\)\s*$")
 OWNER_SAID = {"answered", "approved"}
 
@@ -54,17 +56,16 @@ def now():
 def reached(row):
     """Whether a tooling ticket has shown its harm from outside, or carries the owner's own word."""
     return bool(set(row["labels"]) & OWNER_SAID or BROKE_A_RESULT.search(row["title"])
-                or SITE_DOWN.search(row["title"]) or row["title"].startswith(tickets.CORRECTION))
+                or SITE_DOWN.search(row["title"]) or row["title"].startswith((UNSHIPPED, tickets.CORRECTION)))
 
 
 def rank(row):
-    """The order the night turn takes tickets in, lowest first."""
+    """The order the night turn takes tickets in, lowest first, and the oldest first within each. No kind of new
+    harm goes ahead of another, or a night full of one kind would keep the other waiting for as long as it came."""
     labels = set(row["labels"])
     if labels & OWNER_SAID:
         return 0
-    if "stalled" in labels or BROKE_A_RESULT.search(row["title"]) and "unresolved" not in labels:
-        return 1
-    return 3 if "unresolved" in labels else 2
+    return 2 if "unresolved" in labels and "stalled" not in labels else 1
 
 
 def retired():

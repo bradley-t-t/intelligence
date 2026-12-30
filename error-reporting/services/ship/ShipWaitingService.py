@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Ship Watch's check on open pull requests: one a person opened that is still open two days later is finished
+"""Ship Watch's check on open pull requests: one a person opened that is still open a day later is finished
 work nobody landed, often gone stale against main. Each gets one `tooling` issue, so the error monitor lands it
-or closes it as superseded a day before Job Watch's three-day look would; the issue closes itself once the pull
+or closes it as superseded before Job Watch's three-day look would raise it; the issue closes itself once the pull
 request is no longer open."""
 import datetime
 import os
@@ -19,8 +19,9 @@ try:
 except ModuleNotFoundError:
     from personal_repos import not_his  # noqa: E402
 
-# Job Watch's `ship` look raises a pull request open three days, so this asks a day sooner.
-DAYS = 2
+# Job Watch's `ship` look raises a pull request open three days, and the error monitor works these once a night. A day
+# leaves it one night to land the work and a second one when the first was full.
+DAYS = 1
 EVERY = 3600
 KEY = "waiting-pull-requests"
 PREFIX = "ship: pull request "
@@ -59,10 +60,11 @@ def waiting_prs(run, gh_json, dry, state):
     for title, p in titles.items():
         if title in have:
             continue
-        body = ("%s, \"%s\", was opened on %s and is still open more than %d days later: finished work that has not "
+        body = ("%s, \"%s\", was opened on %s and is still open more than %d day later: finished work that has not "
                 "reached main.\n\n- Pull request: %s\n\nRead why it stalled (a conflict with main, a red check). Bring it "
                 "up to date with main and land it through SHIP.md, or close it with the reason when main already holds "
-                "its work or has replaced it. Never force it and never merge past a check.\n"
+                "its work or has replaced it. When the check refuses its own commits, put the same work on a new branch as one "
+                "clean commit and close this one. Never force it and never merge past a check.\n"
                 % (title[len(PREFIX):].split(" ")[0], p["title"], p["createdAt"][:10], DAYS, p["url"]))
         if dry:
             print("would open in %s: %s" % (tickets, title))
@@ -76,7 +78,7 @@ def waiting_prs(run, gh_json, dry, state):
 def summary(waiting):
     if waiting is None:
         return ""
-    return ", %d pull request%s waiting over %d days" % (len(waiting), "" if len(waiting) == 1 else "s", DAYS)
+    return ", %d pull request%s waiting over %d day" % (len(waiting), "" if len(waiting) == 1 else "s", DAYS)
 
 
 def tick(run, gh_json, dry, state, save_state, spent, did, failed):
