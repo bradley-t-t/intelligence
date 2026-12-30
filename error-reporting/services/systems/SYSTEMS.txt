@@ -52,7 +52,7 @@ An entry's `files` say where to look: `intelligence:` is this repo, `sunday:` is
 
 ## Private systems
 
-This repository is public. A system that names the owner's employer, a person or a client's private business has its entry in `~/.config/owner/intelligence/error-reporting/services/systems/systems.json`, and its files and charts under the same folder at the paths they would have here. A public system that links to a private one keeps that link in the same private entry, by slug. The engine reads both, `build` puts each chart where it belongs, and `door` judges the public part alone. Edit the private folder in place on any Mac or the Pi, never through a commit; the Claude sync takes the edit and sends it to every computer within the hour, or at once with `ssh sunday '~/bin/private-sync.sh'`.
+This repository is public. A system that names the owner's employer, a person or a client's private business has its entry in `~/.config/owner/intelligence/error-reporting/services/systems/systems.json`, and its files and charts under the same folder at the paths they would have here. A public system that links to a private one keeps that link in the same private entry, by slug. The engine reads both, `build` puts each chart where it belongs, and `door` judges the public part alone. Edit the private folder in place on any Mac or the Pi, never through a commit; run `ssh sunday '~/bin/private-sync.sh'` right before an edit and right after it, so it starts from the newest copy and the next session starts from yours. The hourly Claude sync runs the same step. It joins edits made on two computers to different entries, and holds both when they are to the same one.
 
 ## What a system needs
 
