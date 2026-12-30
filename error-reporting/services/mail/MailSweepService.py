@@ -3,15 +3,15 @@
 Cron starts a pass on the Pi every 15 minutes. A pass holds the line to the server until the next is due,
 and the server says when mail arrives, so junk is gone seconds after it lands.
 Junk goes to Deleted Messages, unread or not: everything in the Junk mailbox, and each new inbox message a
-bare model turn calls junk from its sender and subject. That turn has no tools and saves no session. A new
+bare model turn calls junk from its sender, its subject and its first words. That turn has no tools and saves no session. A new
 message from a sender in the profile's mail.always_delete goes first, without asking the model, and once a
 pass every message from such a sender still in the inbox goes too, however long ago it arrived or was
 sorted, unless the owner put it back. Once a pass, read messages in the inbox move to Archive. iCloud erases Deleted Messages after a while.
-Everything that reaches Deleted Messages, whoever put it there, is looked at once: obvious spam is marked read
-and its sender is blocked, so later mail from that address is deleted and marked read without asking the model.
+Everything in Deleted Messages, whoever put it there, is marked read, and each message is looked at once: the
+sender of obvious spam is blocked, so later mail from that address is deleted without asking the model.
 Apple's mail server has no block of its own to set, so the list is kept here. An address the owner has mail from
 in Archive or has written to is never blocked, and putting a message back in the inbox unblocks its sender.
-A message the owner puts back in the inbox stays there, and one moved to Junk or put back is shown to
+A message the owner puts back in the inbox is made unread and stays there, and one moved to Junk or put back is shown to
 the model as an example. The server has no MOVE, so each message is copied, and its original is erased only
 once the server has named the copy it made. Only counts are printed, never a sender or a subject.
 Usage: MailSweepService.py [--check]; --check looks once, counts what is waiting and moves nothing.
@@ -119,9 +119,25 @@ def plain(value):
     return " ".join(value.split())
 
 
+def openings(mail, uids):
+    """{uid: the first words of the message, as the server previews it}, leaving it unread."""
+    out = {}
+    for at in range(0, len(uids), BATCH):
+        listed = ",".join(map(str, uids[at:at + BATCH]))
+        for part in asked("previews", mail.uid("FETCH", listed, "(UID PREVIEW)")):
+            said_of, text = part if isinstance(part, tuple) else (part or b"", b"")
+            uid = re.search(rb"UID (\d+)", said_of)
+            # A short preview comes inside the line, in quotes.
+            quoted = re.search(rb'PREVIEW "((?:[^"\\]|\\.)*)"', said_of)
+            if uid:
+                text = text or (quoted.group(1) if quoted else b"")
+                out[int(uid.group(1))] = " ".join(text.decode("utf-8", "replace").split())[:300]
+    return out
+
+
 def headers(mail, uids):
     """{uid: what the model and the memory need to know of the message}, leaving it unread."""
-    out = {}
+    out, first = {}, openings(mail, uids)
     for at in range(0, len(uids), BATCH):
         listed = ",".join(map(str, uids[at:at + BATCH]))
         for part in asked("headers", mail.uid("FETCH", listed, FIELDS)):
@@ -131,11 +147,13 @@ def headers(mail, uids):
             found = email.message_from_bytes(part[1])
             name, address = email.utils.parseaddr(plain(found["From"]))
             key = str(found["Message-ID"] or "").strip().encode("utf-8", "replace") or part[1]
-            out[int(words[words.index("UID") + 1])] = {
+            uid = int(words[words.index("UID") + 1])
+            out[uid] = {
                 "sender": "%s <%s>" % (name, address),
                 # Read before decoding, so a display name that holds an address is never taken for the sender's.
                 "address": email.utils.parseaddr(str(found["From"] or ""))[1].casefold(),
                 "from": ("%s <%s>" % (name, address))[:120], "subject": plain(found["Subject"])[:200],
+                "opening": first.get(uid, ""),
                 "bulk": bool(found["List-Unsubscribe"]), "delivered": plain(found["X-Apple-MoveToFolder"]),
                 "key": hashlib.sha256(key).hexdigest()[:20]}
     return out
@@ -216,7 +234,7 @@ class Pass:
     def __init__(self, state, check):
         self.state, self.check = state, check
         self.junk = self.promoted = self.archived = self.left = 0
-        self.spam = self.senders = 0
+        self.cleared = self.senders = 0
         self.filed = False
 
     def opened(self, mail, box):
@@ -265,6 +283,8 @@ class Pass:
             returned = {found[uid]["key"] for uid in back}
             state["deleted"] = [key for key in state["deleted"] if key not in returned]
             state["kept"] += sorted(returned - set(state["kept"]))
+            if back:
+                asked("mark unread", mail.uid("STORE", ",".join(map(str, back)), "-FLAGS.SILENT", r"(\Seen)"))
             for address in {found[uid]["address"] for uid in back}:
                 state["blocked"] = [held for held in state["blocked"] if held != address]
                 state["allowed"] = [held for held in state["allowed"] if held != address] + [address]
@@ -302,15 +322,24 @@ class Pass:
         return left
 
     def trash(self, mail):
-        """Mark the obvious spam in Deleted Messages read and block its senders, each message looked at once."""
+        """Mark everything in Deleted Messages read, and block the senders of its obvious spam."""
         self.opened(mail, TRASH)
         state = self.state
         validity = (mail.response("UIDVALIDITY")[1][-1] or b"").decode()
         if validity != state["trash_validity"]:
             state["trash_validity"], state["trash_judged"] = validity, 0
         new = [uid for uid in waiting(mail, "UNDELETED") if uid > state["trash_judged"]]
-        if self.check or not new:
+        if self.check:
             return len(new)
+        # Before the model is asked, so nothing stays unread when it gives no verdict.
+        unread = waiting(mail, "UNSEEN UNDELETED")
+        for at in range(0, len(unread), BATCH):
+            listed = ",".join(map(str, unread[at:at + BATCH]))
+            asked("mark read", mail.uid("STORE", listed, "+FLAGS.SILENT", r"(\Seen)"))
+        left = len(set(unread) & set(waiting(mail, "UNSEEN UNDELETED"))) if unread else 0
+        self.cleared += len(unread) - left
+        if not new:
+            return left
         new = sorted(new)[:BATCH]
         found = headers(mail, new)
         spam = [uid for uid in found if blocked(found[uid], state)]
@@ -326,13 +355,7 @@ class Pass:
         self.senders += len(fresh)
         # Remembered as deleted, so a message the owner puts back is known for a correction.
         state["deleted"] += [key for key in (found[uid]["key"] for uid in spam) if key not in state["deleted"]]
-        unread = set(spam) & set(waiting(mail, "UNSEEN UNDELETED"))
-        if unread:
-            asked("mark read", mail.uid("STORE", ",".join(map(str, sorted(unread))), "+FLAGS.SILENT", r"(\Seen)"))
-        left = len(unread & set(waiting(mail, "UNSEEN UNDELETED")))
-        self.spam += len(unread) - left
-        if not left:
-            state["trash_judged"] = new[-1]
+        state["trash_judged"] = new[-1]
         save(state)
         return left
 
@@ -385,9 +408,9 @@ def main(argv):
         why = run.hold(password, time.monotonic() + PASS_SECONDS)
     except Stopped:
         why = None
-    counts = ("%d junk deleted from Junk, %d from the inbox, %d read archived, %d spam marked read, "
+    counts = ("%d junk deleted from Junk, %d from the inbox, %d read archived, %d in the trash marked read, "
               "%d senders blocked, %d left out of place" % (
-                  run.junk, run.promoted, run.archived, run.spam, run.senders, run.left))
+                  run.junk, run.promoted, run.archived, run.cleared, run.senders, run.left))
     if not why and run.left:
         why = counts
     now = time.time()
