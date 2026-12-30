@@ -145,6 +145,16 @@
         "error-reporting/services/tickets/TicketRecheckService.py"
       ],
       "on": "2026-12-28"
+    },
+    "size:sunday-answers": {
+      "seen": "4b227777d4dd",
+      "answer": "keep",
+      "why": "The chart has 20 boxes because one spoken question passes many short steps, each with its own way to go wrong. The newest box is a check that has stopped real sends and deletions nobody asked for, so it is no spare part.",
+      "read": [
+        "sunday:server/services/actions/ActionGateService.py",
+        "sunday:server/VoiceServer.py"
+      ],
+      "on": "2026-12-29"
     }
   },
   "changes": {
