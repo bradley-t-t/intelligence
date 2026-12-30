@@ -652,6 +652,55 @@
       "starts": "A line on the Pi's schedule every 15 minutes, still there.",
       "saw": "About 620 clean passes in the current log. They deleted 91 junk messages, archived 57 read ones and left none out of place.",
       "on": "2026-12-28"
+    },
+    "work-chrome-door": {
+      "finding": "used",
+      "why": "It ran on the calls it watches, and the nightly look back found no work site opened another way on any of the last six nights.",
+      "starts": "A hook before each tool call on every computer, and a nightly look back over a week of chats. Both still point at it.",
+      "saw": "The look back counted 68 slips on December 23, before the hook was corrected, and 0 every night since. The daily result reading found the last day right.",
+      "on": "2026-12-29"
+    },
+    "fight-review": {
+      "finding": "used",
+      "why": "No fight has been logged since November 25, and that fight is on the review page. Nothing newer has been missed.",
+      "starts": "A program the MacBook keeps running from sign-in, which reads the game client's fight logs. It is running and its page answers.",
+      "saw": "The page holds 324 fights, and the newest one matches the end of the newest log. The game was last opened on December 15 and stopped before any fight.",
+      "on": "2026-12-29"
+    },
+    "console-live-samples": {
+      "finding": "used",
+      "why": "It counted every minute it should have for the last seven full days.",
+      "starts": "Two timers in the site's database, one each minute and one each five minutes. Both are switched on.",
+      "saw": "1,440 of 1,440 minutes on each day from December 23 to 29, no failed run in the last day, and the oldest count is 30 days old.",
+      "on": "2026-12-29"
+    },
+    "session-overdue": {
+      "finding": "used",
+      "why": "It ran every hour. It missed one long session on December 25 because a shortened chat was read as a new request. That was corrected on December 26.",
+      "starts": "A step in the hourly setup sync on the Pi, and a hook that passes on its message. Both still point at it.",
+      "saw": "No session has worked past the limit since. Run on the missed session as it stood, today's code raises it and the old code does not.",
+      "on": "2026-12-29"
+    },
+    "desktop-upkeep": {
+      "finding": "used",
+      "why": "It cleared the screen each time something was left on it.",
+      "starts": "A timer on the Mac mini, every five minutes, still loaded.",
+      "saw": "It last ran minutes before this look. Since December 23 its log shows apps closed, windows hidden and prompts cancelled on every day, and the hourly look at the screen passes.",
+      "on": "2026-12-29"
+    },
+    "sunday-machine-health": {
+      "finding": "used",
+      "why": "It ran every three minutes and checked all five devices. It calls the speaker good while seven of its files are old, and that fault has an open ticket.",
+      "starts": "A line on the Pi's schedule, every three minutes, still there.",
+      "saw": "About 480 runs on each day since December 23, and a fresh report on every device minutes before this look.",
+      "on": "2026-12-29"
+    },
+    "mac-cli-runner": {
+      "finding": "used",
+      "why": "Jobs that reach the Mac mini from elsewhere go through it, and it lends the login every time one asks.",
+      "starts": "A program the Mac mini keeps running from sign-in, and a line every remote shell there reads. Both are in place and it is running.",
+      "saw": "The GitHub login was lent minutes before this look. A signed-in database command from the Pi was answered within the hour. Hundreds of recent chats on the Pi name it.",
+      "on": "2026-12-29"
     }
   },
   "loops": {
