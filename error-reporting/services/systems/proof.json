@@ -546,12 +546,12 @@
   "icloud-mail-sweep": {
     "read": {"shape": "40cf1a60f02a", "times": 2, "at": "2026-12-27T06:30:41+00:00"},
     "claims": {
-      "always": {"words": "406c9ddbbc5c", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["75abda8c526b", "e16f31b3e339", "fd93b74b1067", "c51106d028d0"]}, "at": "2026-12-26T14:45:19+00:00"},
-      "always>sweep": {"words": "3e696eca5df7", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["75abda8c526b", "e16f31b3e339", "819ac341bb05"]}, "at": "2026-12-26T14:45:19+00:00"},
-      "call": {"words": "c0b1105ad530", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["5da036b472a1", "ed53dd5e3937", "aba8eb29bc72", "635b66217ab5"]}, "at": "2026-12-26T14:45:19+00:00"},
-      "call>sweep": {"words": "ad5959a0813f", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["ed53dd5e3937", "bec26d358180", "1adaf520daaa"]}, "at": "2026-12-26T14:45:19+00:00"},
+      "always": {"words": "0bcf83446194", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["0633e7c853a0", "3e390187efa8", "77116c5d1e6e", "d7e521252d18"]}, "at": "2026-12-30T02:51:45+00:00", "new": true},
+      "always>sweep": {"words": "3e696eca5df7", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["77116c5d1e6e", "072929ed4322"]}, "at": "2026-12-30T02:51:45+00:00"},
+      "call": {"words": "c0b1105ad530", "lines": {"intelligence:error-reporting/services/mail/MailJudgeService.py": ["5da036b472a1", "aba8eb29bc72", "635b66217ab5"], "intelligence:error-reporting/services/mail/MailSweepService.py": ["ed53dd5e3937"]}, "at": "2026-12-30T02:52:48+00:00"},
+      "call>sweep": {"words": "ad5959a0813f", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["ed53dd5e3937", "bec26d358180"]}, "at": "2026-12-30T02:52:48+00:00"},
       "door": {"words": "64dcc840b4e7", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["f01427c1816a", "e6705cfb9e17"], "pi:crontab icloud-mail-sweep": ["7bf5baaa97f6"]}, "at": "2026-12-26T15:17:03+00:00"},
-      "junk": {"words": "e2d06e681070", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["05bc9e124cb9", "ff5db054d600", "09bad07107e7", "e4786106853e"]}, "at": "2026-12-26T14:45:19+00:00"},
+      "junk": {"words": "e2d06e681070", "lines": {"intelligence:error-reporting/services/mail/MailJudgeService.py": ["05bc9e124cb9", "ff5db054d600", "09bad07107e7"], "intelligence:error-reporting/services/mail/MailSweepService.py": ["e4786106853e"]}, "at": "2026-12-30T02:52:48+00:00"},
       "junk>stock": {"words": "87a75055e840", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["c83ac067e3e5", "0bb65366505f"]}, "at": "2026-12-26T14:45:19+00:00"},
       "landed": {"words": "05b3138b23a8", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["24e906aef6ec", "4e7b5d7c4127", "bafa8c3b78ff", "d937b3d5442d"]}, "at": "2026-12-26T14:45:19+00:00"},
       "landed>stock>sweep": {"words": "ccb6e9f96328", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["fd7034699ffa", "23add60af885", "d937b3d5442d"]}, "at": "2026-12-26T14:45:19+00:00"},
@@ -559,14 +559,17 @@
       "quiet>door": {"words": "c5679db76d0d", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["f01427c1816a"]}, "at": "2026-12-26T15:17:03+00:00"},
       "read": {"words": "e2075d334a4c", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["344a334e997f"]}, "at": "2026-12-26T14:45:19+00:00"},
       "read>stock": {"words": "87a75055e840", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["344a334e997f"]}, "at": "2026-12-26T14:45:19+00:00"},
-      "recount": {"words": "a6f79c280f11", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["cf839445b4ab", "c81075edce0e", "ef571e547a20", "145784ff3e96"]}, "at": "2026-12-26T15:17:03+00:00"},
+      "recount": {"words": "a6f79c280f11", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["cf839445b4ab", "77ff615f7038", "ef571e547a20", "145784ff3e96"]}, "at": "2026-12-30T02:51:45+00:00"},
       "recount>stock": {"words": "ac76288d7615", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["a92387f21462", "56d108d4b1e5", "2b440c020f2d"]}, "at": "2026-12-26T14:45:19+00:00"},
-      "stock": {"words": "113d946fa9a6", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["c83ac067e3e5", "bec26d358180", "344a334e997f"]}, "at": "2026-12-26T14:45:19+00:00"},
+      "spam": {"words": "c490d51ba58c", "lines": {"intelligence:error-reporting/services/mail/MailJudgeService.py": ["105c6dba612b", "c7cf5511a0b1"], "intelligence:error-reporting/services/mail/MailSweepService.py": ["0509207e9fb5", "05a930399683", "4559dfcf0169"]}, "at": "2026-12-30T02:52:48+00:00"},
+      "spam>always": {"words": "3e156a556996", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["4559dfcf0169", "8267d14c6707"]}, "at": "2026-12-30T02:51:45+00:00"},
+      "stock": {"words": "38e612ec2817", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["c83ac067e3e5", "bec26d358180", "344a334e997f", "06b6a78f630f"]}, "at": "2026-12-30T02:51:45+00:00", "new": true},
       "stock>sweep": {"words": "2a7d50f99064", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["e1684e67b6eb", "5e16a0a45583", "6ccd2a8bdb72"]}, "at": "2026-12-26T14:45:19+00:00"},
       "sweep": {"words": "7f4fad8ab348", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["8b93273d2b82", "5e16a0a45583", "43640cc3cbba", "6ccd2a8bdb72"]}, "at": "2026-12-26T14:45:19+00:00"},
       "sweep>door": {"words": "c5679db76d0d", "lines": {"pi:crontab icloud-mail-sweep": ["7bf5baaa97f6"], "intelligence:error-reporting/services/mail/MailSweepService.py": ["cb7203a8ffb3"]}, "at": "2026-12-26T15:17:03+00:00"},
-      "taught": {"words": "a9c316503c7c", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["53f531c13605", "491bbdd8454c", "53020d23f274"]}, "at": "2026-12-26T14:45:19+00:00"},
-      "taught>sweep": {"words": "475d8a6804fd", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["53020d23f274", "ed53dd5e3937"]}, "at": "2026-12-26T14:45:19+00:00"}
+      "sweep>spam": {"words": "76ac2a3da081", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["67d64d273a51", "4b98a2a5691b"]}, "at": "2026-12-30T02:51:45+00:00"},
+      "taught": {"words": "e4fafe8ae593", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["53f531c13605", "491bbdd8454c", "e6bc189c1720"], "intelligence:error-reporting/services/mail/MailJudgeService.py": ["53020d23f274"]}, "at": "2026-12-30T02:52:48+00:00", "new": true},
+      "taught>sweep": {"words": "475d8a6804fd", "lines": {"intelligence:error-reporting/services/mail/MailJudgeService.py": ["53020d23f274"], "intelligence:error-reporting/services/mail/MailSweepService.py": ["ed53dd5e3937"]}, "at": "2026-12-30T02:52:48+00:00"}
     }
   },
   "index-sync": {
