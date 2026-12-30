@@ -48,12 +48,17 @@ RAN_LATE = re.compile(
     r"[^;,]*",
     re.I)
 
+# SRM Extension Sync holding files back on purpose: `10 files changed on both sides, so they were left alone
+# and not synced`. Only the owner can say which side is right, and the files are on the work computer. The
+# words are taken out before the lists above are read, so any other fault in the same note keeps its repair turn.
+HELD_CLASH = re.compile(r"\bchanged on both sides\b[^;.]*?\bleft (?:them )?alone\b[^;.]*?\bnot synced\b", re.I)
+
 
 def owners_call(row, entry=None):
-    """True when a note is the routine's own word about the work it did, a run that went late, or a
-    claude.ai task that did not run, none of which a repair turn here can act on. A `fail` note is
-    the watcher calling the routine broken, so it is never one."""
-    reason = RAN_LATE.sub("", row.get("reason") or "")
+    """True when a note is the routine's own word about the work it did, a run that went late, files held
+    back because both sides changed, or a claude.ai task that did not run, none of which a repair turn
+    here can act on. A `fail` note is the watcher calling the routine broken, so it is never one."""
+    reason = HELD_CLASH.sub("", RAN_LATE.sub("", row.get("reason") or ""))
     if row["outcome"] != "attention":
         return False
     if DEVICE_ABSENT.search(reason):
