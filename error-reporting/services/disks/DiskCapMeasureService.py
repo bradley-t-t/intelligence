@@ -104,6 +104,7 @@ def mtimes(items):
     return found
 
 
+EMPTY_HOURS = 1         # how long an empty folder may sit before it is named, the same wait the prune rows give it
 KEEP_WHOLE = {".git", "node_modules"}     # their empty folders are part of them
 
 
@@ -143,6 +144,13 @@ def empty_folders(row):
     if os.path.isdir(top):
         empty(top, 0)
     return sorted(found)
+
+
+def new_empty_folders(row, now):
+    """The empty folders in a row's folder that are too new for a prune row to remove yet. One still there
+    after EMPTY_HOURS, or one that a file was put in, is not among them."""
+    empty = empty_folders({"path": row["path"], "skip": row.get("skip", []) + row.get("ours", [])})
+    return {os.path.normpath(path) for path, when in mtimes(empty).items() if now - when <= EMPTY_HOURS * 3600}
 
 
 def cap_items(row):
@@ -198,7 +206,8 @@ def measure(row, now):
                 overs.append((shown(path), n, [path]))
         return unit, cap, overs
     if unit == "count" and cap == 0:  # nothing may be here, so each entry is named
-        return unit, cap, [(shown(path), 1, []) for path in items]
+        waiting = new_empty_folders(row, now)
+        return unit, cap, [(shown(path), 1, []) for path in items if path not in waiting]
     if unit == "count":
         # Entries are only counted. Their ages are read (a walk of each folder) only to pick what
         # an archive row moves, never for a report row or a row under its cap.
