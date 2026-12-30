@@ -237,6 +237,9 @@ def main():
     for host in sorted(skipped):
         print("%s does not answer; its %d live check(s) were not made, and what each last said stands"
               % (host, skipped[host]))
+    # The status line holds 600 characters, so each complaint is also printed whole: the ticket carries this log.
+    for line in problems + calls:
+        print("- " + line)
     print("%d listed, %d problem(s)%s"
           % (len(entries), len(problems),
              ", %d left for the owner" % len(calls) if calls else ""))
