@@ -15,12 +15,13 @@ import owner_config  # noqa: E402  the owner's names, from the profile
 
 
 def extension_only(stack):
-    """Whether every stack frame comes from a browser extension. Such an error is the visitor's
+    """Whether every stack frame comes from a browser extension, or from the script Facebook and
+    Instagram put into pages opened in their Android apps (`iabjs`). Such an error is the visitor's
     browser, not the site; one site frame makes it the site's."""
     schemes = re.findall(r"([a-z][a-z0-9+.\-]*)://", stack or "", re.I)
     if not schemes:
         return False
-    return all(scheme.lower().endswith("extension") for scheme in schemes)
+    return all(scheme.lower().endswith(("extension", "iabjs")) for scheme in schemes)
 
 
 # A client that is not a reader. Anchored on the punctuation after "bot": CUBOT is a phone.
