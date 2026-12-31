@@ -21,10 +21,10 @@ CHECK_BACK = re.compile(r"^\W*Check back:\W*(\d{4}-\d\d-\d\dT\d\d:\d\d)(?::\d\d)
 # A comment that opens like this starts the ticket over, so a date written before it no longer holds.
 RESTARTS = re.compile(r"\W*(came back:|the owner answered on the systems index|cannot[\s-]+fix|still[\s-]+blocked"
                       r"|waits for its proof)", re.I)
-# Only these send a ticket somebody had finished back to the queue; the rest of RESTARTS park it.
-SENT_BACK = re.compile(r"\W*(came back:|the owner answered on the systems index)", re.I)
 # Every worker's conclusion carries its links, and Job Watch or the queue says `Proved:` when a script closes one.
-CONCLUDED = re.compile(r"^## Links\b|\AProved:", re.M)
+CONCLUDED = re.compile(r"^(?:#+ *)?Links\s*$|\AProved:", re.M)
+# A turn that ran out of time leaves the ticket waiting, so this conclusion finishes nothing.
+OUT_OF_TIME = re.compile(r"\W*out of clock\b", re.I)
 PARKED = {"auto-report", "tooling"}
 # Each of these waits by a rule of its own.
 ELSEWHERE = {"stalled", "handed-off", "exhausted"}
@@ -59,15 +59,16 @@ def recheck_at(updated, said, labels):
 
 
 def waiting_from(opened, said):
-    """When an unclaimed ticket began to wait: when it was opened, or when it was first sent back after its newest
-    conclusion. `said` is its comments as (time, body), oldest first. A repeat on a ticket nobody has concluded
-    since moves nothing, or a fault said again each day would never look late."""
-    since, concluded = opened, False
+    """When an unclaimed ticket began to wait: when it was opened, or at the first comment after its newest conclusion,
+    whatever its words, since each reviewer that sends a finished ticket back says so in its own. `said` is its comments
+    as (time, body), oldest first. A repeat on a ticket nobody has finished since moves nothing, or a fault said again
+    each day would never look late."""
+    since, finished = opened, False
     for written, body in said:
-        if SENT_BACK.match(body):
-            since, concluded = (written if concluded else since), False
-        elif CONCLUDED.search(body):
-            concluded = True
+        if CONCLUDED.search(body):
+            finished = finished or not OUT_OF_TIME.match(body)
+        elif finished:
+            since, finished = written, False
     return since
 
 

@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 HOME = os.path.expanduser("~")
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, os.pardir, "tickets")]
-from TicketRecheckService import CHECK_BACK_DAYS, RESTARTS, WAITS, due, moment
+from TicketRecheckService import CHECK_BACK_DAYS, RESTARTS, WAITS, due, moment, waiting_from
 try:
     import tickets
 except ImportError:
@@ -60,8 +60,8 @@ def reached(row):
 
 
 def rank(row):
-    """The order the night turn takes tickets in, lowest first, and the oldest first within each. No kind of new
-    harm goes ahead of another, or a night full of one kind would keep the other waiting for as long as it came."""
+    """The order the night turn takes tickets in, lowest first, and the longest waiting first within each. No kind of
+    new harm goes ahead of another, or a night full of one kind would keep the other waiting for as long as it came."""
     labels = set(row["labels"])
     if labels & OWNER_SAID:
         return 0
@@ -108,7 +108,11 @@ def queue(at):
             site.append(row)
         elif "tooling" not in labels or not fresh or "in-progress" in labels or reached(row):
             night.append(row)
-    return site, sorted(night, key=rank)
+    # By the start of the wait that Job Watch measures, not the day it was opened: an old ticket sent back today would
+    # otherwise go ahead of one that has waited since yesterday.
+    said = tickets.comments([row["number"] for row in night]) if night else {}
+    return site, sorted(night, key=lambda row: (rank(row), moment(waiting_from(
+        row["created_at"], [(c["created_at"], c["body"] or "") for c in said[row["number"]]]))))
 
 
 def started():

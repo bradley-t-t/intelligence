@@ -9,7 +9,9 @@ on each finding is kept in live.json, so one is judged once. A routine that stay
 its alert says what is wrong now.
 
 Everything on the page is an alerts/<id> document in Systemizer's own shape. A problem only the owner can settle
-(StallService.py) is alerts/<ticket>, and a routine that is not working is alerts/routine-<id>, taken away once it works.
+(StallService.py) is alerts/<ticket>, and a routine that is not working is alerts/routine-<id>. That one is taken away
+only on proof that the routine works again: a clean run newer than the failure, or its failure ticket settled. The same
+failure noted a second time, or a record that is missing, proves nothing, so the alert stands.
 
 `answers` runs every three hours. It also reads runs/<routine>, where each routine that runs off this machine writes its
 own newest run, so a clean run there clears its alert and a failed or missing one raises it. `live` reads them too, as
@@ -70,6 +72,7 @@ RUN_SLACK = datetime.timedelta(hours=1)
 # The routines off this machine, each with the hours it may go between runs. Every one there with a max_age_hours is a
 # run that reports itself to the Systems Index.
 OFFBOX = HOME + "/offbox-watch/offbox.json"
+RESULTS = HOME + "/job-watch/results.json"
 RUNS_GAP = datetime.timedelta(minutes=15)
 ROUTINE = "routine-"
 # A routine still not working this long after the owner answered its alert is put to them again.
@@ -178,10 +181,8 @@ def answers():
     return answers_carried(result["alerts"])
 
 
-def no_clean_run(now):
-    """{routine: day of its newest ok run, or of its first run when it has none} for each routine with no ok run in the
-    ledger for NO_CLEAN_RUN. The ledger, not a ticket, says this, so a ticket closed while the runs still fail hides
-    nothing."""
+def ledger_runs():
+    """({routine: its first run}, {routine: its newest ok run}), as the ledger wrote the times."""
     first, clean = {}, {}
     try:
         with open(LEDGER, encoding="utf-8") as rows:
@@ -194,7 +195,14 @@ def no_clean_run(now):
                 if outcome == "ok":
                     clean[ident] = at
     except OSError:
-        return {}
+        return {}, {}
+    return first, clean
+
+
+def no_clean_run(now, first, clean):
+    """{routine: day of its newest ok run, or of its first run when it has none} for each routine with no ok run in the
+    ledger for NO_CLEAN_RUN. The ledger, not a ticket, says this, so a ticket closed while the runs still fail hides
+    nothing."""
     since = {}
     for ident, at in first.items():
         day = clean.get(ident, at)
@@ -221,10 +229,16 @@ def moment(text):
     return at if at.tzinfo else at.replace(tzinfo=datetime.timezone.utc)
 
 
-def told(routines, reports, now):
+def later(one, other):
+    """Whether the first time is after the second. One that cannot be read is after nothing."""
+    one, other = moment(one), moment(other)
+    return bool(one and other and one > other)
+
+
+def told(routines, reports, clean, now):
     """(routines whose own newer clean run clears them, {id: alert} for each that has gone silent, {finding: routine} for
     each whose own run says it failed). A run's own word is newer than the ledger, which hears of a run off this machine
-    once a day."""
+    once a day and often notes the same run again, so a failed report gives way only to a clean run after it."""
     last = {routine["id"]: moment(routine["last_at"]) for routine in routines}
     clear, silent, failed = set(), {}, {}
     for ident, run in reports.items():
@@ -236,16 +250,35 @@ def told(routines, reports, now):
             if not last.get(ident) or last[ident] < by:
                 silent[ident] = {"title": name + " has not run", "issue": "Nothing has come in from it since its last run, which "
                                  "ended at %s." % at.astimezone(CENTRAL).strftime("%-I:%M %p on %A, %B %-d")}
-        elif last.get(ident) and last[ident] > at:
-            continue
         elif run.get("ok") is False:
+            if later(clean.get(ident), run["at"]):
+                continue
             said = [str(run.get(key) or "").strip() for key in ("title", "issue")]
             failed["said|%s|%s" % (ident, run["at"])] = {
                 "id": ident, "name": name, "status": "broken", "last_at": run["at"],
                 "reason": ". ".join(text for text in said if text) or "Its last run did not work."}
-        elif run.get("ok") is True:
+        elif run.get("ok") is True and not (last.get(ident) and last[ident] > at):
             clear.add(ident)
     return clear, silent, failed
+
+
+def recovered(ident, since, routine, report, clean):
+    """Whether something since that failure shows the routine working: a clean run in the ledger, its own clean report, or
+    a recap that calls it good because it ran clean or its failure ticket was settled."""
+    return bool(later(clean.get(ident), since) or report.get("ok") is True and later(report.get("at"), since)
+                or routine.get("status") == "good" and routine.get("last_outcome") in ("ok", "recovered")
+                and not later(since, routine.get("last_at")))
+
+
+def retired(ident):
+    """Whether nothing expects this routine any more: no timed job, no entry off this machine and no result names it.
+    When one of those lists cannot be read, nobody is retired."""
+    try:
+        jobs = subprocess.run(["crontab", "-l"], capture_output=True, text=True, timeout=20)
+        lists = [open(path, encoding="utf-8").read() for path in (OFFBOX, RESULTS)]
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return not jobs.returncode and not re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(ident), "\n".join([jobs.stdout, *lists]))
 
 
 def never_reported(reports, state, now):
@@ -305,8 +338,22 @@ def live_pass(state, now):
         raise Failed("the Failure Door tickets could not be read")
     held, verdicts = read(HELD), state.get("verdicts") or {}
     reports = read(RUNS)
-    clear, silent, found = told(given["routines"], reports, now)
+    first, clean = ledger_runs()
+    clear, silent, found = told(given["routines"], reports, clean, now)
     silent.update(never_reported(reports, state, now))
+    # When each failure was first seen, which a clean run has to come after. A silent routine's is the time it was due.
+    failed_at = {routine["id"]: routine["last_at"] for routine in [*given["routines"], *found.values()]}
+    failed_at.update({ident: (reports.get(ident) or {}).get("by") or state["unreported"].get(ident) for ident in silent})
+    rows = {routine["id"]: routine for routine in given["routines"]}
+    standing = {ident.removeprefix(ROUTINE): (state.get("standing") or {}).get(ident.removeprefix(ROUTINE)) or alert.get("asked")
+                for ident, alert in held.items() if ident.startswith(ROUTINE)}
+    standing = {ident: since for ident, since in standing.items()
+                if ident not in clear and not recovered(ident, since, rows.get(ident) or {}, reports.get(ident) or {}, clean)
+                and (ident in rows or ident in reports or not retired(ident))}
+
+    def stands(documents):
+        return {ident: standing.get(ident) or failed_at.get(ident) for ident in
+                (name.removeprefix(ROUTINE) for name in documents if name.startswith(ROUTINE))}
     over = clear | set(silent) | {routine["id"] for routine in found.values()}
     stalls = facts([STALLS, "facts"], 120)
     want = dict(stalls["alerts"])
@@ -315,11 +362,14 @@ def live_pass(state, now):
     # day with that date in front of the session, so a verdict cached under the same reason never hides it for good.
     stuck = {item["routine"]: item for item in stalls["stalls"]["items"]
              if item.get("routine") and str(item["number"]) not in want}
-    stale = no_clean_run(now)
+    stale = no_clean_run(now, first, clean)
     today = now.astimezone(CENTRAL).date().isoformat()
     for routine in given["routines"]:
         if routine["status"] == "good" or routine["id"] in over:
             continue
+        if routine["id"] in standing:
+            # Its alert stands until it runs clean, so the session may word it again but not judge it away.
+            routine = {**routine, "status": "broken"}
         if routine["id"] in stuck:
             since = stuck[routine["id"]]["since"]
             found["stuck|%s|%s|%s" % (routine["id"], since, today)] = {**routine, "status": "broken", "no_clean_run_since": since}
@@ -338,11 +388,13 @@ def live_pass(state, now):
     named.update(silent)
     want.update({ROUTINE + ident: routine_alert(ident, entry, held.get(ROUTINE + ident) or {}, now)
                  for ident, entry in named.items()})
+    want.update({ROUTINE + ident: held[ROUTINE + ident] for ident in standing if ROUTINE + ident not in want})
     put = {ident: alert for ident, alert in want.items() if (held.get(ident) or {}).get("asked") != alert["asked"]}
     # An answer to a ticket is carried before the ticket stops being an alert, so a document that is over is done. A
     # routine still to be judged keeps the one it has.
     remove = sorted(ident for ident in held if ident not in want and ident.removeprefix(ROUTINE) not in judge)
     if not (judge or put or remove):
+        state["standing"] = stands(want)
         return "the page matches %d routines and %d alerts" % (given["counts"]["total"], len(want))
     day = now.date().isoformat()
     state["sessions"] = {day: (state.get("sessions") or {}).get(day, 0) + 1}
@@ -367,6 +419,7 @@ def live_pass(state, now):
         raise Failed("the page does not hold what it was given: %s" % ", ".join(lost + left))
     state["verdicts"] = {name: judged[routine["id"]] if routine["id"] in judged else verdicts.get(name)
                          for name, routine in found.items()}
+    state["standing"] = stands(page)
     answers_carried(page)
     if state["sessions"][day] > LIVE_SESSIONS:
         raise Failed("the page was written %d times today, over the %d a day it should need"
