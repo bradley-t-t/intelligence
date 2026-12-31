@@ -5,7 +5,7 @@ import os
 import re
 
 from RoutineResultCommandService import gh_json
-from TicketRecheckService import RESTARTS, recheck_at
+from TicketRecheckService import recheck_at, waiting_from
 
 HOME = os.path.expanduser("~")
 WINDOW = datetime.timedelta(hours=24)
@@ -37,10 +37,8 @@ def moment(text):
 
 
 def waiting_since(ticket):
-    """When a claimable ticket began to wait: when it was opened, or the newest comment that started it over. One
-    worked, handed on and sent back days later has waited only since it came back."""
-    return max([moment(ticket["createdAt"])] + [moment(comment["createdAt"]) for comment in ticket["comments"]
-                                                if RESTARTS.match(comment["body"] or "")])
+    """When a claimable ticket began to wait, by the one rule Job Watch and the queue read too."""
+    return moment(waiting_from(ticket["createdAt"], [(one["createdAt"], one["body"] or "") for one in ticket["comments"]]))
 
 
 def error_monitor(now):
