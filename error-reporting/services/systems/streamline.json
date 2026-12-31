@@ -713,16 +713,6 @@
     }
   },
   "loops": {
-    "mac-cli-runner/login": {
-      "state": "built",
-      "box": "Login Failure Alarm. A GitHub login that keeps failing opens a ticket, or remote jobs fail with nobody told why.",
-      "why": "The GitHub login has not failed once since this was built, so the new record of a first failure has had nothing to keep.",
-      "on": "2026-12-27",
-      "change": "login-failing-since",
-      "shows": "After two real login failures with no success between them, the runner's record keeps the time of the first one. When they last over an hour, the watch's row in the run ledger for the login reads attention and a ticket opens. The runner's log on the Mac names each failure.",
-      "ready": "2026-12-31",
-      "waits": 1
-    },
     "onetickbot-update/blindnet": {
       "state": "built",
       "box": "Long Internet Outage. Six hours without the internet is never raised, so a game update goes unseen and the bot falls behind.",
@@ -740,6 +730,16 @@
       "shows": "The shared hold naming the Mac as the cause, and a second routine's failure logged as held under the first one's ticket.",
       "ready": "2027-01-03",
       "waits": 3
+    },
+    "mac-cli-runner/login": {
+      "state": "built",
+      "box": "Login Failure Alarm. A GitHub login that keeps failing opens a ticket, or remote jobs fail with nobody told why.",
+      "why": "The GitHub login has still not failed since this was built. Every hourly look found it working. The part that keeps the time of a first failure has had nothing to keep.",
+      "on": "2026-12-27",
+      "change": "login-failing-since",
+      "shows": "After two real login failures with no success between them, the runner's record keeps the time of the first one. When they last over an hour, the watch's row in the run ledger for the login reads attention and a ticket opens. The runner's log on the Mac names each failure.",
+      "ready": "2027-01-02",
+      "waits": 2
     }
   }
 }
