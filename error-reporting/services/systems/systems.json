@@ -383,7 +383,7 @@
           ["offbox", "Off-Pi Watch\nIt reports a task on a Mac, the PC or\nclaude.ai that stops or is mistimed,\nand a Mac mini that goes quiet.", 0, 2, "check"],
           ["dog", "Watchdog\nEvery 15 minutes it finds runs\nthat never started or died, and\njobs that skip the wrapper.", 1, 2, "check"],
           ["clean", "Next Clean Run\nAn ok run closes the\nroutine's tickets. One a\nrepair handed back, or left\nfor the owner, waits a day.", 3, 2, "check"],
-          ["rw", "Routine Watch\nOnce a day on the Mac, it checks the watchdog's row and copies the work routines' instructions to the Pi.", 0, 3, "check"],
+          ["rw", "Routine Watch\nOnce a day on the Mac, it checks the watchdog's row and notes how the app and cloud tasks ran.", 0, 3, "check"],
           ["beat", "Pi Heartbeat on GitHub\nEvery 2 hours its run fails if the Pi's feed or watchdog is quiet. Job Watch opens a ticket if the Pi is up.", 1, 3, "check", "error-tickets"],
           ["ok", "Status Lines\nA pull request fails when it\nleaves a routine with no\nstatus line, and the watchdog\nlists any without one.", 3, 3, "check"],
           ["review", "Nightly Review\nIt reads closed and reopened\ntickets, and reviews a routine\nthat keeps failing.", 2, 3, "check", "nightly-review"],
@@ -421,7 +421,7 @@
             ["offbox", "Off-Pi Watch\nIt reports a task on a Mac, the PC or\nclaude.ai that stops or is mistimed,\nand a Mac mini that goes quiet.", 0, 2, "check"],
             ["dog", "Watchdog\nEvery 15 minutes it finds runs\nthat never started or died, and\njobs that skip the wrapper.", 1, 2, "check"],
             ["clean", "Next Clean Run\nAn ok run closes the\nroutine's tickets. One a\nrepair handed back, or left\nfor the owner, waits a day.", 3, 2, "check"],
-            ["rw", "Routine Watch\nOnce a day on the Mac, it checks the watchdog's row and copies the work routines' instructions to the Pi.", 0, 3, "check"],
+            ["rw", "Routine Watch\nOnce a day on the Mac, it checks the watchdog's row and notes how the app and cloud tasks ran.", 0, 3, "check"],
             ["beat", "Pi Heartbeat on GitHub\nEvery 2 hours its run fails if the Pi's feed or watchdog is quiet. Job Watch opens a ticket if the Pi is up.", 1, 3, "check", "error-tickets"],
             ["ok", "Status Lines\nA pull request fails when it\nleaves a routine with no\nstatus line, and the watchdog\nlists any without one.", 3, 3, "check"],
             ["review", "Nightly Review\nIt reads closed and reopened\ntickets, and reviews a routine\nthat keeps failing.", 2, 3, "check", "nightly-review"],
@@ -4102,7 +4102,7 @@
           ["history", "Run History\nEach run first reads two weeks\nof its runs and three weeks\nof changes on main.", 3, 2, "check"],
           ["repeat", "Repeat Match\nThe judge is shown the refusals the\nhistory holds, so a repeated kind is\nproposed for the stop list.", 1, 3, "check"],
           ["colors", "Color Match\nEvery pull request's build refuses a\nchange whose app colors differ from\nthe Reactor's.", 0, 3, "gate"],
-          ["unseen", "Fault the Pictures Cannot Show\nEach run makes sure every line on the stop list has had a ticket, so its fault gets measured.", 0, 3, "check", "error-tickets"]
+          ["unseen", "Fault the Pictures Cannot Show\nEach run gives a stop-listed fault a ticket so it is measured. The design turn can hand over a new one too.", 0, 3, "check", "error-tickets"]
         ],
         "edges": [
           ["work", "rough", "Adds"],
@@ -4123,6 +4123,44 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-31",
+          "why": "The design turn now hands over a fault the pictures cannot show by itself, because it could only ask for you before, so such a fault is measured without waiting on you.",
+          "nodes": [
+            ["work", "New Work\nOther changes touch\nSunday's look.", 0, 0],
+            ["rough", "Look Faults\nThey are in the drawing, the mark\nor the colors every device shows.", 1, 0, "stock"],
+            ["turn", "Design Turn\nAt 4:30 AM it fixes one fault\nor changes nothing.", 2, 0],
+            ["main", "Main Branch\nA passed change lands by one\npull request behind the check.", 3, 0, "part", "ship"],
+            ["owned", "Owned Files\nAnything else the turn\ntouched is put back.", 0, 1, "check"],
+            ["parse", "Code and Motion Check\nThe scripts must parse, and no\nlook may jump to another look.", 1, 1, "gate"],
+            ["judge", "Separate Judge\nIt reads the change and the\npictures, and can refuse.", 2, 1, "gate"],
+            ["removal", "Removal Run\nEvery seventh run may\nonly take something away.", 3, 1, "gate"],
+            ["review", "Nightly Review\nIt adds each proposed line worth\nkeeping to the stop list.", 0, 2, "part", "nightly-review"],
+            ["stop", "Stop List\nA kind refused twice is\nproposed for it. It\nholds 20 lines at most.", 1, 2, "check"],
+            ["door", "Failure Door\nA run that fails or needs\na person opens a ticket.", 2, 2, "check", "routine-failure-door"],
+            ["history", "Run History\nEach run first reads two weeks\nof its runs and three weeks\nof changes on main.", 3, 2, "check"],
+            ["repeat", "Repeat Match\nThe judge is shown the refusals the\nhistory holds, so a repeated kind is\nproposed for the stop list.", 1, 3, "check"],
+            ["colors", "Color Match\nEvery pull request's build refuses a\nchange whose app colors differ from\nthe Reactor's.", 0, 3, "gate"],
+            ["unseen", "Fault the Pictures Cannot Show\nEach run makes sure every line on the stop list has had a ticket, so its fault gets measured.", 0, 3, "check", "error-tickets"]
+          ],
+          "edges": [
+            ["work", "rough", "Adds"],
+            ["rough", "turn", "Is fixed"],
+            ["turn", "main", "Lands"],
+            ["owned", "turn", "Puts back", "info"],
+            ["review", "stop", "Adds a line", "info"],
+            ["stop", "turn", "Is read first", "info"],
+            ["history", "turn", "Is read first", "info"],
+            ["turn", "door", "Fails", "info"],
+            ["repeat", "stop", "Names a repeat the same way", "info"],
+            ["parse", "turn>main", "Refuses", "info"],
+            ["removal", "turn>main", "Refuses", "info"],
+            ["judge", "turn>main", "Refuses", "info"],
+            ["judge", "stop", "Proposes a line", "info"],
+            ["colors", "work>rough", "Refuses", "info"],
+            ["unseen", "stop", "Opens a ticket", "info"]
+          ]
+        },
         {
           "until": "2026-12-27",
           "why": "A fault the pictures cannot show now gets a ticket, because skipping it left it in place for good, so somebody measures it and fixes it if it is real.",
@@ -4195,40 +4233,6 @@
             ["judge", "turn>main", "Refuses", "info"],
             ["judge", "stop", "Proposes a line", "info"],
             ["colors", "work>rough", "Refuses", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-24T18:40",
-          "why": "Every Sunday build now refuses a change whose app colors differ from the Reactor's, because the color check runs in the shared build, so no change from anywhere can drift the colors.",
-          "nodes": [
-            ["work", "New Work\nOther changes touch\nSunday's look.", 0, 0],
-            ["rough", "Look Faults\nThey are in the drawing, icon or\ncolors every device shows.", 1, 0, "stock"],
-            ["turn", "Design Turn\nAt 4:30 AM it fixes one fault\nor changes nothing.", 2, 0],
-            ["main", "Main Branch\nA passed change lands by one\npull request behind the check.", 3, 0, "part", "ship"],
-            ["owned", "Owned Files\nAnything else the turn\ntouched is put back.", 0, 1, "check"],
-            ["parse", "Color and Motion Check\nEvery app must have the same\ncolors, and no look may jump.", 1, 1, "gate"],
-            ["judge", "Separate Judge\nIt reads the change and the\npictures, and can refuse.", 2, 1, "gate"],
-            ["removal", "Removal Run\nEvery seventh run may\nonly take something away.", 3, 1, "gate"],
-            ["review", "Nightly Review\nIt adds a proposed line to\nthe stop list.", 0, 2, "part", "nightly-review"],
-            ["stop", "Stop List\nA kind refused twice is\nproposed for it. It\nholds 20 lines at most.", 1, 2, "check"],
-            ["door", "Failure Door\nA run that fails or needs\na person opens a ticket.", 2, 2, "check", "routine-failure-door"],
-            ["history", "Run History\nEach run first reads two weeks\nof its runs and three weeks\nof changes on main.", 3, 2, "check"],
-            ["repeat", "Repeat Match\nThe judge is shown every\nearlier refusal, so a repeated\nkind reaches the stop list.", 1, 3, "check"]
-          ],
-          "edges": [
-            ["work", "rough", "Adds"],
-            ["rough", "turn", "Is fixed"],
-            ["turn", "main", "Lands"],
-            ["owned", "turn", "Puts back", "info"],
-            ["review", "stop", "Adds a line", "info"],
-            ["stop", "turn", "Is read first", "info"],
-            ["history", "turn", "Is read first", "info"],
-            ["turn", "door", "Fails", "info"],
-            ["repeat", "stop", "Names a repeat the same way", "info"],
-            ["parse", "turn>main", "Refuses", "info"],
-            ["removal", "turn>main", "Refuses", "info"],
-            ["judge", "turn>main", "Refuses", "info"],
-            ["judge", "stop", "Proposes a line", "info"]
           ]
         }
       ]
@@ -5910,7 +5914,7 @@
       "stock": "Usage that buys nothing is the Claude usage routines spend beyond what their results need: turns a script could do, turns started when nothing changed, and turns on runs that fail or need repair. The system wants as little as it can get without losing a result.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/usage/UsageCountService.py", "intelligence:error-reporting/services/usage/UsageCountCloudService.py", "intelligence:error-reporting/services/usage/UsageCountLedgerService.py", "intelligence:error-reporting/services/usage/UsageCountLimitService.py", "intelligence:error-reporting/services/usage/UsageCountLocalModelService.py", "intelligence:error-reporting/services/usage/UsageCountOwnerService.py", "intelligence:error-reporting/services/usage/UsageCountScanService.py", "intelligence:error-reporting/constants/usage/prices.json", "pi:crontab usage-count", "pi:~/routine-usage/usage-daily.jsonl (made by a run)", "pi:~/routine-usage/latest.json (made by a run)", "pi:~/routine-usage/cloud-runs.jsonl (made by a run)", "intelligence:error-reporting/services/routines/RoutineReviewService.py", "intelligence:error-reporting/services/routines/RoutineReviewCountService.py", "intelligence:error-reporting/services/routines/RoutineReviewGuardService.py", "intelligence:error-reporting/services/routines/RoutineReviewLedgerService.py", "intelligence:error-reporting/services/routines/RoutineReviewLessonService.py", "intelligence:error-reporting/services/routines/RoutineReviewOpenService.py", "intelligence:error-reporting/services/routines/RoutineReviewReleaseService.py", "intelligence:error-reporting/services/routines/RoutineReviewStateService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/services/routines/RoutineReviewVerdictService.py", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt", "~/.claude/scheduled-tasks/routine-watch/SKILL.md", "intelligence:error-reporting/services/routines/RoutineResultService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReadService.py", "intelligence:error-reporting/services/routines/RoutineResultBusinessReportsService.py", "intelligence:error-reporting/services/routines/RoutineResultCommandService.py", "intelligence:error-reporting/services/routines/RoutineResultPortfolioSpeedService.py", "intelligence:error-reporting/services/routines/RoutineResultErrorMonitorService.py", "intelligence:error-reporting/services/routines/RoutineResultOneTickBotUpdateService.py", "intelligence:error-reporting/services/routines/RoutineResultRepoUpkeepService.py", "intelligence:error-reporting/services/routines/routine-review-run.sh", "intelligence:error-reporting/services/routines/RoutineLocalFirstService.py", "pi:~/routine-usage/local-first.jsonl (made by a run)", "pi:~/routine-logs/local-first/ (made by a run)"],
-      "checked": "2026-12-29",
+      "checked": "2026-12-31",
       "now": {
         "nodes": [
           ["count", "Daily Usage Count\nAt 12:10 PM the Pi prices every\nturn on every machine and splits\nroutines from manual use.", 1, 0, "check", "pi-install"],
@@ -6046,7 +6050,7 @@
           ["retry", "Set Again\nA thermostat that has not shown its new setting is set again every 3 minutes.", 1, 2, "check"],
           ["lost", "Unplaced Phone\nAn hour of not knowing who is home counts as home and is raised. A phone not placed for a day is raised too.", 1, 1, "check"],
           ["watch", "Device Check\nEvery 3 minutes it runs this system,\nwhich reads when due. A fault that\nlasts 15 minutes opens a ticket.", 1, 1, "check", "sunday-machine-health"],
-          ["trip", "Trip Check\nTwo readings in a row must be clearly nearer home before an empty house is set for someone on the way.", 2, 1, "gate"],
+          ["trip", "Trip Check\nAn empty house is set for an arrival only after two readings clearly nearer home, or two with no distance.", 2, 1, "gate"],
           ["point", "Home Point Check\nNo thermostat is set while the saved home point is over 0.3 miles from the house's address.", 2, 2, "gate"]
         ],
         "edges": [
@@ -6272,7 +6276,7 @@
         "nodes": [
           ["change", "Something Changes\nA routine breaks or recovers, or\na problem turns out to need\nthe owner.", 0, 0],
           ["stock", "Wrong Alerts\nThe page misses a problem, or\nshows one that is settled.", 1, 0, "stock"],
-          ["write", "Alert Writer\nA session puts up what is new. A routine's alert comes down only on proof that it works again.", 2, 0],
+          ["write", "Alert Writer\nA session puts up what is new. A routine's alert stays until proof that it works, or until it is retired.", 2, 0],
           ["page", "Alerts Page\nEach alert says what is wrong\nand offers answers to pick.", 3, 0, "part", "systems-directory"],
           ["rule", "Minute Check\nEvery minute a script compares the page with every routine, each result set to alert and what needs the owner.", 1, 1, "check", "error-tickets"],
           ["readback", "Read Back\nA pass that changes the page reads it\nagain and compares it before it counts\nas done.", 2, 1, "check"],
