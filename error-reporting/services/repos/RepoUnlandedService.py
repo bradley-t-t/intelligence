@@ -27,6 +27,9 @@ CHECK_LINE = re.compile(r"^-\s+([A-Za-z0-9._-]+/[A-Za-z0-9._-]+),\s+job\s+`([^`]
 CHECK_REPO = re.compile(r"^-\s+([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)\b")
 DELETION = re.compile(r"head\s+[0-9a-f]+,\s+deleted\b")
 DATE = re.compile(r"\b(20\d\d-\d\d-\d\d)\b")
+# The same facts as SETTLED_LINE with the dash, the comma or the word "head" left out.
+LOOSE_LINE = re.compile(r"^(?:-\s+)?([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)\s+([^\s,]+),?\s+(?:head\s+)?"
+                        r"([0-9a-f]{7,40})\b[,\s]*(.*)$")
 RUNS_READ = 5
 # job_state's answer for a repo GitHub no longer has.
 GONE = object()
@@ -64,6 +67,18 @@ def unlanded(repos, cache):
             if cache[key]:
                 out.append((r["name"], name, b["sha"], b.get("date")))
     return out
+
+
+def straighten_branches():
+    """Puts a line of reported-branches.md written in another shape into SETTLED_LINE's, which is the
+    only one read: any other leaves a settled branch raised on every run."""
+    if not BRANCHES.exists():
+        return
+    text = BRANCHES.read_text(errors="ignore")
+    lines = [line if SETTLED_LINE.match(line) else LOOSE_LINE.sub(r"- \1 \2, head \3, \4", line)
+             for line in text.split("\n")]
+    if "\n".join(lines) != text:
+        _verify.write_beside(str(BRANCHES), "\n".join(lines))
 
 
 def settled_branches():
@@ -263,6 +278,7 @@ def main():
     cache = json.loads(CACHE.read_text()) if CACHE.exists() else {}
     found = unlanded(repos, cache)
     _verify.write_beside(str(CACHE), json.dumps(dict(list(cache.items())[-CACHE_CAP:])))
+    straighten_branches()
     # Read before settle_branches rewrites the file; the SHA match is what tells a settled branch
     # from one rebuilt under the same name.
     held_lines = settled_branches()
