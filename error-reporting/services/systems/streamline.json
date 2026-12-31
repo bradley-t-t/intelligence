@@ -125,14 +125,14 @@
       "on": "2026-12-26"
     },
     "lessons:error-reporting/constants/errors/lessons.txt": {
-      "seen": "7cb4f1d71ddb",
+      "seen": "758c89ba80cd",
       "answer": "keep",
-      "why": "Four groups here still repeat each other. The nightly review added to this file again last night, and five of its changes have no verdict yet. A ticket lists which lessons to join. The other pairs only share a subject.",
+      "why": "Four groups here still repeat each other, and a ticket lists how to join them. The nightly review added to this file again last night, and that change has no verdict yet, so it may not be edited now. The other pairs only share a subject.",
       "read": [
         "error-reporting/constants/errors/lessons.txt",
         "error-reporting/services/routines/RoutineReviewVerdictService.py"
       ],
-      "on": "2026-12-30"
+      "on": "2026-12-31"
     },
     "size:error-tickets": {
       "seen": "4b227777d4dd",
@@ -275,7 +275,14 @@
       "undo": "This copy is from after the build, so putting it back changes nothing. To take the loop out, revert pull request 616 and run the file installer on the brain.",
       "began": "2026-12-27",
       "until": "2026-12-31",
-      "state": "proving"
+      "state": "held",
+      "saw": [
+        "The page's last read-back holds an alert for each of the four routines whose newest run or report failed on December 30. Each was put up within minutes of its record.",
+        "Passes on December 29 and 30 took alerts down. One stays although its cause is fixed, because the daily watch has not run since. This record edited nothing and did not cause that.",
+        "The routines review's own report said it failed on December 30, and its alert went up that morning. Five routines' reports and the time each next one is due are kept.",
+        "The routines that reported on time and clean have no alert. The one that has not reported since it moved is being timed and was not raised early."
+      ],
+      "ended": "2026-12-31"
     },
     "handover-read-groups-record": {
       "systems": [
