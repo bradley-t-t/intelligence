@@ -544,7 +544,7 @@
     }
   },
   "icloud-mail-sweep": {
-    "read": {"shape": "c5b11c724094", "times": 1, "at": "2026-12-30T17:30:28+00:00"},
+    "read": {"shape": "c5b11c724094", "times": 2, "at": "2026-12-31T05:50:18+00:00"},
     "claims": {
       "always": {"words": "0bcf83446194", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["0633e7c853a0", "3e390187efa8", "77116c5d1e6e", "d7e521252d18"]}, "at": "2026-12-30T02:51:45+00:00"},
       "always>sweep": {"words": "3e696eca5df7", "lines": {"intelligence:error-reporting/services/mail/MailSweepService.py": ["77116c5d1e6e", "072929ed4322"]}, "at": "2026-12-30T02:51:45+00:00"},
@@ -981,7 +981,7 @@
       "change>stock": {"words": "87a75055e840", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["5a4bc682756d", "5fffa9ae1af1", "cf23c180e3ce"]}, "at": "2026-12-26T14:45:25+00:00"},
       "door": {"words": "8067d452b197", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["f45f946554d4", "c785f129b643", "ccc2922425eb", "e1f1bb3730ab"]}, "at": "2026-12-26T15:20:14+00:00"},
       "own": {"words": "69244427c507", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["7bf8f3e30ab5", "bbf7a0fe9bda", "67abd7be6094", "3f63cbb0a5c1"]}, "at": "2026-12-29T06:22:14+00:00"},
-      "own>rule": {"words": "7da97c869aaf", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["6565c5cac736", "a02de74c099a"]}, "at": "2026-12-29T06:22:14+00:00"},
+      "own>rule": {"words": "7da97c869aaf", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["97ab1c484481", "a02de74c099a"]}, "at": "2026-12-31T05:50:13+00:00"},
       "page": {"words": "39c155451af8", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["1aeacc57a6cc", "48e8a6815467", "b43f5e5f9b96"]}, "at": "2026-12-26T14:45:25+00:00"},
       "page>answers": {"words": "79a563ca1856", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["8bb32316ce1f", "53bd27ecfe2f"]}, "at": "2026-12-26T14:45:25+00:00"},
       "readback": {"words": "b1da289d8f9c", "lines": {"intelligence:error-reporting/constants/routines/index-live.prompt.txt": ["4c44e5e9ceec"], "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["0c2c1963a2dc"]}, "at": "2026-12-26T15:20:14+00:00"},
@@ -1023,7 +1023,7 @@
       "review": {"words": "3690b311f789", "lines": {"intelligence:error-reporting/services/routines/RoutineReviewService.py": ["5ea40c7fc739", "394e77b05126"], "intelligence:error-reporting/constants/routines/routine-review.prompt.txt": ["30a200e5e457", "92b7fbeb8915"]}, "at": "2026-12-26T15:15:20+00:00"},
       "run": {"words": "8016c845f31f", "lines": {"intelligence:error-reporting/services/routines/RoutineSharedHoldService.py": ["190e28f6381a"], "intelligence:error-reporting/services/routines/RoutineRunService.py": ["4634717703f7", "19a738137f5b", "25b9cb467e50", "221c350c24c4"]}, "at": "2026-12-26T15:15:20+00:00"},
       "run>open": {"words": "4512afcf1a3f", "lines": {"intelligence:error-reporting/services/routines/RoutineRunService.py": ["70573d670eed", "040c71340139"]}, "at": "2026-12-26T14:45:26+00:00"},
-      "rw": {"words": "d3eecaa83cde", "lines": {"intelligence:error-reporting/constants/routines/offbox.json": ["b07aaf74aedb"], "~/.claude/scheduled-tasks/routine-watch/SKILL.md": ["c94da2e265b2", "245e5e3422b8", "4c44e30b1581", "96264146e30c", "cd9163cdc45e"]}, "at": "2026-12-26T14:45:26+00:00"},
+      "rw": {"words": "6ddaf196733d", "lines": {"~/.claude/scheduled-tasks/routine-watch/SKILL.md": ["c94da2e265b2", "dcaf9399093e", "139eb6e93799"], "intelligence:error-reporting/constants/routines/offbox.json": ["b07aaf74aedb"]}, "at": "2026-12-31T05:50:11+00:00", "new": true},
       "rw>dog": {"words": "45ce12d4d5ab", "lines": {"~/.claude/scheduled-tasks/routine-watch/SKILL.md": ["c94da2e265b2", "245e5e3422b8", "4c44e30b1581", "00eb46ea3ed1"]}, "at": "2026-12-26T14:45:26+00:00"},
       "rw>offbox": {"words": "4513342dc1d1", "lines": {"~/.claude/scheduled-tasks/routine-watch/SKILL.md": ["6f7c66986617"], "intelligence:error-reporting/services/routines/RoutineNoteService.py": ["6c8b457ae277"], "intelligence:error-reporting/services/routines/RoutineOffboxWatchService.py": ["a3461fd32848"]}, "at": "2026-12-26T14:45:26+00:00"},
       "sweep": {"words": "21e81ad97802", "lines": {"pi:crontab repair-sweep": ["84d9bce0a0cc"], "intelligence:error-reporting/services/routines/routine-repair-sweep.sh": ["381a6457db41"], "intelligence:error-reporting/services/routines/RoutineDeliverRepairQueueService.py": ["ee0b0a7b7ff6"], "intelligence:error-reporting/services/routines/RoutineDeliverRepairReportService.py": ["f322aa512801"]}, "at": "2026-12-26T14:45:26+00:00"},
@@ -1033,8 +1033,6 @@
   "routine-usage": {
     "read": {"shape": "7b555b07d7c4", "times": 2, "at": "2026-12-30T05:36:35+00:00"},
     "claims": {
-      "cloud": {"words": "acba02a00c87", "lines": {"~/.claude/scheduled-tasks/routine-watch/SKILL.md": ["ebcd7660844a"], "intelligence:error-reporting/services/usage/UsageCountCloudService.py": ["afef80d0985f"]}, "at": "2026-12-26T15:20:14+00:00"},
-      "cloud>waste": {"words": "3e3cc4593a77", "lines": {"intelligence:error-reporting/services/usage/UsageCountService.py": ["15951949fd26"], "intelligence:error-reporting/services/usage/UsageCountCloudService.py": ["9d08c12f441f", "e046d40a7ff5"]}, "at": "2026-12-26T14:45:26+00:00"},
       "count": {"words": "438f923e6c92", "lines": {"pi:crontab usage-count": ["b3b91825860e"], "intelligence:error-reporting/services/usage/UsageCountScanService.py": ["7a40205f8506", "30a536de28c4"], "intelligence:error-reporting/services/usage/UsageCountService.py": ["2a35901e3bb6"]}, "at": "2026-12-26T14:45:26+00:00"},
       "count>fail": {"words": "c5679db76d0d", "lines": {"intelligence:error-reporting/services/usage/UsageCountService.py": ["08051356143c", "aed666f54b8c"], "pi:crontab usage-count": ["b3b91825860e"]}, "at": "2026-12-26T14:45:26+00:00"},
       "count>waste": {"words": "ac76288d7615", "lines": {"intelligence:error-reporting/services/usage/UsageCountService.py": ["893a6fdf994e", "e046d40a7ff5", "c16441229b08"]}, "at": "2026-12-26T14:45:26+00:00"},
@@ -1157,7 +1155,7 @@
     }
   },
   "ship": {
-    "read": {"shape": "62cf28589205", "times": 1, "at": "2026-12-30T17:30:24+00:00"},
+    "read": {"shape": "62cf28589205", "times": 2, "at": "2026-12-31T05:50:15+00:00"},
     "claims": {
       "blind": {"words": "38daccfddd56", "lines": {"intelligence:error-reporting/services/ship/ShipJanitorRescueService.py": ["0329b37dbddf", "68b80946ec34", "78213232c135"], "intelligence:error-reporting/services/ship/ship-janitor-run.sh": ["aee4d3b48d2a", "f5694f037624"]}, "at": "2026-12-26T14:45:29+00:00"},
       "blind>janitor": {"words": "e263cdd50567", "lines": {"intelligence:error-reporting/services/ship/ShipJanitorRescueService.py": ["7d0c3e6d175e"], "intelligence:error-reporting/services/ship/ship-janitor-run.sh": ["ac007b0da4f7", "c0d8a70255e6", "b042226d0b43"]}, "at": "2026-12-26T14:45:29+00:00"},
@@ -1272,7 +1270,7 @@
     }
   },
   "sunday-answers": {
-    "read": {"shape": "0e0d2e095440", "times": 1, "at": "2026-12-30T17:30:27+00:00"},
+    "read": {"shape": "0e0d2e095440", "times": 2, "at": "2026-12-31T05:50:17+00:00"},
     "claims": {
       "actgate": {"words": "106e8f6c8490", "lines": {"sunday:server/services/actions/ActionGateService.py": ["a975af88a2bb", "04913a0c38fc", "292ab40a8dee", "342c853c44c3", "2631fc2cb15a"]}, "at": "2026-12-30T05:35:33+00:00"},
       "actgate>ans": {"words": "176cff71a01f", "lines": {"sunday:server/services/actions/ActionGateService.py": ["76781a42ebcc", "6de2b48022b8", "ca3a134a6903", "660256a8f528", "e4d3148665b4", "9ad6129c43fb"]}, "at": "2026-12-30T05:35:33+00:00"},
@@ -1434,14 +1432,14 @@
   "sunday-thermostats": {
     "read": {"shape": "4dff8031fcf1", "times": 2, "at": "2026-12-30T05:36:45+00:00"},
     "claims": {
-      "lost": {"words": "d5097a3a3cfc", "lines": {"sunday:devices/services/presences/PresenceService.py": ["85bbca1ee5f1", "8cfa52bc5573", "6c09cab05ad4", "fadd37973969"]}, "at": "2026-12-26T14:45:35+00:00"},
-      "lost>wrong": {"words": "bfc90414f03b", "lines": {"sunday:devices/services/presences/PresenceService.py": ["b4802549c695", "85bbca1ee5f1", "9d9e39ba81d0"]}, "at": "2026-12-26T14:45:36+00:00"},
+      "lost": {"words": "d5097a3a3cfc", "lines": {"sunday:devices/services/presences/HouseStateService.py": ["6c09cab05ad4", "85bbca1ee5f1"], "sunday:devices/services/presences/PresenceService.py": ["87fe2e19e675", "8cfa52bc5573", "fadd37973969"]}, "at": "2026-12-31T05:50:12+00:00"},
+      "lost>wrong": {"words": "bfc90414f03b", "lines": {"sunday:devices/services/presences/HouseStateService.py": ["85bbca1ee5f1"]}, "at": "2026-12-31T05:50:12+00:00"},
       "moves": {"words": "102fa8b99ac4", "lines": {"sunday:devices/services/presences/PresenceService.py": ["953516e05f88", "db20b1953900", "f3137baea744"], "pi:~/.config/owner/presence.json": ["1ec777cc9e75"]}, "at": "2026-12-26T14:45:35+00:00"},
       "moves>wrong": {"words": "87a75055e840", "lines": {"sunday:devices/services/presences/PresenceService.py": ["9d9e39ba81d0", "c3ded4615484", "a4494f6b418c"]}, "at": "2026-12-26T14:45:36+00:00"},
-      "point": {"words": "7d40fb1dbf78", "lines": {"sunday:devices/services/presences/PresenceService.py": ["12c51c6229f7", "1eaa6c2e4294", "8f3f8faa1052", "9c1a411cf8ad"]}, "at": "2026-12-26T14:45:36+00:00"},
+      "point": {"words": "7d40fb1dbf78", "lines": {"sunday:devices/services/presences/HouseStateService.py": ["12c51c6229f7"], "sunday:devices/services/presences/PresenceService.py": ["1eaa6c2e4294", "8f3f8faa1052"]}, "at": "2026-12-31T05:50:12+00:00"},
       "point>wrong>set": {"words": "09fdf0370b7e", "lines": {"sunday:devices/services/presences/PresenceService.py": ["38619c40f7b1", "8f3f8faa1052", "404d969cff5c"]}, "at": "2026-12-26T14:45:36+00:00"},
       "read": {"words": "fd3b3bf71f03", "lines": {"sunday:devices/services/presences/PresenceService.py": ["7a098edba071", "7d90487f95c1", "6dd2f90483c1", "ac3e30db8277"]}, "at": "2026-12-31T05:33:57+00:00", "new": true},
-      "read>wrong": {"words": "8fd8da1ca247", "lines": {"sunday:devices/services/presences/PresenceService.py": ["09b16e413b0d", "6dd2f90483c1", "953516e05f88", "693911b5ef56"]}, "at": "2026-12-26T14:45:36+00:00"},
+      "read>wrong": {"words": "8fd8da1ca247", "lines": {"sunday:devices/services/presences/PresenceService.py": ["6dd2f90483c1", "953516e05f88", "9d9e39ba81d0"]}, "at": "2026-12-31T05:50:12+00:00"},
       "retry": {"words": "17e0340238cc", "lines": {"sunday:devices/services/thermostats/SensiService.py": ["f72aa368bc14"], "sunday:devices/services/presences/PresenceService.py": ["dc63f42dc77c", "d7ee6a6cce4c", "15600a80939c", "a7369c412e20"]}, "at": "2026-12-26T14:45:35+00:00"},
       "retry>set": {"words": "5e5245c528d3", "lines": {"sunday:devices/services/presences/PresenceService.py": ["d7ee6a6cce4c", "f29d4821a300", "ec4f7f3898f0"]}, "at": "2026-12-26T14:45:36+00:00"},
       "set": {"words": "0a277c31ce01", "lines": {"sunday:devices/services/presences/PresenceService.py": ["d511f6e9ddbb"], "sunday:devices/services/thermostats/SensiService.py": ["d493db2ac667", "a38be15b3a29"]}, "at": "2026-12-26T14:45:35+00:00"},
