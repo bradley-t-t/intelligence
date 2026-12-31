@@ -1,5 +1,4 @@
 """Which routines these machines really run, and which system's entry in the register owns each one."""
-import datetime
 import glob
 import json
 import os
@@ -7,7 +6,7 @@ import re
 import subprocess
 import sys
 
-from UsageCountLedgerService import CLOUD, HOME, LEDGER
+from UsageCountLedgerService import CLOUD, HOME, LEDGER, REGISTERS
 
 sys.path.insert(0, os.path.expanduser("~/lib"))
 import owner_config  # noqa: E402  the owner's names and settings
@@ -25,25 +24,32 @@ SYSTEMS = ["gh", "api", "repos/bradley-t-t/intelligence/contents/error-reporting
            "-H", "Accept: application/vnd.github.raw"]
 
 
-def register_before(since):
-    """The register as it stood at the epoch `since`, from GitHub, or [] when it cannot be read. A routine
-    retired since then has lost its entry by the time its day is counted, yet it ran and spent under the
-    system that owned it then, so the register of that time still names it. The install checkout
-    is shallow and holds no history, so this is read from GitHub."""
-    until = datetime.datetime.fromtimestamp(since, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+def keep_register(day, days):
+    """Files the systems named today under `day`, for the runs that count the days after it. The private part
+    of the register has no history anywhere, so a copy taken while an entry stood is the only record of it."""
+    kept = kept_registers()
+    kept[day] = [{"slug": entry["slug"], "files": entry.get("files", [])} for entry in register().get("systems", [])]
+    with open(REGISTERS + ".tmp", "w") as handle:
+        os.chmod(REGISTERS + ".tmp", 0o600)
+        json.dump({d: kept[d] for d in sorted(kept)[-days:]}, handle)
+    os.replace(REGISTERS + ".tmp", REGISTERS)
+
+
+def kept_registers():
+    """{day: systems} as each recent run read them, or {} before the first run has filed one."""
     try:
-        done = subprocess.run(["gh", "api", "repos/bradley-t-t/intelligence/commits?path=%s&until=%s&per_page=1"
-                               % (REGISTER, until), "--jq", ".[0].sha"], capture_output=True, text=True, timeout=60)
-        sha = done.stdout.strip()
-        if done.returncode != 0 or not sha:
-            return []
-        done = subprocess.run(["gh", "api", "repos/bradley-t-t/intelligence/contents/%s?ref=%s" % (REGISTER, sha),
-                               "-H", "Accept: application/vnd.github.raw"], capture_output=True, text=True, timeout=120)
-        if done.returncode != 0:
-            return []
-        return json.loads(owner_config.overlay_text(done.stdout, REGISTER)).get("systems", [])
-    except (OSError, ValueError, subprocess.SubprocessError):
-        return []
+        with open(REGISTERS) as handle:
+            return json.load(handle)
+    except (OSError, ValueError):
+        return {}
+
+
+def registers_until(day):
+    """The systems named in the last two registers filed up to `day`. A routine retired on `day`, or late the
+    day before, still ran and spent under the system that owned it then. Only two are read, so a routine that
+    runs on after its entry was dropped is named as unowned within two days."""
+    kept = kept_registers()
+    return [entry for d in sorted((d for d in kept if d <= day), reverse=True)[:2] for entry in kept[d]]
 
 
 def register():
@@ -62,16 +68,16 @@ def register():
     return json.loads(owner_config.overlay_text(done.stdout, REGISTER))
 
 
-def owners(since=None):
+def owners(day=None):
     """Each routine or task id, mapped to the system whose entry names it: its crontab id, its timer, its
     scheduled task, its slug, or a crontab id it begins (a repair turn names `client-work`, the crontab
     `client-work-catchup`). Read from the install checkout, and from GitHub only when that holds no
     register, so a routine is never called unowned against a register older than the one on this disk.
-    With `since`, the register as it stood then fills in what today's no longer names, so a routine retired
+    With `day`, the registers filed up to then fill in what today's no longer names, so a routine retired
     since keeps the owner it ran under; today's entries win wherever both name one."""
     entries = register().get("systems", [])
-    if since:
-        entries = entries + register_before(since)
+    if day:
+        entries = entries + registers_until(day)
     named = {}
     for entry in entries:
         for item in entry.get("files", []):

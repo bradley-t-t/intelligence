@@ -9,6 +9,8 @@ LATEST = STATE + "/latest.json"
 LEDGER = HOME + "/routine-logs/run-ledger.tsv"
 # claude.ai task runs as Routine Watch filed them, one a line, kept KEEP days.
 CLOUD = STATE + "/cloud-runs.jsonl"
+# The slug and files of every system in the register, as each of the last few runs read it.
+REGISTERS = STATE + "/registers.json"
 ZONE = "America/Chicago"
 # usage-daily.jsonl keeps one line a day for this many days.
 KEEP = 30

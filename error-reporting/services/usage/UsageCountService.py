@@ -24,7 +24,7 @@ from UsageCountCloudService import add_cloud, file_cloud
 from UsageCountLedgerService import DAILY, KEEP, LATEST, STATE, ZONE, ledger_runs, local_day, run_of
 from UsageCountLimitService import limit_week, week_share
 from UsageCountLocalModelService import add_local_first, add_local_share, local_model_down, share_falling
-from UsageCountOwnerService import jobs_here, owners, runs_here
+from UsageCountOwnerService import jobs_here, keep_register, owners, runs_here
 from UsageCountScanService import PRICES, QUICK, gather, print_scan
 from routine_ledger import RENAMED
 
@@ -60,9 +60,9 @@ def count():
     runs = [(start, end, RENAMED.get(routine, routine), outcome)
             for start, end, routine, outcome in ledger_runs(since - 86400)]
     # The day the status line reports is the one a routine retired today or yesterday last spent on, so its
-    # owner is read from the register as that day began.
-    owner = owners(datetime.datetime.combine(datetime.date.fromisoformat(days[-1]), datetime.time(),
-                                             ZoneInfo(ZONE)).timestamp())
+    # owner is read from the registers filed up to that day as well as from today's.
+    owner = owners(days[-1])
+    keep_register(today.isoformat(), DAYS + 1)
     jobs = jobs_here(since)
     lines = {}
     for day in days:
@@ -142,7 +142,11 @@ def count():
         line["cloud_usd"] = round(line["cloud_usd"], 2)
         line["share"] = round(line["routines_total"] / line["total"], 4) if line["total"] else None
         systems = {}
+        counted = old.get(day, {}).get("routines", {})
         for routine, r in line["routines"].items():
+            # A recount keeps the owner the day was first counted under, once no register names it.
+            if r.get("scheduled", True) and not r["system"]:
+                r["system"] = counted.get(routine, {}).get("system")
             for key in ("usd", "repair_usd", "failed_usd"):
                 r[key] = round(r[key], 2)
             if r["system"]:
