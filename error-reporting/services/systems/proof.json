@@ -290,8 +290,8 @@
       "turn": {"words": "c1dd21fe5ab6", "lines": {"pi:crontab design-upkeep": ["dda70ecdb49e"], "sunday:tools/constants/designs/DesignUpkeepPrompt.txt": ["fdd6e60513f1", "677b9d521246"], "sunday:ops/design-upkeep-run.sh": ["dbc69a789aec"]}, "at": "2026-12-26T14:45:16+00:00"},
       "turn>door": {"words": "c5679db76d0d", "lines": {"sunday:ops/design-upkeep-run.sh": ["300f4373d26e", "52538033b94e"]}, "at": "2026-12-26T14:45:16+00:00"},
       "turn>main": {"words": "11f1d0c48020", "lines": {"sunday:ops/design-upkeep-run.sh": ["a12451c695f4", "c2a38b7bf7e2"]}, "at": "2026-12-26T14:45:16+00:00"},
-      "unseen": {"words": "7794c0356a4b", "lines": {"sunday:ops/design-upkeep-run.sh": ["26e853502542", "e548eabec71a", "e40e07d9a723"]}, "at": "2026-12-27T06:59:33+00:00"},
-      "unseen>stop": {"words": "083746aa2f2c", "lines": {"sunday:ops/design-upkeep-run.sh": ["24f0eade54ce"]}, "at": "2026-12-27T06:59:33+00:00"},
+      "unseen": {"words": "096e31888c14", "lines": {"sunday:ops/design-upkeep-run.sh": ["62ee8659d6cf", "26e853502542", "27a21b4db5d5", "bbbba6c4ea91"]}, "at": "2026-12-31T17:40:49+00:00", "new": true},
+      "unseen>stop": {"words": "083746aa2f2c", "lines": {"sunday:ops/design-upkeep-run.sh": ["ccfe2dd01e2d", "62ee8659d6cf"]}, "at": "2026-12-31T17:40:49+00:00"},
       "work": {"words": "ee2910d6d2cc", "lines": {"pi:~/routine-logs/design-upkeep-history.log": ["ec2ddbb566cf", "563de875c409"]}, "at": "2026-12-26T14:45:16+00:00"},
       "work>rough": {"words": "87a75055e840", "lines": {"sunday:ops/design-upkeep-run.sh": ["e00b9d8b8d1b"], "sunday:tools/constants/designs/DesignUpkeepPrompt.txt": ["677b9d521246"]}, "at": "2026-12-26T15:20:15+00:00"}
     }
@@ -522,7 +522,7 @@
       "end": {"words": "18cf02195293", "lines": {"~/.claude/hooks/FinishLoopService.py": ["b66dcb293e53", "effab4d9bc37", "c71aec506336"]}, "at": "2026-12-26T15:10:07+00:00"},
       "false": {"words": "d88a8dab9874", "lines": {"~/.claude/hooks/FinishLoopStateService.py": ["6dd789e4ff65", "6733da9daf2f", "ac0366568c69", "504b491a1c5e"]}, "at": "2026-12-26T14:45:19+00:00"},
       "false>start": {"words": "acb3ebd459d4", "lines": {"~/.claude/hooks/FinishLoopHistoryService.py": ["7665b4906315", "0d48ff80f030"]}, "at": "2026-12-26T14:45:19+00:00"},
-      "hook": {"words": "1d13fffffa26", "lines": {"~/.claude/hooks/FinishLoopService.py": ["df80b111842a", "8ee97819b3e7", "2d0938178c27", "16d84d5f1279", "87ba6db615a1", "e319a8b65d2f"]}, "at": "2026-12-31T05:33:58+00:00", "new": true},
+      "hook": {"words": "1d13fffffa26", "lines": {"~/.claude/hooks/FinishLoopService.py": ["df80b111842a", "83d1f2f0c1c3", "9005faa19840"], "~/.claude/hooks/FinishLoopStateService.py": ["420d61d79edb"]}, "at": "2026-12-31T17:40:50+00:00"},
       "hook>done>end": {"words": "1254bb7146b1", "lines": {"~/.claude/hooks/FinishLoopService.py": ["324ab1592086", "bbb8054e68e9"], "~/.claude/hooks/FinishLoopStateService.py": ["1082980374c4"]}, "at": "2026-12-26T14:45:19+00:00"},
       "hook>false": {"words": "3c96bcf90285", "lines": {"~/.claude/hooks/FinishLoopService.py": ["b267d9a35f82", "e98692d6f47f"]}, "at": "2026-12-26T14:45:19+00:00"},
       "open": {"words": "04f8528d4b92", "lines": {"~/.claude/hooks/FinishLoopService.py": ["4fbedbf58f4f", "a1109388f0d9"], "~/.claude/hooks/FinishLoopStepService.py": ["fdd72f638da7"]}, "at": "2026-12-26T14:45:19+00:00"},
@@ -993,7 +993,7 @@
       "stock>write": {"words": "4fb1e8b4e1c4", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["34eaacb4d392", "bb87f0d1c8f4"]}, "at": "2026-12-26T14:45:25+00:00"},
       "words": {"words": "dd420d3b0876", "lines": {"intelligence:error-reporting/services/writing/OwnerWordsService.py": ["52b44a87819a", "b0766d43acf0", "fa12ee76b4f4"], "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["93f734f68a4d"]}, "at": "2026-12-27T03:19:39+00:00"},
       "words>write>page": {"words": "09fdf0370b7e", "lines": {"intelligence:error-reporting/constants/routines/index-live.prompt.txt": ["9ca48f0475ad"], "intelligence:error-reporting/services/writing/OwnerWordsService.py": ["6a6d894cb89d"], "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["93f734f68a4d"]}, "at": "2026-12-26T14:45:25+00:00"},
-      "write": {"words": "2bbdf1ff7db2", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["c975c41878ee", "7adf95401b01", "c7a5c7b9c5e5"], "intelligence:error-reporting/constants/routines/index-live.prompt.txt": ["2d8c503411d7", "17361213d22b", "1f16cb21fbd8", "a5b0133075ce"]}, "at": "2026-12-31T05:33:55+00:00", "new": true},
+      "write": {"words": "9aa0a65291df", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["c975c41878ee", "4ee4bb755e02", "bb87f0d1c8f4"]}, "at": "2026-12-31T17:40:51+00:00", "new": true},
       "write>door": {"words": "c5679db76d0d", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["e1f1bb3730ab"]}, "at": "2026-12-26T15:20:14+00:00"},
       "write>page": {"words": "53dc00bdefc8", "lines": {"intelligence:error-reporting/constants/routines/index-live.prompt.txt": ["17361213d22b", "a5b0133075ce"]}, "at": "2026-12-26T14:45:25+00:00"}
     }
@@ -1023,7 +1023,7 @@
       "review": {"words": "3690b311f789", "lines": {"intelligence:error-reporting/services/routines/RoutineReviewService.py": ["5ea40c7fc739", "394e77b05126"], "intelligence:error-reporting/constants/routines/routine-review.prompt.txt": ["30a200e5e457", "92b7fbeb8915"]}, "at": "2026-12-26T15:15:20+00:00"},
       "run": {"words": "8016c845f31f", "lines": {"intelligence:error-reporting/services/routines/RoutineSharedHoldService.py": ["190e28f6381a"], "intelligence:error-reporting/services/routines/RoutineRunService.py": ["4634717703f7", "19a738137f5b", "25b9cb467e50", "221c350c24c4"]}, "at": "2026-12-26T15:15:20+00:00"},
       "run>open": {"words": "4512afcf1a3f", "lines": {"intelligence:error-reporting/services/routines/RoutineRunService.py": ["70573d670eed", "040c71340139"]}, "at": "2026-12-26T14:45:26+00:00"},
-      "rw": {"words": "6ddaf196733d", "lines": {"~/.claude/scheduled-tasks/routine-watch/SKILL.md": ["c94da2e265b2", "dcaf9399093e", "139eb6e93799"], "intelligence:error-reporting/constants/routines/offbox.json": ["b07aaf74aedb"]}, "at": "2026-12-31T05:50:11+00:00", "new": true},
+      "rw": {"words": "3b39e26f1142", "lines": {"~/.claude/scheduled-tasks/routine-watch/SKILL.md": ["c94da2e265b2", "dcaf9399093e"], "intelligence:error-reporting/constants/routines/offbox.json": ["b07aaf74aedb"]}, "at": "2026-12-31T17:40:50+00:00", "new": true},
       "rw>dog": {"words": "45ce12d4d5ab", "lines": {"~/.claude/scheduled-tasks/routine-watch/SKILL.md": ["c94da2e265b2", "245e5e3422b8", "4c44e30b1581", "00eb46ea3ed1"]}, "at": "2026-12-26T14:45:26+00:00"},
       "rw>offbox": {"words": "4513342dc1d1", "lines": {"~/.claude/scheduled-tasks/routine-watch/SKILL.md": ["6f7c66986617"], "intelligence:error-reporting/services/routines/RoutineNoteService.py": ["6c8b457ae277"], "intelligence:error-reporting/services/routines/RoutineOffboxWatchService.py": ["a3461fd32848"]}, "at": "2026-12-26T14:45:26+00:00"},
       "sweep": {"words": "21e81ad97802", "lines": {"pi:crontab repair-sweep": ["84d9bce0a0cc"], "intelligence:error-reporting/services/routines/routine-repair-sweep.sh": ["381a6457db41"], "intelligence:error-reporting/services/routines/RoutineDeliverRepairQueueService.py": ["ee0b0a7b7ff6"], "intelligence:error-reporting/services/routines/RoutineDeliverRepairReportService.py": ["f322aa512801"]}, "at": "2026-12-26T14:45:26+00:00"},
@@ -1031,7 +1031,7 @@
     }
   },
   "routine-usage": {
-    "read": {"shape": "7b555b07d7c4", "times": 2, "at": "2026-12-30T05:36:35+00:00"},
+    "read": {"shape": "64e8242535d4", "times": 1, "at": "2026-12-31T17:41:07+00:00"},
     "claims": {
       "count": {"words": "438f923e6c92", "lines": {"pi:crontab usage-count": ["b3b91825860e"], "intelligence:error-reporting/services/usage/UsageCountScanService.py": ["7a40205f8506", "30a536de28c4"], "intelligence:error-reporting/services/usage/UsageCountService.py": ["2a35901e3bb6"]}, "at": "2026-12-26T14:45:26+00:00"},
       "count>fail": {"words": "c5679db76d0d", "lines": {"intelligence:error-reporting/services/usage/UsageCountService.py": ["08051356143c", "aed666f54b8c"], "pi:crontab usage-count": ["b3b91825860e"]}, "at": "2026-12-26T14:45:26+00:00"},
@@ -1438,12 +1438,12 @@
       "moves>wrong": {"words": "87a75055e840", "lines": {"sunday:devices/services/presences/PresenceService.py": ["9d9e39ba81d0", "c3ded4615484", "a4494f6b418c"]}, "at": "2026-12-26T14:45:36+00:00"},
       "point": {"words": "7d40fb1dbf78", "lines": {"sunday:devices/services/presences/HouseStateService.py": ["12c51c6229f7"], "sunday:devices/services/presences/PresenceService.py": ["1eaa6c2e4294", "8f3f8faa1052"]}, "at": "2026-12-31T05:50:12+00:00"},
       "point>wrong>set": {"words": "09fdf0370b7e", "lines": {"sunday:devices/services/presences/PresenceService.py": ["38619c40f7b1", "8f3f8faa1052", "404d969cff5c"]}, "at": "2026-12-26T14:45:36+00:00"},
-      "read": {"words": "fd3b3bf71f03", "lines": {"sunday:devices/services/presences/PresenceService.py": ["7a098edba071", "7d90487f95c1", "6dd2f90483c1", "ac3e30db8277"]}, "at": "2026-12-31T05:33:57+00:00", "new": true},
+      "read": {"words": "fd3b3bf71f03", "lines": {"sunday:devices/services/presences/PresenceService.py": ["7a098edba071", "ac3e30db8277", "6dd2f90483c1", "7d90487f95c1"]}, "at": "2026-12-31T17:40:52+00:00"},
       "read>wrong": {"words": "8fd8da1ca247", "lines": {"sunday:devices/services/presences/PresenceService.py": ["6dd2f90483c1", "953516e05f88", "9d9e39ba81d0"]}, "at": "2026-12-31T05:50:12+00:00"},
       "retry": {"words": "17e0340238cc", "lines": {"sunday:devices/services/thermostats/SensiService.py": ["f72aa368bc14"], "sunday:devices/services/presences/PresenceService.py": ["dc63f42dc77c", "d7ee6a6cce4c", "15600a80939c", "a7369c412e20"]}, "at": "2026-12-26T14:45:35+00:00"},
       "retry>set": {"words": "5e5245c528d3", "lines": {"sunday:devices/services/presences/PresenceService.py": ["d7ee6a6cce4c", "f29d4821a300", "ec4f7f3898f0"]}, "at": "2026-12-26T14:45:36+00:00"},
       "set": {"words": "0a277c31ce01", "lines": {"sunday:devices/services/presences/PresenceService.py": ["d511f6e9ddbb"], "sunday:devices/services/thermostats/SensiService.py": ["d493db2ac667", "a38be15b3a29"]}, "at": "2026-12-26T14:45:35+00:00"},
-      "trip": {"words": "8c5c4c3edccd", "lines": {"sunday:devices/services/presences/HouseStateService.py": ["a17c643a4fc2", "08774ba31104"]}, "at": "2026-12-31T05:33:58+00:00"},
+      "trip": {"words": "e75924db0388", "lines": {"sunday:devices/services/presences/HouseStateService.py": ["a17c643a4fc2", "08774ba31104", "efd959dfcfff", "b4802549c695"]}, "at": "2026-12-31T17:40:52+00:00", "new": true},
       "trip>moves>wrong": {"words": "09fdf0370b7e", "lines": {"sunday:devices/services/presences/HouseStateService.py": ["e25a30ab2b07", "9a22c857d224"]}, "at": "2026-12-31T05:33:58+00:00"},
       "watch": {"words": "39a9db06854a", "lines": {"pi:crontab sunday-device-check": ["c1ddf9b0d4df"], "sunday:ops/services/device_checks/PiCheckService.py": ["f274445ec0dd"], "sunday:ops/sunday-device-check.py": ["cdab3e9235ac"], "sunday:devices/services/presences/PresenceService.py": ["412731d233b7"]}, "at": "2026-12-26T15:16:43+00:00"},
       "watch>wrong": {"words": "5070a0e27407", "lines": {"sunday:devices/services/presences/PresenceService.py": ["15600a80939c", "a7369c412e20"], "sunday:ops/sunday-device-check.py": ["a0c8e63adb01"]}, "at": "2026-12-26T14:45:36+00:00"},
@@ -1600,20 +1600,20 @@
   "tiretracker-trial-warnings": {
     "read": {"shape": "55cf98aa21a5", "times": 2, "at": "2026-12-30T05:36:49+00:00"},
     "claims": {
-      "clock": {"words": "4eba134ec06d", "lines": {"TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["ab3f1d8b2405", "8b63ce4654bc"]}, "at": "2026-12-26T14:45:39+00:00"},
-      "clock>due": {"words": "87a75055e840", "lines": {"TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["8b63ce4654bc", "d4f29dc96cf8"]}, "at": "2026-12-26T14:45:39+00:00"},
-      "due": {"words": "e4e2809e0172", "lines": {"TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["8b63ce4654bc"], "TaylorURL/tiretracker:vercel.json": ["774b2f7c5c56"]}, "at": "2026-12-26T15:15:38+00:00"},
+      "clock": {"words": "4eba134ec06d", "lines": {"TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["208c5994f749", "ab3f1d8b2405", "720be4fe8c53"]}, "at": "2026-12-31T17:40:48+00:00"},
+      "clock>due": {"words": "87a75055e840", "lines": {"TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["720be4fe8c53", "d4f29dc96cf8"]}, "at": "2026-12-31T17:40:48+00:00"},
+      "due": {"words": "e4e2809e0172", "lines": {"TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["720be4fe8c53", "d4f29dc96cf8", "32838d5a2e97"], "TaylorURL/tiretracker:vercel.json": ["774b2f7c5c56"]}, "at": "2026-12-31T17:40:48+00:00"},
       "due>mail": {"words": "b7d88ce3a45e", "lines": {"TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["e83736829620", "5ff87ec2c3fe"]}, "at": "2026-12-26T14:45:39+00:00"},
       "mail": {"words": "f0e7d5c4163f", "lines": {"TaylorURL/tiretracker:vercel.json": ["774b2f7c5c56"], "TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["23f383936a75", "3ecf525e18ed", "5ff87ec2c3fe"]}, "at": "2026-12-27T18:23:40+00:00"},
       "mail>record": {"words": "55ebe327996a", "lines": {"TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["00589eb11e2e"], "TaylorURL/tiretracker:src/services/CronRunService.js": ["f2b4a8e045b9"]}, "at": "2026-12-26T15:15:38+00:00"},
       "mail>warned": {"words": "7c61eafff3bf", "lines": {"TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["5ff87ec2c3fe"]}, "at": "2026-12-26T14:45:39+00:00"},
       "record": {"words": "73f6d70321cc", "lines": {"TaylorURL/tiretracker:src/services/CronRunService.js": ["f2b4a8e045b9"], "intelligence:error-reporting/services/jobs/JobWatchVercelService.py": ["acddf782da69", "12993216a2cf"], "intelligence:error-reporting/constants/jobs/jobs.json": ["f91a523aea65"]}, "at": "2026-12-26T15:15:38+00:00"},
-      "rejected": {"words": "ab97585a3675", "lines": {"TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["7057a67283db", "9d61b03269b5"], "intelligence:error-reporting/constants/jobs/jobs.json": ["acb7ed947c70"]}, "at": "2026-12-26T15:15:38+00:00"},
+      "rejected": {"words": "ab97585a3675", "lines": {"TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["7057a67283db", "857f971ec53b"], "intelligence:error-reporting/constants/jobs/jobs.json": ["acb7ed947c70"]}, "at": "2026-12-31T17:40:48+00:00"},
       "rejected>mail": {"words": "ac76288d7615", "lines": {"TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["5ff87ec2c3fe", "7057a67283db"]}, "at": "2026-12-26T14:45:39+00:00"},
-      "skipped": {"words": "031c643bbf6a", "lines": {"TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["08e959a379c3", "73571a7a521e", "4e74b229b75c", "857f971ec53b"]}, "at": "2026-12-31T05:34:09+00:00", "new": true},
+      "skipped": {"words": "031c643bbf6a", "lines": {"TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["0bac5f36763c", "4e74b229b75c", "857f971ec53b"], "intelligence:error-reporting/constants/jobs/jobs.json": ["acb7ed947c70"]}, "at": "2026-12-31T17:40:48+00:00"},
       "skipped>due": {"words": "ac76288d7615", "lines": {"TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["9bc56dbf9c72", "0bac5f36763c"]}, "at": "2026-12-26T15:15:38+00:00"},
-      "truth": {"words": "1647861f2027", "lines": {"TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["ab3f1d8b2405", "8b63ce4654bc", "511f8653663d", "ae36cddc431a"]}, "at": "2026-12-26T14:45:39+00:00"},
-      "truth>mail": {"words": "5ca6447370ae", "lines": {"TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["ab3f1d8b2405", "8b63ce4654bc"]}, "at": "2026-12-26T14:45:39+00:00"},
+      "truth": {"words": "1647861f2027", "lines": {"TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["ab3f1d8b2405"], "TaylorURL/tiretracker:src/utils/TrialUtility.js": ["b300221e5642"]}, "at": "2026-12-31T17:40:48+00:00"},
+      "truth>mail": {"words": "5ca6447370ae", "lines": {"TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["ab3f1d8b2405", "720be4fe8c53"]}, "at": "2026-12-31T17:40:48+00:00"},
       "warned": {"words": "6f4d08321fc3", "lines": {"TaylorURL/tiretracker:src/app/api/cron/trial-emails/route.js": ["5ff87ec2c3fe"], "TaylorURL/tiretracker:src/services/EmailService.js": ["74d9f44f04c5"]}, "at": "2026-12-26T15:15:38+00:00"}
     }
   },
