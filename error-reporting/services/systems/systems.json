@@ -4764,7 +4764,7 @@
       "goal": "Keep every preview picture in the taylorurl.com portfolio showing what the client's live site looks like today.",
       "stock": "A stale preview is a portfolio picture on taylorurl.com that no longer matches the client's live site. The system wants none.",
       "keep": "low",
-      "files": ["TaylorURL/taylorurl-com:.github/workflows/portfolio-captures.yml", "TaylorURL/taylorurl-com:scripts/portfolio/capture-portfolio.js", "TaylorURL/taylorurl-com:scripts/portfolio/audit-portfolio.js", "TaylorURL/taylorurl-com:scripts/portfolio/portfolio-sites.json", "TaylorURL/taylorurl-com:src/constants/portfolio/PortfolioConstants.js", "TaylorURL/taylorurl-com:scripts/portfolio/PhotographService.js", "Job Watch's code and its lines in jobs.json for Portfolio Captures"],
+      "files": ["TaylorURL/taylorurl-com:.github/workflows/portfolio-captures.yml", "TaylorURL/taylorurl-com:scripts/portfolio/PortfolioCaptureService.js", "TaylorURL/taylorurl-com:scripts/portfolio/PortfolioAuditService.js", "TaylorURL/taylorurl-com:scripts/portfolio/portfolio-sites.json", "TaylorURL/taylorurl-com:src/constants/portfolio/PortfolioConstants.js", "TaylorURL/taylorurl-com:scripts/portfolio/PhotographService.js", "Job Watch's code and its lines in jobs.json for Portfolio Captures"],
       "checked": "2026-12-29",
       "now": {
         "nodes": [
@@ -5322,7 +5322,7 @@
       "goal": "Find every trading setup the market shows for Root & Rise, publish it to the record and call it out, with no browser tab open.",
       "stock": "An uncalled setup is one the market shows that Root & Rise has not yet published and announced. The system wants none.",
       "keep": "low",
-      "files": ["TaylorURL/rootriseholdings-com:vercel.json", "TaylorURL/rootriseholdings-com:api/sweep.js", "TaylorURL/rootriseholdings-com:lib/services/signals/SweepRunService.js", "TaylorURL/rootriseholdings-com:lib/services/notifications/AnnounceService.js", "TaylorURL/rootriseholdings-com:src/utils/signals/SignalEngineUtility.js", "Job Watch's code and its lines in jobs.json for Root & Rise Market Sweep"],
+      "files": ["TaylorURL/rootriseholdings-com:vercel.json", "TaylorURL/rootriseholdings-com:api/sweep.js", "TaylorURL/rootriseholdings-com:lib/services/signals/SweepRunService.js", "TaylorURL/rootriseholdings-com:lib/services/notifications/AnnounceService.js", "TaylorURL/rootriseholdings-com:src/services/signals/SignalEngineService.js", "Job Watch's code and its lines in jobs.json for Root & Rise Market Sweep"],
       "checked": "2026-12-29",
       "now": {
         "nodes": [
