@@ -125,14 +125,13 @@
       "on": "2026-12-26"
     },
     "lessons:error-reporting/constants/errors/lessons.txt": {
-      "seen": "758c89ba80cd",
+      "seen": "856bed18169f",
       "answer": "keep",
       "why": "Four groups here still repeat each other, and a ticket lists how to join them. The nightly review added to this file again last night, and that change has no verdict yet, so it may not be edited now. The other pairs only share a subject.",
       "read": [
-        "error-reporting/constants/errors/lessons.txt",
-        "error-reporting/services/routines/RoutineReviewVerdictService.py"
+        "error-reporting/constants/errors/lessons.txt"
       ],
-      "on": "2026-12-31"
+      "on": "2027-01-01"
     },
     "size:error-tickets": {
       "seen": "4b227777d4dd",
@@ -154,6 +153,15 @@
         "sunday:server/VoiceServer.py"
       ],
       "on": "2026-12-29"
+    },
+    "lessons:.skills/conventions/lessons.txt": {
+      "seen": "9c49c2d069e9",
+      "answer": "keep",
+      "why": "One is about logging a file as read when nobody opened it. The other is about starting a second agent without permission checks. Both end in a refused call, but each asks for something else.",
+      "read": [
+        ".skills/conventions/lessons.txt"
+      ],
+      "on": "2027-01-01"
     }
   },
   "changes": {
@@ -174,7 +182,17 @@
       "undo": "On the Pi, put back the two schedule lines that crontab.pi held before this change and take out result-reading. Rename the folder owner-corrections back to systems-judge. On the Mac mini, run install without chart-review and streamlining.",
       "began": "2026-12-25",
       "until": "2027-01-01",
-      "state": "proving"
+      "state": "held",
+      "saw": [
+        "A second reader compared 35 changed boxes on December 31, and every chart was read on December 29 or later, apart from two. Since December 26 the whole set is read every three days, by the owner's choice.",
+        "The second reader last ruled on December 31. The loops still waiting have had no real event to prove them.",
+        "Each hint was answered at the next daily run.",
+        "The result reading ran at 6 AM and 6 PM every day, 10 or 11 results each time, and its verdicts are in Job Watch.",
+        "The code for both limits is in the check, and no loop has reached either one yet.",
+        "The hourly look on the Mac mini's timer ran all week and read ok today. Index Sync has not stopped since.",
+        "Tried in a spare copy: dating a chart and changing the review's rules in one change is refused."
+      ],
+      "ended": "2027-01-01"
     },
     "loop-builder-to-systemizer": {
       "systems": [
@@ -209,7 +227,15 @@
       "undo": "Revert the pull request and run the Pi's file installer. Then take any client this check added wrongly off the client list. A copy of the list from before each run is in the client work backups on the Pi.",
       "began": "2026-12-25",
       "until": "2027-01-01",
-      "state": "proving"
+      "state": "held",
+      "saw": [
+        "All seven runs from December 25 to 31 ended ok at 6 AM, and each left its PDF. The newest is one page.",
+        "From December 26 to 31 no request went missing from the list, and all 140 that are done have proof.",
+        "Every run read the texts from the Mac mini. The code matches them by phone number or email only.",
+        "The client list was the same in every daily copy from December 25 to 31, and in the list as it is now.",
+        "No source or turn failed and no run missed the Mac mini, so the rerun had no reason to start. It looked every 15 minutes, and its code still ends a failure in an attention line."
+      ],
+      "ended": "2027-01-01"
     },
     "unseen-look-faults": {
       "systems": [
