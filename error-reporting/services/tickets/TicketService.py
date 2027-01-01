@@ -22,7 +22,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qsl, unquote, urlencode
 from urllib.request import Request, urlopen
 
-from TicketRecheckService import undated
+from TicketRecheckService import undated, use_since
 
 CONFIG_PATH = os.environ.get("TICKETS_CONFIG") or os.path.expanduser("~/.config/owner/tickets.json")
 LINK = "tickets/issues/%d"
@@ -211,34 +211,10 @@ def change(number, values):
 
 CORRECTION, SETTLE_HOURS = "Owner correction:", 24
 CAME_BACK = "Came back:"
-# What the Daily Read has ruled on. Only a message in it counts as use, so a chat nobody read proves nothing.
-RULED = os.environ.get("CORRECTIONS_STATE") or os.path.expanduser("~/owner-corrections/corrections.jsonl")
-# A fix is proved over as many of the owner's messages as it used to take him to say the thing three times. Hearing it
-# zero times in that many is then no accident. The cap keeps a thing he said once from waiting for months.
-TIMES_OVER, MOST_MESSAGES = 3, 500
 
 
 class TooLittleUse(TicketError):
     """The fix has not been said again, but too little was said since to show that it holds."""
-
-
-def used(number, since):
-    """(the owner's messages ruled on since a fix, how many its proof needs)."""
-    try:
-        with open(RULED, encoding="utf-8") as handle:
-            rows = [json.loads(line) for line in handle if line.strip()]
-    except (OSError, ValueError) as error:
-        raise TicketError("#%s: what the owner said since the fix could not be read: %s" % (number, error)) from None
-    start = datetime.datetime.fromisoformat(since.replace("Z", "+00:00"))
-    before, after = [], []
-    for row in rows:
-        said = datetime.datetime.fromisoformat(row["at"].replace("Z", "+00:00"))
-        (after if said > start else before).append(row)
-    if any(row.get("ticket") == int(number) for row in after):
-        raise TicketError("#%s: the owner said it again after its last fix, by the Daily Read's own ruling. Build a "
-                          "stronger kind of fix and wait again" % number)
-    times = sum(row.get("ticket") == int(number) for row in before)
-    return len(after), min(MOST_MESSAGES, -(-TIMES_OVER * len(before) // times)) if times else MOST_MESSAGES
 
 
 def settled(number):
@@ -257,7 +233,13 @@ def settled(number):
     if age < SETTLE_HOURS * 3600:
         raise TicketError("#%s: its newest `Waits for its proof:` is %.1f hours old; it closes once %d hours of use "
                           "pass with no `Came back:`" % (number, age / 3600, SETTLE_HOURS))
-    read, needed = used(number, since)
+    try:
+        read, needed, again = use_since(number, since)
+    except (OSError, ValueError) as error:
+        raise TicketError("#%s: what the owner said since the fix could not be read: %s" % (number, error)) from None
+    if again:
+        raise TicketError("#%s: the owner said it again after its last fix, by the Daily Read's own ruling. Build a "
+                          "stronger kind of fix and wait again" % number)
     if read < needed:
         raise TooLittleUse("#%s: %d of the owner's messages have been read since its last fix, and its proof takes %d "
                            "with no repeat" % (number, read, needed))

@@ -27,6 +27,12 @@ CONCLUDED = re.compile(r"^(?:#+ *)?[*_]*Links:?[*_]*:?\s*$|\AProved:", re.M)
 # A turn that ran out of time leaves the ticket waiting, so this conclusion finishes nothing.
 OUT_OF_TIME = re.compile(r"\W*out of clock\b", re.I)
 PARKED = {"auto-report", "tooling"}
+# What the daily read of the owner's messages has ruled on. Only a message in it counts as use, so a chat nobody read
+# proves nothing.
+RULED = os.environ.get("CORRECTIONS_STATE") or os.path.expanduser("~/owner-corrections/corrections.jsonl")
+# A fix is proved over as many messages as it used to take to hear the same thing three times, so that hearing it zero
+# times is no accident. The cap keeps a thing said once from waiting for months.
+TIMES_OVER, MOST_MESSAGES = 3, 500
 # Each of these waits by a rule of its own.
 ELSEWHERE = {"stalled", "handed-off", "exhausted"}
 
@@ -84,6 +90,18 @@ def undated(body):
             "in UTC, later than now and at most %d days out. When nobody can know, name the day a look is worth a turn. "
             "The comment was not posted" % (WAITS, (now + datetime.timedelta(days=1)).strftime("%Y-%m-%dT%H:%MZ"),
                                            CHECK_BACK_DAYS))
+
+
+def use_since(number, since):
+    """(the messages ruled on since a correction's fix, how many its proof needs, whether one of them said it again)."""
+    with open(RULED, encoding="utf-8") as handle:
+        rows = [json.loads(line) for line in handle if line.strip()]
+    before, after = [], []
+    for row in rows:
+        (after if moment(row["at"]) > moment(since) else before).append(row.get("ticket") == int(number))
+    times = sum(before)
+    needed = min(MOST_MESSAGES, -(-TIMES_OVER * len(before) // times)) if times else MOST_MESSAGES
+    return len(after), needed, any(after)
 
 
 def due(tickets, at):

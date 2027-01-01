@@ -139,7 +139,7 @@ def collect(folder):
         for row in rows:
             row["id"], row["machine"] = ident(row), label
             if row["id"] not in seen:
-                # A copy that came with the reply he was answering is the one worth ruling on.
+                # A copy that came with the reply it answers is the one worth ruling on.
                 if row["id"] not in found or (row["before"] and not found[row["id"]]["before"]):
                     found[row["id"]] = row
     batch = sorted(found.values(), key=lambda r: r["at"])[:BATCH]
