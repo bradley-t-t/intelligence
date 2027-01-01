@@ -28,17 +28,37 @@ def answer_seconds(first, answer, by, waited):
 # of the question to the answer, and for a streamed answer the seconds to its first sound (a waiting line or the
 # answer's first piece) after it.
 # A local probe is the gateway testing itself, not a question, so its "(local probe)" keeps it out.
-PHONE_TIMED = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\S*  (?:stream|phone) .* -> (\w+)\S* in ([\d.]+)s"
+PHONE_TIMED = re.compile(r"^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\S*  (?:stream|phone) (.*) -> (\w+)\S* in ([\d.]+)s"
                          r"(?:,(?: \d+ piece\(s\), first sound in ([\d.]+)s)?|$)",
                          re.M)
+# An answer not in after some seconds is given to the phone as a line saying it will follow, and the gateway's clock
+# stops there. The voice server logs that line and, later, the answer itself, so the two give its real time.
+PHONE_LATE = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d),(\d+) INFO phone: (.*?)"
+                        r"(?: still being answered after (\d+) s: said late | -> )", re.M)
+LATE_LINE_S = 30        # the gateway logs such a turn this soon after the line, once it is voiced
 # The gateway answers through the agent (claude) or a truck command; both are lookups and commands.
 PHONE_LOOKUPS = ("claude", "agent", "truck", "code")
+
+
+def late_answers(path, since):
+    """The iPhone questions answered after a line saying the answer would follow: (question, when that line was
+    given, seconds from the question to the answer itself)."""
+    lines = []
+    for at, ms, heard, after in PHONE_LATE.findall(log_since(path, since).decode("utf-8", "replace")):
+        when = datetime.datetime.strptime(at, "%Y-%m-%d %H:%M:%S") + datetime.timedelta(milliseconds=int(ms))
+        lines.append((when, heard, int(after or 0)))
+    late = []
+    for i, (when, heard, after) in enumerate(lines):
+        landed = next((w for w, h, a in lines[i + 1:] if h == heard and not a), None) if after else None
+        if landed:
+            late.append((heard, when, after + (landed - when).total_seconds()))
+    return late
 
 
 def phone_speed(conf, notes):
     """The median time from an iPhone question reaching the car gateway to the first sound the phone gets back,
     over `phone_window_hours`, held to the same limits as the house: `goal_seconds` for an answer known at once,
-    and for a lookup or command `lookup_goal_seconds` to the answer and `waiting_goal_seconds` to its first sound."""
+    and for a lookup or command `lookup_goal_seconds` to the answer itself, sent late or not, and `waiting_goal_seconds` to its first sound."""
     # The voice server's stopwatch times only the house speakers and the Mac, so without this a phone or
     # truck answer can take many times the goal with no ticket.
     path = os.path.expanduser(conf["phone_log"])
@@ -49,8 +69,16 @@ def phone_speed(conf, notes):
             text = handle.read().decode("utf-8", "replace")
     except OSError as error:
         raise Unreadable("the car gateway's log: %s" % error)
-    timed = [(how, float(sec), float(first or sec)) for at, how, sec, first in PHONE_TIMED.findall(text)
-             if datetime.datetime.strptime(at, "%Y-%m-%dT%H:%M:%S") >= cutoff and how != "overheard"]
+    late, followed, timed = late_answers(os.path.expanduser(conf["log"]), cutoff), 0, []
+    for at, heard, how, sec, first in PHONE_TIMED.findall(text):
+        at = datetime.datetime.strptime(at, "%Y-%m-%dT%H:%M:%S")
+        if at < cutoff or how == "overheard":
+            continue
+        real = next((s for h, when, s in late if h == heard and -1 <= (at - when).total_seconds() <= LATE_LINE_S), None)
+        followed += real is not None
+        timed.append((how, max(float(sec), real or 0), float(first or sec)))
+    if followed:
+        notes.append("phone speed: %d answers came after a line saying they would follow" % followed)
     rows = [(how, sec) for how, sec, _ in timed]
     window, goal = conf["phone_window_hours"], conf["goal_seconds"]
     lookup_goal = conf.get("lookup_goal_seconds", goal)
@@ -77,6 +105,9 @@ def phone_speed(conf, notes):
                         min(times), max(times)))
     if not missed:
         return []
+    if followed:
+        facts.append("%d of the %d answers came after a line saying they would follow, and are timed to the answer itself."
+                     % (followed, len(rows)))
     truck = sum(h == "truck" for h, _ in rows)
     if truck:
         facts.append("%d of the %d were truck commands, which wait on the truck's own service before they answer."
@@ -124,12 +155,8 @@ def judge(rows, now, conf):
         newest[0][0].strftime("%Y-%m-%d %H:%M"), conf["window_hours"], len(recent))
 
 
-def house_speed(conf, notes):
-    path = os.path.expanduser(conf["log"])
-    now = datetime.datetime.now()
-    # A quiet day has too few answers for a median, so it is judged on the newest `min_answers` answers back to
-    # `lookback_hours` instead; otherwise a slow answer on a quiet day is never judged at all.
-    reach = now - datetime.timedelta(hours=max(conf["window_hours"], conf.get("lookback_hours", 0)))
+def log_since(path, since):
+    """The end of the voice server's log, back to `since` or its start."""
     try:
         size = os.path.getsize(path)
         chunk = 4 << 20
@@ -138,11 +165,20 @@ def house_speed(conf, notes):
                 handle.seek(max(0, size - chunk))
                 text = handle.read()
             first = re.search(rb"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)", text, re.M)
-            if chunk >= size or (first and datetime.datetime.strptime(first.group(1).decode(), "%Y-%m-%d %H:%M:%S") < reach):
-                break
+            if chunk >= size or (first and datetime.datetime.strptime(first.group(1).decode(), "%Y-%m-%d %H:%M:%S") < since):
+                return text
             chunk *= 4
     except OSError as error:
         raise Unreadable("the voice server's log: %s" % error)
+
+
+def house_speed(conf, notes):
+    path = os.path.expanduser(conf["log"])
+    now = datetime.datetime.now()
+    # A quiet day has too few answers for a median, so it is judged on the newest `min_answers` answers back to
+    # `lookback_hours` instead; otherwise a slow answer on a quiet day is never judged at all.
+    reach = now - datetime.timedelta(hours=max(conf["window_hours"], conf.get("lookback_hours", 0)))
+    text = log_since(path, reach)
     timed = [(datetime.datetime.strptime(at.decode(), "%Y-%m-%d %H:%M:%S"), answer_seconds(first, answer, by, waited),
               int(first) / 1000, by in LOOKUPS) for at, first, answer, by, waited in TIMED.findall(text)]
     timed = [row for row in timed if row[0] >= reach]
