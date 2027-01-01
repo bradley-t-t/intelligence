@@ -181,6 +181,7 @@ The method's steps, and:
 The method's steps, and:
 
 - What runs a system or reads from it is a cron line, a timer, a LaunchAgent, a scheduled task, a hook, a skill, or a line in `offbox.json`, `caps.json` or `results.json`.
+- Name it under `retired` in `results.json` with why its look is gone, so Job Watch closes the ticket a failed look left open.
 - Add one line to the owner's "Removed things" memory note so it is never rebuilt by accident.
 
 ## After every edit to an entry

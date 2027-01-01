@@ -1,8 +1,9 @@
 {
-  "_comment": "What each system's result looks like to a person, and how it is looked at from outside the system. `look`, `rule`, `with` and `planted` are a script's look: `planted` is a failure the rule has to catch, or the landing check refuses the line. `read` is where the result reading looks when no script can. A private system's line is in the private folder at this path.",
+  "_comment": "What each system's result looks like to a person, and how it is looked at from outside the system. `look`, `rule`, `with` and `planted` are a script's look: `planted` is a failure the rule has to catch, or the landing check refuses the line. `read` is where the result reading looks when no script can. A private system's line is in the private folder at this path. `retired` names each system whose line was taken out while a ticket on it was open, and why, so Job Watch closes that ticket.",
   "times": 2,
   "look_hours": 26,
   "read_hours": 96,
+  "retired": {"browser-blocks": "Its work is part of SRM Reports now, which has a look of its own."},
   "results": {
     "desktop-upkeep": {"name": "Desktop Upkeep", "shows": "Whoever opens the Mac mini after hours away finds no leftover app, window or prompt on its screen.", "look": "screen", "rule": "screen", "with": {}, "planted": {"locked": false, "idle": 36000, "prompts": ["CoreLocationAgent", "CoreLocationAgent"], "windows": [{"app": "Google Chrome", "age": 64800, "cpu": 66.0, "work": true}]}},
     "routine-failure-door": {"name": "Routine Failure Door", "shows": "No routine on the Pi is sitting on a failed run a day later with nothing having put it right.", "look": "failed_runs", "rule": "none_left", "with": {"hours": 24}, "planted": ["portfolio-speed-scores has failed since 2026-12-01T09:00:00Z with no good run"]},

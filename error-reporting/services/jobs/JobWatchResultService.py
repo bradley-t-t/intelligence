@@ -79,7 +79,7 @@ def results(conf, notes):
             # A check that cannot see is no better than a wrong result, so it is raised the same way.
             judged[slug] = (one, ["nothing has been able to see this result for %d hours: %s"
                                   % (quiet, fresh[slug].get("unread", "no new reading"))])
-    done = settle(judged, conf["ticket_cap"], conf["label"])
+    done = settle(judged, conf["ticket_cap"], conf["label"], book.get("retired", {}))
     if not DRY:
         keep(STATE, fresh)
     wrong = [slug for slug, one in fresh.items() if one.get("wrong")]
