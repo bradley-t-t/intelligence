@@ -1,5 +1,6 @@
 // Sends the stand-in service every setting Syntax offers for every model, and asks Claude Code and Codex for theirs.
 import Foundation
+@testable import Syntax
 
 @main
 struct ProbeService {

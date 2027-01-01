@@ -105,11 +105,14 @@ def probe(checkout, accepted):
     source = f"{folder}/src"
     # One run at a time holds the lock, so a folder that is already there was left by one that was stopped.
     subprocess.run(["ssh", "-n", "-o", "BatchMode=yes", MINI, f"rm -rf {folder}"], timeout=120, check=False)
-    done = subprocess.run([str(BUILD), str(checkout), BUILD_ID, f"zsh {source}/provider-probe/probe.sh {source}"],
+    done = subprocess.run([str(BUILD), str(checkout), BUILD_ID, f"zsh {source}/provider-probe/probe.sh"],
                           capture_output=True, text=True, timeout=1800, stdin=subprocess.DEVNULL)
     shutil.rmtree(beside)
     lines = done.stdout.splitlines()
     errors = [line for line in lines if "error:" in line]
+    # The app itself built, so these are the probe's own, and no change to Syntax's settings can settle them.
+    if "FAILED compile" in lines:
+        raise RuntimeError(f"the probe could not be built against Syntax: {' | '.join(errors)[:400]}")
     if errors:
         return [{"text": line} for line in errors[:20]]
     if not any(line.startswith("BUILT") for line in lines):
