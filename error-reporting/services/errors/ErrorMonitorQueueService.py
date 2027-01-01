@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 HOME = os.path.expanduser("~")
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, os.pardir, "tickets")]
-from TicketRecheckService import CHECK_BACK_DAYS, RESTARTS, WAITS, due, moment, waiting_from
+from TicketRecheckService import CHECK_BACK_DAYS, RESTARTS, WAITS, due, moment, recheck_at, waiting_from
 try:
     import tickets
 except ImportError:
@@ -37,6 +37,8 @@ SITE_TURNS = 6
 # The night turn starts in these hours, Central: after the evening reviews have filed, before the morning reports.
 NIGHT_FROM, NIGHT_UNTIL = 23, 5
 DEAD_CLAIM_MINUTES = 90
+# A re-check due this long stands with new harm. The nightly review calls one missed at 72 hours, so a night is left.
+RECHECK_TURN_HOURS = 48
 # Each of these waits for somebody else.
 ELSEWHERE = {"needs-approval", "handed-off", "in-pr"}
 # With any of these a tooling ticket is already in somebody's hands, so it never goes on the list.
@@ -59,13 +61,18 @@ def reached(row):
                 or SITE_DOWN.search(row["title"]) or row["title"].startswith((UNSHIPPED, tickets.CORRECTION)))
 
 
-def rank(row):
+def rank(row, said, at):
     """The order the night turn takes tickets in, lowest first, and the longest waiting first within each. No kind of
-    new harm goes ahead of another, or a night full of one kind would keep the other waiting for as long as it came."""
+    new harm goes ahead of another, or a night full of one kind would keep the other waiting for as long as it came.
+    A re-check goes after them until it is RECHECK_TURN_HOURS late, or nights full of new harm would keep it waiting
+    the same way. `said` is the ticket's comments as (time, body), oldest first."""
     labels = set(row["labels"])
     if labels & OWNER_SAID:
         return 0
-    return 2 if "unresolved" in labels and "stalled" not in labels else 1
+    if "unresolved" not in labels or "stalled" in labels:
+        return 1
+    late = at - recheck_at(row["updated_at"], said, labels)
+    return 1 if late >= datetime.timedelta(hours=RECHECK_TURN_HOURS) else 2
 
 
 def retired():
@@ -110,9 +117,10 @@ def queue(at):
             night.append(row)
     # By the start of the wait that Job Watch measures, not the day it was opened: an old ticket sent back today would
     # otherwise go ahead of one that has waited since yesterday.
-    said = tickets.comments([row["number"] for row in night]) if night else {}
-    return site, sorted(night, key=lambda row: (rank(row), moment(waiting_from(
-        row["created_at"], [(c["created_at"], c["body"] or "") for c in said[row["number"]]]))))
+    found = tickets.comments([row["number"] for row in night]) if night else {}
+    said = {number: [(c["created_at"], c["body"] or "") for c in comments] for number, comments in found.items()}
+    return site, sorted(night, key=lambda row: (
+        rank(row, said[row["number"]], at), moment(waiting_from(row["created_at"], said[row["number"]]))))
 
 
 def started():
