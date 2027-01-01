@@ -39,7 +39,7 @@
     "claims": {
       "buy": {"words": "1aac1c85be01", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/email-offer/index.ts": ["217d377967c9"], "TaylorURL/baytowngocarts-com:supabase/functions/email-sweep/index.ts": ["d8922a92ebf1", "396260c8431b"]}, "at": "2026-12-27T18:23:43+00:00"},
       "buy>due": {"words": "87a75055e840", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/email-sweep/index.ts": ["0ca82a6d2385", "59556bbc9d4b"], "TaylorURL/baytowngocarts-com:supabase/functions/email-offer/index.ts": ["217d377967c9"]}, "at": "2026-12-27T06:29:44+00:00"},
-      "code": {"words": "dda7aaca4352", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/email-sweep/index.ts": ["d412100f6a2f", "971f7743f447"]}, "at": "2026-12-26T14:45:12+00:00"},
+      "code": {"words": "dda7aaca4352", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/email-sweep/index.ts": ["d412100f6a2f", "6b36e984aa1f", "c708acaea013"]}, "at": "2027-01-01T05:39:08+00:00"},
       "code>sweep": {"words": "4874ceaa90da", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/email-sweep/index.ts": ["d412100f6a2f"]}, "at": "2026-12-26T14:45:12+00:00"},
       "due": {"words": "639c785a7154", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/email-sweep/index.ts": ["0ca82a6d2385", "59556bbc9d4b", "79e8031bf1b3"]}, "at": "2026-12-26T14:45:12+00:00"},
       "due>page": {"words": "fc41e6ba7523", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/_shared/services/checkout/CheckoutCompleteService.ts": ["93d7c5763956", "ac1f993300c1"]}, "at": "2026-12-26T14:45:12+00:00"},
@@ -53,15 +53,15 @@
       "limits>due>signup": {"words": "09fdf0370b7e", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/email-offer/index.ts": ["0c5da2690dc5", "4852d9c5e3c1", "d7432adc7bd2"]}, "at": "2026-12-27T06:29:44+00:00"},
       "page": {"words": "304d25614ad6", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/_shared/services/checkout/CheckoutCompleteService.ts": ["714e621e8d95", "55cd9947ce9f", "ac1f993300c1"]}, "at": "2026-12-26T14:45:12+00:00"},
       "page>sent": {"words": "2170622e968a", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/_shared/services/checkout/CheckoutCompleteService.ts": ["ac1f993300c1", "f3e634ef26b5"]}, "at": "2026-12-26T14:45:12+00:00"},
-      "retry": {"words": "98a736380560", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/_shared/services/emails/MailService.ts": ["c83eb5d5fe45", "85f99f0ae2bc", "2d557a017469"]}, "at": "2026-12-26T15:15:52+00:00"},
+      "retry": {"words": "9bac33fd74a3", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/_shared/services/emails/MailService.ts": ["c83eb5d5fe45", "85f99f0ae2bc", "2d557a017469", "7f973ec1dd4d", "e92e54a0d16f", "52f49a23b11f"], "TaylorURL/baytowngocarts-com:supabase/functions/email-sweep/index.ts": ["f6bb24499030", "6f6fc289c91d"]}, "at": "2027-01-01T05:39:08+00:00", "new": true},
       "retry>sweep": {"words": "67717d6e4ba2", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/email-sweep/index.ts": ["d22c07669be4"], "TaylorURL/baytowngocarts-com:supabase/functions/_shared/services/checkout/CheckoutCompleteService.ts": ["36b7a5ceb2c0", "bdffda7d6672"]}, "at": "2026-12-27T18:23:43+00:00"},
-      "sent": {"words": "763b56bf4ba9", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/_shared/services/emails/MailService.ts": ["ec595071f001"], "TaylorURL/baytowngocarts-com:supabase/functions/email-sweep/index.ts": ["01019bbed49f"]}, "at": "2026-12-26T15:15:52+00:00"},
-      "signup": {"words": "47da7809f72f", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/email-offer/index.ts": ["ad75803c3dfd", "8d65e90f4b1f", "3bee81f59679", "d412100f6a2f"]}, "at": "2026-12-26T14:45:12+00:00"},
+      "sent": {"words": "763b56bf4ba9", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/_shared/services/emails/MailService.ts": ["c94f29b5ad22"], "TaylorURL/baytowngocarts-com:supabase/functions/email-sweep/index.ts": ["01019bbed49f"]}, "at": "2027-01-01T05:39:08+00:00"},
+      "signup": {"words": "8cfbeb133e37", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/email-offer/index.ts": ["ad75803c3dfd", "3bee81f59679", "adf0fbae3cae", "c970f8d54b2a", "90580a0ab5e1"]}, "at": "2027-01-01T05:39:08+00:00", "new": true},
       "signup>sent": {"words": "2170622e968a", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/email-offer/index.ts": ["3bee81f59679", "01019bbed49f", "818ca2d59d6b"]}, "at": "2026-12-26T14:45:12+00:00"},
       "stuck": {"words": "f354834da33a", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/_shared/services/emails/MailService.ts": ["3f903d33480d", "0dd045e0d83a", "b24bfbd48191", "da5579974523"]}, "at": "2026-12-27T08:23:38+00:00"},
       "stuck>sweep": {"words": "9f7291efc414", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/email-sweep/index.ts": ["b5f681c92677", "2f9622b3ab1a"], "TaylorURL/baytowngocarts-com:supabase/functions/_shared/services/emails/MailService.ts": ["da5579974523"]}, "at": "2026-12-27T08:23:38+00:00"},
       "sweep": {"words": "f5e3a7c7de6e", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/email-sweep/index.ts": ["585f4d7d850c", "d8922a92ebf1", "4a0b9e5671dd", "403422e321b1"]}, "at": "2026-12-26T14:45:12+00:00"},
-      "sweep>sent": {"words": "2170622e968a", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/email-sweep/index.ts": ["259271436165", "3bee81f59679", "01019bbed49f"]}, "at": "2026-12-26T14:45:12+00:00"},
+      "sweep>sent": {"words": "2170622e968a", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/email-sweep/index.ts": ["259271436165", "f6bb24499030", "6f6fc289c91d", "01019bbed49f"]}, "at": "2027-01-01T05:39:08+00:00"},
       "sweep>stuck": {"words": "cb7ee92272d2", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/_shared/services/emails/MailService.ts": ["d3c2208b76a3", "0c18be89b674", "7476bf5f4c04"]}, "at": "2026-12-27T08:23:38+00:00"},
       "sweep>watch": {"words": "c5679db76d0d", "lines": {"TaylorURL/baytowngocarts-com:supabase/functions/email-sweep/index.ts": ["299261e5bdbe", "fc1bc8ac9b76"]}, "at": "2026-12-26T14:45:12+00:00"},
       "watch": {"words": "73b1b5a7008b", "lines": {"pi:crontab job-watch": ["d0d803a9004f"], "intelligence:error-reporting/services/jobs/JobWatchPgCronService.py": ["6b0c40022428", "461caf724873"], "intelligence:error-reporting/constants/jobs/jobs.json": ["33aff8399166"]}, "at": "2026-12-26T15:15:52+00:00"}
@@ -152,7 +152,7 @@
       "fallback>read": {"words": "87ad5d55b16a", "lines": {"intelligence:error-reporting/services/clients/ClientMonitorService.py": ["0e8473e316ab", "a3f600e42560"]}, "at": "2026-12-26T14:45:14+00:00"},
       "letters": {"words": "ecd28ba27d8c", "lines": {"TaylorURL/taylorurl-com:api/billing-reminders.js": ["b444f9423847", "9368c3c889c7"], "TaylorURL/taylorurl-com:lib/utils/billing/OverdueUtility.js": ["0b165cc08be1"], "the billing_left_alone and billing_letters_spent views in the TaylorURL Supabase project": ["1b9abe6adcae"]}, "at": "2026-12-26T15:19:52+00:00"},
       "letters>problems": {"words": "fdd118dcd53c", "lines": {"TaylorURL/taylorurl-com:api/billing-reminders.js": ["4d248f7c1a3b"], "intelligence:error-reporting/services/clients/ClientMonitorBillingService.py": ["52a4627ab509", "429b8de1a72c"]}, "at": "2026-12-26T15:19:52+00:00"},
-      "letters>settled": {"words": "cc6cb3cb16aa", "lines": {"TaylorURL/taylorurl-com:api/billing-reminders.js": ["6d7d749cf152", "eb7c2f3d38f6"]}, "at": "2026-12-26T14:45:14+00:00"},
+      "letters>settled": {"words": "cc6cb3cb16aa", "lines": {"TaylorURL/taylorurl-com:api/billing-reminders.js": ["6d7d749cf152", "2fcafba1a802"]}, "at": "2027-01-01T05:39:04+00:00"},
       "problems": {"words": "eabbd8343b9b", "lines": {"intelligence:error-reporting/services/clients/ClientMonitorBillingService.py": ["bfa609e719f1"], "intelligence:error-reporting/services/clients/ClientMonitorService.py": ["73f66bfcf301"]}, "at": "2026-12-26T14:45:13+00:00"},
       "problems>settled": {"words": "a01851505ff5", "lines": {"intelligence:error-reporting/services/clients/ClientMonitorService.py": ["3358409663e2", "eadb6b86108e"]}, "at": "2026-12-26T14:45:14+00:00"},
       "problems>silent": {"words": "76ac2a3da081", "lines": {"intelligence:error-reporting/services/clients/ClientMonitorService.py": ["042ea1c17074", "f39518a0cef7"]}, "at": "2026-12-26T14:45:14+00:00"},
@@ -223,14 +223,14 @@
       "age>stale": {"words": "87a75055e840", "lines": {"TaylorURL/taylorurl-com:supabase/functions/site-speed-refresh/index.ts": ["6e8070e06b60"]}, "at": "2026-12-26T14:45:15+00:00"},
       "blank": {"words": "3f494cf3f123", "lines": {"TaylorURL/taylorurl-com:supabase/functions/site-speed-refresh/index.ts": ["1e6f3f0a2e8b", "2514660f9109", "ba19662dbed4"]}, "at": "2026-12-26T14:45:15+00:00"},
       "blank>refresh>fresh": {"words": "09fdf0370b7e", "lines": {"TaylorURL/taylorurl-com:supabase/functions/site-speed-refresh/index.ts": ["1e6f3f0a2e8b", "2514660f9109", "4c3d21ce6f1b"]}, "at": "2026-12-26T14:45:15+00:00"},
-      "fresh": {"words": "b110362a7c31", "lines": {"TaylorURL/taylorurl-com:supabase/functions/site-speed-refresh/index.ts": ["4c3d21ce6f1b", "fa703e1b454f", "955b116872b7", "1fdee315ba09"]}, "at": "2026-12-26T14:45:15+00:00"},
-      "refresh": {"words": "31e67183e028", "lines": {"TaylorURL/taylorurl-com:supabase/functions/site-speed-refresh/index.ts": ["4b544cf21eb0", "dbeda19a9d84", "00cac2fd5e55", "fe4e736735db"]}, "at": "2026-12-26T14:45:15+00:00"},
+      "fresh": {"words": "b110362a7c31", "lines": {"TaylorURL/taylorurl-com:supabase/functions/site-speed-refresh/index.ts": ["4c3d21ce6f1b", "fa703e1b454f", "955b116872b7", "426d272eda7d"]}, "at": "2027-01-01T05:39:07+00:00"},
+      "refresh": {"words": "31e67183e028", "lines": {"TaylorURL/taylorurl-com:supabase/functions/site-speed-refresh/index.ts": ["426d272eda7d", "dbeda19a9d84", "fe4e736735db", "4c0394b30eb5"]}, "at": "2027-01-01T05:39:07+00:00"},
       "refresh>fresh": {"words": "2b6847bb8328", "lines": {"TaylorURL/taylorurl-com:supabase/functions/site-speed-refresh/index.ts": ["4c3d21ce6f1b", "0664aa77ad85"]}, "at": "2026-12-26T14:45:15+00:00"},
-      "refresh>watch": {"words": "c5679db76d0d", "lines": {"TaylorURL/taylorurl-com:supabase/functions/site-speed-refresh/index.ts": ["428647a2e81b", "40bb5ae342db"]}, "at": "2026-12-26T14:45:15+00:00"},
+      "refresh>watch": {"words": "c5679db76d0d", "lines": {"TaylorURL/taylorurl-com:supabase/functions/site-speed-refresh/index.ts": ["428647a2e81b", "c3f057d7c3c4"]}, "at": "2027-01-01T05:39:07+00:00"},
       "stale": {"words": "58663fa9df27", "lines": {"TaylorURL/taylorurl-com:supabase/functions/site-speed-refresh/index.ts": ["2f4a05aa41fb", "6e8070e06b60"]}, "at": "2026-12-26T14:45:15+00:00"},
       "stale>refresh": {"words": "8e96cf90d082", "lines": {"TaylorURL/taylorurl-com:supabase/functions/site-speed-refresh/index.ts": ["fe4e736735db", "027c92f5e9e7"]}, "at": "2026-12-26T14:45:15+00:00"},
-      "unmeasured": {"words": "30a5f64a93cb", "lines": {"TaylorURL/taylorurl-com:supabase/functions/site-speed-refresh/index.ts": ["4f518f58a957", "6e8070e06b60", "477eadef2e86", "7208f0c1816c", "e1c908679734"]}, "at": "2026-12-26T14:45:15+00:00"},
-      "unmeasured>watch": {"words": "6761376c53a8", "lines": {"TaylorURL/taylorurl-com:supabase/functions/site-speed-refresh/index.ts": ["8ded60792c0e", "490fbfb70d5f", "477eadef2e86", "40bb5ae342db"]}, "at": "2026-12-26T14:45:15+00:00"},
+      "unmeasured": {"words": "30a5f64a93cb", "lines": {"TaylorURL/taylorurl-com:supabase/functions/site-speed-refresh/index.ts": ["4f518f58a957", "6e8070e06b60", "477eadef2e86", "c498ef8f7200"]}, "at": "2027-01-01T05:39:07+00:00"},
+      "unmeasured>watch": {"words": "6761376c53a8", "lines": {"TaylorURL/taylorurl-com:supabase/functions/site-speed-refresh/index.ts": ["8ded60792c0e", "490fbfb70d5f", "477eadef2e86"]}, "at": "2027-01-01T05:39:07+00:00"},
       "watch": {"words": "73b1b5a7008b", "lines": {"pi:crontab job-watch": ["d0d803a9004f"], "intelligence:error-reporting/services/jobs/JobWatchPgCronService.py": ["6b0c40022428", "461caf724873"], "intelligence:error-reporting/constants/jobs/jobs.json": ["7c754b256b5c", "33aff8399166"]}, "at": "2026-12-26T15:19:55+00:00"}
     }
   },
@@ -290,7 +290,7 @@
       "turn": {"words": "c1dd21fe5ab6", "lines": {"pi:crontab design-upkeep": ["dda70ecdb49e"], "sunday:tools/constants/designs/DesignUpkeepPrompt.txt": ["fdd6e60513f1", "677b9d521246"], "sunday:ops/design-upkeep-run.sh": ["dbc69a789aec"]}, "at": "2026-12-26T14:45:16+00:00"},
       "turn>door": {"words": "c5679db76d0d", "lines": {"sunday:ops/design-upkeep-run.sh": ["300f4373d26e", "52538033b94e"]}, "at": "2026-12-26T14:45:16+00:00"},
       "turn>main": {"words": "11f1d0c48020", "lines": {"sunday:ops/design-upkeep-run.sh": ["a12451c695f4", "c2a38b7bf7e2"]}, "at": "2026-12-26T14:45:16+00:00"},
-      "unseen": {"words": "096e31888c14", "lines": {"sunday:ops/design-upkeep-run.sh": ["62ee8659d6cf", "26e853502542", "27a21b4db5d5", "bbbba6c4ea91"]}, "at": "2026-12-31T17:40:49+00:00", "new": true},
+      "unseen": {"words": "096e31888c14", "lines": {"sunday:ops/design-upkeep-run.sh": ["62ee8659d6cf", "26e853502542", "27a21b4db5d5", "bbbba6c4ea91"]}, "at": "2027-01-01T05:39:03+00:00"},
       "unseen>stop": {"words": "083746aa2f2c", "lines": {"sunday:ops/design-upkeep-run.sh": ["ccfe2dd01e2d", "62ee8659d6cf"]}, "at": "2026-12-31T17:40:49+00:00"},
       "work": {"words": "ee2910d6d2cc", "lines": {"pi:~/routine-logs/design-upkeep-history.log": ["ec2ddbb566cf", "563de875c409"]}, "at": "2026-12-26T14:45:16+00:00"},
       "work>rough": {"words": "87a75055e840", "lines": {"sunday:ops/design-upkeep-run.sh": ["e00b9d8b8d1b"], "sunday:tools/constants/designs/DesignUpkeepPrompt.txt": ["677b9d521246"]}, "at": "2026-12-26T15:20:15+00:00"}
@@ -599,7 +599,7 @@
     "claims": {
       "agent": {"words": "64a415fc1b97", "lines": {"sunday:site/LiveChatServer.py": ["7396e5d2985c", "4bcbebbf3312", "d577abc63dd2", "5f6b0968bbf9"]}, "at": "2026-12-26T14:45:20+00:00"},
       "agent>answered": {"words": "ec14cb9d23fe", "lines": {"sunday:site/LiveChatServer.py": ["97c686bd1520"], "TaylorURL/taylorurl-com:api/live-chat.js": ["56678e9d5a9c"]}, "at": "2026-12-26T14:45:20+00:00"},
-      "answered": {"words": "1c16f4df88a2", "lines": {"TaylorURL/taylorurl-com:api/live-chat.js": ["56678e9d5a9c", "901c2d6812f2"]}, "at": "2026-12-26T14:45:20+00:00"},
+      "answered": {"words": "1c16f4df88a2", "lines": {"TaylorURL/taylorurl-com:api/live-chat.js": ["56678e9d5a9c", "b8d671e8aed4"]}, "at": "2027-01-01T05:39:05+00:00"},
       "caps": {"words": "644e8c002ed3", "lines": {"pi:crontab job-watch": ["d0d803a9004f"], "intelligence:error-reporting/services/jobs/JobWatchFeedService.py": ["3444c02158d6", "79f92b1080e3"]}, "at": "2026-12-26T15:17:01+00:00"},
       "caps>limit": {"words": "6d21e1117015", "lines": {"intelligence:error-reporting/services/jobs/JobWatchFeedService.py": ["3444c02158d6"], "TaylorURL/taylorurl-com:api/live-chat.js": ["9287eb5794c5", "b6b6fe97218d"]}, "at": "2026-12-26T15:17:01+00:00"},
       "deploy": {"words": "ca225f74045e", "lines": {"sunday:deploy/deploy-site.sh": ["fac40a1bd56f", "dc4d373de098", "d9823ab77477", "9262e321221e"]}, "at": "2026-12-27T18:23:39+00:00"},
@@ -993,7 +993,7 @@
       "stock>write": {"words": "4fb1e8b4e1c4", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["34eaacb4d392", "bb87f0d1c8f4"]}, "at": "2026-12-26T14:45:25+00:00"},
       "words": {"words": "dd420d3b0876", "lines": {"intelligence:error-reporting/services/writing/OwnerWordsService.py": ["52b44a87819a", "b0766d43acf0", "fa12ee76b4f4"], "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["93f734f68a4d"]}, "at": "2026-12-27T03:19:39+00:00"},
       "words>write>page": {"words": "09fdf0370b7e", "lines": {"intelligence:error-reporting/constants/routines/index-live.prompt.txt": ["9ca48f0475ad"], "intelligence:error-reporting/services/writing/OwnerWordsService.py": ["6a6d894cb89d"], "intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["93f734f68a4d"]}, "at": "2026-12-26T14:45:25+00:00"},
-      "write": {"words": "9aa0a65291df", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["c975c41878ee", "4ee4bb755e02", "bb87f0d1c8f4"]}, "at": "2026-12-31T17:40:51+00:00", "new": true},
+      "write": {"words": "9aa0a65291df", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["c975c41878ee", "4ee4bb755e02", "bb87f0d1c8f4"]}, "at": "2027-01-01T05:39:09+00:00"},
       "write>door": {"words": "c5679db76d0d", "lines": {"intelligence:error-reporting/services/routines/RoutineIndexSaveService.py": ["e1f1bb3730ab"]}, "at": "2026-12-26T15:20:14+00:00"},
       "write>page": {"words": "53dc00bdefc8", "lines": {"intelligence:error-reporting/constants/routines/index-live.prompt.txt": ["17361213d22b", "a5b0133075ce"]}, "at": "2026-12-26T14:45:25+00:00"}
     }
@@ -1023,7 +1023,7 @@
       "review": {"words": "3690b311f789", "lines": {"intelligence:error-reporting/services/routines/RoutineReviewService.py": ["5ea40c7fc739", "394e77b05126"], "intelligence:error-reporting/constants/routines/routine-review.prompt.txt": ["30a200e5e457", "92b7fbeb8915"]}, "at": "2026-12-26T15:15:20+00:00"},
       "run": {"words": "8016c845f31f", "lines": {"intelligence:error-reporting/services/routines/RoutineSharedHoldService.py": ["190e28f6381a"], "intelligence:error-reporting/services/routines/RoutineRunService.py": ["4634717703f7", "19a738137f5b", "25b9cb467e50", "221c350c24c4"]}, "at": "2026-12-26T15:15:20+00:00"},
       "run>open": {"words": "4512afcf1a3f", "lines": {"intelligence:error-reporting/services/routines/RoutineRunService.py": ["70573d670eed", "040c71340139"]}, "at": "2026-12-26T14:45:26+00:00"},
-      "rw": {"words": "3b39e26f1142", "lines": {"~/.claude/scheduled-tasks/routine-watch/SKILL.md": ["c94da2e265b2", "dcaf9399093e"], "intelligence:error-reporting/constants/routines/offbox.json": ["b07aaf74aedb"]}, "at": "2026-12-31T17:40:50+00:00", "new": true},
+      "rw": {"words": "3b39e26f1142", "lines": {"~/.claude/scheduled-tasks/routine-watch/SKILL.md": ["c94da2e265b2", "dcaf9399093e"], "intelligence:error-reporting/constants/routines/offbox.json": ["b07aaf74aedb"]}, "at": "2027-01-01T05:39:02+00:00"},
       "rw>dog": {"words": "45ce12d4d5ab", "lines": {"~/.claude/scheduled-tasks/routine-watch/SKILL.md": ["c94da2e265b2", "245e5e3422b8", "4c44e30b1581", "00eb46ea3ed1"]}, "at": "2026-12-26T14:45:26+00:00"},
       "rw>offbox": {"words": "4513342dc1d1", "lines": {"~/.claude/scheduled-tasks/routine-watch/SKILL.md": ["6f7c66986617"], "intelligence:error-reporting/services/routines/RoutineNoteService.py": ["6c8b457ae277"], "intelligence:error-reporting/services/routines/RoutineOffboxWatchService.py": ["a3461fd32848"]}, "at": "2026-12-26T14:45:26+00:00"},
       "sweep": {"words": "21e81ad97802", "lines": {"pi:crontab repair-sweep": ["84d9bce0a0cc"], "intelligence:error-reporting/services/routines/routine-repair-sweep.sh": ["381a6457db41"], "intelligence:error-reporting/services/routines/RoutineDeliverRepairQueueService.py": ["ee0b0a7b7ff6"], "intelligence:error-reporting/services/routines/RoutineDeliverRepairReportService.py": ["f322aa512801"]}, "at": "2026-12-26T14:45:26+00:00"},
@@ -1031,7 +1031,7 @@
     }
   },
   "routine-usage": {
-    "read": {"shape": "64e8242535d4", "times": 1, "at": "2026-12-31T17:41:07+00:00"},
+    "read": {"shape": "64e8242535d4", "times": 2, "at": "2027-01-01T05:39:29+00:00"},
     "claims": {
       "count": {"words": "438f923e6c92", "lines": {"pi:crontab usage-count": ["b3b91825860e"], "intelligence:error-reporting/services/usage/UsageCountScanService.py": ["7a40205f8506", "30a536de28c4"], "intelligence:error-reporting/services/usage/UsageCountService.py": ["2a35901e3bb6"]}, "at": "2026-12-26T14:45:26+00:00"},
       "count>fail": {"words": "c5679db76d0d", "lines": {"intelligence:error-reporting/services/usage/UsageCountService.py": ["08051356143c", "aed666f54b8c"], "pi:crontab usage-count": ["b3b91825860e"]}, "at": "2026-12-26T14:45:26+00:00"},
@@ -1430,7 +1430,7 @@
     }
   },
   "sunday-thermostats": {
-    "read": {"shape": "4dff8031fcf1", "times": 2, "at": "2026-12-30T05:36:45+00:00"},
+    "read": {"shape": "1132d354a53d", "times": 1, "at": "2027-01-01T05:39:31+00:00"},
     "claims": {
       "lost": {"words": "d5097a3a3cfc", "lines": {"sunday:devices/services/presences/HouseStateService.py": ["6c09cab05ad4", "85bbca1ee5f1"], "sunday:devices/services/presences/PresenceService.py": ["87fe2e19e675", "8cfa52bc5573", "fadd37973969"]}, "at": "2026-12-31T05:50:12+00:00"},
       "lost>wrong": {"words": "bfc90414f03b", "lines": {"sunday:devices/services/presences/HouseStateService.py": ["85bbca1ee5f1"]}, "at": "2026-12-31T05:50:12+00:00"},
@@ -1443,7 +1443,7 @@
       "retry": {"words": "17e0340238cc", "lines": {"sunday:devices/services/thermostats/SensiService.py": ["f72aa368bc14"], "sunday:devices/services/presences/PresenceService.py": ["dc63f42dc77c", "d7ee6a6cce4c", "15600a80939c", "a7369c412e20"]}, "at": "2026-12-26T14:45:35+00:00"},
       "retry>set": {"words": "5e5245c528d3", "lines": {"sunday:devices/services/presences/PresenceService.py": ["d7ee6a6cce4c", "f29d4821a300", "ec4f7f3898f0"]}, "at": "2026-12-26T14:45:36+00:00"},
       "set": {"words": "0a277c31ce01", "lines": {"sunday:devices/services/presences/PresenceService.py": ["d511f6e9ddbb"], "sunday:devices/services/thermostats/SensiService.py": ["d493db2ac667", "a38be15b3a29"]}, "at": "2026-12-26T14:45:35+00:00"},
-      "trip": {"words": "e75924db0388", "lines": {"sunday:devices/services/presences/HouseStateService.py": ["a17c643a4fc2", "08774ba31104", "efd959dfcfff", "b4802549c695"]}, "at": "2026-12-31T17:40:52+00:00", "new": true},
+      "trip": {"words": "e75924db0388", "lines": {"sunday:devices/services/presences/HouseStateService.py": ["a17c643a4fc2", "08774ba31104", "efd959dfcfff", "b4802549c695"]}, "at": "2027-01-01T05:39:18+00:00"},
       "trip>moves>wrong": {"words": "09fdf0370b7e", "lines": {"sunday:devices/services/presences/HouseStateService.py": ["e25a30ab2b07", "9a22c857d224"]}, "at": "2026-12-31T05:33:58+00:00"},
       "watch": {"words": "39a9db06854a", "lines": {"pi:crontab sunday-device-check": ["c1ddf9b0d4df"], "sunday:ops/services/device_checks/PiCheckService.py": ["f274445ec0dd"], "sunday:ops/sunday-device-check.py": ["cdab3e9235ac"], "sunday:devices/services/presences/PresenceService.py": ["412731d233b7"]}, "at": "2026-12-26T15:16:43+00:00"},
       "watch>wrong": {"words": "5070a0e27407", "lines": {"sunday:devices/services/presences/PresenceService.py": ["15600a80939c", "a7369c412e20"], "sunday:ops/sunday-device-check.py": ["a0c8e63adb01"]}, "at": "2026-12-26T14:45:36+00:00"},
