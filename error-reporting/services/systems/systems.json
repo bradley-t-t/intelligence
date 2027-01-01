@@ -3315,7 +3315,7 @@
       "name": "Owner Corrections",
       "project": "Claude Setup",
       "goal": "Make a criticism the owner gives once in any chat change the system it was about for every later use, so he never has to give it twice.",
-      "stock": "An unlearned correction is a criticism the owner typed in a Claude chat on one of his computers that a system could meet again on another job, and that no change to that system has answered yet. The system wants none.",
+      "stock": "An unlearned correction is a criticism the owner typed in a Claude chat or project that a system could meet again on another job, and that no change to that system has answered yet. The system wants none.",
       "keep": "low",
       "files": ["intelligence:error-reporting/services/systems/CorrectionService.py", "intelligence:error-reporting/services/systems/owner-corrections-run.sh", "intelligence:error-reporting/constants/systems/owner-corrections.prompt.txt", "pi:crontab owner-corrections", "pi:~/owner-corrections/corrections.jsonl (made by a run)", "intelligence:error-reporting/services/systems/judge.txt", "intelligence:error-reporting/services/systems/recheck.txt", "intelligence:error-reporting/services/tickets/TicketService.py", "the shared file error-monitor.prompt.txt, for the part Owner Corrections rests on"],
       "checked": "2026-12-29",
@@ -3327,7 +3327,7 @@
           ["fix", "System Changes\nThe Error Monitor builds each\nticket into the system it names.", 2, 0, "part", "error-tickets"],
           ["read", "Daily Read\nEach evening one turn rules on every\nnew message the owner typed and\nopens at most 5 tickets.", 0, 1, "check"],
           ["count", "Ruling Count\nA message with no ruling is\nread again, and a ticket\nthat is not real is refused.", 1, 1, "check"],
-          ["again", "Repeat Check\nA fix waits a day of real use\nbefore it can close, and a repeat\nsends it back for a stronger fix.", 2, 1, "check"],
+          ["again", "Repeat Check\nA fix closes only after enough\nlater messages were read with no\nrepeat. A repeat sends it back.", 2, 1, "check"],
           ["second", "Second Look\nEach full Chart Review rereads the\nclosed fixes from the past 21 days and\nreopens one that misses a use.", 0, 2, "check", "chart-review"],
           ["door", "Failure Door\nA run that fails or leaves a message\nwith no ruling opens a ticket.", 1, 2, "check", "routine-failure-door"],
           ["approve", "Approval Hold\nA fix that would contact anyone\nwaits for the owner's yes.", 2, 2, "gate", "systems-directory"]
@@ -3344,6 +3344,31 @@
         ]
       },
       "prior": [
+        {
+          "nodes": [
+            ["said", "The Owner Objects\nHe says in a Claude chat\nthat a result was wrong.", 0, 0],
+            ["stock", "Unlearned Corrections\nA system could still make the\nsame mistake on its next use.", 1, 0, "stock"],
+            ["fix", "System Changes\nThe Error Monitor builds each\nticket into the system it names.", 2, 0, "part", "error-tickets"],
+            ["read", "Daily Read\nEach evening one turn rules on every\nnew message the owner typed and\nopens at most 5 tickets.", 0, 1, "check"],
+            ["count", "Ruling Count\nA message with no ruling is\nread again, and a ticket\nthat is not real is refused.", 1, 1, "check"],
+            ["again", "Repeat Check\nA fix waits a day of real use\nbefore it can close, and a repeat\nsends it back for a stronger fix.", 2, 1, "check"],
+            ["second", "Second Look\nEach full Chart Review rereads the\nclosed fixes from the past 21 days and\nreopens one that misses a use.", 0, 2, "check", "chart-review"],
+            ["door", "Failure Door\nA run that fails or leaves a message\nwith no ruling opens a ticket.", 1, 2, "check", "routine-failure-door"],
+            ["approve", "Approval Hold\nA fix that would contact anyone\nwaits for the owner's yes.", 2, 2, "gate", "systems-directory"]
+          ],
+          "edges": [
+            ["said", "stock", "Adds"],
+            ["stock", "fix", "Is fixed"],
+            ["read", "fix", "Opens a ticket", "info"],
+            ["count", "read", "Sends back", "info"],
+            ["again", "fix", "Reopens", "info"],
+            ["door", "read", "Watches", "info"],
+            ["approve", "stock>fix", "Holds", "info"],
+            ["second", "fix", "Reopens a weak fix", "info"]
+          ],
+          "until": "2027-01-01",
+          "why": "A fix is proved by how many of the owner's messages were read since, because one closed after 60 of them and came back, so a correction that closes has held in real use."
+        },
         {
           "nodes": [
             ["said", "The Owner Objects\nHe says in a Claude chat\nthat a result was wrong.", 0, 0],
