@@ -54,12 +54,15 @@ def switched_off(detail):
 
 def probe(entry):
     """(verdict, detail) for one probe: "ok", "no" when the host answered and the check did not
-    match, or "unreachable" when ssh never carried the command there and so nothing is known."""
+    match, or "unreachable" when nothing is known: ssh never carried the command there, or the answer
+    matches the entry's `stalled`, which is what an app too busy to reply says rather than a refusal."""
     done, why = carried(entry["host"], entry["command"])
     if done is None:
         return "unreachable", "could not be checked (%s)" % why
     if re.search(entry["expect"], done.stdout):
         return "ok", ""
+    if entry.get("stalled") and re.search(entry["stalled"], done.stdout):
+        return "unreachable", "could not be checked (%s)" % said(done)
     return "no", "not running (%s)" % said(done)
 
 
