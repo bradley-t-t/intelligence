@@ -5445,10 +5445,10 @@
           ["hours", "Track Hours\nA reminder or offer goes out only\nin the hours the track's clock allows,\nspaced for the mail service's limit.", 2, 2, "gate"],
           ["code", "Withdrawn Codes\nA promo code nobody\nreceived is withdrawn, so\na retry makes a fresh one.", 0, 0, "check"],
           ["watch", "Job Watch\nEvery hour it opens a ticket\nfor a database job whose\nlast 3 runs or calls failed.", 0, 3, "check", "error-tickets"],
-          ["retry", "Three Tries\nA send that fails is tried again on\nlater sweeps, up to 3 tries in all.", 0, 0, "check"],
+          ["retry", "Three Tries\nA failed send is tried again on later sweeps, up to 3 tries. An offer code in doubt gets all 3 at once.", 0, 0, "check"],
           ["givenup", "Given-Up Emails\nAn email dropped after 3 tries in the\nlast 3 days is the sweep's error, so\nJob Watch opens a ticket.", 0, 0, "check"],
           ["page", "Success Page\nWhen a buyer comes back from paying,\nit saves the order and sends its\nconfirmation at once.", 1, 1],
-          ["signup", "Sign-Up Code\nIt mails a new visitor a\none-time code. A failed\nsend withdraws the code.", 2, 0],
+          ["signup", "Sign-Up Code\nIt mails a new visitor a one-time code. A refused send withdraws the code, and one in doubt keeps it.", 2, 0],
           ["limits", "Sign-Up Limits\nIt refuses an address that cannot get mail, and too many sign-ups from one connection or in one hour.", 3, 0, "gate"],
           ["stuck", "Stuck Sends\nA send cut off midway is tried again after ten minutes. One with a discount code counts as given up.", 3, 3, "check"]
         ],
@@ -5471,6 +5471,42 @@
         ]
       },
       "prior": [
+        {
+          "until": "2026-12-31T23:38",
+          "why": "An email whose sending is in doubt now goes out under the same key as the first try, because a plain second try could mail it twice, so each customer gets it once.",
+          "nodes": [
+            ["buy", "Checkouts, Orders and Sign-Ups\nA customer signs up, starts a checkout, pays or has not been back.", 0, 2],
+            ["due", "Due Emails\nThey are confirmations, reminders\nand offers owed and not sent.", 1, 2, "stock"],
+            ["sweep", "Email Sweep\nEvery 30 seconds it settles\ncheckouts and confirms\norders. Every 15 minutes it\nsends the other emails.", 2, 3],
+            ["sent", "Sent Emails\nThe mail service has accepted the\nemail, and the log marks it sent.", 2, 1],
+            ["hours", "Track Hours\nA reminder or offer goes out only\nin the hours the track's clock allows,\nspaced for the mail service's limit.", 2, 2, "gate"],
+            ["code", "Withdrawn Codes\nA promo code nobody\nreceived is withdrawn, so\na retry makes a fresh one.", 0, 0, "check"],
+            ["watch", "Job Watch\nEvery hour it opens a ticket\nfor a database job whose\nlast 3 runs or calls failed.", 0, 3, "check", "error-tickets"],
+            ["retry", "Three Tries\nA send that fails is tried again on\nlater sweeps, up to 3 tries in all.", 0, 0, "check"],
+            ["givenup", "Given-Up Emails\nAn email dropped after 3 tries in the\nlast 3 days is the sweep's error, so\nJob Watch opens a ticket.", 0, 0, "check"],
+            ["page", "Success Page\nWhen a buyer comes back from paying,\nit saves the order and sends its\nconfirmation at once.", 1, 1],
+            ["signup", "Sign-Up Code\nIt mails a new visitor a\none-time code. A failed\nsend withdraws the code.", 2, 0],
+            ["limits", "Sign-Up Limits\nIt refuses an address that cannot get mail, and too many sign-ups from one connection or in one hour.", 3, 0, "gate"],
+            ["stuck", "Stuck Sends\nA send cut off midway is tried again after ten minutes. One with a discount code counts as given up.", 3, 3, "check"]
+          ],
+          "edges": [
+            ["buy", "due", "Adds"],
+            ["due", "sweep", "Is swept"],
+            ["sweep", "sent", "Sends"],
+            ["code", "sweep", "Withdraws", "info"],
+            ["sweep", "watch", "Fails", "info"],
+            ["retry", "sweep", "Retries", "info"],
+            ["givenup", "watch", "Reports an error", "info"],
+            ["due", "page", "Is confirmed"],
+            ["page", "sent", "Sends"],
+            ["due", "signup", "Is mailed at once"],
+            ["signup", "sent", "Sends"],
+            ["hours", "sweep>sent", "Holds", "info"],
+            ["limits", "due>signup", "Refuses", "info"],
+            ["sweep", "stuck", "Leaves a claim", "info"],
+            ["stuck", "sweep", "Hands back", "info"]
+          ]
+        },
         {
           "until": "2026-12-27T01:50",
           "why": "A send cut off midway now goes back for another try, because it used to stay marked as being sent and nobody was told, so the customer still gets the email.",
@@ -5535,34 +5571,6 @@
             ["due", "signup", "Is mailed at once"],
             ["signup", "sent", "Sends"],
             ["hours", "sweep>sent", "Holds", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-12",
-          "why": "The sign-up code email is now part of this system, because it is the one sent most, so a failed code is withdrawn and the visitor is asked to try again.",
-          "nodes": [
-            ["buy", "Checkouts and Orders\nA customer starts a checkout,\npays or has not been back.", 0, 1],
-            ["due", "Due Emails\nThey are confirmations, reminders\nand offers owed and not sent.", 1, 1, "stock"],
-            ["sweep", "Email Sweep\nEvery 30 seconds it settles\ncheckouts and confirms\norders. Every 15 minutes it\nsends the other emails.", 2, 1],
-            ["sent", "Sent Emails\nThe mail service has accepted the\nemail, and the log marks it sent.", 3, 1],
-            ["hours", "Track Hours\nA reminder or offer goes out only\nin the hours the track's clock allows,\nspaced for the mail service's limit.", 2, 0, "check"],
-            ["code", "Withdrawn Codes\nA promo code nobody\nreceived is withdrawn, so\na retry makes a fresh one.", 3, 0, "check"],
-            ["watch", "Job Watch\nEvery hour it opens a ticket\nfor a database job whose\nlast 3 runs or calls failed.", 2, 2, "check", "error-tickets"],
-            ["retry", "Three Tries\nA send that fails is tried again on\nlater sweeps, up to 3 tries in all.", 1, 0, "check"],
-            ["givenup", "Given-Up Emails\nAn email dropped after 3 tries in the\nlast 3 days is the sweep's error, so\nJob Watch opens a ticket.", 3, 2, "check"],
-            ["page", "Success Page\nWhen a buyer comes back from paying,\nit saves the order and sends its\nconfirmation at once.", 1, 2]
-          ],
-          "edges": [
-            ["buy", "due", "Adds"],
-            ["due", "sweep", "Is swept"],
-            ["sweep", "sent", "Sends"],
-            ["hours", "sweep", "Holds", "info"],
-            ["code", "sweep", "Withdraws", "info"],
-            ["sweep", "watch", "Fails", "info"],
-            ["retry", "sweep", "Retries", "info"],
-            ["givenup", "watch", "Reports an error", "info"],
-            ["due", "page", "Is confirmed"],
-            ["page", "sent", "Sends"]
           ]
         }
       ]
@@ -6040,7 +6048,7 @@
       "stock": "A wrong setting is a thermostat that is not on the temperatures chosen for who is home, counted from the last time that changed or, downstairs, from 6 PM. A temperature someone set by hand since then, or asked Sunday for that day, is not one. The system wants none.",
       "keep": "low",
       "files": ["sunday:devices/services/presences/PresenceService.py", "sunday:devices/services/presences/FindMyReaderService.swift", "sunday:devices/services/thermostats/SensiService.py", "sunday:devices/services/devices/DeviceService.py", "sunday:ops/sunday-device-check.py", "pi:~/.config/owner/presence.json", "pi:~/sunday-devices/state/presence.json (made by a run)", "pi:~/sunday-devices/state/towns.json (made by a run)", "pi:~/sunday-devices/state/asked.json (made by a run)", "sunday:ops/services/device_checks/PiCheckService.py", "the Pi's sunday-device-check job, for the part it does in Sunday House Climate", "sunday:devices/services/presences/HouseStateService.py", "pi:~/sunday-devices/state/readings.jsonl (made by a run)", "pi:~/sunday-devices/devices.log (made by a run)"],
-      "checked": "2026-12-29",
+      "checked": "2026-12-31",
       "now": {
         "nodes": [
           ["moves", "Comings and Goings\nSomeone comes or goes, or it is 6 PM\nwith someone home or on the way and\nnothing asked downstairs today.", 0, 0],
