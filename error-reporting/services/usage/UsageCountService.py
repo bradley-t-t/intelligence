@@ -2,7 +2,7 @@
 """Counts each day's Claude usage on the Pi, both Macs and the PC, and how much of it routines spent.
 
     usage-count.py               count the last DAYS days and write usage-daily.jsonl and latest.json
-    usage-count.py scan <since>  print this machine's sessions since an epoch, as JSON (run on each machine)
+    usage-count.py scan <since>  print this machine's sessions and app tasks since an epoch, as JSON
     usage-count.py cloud         file the claude.ai task runs Routine Watch read, as JSON on stdin
 
 Usage is priced from each turn's tokens at the API prices in prices.json, a stand-in for the plan's limit.
@@ -51,7 +51,7 @@ def count():
     days = [(today - datetime.timedelta(days=n)).isoformat() for n in range(DAYS, 0, -1)]
     since = datetime.datetime.combine(datetime.date.fromisoformat(days[0]), datetime.time(),
                                       ZoneInfo(ZONE)).timestamp()
-    sessions, missing = gather(since)
+    sessions, app_tasks, missing = gather(since)
     # A renamed routine's older sessions and ledger rows still carry its old id; both count as the new id,
     # as routine_ledger reads them, so the old id is not called a routine no system names.
     for s in sessions:
@@ -63,7 +63,7 @@ def count():
     # owner is read from the registers filed up to that day as well as from today's.
     owner = owners(days[-1])
     keep_register(today.isoformat(), DAYS + 1)
-    jobs = jobs_here(since)
+    jobs = jobs_here(since) | app_tasks
     lines = {}
     for day in days:
         lines[day] = {"day": day, "total": 0.0, "routines_total": 0.0, "manual": 0.0, "unmatched": 0.0,

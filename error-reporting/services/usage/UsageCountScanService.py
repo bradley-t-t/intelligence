@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 HOME = os.path.expanduser("~")
 STATE = HOME + "/routine-usage"
@@ -18,6 +19,8 @@ TASK = re.compile(r"<scheduled-task name=\"([\w-]+)\"")
 VOICE = ("-home-sunday-voice-assistant-data",)
 # Folders a quick-voice turn runs in; one there that no run explains is the owner speaking.
 QUICK = ("-tmp",)
+# Where the Claude app on a Mac keeps its own scheduled tasks, one file for each account signed in there.
+APP_TASKS = HOME + "/Library/Application Support/Claude/claude-code-sessions/*/*/scheduled-tasks.json"
 # Folders a `claude -p` sent over SSH by one of the owner's chat sessions starts in on a Mac or the PC: the
 # login folder and the Mac's /tmp. No routine there starts in either, since theirs are scheduled tasks that
 # carry a marker or run in folders of their own, so an unmarked turn in one was handed over by hand.
@@ -140,9 +143,29 @@ def scan(since, machine):
     return out
 
 
+def app_tasks(since):
+    """The id of every task the Claude app's own schedule on this machine has run since a day before `since`.
+    That schedule is the only record of when such a task ran, and its last run is read rather than its switch,
+    so a task paused today still accounts for what it spent yesterday."""
+    floor = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(since - 86400))
+    ids = set()
+    for path in glob.glob(APP_TASKS):
+        # The app rewrites this file as it runs, so a read that lands mid-write is tried again.
+        for _ in range(5):
+            try:
+                with open(path) as handle:
+                    rows = json.load(handle).get("scheduledTasks") or []
+                break
+            except (OSError, ValueError):
+                rows = []
+                time.sleep(0.5)
+        ids.update(row["id"] for row in rows if row.get("id") and (row.get("lastRunAt") or "") >= floor)
+    return sorted(ids)
+
+
 def gather(since):
-    """All sessions from the four machines, and the machines that could not be read."""
-    sessions, missing = scan(since, "pi"), []
+    """All sessions from the four machines, the app tasks that ran on them, and the machines not read."""
+    sessions, tasks, missing = scan(since, "pi"), set(app_tasks(since)), []
     source = open(os.path.abspath(__file__)).read()
     prices = open(PRICES).read()
     for machine, command in REMOTE.items():
@@ -155,19 +178,21 @@ def gather(since):
             if done.returncode != 0:
                 raise RuntimeError((done.stderr.strip().splitlines() or ["exit %d" % done.returncode])[-1])
             # The scan names a Mac by its system alone, so the machine asked is the one recorded.
-            sessions += [dict(s, machine=machine) for s in json.loads(done.stdout)]
+            read = json.loads(done.stdout)
+            sessions += [dict(s, machine=machine) for s in read["sessions"]]
+            tasks.update(read["tasks"])
         except Exception as error:  # noqa: BLE001  the other machines still count
             missing.append("%s (%s)" % (machine, str(error)[:120]))
-    return sessions, missing
+    return sessions, tasks, missing
 
 
 PRICES_TEXT = ""
 
 
 def print_scan(since):
-    """This machine's sessions since the epoch `since`, printed as JSON."""
+    """This machine's sessions since the epoch `since` and the app tasks it ran, printed as JSON."""
     machine = {"darwin": "mac", "win32": "pc"}.get(sys.platform, "pi")
-    json.dump(scan(float(since), machine), sys.stdout)
+    json.dump({"sessions": scan(float(since), machine), "tasks": app_tasks(float(since))}, sys.stdout)
 
 
 if __name__ == "__main__":
