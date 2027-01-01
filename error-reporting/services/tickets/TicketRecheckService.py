@@ -21,8 +21,9 @@ CHECK_BACK = re.compile(r"^\W*Check back:\W*(\d{4}-\d\d-\d\dT\d\d:\d\d)(?::\d\d)
 # A comment that opens like this starts the ticket over, so a date written before it no longer holds.
 RESTARTS = re.compile(r"\W*(came back:|the owner answered on the systems index|cannot[\s-]+fix|still[\s-]+blocked"
                       r"|waits for its proof)", re.I)
-# Every worker's conclusion carries its links, and Job Watch or the queue says `Proved:` when a script closes one.
-CONCLUDED = re.compile(r"^(?:#+ *)?Links\s*$|\AProved:", re.M)
+# Every worker's conclusion carries its links, under a heading written plain, with #, bold or with a colon, and Job Watch
+# or the queue says `Proved:` when a script closes one.
+CONCLUDED = re.compile(r"^(?:#+ *)?[*_]*Links:?[*_]*:?\s*$|\AProved:", re.M)
 # A turn that ran out of time leaves the ticket waiting, so this conclusion finishes nothing.
 OUT_OF_TIME = re.compile(r"\W*out of clock\b", re.I)
 PARKED = {"auto-report", "tooling"}
