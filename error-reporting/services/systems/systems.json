@@ -3907,7 +3907,7 @@
           ["live", "Released Syntax\nA new version is on GitHub, and each\ncopy installs it by itself unless its\nuser turned that off.", 3, 1],
           ["read", "Nightly Reading\nIt compares every page with the\nlast one dealt with. No change\nmeans no Claude turn.", 0, 0],
           ["list", "Accepted List\nA separate Claude turn writes down\nwhat each service takes, from the\npages alone.", 1, 0, "check"],
-          ["trial", "Trial\nThe app's own code tries every setting\nit offers on a stand-in that refuses\nwhat the list rules out.", 2, 0, "gate"],
+          ["trial", "Trial\nThe app tries each setting of a web or\nlocal service on a stand-in that refuses\nwhat the list rules out.", 2, 0, "gate"],
           ["used", "Refused in Use\nSyntax notes each setting a real\nservice refused on the owner's\nMacs, and it is read nightly.", 3, 0, "check"],
           ["dark", "Unreadable Page\nA page that is gone or has lost half\nits lines for three days is raised.", 0, 2, "check"],
           ["proof", "Page Proof\nA third turn must quote the line that\nproves each disagreement, and the\nscript finds it on the page.", 3, 2, "gate"],
@@ -3945,7 +3945,7 @@
             ["live", "Released Syntax\nA new version is on GitHub, and each\ncopy installs it by itself unless its\nuser turned that off.", 3, 1],
             ["read", "Nightly Reading\nIt compares every page with the\nlast one dealt with. No change\nmeans no Claude turn.", 0, 0],
             ["list", "Accepted List\nA separate Claude turn writes down\nwhat each service takes, from the\npages alone.", 1, 0, "check"],
-            ["trial", "Trial\nThe app's own code tries every setting\nit offers on a stand-in that refuses\nwhat the list rules out.", 2, 0, "gate"],
+            ["trial", "Trial\nThe app tries each setting of a web or\nlocal service on a stand-in that refuses\nwhat the list rules out.", 2, 0, "gate"],
             ["used", "Refused in Use\nSyntax notes each setting a real\nservice refused on the owner's\nMacs, and it is read nightly.", 3, 0, "check"],
             ["dark", "Unreadable Page\nA page that is gone or has lost half\nits lines for three days is raised.", 0, 2, "check"],
             ["proof", "Page Proof\nA third turn must quote the line that\nproves each disagreement, and the\nscript finds it on the page.", 3, 2, "gate"],
@@ -5470,7 +5470,7 @@
           ["hours", "Track Hours\nA reminder or offer goes out only\nin the hours the track's clock allows,\nspaced for the mail service's limit.", 2, 2, "gate"],
           ["code", "Withdrawn Codes\nA promo code nobody\nreceived is withdrawn, so\na retry makes a fresh one.", 0, 0, "check"],
           ["watch", "Job Watch\nEvery hour it opens a ticket\nfor a database job whose\nlast 3 runs or calls failed.", 0, 3, "check", "error-tickets"],
-          ["retry", "Three Tries\nA failed send is tried again on later sweeps, up to 3 tries. An offer code in doubt gets all 3 at once.", 0, 0, "check"],
+          ["retry", "Three Tries\nA sweep retries a failed send, up to 3 tries, but not a sign-up. An offer code in doubt gets all 3 at once.", 0, 0, "check"],
           ["givenup", "Given-Up Emails\nAn email dropped after 3 tries in the\nlast 3 days is the sweep's error, so\nJob Watch opens a ticket.", 0, 0, "check"],
           ["page", "Success Page\nWhen a buyer comes back from paying,\nit saves the order and sends its\nconfirmation at once.", 1, 1],
           ["signup", "Sign-Up Code\nIt mails a new visitor a one-time code. A refused send withdraws the code, and one in doubt keeps it.", 2, 0],
@@ -6070,7 +6070,7 @@
       "name": "Sunday House Climate",
       "project": "Sunday",
       "goal": "Keep the house at the temperatures its owner chose for when someone is home, when someone is on the way and when nobody is there, without anyone touching a thermostat.",
-      "stock": "A wrong setting is a thermostat that is not on the temperatures chosen for who is home, counted from the last time that changed or, downstairs, from 6 PM. A temperature someone set by hand since then, or asked Sunday for that day, is not one. The system wants none.",
+      "stock": "A wrong setting is a thermostat that is not on the temperatures chosen for who is home, counted from the last time that changed or, downstairs, from 6 PM. One someone set by hand since then is not wrong, and neither is one asked of Sunday earlier that day when 6 PM comes. The system wants none.",
       "keep": "low",
       "files": ["sunday:devices/services/presences/PresenceService.py", "sunday:devices/services/presences/FindMyReaderService.swift", "sunday:devices/services/thermostats/SensiService.py", "sunday:devices/services/devices/DeviceService.py", "sunday:ops/sunday-device-check.py", "pi:~/.config/owner/presence.json", "pi:~/sunday-devices/state/presence.json (made by a run)", "pi:~/sunday-devices/state/towns.json (made by a run)", "pi:~/sunday-devices/state/asked.json (made by a run)", "sunday:ops/services/device_checks/PiCheckService.py", "the Pi's sunday-device-check job, for the part it does in Sunday House Climate", "sunday:devices/services/presences/HouseStateService.py", "pi:~/sunday-devices/state/readings.jsonl (made by a run)", "pi:~/sunday-devices/devices.log (made by a run)"],
       "checked": "2026-12-31",
@@ -6899,17 +6899,17 @@
       "slug": "console-live-samples",
       "name": "Console Live Samples",
       "project": "TaylorURL",
-      "goal": "Keep a count of the people on each client site for every minute of the last 30 days, so the TaylorURL console's Overview shows how traffic moved.",
+      "goal": "Keep a count of the people on each client site for every minute of the last 30 days, so the TaylorURL console's Overview shows when people visit.",
       "stock": "A missing minute is a minute of the last 30 days with no count of a site's live visitors for the console's Overview. The system wants none.",
       "keep": "low",
-      "files": ["the TaylorURL Supabase project's pg_cron jobs analytics-sample-live and analytics-presence-prune", "the TaylorURL Supabase project's functions analytics_sample_live, analytics_live_series and prune_analytics_presence", "TaylorURL/taylorurl-com:api/analytics.js", "TaylorURL/taylorurl-com:src/views/console/pages/traffic/OverviewView.jsx", "the live_sites source of Job Watch, with its line in Job Watch's jobs.json", "intelligence:error-reporting/constants/storage/storage.json", "the TaylorURL Supabase project's function analytics_live_people"],
+      "files": ["the TaylorURL Supabase project's pg_cron jobs analytics-sample-live and analytics-presence-prune", "the TaylorURL Supabase project's functions analytics_sample_live, analytics_live_series and prune_analytics_presence", "TaylorURL/taylorurl-com:api/analytics.js", "TaylorURL/taylorurl-com:src/views/console/pages/traffic/OverviewView.jsx", "TaylorURL/taylorurl-com:src/utils/console/HeatUtility.js", "the live_sites source of Job Watch, with its line in Job Watch's jobs.json", "intelligence:error-reporting/constants/storage/storage.json", "the TaylorURL Supabase project's function analytics_live_people"],
       "checked": "2026-12-29",
       "now": {
         "nodes": [
           ["time", "Time Passes\nEach new minute starts\nwith no count.", 0, 1, "part"],
           ["missing", "Missing Minutes\nA minute with no count of a\nsite's live visitors.", 1, 1, "stock"],
           ["sample", "Minute Sample\nEvery minute a database job counts\neach site's live visitors and saves it.", 2, 1, "part"],
-          ["history", "Live History\nThe console's Overview charts the saved\ncounts over a day, a week or 30 days.", 3, 1, "part"],
+          ["history", "Live History\nThe console's Overview charts the most\npeople on at once in each hour of the\nlast seven days.", 3, 1, "part"],
           ["presence", "Presence Prune\nEvery 5 minutes visitors unseen for an\nhour are deleted, so each count reads\na small table.", 2, 0, "part", "storage-upkeep"],
           ["trim", "Thirty-Day Trim\nEach sample run deletes counts\nolder than 30 days.", 3, 0, "part", "storage-upkeep"],
           ["watch", "Job Watch\nEvery hour it opens a ticket for a\ndatabase job whose last 3 runs failed.", 2, 2, "check", "error-tickets"],
@@ -6927,6 +6927,30 @@
         ]
       },
       "prior": [
+        {
+          "until": "2027-01-01",
+          "why": "The console's Overview now shows the busiest hours of the last week, because its old screens were hard to read and were rebuilt, so you see when people visit each site.",
+          "nodes": [
+            ["time", "Time Passes\nEach new minute starts\nwith no count.", 0, 1, "part"],
+            ["missing", "Missing Minutes\nA minute with no count of a\nsite's live visitors.", 1, 1, "stock"],
+            ["sample", "Minute Sample\nEvery minute a database job counts\neach site's live visitors and saves it.", 2, 1, "part"],
+            ["history", "Live History\nThe console's Overview charts the saved\ncounts over a day, a week or 30 days.", 3, 1, "part"],
+            ["presence", "Presence Prune\nEvery 5 minutes visitors unseen for an\nhour are deleted, so each count reads\na small table.", 2, 0, "part", "storage-upkeep"],
+            ["trim", "Thirty-Day Trim\nEach sample run deletes counts\nolder than 30 days.", 3, 0, "part", "storage-upkeep"],
+            ["watch", "Job Watch\nEvery hour it opens a ticket for a\ndatabase job whose last 3 runs failed.", 2, 2, "check", "error-tickets"],
+            ["silent", "Silent Site Check\nEach hour Job Watch tickets a site\nwhose count stays at zero while people\nvisit, or that goes silent for days.", 3, 2, "check", "error-tickets"]
+          ],
+          "edges": [
+            ["time", "missing", "Adds"],
+            ["missing", "sample", "Is counted"],
+            ["sample", "history", "Saves"],
+            ["presence", "sample", "Trims", "info"],
+            ["trim", "history", "Deletes old", "info"],
+            ["watch", "sample", "Opens a ticket", "info"],
+            ["history", "silent", "Is checked", "info"],
+            ["silent", "history", "Opens a ticket", "info"]
+          ]
+        },
         {
           "until": "2026-12-24",
           "why": "The console's Overview now charts the saved counts, because it only showed who was online right now, so you can see how each site's traffic moved over time.",
