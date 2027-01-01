@@ -61,12 +61,29 @@ def close(row, saw):
     tickets.change(row["number"], {"state": "closed", "state_reason": "completed"})
 
 
-def settle(judged, cap, label):
-    """Brings each result's one ticket in step with its look: `judged` is {slug: (entry, what is wrong)}."""
+def retire(row, why):
+    """Closes the ticket of a system that was retired: its look is gone, so no look can ever close it."""
+    print("%s #%d, its system was retired" % ("would close" if DRY else "closed", row["number"]))
+    if DRY:
+        return
+    tickets.note(row["number"], "Closed without a fix: the system this looked at was retired. %s" % why)
+    tickets.relabel(row["number"], drop=WAITING)
+    tickets.change(row["number"], {"state": "closed", "state_reason": "not_planned"})
+
+
+def settle(judged, cap, label, retired):
+    """Brings each result's one ticket in step with its look: `judged` is {slug: (entry, what is wrong)}, and `retired`
+    is {slug: why its look is gone}. A slug merely missing from the list closes nothing, since a list that failed to
+    load in full looks the same."""
     known = {}
     for row in tickets.rows([("title", "ilike.*(job:result-*")], 1000, "created_at.asc"):
         known[row["title"].rsplit("(job:result-", 1)[1].rstrip(")")] = row
     done = {"opened": 0, "reopened": 0, "closed": 0, "held": 0}
+    for slug, why in sorted(retired.items()):
+        row = known.get(slug)
+        if row and slug not in judged and row["state"] == "open" and "in-progress" not in row["labels"]:
+            retire(row, why)
+            done["closed"] += 1
     for slug, (one, wrong) in sorted(judged.items()):
         row = known.get(slug)
         live = row and row["state"] == "open"
