@@ -9,7 +9,10 @@ turn can rule on each message, and checks the turn's rulings against GitHub.
 
 A message is read until a ruling is kept for it, so a computer that was asleep is caught up on the next
 run. The turn's word is not taken for anything: a ruling that names a ticket counts only if the ticket
-is on GitHub under the right title and names a system in systems.json."""
+is on GitHub under the right title and names a system in systems.json.
+
+A message sent in a Claude Project reaches a computer inside the app's own tags: in a `wake` when it starts a
+thread, and as a `cited` copy in the `relay` beside it. Both are read, each message once by its own id."""
 import hashlib
 import json
 import os
@@ -33,7 +36,7 @@ PREFIX = "Owner correction: "
 KINDS = ("none", "once", "covered", "later", "ticket")
 
 EXTRACT = r'''
-import glob, json, os, re, sys, time
+import glob, html, json, os, re, sys, textwrap, time
 since = time.time() - %d * 86400
 floor = time.strftime("%%Y-%%m-%%dT%%H:%%M:%%S", time.gmtime(since))
 def text_of(content):
@@ -43,6 +46,20 @@ def text_of(content):
 def own(text):
     text = re.sub(r"<([a-z_-]+)\b[^>]*>.*?</\1\b[^>]*>", " ", text, flags=re.S)
     return re.sub(r"<[a-z_-]+\b[^>]*/>", " ", text).strip()
+def sent(text):
+    """The owner's messages from a project, each with the reply he was answering when that came along too."""
+    found, replies = [], {}
+    for tag, head, said in re.findall(r"<(message|cited)\b([^>]*)>(.*?)</\1>", text, re.S):
+        has = dict(re.findall(r'([\w-]+)="([^"]*)"', head))
+        said = html.unescape(textwrap.dedent(said.strip("\n"))).strip()
+        if has.get("author") == "coordinator":
+            replies[has.get("id")] = said
+        elif has.get("author") == "user" or (has.get("from"), has.get("trust")) == ("human", "principal"):
+            at = has.get("sent-at") or has.get("at") or ""
+            if said and has.get("id") and at >= floor:
+                found.append({"at": at, "said": said[:3000], "message": has["id"],
+                              "before": replies.get(has.get("in_reply_to"), "")[-900:]})
+    return found
 out = []
 for path in glob.glob(os.path.join(os.path.expanduser("~"), ".claude", "projects", "*", "*.jsonl")):
     if os.path.getmtime(path) < since:
@@ -58,6 +75,10 @@ for path in glob.glob(os.path.join(os.path.expanduser("~"), ".claude", "projects
             kind = row.get("type")
             if kind in ("ai-title", "custom-title"):
                 title = row.get("customTitle") or row.get("aiTitle") or title
+            if kind in ("user", "attachment") and not row.get("isSidechain"):
+                body = text_of((row.get("message") or {}).get("content") or (row.get("attachment") or {}).get("prompt"))
+                if re.search(r"^\s*<(?:wake|relay)\b", body, re.M):
+                    rows.extend(sent(body))
             if row.get("isSidechain") or row.get("isMeta") or row.get("isCompactSummary"):
                 continue
             if kind == "assistant":
@@ -99,7 +120,7 @@ def kept():
 
 def ident(row):
     # A resumed chat copies its earlier messages into a new file, so the file is no part of the name.
-    return hashlib.sha256((row["at"] + row["said"]).encode()).hexdigest()[:10]
+    return hashlib.sha256((row.get("message") or row["at"] + row["said"]).encode()).hexdigest()[:10]
 
 
 def collect(folder):
@@ -118,7 +139,9 @@ def collect(folder):
         for row in rows:
             row["id"], row["machine"] = ident(row), label
             if row["id"] not in seen:
-                found.setdefault(row["id"], row)
+                # A copy that came with the reply it answers is the one worth ruling on.
+                if row["id"] not in found or (row["before"] and not found[row["id"]]["before"]):
+                    found[row["id"]] = row
     batch = sorted(found.values(), key=lambda r: r["at"])[:BATCH]
     with open(os.path.join(folder, "messages.json"), "w", encoding="utf-8") as fh:
         json.dump(batch, fh, indent=1, ensure_ascii=False)

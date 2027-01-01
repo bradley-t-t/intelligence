@@ -22,7 +22,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qsl, unquote, urlencode
 from urllib.request import Request, urlopen
 
-from TicketRecheckService import undated
+from TicketRecheckService import undated, use_since
 
 CONFIG_PATH = os.environ.get("TICKETS_CONFIG") or os.path.expanduser("~/.config/owner/tickets.json")
 LINK = "tickets/issues/%d"
@@ -213,8 +213,12 @@ CORRECTION, SETTLE_HOURS = "Owner correction:", 24
 CAME_BACK = "Came back:"
 
 
+class TooLittleUse(TicketError):
+    """The fix has not been said again, but too little was said since to show that it holds."""
+
+
 def settled(number):
-    """An owner correction closes on a day of real use with no repeat, never on the fix's own replay."""
+    """An owner correction closes on real use with no repeat, never on the fix's own replay or on time alone."""
     held = comments([int(number)])[int(number)]
     waits = [c for c in held if c["body"].lstrip().startswith("Waits for its proof:")]
     if not waits:
@@ -229,6 +233,16 @@ def settled(number):
     if age < SETTLE_HOURS * 3600:
         raise TicketError("#%s: its newest `Waits for its proof:` is %.1f hours old; it closes once %d hours of use "
                           "pass with no `Came back:`" % (number, age / 3600, SETTLE_HOURS))
+    try:
+        read, needed, again = use_since(number, since)
+    except (OSError, ValueError) as error:
+        raise TicketError("#%s: what the owner said since the fix could not be read: %s" % (number, error)) from None
+    if again:
+        raise TicketError("#%s: the owner said it again after its last fix, by the Daily Read's own ruling. Build a "
+                          "stronger kind of fix and wait again" % number)
+    if read < needed:
+        raise TooLittleUse("#%s: %d of the owner's messages have been read since its last fix, and its proof takes %d "
+                           "with no repeat" % (number, read, needed))
 
 
 def proved(number):

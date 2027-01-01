@@ -33,6 +33,7 @@ LANES = ("auto-report", "maintenance", "tooling")
 LISTED = "waiting-list"
 LISTED_DAYS = 14
 TURN_TICKETS, STALLED_TICKETS = 8, 2
+USE_RECHECK_DAYS = 2  # how long a correction waits for more use before its count is read again
 SITE_TURNS = 6
 # The night turn starts in these hours, Central: after the evening reviews have filed, before the morning reports.
 NIGHT_FROM, NIGHT_UNTIL = 23, 5
@@ -176,7 +177,8 @@ def keep_list(at):
 
 
 def close_proved(at):
-    """Closes an owner correction whose fix has had its day of use with no repeat, which needs nobody to look."""
+    """Closes an owner correction whose fix has had its use with no repeat, which needs nobody to look. One that only
+    lacks use is dated again here: a turn could do no more for it, and its new conclusion would start the count over."""
     waiting = [row for row in due(tickets, at)
                if row["title"].startswith(tickets.CORRECTION) and "in-progress" not in row["labels"]]
     said = tickets.comments([row["number"] for row in waiting]) if waiting else {}
@@ -186,6 +188,12 @@ def close_proved(at):
             continue
         try:
             tickets.settled(row["number"])
+        except tickets.TooLittleUse as short:
+            back = at + datetime.timedelta(days=USE_RECHECK_DAYS)
+            tickets.note(row["number"], "Not enough use yet to call it proved. %s.\n\nCheck back: %s\n\n## Links\n"
+                         "- [#%d](https://github.com/bradley-t-t/intelligence/issues/%d)"
+                         % (short, back.strftime("%Y-%m-%dT%H:%MZ"), row["number"], row["number"]))
+            continue
         except tickets.TicketError:
             continue
         tickets.note(row["number"], "Proved: the fix has had its time in use and the owner has not said it again.")
