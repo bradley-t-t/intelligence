@@ -65,9 +65,9 @@
 <circle cx="97.0" cy="871.0" r="9.0" style="fill:var(--good)"/><g transform="translate(91.8 865.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
 <text x="113.0" y="874.9" style="font-size:11px;fill:var(--good);font-weight:600">Takes From the Stock</text>
 <text x="88.0" y="901.0" style="font-size:14px;fill:var(--text);font-weight:600">Freed Space</text>
-<text x="88.0" y="921.0" style="font-size:12px;fill:var(--soft)">A trim frees space. An archive</text>
-<text x="88.0" y="937.5" style="font-size:12px;fill:var(--soft)">moves files on the same disk, so</text>
-<text x="88.0" y="954.0" style="font-size:12px;fill:var(--soft)">it frees none.</text>
+<text x="88.0" y="921.0" style="font-size:12px;fill:var(--soft)">A trim frees space. An archive frees</text>
+<text x="88.0" y="937.5" style="font-size:12px;fill:var(--soft)">only what it leaves out, as the rest</text>
+<text x="88.0" y="954.0" style="font-size:12px;fill:var(--soft)">stays on the disk.</text>
 <rect x="72.0" y="81.0" width="244" height="106" rx="14" style="fill:var(--box);stroke:var(--rim);stroke-width:1.2"/>
 <circle cx="97.0" cy="102.0" r="9.0" style="fill:var(--bad)"/><g transform="translate(91.8 96.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></g>
 <text x="113.0" y="105.9" style="font-size:11px;fill:var(--bad);font-weight:600">Adds to the Stock</text>
@@ -115,9 +115,9 @@
 <circle cx="937.0" cy="629.0" r="9.0" style="fill:var(--good)"/><g transform="translate(931.8 623.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M20 6 9 17l-5-5"/></g>
 <text x="953.0" y="632.9" style="font-size:11px;fill:var(--good);font-weight:600">Takes From the Stock</text>
 <text x="928.0" y="659.0" style="font-size:14px;fill:var(--text);font-weight:600">Cap Trims and Archives</text>
-<text x="928.0" y="679.0" style="font-size:12px;fill:var(--soft)">A trim cuts a log, and an archive</text>
-<text x="928.0" y="695.5" style="font-size:12px;fill:var(--soft)">moves old files into ~/Archives. A</text>
-<text x="928.0" y="712.0" style="font-size:12px;fill:var(--soft)">prune removes empty folders.</text>
+<text x="928.0" y="679.0" style="font-size:12px;fill:var(--soft)">A trim cuts a log, and a prune drops</text>
+<text x="928.0" y="695.5" style="font-size:12px;fill:var(--soft)">empty folders. An archive moves old</text>
+<text x="928.0" y="712.0" style="font-size:12px;fill:var(--soft)">files, less what a tool can rebuild.</text>
 <rect x="1332.0" y="347.0" width="244" height="106" rx="14" style="fill:var(--tint);stroke:var(--loop);stroke-opacity:.45;stroke-width:1.2"/>
 <circle cx="1357.0" cy="368.0" r="9.0" style="fill:var(--loop)"/><g transform="translate(1351.8 362.8) scale(0.431)" style="fill:none;stroke:var(--label);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></g>
 <text x="1373.0" y="371.9" style="font-size:11px;fill:var(--loop);font-weight:600">Loop 3 · A Feedback Loop</text>

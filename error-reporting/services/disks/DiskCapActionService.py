@@ -11,6 +11,11 @@ from datetime import datetime
 from DiskCapMeasureService import HOME, Gone, archived_on, leftover, newest_mtime
 
 DEFERRED = ("open", "recent")  # skip reasons that pass by themselves
+LOCKFILES = {"package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb"}
+# What Chrome downloads or builds again by itself. History, sign-ins and site data are not here.
+CHROME_REBUILDS = ("optimization_guide_model_store", "component_crx_cache", "WasmTtsEngine", "Safe Browsing",
+                   "CertificateRevocation", "OnDeviceHeadSuggestModel", "GraphiteDawnCache", "GrShaderCache",
+                   "ShaderCache", "GPUPersistentCache", "Default/Cache", "Default/Code Cache", "Default/GPUCache")
 
 
 def prune(path):
@@ -159,6 +164,29 @@ def trim(path, keep):
     return None
 
 
+def rebuildable(top):
+    """The folders under an archived one that a tool makes again from what stays beside them: a
+    node_modules next to its lock file, and the downloads and caches in a Chrome profile."""
+    found = []
+    for root, dirs, files in os.walk(top):
+        if "node_modules" in dirs and LOCKFILES.intersection(files):
+            found.append(os.path.join(root, "node_modules"))
+        if "Local State" in files and "Default" in dirs:
+            found += [os.path.join(root, *name.split("/")) for name in CHROME_REBUILDS]
+        dirs[:] = [d for d in dirs if d not in (".git", "node_modules")]
+    return [path for path in found if os.path.isdir(path) and not os.path.islink(path)]
+
+
+def shed(top):
+    """Deletes what is rebuildable in a folder already in ~/Archives/caps-<date>/, where it would take
+    up room for 30 days. One that will not delete stays, and never fails the archive."""
+    store = os.path.join(os.path.realpath(HOME), "Archives", "caps-")
+    if os.path.islink(top) or not os.path.realpath(top).startswith(store):
+        return
+    for path in rebuildable(top):
+        shutil.rmtree(path, ignore_errors=True)
+
+
 def archive(path, now):
     """Moves one item past its cap into ~/Archives/caps-<date>/, keeping its place under home.
     Returns why it was skipped, or None once moved."""
@@ -179,6 +207,7 @@ def archive(path, now):
         dest, n = "%s.%d" % (base, n), n + 1
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     shutil.move(path, dest)
+    shed(dest)
     return None
 
 
