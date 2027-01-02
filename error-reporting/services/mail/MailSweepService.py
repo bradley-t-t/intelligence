@@ -2,8 +2,10 @@
 """iCloud Mail Sweep: keeps junk out of the owner's iCloud mail, straight on Apple's mail server.
 Cron starts a pass on the Pi every 15 minutes. A pass holds the line to the server until the next is due,
 and the server says when mail arrives, so junk is gone seconds after it lands.
-Junk goes to Deleted Messages, unread or not: everything in the Junk mailbox, and each new inbox message a
-bare model turn calls junk from its sender, its subject and its first words. That turn has no tools and saves no session. A new
+Junk goes to Deleted Messages, unread or not: what is in the Junk mailbox, and each new inbox message a
+bare model turn calls junk from its sender, its subject and its first words. That turn has no tools and saves no session.
+Mail the provider filed in Junk is looked at once before it goes: when Apple proved the sender's domain and the model
+calls it a real notice, such as a bill, it moves to the inbox unread, where the junk call still has its say. A new
 message from a sender in the profile's mail.always_delete goes first, without asking the model, and once a
 pass every message from such a sender still in the inbox goes too, however long ago it arrived or was
 sorted, unless the owner put it back. Once a pass, read messages in the inbox move to Archive. iCloud erases Deleted Messages after a while.
@@ -33,7 +35,7 @@ import time
 sys.path.insert(0, os.path.expanduser("~/lib"))
 import owner_config  # noqa: E402  the owner's names and settings
 
-from MailJudgeService import Refused, Undecided, judge, judge_spam, said  # noqa: E402
+from MailJudgeService import Refused, Undecided, judge, judge_real, judge_spam, said  # noqa: E402
 
 HOST = "imap.mail.me.com"
 USER = owner_config.get("mail.icloud", "")
@@ -57,7 +59,8 @@ BLOCKED_KEPT = 2000
 TRASH, SENT = '"Deleted Messages"', '"Sent Messages"'
 # An address outside this shape is never searched for or blocked.
 ADDRESS = re.compile(r"[a-z0-9.!#$&'*+/=?^_`{|}~-]+@[a-z0-9.-]+")
-FIELDS = "(UID BODY.PEEK[HEADER.FIELDS (FROM SUBJECT MESSAGE-ID LIST-UNSUBSCRIBE X-APPLE-MOVETOFOLDER)])"
+FIELDS = ("(UID BODY.PEEK[HEADER.FIELDS (FROM SUBJECT MESSAGE-ID LIST-UNSUBSCRIBE X-APPLE-MOVETOFOLDER "
+          "AUTHENTICATION-RESULTS)])")
 
 
 class Stopped(Exception):
@@ -135,6 +138,16 @@ def openings(mail, uids):
     return out
 
 
+def proved(found):
+    """Whether Apple proved that the message comes from the domain its sender shows. Apple writes its result
+    above any a sender put in, so only the first one under its name counts."""
+    for line in found.get_all("Authentication-Results") or []:
+        checker, _, result = str(line).partition(";")
+        if checker.strip().casefold() == "dmarc.icloud.com":
+            return bool(re.search(r"\bdmarc=pass\b", result))
+    return False
+
+
 def headers(mail, uids):
     """{uid: what the model and the memory need to know of the message}, leaving it unread."""
     out, first = {}, openings(mail, uids)
@@ -153,7 +166,7 @@ def headers(mail, uids):
                 # Read before decoding, so a display name that holds an address is never taken for the sender's.
                 "address": email.utils.parseaddr(str(found["From"] or ""))[1].casefold(),
                 "from": ("%s <%s>" % (name, address))[:120], "subject": plain(found["Subject"])[:200],
-                "opening": first.get(uid, ""),
+                "opening": first.get(uid, ""), "proved": proved(found),
                 "bulk": bool(found["List-Unsubscribe"]), "delivered": plain(found["X-Apple-MoveToFolder"]),
                 "key": hashlib.sha256(key).hexdigest()[:20]}
     return out
@@ -176,14 +189,16 @@ def load():
     # judged is the newest inbox message already sorted, in the numbering named by validity.
     # kept holds the ids of messages the owner put back, which no later look deletes again.
     # allowed holds the senders the owner took back out of the trash, which are never blocked again.
+    # rescued holds the ids of messages taken from Junk to the inbox, so one the owner moves back stays junk.
     return dict({"judged": 0, "validity": "", "deleted": [], "kept": [], "called_junk": [], "put_back": [],
                  "trash_judged": 0, "trash_validity": "", "blocked": [], "allowed": [],
-                 "fault": None}, **found)
+                 "rescued": [], "fault": None}, **found)
 
 
 def save(state):
     state["deleted"] = state["deleted"][-DELETED_KEPT:]
-    state["kept"] = state["kept"][-KEPT_KEPT:]
+    for name in ("kept", "rescued"):
+        state[name] = state[name][-KEPT_KEPT:]
     for name in ("blocked", "allowed"):
         state[name] = state[name][-BLOCKED_KEPT:]
     for name in ("called_junk", "put_back"):
@@ -234,7 +249,7 @@ class Pass:
     def __init__(self, state, check):
         self.state, self.check = state, check
         self.junk = self.promoted = self.archived = self.left = 0
-        self.cleared = self.senders = 0
+        self.cleared = self.senders = self.rescued = 0
         self.filed = False
 
     def opened(self, mail, box):
@@ -245,11 +260,23 @@ class Pass:
         due = waiting(mail, "UNDELETED")
         if self.check or not due:
             return len(due)
-        # Apple delivered these to the inbox, so it was the owner who moved them to Junk.
-        self.state["called_junk"] += [said(row) for row in headers(mail, due).values()
-                                      if row["delivered"].upper() == "INBOX"]
-        self.junk += move(mail, due, TRASH)
-        save(self.state)
+        state, found = self.state, headers(mail, due)
+        # Apple or an earlier look put these in the inbox, so it was the owner who moved them to Junk.
+        owners = [uid for uid in found if found[uid]["delivered"].upper() == "INBOX"
+                  or found[uid]["key"] in state["rescued"]]
+        state["called_junk"] += [said(found[uid]) for uid in owners]
+        asking = [uid for uid in found if uid not in owners and found[uid]["proved"] and not blocked(found[uid], state)]
+        # These go before the model is asked, so they go even when it gives no verdict.
+        self.junk += move(mail, [uid for uid in due if uid not in asking], TRASH)
+        save(state)
+        asking = asking[:BATCH]
+        real = [asking[at] for at in sorted(judge_real([found[uid] for uid in asking], state))]
+        if real:
+            asked("mark unread", mail.uid("STORE", ",".join(map(str, real)), "-FLAGS.SILENT", r"(\Seen)"))
+            self.rescued += move(mail, real, "INBOX")
+            state["rescued"] += [found[uid]["key"] for uid in real]
+            save(state)
+        self.junk += move(mail, [uid for uid in asking if uid not in real], TRASH)
         return len(set(due) & set(waiting(mail, "UNDELETED")))
 
     def discard(self, mail, uids, found):
@@ -360,7 +387,8 @@ class Pass:
         return left
 
     def look(self, line):
-        junk, inbox = self.junk_mailbox(line[0]), self.inbox(line[1])
+        # The inbox first, so Junk waiting for a verdict never holds it up.
+        inbox, junk = self.inbox(line[1]), self.junk_mailbox(line[0])
         # Last, so it also takes what the two before it have just deleted.
         trash = self.trash(line[0])
         self.left = junk + inbox + trash
@@ -408,9 +436,9 @@ def main(argv):
         why = run.hold(password, time.monotonic() + PASS_SECONDS)
     except Stopped:
         why = None
-    counts = ("%d junk deleted from Junk, %d from the inbox, %d read archived, %d in the trash marked read, "
-              "%d senders blocked, %d left out of place" % (
-                  run.junk, run.promoted, run.archived, run.cleared, run.senders, run.left))
+    counts = ("%d junk deleted from Junk, %d real moved from Junk to the inbox, %d junk deleted from the inbox, "
+              "%d read archived, %d in the trash marked read, %d senders blocked, %d left out of place" % (
+                  run.junk, run.rescued, run.promoted, run.archived, run.cleared, run.senders, run.left))
     if not why and run.left:
         why = counts
     now = time.time()

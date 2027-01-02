@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Replies said twice. Reads the past week of Claude chats on every computer for a reply that says again what
-an earlier message in the same turn said, and keeps one `tooling` ticket for each hook that caused one, for
-the Error Monitor to fix that hook.
+"""Replies said twice, and turns sent back for nothing. Reads the past week of Claude chats on every computer for
+a reply that says again what an earlier message in the same turn said, and keeps one `tooling` ticket for each hook
+that caused one, for the Error Monitor to fix that hook.
 
-  RepeatService.py [--dry]   prints "repeats: N"; exits 1 when a computer that never sleeps or the ticket
-                             queue could not be read
+  RepeatService.py [--dry]   prints "repeats: N" and "wrong rules: N"; exits 1 when a computer that never sleeps
+                             or the ticket queue could not be read
 
 It counts what the chats hold, not what the Finish Loop hook says it did, so the hook is never its own judge.
-A ticket closes after a week with no repeat, and a repeat from before a ticket closed is not counted again."""
+A ticket closes after a week with no repeat, and a repeat from before a ticket closed is not counted again.
+
+It also reads the Finish Loop hook's log on each computer. When most send-backs of one kind led to no work, the rule
+behind that kind is wrong, and one ticket for the kind asks for it to be put right. A title may hold several kinds."""
 import datetime
 import json
 import os
@@ -22,6 +25,9 @@ DAYS = 7
 SHOWN = 10  # repeats one ticket lists
 ALWAYS_ON = "Mac mini"
 TAG = re.compile(r"\(hook-repeat:([^)]+)\)")
+# A kind of send-back is wrong once this many went out in the week and more than half led to no work.
+SENT_LEAST = 5
+SENT_TAG = re.compile(r"\(send-back:([^)]+)\)")
 
 # Runs on each computer. A reply repeats an earlier one at .2 of its four-word runs or .7 of its words when a Stop hook
 # sent the turn back and no work followed, at .6 of its runs when work did follow, and at .8 with no hook.
@@ -75,24 +81,53 @@ for path in glob.glob(os.path.join(os.path.expanduser("~"), ".claude", "projects
 sys.stdout.buffer.write(json.dumps(out).encode())
 '''
 
+# The hook logs each send-back under its kind, and "<kind>_no_work" when the turn then ended with no tool used. Its
+# times are the computer's own, so they are made UTC there.
+SENT = r'''
+import json, os, sys, time
+since, out = time.time() - %d * 86400, []
+path = os.path.join(os.path.expanduser("~"), ".claude", "state", "finish-loop", "log.jsonl")
+if os.path.exists(path):
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            try:
+                row = json.loads(line)
+                at = time.mktime(time.strptime(row["ts"], "%%Y-%%m-%%dT%%H:%%M:%%S"))
+            except (ValueError, KeyError, TypeError):
+                continue
+            if at >= since:
+                out.append({"at": time.strftime("%%Y-%%m-%%dT%%H:%%M:%%SZ", time.gmtime(at)),
+                            "kind": row.get("kind", ""), "session": row.get("session", "")})
+sys.stdout.buffer.write(json.dumps(out).encode())
+'''
+
 
 def moment(text):
     return datetime.datetime.fromisoformat(text.replace("Z", "+00:00"))
 
 
-def gather():
-    """(every repeat found, the computers that did not answer)."""
-    found, away = {}, []
+def asked_of_each(script):
+    """(each computer that answered and what the script printed there, the computers that did not answer)."""
+    got, away = [], []
     for label, host, python in MACHINES:
         try:
             run = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", host, python],
-                                 input=(EXTRACT % DAYS).encode(), capture_output=True, timeout=300)
+                                 input=(script % DAYS).encode(), capture_output=True, timeout=300)
             rows = json.loads(run.stdout.decode("utf-8", "replace")) if run.returncode == 0 else None
         except (subprocess.SubprocessError, OSError, ValueError):
             rows = None
         if rows is None:
             away.append(label)
-            continue
+        else:
+            got.append((label, rows))
+    return got, away
+
+
+def gather():
+    """(every repeat found, the computers that did not answer)."""
+    found = {}
+    got, away = asked_of_each(EXTRACT)
+    for label, rows in got:
         for row in rows:
             row["machine"] = label
             found.setdefault((row["at"], row["words"]), row)
@@ -126,6 +161,71 @@ def body_for(hook, rows, last):
             "repeat, and once it is closed counts only repeats from after that.\n" % (len(rows), "\n".join(lines), cause, held))
 
 
+def send_backs(rows, closed):
+    """{kind: (send-backs, the ones that led to no work)}, counted from after the kind's last ticket closed."""
+    idle = {}
+    for row in rows:
+        kind = row["kind"].removesuffix("_no_work")
+        if kind != row["kind"] and (kind not in closed or moment(row["at"]) > closed[kind][0]):
+            idle.setdefault(kind, []).append(row)
+    return {kind: (sum(r["kind"] == kind and (kind not in closed or moment(r["at"]) > closed[kind][0]) for r in rows), held)
+            for kind, held in idle.items()}
+
+
+def wrong_rule_body(kind, sent, idle, last):
+    lines = ["- %s, %s, session `%s`" % (r["at"][:16].replace("T", " ") + " UTC", r["machine"], r["session"])
+             for r in idle[-SHOWN:]]
+    held = ("\n\nTicket #%d was closed for the same rule and it came back, so that fix did not hold. This one has to be "
+            "a stronger kind: take the rule out or narrow what it reads, not reword it." % last) if last else ""
+    return ("The Finish Loop hook sent %d turn(s) back as `%s` in the last %d days, and %d of them then ended with no "
+            "work done. So the rule is probably wrong, and each one cost the owner a round for nothing. The newest:\n\n"
+            "%s\n\nRead each one in `~/.claude/projects/*/<session>*.jsonl` on that computer: what the hook said, and "
+            "whether anything was really left. Find what the rule misread, in the `~/.claude/hooks/FinishLoop*.py` file "
+            "that logs the kind `%s`, and fix it through `/systems` Change on `finish-loop`, with the same hook file on "
+            "every computer. Keep the rule catching the turns it was right about, and when it was right about none, "
+            "take it out.%s\n\nThe check runs every evening (`error-reporting/services/systems/RepeatService.py`). It "
+            "closes this ticket once no more than half the week's send-backs of this kind led to no work, and after "
+            "that counts only the ones since.\n" % (sent, kind, DAYS, len(idle), "\n".join(lines), kind, held))
+
+
+def wrong_rules(standing, closed, dry):
+    """Keep one ticket for each kind of send-back that mostly leads to no work. Returns the faults met."""
+    faults, rows = [], []
+    got, away = asked_of_each(SENT)
+    for label, found in got:
+        rows += [dict(row, machine=label) for row in found]
+    if ALWAYS_ON in away:
+        faults.append("the %s's log of send-backs could not be read" % ALWAYS_ON)
+    counts = send_backs(sorted(rows, key=lambda r: r["at"]), closed)
+    # An open ticket holds its kind until the rule is right again, however few were sent since.
+    wrong = {kind for kind, (sent, idle) in counts.items()
+             if 2 * len(idle) > sent and (sent >= SENT_LEAST or kind in standing)}
+    for kind in sorted(wrong):
+        sent, idle = counts[kind]
+        print("send-back %s: %d of %d led to no work%s" % (
+            kind, len(idle), sent, ", ticket #%d is open" % standing[kind] if kind in standing else ""))
+        if kind in standing or dry:
+            continue
+        try:
+            print("filed " + tickets("create", "--label", "tooling", "--title",
+                                     "A Finish Loop rule sends turns back for nothing (send-back:%s)" % kind, "--body",
+                                     wrong_rule_body(kind, sent, idle, closed.get(kind, (0, 0))[1])).strip())
+        except (OSError, subprocess.SubprocessError) as error:
+            faults.append("no ticket could be opened for the send-back rule %s: %s" % (kind, error))
+    for number in sorted(set(standing.values())):
+        # A ticket may hold several kinds, and a computer that was not read may hold one.
+        if away or dry or any(standing[kind] == number for kind in wrong & set(standing)):
+            continue
+        try:
+            tickets("close", str(number), "--comment",
+                    "Most send-backs of this kind no longer end with no work, counted over a week, so this is closed.")
+            print("closed #%d" % number)
+        except (OSError, subprocess.SubprocessError) as error:
+            faults.append("ticket #%d could not be closed: %s" % (number, error))
+    print("wrong rules: %d" % len(wrong))
+    return faults
+
+
 def main():
     dry, faults = "--dry" in sys.argv[1:], []
     found, away = gather()
@@ -133,7 +233,7 @@ def main():
         print("chats not read: " + ", ".join(away))
     if ALWAYS_ON in away:
         faults.append("the %s's chats could not be read for repeated replies" % ALWAYS_ON)
-    standing, closed = {}, {}
+    standing, closed, sent_standing, sent_closed = {}, {}, {}, {}
     try:
         for issue in json.loads(tickets("list", "--state", "all", "--label", "tooling", "-L", "1000", "--json",
                                         "number,title,state,closedAt")):
@@ -143,6 +243,12 @@ def main():
             elif tag and issue.get("closedAt"):
                 closed[tag.group(1)] = max(closed.get(tag.group(1), (moment(issue["closedAt"]), 0)),
                                            (moment(issue["closedAt"]), issue["number"]))
+            for kind in SENT_TAG.findall(issue["title"]):
+                if issue["state"] == "OPEN":
+                    sent_standing[kind] = issue["number"]
+                elif issue.get("closedAt"):
+                    sent_closed[kind] = max(sent_closed.get(kind, (moment(issue["closedAt"]), 0)),
+                                            (moment(issue["closedAt"]), issue["number"]))
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         print("fault: the ticket queue could not be read for repeated replies: %s" % error)
         return 1
@@ -169,6 +275,7 @@ def main():
         except (OSError, subprocess.SubprocessError) as error:
             faults.append("ticket #%d could not be closed: %s" % (number, error))
     print("repeats: %d" % sum(map(len, by_hook.values())))
+    faults += wrong_rules(sent_standing, sent_closed, dry)
     for fault in faults:
         print("fault: " + fault)
     return 1 if faults else 0
