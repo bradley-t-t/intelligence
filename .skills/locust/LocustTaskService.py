@@ -10,7 +10,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from LocustModelService import CHECK_S, WINDOWS
+from LocustModelService import CHECK_S, USED, WINDOWS
 from LocustRunService import ROOT, git
 from LocustWorkerService import work_once
 
@@ -175,6 +175,8 @@ def free_place_by(files, until):
 def do_task(run, task, model, stop):
     i, began = task["id"], time.time()
     note, why = run.state[i].get("note", ""), ""
+    if model.in_use:
+        return
     work = make_copy(run, task)
     before = digest(work)
     try:
@@ -187,6 +189,9 @@ def do_task(run, task, model, stop):
             if stop.is_set():
                 return
             if not model.answers() and not model.ready():
+                if model.in_use:
+                    run.save(i, status="open", why=USED)
+                    return
                 why = "the model on the PC does not answer"
                 break
             prompt = "The current folder is %s\n\n%s\n\nYou own only: %s" % (work, task["brief"].strip(), ", ".join(task["owns"]))

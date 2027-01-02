@@ -2506,7 +2506,7 @@
       "goal": "Get small tasks and long reading done on the owner's own computer instead of on Claude usage, for every routine that can use it and every session the owner asks to, with whoever started the work reading each result before it counts.",
       "stock": "An open task is one small piece of work given to the swarm whose result the session has not taken yet. Each one should pass through, either taken, replaced by a smaller task or reported as not done.",
       "keep": "moving",
-      "files": ["~/.claude/skills/locust/", "~/Locust/ (made by a run)", "intelligence:error-reporting/constants/disks/caps.json", "llama.cpp on the PC, which serves Muse Glimmer at 127.0.0.1:10100", "~/.claude/hooks/RoutineLocustService.py", "intelligence:error-reporting/services/usage/UsageCountService.py", "intelligence:error-reporting/services/usage/UsageCountCloudService.py", "intelligence:error-reporting/services/usage/UsageCountLedgerService.py", "intelligence:error-reporting/services/usage/UsageCountLimitService.py", "intelligence:error-reporting/services/usage/UsageCountLocalModelService.py", "intelligence:error-reporting/services/usage/UsageCountOwnerService.py", "intelligence:error-reporting/services/usage/UsageCountScanService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt"],
+      "files": ["~/.claude/skills/locust/", "~/Locust/ (made by a run)", "intelligence:error-reporting/constants/disks/caps.json", "llama.cpp on the PC, which serves Muse Glimmer at 127.0.0.1:10100", "the Sunday Local Model task on the PC, which runs LocustHostService.py inside the owner's sign-in", "~/.claude/hooks/RoutineLocustService.py", "intelligence:error-reporting/services/usage/UsageCountService.py", "intelligence:error-reporting/services/usage/UsageCountCloudService.py", "intelligence:error-reporting/services/usage/UsageCountLedgerService.py", "intelligence:error-reporting/services/usage/UsageCountLimitService.py", "intelligence:error-reporting/services/usage/UsageCountLocalModelService.py", "intelligence:error-reporting/services/usage/UsageCountOwnerService.py", "intelligence:error-reporting/services/usage/UsageCountScanService.py", "intelligence:error-reporting/services/routines/RoutineReviewUsageService.py", "intelligence:error-reporting/constants/routines/routine-review.prompt.txt"],
       "checked": "2026-12-29",
       "now": {
         "nodes": [
@@ -2524,7 +2524,8 @@
           ["caps", "Run Folders Capped\nDisk Upkeep keeps the newest run\nfolders on each machine and archives\nthe rest.", 1, 0, "check", "disk-upkeep"],
           ["nightly", "Handover Fix\nThe review finds which files one\nroutine reads most. It changes its prompt,\nopens a ticket or says why not.", 1, 3, "check", "nightly-review"],
           ["reads", "Cut Reads Raised\nThe review counts reads that failed on\nthe brain and the Mac mini, and more\nthan one a day opens a ticket.", 3, 3, "check", ["nightly-review", "error-tickets"]],
-          ["share", "Local Share Count\nRoutine Usage counts how much handed\nwork the PC finishes each day, and\nraises a falling share.", 4, 1, "check", "routine-usage"]
+          ["share", "Local Share Count\nRoutine Usage counts how much handed\nwork the PC finishes each day, and\nraises a falling share.", 4, 1, "check", "routine-usage"],
+          ["use", "PC in Use Door\nThe local model runs only while the owner\nis away from the PC. In use, the work\nstays open.", 1, 2, "gate"]
         ],
         "edges": [
           ["split", "open", "Adds"],
@@ -2542,10 +2543,50 @@
           ["review", "work>take", "Sends back", "info"],
           ["share", "take", "Counts", "info"],
           ["work", "reads", "Is counted", "info"],
-          ["reads", "work", "Opens a ticket", "info"]
+          ["reads", "work", "Opens a ticket", "info"],
+          ["use", "open>work", "Holds", "info"]
         ]
       },
       "prior": [
+        {
+          "until": "2027-01-01",
+          "why": "The local model now stays off while you use the PC, because it filled the graphics memory your games need, so they get all of it and the waiting tasks go back to whoever sent them.",
+          "nodes": [
+            ["split", "The Session or Routine\nIt plans the work and splits it into\nsmall tasks, each with a check that\na script can run.", 0, 1],
+            ["open", "Open Tasks\nThe session has not taken\ntheir results.", 1, 1, "stock"],
+            ["work", "Worker Agents\nEach computer runs one at a time on the\nPC's local model. A read that cannot\nstart in time returns its text.", 2, 1],
+            ["take", "Taken Work\nA change goes in the\nworktree and lands through\nship. Notes go back to\nwhoever asked for them.", 3, 1, "part", "ship"],
+            ["door", "Task Door\nIt refuses a task with no check,\na shared file, or a check that\npasses before any work is done.", 0, 0, "gate"],
+            ["limits", "Worker Limits\nA worker runs only its\nlisted commands in its own\ncopy, with no web. Changes\nto other files are undone.", 2, 0, "check"],
+            ["stuck", "Stuck Worker Stop\nA worker that repeats\nitself or runs past\nfifteen minutes is ended.", 2, 2, "check"],
+            ["tries", "Check and Retry\nThe runner shows what failed to the\nnext try. A false absence on the last\ntry passes with a warning.", 3, 0, "gate"],
+            ["review", "Manager's Review\nThe session or routine reads\nevery result that passed and\nsends a thin one back.", 3, 2, "gate"],
+            ["guide", "Who Does What\nA hook hands workers long output from\nroutines, never Chart Review's. A session\nuses them only when asked.", 0, 3, "check"],
+            ["past", "Past Runs\nEach session's run first reads the\nlessons, the last five runs and later\ncommits that touched their work.", 0, 2, "check", "skill-lessons"],
+            ["caps", "Run Folders Capped\nDisk Upkeep keeps the newest run\nfolders on each machine and archives\nthe rest.", 1, 0, "check", "disk-upkeep"],
+            ["nightly", "Handover Fix\nThe review finds which files one\nroutine reads most. It changes its prompt,\nopens a ticket or says why not.", 1, 3, "check", "nightly-review"],
+            ["reads", "Cut Reads Raised\nThe review counts reads that failed on\nthe brain and the Mac mini, and more\nthan one a day opens a ticket.", 3, 3, "check", ["nightly-review", "error-tickets"]],
+            ["share", "Local Share Count\nRoutine Usage counts how much handed\nwork the PC finishes each day, and\nraises a falling share.", 4, 1, "check", "routine-usage"]
+          ],
+          "edges": [
+            ["split", "open", "Adds"],
+            ["open", "work", "Is worked"],
+            ["work", "take", "Is taken"],
+            ["limits", "work", "Limits", "info"],
+            ["stuck", "work", "Ends", "info"],
+            ["guide", "split", "Hands over reading", "info"],
+            ["past", "split", "Is read first", "info"],
+            ["caps", "work", "Archives old runs", "info"],
+            ["split", "nightly", "Is counted", "info"],
+            ["nightly", "split", "Changes its prompt", "info"],
+            ["door", "split>open", "Refuses", "info"],
+            ["tries", "work>take", "Sends back", "info"],
+            ["review", "work>take", "Sends back", "info"],
+            ["share", "take", "Counts", "info"],
+            ["work", "reads", "Is counted", "info"],
+            ["reads", "work", "Opens a ticket", "info"]
+          ]
+        },
         {
           "until": "2026-12-28",
           "why": "The nightly review now changes the instructions behind a routine's largest reads, because counting them changed nothing, so less of that reading is paid for on Claude.",
@@ -2599,44 +2640,6 @@
             ["review", "Manager's Review\nThe session or routine reads\nevery result that passed and\nsends a thin one back.", 3, 2, "gate"],
             ["guide", "Who Does What\nA hook hands each routine turn's long\noutput to the workers. A session uses\nthem only when asked.", 0, 3, "check"],
             ["past", "Past Runs\nEach session's run first reads the\nlessons, the last five runs and later\ncommits that touched their work.", 0, 2, "check", "skill-lessons"],
-            ["caps", "Run Folders Capped\nDisk Upkeep keeps the newest run\nfolders on each machine and archives\nthe rest.", 1, 0, "check", "disk-upkeep"],
-            ["nightly", "Handover Fix\nThe review counts what each\nroutine hands over but changes\nnone, so Claude reads what the PC could.", 1, 3, "miss", "nightly-review"],
-            ["reads", "Cut Reads Raised\nThe nightly review counts worker\nreads cut short, and more than one\nin a day opens a ticket.", 3, 3, "check", ["nightly-review", "error-tickets"]],
-            ["share", "Local Share Count\nRoutine Usage counts how much handed\nwork the PC finishes each day, and\nraises a falling share.", 4, 1, "check", "routine-usage"]
-          ],
-          "edges": [
-            ["split", "open", "Adds"],
-            ["open", "work", "Is worked"],
-            ["work", "take", "Is taken"],
-            ["limits", "work", "Limits", "info"],
-            ["stuck", "work", "Ends", "info"],
-            ["guide", "split", "Hands over reading", "info"],
-            ["past", "split", "Is read first", "info"],
-            ["caps", "work", "Archives old runs", "info"],
-            ["nightly", "split", "Not fixed", "miss"],
-            ["door", "split>open", "Refuses", "info"],
-            ["tries", "work>take", "Sends back", "info"],
-            ["review", "work>take", "Sends back", "info"],
-            ["share", "take", "Counts", "info"],
-            ["work", "reads", "Is counted", "info"],
-            ["reads", "work", "Opens a ticket", "info"]
-          ]
-        },
-        {
-          "until": "2026-12-25T08:10",
-          "why": "A swarm note that answers in a word or two, such as a bare no, is now sent back for real notes, because one came back as only no for a long text, so a reader is never left with nothing.",
-          "nodes": [
-            ["split", "The Session or Routine\nIt plans the work and splits it into\nsmall tasks, each with a check that\na script can run.", 0, 1],
-            ["open", "Open Tasks\nThe session has not taken\ntheir results.", 1, 1, "stock"],
-            ["work", "Worker Agents\nOne at a time runs on the PC's\nlocal model, in its own copy\nof the files.", 2, 1],
-            ["take", "Taken Work\nThe change is in the worktree\nand lands through ship.", 3, 1, "part", "ship"],
-            ["door", "Task Door\nIt refuses a task with no check,\na shared file, or a check that\npasses before any work is done.", 0, 0, "gate"],
-            ["limits", "Worker Limits\nA worker runs only its\nlisted commands in its own\ncopy, with no web. Changes\nto other files are undone.", 2, 0, "check"],
-            ["stuck", "Stuck Worker Stop\nA worker that repeats\nitself or runs past\nfifteen minutes is ended.", 2, 2, "check"],
-            ["tries", "Check and Retry\nThe runner runs the check and shows\nwhat failed to the next try. A claim\nthat a word is absent is checked.", 3, 0, "gate"],
-            ["review", "Manager's Review\nThe session or routine reads\nevery result that passed and\nsends a thin one back.", 3, 2, "gate"],
-            ["guide", "Who Does What\nA hook hands workers long output from\nroutines, never Chart Review's. A session\nuses them only when asked.", 0, 3, "check"],
-            ["past", "Past Runs\nEach run first reads the\nlessons, the last five\nruns and later commits\nthat touched their work.", 0, 2, "check", "skill-lessons"],
             ["caps", "Run Folders Capped\nDisk Upkeep keeps the newest run\nfolders on each machine and archives\nthe rest.", 1, 0, "check", "disk-upkeep"],
             ["nightly", "Handover Fix\nThe review counts what each\nroutine hands over but changes\nnone, so Claude reads what the PC could.", 1, 3, "miss", "nightly-review"],
             ["reads", "Cut Reads Raised\nThe nightly review counts worker\nreads cut short, and more than one\nin a day opens a ticket.", 3, 3, "check", ["nightly-review", "error-tickets"]],

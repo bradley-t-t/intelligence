@@ -47,7 +47,7 @@ if os.path.dirname(os.path.abspath(__file__)) not in sys.path:
 from LocustCommandService import run_command
 from LocustGuardService import cmd_guard
 from LocustHistoryService import HISTORY, after, remember
-from LocustModelService import CONTEXT, Model
+from LocustModelService import CONTEXT, USED, Model
 from LocustPlanService import problems
 from LocustQuoteService import NOTHING, cmd_quotes
 from LocustReadService import PARTS_MAX, parts_of, read_part, within
@@ -122,9 +122,9 @@ def cmd_run(target):
             run.dir.name, len(todo), pool._max_workers, run.dir / "results"))
         if not model.ready():
             if run.ask:
-                remember(run, time.time() - began)
-            run.say("STOPPED %s: the model on the PC does not answer and could not be started. Every task is still open."
-                    % run.dir.name)
+                remember(run, time.time() - began, model.in_use)
+            run.say("STOPPED %s: %s. Every task is still open." % (
+                run.dir.name, USED if model.in_use else "the model on the PC does not answer and could not be started"))
             sys.exit(1)
         if run.ask and model.busy() > ASK_BUSY_MAX:
             remember(run, time.time() - began)
@@ -134,7 +134,7 @@ def cmd_run(target):
         for f in [pool.submit(read_part if run.ask else do_task, run, t, model, stop) for t in todo]:
             f.result()
         run.save()
-        remember(run, time.time() - began)
+        remember(run, time.time() - began, model.in_use)
         run.say("%s %s: %d passed, %d failed, %d refused, %d open, %d s." % (
             "STOPPED" if stop.is_set() else "ENDED", run.dir.name, run.count("passed", "taken"), run.count("failed"),
             run.count("refused"), run.count("open"), time.time() - began))
@@ -189,7 +189,7 @@ def cmd_ask(*given):
     try:
         cmd_run(name)
     except SystemExit:
-        sys.exit("locust: the model on the PC does not answer or is busy with other conversations. Read the text yourself: %s" % (ROOT / name / "text"))
+        sys.exit("locust: the model on the PC is off while the owner uses the PC, does not answer, or is busy with other conversations. Read the text yourself: %s" % (ROOT / name / "text"))
     run = find(name)
     for i, t in run.tasks.items():
         if only and i not in only:

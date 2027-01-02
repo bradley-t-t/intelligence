@@ -1,6 +1,5 @@
 """The way to the local model on the PC, and one answer from it."""
 
-import base64
 import json
 import os
 import socket
@@ -11,6 +10,8 @@ import urllib.request
 
 WINDOWS = os.name == "nt"
 PC_SSH, MODEL_PORT = "trentons-desktop", 10100
+IN_USE = 3          # what serve-model.cmd ends with while the owner is using the PC, when the model stays off
+USED = "the owner is using the PC, so the local model is off"
 TRY_S, CHECK_S = 900, 300  # the model reads about 60 tokens a second and writes about 5
 CONTEXT = 60000
 
@@ -20,6 +21,7 @@ class Model:
 
     def __init__(self, stop):
         self.port, self.tunnel, self.id, self.lock, self.stop = MODEL_PORT, None, "", threading.Lock(), stop
+        self.in_use = False      # the newest start was refused because the owner is using the PC
 
     def answers(self):
         try:
@@ -55,18 +57,16 @@ class Model:
             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def start(self):
-        """The model's server on the PC, as a process that outlives the connection that started it."""
-        ps = "; ".join([
-            '$cmd="cmd.exe /c `"$env:USERPROFILE\\.claude\\skills\\locust\\serve-model.cmd`""',
-            "Invoke-CimMethod -ClassName Win32_Process -MethodName Create "
-            "-Arguments @{CommandLine=$cmd; CurrentDirectory=$env:USERPROFILE} | Out-Null"])
-        cmd = ["powershell", "-NoProfile", "-EncodedCommand", base64.b64encode(ps.encode("utf-16le")).decode()]
+        """Has the PC start the model's server, which it refuses while the owner is using it."""
+        cmd = r'"%USERPROFILE%\.claude\skills\locust\serve-model.cmd"'
         if not WINDOWS:
-            cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", PC_SSH, " ".join(cmd)]
-        return subprocess.run(cmd, capture_output=True, timeout=90).returncode == 0
+            cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", PC_SSH, cmd]
+        code = subprocess.run(cmd, shell=WINDOWS, capture_output=True, timeout=90).returncode
+        self.in_use = code == IN_USE
+        return code == 0
 
     def ready(self):
-        """True once the model answers, starting it when it is off."""
+        """True once the model answers, starting it when it is off. Never while the owner is using the PC."""
         with self.lock:
             for attempt in range(2):
                 self.open()

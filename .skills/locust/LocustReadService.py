@@ -2,7 +2,7 @@
 
 import time
 
-from LocustModelService import ask_model
+from LocustModelService import USED, ask_model
 from LocustQuoteService import ASK_TRIES, NOTHING, denial_why, denied, settled
 from LocustTaskService import a_place
 
@@ -38,6 +38,8 @@ plain sentences that name the exact ids, files, numbers and times, then the evid
 def read_part(run, task, model, stop):
     """One worker on one part. It is handed the text, so it needs no tools, and its quotes are checked here."""
     i, began, why = task["id"], time.time(), ""
+    if model.in_use:
+        return
     text = (run.dir / "text" / (i + ".txt")).read_text(encoding="utf-8")
     brief = ASK % (task["what"], run.plan["goal"], NOTHING)
     if run.state[i].get("note"):
@@ -67,6 +69,9 @@ def read_part(run, task, model, stop):
                     why = "stopped before the model finished: the caller ran out of time"
                     break
                 if not model.ready():
+                    if model.in_use:      # the part stays open, so it is not counted as a read cut short
+                        run.save(i, status="open", seconds=round(time.time() - began), why=USED)
+                        return
                     break
                 if len(text) > 2000:      # a full part that did not come back is tried once more with its first half
                     text = text[:len(text) // 2]

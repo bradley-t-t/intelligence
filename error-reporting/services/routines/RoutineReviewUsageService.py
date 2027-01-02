@@ -267,7 +267,7 @@ def locust_use(put):
         said = "%dk characters in %d long Bash results on Claude" % (sum(c for c, _ in long) // 1000, len(long))
         if found:
             said += "; handed over %d runs, %d of %d tasks passed, %d sent back, %dk characters read for it, " \
-                    "%d runs found the PC off" % (found["runs"], found["through"], found["tasks"], found["back"],
+                    "%d runs found the PC off or in use" % (found["runs"], found["through"], found["tasks"], found["back"],
                                                   found["chars"] // 1000, found["off"])
         if name in given:
             said += "; given a verdict on %s, not asked again" % given[name]
