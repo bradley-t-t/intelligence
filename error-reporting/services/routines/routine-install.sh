@@ -165,6 +165,20 @@ for job in json.load(open(os.path.join(root, "error-reporting/constants/routines
     named = re.search(r"launchctl list (\S+)|/tn \"([^\"]+)\"", job.get("command", ""))
     if named and (named.group(1) or named.group(2)) not in reviewed_jobs:
         print("unreviewed offbox.json %s names a job Device Guard will raise; add its lines to error-reporting/constants/devices/jobs.offpi" % job["id"])
+
+# The same for a task or LaunchAgent this repository's own code registers, which offbox.json may not watch. A file
+# that unregisters its task again leaves nothing behind. A name this cannot read is a problem too.
+found = subprocess.run(["git", "-C", root, "grep", "-lIE", "Register-ScheduledTask|LaunchAgents/[$]LABEL", "--",
+                        "*.py", "*.ps1", "*.sh", ":!error-reporting/services/devices", ":!*/routine-install.sh"],
+                       capture_output=True, text=True).stdout.split("\n")
+for path in filter(None, found):
+    text = open(os.path.join(root, path)).read()
+    if "Unregister-ScheduledTask" in text:
+        continue
+    name = re.search(r"^(?:TASK|LABEL|\$name)\s*=\s*['\"]?([^'\"\n]+)", text, re.M)
+    if not name or not re.search(r"\t(?:\\|\S*/)?%s(?:\.plist)? -> " % re.escape(name.group(1)), reviewed_jobs):
+        print("unreviewed %s registers %s, which Device Guard will raise; add its line to error-reporting/constants/devices/jobs.offpi" % (
+            path, name.group(1) if name else "a job whose TASK, LABEL or $name line cannot be read"))
 PY
 )
   if [ -n "$found" ]; then
