@@ -287,13 +287,32 @@ if sys.argv[2] == "yes":
 # raised is one, the line is a `decision` with one clause per routine, ticketed like attention, and the
 # stall count reads each clause (split on "; ") under the routine it names.
 OWNED = re.compile(r"^(\d+ nights?): ([\w.-]+): (.*)$")
-relays = [OWNED.match(" ".join(r.split())) for r in raised]
+# A routine short of its goal tonight is named first, so the stall count holds the shortfall against that routine and
+# not the review. It stays `attention`, because only attention sends a repair turn. The review's own shortfall, or one
+# of a name the ledger does not hold, is never reworded and counts against the review.
+SHORT = re.compile(r"^([\w.-]+) (met \d+ of \d+ of its goal)(.*)$")
+raised = [" ".join(r.split()) for r in raised]
+short = [m for m in map(SHORT.match, raised) if m and m.group(1) in names]
+rest = [r for r in raised if r not in {m.group(0) for m in short}]
+relays = [OWNED.match(r) for r in rest]
 # A reading the collector could not make leaves its counts unknown, and a review judged on them is blind.
 part = re.search(r"^## Unread tonight[^\n]*\n(.*?)(?=^#)", text + "\n#", re.M | re.S)
 unread = [l.strip()[2:].strip() for l in (part.group(1) if part else "").splitlines()
           if l.strip().startswith("- ") and l.strip()[2:].strip().lower() != "none"]
 parts = []
-if raised and not unread and all(m and m.group(2) in names for m in relays):
+if short:
+    # The ledger keeps 160 characters, 26 of them the status word: several shortfalls share the rest, so every name fits.
+    heads = ["%s: %s" % m.group(1, 2) for m in short]
+    room = 170 if len(short) == 1 else max(0, (134 - sum(len(h) + 2 for h in heads)) // len(short))
+    told = [h + m.group(3).replace("; ", ", ")[:room].rstrip(" ,:") for h, m in zip(heads, short)]
+    if not unread and all(m and m.group(2) in names for m in relays):
+        print("; ".join(told + [("%s: %s (%s)" % (m.group(2), m.group(3).replace("; ", ", "), m.group(1)))[:200]
+                                for m in relays]))
+        sys.exit(0)
+    # Something of the review's own stands too: it is said first, so the run counts against the review, and the
+    # shortfalls come before the cap of three below can leave one out.
+    raised = rest[:1] + told + rest[1:]
+elif raised and not unread and all(m and m.group(2) in names for m in relays):
     print("DECISION " + "; ".join(("%s: %s (%s)" % (m.group(2), m.group(3).replace("; ", ", "), m.group(1)))[:200] for m in relays))
     sys.exit(0)
 if raised:

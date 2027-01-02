@@ -57,6 +57,12 @@ KEY = re.compile(r"\(stall:([\w.-]+)\)")
 # A run that ended on `decision`, and a clause of its reason that opens with a routine's name.
 DECIDED = re.compile(r"^ROUTINE-STATUS:\s*decision\s+", re.I)
 CLAUSE = re.compile(r"^([\w.-]+):\s")
+# A clause of the nightly review's reason that says another routine is short of its goal. Its run ends on `attention`,
+# not `decision`, so a repair turn still goes out for the routine named.
+SHORT = re.compile(r"(?:^|[\s;])([\w.-]+): met \d+ of \d+ of its goal\b")
+ASKS = re.compile(r"^ROUTINE-STATUS:\s*attention\s+", re.I)
+# The ledger cuts a reason at this length, so one this long may have lost a name.
+REASON_MAX = 160
 # What a turn has to try before a problem may be put to the owner, in the order it tries them.
 ROUTES = {
     "another-machine": "the same step from each other computer: the Pi, the PC, the Mac mini, the MacBook",
@@ -110,14 +116,16 @@ def opened(*labels):
 
 
 def relayed(reason, routine, names):
-    """True when a `decision` row only passes on what other routines said, each clause opening with the name of a
-    routine the ledger holds rows for. Those rows are counted under their own names, so the relay asking every hour
+    """True when a `decision` row, or an `attention` row that opens on another routine's shortfall, only passes on
+    what other routines said, each clause opening with the name of a routine the ledger holds rows for. Those rows are counted under their own names, so the relay asking every hour
     is not the relay stuck: a watcher over six routines reads clean only on the rare hour all six are, and its own
     work (0 problems) was done. A clause naming no routine, or a host, still counts. The ledger cuts a long reason,
     so a last clause with no name on it is the cut."""
     found = DECIDED.match(reason)
     if not found:
-        return False
+        found = ASKS.match(reason)
+        if not found or not SHORT.match(reason[found.end():]):
+            return False
     clauses = [clause.strip() for clause in reason[found.end():].split("; ")]
     named = 0
     for index, clause in enumerate(clauses):
@@ -129,10 +137,36 @@ def relayed(reason, routine, names):
     return named > 0
 
 
+def note_row(held, routine, when, reason):
+    """Adds one row to a routine's run of bad days."""
+    kept = held.setdefault(routine, {"days": [], "first": when, "reasons": []})
+    day = moment(when).astimezone(CENTRAL).date().isoformat()
+    if day not in kept["days"]:
+        kept["days"].append(day)
+    kept["last"] = when
+    text = re.sub(r"^ROUTINE-STATUS: \w+ ", "", reason).strip()
+    if text and text not in kept["reasons"]:
+        kept["reasons"].append(text)
+
+
+def note_short(short, teller, when, reason, names, fixed):
+    """Counts a shortfall against the routine it names, whose own runs can all be clean, until a later row of the
+    routine that told of it no longer names it."""
+    named = {name for name in SHORT.findall(reason) if name in names and name != teller}
+    if len(reason) < REASON_MAX:
+        for name in [name for name, kept in short.items() if kept["by"] == teller and name not in named]:
+            del short[name]
+    for name in named:
+        if name not in fixed or moment(when) > fixed[name]:
+            note_row(short, name, when, reason)
+            short[name]["by"] = teller
+
+
 def streaks(lines, fixed):
-    """Routines whose newest rows all ask for attention, with the days they did. A row from before the routine's
-    ticket was closed as fixed (`fixed`, routine to time) is about what that fix settled, so it does not count."""
-    held = {}
+    """Routines whose newest rows all ask for attention, or that another routine's newest rows say are short of their
+    goal, with the days. A row from before the routine's ticket was closed as fixed (`fixed`, routine to time) is
+    about what that fix settled, so it does not count."""
+    held, short = {}, {}
     rows = [line.rstrip("\n").split("\t") for line in lines]
     for part in rows:
         if len(part) > 1:
@@ -146,20 +180,14 @@ def streaks(lines, fixed):
             moment(when)
         except ValueError:
             continue
+        note_short(short, routine, when, reason, names, fixed)
         if outcome == "ok" or relayed(reason, routine, names):
             held.pop(routine, None)
             continue
         if routine in fixed and moment(when) <= fixed[routine]:
             continue
-        kept = held.setdefault(routine, {"days": [], "first": when, "reasons": []})
-        day = moment(when).astimezone(CENTRAL).date().isoformat()
-        if day not in kept["days"]:
-            kept["days"].append(day)
-        kept["last"] = when
-        text = re.sub(r"^ROUTINE-STATUS: \w+ ", "", reason).strip()
-        if text and text not in kept["reasons"]:
-            kept["reasons"].append(text)
-    return held
+        note_row(held, routine, when, reason)
+    return {**short, **held}
 
 
 def routine_tickets(at):
@@ -185,16 +213,19 @@ def routine_tickets(at):
                 and (at - moment(held["closed_at"])).days < LEFT_DAYS:
             continue
         reasons = "\n".join("- %s" % reason[:300] for reason in kept["reasons"][-6:])
+        said, why = "asked for attention %d days running with no clean run", "asked for attention and none was clean, so what it raises"
+        if "by" in kept:
+            said, why = "been short of its goal %d days running", "asked for attention over its goal, as `%s` counts it, so the shortfall" % kept["by"]
         tickets.create(
-            "%s has asked for attention %d days running with no clean run (stall:%s)" % (routine, len(kept["days"]), routine),
-            "Routine: `%s`\n\nEvery run since %s asked for attention and none was clean, so what it raises is not "
+            "%s has %s (stall:%s)" % (routine, said % len(kept["days"]), routine),
+            "Routine: `%s`\n\nEvery run since %s %s is not "
             "being fixed. The run ledger is `~/routine-logs/run-ledger.tsv`.\n\n**What it said, oldest first**\n%s\n\n"
-            "This ticket closes itself once the routine has a clean run. An open `routine-repair` ticket on the same "
+            "This ticket closes itself once that stops. An open `routine-repair` ticket on the same "
             "routine is the same problem: read it first."
-            % (routine, kept["first"], reasons), ["tooling", "unresolved", "stalled"])
+            % (routine, kept["first"], why, reasons), ["tooling", "unresolved", "stalled"])
     for routine, row in known.items():
         if row["state"] == "open" and routine not in asking and "in-progress" not in row["labels"]:
-            tickets.note(row["number"], "The routine has had a clean run, so it is no longer stalled.")
+            tickets.note(row["number"], "The routine is no longer stalled: its newest run was clean, or nothing says it is short of its goal now.")
             tickets.relabel(row["number"], add=["resolved"], drop=["unresolved", "stalled", "exhausted", "handed-off"])
             tickets.change(row["number"], {"state": "closed", "state_reason": "completed"})
     return len(stuck)
