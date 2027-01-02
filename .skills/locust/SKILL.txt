@@ -62,7 +62,7 @@ The PC runs one worker at a time, and my chats with Sunday share it. Leave `widt
 2. The first line it prints names the run. Start the Monitor tool on `python3 ~/.claude/skills/locust/LocustService.py watch <run>` with the longest timeout. Each task that passes, fails or is refused arrives as one line. If the monitor expires first, start it again.
 3. Review each one as it passes; don't wait for the end. Start no other waits.
 
-It starts the model on the PC when it is off. If it says the model does not answer, try the other ways to the PC, then tell me it is off. To stop a swarm: `kill -TERM` the number in `~/Locust/<run>/pid`. What is open stays open.
+It starts the model on the PC when it is off. The model stays off while I am using the PC and for 15 minutes after I last touched it. When the runner says so, leave the tasks open, tell me in one line, and never start the model another way. If it says the model does not answer, try the other ways to the PC, then tell me it is off. To stop a swarm: `kill -TERM` the number in `~/Locust/<run>/pid`. What is open stays open.
 
 ## 4. Review
 

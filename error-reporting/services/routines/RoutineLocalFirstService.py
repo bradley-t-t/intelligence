@@ -9,6 +9,7 @@ The local try runs the same command, prompt, tools and hooks against the model o
 /locust uses, with the prompt's ending asking it to stop with `LOCAL-NEEDS-HELP: <why>` when it cannot do
 the run. Claude runs the turn instead, as it did before, when:
   - the local model does not answer (the PC is off or asleep): `unavailable`
+  - the owner is using the PC, where the local model then stays off: `in_use`
   - the local try ends with a LOCAL-NEEDS-HELP line, exits non-zero, runs past its time, or, for a prompt
     that asks for a ROUTINE-STATUS line, prints none or ends on anything but `ok` or `nothing`:
     `handed_over`, with the local try's last words handed to Claude so it picks up where the try stopped.
@@ -51,6 +52,7 @@ LOCAL_FLOOR = 120
 # Loading the model on a PC that is on takes about two and a half minutes; one that is off fails its SSH in seconds.
 READY_SECONDS = 300
 HANDED_CHARS = 4000
+OWNER_ON_PC = "the owner is using the PC"
 NEED = re.compile(r"^\s*LOCAL-NEEDS-HELP:\s*(.*)$", re.M)
 STATUS = re.compile(r"^ROUTINE-STATUS:\s*(\S+)", re.M)
 # The only verdicts a local try may close a run on. Every other one - `attention`, `decision`, and
@@ -159,7 +161,7 @@ def local_model():
     if not answer or not answer[0]:
         stop.set()
         model.close()
-        return None, "the local model did not answer"
+        return None, OWNER_ON_PC if getattr(model, "in_use", False) else "the local model did not answer"
     return (model, locust), ""
 
 
@@ -267,7 +269,7 @@ def main():
     found, why = local_model()
     if not found:
         os.close(held)
-        note({"routine": routine, "outcome": "unavailable", "why": why, "waited": waited})
+        note({"routine": routine, "outcome": "in_use" if why == OWNER_ON_PC else "unavailable", "why": why, "waited": waited})
         return claude(real, args, prompt)
     model, locust = found
     deadline = os.environ.get("ROUTINE_DEADLINE_EPOCH")

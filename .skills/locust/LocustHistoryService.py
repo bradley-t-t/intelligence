@@ -12,14 +12,14 @@ HISTORY_LINES = 100
 ASKS, ASKS_LINES = ROOT / "asks.jsonl", 3000      # apart from the history, which a day of asks would push out
 
 
-def remember(run, seconds):
+def remember(run, seconds, in_use=False):
     book, most = (ASKS, ASKS_LINES) if run.ask else (HISTORY, HISTORY_LINES)
     lines = book.read_text(encoding="utf-8").splitlines() if book.exists() else []
     lines.append(json.dumps({
         "run": run.dir.name, "for": run.plan.get("for"), "chars": run.plan.get("chars"), "at": time.strftime("%Y-%m-%d %H:%M"), "repo": run.repo, "base": run.plan.get("base"),
         "git": common_git(run.repo), "files": sorted({f for s in run.state.values()
                                                       if s["status"] in ("passed", "taken") for f in s.get("files", [])}),
-        "tasks": len(run.tasks), "through": run.count("passed", "taken"), "failed": run.count("failed"),
+        "in_use": in_use, "tasks": len(run.tasks), "through": run.count("passed", "taken"), "failed": run.count("failed"),
         "refused": run.count("refused"), "sent_back": sum(s.get("sent_back", 0) for s in run.state.values()),
         "tries": sum(s["tries"] for s in run.state.values()), "seconds": round(seconds),
         "tokens_in": sum(s.get("tokens_in", 0) for s in run.state.values()),

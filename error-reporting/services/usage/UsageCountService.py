@@ -69,7 +69,7 @@ def count():
         lines[day] = {"day": day, "total": 0.0, "routines_total": 0.0, "manual": 0.0, "unmatched": 0.0,
                       "unmatched_by_folder": {}, "routines": {}, "machines_missing": [m.split(" ")[0] for m in missing],
                       "cloud_usd": 0.0, "cloud_runs": 0,
-                      "local_first": {"local": 0, "handed_over": 0, "unavailable": 0, "why": {}}}
+                      "local_first": {"local": 0, "handed_over": 0, "unavailable": 0, "in_use": 0, "why": {}}}
     repeats = {}
     for s in sessions:
         if s["folder"] in QUICK:

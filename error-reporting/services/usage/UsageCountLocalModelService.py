@@ -8,7 +8,7 @@ import subprocess
 from UsageCountLedgerService import HOME, STATE, ZONE, local_day
 
 # One line per routine turn from the local-first `claude` (RoutineLocalFirstService.py): whether the PC's local
-# model did it, handed it to Claude, or did not answer.
+# model did it, handed it to Claude, did not answer, or was off because the owner was using the PC.
 LOCAL_FIRST = STATE + "/local-first.jsonl"
 # A local-first line older than this is no reading of the local model now: no routine turn has tried since.
 LOCAL_STALE_HOURS = 6
@@ -69,8 +69,10 @@ def add_local_share(lines):
                 continue
             if not isinstance(row, dict) or not row.get("run") or not isinstance(row.get("tasks"), int):
                 continue
+            # What the model left because the owner was using the PC was never its to finish, so it is not counted.
+            tasks = int(row.get("through") or 0) if row.get("in_use") else row["tasks"]
             # A run is written once on finishing, so the same run id read twice is one hand-over.
-            seen[(machine, row["run"])] = (str(row.get("at") or "")[:10], row["tasks"], int(row.get("through") or 0))
+            seen[(machine, row["run"])] = (str(row.get("at") or "")[:10], tasks, int(row.get("through") or 0))
     for line in lines.values():
         line["local_share"] = {"handed": 0, "local": 0, "share": None, "machines": {},
                                "missing": [m.split(" ")[0] for m in missing]}
