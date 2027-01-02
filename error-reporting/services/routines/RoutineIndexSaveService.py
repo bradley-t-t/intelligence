@@ -18,14 +18,12 @@ own newest run, so a clean run there clears its alert and a failed or missing on
 soon as a routine's next run should have ended and again when its deadline passes, so a run that failed is on the page
 within minutes of its report and not hours later.
 
-The index keeps its data in a claude.ai artifact, and Claude Code leaves the artifact tools out of every
-`claude -p` run, so the write is made by a background session (`claude --bg`), which has them. This script
-gathers the facts, starts that session, waits for it to say it is done, compares the document it read back
-from the page with the facts, and removes the session. The session never grades itself: the status line comes
-from the comparison.
-
-The real `claude` is called by its path because the local-first one on the path only takes
-over `-p` calls, and the local model has no artifact tools.
+The index keeps its data in a claude.ai artifact, and Claude Code leaves the artifact tools out of every `claude -p`
+run, so the write is made by a background session (`claude --bg`), which has them. This script gathers the facts,
+starts that session, waits for it to say it is done, compares the document it read back from the page with the facts,
+and removes the session. The session never grades itself: the status line comes from the comparison. The real `claude`
+is called by its path because the local-first one on the path only takes over `-p` calls, and the local model has no
+artifact tools.
 
 Usage: index-save.py live | answers. Prints one ROUTINE-STATUS line, or exits 75 (a skip) when a `live` pass failed
 and the next minute tries again."""
@@ -78,6 +76,11 @@ ROUTINE = "routine-"
 # A routine still not working this long after the owner answered its alert is put to them again.
 ASK_AGAIN_HOURS = 24
 FIX = {"label": "Fix It", "does": "An agent finds the cause, fixes it and checks that the next run works."}
+# A session follows one short prompt, so what it never uses is left out of every start. Naming the unused tools is the
+# only way: `--tools`, `--strict-mcp-config` and a start without the user settings each take the artifact tools away.
+LEAN = ["--settings", json.dumps({"outputStyle": "default", "autoMemoryEnabled": False, "claudeMdExcludes": [
+            HOME + "/.claude/CLAUDE.md", HOME + "/.claude/memory-notes/**"]}), "--disallowedTools",
+        "Agent,Workflow,Edit,NotebookEdit,WebFetch,WebSearch,ScheduleWakeup,ReportFindings,ListAgents"]
 # Each session gets at most this long to write its document and read it back.
 SECONDS = {"alert-answers": 600, "index-live": 420}
 
@@ -121,7 +124,7 @@ def session(routine, given):
         for name, path in paths.items():
             prompt = prompt.replace("{{%s}}" % name, path)
         begun = claude("--bg", "--name", routine, "--model", MODEL, "--dangerously-skip-permissions",
-                       "[SCHEDULED TASK %s]\n\n%s" % (routine, prompt))
+                       *LEAN, "--", "[SCHEDULED TASK %s]\n\n%s" % (routine, prompt))
         found = re.search(r"backgrounded\W+([0-9a-f]{6,})", re.sub(r"\x1b\[[0-9;]*m", "", begun.stdout))
         if begun.returncode or not found:
             raise Failed("no background session started: %s" % (begun.stderr or begun.stdout).strip()[-120:])
@@ -271,12 +274,12 @@ def recovered(ident, since, routine, report, clean):
 
 
 def retired(ident):
-    """Whether nothing expects this routine any more: no timed job, no entry off this machine and no result names it.
-    When one of those lists cannot be read, nobody is retired."""
+    """Whether nothing expects this routine any more: no timed job, no entry off this machine and no result names it,
+    the results list's own `retired` note aside. When one of those lists cannot be read, nobody is retired."""
     try:
         jobs = subprocess.run(["crontab", "-l"], capture_output=True, text=True, timeout=20)
-        lists = [open(path, encoding="utf-8").read() for path in (OFFBOX, RESULTS)]
-    except (OSError, subprocess.SubprocessError):
+        lists = [open(OFFBOX, encoding="utf-8").read(), json.dumps({**json.load(open(RESULTS, encoding="utf-8")), "retired": {}})]
+    except (OSError, TypeError, ValueError, subprocess.SubprocessError):
         return False
     return not jobs.returncode and not re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(ident), "\n".join([jobs.stdout, *lists]))
 
@@ -336,6 +339,8 @@ def live_pass(state, now):
     given = facts([HOME + "/bin/routine-recap.py"], 120)
     if not given["door"]["read"]:
         raise Failed("the Failure Door tickets could not be read")
+    # The recap lists a routine while the ledger holds its last run, so one the results list notes as retired is left out.
+    given["routines"] = [row for row in given["routines"] if row["id"] not in (read(RESULTS).get("retired") or {})]
     held, verdicts = read(HELD), state.get("verdicts") or {}
     reports = read(RUNS)
     first, clean = ledger_runs()
