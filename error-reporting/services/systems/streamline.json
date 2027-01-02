@@ -252,7 +252,15 @@
       "undo": "Revert the pull request in the Sunday repository. The routine installs its own script from the main branch at its next run. Close any ticket it opened for a fault on the stop list.",
       "began": "2026-12-25",
       "until": "2027-01-01",
-      "state": "proving"
+      "state": "held",
+      "saw": [
+        "The run wrote one history line every morning from December 26 to January 2. Each run changed nothing in the end.",
+        "The three changes it proposed, on December 26 and 30 and January 2, went through the scripted checks to the separate judge. The judge refused all three. An accepted one could not land now, as the routine's working copy refuses every push. That is a separate fault with an open ticket.",
+        "Two kinds were refused for a second time, on December 26 and January 2, and each was proposed for the stop list. The first is on the list. The second waits for the nightly review.",
+        "No run tried a fix for a fault the stop list names, and each run counted one listed fault of one with a ticket.",
+        "The run of December 31 needed a person and opened a ticket within minutes. The fault it named was measured and repaired that morning."
+      ],
+      "ended": "2027-01-02"
     },
     "cut-off-sends": {
       "systems": [
