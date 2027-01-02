@@ -100,6 +100,36 @@ ROUND_WITHIN = 21600
 CHECKOUT = os.path.expanduser("~/routine-install/intelligence")
 
 
+# A call the app says was stopped while running raised no prompt, and a run that archives its own chat ends that call itself.
+PROMPTS = r"""
+import datetime, glob, json, os, re, time
+HOURS, WAITED = %d, %d
+def moment(text): return datetime.datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp()
+def hosts(given): return sorted(set(re.findall(r"https?://([^/\s\"'\\\\]+)", json.dumps(given))))
+since, calls, seen, found = time.time() - HOURS * 3600, {}, set(), []
+for chat in glob.glob(os.path.join(os.path.expanduser("~"), ".claude", "projects", "**", "*.jsonl"), recursive=True):
+    if os.path.getmtime(chat) < since: continue
+    for line in open(chat, encoding="utf-8", errors="replace"):
+        if '"tool_use"' not in line and "declined opening" not in line and "want to proceed" not in line: continue
+        try: row = json.loads(line)
+        except ValueError: continue
+        content = (row.get("message") or {}).get("content")
+        for part in content if isinstance(content, list) and row.get("timestamp") else []:
+            if not isinstance(part, dict): continue
+            if part.get("type") == "tool_use": calls[part["id"]] = (row["timestamp"], part["name"], part.get("input") or {})
+            key = part.get("tool_use_id")
+            if part.get("type") != "tool_result" or key not in calls or key in seen: continue
+            at, tool, given = calls[key]
+            said, waited = json.dumps(part.get("content")), moment(row["timestamp"]) - moment(at)
+            site = tool.startswith("mcp__Claude_Browser__") and "The user declined opening " in said
+            turned = part.get("is_error") and "The tool use was rejected" in said[:200] and "No permission prompt was involved" not in said
+            if tool.endswith("__archive_session") or not (site or turned) or waited < WAITED or moment(row["timestamp"]) < since: continue
+            seen.add(key)
+            found.append({"tool": tool, "opens": " ".join(hosts(given)[:3]) if "rowser" in tool else "", "waited": waited, "at": at[:16]})
+print(json.dumps(found))
+"""
+
+
 def on(host, script):
     """What a script prints when a computer runs it, or None when a computer that may sleep does not answer."""
     done, why = hosts.carried(host, PYTHON[host], script)
@@ -248,6 +278,16 @@ def chart_dates(conf):
     return {"days since the chart of %s was compared with the real files" % oldest["name"]: [days, conf["most"]]}
 
 
+def prompts_declined(conf):
+    """Calls of the last day that sat on a permission prompt and came back declined or rejected, on each Mac."""
+    found = []
+    for name, host in (("the Mac mini", MINI), ("the MacBook", MACBOOK)):
+        for call in on(host, PROMPTS % (conf["hours"], conf["waited"])) or []:
+            found.append("%s: %s waited %d seconds on a prompt and was declined at %s"
+                         % (name, call["opens"] or call["tool"], call["waited"], call["at"]))
+    return sorted(found)
+
+
 def rules_size(conf):
     notes = os.path.expanduser("~/.claude/memory-notes")
     with open(os.path.expanduser("~/.claude/CLAUDE.md")) as handle:
@@ -285,4 +325,4 @@ def database(conf):
 
 LOOKS = {look.__name__: look for look in (
     screen, setup, space, file_age, failed_runs, waiting_tickets, pull_requests, deployed, chart_dates, rules_size,
-    reaches, transcripts, database, functions)}
+    prompts_declined, reaches, transcripts, database, functions)}
