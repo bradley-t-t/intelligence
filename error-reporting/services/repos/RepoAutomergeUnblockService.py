@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Approves GitHub's parked CI runs on PRs with auto-merge on, and sets auto-merge on dependabot
+"""Approves GitHub's parked CI runs on PRs with auto-merge on, brings the machine's own up to date with main, and sets auto-merge on dependabot
 Actions bumps and small (patch or minor) dependency bumps the required check proved, testing every open
 dependabot PR each hour against the four small-bump conditions in constants/repos/standard.txt.
 Prints one line per action; exits 1 if gh failed. --dry-run reads everything and changes nothing."""
@@ -47,6 +47,8 @@ REQUIREMENTS = re.compile(r"^requirements[^/]*\.txt$")
 LOCKFILES = {"package-lock.json", "pnpm-lock.yaml", "yarn.lock", "uv.lock", "Cargo.lock"}
 FROM_TO = re.compile(r"from `?v?([0-9][^\s`]*)`? to `?v?([0-9][^\s`]*?)`?(?:[\s.,]|$)", re.M)
 VERSION = re.compile(r"\d+(\.\d+)+")
+# The line the git hook ends a scheduled run's commit with, carried into its pull request.
+MACHINE_LINE = re.compile(r"^Automated by Systemizer\s*$", re.M)
 DRY = "--dry-run" in sys.argv
 USES_LINE = re.compile(r"^[+-]\s*(- )?uses:\s*\S+\s*$")
 STEP = re.compile(r"^(\s*)-\s+(\S.*)$")
@@ -270,6 +272,20 @@ def land_small_bump(pr):
     return "%s #%s: auto-merge set, a small bump the gate proved" % (repo, num)
 
 
+def update_behind(pr):
+    """Updates a machine pull request that passed its check and then fell behind main, where a strict branch
+    rule holds its auto-merge for good. Returns the line to print, or None when it is not one of those."""
+    repo, num, sha = pr["repository"]["nameWithOwner"], pr["number"], pr["headRefOid"]
+    if pr["mergeStateStatus"] != "BEHIND" or not MACHINE_LINE.search(pr.get("body") or ""):
+        return None
+    if not check_passed(repo, sha):
+        return None
+    if not DRY:
+        gh("api", "-X", "PUT", "repos/%s/pulls/%s/update-branch" % (repo, num), "-f", "expected_head_sha=" + sha)
+    return "%s #%s: %s with main, its check passed and it fell behind" % (
+        repo, num, "would update" if DRY else "updated")
+
+
 def main():
     data = json.loads(gh("api", "graphql", "-f", "query=" + QUERY, "-F", "q=" + SCOPE))
     prs = [pr for pr in data["data"]["search"]["nodes"] if pr]
@@ -290,6 +306,12 @@ def main():
             if not DRY:
                 gh("pr", "merge", str(num), "--repo", repo, "--auto", flag)
             did.append("%s #%s: %s auto-merge" % (repo, num, "would re-assert" if DRY else "re-asserted"))
+        try:
+            line = None if held else update_behind(pr)
+        except Exception as err:
+            line = "%s #%s: not updated with main, %s" % (repo, num, err)
+        if line:
+            did.append(line)
     # The actions bumps, after the pass above, and never at its expense: one
     # that throws is one pull request left alone, not a failed hour.
     for pr in prs:
