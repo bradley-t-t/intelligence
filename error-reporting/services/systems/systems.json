@@ -3772,7 +3772,7 @@
           ["away", "Unread Device\nA device unread past its own time\nlimit becomes a finding. It is retired\nonce unread for three weeks.", 1, 2, "check", ["disk-upkeep", "error-tickets"]],
           ["cron", "Owner's Own Jobs and Settings\nReviewed lists and the Sunday\nrepository pass the owner's jobs\nand settings. A listed one gone\nis a finding.", 0, 2, "check", ["loop-builder", "nightly-review", "pi-install", "routine-failure-door", "sunday-deploy"]],
           ["standing", "Known-Safe List\nA finding a reviewer named as\nsafe is kept out, and every one\nkept out is printed.", 2, 2, "gate"],
-          ["review", "Reviewer Ticket\nA finding of a passable kind that\nstands a week goes to one ticket,\nwhich adds its safe lines.", 3, 0, "check", ["error-tickets"]],
+          ["review", "Reviewer Ticket\nAfter a day, a passable finding or a\nmoved job of the owner's goes to one\nticket, which adds its safe lines.", 3, 0, "check", ["error-tickets"]],
           ["removed", "Removed Things Sweep\nAfter each pass it looks for a\nremoved thing come back, and hands\neach new one to a ticket.", 3, 2, "check", ["error-tickets"]]
         ],
         "edges": [
@@ -3791,6 +3791,38 @@
         ]
       },
       "prior": [
+        {
+          "until": "2027-01-01",
+          "why": "A new item that can be passed now reaches a reviewer after a day, and so does a program of yours that starts a new way, because they sat for days with nobody looking, so a real new way in stands out.",
+          "nodes": [
+            ["changes", "Device Changes\nA startup job, account or key is\nnew, or a protection was\nswitched off.", 0, 1],
+            ["open", "Open Findings\nThey are kept in\nstate.json on the Pi.", 1, 1, "stock"],
+            ["closed", "Closed Findings\nThe condition cleared, the owner accepted it, or a reviewer named it as safe.", 2, 1],
+            ["run", "Device Guard Run\nEvery 6 hours it checks every\ndevice in its list. Once a day it\nalso updates Defender on the PC.", 0, 0, "check"],
+            ["status", "Status Line\nAny open finding ends every\nrun in attention until it\nis accepted or clears.", 1, 0, "check"],
+            ["mail", "Owner Ticket\nA new finding goes on a ticket\nfor the owner. One still open\ncounts as the same complaint.", 2, 0, "check", "routine-failure-door"],
+            ["accept", "Accept Command\nOnly the owner should run\nit. It takes a device's\nlast reading as normal.", 3, 1, "part"],
+            ["away", "Unread Device\nA device unread past its own time\nlimit becomes a finding. It is retired\nonce unread for three weeks.", 1, 2, "check", ["disk-upkeep", "error-tickets"]],
+            ["cron", "Owner's Own Jobs and Settings\nReviewed lists and the Sunday\nrepository pass the owner's jobs\nand settings. A listed one gone\nis a finding.", 0, 2, "check", ["loop-builder", "nightly-review", "pi-install", "routine-failure-door", "sunday-deploy"]],
+            ["standing", "Known-Safe List\nA finding a reviewer named as\nsafe is kept out, and every one\nkept out is printed.", 2, 2, "gate"],
+            ["review", "Reviewer Ticket\nA finding of a passable kind that\nstands a week goes to one ticket,\nwhich adds its safe lines.", 3, 0, "check", ["error-tickets"]],
+            ["removed", "Removed Things Sweep\nAfter each pass it looks for a\nremoved thing come back, and hands\neach new one to a ticket.", 3, 2, "check", ["error-tickets"]]
+          ],
+          "edges": [
+            ["changes", "open", "Adds"],
+            ["open", "closed", "Closes"],
+            ["run", "open", "Finds", "info"],
+            ["open", "status", "Are counted", "info"],
+            ["status", "mail", "Warns", "info"],
+            ["mail", "accept", "Asks the owner", "info"],
+            ["accept", "closed", "Accepts", "info"],
+            ["away", "open", "Adds"],
+            ["cron", "changes", "Tells apart", "info"],
+            ["standing", "changes>open", "Refuses", "info"],
+            ["review", "standing", "Proposes lines", "info"],
+            ["removed", "changes", "Opens a ticket", "info"]
+          ]
+        },
         {
           "until": "2026-12-24",
           "why": "New findings no longer email you, because failed routines stopped sending mail, so you now see them only as tickets.",
@@ -3857,38 +3889,6 @@
             ["standing", "open", "Passes known-safe ones", "info"],
             ["sunrepo", "changes", "Not told apart", "miss"],
             ["review", "standing", "No lines proposed", "miss"]
-          ]
-        },
-        {
-          "until": "2026-12-21",
-          "why": "Two gaps were found, because your own Sunday jobs and vendor updates stand as findings only you can close, so a real new way in hides among dozens of old ones.",
-          "nodes": [
-            ["changes", "Device Changes\nA startup job, account or key is\nnew, or a protection was\nswitched off.", 0, 1],
-            ["open", "Open Findings\nThey are kept in\nstate.json on the Pi.", 1, 1, "stock"],
-            ["closed", "Closed Findings\nThe condition cleared, or\nthe owner accepted it.", 2, 1],
-            ["run", "Device Guard Run\nEvery 6 hours it checks every\ndevice in its list. Once a day it\nalso updates Defender on the PC.", 0, 0, "check"],
-            ["status", "Status Line\nAny open finding ends every\nrun in attention until it\nis accepted or clears.", 1, 0, "check"],
-            ["mail", "Owner Email\nThe owner gets an email\nand a ticket. No repair\nturn is sent.", 2, 0, "check", "routine-failure-door"],
-            ["accept", "Accept Command\nOnly the owner should run\nit. It takes a device's\nlast reading as normal.", 3, 1, "part"],
-            ["away", "Unread Device\nA device unread for a\nday or more becomes a\nfinding. One unread for\nthree weeks is retired.", 1, 2, "check", ["disk-upkeep", "error-tickets"]],
-            ["cron", "Reviewed Crontab and Units\nA startup job on its reviewed\nlist is not a finding, and\none the Pi lost is.", 0, 2, "check", ["loop-builder", "nightly-review", "pi-install"]],
-            ["cap", "Repeat Email Cap\nNew and still open findings\ncount as one complaint, so the\nthree emails do not start over.", 3, 2, "check"],
-            ["ownoff", "Own Jobs Off the Pi\nA reviewed list passes the\nowner's own jobs on the Mac\nand the PC. A listed job\nthat is gone is a finding.", 0, 3, "check", "routine-failure-door"],
-            ["standing", "Known-Safe List\nA reviewed list passes\nthe findings it names as\nsafe, and every pass is\nprinted on every run.", 2, 2, "check"]
-          ],
-          "edges": [
-            ["changes", "open", "Adds"],
-            ["open", "closed", "Closes"],
-            ["run", "open", "Finds", "info"],
-            ["open", "status", "Are counted", "info"],
-            ["status", "mail", "Warns", "info"],
-            ["mail", "accept", "Asks the owner", "info"],
-            ["accept", "closed", "Accepts", "info"],
-            ["away", "open", "Adds"],
-            ["cron", "changes", "Tells apart", "info"],
-            ["cap", "mail", "Holds repeats", "info"],
-            ["ownoff", "changes", "Tells apart", "info"],
-            ["standing", "open", "Passes known-safe ones", "info"]
           ]
         }
       ]
