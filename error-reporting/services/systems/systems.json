@@ -6692,7 +6692,7 @@
           ["calls", "Tool Calls\nSessions and helpers call\nbrowser, fetch and shell tools.", 0, 1, "part"],
           ["stray", "Stray Work Visits\nA work site opened outside the work\ndesktop's Chrome, another site opened\nin it, or Teams opened anywhere.", 1, 1, "stock"],
           ["ended", "Visit Ends\nThe session closes its tab\nwhen the page is done.", 2, 1, "part"],
-          ["door", "Work Chrome Door\nA hook refuses a work site outside\nClaude in Chrome, others in the work\ndesktop's, any Teams use, and a site the\nbuilt-in browser would ask about.", 0, 0, "gate"],
+          ["door", "Work Chrome Door\nA hook refuses work sites outside work\nChrome, other sites in it, Teams, and\nsites that would raise a prompt.", 0, 0, "gate"],
           ["rule", "The Rule\nCLAUDE.md tells every session\nwhere work sites open.", 1, 0, "part", "rules-and-memory"],
           ["sync", "Claude Setup Sync\nEach hour it copies the hook and\nits settings line to every machine.", 1, 2, "part", "claude-setup-sync"],
           ["look", "Nightly Look Back\nEach night it reads the past week's\ncalls on every computer and keeps\none ticket open while any got past.", 2, 2, "check"],
