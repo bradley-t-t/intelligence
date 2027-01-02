@@ -461,11 +461,11 @@
       "on": "2026-12-25"
     },
     "locust": {
-      "finding": "bypassed",
-      "why": "Systemizer's own runs on the Mac mini start without the mark that tells the hook a routine is running, so their long reading stays on Claude. The fix is in a hook, which this check may not change, so it has a ticket.",
-      "starts": "A hook in the Claude settings that looks for a routine's mark in the prompt, and the skill when the owner asks. Both are there, and routines on the Pi still set it off.",
-      "saw": "The Pi's routines handed it 23 reads on December 25. The chart review handed over 72 while it ran on the Pi and none since it moved. Nine such runs kept 74 long outputs to themselves.",
-      "on": "2026-12-25"
+      "finding": "used",
+      "why": "Since the hook was fixed on December 26, the Mac mini runs that used to go around it hand over their long reading.",
+      "starts": "A hook in the Claude settings that looks for a routine mark in the prompt or the sign of an unattended Systemizer run, and the skill when the owner asks. The hook is the same copy on the Mac mini and the Pi.",
+      "saw": "In five days the workers took notes on 53 long outputs on the Mac mini and 126 on the Pi. Of those, 29 came from the runs that went around it before. The chart review kept its own, as the owner wants. No session on those two computers asked for the swarm.",
+      "on": "2027-01-01"
     },
     "agent-coordination": {
       "finding": "used",
