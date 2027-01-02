@@ -16,6 +16,8 @@ Where that write-up goes is your verdict's doing. A `fixed` run is posted to the
 
 The routine that failed, and the machine it runs on.
 
+When the report opens with another routine's name and says it `met` fewer than all `of its goal`, the one that reported only counted it. That named routine is the one that failed: read its own logs and prompt, and fix what left it short, or the count when the count is wrong.
+
 - `{host_home}/bin/` holds every run script and `routine-deliver.py`. `{host_home}/<routine>/` holds that routine's prompt. `{host_home}/routine-logs/` holds the logs, the status files and the delivery state.
 - The Python services under `{host_home}/` - `error-reporter`, `uptime-monitor` - and their systemd units.
 - The crontab, which is where the ticks are scheduled.

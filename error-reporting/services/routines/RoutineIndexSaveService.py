@@ -267,9 +267,9 @@ def told(routines, reports, clean, now):
 
 def recovered(ident, since, routine, report, clean):
     """Whether something since that failure shows the routine working: a clean run in the ledger, its own clean report, or
-    a recap that calls it good because it ran clean or its failure ticket was settled."""
+    a recap that calls it good: it ran clean, its failure ticket was settled, or it only told of other routines."""
     return bool(later(clean.get(ident), since) or report.get("ok") is True and later(report.get("at"), since)
-                or routine.get("status") == "good" and routine.get("last_outcome") in ("ok", "recovered")
+                or routine.get("status") == "good" and routine.get("last_outcome") in ("ok", "recovered", "attention")
                 and not later(since, routine.get("last_at")))
 
 
