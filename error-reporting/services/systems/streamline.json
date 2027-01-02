@@ -359,6 +359,40 @@
       "began": "2026-12-31",
       "until": "2027-01-07",
       "state": "proving"
+    },
+    "junk-second-look": {
+      "systems": [
+        "icloud-mail-sweep"
+      ],
+      "does": "Before the Junk mailbox is emptied, each message whose sender's domain the provider proved is looked at once. A real notice, such as a bill, moves to the inbox unread. All other mail there is trashed as before.",
+      "results": [
+        "Mail in the Junk mailbox is gone from it within a pass, and junk there goes to the trash",
+        "New junk in the inbox goes to the trash within seconds, and real mail stays",
+        "Mail the owner has read moves to Archive once a pass",
+        "Nothing in the trash shows as unread, and the senders of obvious spam are blocked",
+        "Mail the owner moves to Junk or takes back out of the trash still teaches the next call",
+        "Each pass ends ok with its counts, or an hour without a clean one asks for attention"
+      ],
+      "undo": "Put the files back by pull request, then run the Pi's file installer so the sweep there runs the old code. The list of rescued messages in the sweep's state file is ignored by the old code.",
+      "began": "2027-01-01",
+      "until": "2027-01-08",
+      "state": "proving"
+    },
+    "idle-send-back-ticket": {
+      "systems": [
+        "finish-loop"
+      ],
+      "does": "The evening count of repeated replies also reads the hook's log on each computer. It looks at a week of turns sent back, by reason. When five or more went back for one reason and most led to no work, one ticket asks for that rule to be put right.",
+      "results": [
+        "A reply said twice in one turn still opens one ticket for the hook behind it, and closes after a week without one",
+        "The evening run still rules on every new message of the owner and ends ok or names a real problem",
+        "A computer that does not answer is named, and only the always-on one counts as a fault",
+        "The hook itself sends turns back exactly as before"
+      ],
+      "undo": "Put the file back by pull request. The evening run reads it from the main branch, so nothing has to be installed. Close any open ticket whose title holds the send-back tag.",
+      "began": "2027-01-01",
+      "until": "2027-01-08",
+      "state": "proving"
     }
   },
   "use": {
@@ -799,6 +833,24 @@
       "change": "count-last-cloud-routine",
       "shows": "On the Pi, a run filed on December 31 or later in cloud-runs.jsonl for material-logistics-sync with a number of turns. Then the December 31 line of usage-daily.jsonl, counted January 1 at 12:10 PM, holds that routine as a cloud run with a cost and the system that owns it.",
       "ready": "2027-01-02"
+    },
+    "icloud-mail-sweep/junkcheck": {
+      "state": "built",
+      "box": "Junk Mailbox Check. Mail Apple files as junk is trashed with no second look, so a real bill notice can go unseen.",
+      "why": "Mail in Junk whose sender was proved gets one look before it is trashed, and a real notice moves to the inbox. Read over a week of mail already trashed, the look kept five real notices of 173 and no spam.",
+      "on": "2027-01-01",
+      "change": "junk-second-look",
+      "shows": "In the sweep log on the Pi, a pass from after this landed that counts at least one message from Junk, either deleted or moved to the inbox as real. A pass with nothing in Junk proves nothing.",
+      "ready": "2027-01-03"
+    },
+    "finish-loop/wrong": {
+      "state": "built",
+      "box": "Wrong Send-Back Count. No ticket opens when most send-backs of one kind lead to no work, so a wrong rule keeps sending turns back.",
+      "why": "The evening count now reads how many turns each reason sent back and how many of them led to no work. When most did, one ticket asks for that rule to be put right. A trial that filed nothing found two such rules.",
+      "on": "2027-01-01",
+      "change": "idle-send-back-ticket",
+      "shows": "In the owner corrections log on the Pi, the evening run of January 2 names each wrong rule with its open ticket, then the count of wrong rules. Each rule it names has one open ticket with the send-back tag in its title.",
+      "ready": "2027-01-03"
     }
   }
 }
