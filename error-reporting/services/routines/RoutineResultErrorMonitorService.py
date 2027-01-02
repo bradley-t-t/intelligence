@@ -23,6 +23,9 @@ RECHECK_SLACK_HOURS = 72
 # alert on the Systems Index for its weekly look (StallService.py).
 STALL_HOURS = {"stalled": 72, "handed-off": 52, "exhausted": 10 * 24}
 
+# How Job Watch's last comment starts when it closes the ticket of a retired system (JobWatchResultTicketService.py).
+RETIRED = "Closed without a fix: the system this looked at was retired."
+
 
 def errors_repo():
     with open(HOME + "/error-reporter/config.json") as handle:
@@ -41,6 +44,12 @@ def waiting_since(ticket):
     return moment(waiting_from(ticket["createdAt"], [(one["createdAt"], one["body"] or "") for one in ticket["comments"]]))
 
 
+def retired(ticket):
+    """Whether Job Watch closed its own result ticket because the system it looked at is gone."""
+    said = ticket["comments"]
+    return "(job:result-" in (ticket.get("title") or "") and bool(said) and (said[-1]["body"] or "").startswith(RETIRED)
+
+
 def error_monitor(now):
     """Due is every error, maintenance and tooling ticket that is open now or was closed in the last 24 hours.
     A ticket is not met when it waits: claimable and unclaimed past WAITING_HOURS (a site error) or
@@ -48,8 +57,8 @@ def error_monitor(now):
     past RECHECK_SLACK_HOURS, on neither count when it is on the waiting list, or stalled, handed off or exhausted for longer than STALL_HOURS. A ticket closed as not planned without naming the ticket it
     duplicates is not met
     either, since closing work unworked is not working it; a `no-defect` close is the error prompt's own ending
-    for a report with no defect to fix, so it is met once the conclusion it asks for is on the ticket. A parked
-    ticket with its blocker written down is met."""
+    for a report with no defect to fix, so it is met once the conclusion it asks for is on the ticket, and
+    so is Job Watch's close of a retired system's ticket. A parked ticket with its blocker written down is met."""
     repo = errors_repo()
     since = (now - WINDOW).astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     fields = "number,title,labels,createdAt,updatedAt,stateReason,comments"
@@ -92,6 +101,8 @@ def error_monitor(now):
             continue  # The owner chose on the Systems Index to have nothing done.
         if "Onboarding check for " in (ticket.get("title") or ""):
             continue  # A new site's error thrown on purpose to prove reporting works: there is nothing to fix.
+        if retired(ticket):
+            continue  # The system is gone, so there is nothing left to fix and no look that could prove a fix.
         if "no-defect" in names:
             if len(ticket["comments"]) < 2:
                 misses.append("#%d closed no-defect with no conclusion written" % ticket["number"])
