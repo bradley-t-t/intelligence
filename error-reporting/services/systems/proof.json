@@ -1035,6 +1035,8 @@
   "routine-usage": {
     "read": {"shape": "64e8242535d4", "times": 2, "at": "2027-01-02T04:44:20+00:00"},
     "claims": {
+      "cloud": {"words": "acba02a00c87", "lines": {"~/.claude/scheduled-tasks/routine-watch/SKILL.md": ["59eb9694e373", "d1ddfc11f034", "c946032e6042"], "intelligence:error-reporting/services/usage/UsageCountCloudService.py": ["afef80d0985f"], "intelligence:error-reporting/services/usage/UsageCountService.py": ["15951949fd26"]}, "at": "2027-01-02T06:31:57+00:00"},
+      "cloud>waste": {"words": "3e3cc4593a77", "lines": {"intelligence:error-reporting/services/usage/UsageCountCloudService.py": ["9d08c12f441f", "edb3940fcec6"]}, "at": "2027-01-02T06:31:44+00:00"},
       "count": {"words": "438f923e6c92", "lines": {"pi:crontab usage-count": ["b3b91825860e"], "intelligence:error-reporting/services/usage/UsageCountScanService.py": ["7a40205f8506", "30a536de28c4"], "intelligence:error-reporting/services/usage/UsageCountService.py": ["2a35901e3bb6"]}, "at": "2026-12-26T14:45:26+00:00"},
       "count>fail": {"words": "c5679db76d0d", "lines": {"intelligence:error-reporting/services/usage/UsageCountService.py": ["08051356143c", "aed666f54b8c"], "pi:crontab usage-count": ["b3b91825860e"]}, "at": "2026-12-26T14:45:26+00:00"},
       "count>waste": {"words": "ac76288d7615", "lines": {"intelligence:error-reporting/services/usage/UsageCountService.py": ["893a6fdf994e", "e046d40a7ff5", "c16441229b08"]}, "at": "2026-12-26T14:45:26+00:00"},
